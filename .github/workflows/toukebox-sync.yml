@@ -1,7 +1,7 @@
 name: BORE 2 GBA Toukebox sync candidate
 on:
   pull_request:
-    paths: ['tools/sync_gba_toukebox.py', 'tools/render_winner_reference.py', 'tools/compose_toukebox_candidate.py', 'test/seqcheck.c', '.github/workflows/toukebox-sync.yml']
+    paths: ['tools/sync_gba_toukebox.py', 'tools/render_winner_reference.py', 'tools/compose_toukebox_candidate.py', 'test/seqcheck.c', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-sync.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,4 +39,44 @@ jobs:
           path: |
             staged-toukebox/
             port-candidate/
+          if-no-files-found: error
+
+  ps1-disc:
+    name: Build audio-only PS1 candidate
+    needs: native-banks
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bore2-toukebox-native-bank-candidate
+          path: candidate-package
+      - name: Install PS1 SDK
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake ninja-build unzip
+          B=https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24
+          curl -fsSL "$B/gcc-mipsel-none-elf-12.3.0-Linux.zip" -o gcc.zip
+          curl -fsSL "$B/PSn00bSDK-0.24-Linux.zip" -o sdk.zip
+          sudo mkdir -p /opt/mipsel
+          sudo unzip -q gcc.zip -d /opt/mipsel
+          sudo unzip -q sdk.zip -d /opt
+          sudo mv /opt/PSn00bSDK-0.24-Linux /opt/psn00bsdk
+          sudo chmod -R a+rx /opt/mipsel /opt/psn00bsdk
+      - name: Build with the staged soundtrack and preserve old IDs
+        run: |
+          export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
+          P="$PWD/candidate-package/port-candidate/ps1"
+          test -s "$P/SONGS.BIN" && test -s "$P/songs.inc"
+          cmake --preset default -DBORE_TOUKEBOX_PS1="$P"
+          cmake --build build --target chd
+          cmp "$P/SONGS.BIN" build/content/SONGS.BIN
+          cmp "$P/songs.inc" build/content/songs.inc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bore2-ps1-toukebox-audio-candidate
+          path: |
+            build/BORE2.chd
+            candidate-package/port-candidate/port-candidate.json
+            candidate-package/staged-toukebox/winner-reference/reference-report.json
           if-no-files-found: error
