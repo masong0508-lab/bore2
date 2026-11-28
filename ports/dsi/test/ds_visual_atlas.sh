@@ -12,7 +12,7 @@ D=$(cd "$D" && pwd)
 # Clear only this replay's evidence, including after an interrupted previous
 # run. A build or emulator failure must never leave an old passing report.
 for mode in cutaway always; do
-    rm -f "$D/$mode.ppm" "$D/${mode}_345.ppm" "$D/${mode}_385.ppm" "$D/${mode}_425.ppm"
+    rm -f "$D/$mode.ppm" "$D/${mode}_"*.ppm
 done
 rm -f "$D/visual_atlas_results.json"
 test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
@@ -23,7 +23,9 @@ test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 # DS_TOUR_MID places the controlled Sim inside the house, so Cutaway and
 # Always should produce *different actual 3D frames*, not just UI text.
 LIVE='100-103:0:212,140;200-203:1:-1,-1'
-SHOTS='345,385,425'
+# Three neighboring frames at each house: captures fleeting missing surfaces,
+# rather than only taking widely separated static screenshots.
+SHOTS='345,346,347,385,386,387,425,426,427'
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
@@ -102,3 +104,6 @@ summary = {"method": "melonDS native 256x384 PPM", "roof_modes": ["cutaway", "al
 (root / "visual_atlas_results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("DS VISUAL ATLAS PASS: screenshots saved in " + str(root))
 PY
+# A separate deterministic detector examines adjacent native gameplay
+# frames and records localized 1-frame reversals for later inspection.
+python3 "$R/ports/dsi/test/ds_temporal_flicker.py" "$D"
