@@ -78,10 +78,19 @@ for mode in ("cutaway", "always"):
     active = [r for r in samples if r[1] > 0]
     if not active or any(r[2] != r[1] * 10 for r in active):
         raise SystemExit(f"FAIL no completed solid far shells in {mode}: {samples}")
-    shell_evidence[mode] = {"complete_shells": active[-1][1],
-                            "shell_triangles": active[-1][2],
-                            "frame_triangles_peak": max(r[3] for r in samples)}
-    print("DS native shell evidence", mode, shell_evidence[mode])
+    # These counters reset when a world display list is rebuilt; they are
+    # NOT cumulative across camera turns and are not building counts.
+    # A single L-home can emit up to three solid proxy boxes.
+    shell_evidence[mode] = {
+        "latest_solid_proxy_boxes": active[-1][1],
+        "max_solid_proxy_boxes": max(r[1] for r in active),
+        "latest_shell_triangles": active[-1][2],
+        "frame_triangles_peak": max(r[3] for r in samples),
+        "samples": [{"frame": f, "solid_proxy_boxes": n,
+                     "shell_triangles": t, "frame_triangles": tris}
+                    for f, n, t, tris in samples],
+    }
+    print("DS native display-list shell evidence", mode, shell_evidence[mode])
 for frame in frames:
     views = {}
     for mode in ("cutaway", "always"):
@@ -100,7 +109,7 @@ if sum(r["changed_channels"] >= 300 for r in results) < 2:
     raise SystemExit("FAIL: fewer than two generated-home views show roof differences; check tour frame timing")
 summary = {"method": "melonDS native 256x384 PPM", "roof_modes": ["cutaway", "always"],
            "world_region": "DS_TOUR first three planned houses",
-           "frames": results, "solid_neighbor_shells": shell_evidence, "passed": True}
+           "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence, "passed": True}
 (root / "visual_atlas_results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("DS VISUAL ATLAS PASS: screenshots saved in " + str(root))
 PY
