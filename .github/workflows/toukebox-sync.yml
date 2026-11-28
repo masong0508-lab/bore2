@@ -1,7 +1,7 @@
 name: BORE 2 GBA Toukebox sync candidate
 on:
   pull_request:
-    paths: ['tools/sync_gba_toukebox.py', '.github/workflows/toukebox-sync.yml']
+    paths: ['tools/sync_gba_toukebox.py', 'tools/render_winner_reference.py', 'tools/compose_toukebox_candidate.py', 'test/seqcheck.c', '.github/workflows/toukebox-sync.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,8 @@ jobs:
           python tools/duckcover_remix.py
       - name: Convert source notes, release events, pitches and samples; validate both native formats
         run: python tools/sync_gba_toukebox.py gba-source staged-toukebox
+      - name: Render all original Winner vocal phrases and check native stereo stream
+        run: python tools/render_winner_reference.py gba-source staged-toukebox
       - uses: actions/upload-artifact@v4
         with:
           name: bore2-toukebox-native-bank-candidate
