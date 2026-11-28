@@ -1,7 +1,7 @@
 name: BORE 2 full-content soundtrack integration candidate
 on:
   pull_request:
-    paths: ['tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-integration.yml']
+    paths: ['tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/band_score_guard.py', 'tools/verify_packaged_music.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-integration.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
           cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library
           /tmp/music_library
           python3 test/test_soundtrack_preservation.py
+          python3 test/test_band_score_guard.py
       - uses: actions/checkout@v4
         with:
           repository: masong0508-lab/bore-gba
@@ -80,6 +81,8 @@ jobs:
           cmake --build build --target chd base_chd packs
           cmp "$P/SONGS.BIN" build/content/SONGS.BIN
           cmp "$P/songs.inc" build/content/songs.inc
+          python3 tools/verify_packaged_music.py ps1 "$P/SONGS.BIN" build/bore2.bin build/BORE2.chd
+          python3 tools/verify_packaged_music.py ps1 "$P/SONGS.BIN" build/bore2_base.bin build/BORE2-base.chd
           mipsel-none-elf-size -A build/bore2.elf
           mipsel-none-elf-nm build/bore2.elf | grep -E ' (_end|__end__)$'
       - uses: actions/upload-artifact@v4
@@ -107,6 +110,7 @@ jobs:
       - name: Compile full DS game with validated 127 slots
         run: |
           BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds" OUT="$PWD/out" tools/dsbuild/mkp.sh
+          python3 tools/verify_packaged_music.py ds candidate-package/port-candidate/ds/dsmusic.bin out/bore.nds
           DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh "$PWD/out"
       - uses: actions/upload-artifact@v4
         with:

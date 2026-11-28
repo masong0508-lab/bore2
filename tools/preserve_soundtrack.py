@@ -2,6 +2,7 @@
 """Fail closed on a truncated, reordered or changed calendar/DJ bank."""
 import argparse, re, struct
 from pathlib import Path
+from band_score_guard import verify_band_score
 BASE, FULL = 126, 127
 DJ_IDS = (7,9,11,16,17,19,32,35)
 
@@ -44,6 +45,8 @@ def verify_console(old,old_inc,new,new_inc):
         require(r[i][1:]==rr[i][1:],'PS1 changed name/artist at %d'%i)
         if i>=52 or i in DJ_IDS:
             require(r[i][0]==rr[i][0] and b[i]==bb[i],'PS1 changed protected slot %d'%i)
+        elif b[i]!=bb[i]:
+            verify_band_score(i,b[i][0][:b[i][1]*2048],bb[i][0][:bb[i][1]*2048])
     require(rr[126][1].startswith('DUCK & COVER'),'PS1 missing imported song')
 
 def verify_ds(old,new):

@@ -10,6 +10,7 @@ import argparse, ctypes as C, json, re, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
 from preserve_soundtrack import verify_console, verify_ds, DJ_IDS
+from band_score_guard import verify_band_score
 from sync_gba_toukebox import (bank_records, bank_write, ds_records, ds_write,
     song_block,check_ds,SAMPLE_LIMIT,SEQ_LIMIT,sha,name)
 
@@ -71,6 +72,8 @@ def main():
                 dsout=d/"ds.bin"
                 run([sys.executable,str(ROOT/"tools/dsmusic/mk_dsmusic.py"),str(dsinput),str(sub),str(dsout),str(pcm_dir)])
                 ds=ds_records(dsout.read_bytes())[0];check_ds(ds,meta)
+                # Superstar's fixed instrument-role map must still match the refreshed note score.
+                verify_band_score(i,console[i][0],packed[0][0])
                 console[i]=packed[0];hand[i]=ds
                 replacements[i]=re.sub(r'(\{\s*)\d+',r'\g<1>'+str(meta["seconds"]),m[0],count=1)
                 item.update(status="refreshed from original score and PCM",source=sid,console_quality=meta["quality"],ds_quality=dm["quality"],console_bytes=packed[0][2],ds_bytes=len(ds[0]),notes=meta["note_ons"],releases=meta["note_offs"])
