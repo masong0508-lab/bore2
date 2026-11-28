@@ -1,14 +1,14 @@
-name: BORE 2 GBA Toukebox sync candidate
+name: BORE 2 native sequenced soundtrack quality
 on:
   pull_request:
-    paths: ['tools/sync_gba_toukebox.py', 'tools/render_winner_reference.py', 'tools/compose_toukebox_candidate.py', 'test/seqcheck.c', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-sync.yml']
+    paths: ['tools/sync_gba_toukebox.py', 'tools/render_winner_reference.py', 'tools/compose_toukebox_candidate.py', 'tools/native_sample_quality.py', 'tools/refresh_toukebox_quality.py', 'tools/dsmusic/**', 'test/seqcheck.c', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-sync.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   native-banks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -27,12 +27,12 @@ jobs:
           python tools/duckcover_remix.py
       - name: Convert source notes, release events, pitches and samples; validate both native formats
         run: python tools/sync_gba_toukebox.py gba-source staged-toukebox
-      - name: Render all original Winner vocal phrases and check native stereo stream
-        run: python tools/render_winner_reference.py gba-source staged-toukebox
-      - name: Build unchanged contextual music and compose port-specific candidate banks
+      - name: Check the sample-quality allocator
+        run: python tools/native_sample_quality.py
+      - name: Refresh matching original scores and keep unchanged contextual music
         run: |
           python tools/neighborhood_music.py both assets generated-music
-          python tools/compose_toukebox_candidate.py generated-music staged-toukebox port-candidate
+          python tools/refresh_toukebox_quality.py gba-source generated-music staged-toukebox port-candidate
       - uses: actions/upload-artifact@v4
         with:
           name: bore2-toukebox-native-bank-candidate
@@ -74,9 +74,8 @@ jobs:
           cmp "$P/songs.inc" build/content/songs.inc
       - uses: actions/upload-artifact@v4
         with:
-          name: bore2-ps1-toukebox-audio-candidate
+          name: bore2-ps1-sequenced-quality-candidate
           path: |
             build/BORE2.chd
             candidate-package/port-candidate/port-candidate.json
-            candidate-package/staged-toukebox/winner-reference/reference-report.json
           if-no-files-found: error
