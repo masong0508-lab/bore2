@@ -14,7 +14,7 @@ D=$(cd "$D" && pwd)
 for mode in cutaway always; do
     rm -f "$D/$mode.ppm" "$D/${mode}_"*.ppm
 done
-rm -f "$D/visual_atlas_results.json"
+rm -f "$D/visual_atlas_results.json" "$D/temporal_flicker_results.json"
 test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 
 # A single seed and fixed controls are repeated for each roof mode. The
@@ -23,9 +23,9 @@ test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 # DS_TOUR_MID places the controlled Sim inside the house, so Cutaway and
 # Always should produce *different actual 3D frames*, not just UI text.
 LIVE='100-103:0:212,140;200-203:1:-1,-1'
-# Three neighboring frames at each house: captures fleeting missing surfaces,
-# rather than only taking widely separated static screenshots.
-SHOTS='345,346,347,385,386,387,425,426,427,465,466,467'
+# Six consecutive refreshes per window cover both 30-FPS presentation
+# phases at 60 Hz, including a repeated bad rendered frame.
+SHOTS='345,346,347,348,349,350,385,386,387,388,389,390,425,426,427,428,429,430,465,466,467,468,469,470'
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
@@ -80,6 +80,11 @@ for mode in ("cutaway", "always"):
             samples.append(tuple(map(int, m.groups())))
     if not samples:
         raise SystemExit(f"FAIL no native shell counters: {mode}")
+    # Match the existing DS renderer/skating cap; check every sampled
+    # frame, not only those where neighboring proxy boxes were emitted.
+    over_budget = [(r[0], r[6]) for r in samples if r[6] > 3800]
+    if over_budget:
+        raise SystemExit(f"FAIL native house tour exceeds 3800 counted triangles in {mode}: {over_budget}")
     active = [r for r in samples if r[1] > 0]
     if not active or any(r[2] != r[1] * 10 for r in active):
         raise SystemExit(f"FAIL no completed solid far shells in {mode}: {samples}")
@@ -96,6 +101,7 @@ for mode in ("cutaway", "always"):
         "max_solid_proxy_boxes": max(r[1] for r in active),
         "latest_shell_triangles": active[-1][2],
         "frame_triangles_peak": max(r[6] for r in samples),
+        "frame_triangle_limit": 3800,
         "near_planned_bodies_checked": max(r[3] for r in near),
         "near_planned_bodies_missing": max(r[3] - r[4] for r in near),
         "near_planned_wings_or_lofts_degraded": max(r[5] for r in near),
