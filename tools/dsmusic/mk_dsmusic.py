@@ -7,6 +7,11 @@ ARM7 plays the list by itself (tools/dsbuild/arm7/main7.c), so the tempo and the
 Output: assets/dsmusic.bin (appended to the .nds by tools/dsbuild/addmusic.py; read from the cartridge by ports/dsi/source/main.c).
 usage: mk_dsmusic.py assets/SONGS.BIN assets/songs.inc assets/dsmusic.bin"""
 import struct, sys, re, ctypes, collections
+from pathlib import Path
+# Optional source PCM arrays bypass the PS1 ADPCM intermediate for new imports.
+DIRECT = Path(sys.argv[4]) if len(sys.argv)>4 else None
+if DIRECT:
+    import numpy as np
 L = ctypes.CDLL('/tmp/adpcm.so')
 MIXR = 18157; TICK_HZ = 33513982.0 / 64 / 512; VOICES = 10   # (D72: ticks of the ARM7 music timer; ten sample channels)
 def unlzss(comp, n):
@@ -50,11 +55,18 @@ for si in range(nsong):
     body = unlzss(seq[ob:], bl)
     # ---- the samples ----
     inst_data = []; inst_len = []
+    direct = np.load(DIRECT / f'{si}.npz',allow_pickle=False) if DIRECT else None
     for k in range(ninst):
         so = smpoff[k]
         if so == 0xffffffff: inst_data.append(b''); inst_len.append(0); continue
-        buf, n = spu_pcm(smp[so:])
+        if direct is not None:
+            q=np.ascontiguousarray(direct[str(k)],dtype=np.int16)
+            n=len(q); assert n>0
+            buf=(ctypes.c_int16*n).from_buffer_copy(q)
+        else:
+            buf, n = spu_pcm(smp[so:])
         inst_data.append(ima(buf, n)); inst_len.append(n)
+    if direct is not None: direct.close()
     # ---- the notes, in play order ----
     def walk(stream, orders):
         p = 0; res = []

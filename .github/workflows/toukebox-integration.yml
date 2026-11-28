@@ -1,0 +1,117 @@
+name: BORE 2 full-content soundtrack integration candidate
+on:
+  pull_request:
+    paths: ['tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-integration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-banks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require complete game ancestry, never audio-only main
+        run: |
+          git merge-base --is-ancestor 9b9021b99e60c226a8b084d7269cd70d2f0e177e HEAD
+          git merge-base --is-ancestor 599bbd950a1e5d0fcf210c3e49ca27d068f816bb HEAD
+          cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library
+          /tmp/music_library
+          python3 test/test_soundtrack_preservation.py
+      - uses: actions/checkout@v4
+        with:
+          repository: masong0508-lab/bore-gba
+          ref: 2cf584601435d3eff48991b031ad192a29d1615c
+          path: gba-source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy scipy soundfile
+      - name: Prepare current GBA music
+        working-directory: gba-source
+        run: |
+          python tools/install_winner_koala.py
+          python tools/duckcover_remix.py
+      - name: Build full baseline and stage source imports
+        run: |
+          python tools/neighborhood_music.py both assets generated-music
+          python tools/preserve_soundtrack.py baseline generated-music
+          python tools/sync_gba_toukebox.py gba-source staged-toukebox
+          python tools/native_sample_quality.py
+      - name: Refresh compatible tracks without discarding any content
+        run: |
+          python tools/refresh_toukebox_quality.py gba-source generated-music staged-toukebox port-candidate
+          python tools/preserve_soundtrack.py both generated-music port-candidate
+      - uses: actions/upload-artifact@v4
+        with:
+          name: full-content-127-bank-candidate
+          path: |
+            staged-toukebox/
+            port-candidate/
+          if-no-files-found: error
+  ps1-disc:
+    needs: native-banks
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-content-127-bank-candidate
+          path: candidate-package
+      - name: Install PS1 SDK
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake ninja-build unzip
+          B=https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24
+          curl -fsSL "$B/gcc-mipsel-none-elf-12.3.0-Linux.zip" -o gcc.zip
+          curl -fsSL "$B/PSn00bSDK-0.24-Linux.zip" -o sdk.zip
+          sudo mkdir -p /opt/mipsel
+          sudo unzip -q gcc.zip -d /opt/mipsel
+          sudo unzip -q sdk.zip -d /opt
+          sudo mv /opt/PSn00bSDK-0.24-Linux /opt/psn00bsdk
+          sudo chmod -R a+rx /opt/mipsel /opt/psn00bsdk
+      - name: Compile full game and verify selected bank
+        run: |
+          export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
+          P="$PWD/candidate-package/port-candidate/ps1"
+          cmake --preset default -DBORE_TOUKEBOX_PS1="$P"
+          cmake --build build --target chd base_chd packs
+          cmp "$P/SONGS.BIN" build/content/SONGS.BIN
+          cmp "$P/songs.inc" build/content/songs.inc
+          mipsel-none-elf-size -A build/bore2.elf
+          mipsel-none-elf-nm build/bore2.elf | grep -E ' (_end|__end__)$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BORE2-PS1-full-content-unverified-candidate
+          path: |
+            build/BORE2.chd
+            build/BORE2-base.chd
+            build/packs/*.ppf
+            candidate-package/port-candidate/port-candidate.json
+          if-no-files-found: error
+  ds-disc:
+    needs: native-banks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-content-127-bank-candidate
+          path: candidate-package
+      - name: Install DS tools
+        run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 python3 xz-utils && sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld && sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang && sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
+      - run: tools/dsbuild/restore.sh
+      - name: Compile full DS game with validated 127 slots
+        run: |
+          BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds" OUT="$PWD/out" tools/dsbuild/mkp.sh
+          DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh "$PWD/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BORE2-DS-full-content-unverified-candidate
+          path: |
+            out/bore.nds
+            candidate-package/port-candidate/port-candidate.json
+          if-no-files-found: error

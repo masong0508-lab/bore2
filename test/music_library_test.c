@@ -28,5 +28,25 @@ int main(void){
         assert(next>=1&&next<music_library_size(count,0));
         if(music_library_size(count,0)>2)assert(next!=current);
     }
+    assert(music_library_size(127,0)==53);
+    assert(music_library_size(127,1)==74);
+    assert(music_library_index(127,0,52)==126);
+    assert(music_library_index(127,1,73)==125);
+    assert(music_library_index(127,1,74)==-1);
+    assert(music_library_skip(127,0,51,1)==126);
+    assert(music_library_skip(127,0,126,1)==0);
+    assert(music_library_skip(127,0,0,-1)==126);
+    assert(music_library_skip(127,1,126,1)==52);
+    assert(music_library_skip(127,1,126,-1)==125);
+    assert(music_classic_playing(127,126));
+    assert(!music_classic_playing(127,125));
+    assert(music_classic_next(127,51,0,0)==126);
+    assert(music_classic_next(127,126,0,0)==1);
+    assert(music_classic_next(127,125,0,0)==1);
+    for(int cur=-1;cur<127;cur++)for(unsigned e=0;e<200;e++){
+        int next=music_classic_next(127,cur,1,e);
+        assert((next>=1&&next<52)||next==126);
+        assert(next!=cur);
+    }
     puts("Music library: classic autoplay, archive access, old banks and shuffle bounds PASS");
 }

@@ -21,6 +21,21 @@ execute_process(COMMAND python3 "${CMAKE_SOURCE_DIR}/tools/neighborhood_music.py
 if(NOT CONTENT_RESULT EQUAL 0)
   message(FATAL_ERROR "Could not generate neighborhood music content")
 endif()
+# Keep the full calendar baseline. An explicitly staged bank must preserve
+# every contextual entry and the DJ's fixed excerpt sources before packaging.
+set(BORE_TOUKEBOX_PS1 "" CACHE PATH "Integrated 127-song candidate directory")
+if(BORE_TOUKEBOX_PS1)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/tools/preserve_soundtrack.py"
+    "${BORE_TOUKEBOX_PS1}/SONGS.BIN" "${BORE_TOUKEBOX_PS1}/songs.inc")
+  execute_process(COMMAND python3 "${CMAKE_SOURCE_DIR}/tools/preserve_soundtrack.py" console
+    "${BORE_CONTENT_DIR}" "${BORE_TOUKEBOX_PS1}" RESULT_VARIABLE PRESERVE_RESULT)
+  if(NOT PRESERVE_RESULT EQUAL 0)
+    message(FATAL_ERROR "Refusing soundtrack regression")
+  endif()
+  configure_file("${BORE_TOUKEBOX_PS1}/SONGS.BIN" "${BORE_CONTENT_DIR}/SONGS.BIN" COPYONLY)
+  configure_file("${BORE_TOUKEBOX_PS1}/songs.inc" "${BORE_CONTENT_DIR}/songs.inc" COPYONLY)
+endif()
 target_include_directories(bore2 PRIVATE "${BORE_CONTENT_DIR}" src assets)
 target_compile_definitions(bore2 PRIVATE WALLS_DISC=1)   # (src/world.c: the wallpapers are the disc file WALLS.BIN, 22.7 KB less resident)
 if(NOT BORE_OPT)

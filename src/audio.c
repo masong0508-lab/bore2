@@ -425,7 +425,7 @@ void audio_jukebox_play(int i) {
     if (song_base < 0 || song_base >= REV_ADDR || !sidx[i].seq_sectors || sidx[i].seq_sectors > 18 ||
         sidx[i].smp_sectors > (u32)(REV_ADDR-song_base)/2048u ||
         sidx[i].smp_bytes > sidx[i].smp_sectors*2048u) return;
-    if(i>=SC_FIRST && i<LIVING_BANK_COUNT) {
+    if(i>=SC_FIRST && i<MUSIC_IMPORT_MAX) {
         area_load=audio_slice_begin(sidx[i].smp_sectors,sidx[i].seq_sectors);
         area_load_song=i;cur_song=i;play_frames=0;return;
     }
@@ -571,7 +571,7 @@ int  dj_pos(int d, int what) { Deck *k = &dk[d & 1]; return what == 0 ? k->ord -
 // ---- RADIO STATIONS: the songs grouped by feel; a radio, stereo or jukebox tunes one in ----
 static const char *const stNm[4] = { "BORE FM", "RAVE 101", "CHILL WAVE", "SPACE RADIO" };
 static const char *const stKey[4] = { "DIPPER|EXCUSES|CORA|BARRACHO|FLEXICODE|WINNER|CIGARETTE|ELM STREET|MARKET DAY",
-                                      "HOT DAMN|COCAINE|CYNICAL|EMERGENCY|AIM AND|CONDENSED|OHIO|OVER MY VOICE|SKATE NIGHT|PAVEMENT",
+                                      "HOT DAMN|COCAINE|CYNICAL|EMERGENCY|AIM AND|CONDENSED|OHIO|OVER MY VOICE|SKATE NIGHT|PAVEMENT|DUCK & COVER",
                                       "TREE|CLOUDS|SUNMAN|WHISTLER|CLOSER|HERE TODAY|LAST BUS|ROOFTOPS|ISLAND MORNING",
                                       "SPACE|MARS|BOMB|MAGIC|NURSERY|STAGED|AMIGA|QUICKBULLET|BLUE HOUR" };
 static int station = -1;
@@ -587,8 +587,8 @@ int audio_station(void) { return station; }
 void audio_station_play(int s) {
     station = s >= 0 && s < 4 ? s : -1;
     if (station < 0) { audio_jukebox_stop(); return; }
-    int pick[SC_FIRST], n = 0;
-    for (int i = 0; i < NSONGS && i < SC_FIRST; i++) if (in_station(station, i) && i != cur_song) pick[n++] = i;
+    int pick[MUSIC_CLASSIC_COUNT+1], n = 0;
+    for (int i = 0; i < NSONGS; i++) if (music_library_position(NSONGS,0,i)>=0 && in_station(station, i) && i != cur_song) pick[n++] = i;
     if (n) audio_jukebox_play(pick[rand() % n]);
 }
 void audio_jukebox_next(void) {
@@ -604,7 +604,7 @@ void audio_update(void) {
     play_frames++;
     if (songs[cur_song].stream) { st_feed(); if (st_done) audio_jukebox_next(); return; }
     if (dj_mode) return;
-    if (dk[0].laps > 0 && cur_song != 0 && cur_song < SC_FIRST) audio_jukebox_next();       // a song moves on when it has played once (THE DIPPER MAN, the title song, loops)
+    if (dk[0].laps > 0 && music_classic_playing(NSONGS,cur_song)) audio_jukebox_next();       // a song moves on when it has played once (THE DIPPER MAN, the title song, loops)
 }
 
 // ---- THE FILM'S SOUND: voice-over, score, crowd and foley on one small mixer (docs/FILM_MIX.md) ----

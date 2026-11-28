@@ -8,7 +8,7 @@ static u8 *load(const char *f, long *n) { FILE *F = fopen(f, "rb"); fseek(F, 0, 
 int main(int c, char **v) {
     long na, nb; u8 *A = load(v[1], &na), *B = load(v[2], &nb);
     int n = ((u32 *)A)[1], bad = 0; long total = 0;
-    static SeqDec d;
+    static SeqDec d; static unsigned char ring[4096]; d.ring = ring;
     for (int i = 0; i < n; i++) {
         u32 *ia = (u32 *)(A + 8 + i * 16), *ib = (u32 *)(B + 8 + i * 16);
         if (!ia[1]) continue;

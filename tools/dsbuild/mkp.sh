@@ -14,5 +14,10 @@ llvm-objcopy -O binary bore.elf bore.full; tail -c +2049 bore.full > bore.bin
 /tmp/dsb/bin/ndstool -c bore.nds -g BR2D 01 BORE2 -h 0x4000 -9 bore.bin -7 a7.bin -r9 0x02000000 -e9 0x02000800 -r7 0x02380000 -e7 0x02380000 >/dev/null
 # Shared per-checkout cache: the seven emulator builds reuse the same generated bank.
 python3 "$R/tools/neighborhood_music.py" handheld "$R/assets" "$R/.bore2-generated/handheld"
-python3 "$R/tools/dsbuild/addmusic.py" bore.nds "$R/.bore2-generated/handheld/dsmusic.bin"
+BANK="$R/.bore2-generated/handheld"
+if [ -n "${BORE_TOUKEBOX_DS:-}" ]; then
+    python3 "$R/tools/preserve_soundtrack.py" handheld "$BANK" "$BORE_TOUKEBOX_DS"
+    BANK="$BORE_TOUKEBOX_DS"
+fi
+python3 "$R/tools/dsbuild/addmusic.py" bore.nds "$BANK/dsmusic.bin"
 ls -la bore.nds
