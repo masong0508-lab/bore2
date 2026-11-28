@@ -91,7 +91,10 @@ def main(root):
             a, b, c = (load_playfield(root / f'{mode}_{f}.ppm') for f in (frame, frame + 1, frame + 2))
             unstable = temporal_tiles(a, b, c)
             cluster = largest_transient_region(unstable)
-            motion = sum(x != y for x, y in zip(a, b))
+            # 30-FPS rendering on 60-Hz video may repeat either adjacent
+            # pair. Require motion in A/B OR B/C, not a particular parity.
+            motion = max(sum(x != y for x, y in zip(a, b)),
+                         sum(x != y for x, y in zip(b, c)))
             samples.append({'mode': mode, 'frames': [frame, frame + 1, frame + 2],
                             'consecutive_changed_channels': motion,
                             'isolated_transient_tiles': len(unstable),
