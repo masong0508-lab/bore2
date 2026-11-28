@@ -663,8 +663,8 @@ static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
     DsLotShell s;
     if(bm_gen<7||r7_bx<0||!ds_lot_shell(b,p,r7_bx,r7_by,&s))return 0;
     int boxes=1+ds_shell_valid(s.wing)+ds_shell_valid(s.loft);
-    int perbox=far_lod==2?20:10;
-    if(!ds_world_far_budget(polys+boxes*perbox)||(gxb&&gxn+boxes*(far_lod==2?250:125)+32>=gx_cap))return 1;
+    int quota=ds_proxy_shell_quota(polys,gxb?gx_cap-gxn:-1,far_lod,boxes);
+    if(!quota)return 1;
     int sty,pit,col;roof_dice(r7_bx*BM_BLK+s.body.x0+BM_LOT0,
         r7_by*BM_BLK+s.body.z0+BM_LOT0,s.body.x1-s.body.x0,s.body.z1-s.body.z0,
         ds_shell_valid(s.loft),p,&sty,&pit,&col);
@@ -680,8 +680,14 @@ static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
     u16 rc=ROOFC[col%6];
     int top=-DS_PROXY_HEIGHT;
     ds_proxy_box(s.body,ox,oz,0,top,wc,rc,tex);
-    ds_proxy_box(s.wing,ox,oz,0,top,wc,rc,tex);
-    ds_proxy_box(s.loft,ox,oz,top,2*top,wc,rc,tex);
+    if(quota>1){
+        if(ds_shell_valid(s.wing))ds_proxy_box(s.wing,ox,oz,0,top,wc,rc,tex);
+        else ds_proxy_box(s.loft,ox,oz,top,2*top,wc,rc,tex);
+    }
+    if(quota>2)ds_proxy_box(s.loft,ox,oz,top,2*top,wc,rc,tex);
+    /* A partial shell must not grow a floating roof or consume reserve
+       intended for the next lot's essential exterior. */
+    if(quota<boxes)return 1;
     DsShellRect lower=s.body;
     if(ds_shell_valid(s.loft)){
         if(s.north)lower.z1=s.loft.z0;else lower.z0=s.loft.z1;
