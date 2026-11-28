@@ -47,12 +47,12 @@ def enc(lib,pcm):
     n=lib.content_spu_encode(q.ctypes.data,len(q),out)
     assert 0<n<=len(out) and n%16==0 and out[n-15]&1
     return bytes(out[:n])
-def song_block(x,lib):
+def song_block(x,lib,sample_limit=SAMPLE_LIMIT):
     orig=[np.frombuffer(b,np.int8).astype(float)/128 for b in x["samples"]]
     n=len(orig);rs=[0]*n;patches=[enc(lib,v) if len(v) else b'' for v in orig]
     # Reduce only the largest instruments when required; never shorten a
     # phrase, remove an instrument, or change a note to fit sound memory.
-    while sum(map(len,patches))>SAMPLE_LIMIT:
+    while sum(map(len,patches))>sample_limit:
         i=max((i for i in range(n) if patches[i] and rs[i]+1<len(RATE_STEPS)),key=lambda i:len(patches[i]),default=-1)
         if i<0:raise RuntimeError("SPU sample memory exhausted: "+x["meta"]["title"])
         rs[i]+=1;a,b=RATE_STEPS[rs[i]]
@@ -95,15 +95,57 @@ def song_block(x,lib):
                     ons+=1
                 at+=3
         assert row==nrows
+    # Consolidate the densely sequenced Winner's adjacent orders. Its 206
+    # 64-row patterns waste space in the packed tables; keep the intro/loop
+    # split exactly, and preserve every source event including releases.
+    order=x["order"];rows=x["rows"];po=x["off"];loop=x["loop"]
+    if x["meta"]["id"]=="winner_koala":
+        grid=x["grid"]
+        split=sum(rows[i] for i in order[:loop])
+        rows=[];po=[];order=[];ev=bytearray()
+        voices={v:i for i,v in enumerate(x["vt"])}
+        def append_part(part):
+            for begin in range(0,len(part),1024):
+                block=part[begin:begin+1024]
+                order.append(len(rows));rows.append(len(block));po.append(len(ev))
+                run=0
+                for events in block:
+                    if not events:
+                        run+=1
+                        if run==127:ev.append(255);run=0
+                        continue
+                    if run:ev.append(128|run);run=0
+                    ev.append(len(events))
+                    for ch,ins,bus,nt,vol in events:
+                        v=voices[ch|(ins<<4)|(bus<<9)]
+                        w=(v&255)|((127 if nt==96 else nt)<<8)|(vol<<15)|((v>>8)<<22)
+                        ev.extend(w.to_bytes(3,"little"))
+                if run:ev.append(128|run)
+        append_part(grid[:split]);loop=len(order);append_part(grid[split:])
+        assert sum(rows)==len(grid) and sum(rows[:loop])==split
+        decoded=[]
+        for nrows,p in zip(rows,po):
+            end=len(decoded)+nrows
+            while len(decoded)<end:
+                h=ev[p];p+=1
+                if h&128:decoded.extend([] for _ in range(h&127));continue
+                row=[]
+                for _ in range(h):
+                    w=int.from_bytes(ev[p:p+3],"little");p+=3
+                    v=x["vt"][(w&255)|((w>>22)<<8)];nt=(w>>8)&127
+                    row.append((v&15,(v>>4)&31,(v>>9)&7,96 if nt==127 else nt,(w>>15)&127))
+                decoded.append(row)
+            assert len(decoded)==end
+        assert decoded==grid
     b=bytearray(80);o={}
     def put(k,v):
         b.extend(bytes((-len(b))%4));o[k]=len(b);b.extend(v)
-    put("order",bytes(x["order"]));put("rows",pack(str(len(x["rows"]))+"H",*x["rows"]))
-    put("patoff",pack(str(len(x["off"]))+"I",*x["off"]));put("vt",pack(str(len(x["vt"]))+"H",*x["vt"]))
+    put("order",bytes(order));put("rows",pack(str(len(rows))+"H",*rows))
+    put("patoff",pack(str(len(po))+"I",*po));put("vt",pack(str(len(x["vt"]))+"H",*x["vt"]))
     put("pitch",pack(str(len(pitches))+"H",*pitches));put("smpoff",pack(str(n)+"I",*offsets))
     put("bus",bytes(x["bl"]+x["br"]));put("ev",ev)
     sec=len(x["grid"])*(x["rowN"]+x["rfr"]/256)/18157
-    struct.pack_into("<20I",b,0,0x31515342,len(x["order"]),x["loop"],x["rowN"],x["rfr"],len(x["rows"]),n,len(x["vt"]),len(ev),len(smp),round(sec),*[o[k] for k in ("order","rows","patoff","vt","pitch","smpoff","bus","ev")],0)
+    struct.pack_into("<20I",b,0,0x31515342,len(order),loop,x["rowN"],x["rfr"],len(rows),n,len(x["vt"]),len(ev),len(smp),round(sec),*[o[k] for k in ("order","rows","patoff","vt","pitch","smpoff","bus","ev")],0)
     source_ons=sum(nt<96 for row in x["grid"] for _,_,_,nt,_ in row)
     source_offs=sum(nt==96 for row in x["grid"] for _,_,_,nt,_ in row)
     # Source patterns may be repeated: compare exact flattened playback in
@@ -156,7 +198,7 @@ def main():
     existing=bank_records((base/"SONGS.BIN").read_bytes());old_ds=ds_records((base/"dsmusic.bin").read_bytes())
     inc=(base/"songs.inc").read_text();assert len(existing)==len(old_ds)==52
     oldnames=set(re.findall(r'\{\s*\d+,\s*"([^"]+)"',inc))
-    records=[];report=[]
+    records=[];handheld=[];report=[]
     with tempfile.TemporaryDirectory() as d:
         d=Path(d);dll=d/"spu.so"
         subprocess.run(["cc","-O2","-shared","-fPIC",str(ROOT/"tools/content_spu.c"),"-o",str(dll)],check=True)
@@ -164,17 +206,28 @@ def main():
         for sid in IDS:
             x=g.get(sid);assert name(x["meta"]["title"]) not in oldnames
             r,m=song_block(x,lib);records.append(r);report.append(m)
+            # DS uses a single 296 KiB song buffer including the event list.
+            # Retain the higher console rates independently; account for
+            # the flattened event list before choosing the handheld budget.
+            overhead=m["note_ons"]*8+m["note_offs"]*3+16384
+            ds_budget=min(SAMPLE_LIMIT,max(64000,int((0x4a000-overhead)/0.90)))
+            dr,dm=song_block(x,lib,ds_budget)
+            handheld.append(dr);m["ds_sample_rate_ratios"]=dm["sample_rate_ratios"]
         raw=d/"raw.bin";packed=d/"packed.bin";raw.write_bytes(bank_write(records))
         subprocess.run([sys.executable,str(ROOT/"tools/pack_songs.py"),str(raw),str(packed)],check=True)
         exe=d/"seqcheck";subprocess.run(["cc","-O2","-I",str(ROOT/"src"),str(ROOT/"test/seqcheck.c"),"-o",str(exe)],check=True)
         subprocess.run([str(exe),str(raw),str(packed)],check=True)
         converted=bank_records(packed.read_bytes())
-        assert all(0<len(s)<=SEQ_LIMIT and n<=SAMPLE_LIMIT for s,_,n in converted)
+        assert all(0<len(s)<=SEQ_LIMIT and n<=SAMPLE_LIMIT for s,_,n in converted),[(len(s),n) for s,_,n in converted]
         addrows="".join('    { %d, "%s", "%s", 1, 0, 0 },\n'%(m["seconds"],name(m["title"]),name(m["artist"])) for m in report)
         subinc=d/"songs.inc";subinc.write_text("static const SongRow songs[] = {\n"+addrows+"};\n")
         subprocess.run(["cc","-O2","-shared","-fPIC",str(ROOT/"tools/dsmusic/adpcm.c"),"-o","/tmp/adpcm.so"],check=True)
+        dsraw=d/"dsraw.bin";dspacked=d/"dspacked.bin"
+        dsraw.write_bytes(bank_write(handheld))
+        subprocess.run([sys.executable,str(ROOT/"tools/pack_songs.py"),str(dsraw),str(dspacked)],check=True)
+        subprocess.run([str(exe),str(dsraw),str(dspacked)],check=True)
         ds=d/"ds.bin"
-        subprocess.run([sys.executable,str(ROOT/"tools/dsmusic/mk_dsmusic.py"),str(packed),str(subinc),str(ds)],check=True)
+        subprocess.run([sys.executable,str(ROOT/"tools/dsmusic/mk_dsmusic.py"),str(dspacked),str(subinc),str(ds)],check=True)
         new_ds=ds_records(ds.read_bytes())
         for i,m in enumerate(report):
             m.update(check_ds(new_ds[i],m),console_sequence_bytes=len(converted[i][0]),id_in_bore2=52+i)
@@ -184,6 +237,16 @@ def main():
         before,after=inc.rsplit("};",1)
         newinc=re.sub(r"#define NSONGS 52\b","#define NSONGS 55",before)+addrows+"};"+after
         (a.out/"SONGS.BIN").write_bytes(full);(a.out/"songs.inc").write_text(newinc);(a.out/"dsmusic.bin").write_bytes(dfull)
+    # The GBA Winner has a separate 56-phrase vocal overlay beyond its XM
+    # bank. Preserve it and its exact cue timing; it is NOT yet mixed into
+    # these native sequences, and the staged bank is not a final vocal mix.
+    vsrc=a.gba/"tools/corporations/digital/vocals.adp"
+    vcues=a.gba/"source/winner_vocals.h"
+    assert vsrc.is_file() and vcues.is_file()
+    (a.out/"winner-original-vocals.adp").write_bytes(vsrc.read_bytes())
+    (a.out/"winner-vocal-cues.h").write_bytes(vcues.read_bytes())
+    assert "#define WINNER_VOCAL_CUES 56" in vcues.read_text()
+    report[0]["vocal_overlay"]={"phrases":56,"source_sha256":sha(vsrc.read_bytes()),"status":"archived; target mixer integration required"}
     # Existing full GBA hidden stream is archived unchanged, not mislabeled
     # as a playable DS/SPU sequence. Do not remove the source from either game.
     archived=g.catalog.get("corporations")
