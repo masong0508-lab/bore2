@@ -29,8 +29,14 @@ jobs:
         run: python tools/sync_gba_toukebox.py gba-source staged-toukebox
       - name: Render all original Winner vocal phrases and check native stereo stream
         run: python tools/render_winner_reference.py gba-source staged-toukebox
+      - name: Build unchanged contextual music and compose port-specific candidate banks
+        run: |
+          python tools/neighborhood_music.py both assets generated-music
+          python tools/compose_toukebox_candidate.py generated-music staged-toukebox port-candidate
       - uses: actions/upload-artifact@v4
         with:
           name: bore2-toukebox-native-bank-candidate
-          path: staged-toukebox/
+          path: |
+            staged-toukebox/
+            port-candidate/
           if-no-files-found: error
