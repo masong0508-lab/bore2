@@ -1,7 +1,7 @@
 name: BORE 2 full-content soundtrack integration candidate
 on:
   pull_request:
-    paths: ['tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/band_score_guard.py', 'tools/verify_packaged_music.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', '.github/workflows/toukebox-integration.yml']
+    paths: ['tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/band_score_guard.py', 'tools/verify_packaged_music.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', 'test/ps1_stream_motion.sh', 'test/ps1_stack_headroom.py', '.github/workflows/toukebox-integration.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -84,7 +84,8 @@ jobs:
           python3 tools/verify_packaged_music.py ps1 "$P/SONGS.BIN" build/bore2.bin build/BORE2.chd
           python3 tools/verify_packaged_music.py ps1 "$P/SONGS.BIN" build/bore2_base.bin build/BORE2-base.chd
           mipsel-none-elf-size -A build/bore2.elf
-          mipsel-none-elf-nm build/bore2.elf | grep -E ' (_end|__end__)$'
+          mipsel-none-elf-nm --defined-only --print-size build/bore2.elf > build/recovery-symbols.txt
+          python3 test/ps1_stack_headroom.py build/recovery-symbols.txt | tee build/recovery-memory.txt
       - uses: actions/upload-artifact@v4
         with:
           name: BORE2-PS1-full-content-unverified-candidate
@@ -92,6 +93,7 @@ jobs:
             build/BORE2.chd
             build/BORE2-base.chd
             build/packs/*.ppf
+            build/recovery-memory.txt
             candidate-package/port-candidate/port-candidate.json
           if-no-files-found: error
   ds-disc:
@@ -119,3 +121,43 @@ jobs:
             out/bore.nds
             candidate-package/port-candidate/port-candidate.json
           if-no-files-found: error
+
+  ps1-runtime:
+    needs: native-banks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-content-127-bank-candidate
+          path: candidate-package
+      - name: Restore PS1 compiler and OpenBIOS emulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
+          sudo mkdir -p /home/claude/tools /opt/psn00bsdk
+          sudo chown -R "${USER}:${USER}" /home/claude/tools /opt/psn00bsdk
+          sudo chown "${USER}:${USER}" /opt
+          bash tools/perf/restore.sh
+      - name: Replay real stock-RAM PS1 world with integrated 127-track bank
+        timeout-minutes: 25
+        run: |
+          export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
+          bash test/ps1_stream_motion.sh "$PWD/out-recovery-runtime"
+      - name: Preserve runtime evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovery-ps1-stock-runtime-evidence
+          path: |
+            out-recovery-runtime/stream_motion_results.json
+            out-recovery-runtime/anchor_*.png
+            out-recovery-runtime/shots/**/*.png
+            out-recovery-runtime/route.txt
+            out-recovery-runtime/memory.txt
+            out-recovery-runtime/symbols.txt
+            out-recovery-runtime/config.log
+            out-recovery-runtime/build.log
+            out-recovery-runtime/emulate.log
+          if-no-files-found: warn
