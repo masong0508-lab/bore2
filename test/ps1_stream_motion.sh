@@ -14,11 +14,35 @@ rm -f "$OUT/stream_motion_results.json" "$OUT/ram.bin" "$OUT/symbols.txt"
 mkdir -p "$OUT/shots"
 find "$OUT/shots" -name 'frame_*.png' -type f -delete
 BD="$OUT/build"
-cmake -S "$ROOT" -B "$BD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+# Default remains the historical baseline. Candidate CI must use its exact bank.
+BANK_ARGS=()
+if [ -n "${BORE_TOUKEBOX_PS1:-}" ]; then
+  test -s "$BORE_TOUKEBOX_PS1/SONGS.BIN" && test -s "$BORE_TOUKEBOX_PS1/songs.inc"
+  BANK_ARGS+=("-DBORE_TOUKEBOX_PS1=$BORE_TOUKEBOX_PS1")
+fi
+cmake -S "$ROOT" -B "$BD" -G Ninja -DCMAKE_BUILD_TYPE=Release "${BANK_ARGS[@]}" \
  -DCMAKE_TOOLCHAIN_FILE="$SDK/lib/libpsn00b/cmake/sdk.cmake" \
  -DPSN00BSDK_TC="$SDK" -DCMAKE_C_FLAGS="-DAUTO_CITY=1" >"$OUT/config.log" 2>&1 || { tail -75 "$OUT/config.log";exit 2; }
 cmake --build "$BD" --target iso -j 4 >"$OUT/build.log" 2>&1 || { tail -90 "$OUT/build.log";exit 2; }
 test -s "$BD/bore2.cue" && test -s "$BD/bore2.bin" && test -s "$BD/bore2.elf"
+if [ -n "${BORE_TOUKEBOX_PS1:-}" ]; then
+  cmp "$BORE_TOUKEBOX_PS1/SONGS.BIN" "$BD/content/SONGS.BIN"
+  cmp "$BORE_TOUKEBOX_PS1/songs.inc" "$BD/content/songs.inc"
+  PYTHONPATH="$ROOT/tools" python3 - "$BORE_TOUKEBOX_PS1/SONGS.BIN" "$BD/bore2.bin" <<'PY'
+import hashlib, sys
+from pathlib import Path
+from packs import iso_files
+bank = Path(sys.argv[1]).read_bytes()
+raw = Path(sys.argv[2]).read_bytes()
+lba, n = iso_files(raw)['SONGS.BIN']
+if n != len(bank):
+    raise SystemExit("Runtime disc soundtrack size mismatch")
+actual = b''.join(raw[i*2352+24:i*2352+2072] for i in range(lba,lba+(n+2047)//2048))[:n]
+if actual != bank:
+    raise SystemExit("Runtime disc soundtrack differs from candidate")
+print("Runtime replay candidate bank:", hashlib.sha256(bank).hexdigest())
+PY
+fi
 mipsel-none-elf-nm --defined-only --print-size "$BD/bore2.elf" >"$OUT/symbols.txt"
 python3 "$ROOT/test/ps1_stack_headroom.py" "$OUT/symbols.txt" | tee "$OUT/memory.txt"
 PYTHONPATH="$ROOT/test" python3 "$ROOT/test/ps1_stream_motion.py" route "$OUT"
