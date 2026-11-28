@@ -28,6 +28,34 @@ static void room(unsigned char *hw, unsigned char *vw, int n,
     }
 }
 int main(void) {
+    /* A 13x13 plan has 42 complete words and one remaining cell. Every
+     * material edit, including the southeast corner, must invalidate
+     * both static floor and furniture cache signatures. */
+    {
+        unsigned char storage[13 * 13 + 4] = {0};
+        unsigned char *fl = storage + 1;
+        unsigned base = ds_floor_signature(2166136261u, fl, 13 * 13);
+        for (unsigned i = 0; i < 13 * 13; ++i) {
+            fl[i] = 5;
+            assert(ds_floor_signature(2166136261u, fl, 13 * 13) != base);
+            fl[i] = 0;
+        }
+        storage[0] = 99;
+        storage[13 * 13 + 1] = 99;
+        assert(ds_floor_signature(2166136261u, fl, 13 * 13) == base);
+        assert(ds_floor_signature(123u, fl, 0) == 123u);
+        /* All four possible tail lengths; bytes past the limit must
+         * not accidentally affect the signature. */
+        for (unsigned n = 1; n <= 7; ++n) {
+            unsigned before = ds_floor_signature(123u, fl, n);
+            fl[n] = 7;
+            assert(ds_floor_signature(123u, fl, n) == before);
+            fl[n] = 0;
+            fl[n - 1] = 7;
+            assert(ds_floor_signature(123u, fl, n) != before);
+            fl[n - 1] = 0;
+        }
+    }
     DsPreviewKey key={12,34,8,1,1,1234},other=key;
     assert(ds_preview_key_equal(key,other));
     other.x++;assert(!ds_preview_key_equal(key,other));other=key;
