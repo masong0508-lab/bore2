@@ -5660,6 +5660,16 @@ static void ds_tour(void) {
           if (pk >= 0) { for (int i = 0; i < nsim; i++) { Sim *m = &sims[i]; m->need[2] = 10; m->need[0] = 10; m->need[4] = 10; m->need[5] = 10; if (i) { m->x = m->tx = m->wx = 0; m->y = m->ty = m->wy = 0; } } sims[0].x = sims[0].tx = sims[0].wx = objs[pk].x * 16; sims[0].y = sims[0].ty = sims[0].wy = objs[pk].y * 16; start_act(&sims[0], pk, -1); } }
 #endif
         live_pitch = DS_TOUR_CAM; live_dist = DS_TOUR_DIST; yaw_t = live_yaw = DS_TOUR_YAW; cam_free = 0; }
+#ifdef DS_TOUR_SWEEP
+    /* Test-only native camera sweep, not an alteration to ordinary play.
+     * Exercise rendering/cache updates THROUGH each 40-vblank house tour,
+     * rather than only photographing three stationary camera positions. */
+    if (tour_k) {
+        int phase = (int)(vbl_n - last);
+        if (phase > 39) phase = 39;
+        yaw_t = live_yaw = (s16)(DS_TOUR_YAW + phase * 96);
+    }
+#endif
 }
 #endif
 #ifdef DS_T7_AUDIT
