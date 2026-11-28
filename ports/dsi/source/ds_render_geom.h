@@ -1,5 +1,22 @@
 #ifndef BORE2_DS_RENDER_GEOM_H
 #define BORE2_DS_RENDER_GEOM_H
+/* Ground-floor cache key: retain the four-byte mixing granularity without
+ * assuming a u32-aligned floor array or omitting its trailing 13*13th cell.
+ * Byte packing is explicit so the key is stable on the ARM9 and host tests.
+ * Only the cache key changes; floor materials and serialized data do not. */
+static inline unsigned ds_floor_signature(unsigned h, const unsigned char *fl,
+                                          unsigned count)
+{
+    while (count >= 4) {
+        unsigned word = (unsigned)fl[0] | ((unsigned)fl[1] << 8) |
+                        ((unsigned)fl[2] << 16) | ((unsigned)fl[3] << 24);
+        h = (h ^ word) * 16777619u;
+        fl += 4;
+        count -= 4;
+    }
+    while (count--) h = (h ^ (unsigned)*fl++) * 16777619u;
+    return h;
+}
 /* Integer-only DS lot geometry: adjacent floors must meet exactly, never
  * overlap coplanarly. Origin is LOTN, with two tiles per build cell. */
 static void ds_floor_bounds(int x, int y, int w, int d, int tile, int origin,
