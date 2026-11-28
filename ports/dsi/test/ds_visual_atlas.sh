@@ -29,7 +29,7 @@ SHOTS='345,346,347,385,386,387,425,426,427'
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
-    flags="-DDSTEST -DDS_TOUR -DDS_TOUR_ONE=0 -DDS_TOUR_MID=0"
+    flags="-DDSTEST -DDS_TOUR -DDS_TOUR_SWEEP -DDS_TOUR_ONE=0 -DDS_TOUR_MID=0"
     if [ "$mode" = always ]; then flags="$flags -DDS_TOUR_ROOF"; fi
     if ! OUT="$B" XTRA="$flags" bash "$R/tools/dsbuild/mkp.sh" >"$D/build-$mode.log" 2>&1; then
         echo "$mode ROM build failed:" >&2
