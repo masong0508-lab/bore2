@@ -13,19 +13,29 @@ static void ds_floor_bounds(int x, int y, int w, int d, int tile, int origin,
 /* No eaves where a roof section touches any other enclosed cell. This keeps
  * greedy roof rectangles from interpenetrating at joins and taller wings. */
 enum { DS_ROOF_WEST, DS_ROOF_EAST, DS_ROOF_NORTH, DS_ROOF_SOUTH };
-static int ds_roof_eave_clear(const unsigned char *occupied, int size,
-                              int x, int y, int w, int d, int side)
+/* A lower adjoining garage or wing must not suppress the HIGHER
+ * section's exposed eave. Equal/higher adjoining roofs still block an
+ * overhang so two pitched surfaces do not overlap at the same height.
+ * The roof-height scratch grid uses bit 7 for already-visited cells;
+ * ignore it or the result depends on rectangle traversal order. */
+static int ds_roof_eave_clear(const unsigned char *occupied,
+                              const unsigned char *heights, int size,
+                              int x, int y, int w, int d, int level, int side)
 {
     if (side == DS_ROOF_WEST || side == DS_ROOF_EAST) {
         int xx = side == DS_ROOF_WEST ? x - 1 : x + w;
         if (xx < 0 || xx >= size) return 1;
-        for (int yy = y; yy < y + d; ++yy)
-            if (occupied[yy * size + xx]) return 0;
+        for (int yy = y; yy < y + d; ++yy) {
+            int k = yy * size + xx;
+            if (occupied[k] && (heights[k] & 0x7f) >= level) return 0;
+        }
     } else {
         int yy = side == DS_ROOF_NORTH ? y - 1 : y + d;
         if (yy < 0 || yy >= size) return 1;
-        for (int xx = x; xx < x + w; ++xx)
-            if (occupied[yy * size + xx]) return 0;
+        for (int xx = x; xx < x + w; ++xx) {
+            int k = yy * size + xx;
+            if (occupied[k] && (heights[k] & 0x7f) >= level) return 0;
+        }
     }
     return 1;
 }
