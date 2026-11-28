@@ -570,7 +570,7 @@ int  dj_pos(int d, int what) { Deck *k = &dk[d & 1]; return what == 0 ? k->ord -
 // ---- RADIO STATIONS: the songs grouped by feel; a radio, stereo or jukebox tunes one in ----
 static const char *const stNm[4] = { "BORE FM", "RAVE 101", "CHILL WAVE", "SPACE RADIO" };
 static const char *const stKey[4] = { "DIPPER|EXCUSES|CORA|BARRACHO|FLEXICODE|WINNER|CIGARETTE|ELM STREET|MARKET DAY",
-                                      "HOT DAMN|COCAINE|CYNICAL|EMERGENCY|AIM AND|CONDENSED|OHIO|OVER MY VOICE|SKATE NIGHT|PAVEMENT",
+                                      "HOT DAMN|COCAINE|CYNICAL|EMERGENCY|AIM AND|CONDENSED|OHIO|OVER MY VOICE|SKATE NIGHT|PAVEMENT|DUCK & COVER",
                                       "TREE|CLOUDS|SUNMAN|WHISTLER|CLOSER|HERE TODAY|LAST BUS|ROOFTOPS|ISLAND MORNING",
                                       "SPACE|MARS|BOMB|MAGIC|NURSERY|STAGED|AMIGA|QUICKBULLET|BLUE HOUR" };
 static int station = -1;
@@ -586,16 +586,22 @@ int audio_station(void) { return station; }
 void audio_station_play(int s) {
     station = s >= 0 && s < 4 ? s : -1;
     if (station < 0) { audio_jukebox_stop(); return; }
-    int pick[SC_FIRST], n = 0;
-    for (int i = 0; i < NSONGS && i < SC_FIRST; i++) if (in_station(station, i) && i != cur_song) pick[n++] = i;
+    int pick[NSONGS], n = 0;
+    for (int i = 0; i < NSONGS; i++) if ((i < SC_FIRST || i >= SC_FIRST+SC_N) && in_station(station, i) && i != cur_song) pick[n++] = i;
     if (n) audio_jukebox_play(pick[rand() % n]);
 }
 void audio_jukebox_next(void) {
     if (station >= 0) { audio_station_play(station); return; }
-    int library = NSONGS >= SC_FIRST + SC_N ? SC_FIRST : NSONGS;
+    // New public imports append after the fixed area/venue IDs. Keep the
+    // area music out of the normal song rotation without renumbering it.
+    int extended = NSONGS > SC_FIRST + SC_N;
+    int library = extended ? NSONGS-SC_N : NSONGS >= SC_FIRST+SC_N ? SC_FIRST : NSONGS;
     if (!library) return;
-    int n = shuffle ? (int)(rand() % library) : (cur_song + 1) % library;
-    if (shuffle && n == cur_song) n = (n + 1) % library;
+    int cur = cur_song;
+    if (extended && cur>=SC_FIRST) cur = cur>=SC_FIRST+SC_N ? cur-SC_N : -1;
+    int n = shuffle ? (int)(rand() % library) : (cur+1) % library;
+    if (shuffle && n == cur) n = (n + 1) % library;
+    if (extended && n>=SC_FIRST) n+=SC_N;
     audio_jukebox_play(n);
 }
 void audio_update(void) {
@@ -604,9 +610,13 @@ void audio_update(void) {
     if (dj_mode) { dj_pump(); if (cur_song < 0) return; }
     if (cur_song < 0) return;
     play_frames++;
-    if (songs[cur_song].stream) { st_feed(); if (st_done) audio_jukebox_next(); return; }
+    if (songs[cur_song].stream) {
+        int v=0x3fff*music_vol/320;
+        SPU_CH_VOL_L(0)=SPU_CH_VOL_R(1)=v;
+        st_feed(); if (st_done) audio_jukebox_next(); return;
+    }
     if (dj_mode) return;
-    if (dk[0].laps > 0 && cur_song != 0 && cur_song < SC_FIRST) audio_jukebox_next();       // a song moves on when it has played once (THE DIPPER MAN, the title song, loops)
+    if (dk[0].laps > 0 && cur_song != 0 && (cur_song < SC_FIRST || cur_song >= SC_FIRST+SC_N)) audio_jukebox_next();       // a song moves on when it has played once (THE DIPPER MAN, the title song, loops)
 }
 
 // ---- THE FILM'S SOUND: voice-over, score, crowd and foley on one small mixer (docs/FILM_MIX.md) ----
