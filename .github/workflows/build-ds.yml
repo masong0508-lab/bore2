@@ -41,6 +41,8 @@ jobs:
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/roof_profile_test.c -o /tmp/roof_profile && /tmp/roof_profile
       - name: Test DS floor and roof geometry
         run: cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_render_geom_test.c -o /tmp/ds_render_geom_test && /tmp/ds_render_geom_test
+      - name: Unit test temporal screenshot flicker detector
+        run: python3 ports/dsi/test/ds_temporal_flicker.py --self-test
       - name: Test handheld and console aspiration regressions
         run: python3 test/wants_regression.py
       - name: Verify bounded audio transfers and stop acknowledgements
@@ -168,6 +170,7 @@ jobs:
           path: |
             out-visual/*.ppm
             out-visual/visual_atlas_results.json
+            out-visual/temporal_flicker_results.json
             out-visual/build-*.log
             out-visual/emulate-*.log
           if-no-files-found: warn
