@@ -2741,10 +2741,10 @@ static void roof_draw(int top) {   // (D82) a roof over each rectangle of the bu
             ds_floor_bounds(x, y, w, d, T, LOTN, &X0, &Z0, &X1, &Z1);
             /* Eaves only on EXPOSED borders. Overhang on an internal
              * join made two pitched roofs occupy the same depth plane. */
-            if (ds_roof_eave_clear(&bld_id[0][0], GN, x, y, w, d, DS_ROOF_WEST)) X0 -= T / 3;
-            if (ds_roof_eave_clear(&bld_id[0][0], GN, x, y, w, d, DS_ROOF_EAST)) X1 += T / 3;
-            if (ds_roof_eave_clear(&bld_id[0][0], GN, x, y, w, d, DS_ROOF_NORTH)) Z0 -= T / 3;
-            if (ds_roof_eave_clear(&bld_id[0][0], GN, x, y, w, d, DS_ROOF_SOUTH)) Z1 += T / 3;
+            if (ds_roof_eave_clear(&bld_id[0][0], &dn[0][0], GN, x, y, w, d, lv, DS_ROOF_WEST)) X0 -= T / 3;
+            if (ds_roof_eave_clear(&bld_id[0][0], &dn[0][0], GN, x, y, w, d, lv, DS_ROOF_EAST)) X1 += T / 3;
+            if (ds_roof_eave_clear(&bld_id[0][0], &dn[0][0], GN, x, y, w, d, lv, DS_ROOF_NORTH)) Z0 -= T / 3;
+            if (ds_roof_eave_clear(&bld_id[0][0], &dn[0][0], GN, x, y, w, d, lv, DS_ROOF_SOUTH)) Z1 += T / 3;
             int ry = -40 - WHF * (lv + 1);
             roof_shape(X0, Z0, X1, Z1, ry, b->sty,
                        PIT[b->pit < 3 ? b->pit : 1], ROOFC[b->col % 6], wc); } }
