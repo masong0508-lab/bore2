@@ -2816,7 +2816,16 @@ static int roof_seen(int top) {   // (D39, from roof_draw) 0: Cutaway hides the 
 }
 static int obj_far(const Obj *o) { ob_x = tl(o->x * 2) + T / 6; ob_z = tl(o->y * 2) + T / 6; return mode == M_LIVE && lod_far(); }
 static void draw_build(int yaw) {   // (D39) dpass 1: the still part (recorded once), 2: what moves (every frame), 0: both
-    int st = dpass == 0 || dpass == 1, mv = dpass == 0 || dpass == 2, wd = dpass == 0 || dpass == 3, it = dpass == 0 || dpass == 4;   // (D41: 1 the lot's build, 4 its things, 3 the world round it, 2 what moves)
+    int st = dpass == 0 || dpass == 1, mv = dpass == 0 || dpass == 2, wd = dpass == 0 || dpass == 3, it = dpass == 0 || dpass == 4;
+#if defined(DSTEST)
+    /* Test telemetry describes the most recently built world display list,
+     * not the cumulative number of shells emitted since game startup.
+     * Cached lists retain their last values until they are rebuilt. */
+    if (wd && mode == M_LIVE) {
+        ds_proxy_shells = 0;
+        ds_proxy_triangles = 0;
+    }
+#endif   // (D41: 1 the lot's build, 4 its things, 3 the world round it, 2 what moves)
     int lawn7 = t7() && ((nb[1][1].lot >= LOT_HOUSE && nb[1][1].lot <= LOT_TWO) || nb[1][1].lot == LOT_PARK);   // (D80: version 7, as the PS1: a home's yard and a park are lawn even in a dry town)
     u16 lawn = land_col(lawn7 ? BT_GRASS : nb[1][1].terrain);
     if (dpass == 3) goto world;
