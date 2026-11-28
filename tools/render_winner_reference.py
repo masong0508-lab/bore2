@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render BORE 1's actual Winner score and original singer to a PS1 stream.
-The reference follows the source row clock, pitch anchors, pan, releases,
+The reference and PS1 stream follow the source row clock, pitch anchors, pan, releases,
 two vocal slots and room/limiter. It is a host reference, not a hardware
 capture; the native PS1 stream still needs emulator playback verification.
 The sequenced DS candidate is deliberately unchanged pending vocal playback.
@@ -123,6 +123,36 @@ void winner_room(const int32_t *in,int n,int16_t *out) {
 }
 """
 
+def make_stream(lib, pcm):
+    """Encode the full mix using the existing 4 KiB L/R SPU stream format."""
+    frames_per_chunk=4096//16*28
+    chunks=(len(pcm)+frames_per_chunk-1)//frames_per_chunk
+    padded=np.zeros((chunks*frames_per_chunk,2),dtype=np.int16)
+    padded[:len(pcm)]=pcm
+    channels=[];snr=[]
+    for ch in range(2):
+        q=np.ascontiguousarray(padded[:,ch])
+        buf=(C.c_uint8*(chunks*4096))()
+        n=lib.content_spu_encode(q.ctypes.data,len(q),buf)
+        assert n==chunks*4096
+        # Independent native-format decode checks every frame, including
+        # the final partial chunk. Clear no flags until after this check.
+        dec=np.empty(len(q),dtype=np.int16)
+        assert lib.spu_decode(buf,n,dec.ctypes.data)==len(q)
+        ref=q[:len(pcm)].astype(np.float64)
+        err=ref-dec[:len(pcm)]
+        db=10*np.log10(np.sum(ref*ref)/max(1,np.sum(err*err)))
+        assert db>18,(ch,db)
+        snr.append(float(db))
+        b=bytearray(buf)
+        for off in range(0,len(b),16): b[off+1]=0
+        for k in range(chunks):b[(k+1)*4096-15]=3
+        channels.append(b)
+    stream=b"".join(bytes(c[k*4096:(k+1)*4096]) for k in range(chunks) for c in channels)
+    assert len(stream)==8192*chunks
+    assert 0<=chunks*frames_per_chunk-len(pcm)<frames_per_chunk
+    return stream,chunks,snr
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("gba",type=Path);ap.add_argument("staged",type=Path)
@@ -135,9 +165,11 @@ def main():
     mix=music+vocals[:,None]
     with tempfile.TemporaryDirectory() as td:
         td=Path(td);src=td/"room.c";src.write_text(ROOM_C)
-        dll=td/"mix.so";subprocess.run(["cc","-O2","-shared","-fPIC",str(src),"-o",str(dll)],check=True)
+        dll=td/"mix.so";subprocess.run(["cc","-O2","-shared","-fPIC",str(src),str(ROOT/"tools/content_spu.c"),str(ROOT/"tools/dsmusic/adpcm.c"),"-o",str(dll)],check=True)
         lib=C.CDLL(str(dll))
         lib.winner_room.argtypes=[C.c_void_p,C.c_int,C.c_void_p]
+        lib.content_spu_encode.argtypes=[C.c_void_p,C.c_int,C.c_void_p];lib.content_spu_encode.restype=C.c_int
+        lib.spu_decode.argtypes=[C.c_void_p,C.c_int,C.c_void_p];lib.spu_decode.restype=C.c_int
         pcm=np.empty_like(mix,dtype=np.int16)
         lib.winner_room(np.ascontiguousarray(mix).ctypes.data,len(mix),pcm.ctypes.data)
         assert np.max(np.abs(pcm.astype(np.int32)))<32768
@@ -149,7 +181,9 @@ def main():
         # Stem remains in the source mixer gain domain; match its >>2 output.
         sf.write(out/"winner-original-vocal-stem.flac",np.clip(vocals*64,-32768,32767).astype(np.int16),RATE,subtype="PCM_16")
         assert sf.info(out/"winner-full-mix.flac").frames==len(pcm)
-        report=dict(status="source-clock host listening reference, not a hardware capture",
+        stream,chunks,snr=make_stream(lib,pcm)
+        (out/"winner-full-mix.spu-stream").write_bytes(stream)
+        report=dict(stream_chunks=chunks,stream_bytes=len(stream),stream_sha256=sha(stream),stream_roundtrip_snr_db=snr,status="source-clock host listening reference, not a hardware capture",
                     source_sample_rate=RATE,frames=len(pcm),seconds=len(pcm)/RATE,
                     source_note_ons=8813,source_note_releases=4623,source_vocal_sha256=vsha,
                     vocal_phrases=cues,stereo_difference_rms=float(np.sqrt(np.mean((pcm[:,0].astype(np.float64)-pcm[:,1])**2))),
