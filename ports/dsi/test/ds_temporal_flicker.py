@@ -91,26 +91,33 @@ def main(root):
             a, b, c = (load_playfield(root / f'{mode}_{f}.ppm') for f in (frame, frame + 1, frame + 2))
             unstable = temporal_tiles(a, b, c)
             cluster = largest_transient_region(unstable)
+            motion = sum(x != y for x, y in zip(a, b))
             samples.append({'mode': mode, 'frames': [frame, frame + 1, frame + 2],
+                            'consecutive_changed_channels': motion,
                             'isolated_transient_tiles': len(unstable),
                             'largest_connected_transient_tiles': cluster})
-            print(f'DS temporal {mode} {frame}-{frame+2}: {len(unstable)} transient tiles, largest region {cluster}')
+            print(f'DS temporal {mode} {frame}-{frame+2}: {motion} camera-changed channels, '
+                  f'{len(unstable)} transient tiles, largest region {cluster}')
     # Reject only broad one-frame reversals. Isolated changes may be legitimate
     # animation and are retained as evidence rather than silently discarded.
     flagged = [sample for sample in samples
                if sample['largest_connected_transient_tiles'] >= 12]
+    moving_pairs = sum(sample['consecutive_changed_channels'] >= 30 for sample in samples)
     report = {
         'method': 'native melonDS consecutive 16x16 gameplay tile A/B/C',
         'large_transient_threshold_tiles': 12,
+        'camera_moving_pairs': moving_pairs,
         'samples': samples,
         'large_transient_candidates': flagged,
-        'passed': not flagged,
+        'passed': not flagged and moving_pairs >= 2,
         'limitations': 'May miss small, recurring, or multi-frame flicker; does not prove absence of clipping.',
     }
     (root / 'temporal_flicker_results.json').write_text(json.dumps(report, indent=2) + '\n')
+    if moving_pairs < 2:
+        raise SystemExit('FAIL: no verified consecutive-frame camera motion in native DS atlas')
     if flagged:
         raise SystemExit(f'FAIL: large isolated one-frame geometry flash candidates: {flagged}')
-    print('DS TEMPORAL SCREENSHOT GATE PASS (sampled large transient reversals only)')
+    print('DS TEMPORAL SCREENSHOT GATE PASS (moving-camera samples, large transient reversals only)')
 
 
 if __name__ == '__main__':
