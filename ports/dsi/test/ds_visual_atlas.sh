@@ -25,7 +25,7 @@ test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 LIVE='100-103:0:212,140;200-203:1:-1,-1'
 # Three neighboring frames at each house: captures fleeting missing surfaces,
 # rather than only taking widely separated static screenshots.
-SHOTS='345,346,347,385,386,387,425,426,427'
+SHOTS='345,346,347,385,386,387,425,426,427,465,466,467'
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
@@ -44,7 +44,7 @@ for mode in cutaway always; do
     sym() { llvm-nm "$B/bore.elf" | awk -v n="$1" '$3 == n && !found {print $1; found=1}'; }
     M="$(sym ds_proxy_shells),$(sym ds_proxy_triangles),$(sym polys_last)"
     test "${M//,/}" != "$M" && test -n "$(sym ds_proxy_shells)" && test -n "$(sym ds_proxy_triangles)" && test -n "$(sym polys_last)"
-    if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 480 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
+    if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 520 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
         echo "$mode emulator failed:" >&2
         tail -90 "$D/emulate-$mode.log" >&2
         exit 2
@@ -61,7 +61,7 @@ import pathlib
 import re
 import sys
 root = pathlib.Path(sys.argv[1])
-frames = (345, 385, 425)
+frames = (345, 385, 425, 465)
 header = b"P6\n256 384\n255\n"
 width, height = 256, 384
 screen_bytes = width * (height // 2) * 3
@@ -108,7 +108,7 @@ for frame in frames:
 if sum(r["changed_channels"] >= 300 for r in results) < 2:
     raise SystemExit("FAIL: fewer than two generated-home views show roof differences; check tour frame timing")
 summary = {"method": "melonDS native 256x384 PPM", "roof_modes": ["cutaway", "always"],
-           "world_region": "DS_TOUR first three planned houses",
+           "world_region": "DS_TOUR sequential planned home views",
            "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence, "passed": True}
 (root / "visual_atlas_results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("DS VISUAL ATLAS PASS: screenshots saved in " + str(root))
