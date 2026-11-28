@@ -42,8 +42,13 @@ for mode in cutaway always; do
     # run.cpp's optional sixth argument accepts comma-separated frame
     # numbers and saves "<base>_<frame>.ppm". One replay per mode suffices.
     sym() { llvm-nm "$B/bore.elf" | awk -v n="$1" '$3 == n && !found {print $1; found=1}'; }
-    M="$(sym ds_proxy_shells),$(sym ds_proxy_triangles),$(sym polys_last)"
-    test "${M//,/}" != "$M" && test -n "$(sym ds_proxy_shells)" && test -n "$(sym ds_proxy_triangles)" && test -n "$(sym polys_last)"
+    addresses=()
+    for name in ds_proxy_shells ds_proxy_triangles ds_proxy_near_attempts ds_proxy_near_bodies ds_proxy_near_degraded polys_last; do
+        address=$(sym "$name")
+        test -n "$address" || { echo "Missing DS shell telemetry symbol: $name" >&2; exit 2; }
+        addresses+=("$address")
+    done
+    M=$(IFS=,; echo "${addresses[*]}")
     if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 520 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
         echo "$mode emulator failed:" >&2
         tail -90 "$D/emulate-$mode.log" >&2
@@ -70,7 +75,7 @@ shell_evidence = {}
 for mode in ("cutaway", "always"):
     samples = []
     for line in (root / f"emulate-{mode}.log").read_text().splitlines():
-        m = re.fullmatch(r"f(\d+):\s+(\d+)\s+(\d+)\s+(\d+)\s*", line)
+        m = re.fullmatch(r"f(\d+):\s+" + r"\s+".join([r"(\d+)"] * 6) + r"\s*", line)
         if m and int(m[1]) >= 300:
             samples.append(tuple(map(int, m.groups())))
     if not samples:
@@ -78,6 +83,11 @@ for mode in ("cutaway", "always"):
     active = [r for r in samples if r[1] > 0]
     if not active or any(r[2] != r[1] * 10 for r in active):
         raise SystemExit(f"FAIL no completed solid far shells in {mode}: {samples}")
+    near = [r for r in samples if r[3] > 0]
+    if not near:
+        raise SystemExit(f"FAIL house tour did not exercise nearby planned building shells: {mode}")
+    if any(r[4] != r[3] for r in near):
+        raise SystemExit(f"FAIL nearby planned building body missing under roof budget: {mode}: {near}")
     # These counters reset when a world display list is rebuilt; they are
     # NOT cumulative across camera turns and are not building counts.
     # A single L-home can emit up to three solid proxy boxes.
@@ -85,10 +95,15 @@ for mode in ("cutaway", "always"):
         "latest_solid_proxy_boxes": active[-1][1],
         "max_solid_proxy_boxes": max(r[1] for r in active),
         "latest_shell_triangles": active[-1][2],
-        "frame_triangles_peak": max(r[3] for r in samples),
+        "frame_triangles_peak": max(r[6] for r in samples),
+        "near_planned_bodies_checked": max(r[3] for r in near),
+        "near_planned_bodies_missing": max(r[3] - r[4] for r in near),
+        "near_planned_wings_or_lofts_degraded": max(r[5] for r in near),
         "samples": [{"frame": f, "solid_proxy_boxes": n,
-                     "shell_triangles": t, "frame_triangles": tris}
-                    for f, n, t, tris in samples],
+                     "shell_triangles": t, "near_planned_attempts": attempts,
+                     "near_primary_bodies": bodies, "near_degraded": degraded,
+                     "frame_triangles": tris}
+                    for f, n, t, attempts, bodies, degraded, tris in samples],
     }
     print("DS native display-list shell evidence", mode, shell_evidence[mode])
 for frame in frames:
