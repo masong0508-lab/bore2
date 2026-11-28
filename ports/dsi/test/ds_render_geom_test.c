@@ -62,11 +62,29 @@ int main(void) {
     for (int y = 1; y < 4; ++y)
         for (int x = 1; x < 3; ++x) roof[y * 6 + x] = 1;
     roof[3 * 6 + 3] = roof[4 * 6 + 3] = 1;
-    assert(!ds_roof_eave_clear(roof, 6, 1, 1, 2, 3, DS_ROOF_EAST));
-    assert(ds_roof_eave_clear(roof, 6, 1, 1, 2, 3, DS_ROOF_WEST));
-    assert(ds_roof_eave_clear(roof, 6, 1, 1, 2, 3, DS_ROOF_NORTH));
-    assert(!ds_roof_eave_clear(roof, 6, 3, 3, 1, 2, DS_ROOF_WEST));
-    assert(ds_roof_eave_clear(roof, 6, 3, 3, 1, 2, DS_ROOF_EAST));
+    assert(!ds_roof_eave_clear(roof, roof, 6, 1, 1, 2, 3, 1, DS_ROOF_EAST));
+    assert(ds_roof_eave_clear(roof, roof, 6, 1, 1, 2, 3, 1, DS_ROOF_WEST));
+    assert(ds_roof_eave_clear(roof, roof, 6, 1, 1, 2, 3, 1, DS_ROOF_NORTH));
+    assert(!ds_roof_eave_clear(roof, roof, 6, 3, 3, 1, 2, 1, DS_ROOF_WEST));
+    assert(ds_roof_eave_clear(roof, roof, 6, 3, 3, 1, 2, 1, DS_ROOF_EAST));
+
+    /* The existing eave occupancy alone incorrectly treats lower garage
+     * roofs as equal-height joins, leaving high roof edges cut short.
+     * Verify all decisions are invariant under rectangle visit marks. */
+    unsigned char levels[6 * 6] = {0};
+    for (int k = 0; k < 36; ++k) levels[k] = roof[k] ? 2 : 0;
+    levels[3 * 6 + 3] = levels[4 * 6 + 3] = 1;
+    assert(ds_roof_eave_clear(roof, levels, 6, 1, 1, 2, 3, 2, DS_ROOF_EAST));
+    assert(!ds_roof_eave_clear(roof, levels, 6, 1, 1, 2, 3, 1, DS_ROOF_EAST));
+    assert(!ds_roof_eave_clear(roof, levels, 6, 3, 3, 1, 2, 1, DS_ROOF_WEST));
+    assert(ds_roof_eave_clear(roof, levels, 6, 3, 3, 1, 2, 3, DS_ROOF_WEST));
+    levels[3 * 6 + 3] |= 0x80;
+    assert(ds_roof_eave_clear(roof, levels, 6, 1, 1, 2, 3, 2, DS_ROOF_EAST));
+    levels[3 * 6 + 3] = 2;
+    assert(!ds_roof_eave_clear(roof, levels, 6, 1, 1, 2, 3, 2, DS_ROOF_EAST));
+    levels[3 * 6 + 3] = 0x82;
+    assert(!ds_roof_eave_clear(roof, levels, 6, 1, 1, 2, 3, 2, DS_ROOF_EAST));
+
     /* Solid floors are 40 units high. Plain lawn and disconnected streets
      * are 0, not a fictitious 20/24-unit invisible platform. */
     unsigned char plot[13 * 13] = {0};
