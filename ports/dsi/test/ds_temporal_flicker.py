@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Detect broad isolated one-frame flashes in consecutive native melonDS frames.
+"""Detect broad isolated flashes in six-refresh native melonDS windows.
 
 A and C must agree closely while middle frame B differs across adjacent
-gameplay tiles. Small transient changes are recorded for human review.
+gameplay tiles. Adjacent-refresh candidates retain the hard gate; stride-two
+candidates (one rendered frame at 30 FPS) are diagnostic until reviewed.
 This does not establish flicker-free gameplay or eliminate other clipping.
 """
 import json
@@ -14,6 +15,13 @@ WIDTH, HEIGHT, TILE = 256, 192, 16
 GAME_BYTES = WIDTH * HEIGHT * 3
 TRIPLETS = (345, 385, 425, 465)
 MODES = ('cutaway', 'always')
+WINDOW_REFRESHES = 6
+
+
+def window_triplets(start):
+    for stride in (1, 2):
+        for offset in range(WINDOW_REFRESHES - 2 * stride):
+            yield stride, tuple(start + offset + i * stride for i in range(3))
 
 
 def load_playfield(path):
@@ -81,6 +89,20 @@ def selftest():
             mid[i:i + 3] = b'\xff\xff\xff'
     assert len(temporal_tiles(black, mid, black)) == 1
     assert largest_transient_region({(1, 1)}) == 0
+    # A bad rendered frame repeated on two 60-Hz refreshes must be visible
+    # to both stride-two phases, even though all adjacent triplets miss it.
+    flash = bytearray(black)
+    for y in range(32, 96):
+        for x in range(32, 96):
+            i = (y * WIDTH + x) * 3
+            flash[i:i + 3] = b'\xff\xff\xff'
+    repeated = (black, black, bytes(flash), bytes(flash), black, black)
+    phases = list(window_triplets(0))
+    assert len(phases) == 6
+    assert all(not temporal_tiles(*(repeated[i] for i in frames))
+               for stride, frames in phases if stride == 1)
+    assert all(largest_transient_region(temporal_tiles(*(repeated[i] for i in frames))) == 16
+               for stride, frames in phases if stride == 2)
 
 
 def main(root):
@@ -88,39 +110,53 @@ def main(root):
     samples = []
     for mode in MODES:
         for frame in TRIPLETS:
-            a, b, c = (load_playfield(root / f'{mode}_{f}.ppm') for f in (frame, frame + 1, frame + 2))
-            unstable = temporal_tiles(a, b, c)
-            cluster = largest_transient_region(unstable)
-            # 30-FPS rendering on 60-Hz video may repeat either adjacent
-            # pair. Require motion in A/B OR B/C, not a particular parity.
-            motion = max(sum(x != y for x, y in zip(a, b)),
-                         sum(x != y for x, y in zip(b, c)))
-            samples.append({'mode': mode, 'frames': [frame, frame + 1, frame + 2],
-                            'consecutive_changed_channels': motion,
-                            'isolated_transient_tiles': len(unstable),
-                            'largest_connected_transient_tiles': cluster})
-            print(f'DS temporal {mode} {frame}-{frame+2}: {motion} camera-changed channels, '
-                  f'{len(unstable)} transient tiles, largest region {cluster}')
+            captured = {f: load_playfield(root / f'{mode}_{f}.ppm')
+                        for f in range(frame, frame + WINDOW_REFRESHES)}
+            for stride, frames in window_triplets(frame):
+                a, b, c = (captured[f] for f in frames)
+                unstable = temporal_tiles(a, b, c)
+                cluster = largest_transient_region(unstable)
+                # Either adjacent pair can repeat during 30-FPS rendering.
+                motion = max(sum(x != y for x, y in zip(a, b)),
+                             sum(x != y for x, y in zip(b, c)))
+                motion_key = ('consecutive_changed_channels' if stride == 1
+                              else 'stride_changed_channels')
+                samples.append({'mode': mode, 'frames': list(frames), 'frame_stride': stride,
+                                motion_key: motion,
+                                'isolated_transient_tiles': len(unstable),
+                                'largest_connected_transient_tiles': cluster})
+                print(f'DS temporal {mode} {frames[0]}-{frames[-1]} stride {stride}: '
+                      f'{motion} changed channels, {len(unstable)} transient tiles, largest region {cluster}')
     # Reject only broad one-frame reversals. Isolated changes may be legitimate
     # animation and are retained as evidence rather than silently discarded.
-    flagged = [sample for sample in samples
+    adjacent = [sample for sample in samples if sample['frame_stride'] == 1]
+    flagged = [sample for sample in adjacent
                if sample['largest_connected_transient_tiles'] >= 12]
-    moving_pairs = sum(sample['consecutive_changed_channels'] >= 30 for sample in samples)
+    repeated_candidates = [sample for sample in samples
+                           if sample['frame_stride'] == 2
+                           and sample['largest_connected_transient_tiles'] >= 12]
+    # Preserve the original motion requirement using distinct windows, not
+    # inflated counts from overlapping comparisons of the same refreshes.
+    moving_pairs = sum(sample['consecutive_changed_channels'] >= 30
+                       for sample in adjacent if sample['frames'][0] in TRIPLETS)
     report = {
-        'method': 'native melonDS consecutive 16x16 gameplay tile A/B/C',
+        'method': 'native melonDS six-refresh 16x16 gameplay tile A/B/C',
+        'refreshes_per_window': WINDOW_REFRESHES,
         'large_transient_threshold_tiles': 12,
         'camera_moving_pairs': moving_pairs,
         'samples': samples,
         'large_transient_candidates': flagged,
+        'stride_two_review_candidates': repeated_candidates,
         'passed': not flagged and moving_pairs >= 2,
-        'limitations': 'May miss small, recurring, or multi-frame flicker; does not prove absence of clipping.',
+        'limitations': 'Stride-two results are diagnostic, not gated. May miss small, recurring, or longer flashes; does not prove absence of clipping.',
     }
     (root / 'temporal_flicker_results.json').write_text(json.dumps(report, indent=2) + '\n')
     if moving_pairs < 2:
         raise SystemExit('FAIL: no verified consecutive-frame camera motion in native DS atlas')
     if flagged:
         raise SystemExit(f'FAIL: large isolated one-frame geometry flash candidates: {flagged}')
-    print('DS TEMPORAL SCREENSHOT GATE PASS (moving-camera samples, large transient reversals only)')
+    print(f'DS stride-two review candidates: {len(repeated_candidates)}')
+    print('DS TEMPORAL SCREENSHOT GATE PASS (adjacent-refresh large reversals only)')
 
 
 if __name__ == '__main__':
