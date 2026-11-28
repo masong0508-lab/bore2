@@ -636,6 +636,7 @@ static void ds_skate_preview(int ox, int oz)
 static int r7_bx = -1, r7_by = -1;   // the block the lot being drawn (far_lot, draw_lot) stands on
 #ifdef DSTEST
 volatile unsigned ds_proxy_shells,ds_proxy_triangles;
+volatile unsigned ds_proxy_near_attempts,ds_proxy_near_bodies,ds_proxy_near_degraded;
 #endif
 #define DS_PROXY_HEIGHT (T * 21 / 5) // same as WHF, the actual playable storey
 static void ds_proxy_box(DsShellRect r,int ox,int oz,int bottom,int top,u16 wall,u16 roof,int tex){
@@ -663,6 +664,9 @@ static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
     DsLotShell s;
     if(bm_gen<7||r7_bx<0||!ds_lot_shell(b,p,r7_bx,r7_by,&s))return 0;
     int boxes=1+ds_shell_valid(s.wing)+ds_shell_valid(s.loft);
+#ifdef DSTEST
+    if(far_lod==2)ds_proxy_near_attempts++;
+#endif
     int quota=ds_proxy_shell_quota(polys,gxb?gx_cap-gxn:-1,far_lod,boxes);
     if(!quota)return 1;
     int sty,pit,col;roof_dice(r7_bx*BM_BLK+s.body.x0+BM_LOT0,
@@ -679,7 +683,14 @@ static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
     int tex=s.home?(material>=0?MAT[material]:TX_CLAPBOARD):TX_WINDOWS;
     u16 rc=ROOFC[col%6];
     int top=-DS_PROXY_HEIGHT;
+#ifdef DSTEST
+    int before_body=polys;
+#endif
     ds_proxy_box(s.body,ox,oz,0,top,wc,rc,tex);
+#ifdef DSTEST
+    if(far_lod==2&&polys-before_body==10)ds_proxy_near_bodies++;
+    if(far_lod==2&&quota<boxes)ds_proxy_near_degraded++;
+#endif
     if(quota>1){
         if(ds_shell_valid(s.wing))ds_proxy_box(s.wing,ox,oz,0,top,wc,rc,tex);
         else ds_proxy_box(s.loft,ox,oz,top,2*top,wc,rc,tex);
@@ -2824,6 +2835,9 @@ static void draw_build(int yaw) {   // (D39) dpass 1: the still part (recorded o
     if (wd && mode == M_LIVE) {
         ds_proxy_shells = 0;
         ds_proxy_triangles = 0;
+        ds_proxy_near_attempts = 0;
+        ds_proxy_near_bodies = 0;
+        ds_proxy_near_degraded = 0;
     }
 #endif   // (D41: 1 the lot's build, 4 its things, 3 the world round it, 2 what moves)
     int lawn7 = t7() && ((nb[1][1].lot >= LOT_HOUSE && nb[1][1].lot <= LOT_TWO) || nb[1][1].lot == LOT_PARK);   // (D80: version 7, as the PS1: a home's yard and a park are lawn even in a dry town)
