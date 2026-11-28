@@ -15,7 +15,7 @@ IDS=("winner_koala","duck_cover_remix","duck_cover_dnb")
 SECTOR=2048
 SAMPLE_LIMIT=286720
 SEQ_LIMIT=36864
-RATE_STEPS=((1,1),(3,4),(1,2),(3,8),(1,4),(3,16),(1,8))
+from native_sample_quality import RATE_STEPS,choose_rates
 def pad(b,n):return bytes(b)+bytes((-len(b))%n)
 def sha(b):return hashlib.sha256(b).hexdigest()
 def u32(b,p):return struct.unpack_from("<I",b,p)[0]
@@ -47,16 +47,14 @@ def enc(lib,pcm):
     n=lib.content_spu_encode(q.ctypes.data,len(q),out)
     assert 0<n<=len(out) and n%16==0 and out[n-15]&1
     return bytes(out[:n])
-def song_block(x,lib,sample_limit=SAMPLE_LIMIT):
+def song_block(x,lib,sample_limit=SAMPLE_LIMIT,pcm_export=None):
     orig=[np.frombuffer(b,np.int8).astype(float)/128 for b in x["samples"]]
-    n=len(orig);rs=[0]*n;patches=[enc(lib,v) if len(v) else b'' for v in orig]
-    # Reduce only the largest instruments when required; never shorten a
-    # phrase, remove an instrument, or change a note to fit sound memory.
-    while sum(map(len,patches))>sample_limit:
-        i=max((i for i in range(n) if patches[i] and rs[i]+1<len(RATE_STEPS)),key=lambda i:len(patches[i]),default=-1)
-        if i<0:raise RuntimeError("SPU sample memory exhausted: "+x["meta"]["title"])
-        rs[i]+=1;a,b=RATE_STEPS[rs[i]]
-        patches[i]=enc(lib,signal.resample_poly(orig[i],a,b))
+    n=len(orig);rs,quality=choose_rates(orig,x["grid"],sample_limit)
+    native_pcm=[signal.resample_poly(v,*RATE_STEPS[rs[i]]) if len(v) and rs[i] else v for i,v in enumerate(orig)]
+    patches=[enc(lib,v) if len(v) else b'' for v in native_pcm]
+    assert sum(map(len,patches))==quality["selected_bytes"]<=sample_limit
+    if pcm_export is not None:
+        pcm_export.extend(np.ascontiguousarray(np.clip(np.rint(v*32768),-32768,32767),dtype=np.int16) for v in native_pcm)
     smp=bytearray();offsets=[]
     for p in patches:
         offsets.append(len(smp) if p else 0xffffffff);smp+=p
@@ -150,7 +148,7 @@ def song_block(x,lib,sample_limit=SAMPLE_LIMIT):
     source_offs=sum(nt==96 for row in x["grid"] for _,_,_,nt,_ in row)
     # Source patterns may be repeated: compare exact flattened playback in
     # the C seqcheck tool after packing, not just unique-pattern counts.
-    meta=dict(x["meta"],seconds=round(sec),duration_seconds=sec,note_ons=source_ons,note_offs=source_offs,unique_pattern_ons=ons,unique_pattern_offs=offs,source_event_sha256=sha(x["ev"]),spu_bytes=len(smp),sample_rate_ratios=[a/b for a,b in (RATE_STEPS[i] for i in rs)],max_relative_pitch_rounding_error=maxerr)
+    meta=dict(x["meta"],seconds=round(sec),duration_seconds=sec,note_ons=source_ons,note_offs=source_offs,unique_pattern_ons=ons,unique_pattern_offs=offs,source_event_sha256=sha(x["ev"]),spu_bytes=len(smp),sample_rate_ratios=[a/b for a,b in (RATE_STEPS[i] for i in rs)],max_relative_pitch_rounding_error=maxerr,quality=quality)
     assert source_ons>0 and maxerr<.025
     return (bytes(b),bytes(smp),len(smp)),meta
 
@@ -198,7 +196,7 @@ def main():
     existing=bank_records((base/"SONGS.BIN").read_bytes());old_ds=ds_records((base/"dsmusic.bin").read_bytes())
     inc=(base/"songs.inc").read_text();assert len(existing)==len(old_ds)==52
     oldnames=set(re.findall(r'\{\s*\d+,\s*"([^"]+)"',inc))
-    records=[];handheld=[];report=[]
+    records=[];handheld=[];report=[];direct_pcm=[]
     with tempfile.TemporaryDirectory() as d:
         d=Path(d);dll=d/"spu.so"
         subprocess.run(["cc","-O2","-shared","-fPIC",str(ROOT/"tools/content_spu.c"),"-o",str(dll)],check=True)
@@ -211,8 +209,8 @@ def main():
             # the flattened event list before choosing the handheld budget.
             overhead=m["note_ons"]*8+m["note_offs"]*3+16384
             ds_budget=min(SAMPLE_LIMIT,max(64000,int((0x4a000-overhead)/0.90)))
-            dr,dm=song_block(x,lib,ds_budget)
-            handheld.append(dr);m["ds_sample_rate_ratios"]=dm["sample_rate_ratios"]
+            pcm=[];dr,dm=song_block(x,lib,ds_budget,pcm_export=pcm)
+            handheld.append(dr);direct_pcm.append(pcm);m["ds_sample_rate_ratios"]=dm["sample_rate_ratios"];m["ds_quality"]=dm["quality"]
         raw=d/"raw.bin";packed=d/"packed.bin";raw.write_bytes(bank_write(records))
         subprocess.run([sys.executable,str(ROOT/"tools/pack_songs.py"),str(raw),str(packed)],check=True)
         exe=d/"seqcheck";subprocess.run(["cc","-O2","-I",str(ROOT/"src"),str(ROOT/"test/seqcheck.c"),"-o",str(exe)],check=True)
@@ -226,8 +224,10 @@ def main():
         dsraw.write_bytes(bank_write(handheld))
         subprocess.run([sys.executable,str(ROOT/"tools/pack_songs.py"),str(dsraw),str(dspacked)],check=True)
         subprocess.run([str(exe),str(dsraw),str(dspacked)],check=True)
-        ds=d/"ds.bin"
-        subprocess.run([sys.executable,str(ROOT/"tools/dsmusic/mk_dsmusic.py"),str(dspacked),str(subinc),str(ds)],check=True)
+        ds=d/"ds.bin"; pcm_dir=d/"pcm";pcm_dir.mkdir()
+        for si,pcms in enumerate(direct_pcm):
+            np.savez(pcm_dir/f"{si}.npz",**{str(i):p for i,p in enumerate(pcms)})
+        subprocess.run([sys.executable,str(ROOT/"tools/dsmusic/mk_dsmusic.py"),str(dspacked),str(subinc),str(ds),str(pcm_dir)],check=True)
         new_ds=ds_records(ds.read_bytes())
         for i,m in enumerate(report):
             m.update(check_ds(new_ds[i],m),console_sequence_bytes=len(converted[i][0]),id_in_bore2=52+i)
