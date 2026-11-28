@@ -21,6 +21,19 @@ execute_process(COMMAND python3 "${CMAKE_SOURCE_DIR}/tools/neighborhood_music.py
 if(NOT CONTENT_RESULT EQUAL 0)
   message(FATAL_ERROR "Could not generate neighborhood music content")
 endif()
+# Audio-only candidate: optional verified bank, preserving all legacy IDs.
+# Ordinary releases continue to generate their checked-in 72-track bank.
+set(BORE_TOUKEBOX_PS1 "" CACHE PATH "Staged BORE 2 PS1 Toukebox candidate directory")
+if(BORE_TOUKEBOX_PS1)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${BORE_TOUKEBOX_PS1}/SONGS.BIN" "${BORE_TOUKEBOX_PS1}/songs.inc")
+  file(READ "${BORE_TOUKEBOX_PS1}/songs.inc" TOUKEBOX_INC)
+  if(NOT TOUKEBOX_INC MATCHES "#define NSONGS 74[\r\n]")
+    message(FATAL_ERROR "Expected the 74-entry, legacy-ID-preserving Toukebox PS1 candidate")
+  endif()
+  configure_file("${BORE_TOUKEBOX_PS1}/SONGS.BIN" "${BORE_CONTENT_DIR}/SONGS.BIN" COPYONLY)
+  configure_file("${BORE_TOUKEBOX_PS1}/songs.inc" "${BORE_CONTENT_DIR}/songs.inc" COPYONLY)
+endif()
 target_include_directories(bore2 PRIVATE "${BORE_CONTENT_DIR}" src assets)
 target_compile_definitions(bore2 PRIVATE WALLS_DISC=1)   # (src/world.c: the wallpapers are the disc file WALLS.BIN, 22.7 KB less resident)
 if(NOT BORE_OPT)
