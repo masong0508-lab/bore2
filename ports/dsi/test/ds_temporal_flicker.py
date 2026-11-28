@@ -12,7 +12,7 @@ import sys
 HEADER = b'P6\n256 384\n255\n'
 WIDTH, HEIGHT, TILE = 256, 192, 16
 GAME_BYTES = WIDTH * HEIGHT * 3
-TRIPLETS = (345, 385, 425)
+TRIPLETS = (345, 385, 425, 465)
 MODES = ('cutaway', 'always')
 
 
