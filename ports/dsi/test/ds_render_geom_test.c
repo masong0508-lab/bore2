@@ -320,6 +320,18 @@ int main(void) {
       assert(t > 533.0f && t < 534.0f);
       assert(!ds_touch_plane_hit(0.0f, -0.75f, 400.0f, &t));
     }
+    /* Roof-heavy frames must degrade distant proxies to their primary
+     * solid building body, never silently discard all shell geometry.
+     * A roof is optional when a garage wing/loft cannot fit. */
+    assert(ds_proxy_shell_quota(3500, -1, 0, 3) == 3);
+    assert(ds_proxy_shell_quota(3690, -1, 0, 3) == 2);
+    assert(ds_proxy_shell_quota(3700, -1, 0, 3) == 1);
+    assert(ds_proxy_shell_quota(3710, -1, 0, 3) == 0);
+    assert(ds_proxy_shell_quota(3500, 300, 0, 3) == 2);
+    assert(ds_proxy_shell_quota(3500, 160, 0, 3) == 1);
+    assert(ds_proxy_shell_quota(3500, 150, 0, 3) == 0);
+    assert(ds_proxy_shell_quota(3660, 1000, 2, 3) == 2);
+    assert(ds_proxy_shell_quota(3500, 1000, 2, 3) == 3);
     puts("ds_render_geom_test: PASS");
     return 0;
 }
