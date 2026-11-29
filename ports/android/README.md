@@ -1,6 +1,12 @@
-# BORE 2 Android — scheduled life and reliable 3D (0.22)
+# BORE 2 Android — portable life and activity hours (0.23)
 
 The current Android port includes the shared generation-9 world and all 48 calendar activities, mobile interiors and careers, saved household progress, and a sequenced Toukebox. Use **Music** to choose normal tracks or the **Music archive**, change volume, skip, or pause. The default build packages all 126 tracks; recovery CI supplies 127, with Duck & Cover at its preserved appended ID126. The archive retains all 74 contextual arrangements.
+
+Use **Life saves** while outdoors and stationary to export a `.bore2save` file through Android's document picker. It includes the current world generation, location, clock, character and appearance, money and needs, skills, home, household, furnishings, career, contacts and meetup progress. Keep the file somewhere you can access after replacing the app. **Restore life** validates the selected file and shows its character, time, funds and home before **Replace life** changes this device's save. Canceling the picker or preview leaves the current life in place. Music settings remain separate. This is an Android life backup, not a console memory-card converter.
+
+The portable format is versioned and limited to 32 KiB, with typed fields, value checks and a checksum. Document-provider reads and writes run off the UI thread. Only the small confirmed local preferences transaction stays on the UI thread, preventing a recreated activity from loading an intermediate restore state. A failed commit attempts to restore the previous values, including absent keys; unrelated preferences are retained. The outgoing activity suppresses its save callbacks after a successful replacement. The emulator gate uses the actual file picker to export, cancel, reject a damaged file, restore all 60 world fields and cold-reload the result.
+
+Local activities now display their opening and closing hours. At the activity station, an opening within the next hour offers **Wait until opening** with the exact wait and normal time costs. Confirmation checks the same world, day, clock, venue, floor, station and activity again. Waiting does not join or reward the activity; select it again once open to pay its usual fee and participate. The device regression uses the real Monday cafe workshop, waiting from 07:45 to 08:00 before a separate $18, 45-minute activity.
 
 Use **Wait** beside Rest to advance 15, 30 or 60 minutes outdoors. At the correct meetup venue, a meeting starting within the next hour also offers an exact wait to its start. The choices show the time, all four need costs, rent payment and resulting arrears before confirming. Cancel changes nothing, including idle Walk mode. Waiting advances resident schedules, household upkeep, passive needs and the existing rent clock without granting rest, skill, money or relationship rewards. Food and energy costs follow crossed clock boundaries, so several short waits cost the same as a continuous wait. Existing movement guards and saved progress remain in use.
 
@@ -23,13 +29,16 @@ Audio checks retain a continuous log stream from before launch and attribute err
 The workflow currently builds debug APKs without a persistent signing key.
 Compare the actual APK certificates before relying on an in-place update;
 matching package IDs and higher version codes alone are insufficient. The
-previous delivered 0.21 APK has signing-certificate SHA-256
-`d1f6161c5a51f50a874a6f9a6b76fd21ca75ad5d37c9afaa1ee6e966597383f4`.
+previous delivered 0.22 APK has signing-certificate SHA-256
+`b8e02467abf76302487bfad694adcd2c0e9bbf12530f600a8746e5279492e942`.
 If Android refuses an update because the certificate differs, keep the old app
 installed until its saves have been copied and verified. Uninstalling removes
-its private data. There is no in-app export yet, and automatic backup is disabled.
+its private data. Starting with 0.23, use **Life saves → Export life** before
+replacing an installation, then **Restore life** in the new installation.
+Versions through 0.22 have no in-app export, so installing 0.23 does not by
+itself recover an older installation's private data. Automatic backup is disabled.
 
-For an authorized ADB connection to an installed debug build, the persistent
+For an older build and an authorized ADB connection, the persistent
 files are `shared_prefs/world_preview.xml` (world and life) and
 `shared_prefs/soundtrack.xml` (music). `adb exec-out run-as com.bore2.game cat`
 can copy each file before replacement. Keep both valid XML copies. A deliberate

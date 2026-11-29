@@ -86,7 +86,8 @@ int bore_android_activity(int x,int y,int day,int slot,int minute,int funds,int 
     int g=outing_group(b.lot,0),id=living_outing_index(g,slot,day);
     const Outing *o=outing_get(id);if(!o)return 0;
     int check=outing_check(id,g,2,minute,funds,rest,0);
-    int values[BORE_ANDROID_ACTIVITY_FIELDS]={check,id,o->fee,o->energy,o->fun,o->social,o->food,o->rest,o->skill,o->gain,(o->duration+11)/12};
+    int values[BORE_ANDROID_ACTIVITY_FIELDS]={check,id,o->fee,o->energy,o->fun,o->social,o->food,o->rest,
+        o->skill,o->gain,(o->duration+11)/12,o->from*60,o->to*60};
     for(int i=0;i<BORE_ANDROID_ACTIVITY_FIELDS;i++)out[i]=values[i];
     return 1;
 }

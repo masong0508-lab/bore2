@@ -75,6 +75,8 @@ jobs:
         run: cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_confirm_test.c -o /tmp/ds_confirm_test && /tmp/ds_confirm_test
       - name: Test DS furniture reachability and boundary walls
         run: cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_action_spots_test.c -o /tmp/ds_action_spots_test && /tmp/ds_action_spots_test
+      - name: Test DS outing approaches at both venue edges
+        run: python3 ports/dsi/test/ds_outing_approach_test.py
       - name: Tools (clang, lld, python)
         run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 python3 xz-utils && sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld && sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
       - name: Get the saved DS toolchain (branch ds-toolchain)
@@ -229,6 +231,21 @@ jobs:
             out/title_one_tap.ppm
             out/title_two_taps.ppm
           if-no-files-found: ignore
+      - name: Emulate paid café outings from both venue sidewalks
+        timeout-minutes: 8
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_outing_smoke.sh "$PWD/out-ds-outing"
+      - name: Preserve DS venue approach and completion evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_outing_native
+          path: |
+            out-ds-outing/outing_results.json
+            out-ds-outing/outing.ppm
+            out-ds-outing/build.log
+            out-ds-outing/emulate.log
+            out-ds-outing/symbols.txt
+          if-no-files-found: warn
       - name: Name it
         run: mkdir -p rom && cp out/bore.nds rom/bore2_dsi_${GITHUB_SHA::7}.nds && ls -la rom
       - uses: actions/upload-artifact@v4

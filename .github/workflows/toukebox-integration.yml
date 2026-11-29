@@ -115,7 +115,7 @@ jobs:
   ds-disc:
     needs: native-banks
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -130,6 +130,24 @@ jobs:
           BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds" OUT="$PWD/out" tools/dsbuild/mkp.sh
           python3 tools/verify_packaged_music.py ds candidate-package/port-candidate/ds/dsmusic.bin out/bore.nds
           DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh "$PWD/out"
+      - name: Emulate paid café outings with the selected 127-track bank
+        timeout-minutes: 8
+        run: |
+          export BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds"
+          DSRUN=/tmp/dsrun bash ports/dsi/test/ds_outing_smoke.sh "$PWD/out-full-ds-outing"
+          python3 tools/verify_packaged_music.py ds "$BORE_TOUKEBOX_DS/dsmusic.bin" out-full-ds-outing/bore.nds
+      - name: Preserve full-bank DS venue replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_outing_native
+          path: |
+            out-full-ds-outing/outing_results.json
+            out-full-ds-outing/outing.ppm
+            out-full-ds-outing/build.log
+            out-full-ds-outing/emulate.log
+            out-full-ds-outing/symbols.txt
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: BORE2-DS-full-content-unverified-candidate

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.Toast;
 import android.content.SharedPreferences;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -33,6 +34,8 @@ public final class MainActivity extends Activity {
     private static final int MAP_SIZE=1024;
     private static final int BG=Color.rgb(23,32,34), INK=Color.rgb(236,242,236);
     private SharedPreferences prefs;
+    private LifeBackupFiles lifeFiles;
+    private boolean replacingLife;
     private SoundtrackPlayer soundtrack;
     private AvatarStyle appearance=AvatarStyle.defaults();
     private String playerName="Bore";
@@ -107,6 +110,12 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         prefs=getSharedPreferences("world_preview",MODE_PRIVATE);
+        lifeFiles=new LifeBackupFiles(this,prefs,new LifeBackupFiles.Host(){
+            public boolean idle(){return !inInterior&&travelRoute==null&&outdoorRoute==null&&!replacingLife;}
+            public void checkpoint(){saveLife();saveView();}
+            public void suppressWorldSaves(boolean value){replacingLife=value;}
+            public void reloadLife(){recreate();}
+        });
         soundtrack=new SoundtrackPlayer(this);
         seed=prefs.getInt("seed",1234);
         generation=prefs.getInt("worldGeneration",prefs.contains("seed")?8:9)==9?9:8;
@@ -206,6 +215,7 @@ public final class MainActivity extends Activity {
         lower.addView(second,new LinearLayout.LayoutParams(-1,-2));
         addButton(second,"Capital",()->{cx=capitalX;cy=capitalY;selectedX=cx;selectedY=cy;refresh();});
         dayButton=addButton(second,"Sleep",()->{if(atHome())enterHome(-1);else notice("Travel home and use the bed");});
+        addButton(second,"Life saves",()->lifeFiles.show(),true);
         addButton(second,"New life",()->new AlertDialog.Builder(this).setTitle("Start a new life?")
             .setMessage("This replaces your current world, home, savings and progress on this device.")
             .setPositiveButton("Start over",(dialog,which)->newLife()).setNegativeButton("Keep playing",null).show());
@@ -262,6 +272,7 @@ public final class MainActivity extends Activity {
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
         row.addView(b,new LinearLayout.LayoutParams(0,dp(44),1));
         b.setOnClickListener(v->{
+            if(replacingLife)return;
             if(travelRoute!=null&&b!=travelButton){notice("Finish or cancel your trip first");return;}
             if(inInterior){notice("Use a station or leave the building first");return;}
             if(walkMode&&b!=walkButton){
@@ -1073,19 +1084,27 @@ public final class MainActivity extends Activity {
         advanceTime(60);energy=clamp100(energy+recovery);food=clamp100(food-3);
         updateDetails();saveLife();actionPose(IndoorPose.REST,atHome()?InteriorPlan.SOFA:VenueRules.WAIT);notice("Rested for one hour");
     }
+    private String waitPreview(int elapsed){
+        int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);
+        int[] bill=household.rent(funds,rentDebt,(minute+elapsed)/1440,rentedKey());
+        int cashPaid=funds-bill[0],funCost=fun-LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
+        int socialCost=social-LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
+        boolean showRentDue=bill[1]>0&&(cashPaid>0||bill[1]!=rentDebt);
+        return elapsed+" minutes · "+clock((minute+elapsed)%1440)+
+            "\nEnergy −"+(energy-needs[0])+" · Food −"+(food-needs[1])+" · Fun −"+funCost+" · Social −"+socialCost+
+            (cashPaid>0?"\nRent paid $"+cashPaid:"")+(showRentDue?(cashPaid>0?" · ":"\n")+"Rent due $"+bill[1]:"");
+    }
+    private void commitWait(int elapsed){
+        int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);if(needs==null)return;
+        energy=needs[0];food=needs[1];advanceTime(elapsed);updateDetails();saveLife();
+        notice("Waited "+elapsed+" minutes");
+    }
     private void showWait(){
         int until=meetup==null?0:meetup.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute);
         int[] durations=until>0?new int[]{15,30,60,until}:new int[]{15,30,60};
         String[] labels=new String[durations.length];
         for(int i=0;i<durations.length;i++){
-            int elapsed=durations[i];int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);
-            int[] bill=household.rent(funds,rentDebt,(minute+elapsed)/1440,rentedKey());
-            int cashPaid=funds-bill[0],funCost=fun-LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
-            int socialCost=social-LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
-            boolean showRentDue=bill[1]>0&&(cashPaid>0||bill[1]!=rentDebt);
-            labels[i]=(i==3?"Until meetup · ":"")+elapsed+" minutes · "+clock((minute+elapsed)%1440)+
-                "\nEnergy −"+(energy-needs[0])+" · Food −"+(food-needs[1])+" · Fun −"+funCost+" · Social −"+socialCost+
-                (cashPaid>0?"\nRent paid $"+cashPaid:"")+(showRentDue?(cashPaid>0?" · ":"\n")+"Rent due $"+bill[1]:"");
+            labels[i]=(i==3?"Until meetup · ":"")+waitPreview(durations[i]);
         }
         final int[] chosen={0};
         new AlertDialog.Builder(this).setTitle("Wait here")
@@ -1097,9 +1116,7 @@ public final class MainActivity extends Activity {
                     elapsed=meetup==null?0:meetup.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute);
                     if(elapsed==0){notice("The meetup wait is no longer available");return;}
                 }
-                int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);if(needs==null)return;
-                energy=needs[0];food=needs[1];advanceTime(elapsed);updateDetails();saveLife();
-                notice("Waited "+elapsed+" minutes");
+                commitWait(elapsed);
             }).setNegativeButton("Cancel",null).show();
     }
     private void showGoals(){
@@ -1248,11 +1265,41 @@ public final class MainActivity extends Activity {
         int[] b=NativeWorld.activity(lifeX,lifeY,weekday,1,minute,funds,energy);
         if(a==null||b==null){notice("No scheduled venue activities on this lot");return;}
         int[][] options={a,b};
+        ActivityOpening.At offered=activityOpeningAt();
+        int[] waits=new int[options.length];
         String[] labels=new String[2];
         for(int i=0;i<2;i++){
-            int[] v=options[i];labels[i]=NativeWorld.activityText(v[1],0)+" ($"+v[2]+", "+v[10]+" min)\n"+NativeWorld.activityText(v[0],2);
+            int[] v=options[i];
+            if(offered!=null)waits[i]=ActivityOpening.waitMinutes(minute,v);
+            labels[i]=NativeWorld.activityText(v[ActivityOpening.ID],0)+" ($"+v[2]+", "+v[10]+" min)\n"+
+                clock(v[ActivityOpening.OPENS])+"–"+clock(v[ActivityOpening.CLOSES])+" · "+NativeWorld.activityText(v[0],2)+
+                (waits[i]>0?"\nWait until opening · "+waits[i]+" min":"");
         }
-        new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->finishActivity(i,options[i][1])).setNegativeButton("Close",null).show();
+        new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
+            int id=options[i][ActivityOpening.ID];
+            if(waits[i]>0)showActivityOpeningWait(offered,i,id,waits[i]);
+            else finishActivity(i,id);
+        }).setNegativeButton("Close",null).show();
+    }
+    private ActivityOpening.At activityOpeningAt(){
+        if(!resumed||!atSelected()||travelRoute!=null||outdoorRoute!=null)return null;
+        if(inInterior?!atService(VenueRules.ACTIVITY):VenueRules.supported(selectedLot()))return null;
+        int cell=inInterior?interiorView.cell():OutdoorPath.pack(tileX,tileY);
+        return new ActivityOpening.At(seed,generation,lifeDay,weekday,minute,LifeRules.pack(lifeX,lifeY),roomFloor,cell);
+    }
+    private void showActivityOpeningWait(ActivityOpening.At offered,int slot,int id,int elapsed){
+        if(!offered.equals(activityOpeningAt()))return;
+        Runnable returnToActivities=()->{if(offered.equals(activityOpeningAt()))showActivities();};
+        new AlertDialog.Builder(this).setTitle("Wait until opening")
+            .setMessage(NativeWorld.activityText(id,0)+" opens at "+clock(minute+elapsed)+".\n\n"+waitPreview(elapsed))
+            .setPositiveButton("Wait",(d,i)->{
+                ActivityOpening.At current=activityOpeningAt();
+                int[] activity=current==null?null:NativeWorld.activity(lifeX,lifeY,weekday,slot,minute,funds,energy);
+                if(!ActivityOpening.confirms(offered,current,id,elapsed,activity)){notice("The activity wait is no longer available");return;}
+                commitWait(elapsed);
+                showActivities();
+            }).setNegativeButton("Cancel",(d,i)->returnToActivities.run())
+            .setOnCancelListener(d->returnToActivities.run()).show();
     }
     private void finishActivity(int slot,int expected){
         if(lifeX!=selectedX||lifeY!=selectedY)return;
@@ -1267,6 +1314,7 @@ public final class MainActivity extends Activity {
         notice(NativeWorld.activityText(v[1],1));
     }
     private void saveLife(){
+        if(replacingLife)return;
         SharedPreferences.Editor e=prefs.edit().putInt("seed",seed).putInt("worldGeneration",generation).putInt("lifeX",lifeX).putInt("lifeY",lifeY)
              .putInt("day",weekday).putInt("minute",minute).putInt("walkRemainder",walkRemainder).putInt("funds",funds).putInt("energy",energy)
              .putInt("fun",fun).putInt("social",social).putInt("food",food).putInt("sessions",sessions)
@@ -1322,11 +1370,19 @@ public final class MainActivity extends Activity {
         resumed=false;if(world3d!=null)world3d.setCrowdActive(false);
         if(interiorView!=null)interiorView.setMotionEnabled(false);
         cancelTravel(false);if(walkMode)endWalkMode(false);if(inInterior)interiorView.cancel();saveLife();
-        prefs.edit().putInt("seed",seed).putInt("worldGeneration",generation).putInt("x",cx).putInt("y",cy)
-             .putInt("radius",radius).putBoolean("weekend",weekday==5).putBoolean("view3d",in3d).apply();
+        saveView();
         if(world3d!=null)world3d.onPause();super.onPause();
     }
-    @Override protected void onDestroy(){if(soundtrack!=null)soundtrack.close();if(world3d!=null)world3d.setCrowdActive(false);if(interiorView!=null)interiorView.close();travelHandler.removeCallbacks(travelTick);travelHandler.removeCallbacks(outdoorTick);serial++;meshWorker.shutdownNow();super.onDestroy();}
+    private void saveView(){
+        if(replacingLife)return;
+        prefs.edit().putInt("seed",seed).putInt("worldGeneration",generation).putInt("x",cx).putInt("y",cy)
+             .putInt("radius",radius).putBoolean("weekend",weekday==5).putBoolean("view3d",in3d).apply();
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        if(lifeFiles!=null&&lifeFiles.result(requestCode,resultCode,data))return;
+        super.onActivityResult(requestCode,resultCode,data);
+    }
+    @Override protected void onDestroy(){if(lifeFiles!=null)lifeFiles.close();if(soundtrack!=null)soundtrack.close();if(world3d!=null)world3d.setCrowdActive(false);if(interiorView!=null)interiorView.close();travelHandler.removeCallbacks(travelTick);travelHandler.removeCallbacks(outdoorTick);serial++;meshWorker.shutdownNow();super.onDestroy();}
     private final class MapView extends View {
         private final Paint paint=new Paint();
         private final int[] terrain={0xff2a6475,0xffb6a075,0xff76915d,0xff416c50,0xffb89b68,0xff777a73};

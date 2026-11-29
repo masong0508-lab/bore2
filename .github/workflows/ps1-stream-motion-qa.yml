@@ -18,6 +18,11 @@ on:
       - "test/render_cache_compact_test.c"
       - "src/frame_render_policy.h"
       - "src/main.c"
+      - "src/story.c"
+      - "src/taxi.h"
+      - "src/traits.c"
+      - "src/traits.h"
+      - "src/traits_data.h"
       - "src/traffic.c"
       - "src/traffic.h"
       - "src/sim.c"
@@ -30,6 +35,8 @@ on:
       - "test/ps1_stream_motion*"
       - "test/ps1_frame_flash.py"
       - "test/ps1_stack_headroom.py"
+      - "test/taxi_fare_test.py"
+      - "test/native_taxi_smoke.sh"
       - "CMakeLists.txt"
       - ".github/workflows/ps1-stream-motion-qa.yml"
 concurrency:
@@ -38,9 +45,11 @@ concurrency:
 jobs:
   stock-city:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Verify actual fare traits against the console map purchase handler
+        run: python3 test/taxi_fare_test.py
       - name: Restore PS1 compiler and OpenBIOS emulator
         run: |
           sudo apt-get update
@@ -67,4 +76,22 @@ jobs:
             out-ps1-stream-motion/config.log
             out-ps1-stream-motion/build.log
             out-ps1-stream-motion/emulate.log
+          if-no-files-found: warn
+      - name: Verify controller-driven taxi fares on a stock PS1
+        timeout-minutes: 15
+        run: bash test/native_taxi_smoke.sh ps1 "$PWD/out-ps1-taxi"
+      - name: Preserve PS1 taxi replay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ps1_taxi_native
+          path: |
+            out-ps1-taxi/taxi_results.json
+            out-ps1-taxi/shots/**/*.png
+            out-ps1-taxi/route.txt
+            out-ps1-taxi/memory.txt
+            out-ps1-taxi/symbols.txt
+            out-ps1-taxi/config.log
+            out-ps1-taxi/build.log
+            out-ps1-taxi/emulate.log
           if-no-files-found: warn

@@ -53,6 +53,7 @@ static const OvlHead *ovl;   // the overlay that is in (KINGDOM.OVL, ARCADE.OVL)
 #include "mcard.h"
 #include "persona.h"
 #include "story.h"
+#include "taxi.h"
 #include "skate.h"
 #include "traffic.h"
 
@@ -225,7 +226,7 @@ static int film_go(int kind, int back);
 static void life_draw(void);
 static void menu_bg(int live);
 static void slots_open(int saving, int back);
-static int map_bus, map_t;   // the map is the bus map (a stop on the street): $ a ride, and the wait, instead of the $20 taxi
+static int map_bus, map_t;   // the map is the bus map (a stop on the street): fare and wait before departure
 static void wo_name_for(u32 seed);   // (THE WORLDS: a set world's capital is named for it)
 static void worlds_open(int more);
 static void mode_open(void);
@@ -1456,6 +1457,21 @@ static void travel_draw(void) {   // where to: the four places, each on a row wi
 // The map is a 128x128 picture of the whole state (8x8 blocks a pixel), made from the generator when it is opened and put
 // in the VRAM the people's sprites use (they are rendered again after).
 static int map_sel;
+int taxi_fare(void) {
+    return tr_scale(sims[player].tr, E_FARE, 20);
+}
+static int taxi_pay(void) {
+    int fare = taxi_fare();
+    if (cash < fare) {
+        char note[32];
+        snprintf(note, sizeof note, "A TAXI RIDE COSTS $%d", fare);
+        sim_note(note);
+        audio_voice(VOICE_NAH);
+        return 0;
+    }
+    cash -= fare;
+    return 1;
+}
 static void put_household(int px, int py) {     // arrival around an actual clear tile
     sim_park_for_travel();
     world_lvl=0;
@@ -1609,13 +1625,47 @@ static void map_update(void) {
         taxi_to_block(bs->x, bs->y, -1, -1, bs->name); state = ST_LIFE; return;
     }
     if (PRESSED(PAD_CROSS)) {
-        if (cash < 20) { sim_note("A TAXI RIDE COSTS $20"); audio_voice(VOICE_NAH); return; }
-        cash -= tr_scale(sims[player].tr, E_FARE, 20);
+        if (!taxi_pay()) return;
         const Settle *st = bm_set(map_sel);
         taxi_to_block(st->x, st->y, -1, -1, st->name);
         state = ST_LIFE;
     }
 }
+#ifdef NATIVE_TAXI_SMOKE
+/* Prepare a map and six wallets. The emulator's normal pad input still
+ * picks a destination and buys each taxi through map_update(). */
+static const s8 native_taxi_cases[][2] = { {0,20}, {0,19}, {-2,18}, {3,20}, {3,23}, {-20,0} };
+enum { NATIVE_TAXI_CASES = sizeof native_taxi_cases / sizeof native_taxi_cases[0] };
+volatile int native_taxi_results[NATIVE_TAXI_CASES][4], native_taxi_done;
+static int native_taxi_ready;
+static void native_taxi_prepare(void) {
+    int k = native_taxi_done;
+    if (native_taxi_ready || k >= NATIVE_TAXI_CASES || frame < 120 ||
+        (!k && (state != ST_LIFE || world_zone != ZONE_CITY))) return;
+    TrState *tr = &tr_pool[TR_NPOOL - 1];
+    sims[player].tr = tr;
+    tr_clear(tr);
+    tr_fx_add(tr, E_FARE, native_taxi_cases[k][0]);
+    cash = native_taxi_cases[k][1];
+    map_t = -1; map_bus = 0; state = ST_MAP;
+    native_taxi_ready = 1;
+}
+static void native_taxi_map_update(void) {
+    if (!native_taxi_ready || map_t < 0 || !PRESSED(PAD_CROSS)) { map_update(); return; }
+    const Settle *target = bm_set(map_sel);
+    const Sim *s = &sims[player];
+    int start_x = world_wbx * BM_BLK + sim_tile_x(s), start_y = world_wby * BM_BLK + sim_tile_y(s);
+    map_update();
+    int x = world_wbx * BM_BLK + sim_tile_x(s), y = world_wby * BM_BLK + sim_tile_y(s);
+    volatile int *result = native_taxi_results[native_taxi_done];
+    result[0] = state == ST_LIFE;
+    result[1] = cash;
+    result[2] = x != start_x || y != start_y;
+    result[3] = ABS(x / BM_BLK - target->x) <= 1 && ABS(y / BM_BLK - target->y) <= 1;
+    native_taxi_done++;
+    native_taxi_ready = 0;
+}
+#endif
 static void map_draw(void) {   // the state on a card: the map on the left (the towns as dots, the picked one named), the list on the right
     if (world_zone == ZONE_ISLAND) { map_island_draw(); return; }
     gfx_set_clear(188, 204, 222);
@@ -1627,7 +1677,7 @@ static void map_draw(void) {   // the state on a card: the map on the left (the 
         if (fa) sprintf(bb, "BUS $%d, %d MIN", fa, mi); else sprintf(bb, "PASS, %d MIN", mi);
         ui_badge(306 - ui_tw(1, bb) - 10, 8, bb, UI_GREEN, UI_WHITE);
         if (bus_pass_ok()) { sprintf(bb, "PASS: %d DAYS LEFT", bus_pass - day_count); ui_badge(10, 8, bb, UI_AMBER, UI_WHITE); } }
-    else ui_badge(306 - ui_tw(1, "TAXI $20") - 10, 8, "TAXI $20", UI_WHITE, UI_BLUE2);
+    else { snprintf(b, sizeof b, "TAXI $%d", taxi_fare()); ui_badge(306 - ui_tw(1, b) - 10, 8, b, UI_WHITE, UI_BLUE2); }
     const int MX = 9, MY = top, MS = 178;
     ui_round(MX - 2, MY - 2, MS + 4, MS + 4, 4, UI_LINE, UI_LINE, 0);
     gfx_sprite_c(MX, MY, MS, MS, getTPage(2, 0, 0, 256), 0, 0, 128, 128, 128, 128, 128);   // the picture (on the card: drawn with the 2D, not the scene)
@@ -1699,8 +1749,7 @@ static void dir_update(void) {
     if (NAVP(PAD_DOWN)) dir_msel = (dir_msel + 1) % f->n;
     if (PRESSED(PAD_CIRCLE)) { dir_fam = -1; return; }
     if (PRESSED(PAD_CROSS)) {                      // go and knock: a taxi to their front door
-        if (cash < 20) { sim_note("A TAXI RIDE COSTS $20"); audio_voice(VOICE_NAH); return; }
-        cash -= tr_scale(sims[player].tr, E_FARE, 20);
+        if (!taxi_pay()) return;
         char sur[NAME_LEN], b[40]; pop_surname(dir_fam, sur); snprintf(b, sizeof b, "THE %sS' HOUSE", sur);
         taxi_to_block(f->bx, f->by, 8, 1, b);
         int h = world_home_find(ZONE_CITY, f->bx, f->by, f->unit);
@@ -1771,7 +1820,8 @@ static void dir_draw(void) {
     }
     gfx_rect(10, 212, 300, 1, 200, 210, 222, 0);
     ui_icon(12, 215, IC_CAR, UI_BLUE);
-    ui_hints(28, 215, "X TAXI TO THEIR HOUSE $20", 0);
+    snprintf(b, sizeof b, "X TAXI TO THEIR HOUSE $%d", taxi_fare());
+    ui_hints(28, 215, b, 0);
     ui_hints(302, 215, "O BACK", 2);
 }
 
@@ -1831,8 +1881,8 @@ static void homes_update(void) {
     const HomeAd *a = &hm_ad[hm_sel];
     if (PRESSED(PAD_CROSS)) buyask_open(a->bx, a->by);                         // (move in, or own it as a property)
     if (PRESSED(PAD_SQUARE)) {                                                 // go and see it first
-        if (cash < 20) { audio_voice(VOICE_NAH); return; }
-        cash -= tr_scale(sims[player].tr, E_FARE, 20); home_address(a->bx, a->by, ad); taxi_to_block(a->bx, a->by, -1, -1, ad); state = ST_LIFE;
+        if (!taxi_pay()) return;
+        home_address(a->bx, a->by, ad); taxi_to_block(a->bx, a->by, -1, -1, ad); state = ST_LIFE;
     }
 }
 static void homes_draw(void) {
@@ -1873,7 +1923,8 @@ static void homes_draw(void) {
             else ui_text(48, y + 28, 1, "THE MAN BASE STAYS YOURS TOO", UI_SOFT);
         }
     }
-    ui_hints(160, 214, !hm_tab ? "X BUY|SQ SEE IT $20|R1 MINE|O BACK" : hm_sel ? "X GO THERE|SQ MOVE IN|TRI SELL|L1 SALE|O BACK" : "X GO HOME|L1 FOR SALE|O BACK", 1);
+    if (!hm_tab) snprintf(b, sizeof b, "X BUY|SQ SEE IT $%d|R1 MINE|O BACK", taxi_fare());
+    ui_hints(160, 214, !hm_tab ? b : hm_sel ? "X GO THERE|SQ MOVE IN|TRI SELL|L1 SALE|O BACK" : "X GO HOME|L1 FOR SALE|O BACK", 1);
 }
 
 #ifdef AUTO_HOME
@@ -2006,8 +2057,8 @@ static void nhood_update(void) {
     if (PRESSED(PAD_R1)) nh_sel = (nh_sel + 1) % nh_n;
     if (nh_first && PRESSED(PAD_TRIANGLE)) { sim_note("THE MAN BASE IT IS. HOME SWEET HOME"); state = ST_LIFE; return; }   // (stay in the old place)
     if (!nh_first && PRESSED(PAD_SQUARE)) {        // go and see it first
-        if (cash < 20) { audio_voice(VOICE_NAH); return; }
-        cash -= tr_scale(sims[player].tr, E_FARE, 20); char ad[24]; home_address(nh_bx[nh_sel], nh_by[nh_sel], ad); taxi_to_block(nh_bx[nh_sel], nh_by[nh_sel], -1, -1, ad); state = ST_LIFE; return;
+        if (!taxi_pay()) return;
+        char ad[24]; home_address(nh_bx[nh_sel], nh_by[nh_sel], ad); taxi_to_block(nh_bx[nh_sel], nh_by[nh_sel], -1, -1, ad); state = ST_LIFE; return;
     }
     if (!nh_first && PRESSED(PAD_SELECT)) { homes_open(); return; }   // (the plain list)
     if (PRESSED(PAD_CROSS)) {
@@ -2066,7 +2117,8 @@ static void nhood_draw(void) {   // the neighborhood as a 3D model on the left (
         ui_disc(PX + 4, ky + 3, 7, UI_RGB(60, 190, 90)); ui_text(PX + 12, ky, 1, "HOME", UI_INK);
         ui_disc(PX + 54, ky + 3, 7, UI_RGB(236, 176, 40)); ui_text(PX + 62, ky, 1, "EMPTY", UI_INK);
     }
-    ui_hints(160, 212, nh_first ? "DPAD PICK|X MOVE IN|TRI THE MAN BASE" : "X BUY|SQ SEE $20|SEL LIST|TRI MINE|O BACK", 1);
+    if (!nh_first) snprintf(b, sizeof b, "X BUY|SQ SEE $%d|SEL LIST|TRI MINE|O BACK", taxi_fare());
+    ui_hints(160, 212, nh_first ? "DPAD PICK|X MOVE IN|TRI THE MAN BASE" : b, 1);
 #ifdef AUTO_NHOOD
     { extern int gfx_overflow, dio_bytes0; unsigned short *l = nhs_log[nhs_n_++ & 255]; l[4] = (unsigned short)dio_bytes0; l[0] = (unsigned short)nhs_land; l[1] = (unsigned short)gfx_bytes_used(); l[2] = (unsigned short)gfx_overflow; l[3] = (unsigned short)nh_t; }
 #endif
@@ -3651,19 +3703,19 @@ static void over_draw(void) {
 }
 
 // ---- the story page: the goals of this life, Bustin' Out style ----
-static void story_taxi(void) {   // where the story's chapter sends you, by taxi ($20; STRANGE TOWN by the travel way, home for free)
+static void story_taxi(void) {   // travel to a place required by this chapter
     int lot = 0, k = story_place(&lot);
     if (k == 3) { if (home_city) home_go(); else if (world_zone != ZONE_HOME) travel_go(ZONE_HOME); state = ST_LIFE; return; }
     if (k == 2) { if (world_zone != ZONE_TOWN) { travel_go(ZONE_TOWN); story_visit[2] = 1; for (int i = 0; i < nsims; i++) wants_event(&sims[i], W_TOWN, 0); } state = ST_LIFE; return; }
     if (k != 1) return;
-    if (cash < 20) { sim_note("A TAXI RIDE COSTS $20"); audio_voice(VOICE_NAH); return; }
     const Sim *s = &sims[player];
     int bx0 = world_zone == ZONE_CITY ? world_wbx + sim_tile_x(s) / BM_BLK : home_city ? home_bx : bm_set(bm_capital())->x;
     int by0 = world_zone == ZONE_CITY ? world_wby + sim_tile_y(s) / BM_BLK : home_city ? home_by : bm_set(bm_capital())->y;
     int bi = -1, bd = 1 << 30;
     for (int i = 0; i < pop_nplace; i++) if (pop_place[i].lot == lot) { int d = ABS(pop_place[i].bx - bx0) + ABS(pop_place[i].by - by0); if (d < bd) { bd = d; bi = i; } }
     if (bi < 0) { sim_note("SAN BOREAS HAS NO PLACE LIKE THAT"); audio_voice(VOICE_NAH); return; }
-    cash -= tr_scale(sims[player].tr, E_FARE, 20); state = ST_LIFE;
+    if (!taxi_pay()) return;
+    state = ST_LIFE;
     char nm[24]; const Place *p = &pop_place[bi]; bm_place_name(p->lot, bm_hash(p->bx, p->by, 3), nm);
     taxi_to_block(p->bx, p->by, -1, -1, nm);
 }
@@ -5890,7 +5942,7 @@ static void menu_draw(void) {
 
 // ---- the loading screen: a bar and what is being made, shown before any long job (start-up, a new life, travel) ----
 static void loading_draw(const char *what, int pct) {   // The Sims 4's way: a big gold arrow, the name, a white card with the bar, and a tip
-    static const char *const tips[] = { "BILLS ARRIVE AT MIDNIGHT. KEEP $800 HANDY!", "NEED A RIDE? PHONE, THEN MAP: ANY TAXI $20.",
+    static const char *const tips[] = { "BILLS ARRIVE AT MIDNIGHT. KEEP $800 HANDY!", "NEED A TAXI? OPEN MAP ON YOUR PHONE.",
         "HOLD L2 TO ZOOM OUT. THE CITY GOES ON AND ON.", "TRY A STEADY 30 IN OPTIONS: IT FEELS SMOOTHER.", "MOSS DOES NOT WANT A PLUMBOB. DO NOT ASK.",
         "CHAT WITH SOMEONE 5 TIMES AND YOU ARE FRIENDS.", "BUILD MODE HAS 103 WALLPAPERS. GO WILD.", "A SHOWER A DAY KEEPS THE NEIGHBOURS FRIENDLY.",
         "TIRED? A NAP ON THE SOFA HELPS A LITTLE.", "THE ISLAND HIDES 8 SECRETS. HAVE YOU FOUND THEM?", "SKATE TIP: HOLD TRIANGLE TO GRIND A LEDGE.",
@@ -6024,6 +6076,9 @@ int main(void) {
             state = ST_BUILD;
         }
 #endif
+#ifdef NATIVE_TAXI_SMOKE
+        native_taxi_prepare();
+#endif
 #ifdef AUTO_ISLE
         isle_tick();
 #endif
@@ -6133,7 +6188,13 @@ int main(void) {
             case ST_PIE: pie_update(); pie_draw(); break;
             case ST_PANEL: panel_update(); panel_draw(); break;
             case ST_SWITCH: sw_update(); if (state == ST_SWITCH) sw_draw(); else if (state == ST_PANEL) panel_draw(); else life_draw(); break;
-            case ST_MAP: map_update(); map_draw(); break;
+            case ST_MAP:
+#ifdef NATIVE_TAXI_SMOKE
+                native_taxi_map_update();
+#else
+                map_update();
+#endif
+                map_draw(); break;
             case ST_DIR: dir_update(); dir_draw(); break;
             case ST_OPTS: opts_update(); if (state == ST_RTSET) ovl->draw(); else opts_draw(); break;
             case ST_RTSET: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw();

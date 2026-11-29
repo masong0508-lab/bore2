@@ -47,6 +47,27 @@ int main(void){
         assert(!bore_android_activity(ix,iy,0,2,600,100,100,v));found=1;
     }
     assert(found);
+    /* The public Android activity list uses the shared opening window.
+       Check both slots and the weekday/weekend change on a real cafe lot. */
+    bore_android_init_gen(1234u,9);
+    int cafe[BORE_ANDROID_INTERIOR_FIELDS];
+    assert(bore_android_storeys(501,414)==1&&bore_android_place_interior(501,414,cafe,BORE_ANDROID_INTERIOR_FIELDS));
+    assert(cafe[0]==LOT_CAFE&&cafe[2]*18+cafe[1]==155);
+    int opening[13];
+    for(int day=0;day<=5;day+=5)for(int slot=0;slot<2;slot++){
+        const Outing *event=outing_get(living_outing_index(0,slot,day));
+        assert(event);
+        opening[11]=opening[12]=-1;
+        assert(bore_android_activity(501,414,day,slot,event->from*60-1,100,100,opening));
+        assert(opening[0]==OUT_CLOSED&&opening[1]==living_outing_index(0,slot,day));
+        assert(opening[11]==event->from*60&&opening[12]==event->to*60);
+        assert(bore_android_activity(501,414,day,slot,opening[11],100,100,opening)&&opening[0]==OUT_OK);
+        assert(bore_android_activity(501,414,day,slot,opening[12]-1,100,100,opening)&&opening[0]==OUT_OK);
+        assert(bore_android_activity(501,414,day,slot,opening[12],100,100,opening)&&opening[0]==OUT_CLOSED);
+    }
+    assert(bore_android_activity(501,414,0,1,465,100,100,opening));
+    assert(opening[0]==OUT_CLOSED&&opening[1]==1&&opening[2]==18&&opening[10]==45&&opening[11]==480&&opening[12]==1080);
+    bore_android_init(1234u);
     uint32_t route[BORE_ANDROID_ROUTE_MAX];
     assert(bore_android_route(x,y,x,y,route,BORE_ANDROID_ROUTE_MAX)==0);
     int routes=0,shifts=0;

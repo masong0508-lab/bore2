@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Verify a neutral wait and a separate paid outing at an actual cafe station."""
+
+import subprocess
+import xml.etree.ElementTree as ET
+
+from emulator_life import nodes, scroll_tap, state, tap, text_tap, wait_state
+from emulator_visual import OUT, PACKAGE, adb, set_rotation
+
+
+def install_fixture():
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "pm", "clear", PACKAGE)
+    set_rotation(0)
+    # The native world bridge verifies that seed 1234 generation 9 has a
+    # one-floor cafe at this address, with a Monday workshop opening at 08:00.
+    values = {
+        "seed": 1234, "worldGeneration": 9, "day": 0, "lifeDay": 0,
+        "x": 501, "y": 414, "lifeX": 501, "lifeY": 414, "minute": 465,
+        "funds": 100, "energy": 80, "food": 90, "fun": 35, "social": 20,
+    }
+    snapshot = ET.Element("map")
+    for name, value in values.items():
+        ET.SubElement(snapshot, "int", {"name": name, "value": str(value)})
+    for name in ("view3d", "crowdMotion"):
+        ET.SubElement(snapshot, "boolean", {"name": name, "value": "false"})
+    adb("shell", "run-as", PACKAGE, "mkdir", "-p", "shared_prefs")
+    subprocess.run(
+        ["adb", "shell", "-T", "run-as", PACKAGE, "tee", "shared_prefs/world_preview.xml"],
+        input=ET.tostring(snapshot, encoding="utf-8", xml_declaration=True),
+        stdout=subprocess.DEVNULL, check=True, timeout=45,
+    )
+    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+
+
+def closed_workshop():
+    label = tap(lambda text: text.startswith("Baking workshop") and "Wait until opening" in text,
+                "closed Baking workshop with an opening wait")
+    assert "08:00–18:00" in label, label
+    assert "Not open at this hour" in label, label
+    texts = [node.get("text", "") for node in nodes()]
+    assert any("15 minutes · 08:00" in text for text in texts), texts
+    assert any("Energy −1 · Food −1 · Fun −1 · Social −0" in text for text in texts), texts
+
+
+def saved_life():
+    return ET.fromstring(adb("exec-out", "run-as", PACKAGE, "cat", "shared_prefs/world_preview.xml"))
+
+
+def main():
+    install_fixture()
+    scroll_tap("Activities")
+    before = wait_state(lambda data: data.get("insideLot") == 21 and
+                        data.get("roomFloor") == 0 and data.get("roomCell", -1) >= 0 and
+                        data["roomCell"] != 155)  # Native front door is cell 155.
+    assert (before["lifeX"], before["lifeY"], before["minute"]) == (501, 414, 465), before
+    assert before["sessions"] == before["trips"] == before["skill4"] == 0, before
+    before_xml = saved_life()
+    closed_workshop()
+    (OUT / "activity-wait-preview.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    text_tap("Cancel")
+    assert ET.tostring(saved_life()) == ET.tostring(before_xml), "cancel changed the saved life"
+    closed_workshop()
+    text_tap("Wait")
+    waited = wait_state(lambda data: data.get("minute") == 480)
+    expected = dict(before, minute=480, energy=79, food=89, fun=34)
+    assert waited == expected, (waited, expected)
+    assert saved_life().find("./boolean[@name='insideVenue']").get("value") == "true"
+    (OUT / "activity-wait-open.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    tap(lambda text: text.startswith("Baking workshop") and "Ready" in text,
+        "open Baking workshop")
+    joined = wait_state(lambda data: data.get("sessions") == 1)
+    expected = dict(waited, sessions=1, minute=525, funds=82, energy=64,
+                    food=100, fun=46, social=34, skill4=80)
+    assert joined == expected, (joined, expected)
+    print("Android real UI activity opening wait, cancellation, retained station and paid join PASS")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        try:
+            (OUT / "activity-wait-failure.png").write_bytes(adb("exec-out", "screencap", "-p"))
+            (OUT / "activity-wait-failure-logcat.txt").write_bytes(adb("logcat", "-d", "-t", "1000"))
+        except Exception:
+            pass
+        raise

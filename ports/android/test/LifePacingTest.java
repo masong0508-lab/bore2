@@ -36,6 +36,27 @@ public final class LifePacingTest {
         check(LifeRules.waitNeeds(600,0,80,90)==null,"zero wait rejected");
         check(LifeRules.waitNeeds(600,61,80,90)==null,"wait cannot skip more than one hour");
         check(LifeRules.waitNeeds(600,Integer.MAX_VALUE,80,90)==null,"unbounded wait rejected before arithmetic");
-        System.out.println("Life pacing: walk fractions, bounded waits, split costs and midnight PASS");
+        int[] workshop={3,1,18,15,12,14,18,0,4,80,45,480,1080};
+        check(ActivityOpening.waitMinutes(419,workshop)==0,"opening more than an hour away");
+        check(ActivityOpening.waitMinutes(420,workshop)==60,"opening exactly one hour away");
+        check(ActivityOpening.waitMinutes(479,workshop)==1,"opening one minute away");
+        check(ActivityOpening.waitMinutes(480,workshop)==0,"already open");
+        check(ActivityOpening.waitMinutes(1080,workshop)==0,"closed for the day");
+        check(ActivityOpening.waitMinutes(1440,workshop)==0,"invalid clock");
+        check(ActivityOpening.waitMinutes(465,null)==0,"no activity");
+        int cafe=LifeRules.pack(501,414);
+        ActivityOpening.At preview=new ActivityOpening.At(1234,9,0,0,465,cafe,0,42);
+        check(ActivityOpening.confirms(preview,preview,1,15,workshop),"same workshop, time and station");
+        check(!ActivityOpening.confirms(preview,preview,0,15,workshop),"stale activity identity");
+        check(!ActivityOpening.confirms(preview,preview,1,14,workshop),"stale duration");
+        check(!ActivityOpening.confirms(preview,null,1,15,workshop),"left the station");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,9,0,0,465,cafe,0,43),1,15,workshop),"moved to a different station tile");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,9,0,0,465,cafe,1,42),1,15,workshop),"moved to a different floor");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,9,0,0,465,LifeRules.pack(500,414),0,42),1,15,workshop),"moved to a different venue");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,9,7,0,465,cafe,0,42),1,15,workshop),"stale date even on the same weekday");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,9,0,0,466,cafe,0,42),1,15,workshop),"clock advanced during preview");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(4321,9,0,0,465,cafe,0,42),1,15,workshop),"world changed during preview");
+        check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,8,0,0,465,cafe,0,42),1,15,workshop),"world generation changed during preview");
+        System.out.println("Life pacing: walk fractions, bounded waits, split costs, midnight and activity wait confirmation PASS");
     }
 }

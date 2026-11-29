@@ -2,6 +2,7 @@
 // The GBA's places become SAN BOREAS's (its lounge a bar, its plaza a town square, its old town STRANGE TOWN), its prison
 // a fine (RAGS TO RICHES gets set up and busted all the same), its skate letters big air off the ramps, its money a quarter.
 #include "story.h"
+#include "taxi.h"
 #include "sim.h"
 #include "wants.h"
 #include "world.h"
@@ -422,8 +423,9 @@ void story_card_draw(int kind, int t) {
         if (!done) { ui_text(CX + 12, y, 1, c->kid ? "WHAT HAPPENS:" : "DO ALL OF THESE, IN ANY ORDER:", UI_SOFT); y += 11; }
         tasks_draw(CX + 10, y, CW - 20, 13);
     }
-    int lot; int pl = !end && story_place(&lot);
-    ui_hints(160, CY + CH - 14, pl ? "X OK|TRI TAXI THERE $20" : "X OK", 1);
+    int lot, pl = end ? 0 : story_place(&lot);
+    if (pl == 1) snprintf(b, sizeof b, "X OK|TRI TAXI THERE $%d", taxi_fare());
+    ui_hints(160, CY + CH - 14, pl == 1 ? b : pl == 2 ? "X OK|TRI GO TO TOWN" : pl == 3 ? "X OK|TRI GO HOME" : "X OK", 1);
 }
 void story_journal_draw(int t) {
     const SStory *s = &stories[story_id]; char b[48];
@@ -456,7 +458,9 @@ void story_journal_draw(int t) {
     const SChap *c = chap();
     ui_text(18, y, 1, c->br[0], UI_INK); ui_text(18, y + 10, 1, c->br[1], UI_INK); y += 24;
     tasks_draw(16, y, 288, 14);
-    int lot; ui_hints(160, 218, story_place(&lot) ? "X TAXI THERE $20|TRI THE STORY SO FAR|O BACK" : "TRI THE STORY SO FAR|O BACK", 1);
+    int lot, pl = story_place(&lot);
+    if (pl == 1) snprintf(b, sizeof b, "X TAXI THERE $%d|TRI THE STORY SO FAR|O BACK", taxi_fare());
+    ui_hints(160, 218, pl == 1 ? b : pl == 2 ? "X GO TO TOWN|TRI THE STORY SO FAR|O BACK" : pl == 3 ? "X GO HOME|TRI THE STORY SO FAR|O BACK" : "TRI THE STORY SO FAR|O BACK", 1);
 }
 void story_pick_draw(int sel, int t, int join) {
     const SStory *s = &stories[sel]; char b[48];

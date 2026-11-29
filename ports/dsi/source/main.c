@@ -2961,11 +2961,11 @@ static void farm_midnight(void) {   // the PS1's farm_midnight: the crops grow w
     fm_fed = 0;
 }
 static int fm_pay(int v) { if (funds < v) { say("Your wallet says no!"); return 0; } funds -= v; return 1; }
-static int act_stand(const Sim *m, int obj, int *tx, int *ty);
+static int act_stand(const Sim *m, int obj, int *tx, int *ty, int inside_plot);
 static void fm_work(int i, int o, int t, int need, int amt) {   // walk to a free, reachable cell by the crop bed / farm equipment
     Sim *m = &sims[i]; int tx, ty;
     if (o < 0 || o >= nobj) return;
-    if (!act_stand(m, o, &tx, &ty)) { if (i == ctl) say("No clear way to use that"); return; }
+    if (!act_stand(m, o, &tx, &ty, 0)) { if (i == ctl) say("No clear way to use that"); return; }
     m->tx = tx; m->ty = ty; m->act = need; m->act_amt = amt;
     m->face = t; m->act_obj = o; m->act_left = 0;
 }
@@ -4056,7 +4056,7 @@ static void start_act(Sim *m, int obj, int sim) {   // do the action beside furn
         if (m == &sims[ctl]) say(stage_of(m->age) < 3 ? "Too young for that" : "Not for your age");
         return;
     }
-    if (!act_stand(m, obj, &tx, &ty)) {
+    if (!act_stand(m, obj, &tx, &ty, 0)) {
         if (m == &sims[ctl]) say("No clear way to use that");
         return;
     }
@@ -4134,7 +4134,7 @@ static int next_cell(int sx, int sy, int gx, int gy, int *nx, int *ny) {   // br
  * item's footprint. Do not walk through a bed, fridge, crop bed or counter
  * to perform its action. The route checker uses the same collision and wall
  * rules as normal Sims. Old saves and the item catalog are unchanged. */
-static int act_stand(const Sim *m, int obj, int *tx, int *ty) {
+static int act_stand(const Sim *m, int obj, int *tx, int *ty, int inside_plot) {
     if (obj < 0 || obj >= nobj) return 0;
     int actor = (int)(m - sims);
     if (actor < 0 || actor >= nsim) return 0;
@@ -4152,10 +4152,13 @@ static int act_stand(const Sim *m, int obj, int *tx, int *ty) {
             *tx = o->x * 16; *ty = o->y * 16; LV = prev; return 1;
         }
     }
+    /* Outings start on the venue plot. A sidewalk cell can be closer to
+     * its flag but would fail the venue check on arrival. */
     for (int y = (int)o->y - 1; y <= (int)o->y + h; y++)
     for (int x = (int)o->x - 1; x <= (int)o->x + w; x++) {
         int fx, fy;
         if (!ds_action_neighbor(o->x, o->y, w, h, x, y, &fx, &fy)) continue;
+        if (inside_plot && ((unsigned)x >= GN || (unsigned)y >= GN)) continue;
         if (x < -SLC || y < -SLC || x >= SLC * 2 || y >= SLC * 2) continue;
         if (!edge_open(fx, fy, x, y) || obj_solid(x, y)) continue;
         int score = abs(sx - x) + abs(sy - y);
@@ -5333,8 +5336,9 @@ static void popup_pick(int k) {   // (D82) a button of the thing's popup (touch,
     int cd = popup_code[k]; Sim *m = &sims[ctl]; const Obj *ob = &objs[popup_i]; popup = 0;
                 if(cd==WORLD_OUT_0||cd==WORLD_OUT_1||cd==WORLD_TRIP||cd==WORLD_HEIST){
                     int tx,ty;
-                    if(!act_stand(m,popup_i,&tx,&ty)){say("No clear way to reach that");return;}
-                    if(cd==WORLD_OUT_0||cd==WORLD_OUT_1){
+                    int outing = cd == WORLD_OUT_0 || cd == WORLD_OUT_1;
+                    if(!act_stand(m,popup_i,&tx,&ty,outing)){say("No clear way to reach that");return;}
+                    if(outing){
                         int g=outing_group(nb[1][1].lot,0),id=living_outing_index(g,cd-WORLD_OUT_0,(minutes/1440)%7);
                         if(id<0){say("No session here");return;}
                         cd=128+id;
@@ -5345,7 +5349,7 @@ static void popup_pick(int k) {   // (D82) a button of the thing's popup (touch,
                 else if (cd >= 100) farm_do(cd, ctl, popup_i);   // (D38) the farm
                 else if (cd < 81) {
                     int tx, ty;
-                    if (!act_stand(m, popup_i, &tx, &ty)) say("No clear way to reach that");
+                    if (!act_stand(m, popup_i, &tx, &ty, 0)) say("No clear way to reach that");
                     else {
                         m->tx = tx; m->ty = ty; m->act = cd; m->act_amt = 0;
                         m->face = cd < 80 ? gather_len(cd - 60) : 1;
@@ -5609,6 +5613,58 @@ static void ds_isl_test(void) {
         isl_res[id - 189] = isl_sig() != s0 ? 1 : 3; }
     isl_tdone = 1; zone = 0; lot_enter(495, 414); }
 #endif
+#ifdef DS_OUTING_TEST
+/* The default seed has real café flags on opposite plot edges. Choose the
+ * ordinary popup action from the sidewalk and let the normal Sim step run. */
+volatile int ds_outing_result[2][8], ds_outing_done;
+static void ds_outing_test(void) {
+    if (mode != M_LIVE || ds_outing_done) return;
+    static const s16 cafes[2][2] = { {497,418}, {501,414} };
+    nsim = 1; ctl = cur_sim = LV = 0;
+    zone = Z_CITY; nb_ok = 1; on_board = 0; o_need = o_rt = 0;
+    memset(&dtr[0], 0, sizeof dtr[0]);
+    for (int north = 0; north < 2; north++) {
+        volatile int *result = ds_outing_result[north];
+        lot_enter(cafes[north][0], cafes[north][1]);
+        if (nb[1][1].lot != LOT_CAFE || lot_dn != (north ? -1 : 1)) continue;
+        popup_i = -1;
+        for (int i = 0; i < nobj; i++) {
+            if (!OBJ_LV(&objs[i]) && ID2CH[OBJ_ID(&objs[i])] == 'a') { popup_i = i; break; }
+        }
+        if (popup_i < 0) continue;
+        const Obj *flag = &objs[popup_i];
+        int sidewalk = north ? -1 : GN;
+        if (flag->y != (north ? 0 : GN - 1) || obj_solid(flag->x, sidewalk) ||
+            !edge_open(flag->x, sidewalk, flag->x, flag->y)) continue;
+        result[0] = 1;
+        Sim *m = &sims[0];
+        m->x = m->tx = m->wx = flag->x * 16;
+        m->y = m->ty = m->wy = sidewalk * 16;
+        m->age = 24; m->act = -1; m->act_left = 0;
+        for (int i = 0; i < 6; i++) m->need[i] = 50;
+        funds = 100; minutes = 9 * 60;
+        popup_n = obj_acts(popup_i, popup_lab, popup_code);
+        if (popup_n != 2 || popup_code[1] != WORLD_OUT_1) continue;
+        popup = 1;
+        popup_pick(1);
+        result[1] = m->act == WORLD_DS_PENDING;
+        result[2] = funds;
+        for (int t = 0; t < 900 && m->act >= 0; t++) {
+            sims_step(t);
+            if (!result[3] && m->act == OUT_DS_ACTION) {
+                result[3] = m->y != sidewalk * 16 && outing_group_ds(0) == 0;
+                result[4] = funds;
+                result[5] = m->act_left;
+            }
+        }
+        result[6] = funds;
+        result[7] = m->act == -1 ? m->need[1] : 0;
+    }
+    ds_outing_done = 1;
+    DC_FlushRange((void *)ds_outing_result, sizeof ds_outing_result);
+    DC_FlushRange((void *)&ds_outing_done, sizeof ds_outing_done);
+}
+#endif
 #if defined(DSTEST) && defined(DS_ROOF_STAIRS_TEST)
 /* A fixed initial Man Base lot exposes the roof over its actual stairs.
  * The clock and street traffic continue; the replay rotates the regular
@@ -5828,6 +5884,9 @@ int main(void) {
 #endif
 #ifdef DS_ISL_TEST
         ds_isl_test();
+#endif
+#ifdef DS_OUTING_TEST
+        ds_outing_test();
 #endif
 #if defined(DSTEST) && defined(DS_ROOF_STAIRS_TEST)
         ds_roof_stairs_test();
