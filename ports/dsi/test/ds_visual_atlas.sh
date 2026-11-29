@@ -18,14 +18,14 @@ rm -f "$D/visual_atlas_results.json" "$D/temporal_flicker_results.json"
 test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 
 # A single seed and fixed controls are repeated for each roof mode. The
-# DS_TOUR hook moves through the same first three representative generated
-# houses (including their rooms/yard and street views) in both builds.
+# DS_TOUR hook moves through six representative planned lots, including
+# varied house types, orientations, rooms, yards and street views, in both builds.
 # DS_TOUR_MID places the controlled Sim inside the house, so Cutaway and
 # Always should produce *different actual 3D frames*, not just UI text.
 LIVE='100-103:0:212,140;200-203:1:-1,-1'
 # Six consecutive refreshes per window cover both 30-FPS presentation
-# phases at 60 Hz, including a repeated bad rendered frame.
-SHOTS='345,346,347,348,349,350,385,386,387,388,389,390,425,426,427,428,429,430,465,466,467,468,469,470'
+# phases at 60 Hz in the first four views. The last two extend static coverage.
+SHOTS='345,346,347,348,349,350,385,386,387,388,389,390,425,426,427,428,429,430,465,466,467,468,469,470,505,545'
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
@@ -49,7 +49,7 @@ for mode in cutaway always; do
         addresses+=("$address")
     done
     M=$(IFS=,; echo "${addresses[*]}")
-    if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 520 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
+    if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 650 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
         echo "$mode emulator failed:" >&2
         tail -90 "$D/emulate-$mode.log" >&2
         exit 2
@@ -66,7 +66,7 @@ import pathlib
 import re
 import sys
 root = pathlib.Path(sys.argv[1])
-frames = (345, 385, 425, 465)
+frames = (345, 385, 425, 465, 505, 545)
 header = b"P6\n256 384\n255\n"
 width, height = 256, 384
 screen_bytes = width * (height // 2) * 3
@@ -126,10 +126,10 @@ for frame in frames:
     changed_channels = sum(a != b for a, b in zip(views["cutaway"], views["always"]))
     results.append({"frame": frame, "changed_channels": changed_channels})
     print(f"atlas frame {frame}: {changed_channels} gameplay RGB channels differ")
-if sum(r["changed_channels"] >= 300 for r in results) < 2:
-    raise SystemExit("FAIL: fewer than two generated-home views show roof differences; check tour frame timing")
+if sum(r["changed_channels"] >= 300 for r in results) < 3:
+    raise SystemExit("FAIL: fewer than three planned-lot views show roof differences; check tour frame timing")
 summary = {"method": "melonDS native 256x384 PPM", "roof_modes": ["cutaway", "always"],
-           "world_region": "DS_TOUR sequential planned home views",
+           "world_region": "DS_TOUR first six planned lots",
            "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence, "passed": True}
 (root / "visual_atlas_results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("DS VISUAL ATLAS PASS: screenshots saved in " + str(root))

@@ -1,5 +1,5 @@
 # November 28 soundtrack regression recovery
-The previous 73-track audio-only candidate was built from main 15b4520 (Nov 25), not the complete gameplay line. This repair starts at 9b9021b99e60c226a8b084d7269cd70d2f0e177e, a descendant of the Nov 27 599bbd9 checkpoint and life-pacing branch. The two original branches and uploaded disc images remain untouched. No direct main merge.
+The earlier 73-track audio-only candidate came from the November 25 `main` at `15b4520`, before the complete gameplay line. The recovery starts at `9b9021b99e60c226a8b084d7269cd70d2f0e177e`, a descendant of the November 27 `599bbd9` checkpoint and life-pacing branch. The original branches and disc images retain their provenance.
 - Full baseline: 52 original IDs plus 74 contextual arrangements (including all 54 calendar arrangements); existing world, venue, terrain, life and DS fixes retained by ancestry.
 - Candidate: append Duck & Cover at ID 126; 127 total, the maximum of the existing one-sector PS1 directory. DS directory capacity 12288 bytes already fits 127 entries. The public jukebox has 53 slots, archive still 74; no renumbering. Keep original nonstreamed sequencer.
 - Compare every existing title and artist and exact bytes for every contextual slot on both formats. Eight fixed DJ source slots are deliberately retained unchanged; their newer versions need a separate excerpt and SPU-memory audit. Audio branch and artifacts remain intact. Other failed conversions retain old versions and are reported.
@@ -34,3 +34,23 @@ follow-up builds with 16 KiB LOAD/RELRO alignment and checks actual APK offsets.
 API24 and API35/16 KiB runtime jobs supplement the full API30 suite. Exact-head
 results and downloadable candidates are recorded in PR37; earlier build success
 does not substitute for the final commit's gates.
+
+## Main integration
+
+| Work | Disposition |
+| --- | --- |
+| [PR25](https://github.com/masong0508-lab/bore2/pull/25) through [PR33](https://github.com/masong0508-lab/bore2/pull/33), [PR35](https://github.com/masong0508-lab/bore2/pull/35) through [PR37](https://github.com/masong0508-lab/bore2/pull/37) | The `771f274` lineage includes these exact heads and the intervening Android and native improvements. |
+| [PR14](https://github.com/masong0508-lab/bore2/pull/14) | `1def46b` carries forward the pack progression, mastery, shelf safety, and patch validation. Current DS geometry checks cover the 13×13 floor and checker-lawn cases. |
+| [PR15](https://github.com/masong0508-lab/bore2/pull/15) | `7fad39f` carries the house clipping, stream handoff, upper-storey shape and LOD material changes into the living-calendar build. |
+| [PR16](https://github.com/masong0508-lab/bore2/pull/16) | `b744d46` supplies the matte PS1 and Dreamcast presentation, Dreamcast physical controls, and native save and visual checks. The integration uses the newer analog pad packets and in-game achievement notices, and extends the current DS atlas with two static views alongside the four temporal windows. |
+| [PR34](https://github.com/masong0508-lab/bore2/pull/34#issuecomment-7247603770) | The withdrawn 73-track build dropped all 54 calendar arrangements. Its source stays available on the original branch. The complete 127-track candidate comes from PR35–37. |
+
+The `ps1-toolchain`, `dc-toolchain`, and `ds-toolchain` refs provide prebuilt
+tools that the workflows fetch as needed. The older `stage2-wip`, `wip-arcade`,
+`wip-ds-fight`, and `wip-gotchi` refs preserve unfinished work. Later work merged
+through PR1–13 and PR17–24 already reached `main`, including squash merges and
+equivalent milestone commits.
+
+Direct `main` pushes that touch build inputs now run the full-content candidate
+workflow alongside the default builds. Its stock-RAM replay and packaged-bank
+checks apply to the commit under test.

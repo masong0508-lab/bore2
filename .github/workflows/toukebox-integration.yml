@@ -1,5 +1,21 @@
 name: BORE 2 full-content soundtrack integration candidate
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'ports/**'
+      - 'tools/**'
+      - 'test/**'
+      - 'release/**'
+      - 'disc/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - 'iso*.xml'
+      - 'system.cnf'
+      - '.github/workflows/toukebox-integration.yml'
+      - '.github/workflows/build-android.yml'
   pull_request:
     paths: ['ports/android/**', 'ports/dreamcast/**', 'tools/prepare_android_music.py', 'tools/verify_android_package.py', 'test/test_android_package.py', 'src/pack*', 'src/sim.*', 'tools/packs.py', 'release/packs.py', 'test/test_packs.py', 'test/pack*', '.github/workflows/build-android.yml', 'test/test_packaged_port_music.py', 'tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/band_score_guard.py', 'tools/verify_packaged_music.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', 'test/ps1_stream_motion.sh', 'test/ps1_stack_headroom.py', '.github/workflows/toukebox-integration.yml']
   workflow_dispatch:
