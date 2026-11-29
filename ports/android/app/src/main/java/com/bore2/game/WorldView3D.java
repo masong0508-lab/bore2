@@ -1,12 +1,15 @@
 package com.bore2.game;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import java.nio.ByteBuffer;
@@ -22,19 +25,34 @@ final class WorldView3D extends GLSurfaceView {
     interface Picker { void onPick(int x,int y,int tileX,int tileY,int originX,int originY,int revision); }
     private final SceneRenderer scene;
     private final Handler ui=new Handler(Looper.getMainLooper());
+    private final RenderFailure renderFailure;
+    private final String debugFailure;
     private final ScaleGestureDetector scale;
     private float startX,startY,lastX,lastY;
     private boolean dragged,multiple;
     private boolean crowdActive,crowdPresent;
     private int lastClock=-1;
-    private final Runnable crowdTick=new Runnable(){public void run(){if(!crowdActive||!crowdPresent)return;requestRender();ui.postDelayed(this,125);}};
-    WorldView3D(Context context,Picker pick){
+    private final Runnable crowdTick=new Runnable(){public void run(){if(!available()||!crowdActive||!crowdPresent)return;requestRender();ui.postDelayed(this,125);}};
+    WorldView3D(Context context,Picker pick,Runnable failed){
         super(context);
+        renderFailure=new RenderFailure(task->ui.post(task),()->{
+            crowdActive=false;ui.removeCallbacks(crowdTick);failed.run();
+        },error->Log.e("BoreRenderer","3D renderer unavailable",error));
+        // CI can exercise the real shader/link/EGL error paths in a debug APK.
+        // Release packages ignore the extra, and it is never written to a save.
+        debugFailure=(context.getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0&&context instanceof Activity?
+            ((Activity)context).getIntent().getStringExtra("bore2.test.glFailure"):null;
         setEGLContextClientVersion(2);
-        setEGLConfigChooser((egl,display)->chooseDepthConfig(egl,display));
+        setEGLConfigChooser((egl,display)->{
+            if("egl".equals(debugFailure))throw new IllegalArgumentException("Forced EGL configuration failure");
+            return chooseDepthConfig(egl,display);
+        });
         setPreserveEGLContextOnPause(true);
         scene=new SceneRenderer(pick);
         setRenderer(scene);
+        // GLSurfaceView drains queued events before it initializes EGL. Install
+        // this only on our GL thread, including errors before onSurfaceCreated.
+        super.queueEvent(renderFailure::protectCurrentThread);
         setRenderMode(RENDERMODE_WHEN_DIRTY);
         setClickable(true);setFocusable(true);
         scale=new ScaleGestureDetector(context,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
@@ -45,6 +63,16 @@ final class WorldView3D extends GLSurfaceView {
             }
         });
     }
+    boolean available(){return renderFailure.available();}
+    @Override protected void onAttachedToWindow(){
+        super.onAttachedToWindow();
+        // A real detach/reattach creates a new GL thread; rotation does not.
+        super.queueEvent(renderFailure::protectCurrentThread);
+    }
+    @Override public void queueEvent(Runnable task){
+        if(renderFailure==null||available())super.queueEvent(()->{if(renderFailure==null||available())task.run();});
+    }
+    @Override public void requestRender(){if(renderFailure==null||available())super.requestRender();}
     void setScene(float[] v,int x,int y,int revision,Runnable ready,Runnable failed){
         queueEvent(()->scene.setScene(v,x,y,revision,ready,failed));requestRender();
     }
@@ -62,8 +90,10 @@ final class WorldView3D extends GLSurfaceView {
     }
     private void refreshCrowdTimer(){ui.removeCallbacks(crowdTick);if(crowdActive&&crowdPresent)ui.postDelayed(crowdTick,125);}
     void setCrowdActive(boolean active){
+        active=active&&available();
         if(crowdActive==active)return;
-        crowdActive=active;queueEvent(()->scene.crowdAnimation=active);refreshCrowdTimer();requestRender();
+        final boolean moving=active;
+        crowdActive=moving;queueEvent(()->scene.crowdAnimation=moving);refreshCrowdTimer();requestRender();
     }
     void setClock(int minute){
         if(lastClock==minute)return;lastClock=minute;
@@ -77,6 +107,7 @@ final class WorldView3D extends GLSurfaceView {
         queueEvent(()->{scene.yaw=42;scene.pitch=49;scene.distance=48;});requestRender();
     }
     @Override public boolean onTouchEvent(MotionEvent event){
+        if(!available())return false;
         scale.onTouchEvent(event);
         float x=event.getX(),y=event.getY();
         switch(event.getActionMasked()){
@@ -248,7 +279,7 @@ final class WorldView3D extends GLSurfaceView {
                     for(int i=0;i<mesh.length;i+=6)
                         if(Math.abs(mesh[i])<=10&&Math.abs(mesh[i+2])<=10)low=Math.min(low,mesh[i+1]);
                     targetY=Float.isFinite(low)?low+1f:1f;
-                    if(pendingReady!=null)ui.post(pendingReady);
+                    renderFailure.ready(pendingReady);
                 }
             }else{
                 if(buffers[0]!=0)GLES20.glDeleteBuffers(1,buffers,0);
@@ -260,14 +291,19 @@ final class WorldView3D extends GLSurfaceView {
         private int shader(int type,String source){
             int id=GLES20.glCreateShader(type);GLES20.glShaderSource(id,source);GLES20.glCompileShader(id);
             int[] ok=new int[1];GLES20.glGetShaderiv(id,GLES20.GL_COMPILE_STATUS,ok,0);
-            if(ok[0]==0)throw new IllegalStateException(GLES20.glGetShaderInfoLog(id));
+            if(ok[0]==0){String error=GLES20.glGetShaderInfoLog(id);GLES20.glDeleteShader(id);throw new IllegalStateException(error);}
             return id;
         }
         @Override public void onSurfaceCreated(GL10 gl,EGLConfig cfg){
-            int vs=shader(GLES20.GL_VERTEX_SHADER,VS),fs=shader(GLES20.GL_FRAGMENT_SHADER,FS);
+            if(!available())return;
+            program=0;
+            int vs=0,fs=0;
+            try{
+            vs=shader(GLES20.GL_VERTEX_SHADER,"shader".equals(debugFailure)?"invalid shader for debug failure test":VS);
+            fs=shader(GLES20.GL_FRAGMENT_SHADER,"link".equals(debugFailure)?
+                "precision mediump float;varying mediump vec4 vColor;void main(){gl_FragColor=vColor;}":FS);
             program=GLES20.glCreateProgram();GLES20.glAttachShader(program,vs);GLES20.glAttachShader(program,fs);GLES20.glLinkProgram(program);
             int[] ok=new int[1];GLES20.glGetProgramiv(program,GLES20.GL_LINK_STATUS,ok,0);
-            GLES20.glDeleteShader(vs);GLES20.glDeleteShader(fs);
             if(ok[0]==0)throw new IllegalStateException(GLES20.glGetProgramInfoLog(program));
             aPosition=GLES20.glGetAttribLocation(program,"aPosition");aColor=GLES20.glGetAttribLocation(program,"aColor");aLimb=GLES20.glGetAttribLocation(program,"aLimb");
             uVP=GLES20.glGetUniformLocation(program,"uVP");uEye=GLES20.glGetUniformLocation(program,"uEye");
@@ -279,11 +315,20 @@ final class WorldView3D extends GLSurfaceView {
             vbo=0;dirty=true;validMatrix=false;actorRevision=-1;
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);GLES20.glDepthFunc(GLES20.GL_LEQUAL);
             GLES20.glDisable(GLES20.GL_BLEND);GLES20.glDisable(GLES20.GL_CULL_FACE);
+            }catch(RuntimeException|OutOfMemoryError error){
+                if(program!=0)GLES20.glDeleteProgram(program);
+                program=0;validMatrix=false;renderFailure.fail(error);
+            }finally{
+                if(vs!=0)GLES20.glDeleteShader(vs);
+                if(fs!=0)GLES20.glDeleteShader(fs);
+            }
         }
         @Override public void onSurfaceChanged(GL10 gl,int w,int h){
+            if(!available())return;
             width=w;height=h;GLES20.glViewport(0,0,w,h);validMatrix=false;
         }
         @Override public void onDrawFrame(GL10 gl){
+            if(!available())return;
             GLES20.glClearColor(lighting[0],lighting[1],lighting[2],1);GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
             if(width<=0||height<=0)return;
             if(dirty)uploadScene();

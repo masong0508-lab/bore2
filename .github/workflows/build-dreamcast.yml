@@ -4,29 +4,50 @@ name: build-dreamcast
 on:
   workflow_dispatch:
   push:
-    paths: ["ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", ".github/workflows/build-dreamcast.yml"]
+    paths: ["ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/music_library_test.c", ".github/workflows/build-dreamcast.yml"]
 jobs:
   disc:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Verify analog axes and existing controller button packets
+        run: cc -std=c99 -Wall -Wextra -Werror ports/dreamcast/test/dc_pad_test.c -o /tmp/dc_pad_test && /tmp/dc_pad_test
       - name: Verify continuous terrain, flat lot pads and sculpt falloff
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/landscape_test.c -o /tmp/landscape_test && /tmp/landscape_test
       - name: Verify contextual resident dialogue and bounded activity poses
         run: cc -std=c99 -Wall -Wextra -Werror -DBORE_DC -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life
       - name: Verify frame ownership and safe cache replacement
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/frame_render_policy_test.c -o /tmp/frame_policy && /tmp/frame_policy
+      - name: Verify classic rotation and preserved archive IDs
+        run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library && /tmp/music_library
       - name: Tools
-        run: sudo apt-get update && sudo apt-get install -y python3 xz-utils make libpng-dev
+        run: sudo apt-get update && sudo apt-get install -y python3 xz-utils make libpng-dev cmake ninja-build unzip
+      - name: Install pinned PS1 compiler for the isolation check
+        run: |
+          B=https://github.com/Lameguy64/PSn00bSDK/releases/download/v0.24
+          curl -fsSL "$B/gcc-mipsel-none-elf-12.3.0-Linux.zip" -o "$RUNNER_TEMP/gcc.zip"
+          curl -fsSL "$B/PSn00bSDK-0.24-Linux.zip" -o "$RUNNER_TEMP/sdk.zip"
+          sudo mkdir -p /opt/mipsel
+          sudo unzip -q "$RUNNER_TEMP/gcc.zip" -d /opt/mipsel
+          sudo unzip -q "$RUNNER_TEMP/sdk.zip" -d /opt
+          sudo mv /opt/PSn00bSDK-0.24-Linux /opt/psn00bsdk
+          sudo chmod -R a+rx /opt/mipsel /opt/psn00bsdk
+      - name: Record the PS1 loadable image before the Dreamcast build
+        run: |
+          export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
+          ports/dreamcast/ps1_check.sh "$PWD" "$RUNNER_TEMP/ps1-before"
       - name: Get the saved Dreamcast toolchain (branch dc-toolchain)
         run: ports/dreamcast/toolchain/restore.sh
       - name: Build the disc
         run: |
           source /tmp/dc/environ.sh
-          cd ports/dreamcast && make disc
-      - name: Check that the PS1 image is unchanged
-        continue-on-error: true
-        run: ports/dreamcast/ps1_check.sh
+          cd ports/dreamcast && make verify-disc
+      - name: Require the PS1 loadable image to remain unchanged
+        run: |
+          export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
+          ports/dreamcast/ps1_check.sh "$PWD" "$RUNNER_TEMP/ps1-after"
+          cmp "$RUNNER_TEMP/ps1-before/bore2.bin.chk" "$RUNNER_TEMP/ps1-after/bore2.bin.chk"
+          git diff --exit-code -- src assets CMakeLists.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bore2_dc_disc
@@ -35,3 +56,4 @@ jobs:
             ports/dreamcast/obj/*.bin
             ports/dreamcast/obj/*.raw
             ports/dreamcast/obj/bore2_dc.elf
+            ports/dreamcast/obj/content/selection.sha256

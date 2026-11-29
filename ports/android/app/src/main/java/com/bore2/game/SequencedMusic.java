@@ -1,0 +1,335 @@
+package com.bore2.game;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
+/**
+ * BDM2 note sequences and DS IMA instruments, with no Android dependencies.
+ * Loaders leave streams open. Songs are immutable; one audio worker owns a Player.
+ * Rendering only touches preallocated state and the caller's stereo PCM buffer.
+ * Instruments are finite one-shots. The DS's six-second hardware watchdog is
+ * unnecessary for these bounded arrays and does not truncate Android samples.
+ */
+public final class SequencedMusic {
+    private static final int MAX_SONGS = 127;
+    private static final int ENTRY_BYTES = 96;
+    private static final int MAX_BLOCK_BYTES = 0x4a000;
+    private static final int MAX_BANK_BYTES = 12288 + MAX_SONGS * MAX_BLOCK_BYTES;
+    private static final long TIMER_NUMERATOR = 33513982L;
+    private static final long TIMER_DENOMINATOR = 32768L;
+    private static final int[] IMA_INDEX = {-1, -1, -1, -1, 2, 4, 6, 8};
+    private static final int[] IMA_STEP = {
+        7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,
+        73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,
+        449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,
+        2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,
+        7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,
+        24623,27086,29794,32767
+    };
+    private SequencedMusic() { }
+
+    /** Reads at most 12 KiB, without loading any instrument payloads. */
+    public static Catalog readCatalog(InputStream input) throws IOException {
+        if (input == null) throw new IllegalArgumentException("Missing bank input");
+        byte[] header = new byte[16]; readFully(input, header, 0, header.length);
+        require(header[0] == 'B' && header[1] == 'D' && header[2] == 'M' && header[3] == '2',
+                "Not a BDM2 music bank");
+        long countValue = u32(header, 4);
+        require(countValue >= 1 && countValue <= MAX_SONGS && u32(header, 8) == ENTRY_BYTES
+                && u32(header, 12) == 16, "Invalid BDM2 directory header");
+        int count = (int) countValue;
+        byte[] directory = new byte[16 + count * ENTRY_BYTES];
+        System.arraycopy(header, 0, directory, 0, 16);
+        readFully(input, directory, 16, directory.length - 16);
+        Entry[] entries = new Entry[count];
+        int directoryEnd = align512(directory.length);
+        for (int i = 0; i < count; i++) {
+            int at = 16 + i * ENTRY_BYTES;
+            long position = u32(directory, at), size = u32(directory, at + 4);
+            long table = u32(directory, at + 8), samples = u32(directory, at + 12);
+            long sampleBytes = u32(directory, at + 16), loopOffset = u32(directory, at + 20);
+            long sequenceBytes = u32(directory, at + 24);
+            int instruments = u16(directory, at + 28);
+            long loopTick = u32(directory, at + 32), totalTicks = u32(directory, at + 36);
+            require(position >= directoryEnd && (position & 511) == 0 && size > 0
+                    && size <= MAX_BLOCK_BYTES && position + align512((int) size) <= MAX_BANK_BYTES,
+                    "Invalid BDM2 song block bounds");
+            require(sequenceBytes > 0 && sequenceBytes <= table && (table & 3) == 0
+                    && table <= samples && (samples & 3) == 0 && samples <= size
+                    && sampleBytes <= size - samples && loopOffset < sequenceBytes
+                    && instruments >= 1 && instruments <= 32 && instruments * 8L <= samples - table,
+                    "Invalid BDM2 sequence or instrument table");
+            require(totalTicks > loopTick, "BDM2 loop must advance time");
+            for (int previous = 0; previous < i; previous++) {
+                Entry e = entries[previous];
+                require(position + align512((int) size) <= e.position
+                        || e.position + align512(e.size) <= position, "Overlapping BDM2 song blocks");
+            }
+            String name = text(directory, at + 40, 32), artist = text(directory, at + 72, 24);
+            require(!name.isEmpty(), "Missing BDM2 song name");
+            entries[i] = new Entry((int) position, (int) size, (int) table, (int) samples,
+                    (int) sampleBytes, (int) loopOffset, (int) sequenceBytes,
+                    instruments, loopTick, totalTicks, name, artist);
+        }
+        return new Catalog(directory, entries);
+    }
+
+    /** Reads a fresh full-bank stream, and decodes only the selected bounded song. */
+    public static Song readSong(InputStream input, Catalog catalog, int index) throws IOException {
+        if (input == null || catalog == null) throw new IllegalArgumentException("Missing bank or catalog");
+        Entry entry = catalog.entry(index);
+        byte[] directory = new byte[catalog.directory.length];
+        readFully(input, directory, 0, directory.length);
+        require(Arrays.equals(directory, catalog.directory), "Catalog and bank differ");
+        skipFully(input, entry.position - directory.length);
+        byte[] block = new byte[entry.size]; readFully(input, block, 0, block.length);
+        int[] offsets = new int[entry.instruments], lengths = new int[entry.instruments];
+        short[][] decoded = new short[entry.instruments][];
+        for (int i = 0; i < entry.instruments; i++) {
+            long offset = u32(block, entry.table + i * 8), size = u32(block, entry.table + i * 8 + 4);
+            require(offset <= entry.sampleBytes && size <= entry.sampleBytes - offset
+                    && (offset & 3) == 0 && (size & 3) == 0 && (size == 0 || size >= 8),
+                    "Invalid BDM2 instrument bounds");
+            offsets[i] = (int) offset; lengths[i] = (int) size;
+            if (size == 0) continue;
+            // Producer samples never overlap. This also bounds the total decoded
+            // memory by the selected block, even for a hostile instrument table.
+            for (int j = 0; j < i; j++) if (lengths[j] > 0)
+                require(offset + size <= offsets[j] || offsets[j] + lengths[j] <= offset,
+                        "Overlapping BDM2 instrument samples");
+            decoded[i] = decodeIma(block, entry.samples + (int) offset, (int) size);
+        }
+        byte[] sequence = Arrays.copyOf(block, entry.sequenceBytes);
+        validateSequence(sequence, entry, decoded);
+        return new Song(index, entry, sequence, decoded);
+    }
+
+    public static Player newPlayer(Song song, int sampleRate) {
+        if (song == null || sampleRate < 8000 || sampleRate > 192000)
+            throw new IllegalArgumentException("Expected a song and sample rate 8000..192000");
+        return new Player(song, sampleRate);
+    }
+
+    public static final class Catalog {
+        private final byte[] directory;
+        private final Entry[] entries;
+        private Catalog(byte[] directory, Entry[] entries) { this.directory = directory; this.entries = entries; }
+        public int count() { return entries.length; }
+        public String name(int index) { return entry(index).name; }
+        public String artist(int index) { return entry(index).artist; }
+        private Entry entry(int index) {
+            if (index < 0 || index >= entries.length) throw new IllegalArgumentException("Song index out of range");
+            return entries[index];
+        }
+    }
+
+    public static final class Song {
+        private final int index;
+        private final Entry entry;
+        private final byte[] sequence;
+        private final short[][] samples;
+        private Song(int index, Entry entry, byte[] sequence, short[][] samples) {
+            this.index = index; this.entry = entry; this.sequence = sequence; this.samples = samples;
+        }
+        public int index() { return index; }
+        public long durationTicks() { return entry.totalTicks; }
+        public long loopTick() { return entry.loopTick; }
+    }
+
+    /** Always loops its validated sequence; discard it to stop or change songs. */
+    public static final class Player {
+        private final Song song;
+        private final int sampleRate;
+        private final long tickDenominator;
+        private final short[][] voices = new short[10][];
+        private final int[] positions = new int[10], fractions = new int[10];
+        private final int[] wholeSteps = new int[10], fractionalSteps = new int[10];
+        private final int[] leftGains = new int[10], rightGains = new int[10];
+        private int sequencePosition;
+        private long tick, tickRemainder, nextTick, framesRendered, loopsCompleted;
+
+        private Player(Song song, int sampleRate) {
+            this.song = song; this.sampleRate = sampleRate;
+            tickDenominator = sampleRate * TIMER_DENOMINATOR;
+            nextTick = delta();
+        }
+
+        /**
+         * Fills dst[0..frames*2) with signed interleaved stereo. Notes are linearly
+         * interpolated at their stored Hz, independently of callback/video timing.
+         * Fixed 1/4 mix headroom precedes the linear master 0..100 and saturation.
+         * Muting still advances all voices and the exact rational sequence clock.
+         */
+        public void render(short[] destination, int frames, int volume) {
+            if (destination == null || frames < 0 || frames > destination.length / 2
+                    || volume < 0 || volume > 100) throw new IllegalArgumentException("Invalid PCM buffer, frames or volume");
+            for (int frame = 0, output = 0; frame < frames; frame++) {
+                while (nextTick <= tick) event();
+                long left = 0, right = 0;
+                for (int voice = 0; voice < 10; voice++) {
+                    short[] pcm = voices[voice];
+                    if (pcm == null) continue;
+                    int position = positions[voice];
+                    if (position >= pcm.length) { voices[voice] = null; continue; }
+                    if (volume != 0) {
+                        int a = pcm[position], b = pcm[Math.min(position + 1, pcm.length - 1)];
+                        int value = a + (int) ((long) (b - a) * fractions[voice] / sampleRate);
+                        left += (long) value * leftGains[voice];
+                        right += (long) value * rightGains[voice];
+                    }
+                    int fraction = fractions[voice] + fractionalSteps[voice];
+                    if (fraction >= sampleRate) { fraction -= sampleRate; position++; }
+                    fractions[voice] = fraction;
+                    positions[voice] = position + wholeSteps[voice];
+                }
+                destination[output++] = saturate(left * volume / (127L * 127L * 4L * 100L));
+                destination[output++] = saturate(right * volume / (127L * 127L * 4L * 100L));
+                framesRendered++;
+                tickRemainder += TIMER_NUMERATOR;
+                if (tickRemainder >= tickDenominator) { tickRemainder -= tickDenominator; tick++; }
+            }
+        }
+
+        public long framesRendered() { return framesRendered; }
+        public long loopsCompleted() { return loopsCompleted; }
+
+        private void event() {
+            byte[] sequence = song.sequence;
+            int event = sequence[sequencePosition++] & 255;
+            if (event == 0xff) {
+                loopsCompleted++; sequencePosition = song.entry.loopOffset;
+            } else if (event == 0xfe) {
+                // The marker is retained for byte-exact loop offsets.
+            } else if ((event & 0x80) != 0) {
+                voices[event & 15] = null;
+            } else {
+                int voice = event & 15, instrument = sequence[sequencePosition++] & 255;
+                int hz = u16(sequence, sequencePosition); sequencePosition += 2;
+                int volume = sequence[sequencePosition++] & 255, pan = sequence[sequencePosition++] & 255;
+                voices[voice] = song.samples[instrument]; positions[voice] = fractions[voice] = 0;
+                wholeSteps[voice] = hz / sampleRate; fractionalSteps[voice] = hz % sampleRate;
+                leftGains[voice] = volume * (127 - pan); rightGains[voice] = volume * pan;
+            }
+            nextTick += delta();
+        }
+
+        private long delta() {
+            long value = 0; int part;
+            while ((part = song.sequence[sequencePosition++] & 255) == 255) value += 254;
+            return value + part;
+        }
+    }
+
+    private static final class Entry {
+        final int position, size, table, samples, sampleBytes, loopOffset, sequenceBytes, instruments;
+        final long loopTick, totalTicks;
+        final String name, artist;
+        Entry(int position, int size, int table, int samples, int sampleBytes, int loopOffset,
+              int sequenceBytes, int instruments, long loopTick, long totalTicks, String name, String artist) {
+            this.position = position; this.size = size; this.table = table; this.samples = samples;
+            this.sampleBytes = sampleBytes; this.loopOffset = loopOffset; this.sequenceBytes = sequenceBytes;
+            this.instruments = instruments; this.loopTick = loopTick; this.totalTicks = totalTicks;
+            this.name = name; this.artist = artist;
+        }
+    }
+
+    private static void validateSequence(byte[] sequence, Entry entry, short[][] samples) throws IOException {
+        int position = 0, markers = 0, sameTickEvents = 0;
+        long tick = 0;
+        boolean ended = false;
+        while (position < sequence.length) {
+            long delta = 0; int part;
+            do {
+                require(position < sequence.length, "Unterminated BDM2 delta");
+                part = sequence[position++] & 255;
+                delta += part == 255 ? 254 : part;
+            } while (part == 255);
+            tick += delta;
+            sameTickEvents = delta == 0 ? sameTickEvents + 1 : 1;
+            // Real banks peak below twenty simultaneous records. Bound adversarial
+            // zero-delta bursts as well as rejecting loops that never advance time.
+            require(sameTickEvents <= 1024 && tick <= entry.totalTicks, "Unbounded BDM2 event timing");
+            require(position < sequence.length, "Missing BDM2 event");
+            int event = sequence[position++] & 255;
+            if (event == 0xfe) {
+                require(++markers == 1 && position == entry.loopOffset && tick == entry.loopTick,
+                        "Invalid BDM2 loop marker");
+            } else if (event == 0xff) {
+                require(markers == 1 && position == sequence.length && tick == entry.totalTicks
+                        && tick > entry.loopTick, "Invalid BDM2 end marker");
+                ended = true; break;
+            } else if ((event & 0x80) != 0) {
+                require(event >= 0x80 && event <= 0x89, "Invalid BDM2 note-off voice");
+            } else {
+                require((event & ~0x40) < 10 && position + 5 <= sequence.length, "Invalid BDM2 note");
+                int instrument = sequence[position] & 255, hz = u16(sequence, position + 1);
+                int volume = sequence[position + 3] & 255, pan = sequence[position + 4] & 255;
+                require(instrument < samples.length && samples[instrument] != null
+                        && hz >= 256 && hz <= 65000 && volume <= 127 && pan <= 127,
+                        "Invalid BDM2 instrument, pitch, volume or pan");
+                position += 5;
+            }
+        }
+        require(ended, "BDM2 sequence has no end marker");
+    }
+
+    private static short[] decodeIma(byte[] block, int at, int length) throws IOException {
+        int predictor = (short) u16(block, at), index = u16(block, at + 2);
+        require(index <= 88, "Invalid DS IMA predictor index or reserved bits");
+        short[] pcm = new short[(length - 4) * 2];
+        // The header initializes the state. Each low/high nibble emits a sample,
+        // matching ima_run in tools/dsmusic/adpcm.c (no duplicated header sample).
+        for (int i = 0; i < pcm.length; i++) {
+            int code = (block[at + 4 + i / 2] >>> ((i & 1) * 4)) & 15;
+            int step = IMA_STEP[index], difference = step >> 3;
+            if ((code & 1) != 0) difference += step >> 2;
+            if ((code & 2) != 0) difference += step >> 1;
+            if ((code & 4) != 0) difference += step;
+            predictor += (code & 8) != 0 ? -difference : difference;
+            predictor = Math.max(-32768, Math.min(32767, predictor));
+            index = Math.max(0, Math.min(88, index + IMA_INDEX[code & 7]));
+            pcm[i] = (short) predictor;
+        }
+        return pcm;
+    }
+
+    private static short saturate(long sample) { return (short) Math.max(-32768L, Math.min(32767L, sample)); }
+    private static int align512(int size) { return (size + 511) & ~511; }
+    private static int u16(byte[] data, int at) { return (data[at] & 255) | (data[at + 1] & 255) << 8; }
+    private static long u32(byte[] data, int at) { return u16(data, at) | (long) u16(data, at + 2) << 16; }
+    private static void require(boolean ok, String message) throws IOException { if (!ok) throw new IOException(message); }
+    private static String text(byte[] bytes, int at, int length) throws IOException {
+        int end = at; while (end < at + length && bytes[end] != 0) end++;
+        try {
+            return StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes, at, end - at)).toString();
+        } catch (CharacterCodingException invalid) { throw new IOException("Invalid BDM2 UTF-8 metadata", invalid); }
+    }
+    private static void readFully(InputStream input, byte[] bytes, int at, int length) throws IOException {
+        int end = at + length;
+        while (at < end) {
+            int count = input.read(bytes, at, end - at);
+            if (count < 0) throw new IOException("Truncated BDM2 bank");
+            if (count == 0) {
+                int value = input.read();
+                if (value < 0) throw new IOException("Truncated BDM2 bank");
+                bytes[at++] = (byte) value;
+            } else at += count;
+        }
+    }
+    private static void skipFully(InputStream input, int bytes) throws IOException {
+        while (bytes > 0) {
+            long skipped = input.skip(bytes);
+            if (skipped < 0 || skipped > bytes) throw new IOException("Invalid BDM2 input skip");
+            if (skipped == 0) {
+                if (input.read() < 0) throw new IOException("Truncated BDM2 bank before song");
+                bytes--;
+            } else bytes -= (int) skipped;
+        }
+    }
+}

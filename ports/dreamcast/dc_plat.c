@@ -12,10 +12,11 @@
 #include "audio.h"
 #include "crowd.h"
 #include "citizens.h"
+#include "dc_pad.h"
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 
-// ---------------------------------------------------------------- the pad: a Dreamcast controller read as a PS1 digital pad
+// ---------------------------------------------------------------- the pad: a Dreamcast controller read as a PS1 analog pad
 // PS1 bits (active low): 0 SELECT 3 START 4 UP 5 RIGHT 6 DOWN 7 LEFT 8 L2 9 R2 10 L1 11 R1 12 TRIANGLE 13 CIRCLE 14 CROSS 15 SQUARE.
 // A = CROSS, B = CIRCLE, X = SQUARE, Y = TRIANGLE, the triggers = L1 / R1; pulled all the way with the other one = L2 / R2;
 // SELECT = START with the triggers both held. The analog stick reads as the PS1's left stick.
@@ -51,8 +52,7 @@ int pad_read(int port, u8 *out) {
     if (port < 0 || port > 3) { memset(out, 0xff, 8); out[0] = 0xff; return 0; }
     if (port != 0) { maple_device_t *c = maple_enum_dev(port, 0); if (!c || !(c->info.functions & MAPLE_FUNC_CONTROLLER)) { memset(out, 0xff, 8); out[0] = 0xff; return 0; } }
     int ax, ay; uint16_t b = dc_btn_port(port, &ax, &ay);
-    out[0] = 0; out[1] = 0x41; out[2] = (u8)b; out[3] = (u8)(b >> 8);
-    out[4] = out[5] = out[6] = out[7] = 128;
+    dc_pad_packet(out, b, ax, ay);
     return 1;
 }
 void pad_poll(void) { if (!poll_on) return; int ax, ay; latch &= dc_btn(&ax, &ay); }

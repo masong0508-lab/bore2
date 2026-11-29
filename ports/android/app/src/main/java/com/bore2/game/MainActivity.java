@@ -33,6 +33,7 @@ public final class MainActivity extends Activity {
     private static final int MAP_SIZE=1024;
     private static final int BG=Color.rgb(23,32,34), INK=Color.rgb(236,242,236);
     private SharedPreferences prefs;
+    private SoundtrackPlayer soundtrack;
     private AvatarStyle appearance=AvatarStyle.defaults();
     private String playerName="Bore";
     private TextView title,detail,hint,lifeStatus;
@@ -106,6 +107,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         prefs=getSharedPreferences("world_preview",MODE_PRIVATE);
+        soundtrack=new SoundtrackPlayer(this);
         seed=prefs.getInt("seed",1234);
         generation=prefs.getInt("worldGeneration",prefs.contains("seed")?8:9)==9?9:8;
         appearance=AvatarStyle.decode(prefs.getInt("avatarStyle",-1));playerName=AvatarStyle.cleanName(prefs.getString("avatarName","Bore"));
@@ -167,7 +169,7 @@ public final class MainActivity extends Activity {
             if(inInterior||travelRoute!=null||!in3d||id!=serial||id!=meshRevision||ox!=cx||oy!=cy||meshSeed!=seed||meshX!=cx||meshY!=cy)return;
             if(walkMode){walkTo(tx,ty);return;}
             selectedX=x;selectedY=y;updateDetails();
-        });
+        },this::fallback3D);
         world3d.appearance(appearance);world3d.residentSeed(seed);
         map=new MapView();
         pane.addView(world3d,new FrameLayout.LayoutParams(-1,-1));
@@ -194,6 +196,7 @@ public final class MainActivity extends Activity {
         LinearLayout first=new LinearLayout(this);first.setGravity(Gravity.CENTER);
         lower.addView(first,new LinearLayout.LayoutParams(-1,-2));
         modeButton=addButton(first,in3d?"Map":"3D",()->{
+            if(!world3d.available())return;
             in3d=!in3d;showMode();if(in3d)requestScene();else map.invalidate();
         });
         addButton(first,"Zoom −",()->{if(in3d)world3d.zoomBy(1.22f);else{radius=Math.min(16,radius+2);refresh();}});
@@ -221,6 +224,7 @@ public final class MainActivity extends Activity {
         lower.addView(progress,new LinearLayout.LayoutParams(-1,-2));
         addButton(progress,"Contacts",this::showContactList);
         addButton(progress,"Life goals",this::showGoals);
+        musicButton(progress,"Music",this::showMusic);
         crowdButton=addButton(progress,crowdMotion?"Crowds: moving":"Crowds: still",this::toggleCrowds);
         setContentView(root);root.requestApplyInsets();showMode();refresh();
         if(atHome()&&prefs.getBoolean("insideHome",false))enterHome(prefs.getInt("roomCell",-1),prefs.getInt("roomFloor",0));
@@ -270,6 +274,7 @@ public final class MainActivity extends Activity {
         homePane.setVisibility(View.GONE);
         world3d.setVisibility(in3d?View.VISIBLE:View.GONE);map.setVisibility(in3d?View.GONE:View.VISIBLE);
         modeButton.setText(in3d?"Map":"3D");
+        modeButton.setEnabled(world3d.available());
         hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":!in3d?"Drag to explore · Tap a lot · Center lot to travel":
                 meshRevision==serial&&meshSeed==seed&&meshX==cx&&meshY==cy?
                 "Drag to orbit · Pinch to zoom · Tap a lot":"Loading 3D neighborhood…");
@@ -287,7 +292,7 @@ public final class MainActivity extends Activity {
         updateDetails();map.invalidate();if(in3d)requestScene();
     }
     private void requestScene(){
-        if(inInterior)return;
+        if(inInterior||!world3d.available())return;
         if(meshX==cx&&meshY==cy&&meshSeed==seed&&meshRevision==serial){
             world3d.select(selectedX,selectedY);
             hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":"Drag to orbit · Pinch to zoom · Tap a lot");updateStreetResidents();return;
@@ -321,6 +326,58 @@ public final class MainActivity extends Activity {
                 world3d.select(selectedX,selectedY);
             });
         });
+    }
+    private void fallback3D(){
+        if(isFinishing()||isDestroyed())return;
+        serial++;requestX=requestY=meshX=meshY=meshRevision=-1;
+        if(walkMode)endWalkMode(false);
+        in3d=false;showMode();hint.setText("3D scene unavailable — map remains usable");
+    }
+    private void showMusic(){
+        LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(8),dp(16),dp(8));
+        TextView now=new TextView(this);now.setTextSize(16);body.addView(now);
+        TextView status=new TextView(this);status.setTextSize(13);status.setPadding(0,dp(8),0,dp(8));body.addView(status);
+        LinearLayout transport=new LinearLayout(this);body.addView(transport);
+        Button previous=musicButton(transport,"Previous",()->soundtrack.skip(-1));
+        Button play=musicButton(transport,"Pause",()->soundtrack.setEnabled(!soundtrack.enabled()));
+        Button next=musicButton(transport,"Next",()->soundtrack.skip(1));
+        LinearLayout library=new LinearLayout(this);body.addView(library);
+        Button normal=musicButton(library,"Toukebox",()->soundtrack.setArchive(false));
+        Button archive=musicButton(library,"Music archive",()->soundtrack.setArchive(true));
+        Button browse=musicButton(body,"Choose track",this::chooseMusic);
+        TextView volume=new TextView(this);body.addView(volume);
+        android.widget.SeekBar slider=new android.widget.SeekBar(this);slider.setMax(100);slider.setProgress(soundtrack.volume());slider.setContentDescription("Music volume");body.addView(slider);
+        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){
+            public void onProgressChanged(android.widget.SeekBar bar,int value,boolean user){if(user)soundtrack.setVolume(value);}
+            public void onStartTrackingTouch(android.widget.SeekBar bar){}
+            public void onStopTrackingTouch(android.widget.SeekBar bar){}
+        });
+        Runnable refresh=()->{
+            SequencedMusic.Catalog c=soundtrack.catalog();boolean ready=c!=null;
+            now.setText(ready?c.name(soundtrack.track())+"\n"+c.artist(soundtrack.track()):"BORE 2 soundtrack");
+            status.setText(soundtrack.status()+(ready?" · "+MusicLibrary.size(c.count(),soundtrack.archive())+" tracks"+(soundtrack.archive()?" in archive":" in Toukebox"):""));
+            play.setText(soundtrack.enabled()?"Pause":"Play");volume.setText("Music volume: "+soundtrack.volume()+"%");
+            previous.setEnabled(ready);play.setEnabled(ready);next.setEnabled(ready);browse.setEnabled(ready);
+            normal.setEnabled(ready&&soundtrack.archive());archive.setEnabled(ready&&!soundtrack.archive());
+        };
+        ScrollView scroll=new ScrollView(this);scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Music").setView(scroll).setPositiveButton("Close",null).create();
+        dialog.setOnDismissListener(d->soundtrack.onChanged(null));soundtrack.onChanged(refresh);refresh.run();dialog.show();
+    }
+    private Button musicButton(LinearLayout row,String label,Runnable action){
+        Button button=addButton(row,label,action);
+        if(row.getOrientation()==LinearLayout.VERTICAL)button.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(44)));
+        button.setOnClickListener(v->action.run());return button;
+    }
+    private void chooseMusic(){
+        SequencedMusic.Catalog c=soundtrack.catalog();if(c==null)return;
+        boolean archive=soundtrack.archive();int count=MusicLibrary.size(c.count(),archive);
+        String[] names=new String[count];
+        for(int i=0;i<count;i++){int id=MusicLibrary.index(c.count(),archive,i);names[i]=c.name(id)+"\n"+c.artist(id);}
+        new AlertDialog.Builder(this).setTitle(archive?"Music archive":"Toukebox")
+            .setSingleChoiceItems(names,MusicLibrary.position(c.count(),archive,soundtrack.track()),(dialog,which)->{
+                soundtrack.select(MusicLibrary.index(c.count(),archive,which));dialog.dismiss();
+            }).setNegativeButton("Back",null).show();
     }
     private void advanceTime(int elapsed){
         elapsed=Math.max(0,elapsed);
@@ -1206,10 +1263,12 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume(){
         super.onResume();resumed=true;
+        if(soundtrack!=null)soundtrack.resume();
         if(interiorView!=null)interiorView.setMotionEnabled(inInterior&&crowdMotion);
         if(world3d!=null){world3d.onResume();world3d.setCrowdActive(in3d&&!inInterior&&crowdMotion);if(in3d){requestScene();world3d.requestRender();}}
     }
     @Override protected void onPause(){
+        if(soundtrack!=null)soundtrack.pause();
         resumed=false;if(world3d!=null)world3d.setCrowdActive(false);
         if(interiorView!=null)interiorView.setMotionEnabled(false);
         cancelTravel(false);if(walkMode)endWalkMode(false);if(inInterior)interiorView.cancel();saveLife();
@@ -1217,7 +1276,7 @@ public final class MainActivity extends Activity {
              .putInt("radius",radius).putBoolean("weekend",weekday==5).putBoolean("view3d",in3d).apply();
         if(world3d!=null)world3d.onPause();super.onPause();
     }
-    @Override protected void onDestroy(){if(world3d!=null)world3d.setCrowdActive(false);if(interiorView!=null)interiorView.close();travelHandler.removeCallbacks(travelTick);travelHandler.removeCallbacks(outdoorTick);serial++;meshWorker.shutdownNow();super.onDestroy();}
+    @Override protected void onDestroy(){if(soundtrack!=null)soundtrack.close();if(world3d!=null)world3d.setCrowdActive(false);if(interiorView!=null)interiorView.close();travelHandler.removeCallbacks(travelTick);travelHandler.removeCallbacks(outdoorTick);serial++;meshWorker.shutdownNow();super.onDestroy();}
     private final class MapView extends View {
         private final Paint paint=new Paint();
         private final int[] terrain={0xff2a6475,0xffb6a075,0xff76915d,0xff416c50,0xffb89b68,0xff777a73};

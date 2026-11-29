@@ -1,15 +1,21 @@
 name: build-android
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      bank-artifact:
+        type: string
+        required: false
+        default: ""
   push:
-    paths: ["ports/android/**", "src/bigmap.*", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
+    paths: ["ports/android/**", "tools/prepare_android_music.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/improve/coherent-world-release-pass-') }}
 jobs:
   bootstrap:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Verify connected trail masks and generated world boundaries
@@ -67,6 +73,19 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.ResidentScheduleTest
           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodMotionTest
           java -cp /tmp/bore-mobile com.bore2.game.GroundIndexTest
+      - name: Test score playback, library IDs and safe renderer failure
+        run: |
+          J=ports/android/app/src/main/java/com/bore2/game
+          javac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/MusicLibrary.java" "$J/RenderFailure.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java
+          java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest
+          java -cp /tmp/bore-audio com.bore2.game.MusicLibraryTest
+          java -cp /tmp/bore-audio com.bore2.game.RenderFailureTest
+          python3 test/test_packaged_port_music.py
+      - uses: actions/download-artifact@v4
+        if: inputs.bank-artifact != ''
+        with:
+          name: ${{ inputs.bank-artifact }}
+          path: candidate-package
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -77,24 +96,37 @@ jobs:
           log-accepted-android-sdk-licenses: false
       - name: Install pinned Android SDK and NDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
-      - name: Assemble world preview APK
+      - name: Assemble playable Android candidate
         working-directory: ports/android
+        env:
+          BORE_TOUKEBOX_DS: ${{ inputs.bank-artifact != '' && format('{0}/candidate-package/port-candidate/ds', github.workspace) || '' }}
         run: gradle :app:assembleDebug --no-daemon
+      - name: Verify the bank inside the APK and render every score
+        run: |
+          BANK=ports/android/app/build/generated/music-assets/dsmusic.bin
+          if [ -n "${{ inputs.bank-artifact }}" ]; then BANK=candidate-package/port-candidate/ds/dsmusic.bin; fi
+          python3 tools/verify_packaged_music.py android "$BANK" ports/android/app/build/outputs/apk/debug/app-debug.apk
+          java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest "$BANK"
+          mkdir android-package
+          cp ports/android/app/build/outputs/apk/debug/app-debug.apk android-package/BORE2-Android.apk
+          cp ports/android/app/build/generated/music-assets/soundtrack.json android-package/
+          git rev-parse HEAD > android-package/source-commit.txt
+          sha256sum android-package/BORE2-Android.apk > android-package/apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: BORE2-android-world-preview
-          path: ports/android/app/build/outputs/apk/debug/app-debug.apk
+          name: BORE2-Android-candidate
+          path: android-package/
           if-no-files-found: error
 
   render-qa:
     needs: bootstrap
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: BORE2-android-world-preview
+          name: BORE2-Android-candidate
           path: /tmp/bore-apk
       - name: Enable hardware-accelerated Android emulator
         run: |
@@ -111,7 +143,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: adb install -r /tmp/bore-apk/app-debug.apk && /usr/bin/python3 ports/android/test/emulator_visual.py && /usr/bin/python3 ports/android/test/emulator_life.py
+          script: adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_visual.py && /usr/bin/python3 ports/android/test/emulator_life.py && /usr/bin/python3 ports/android/test/emulator_music.py && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

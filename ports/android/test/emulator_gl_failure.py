@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Force real debug GL setup failures and keep playing through the 2D map."""
+import json
+import re
+import time
+from emulator_visual import adb, wait_view, set_rotation, OUT, PACKAGE
+from emulator_life import nodes, text_tap, tap, state, wait_state
+
+
+def wait_map(failed=True):
+    deadline=time.monotonic()+45
+    while time.monotonic()<deadline:
+        current=nodes()
+        node=next((n for n in current if n.get("content-desc", "").startswith("San Boreas map.")),None)
+        if node is not None:
+            box=[int(x) for x in re.findall(r"\d+",node.get("bounds", ""))]
+            unavailable=any("map remains usable" in n.get("text", "") for n in current)
+            if len(box)==4 and box[2]-box[0]>100 and box[3]-box[1]>100 and (unavailable or not failed):
+                if failed:
+                    assert not any(n.get("text")=="Walk mode" for n in current),"walking control survived renderer failure"
+                    mode=next((n for n in current if n.get("text")=="3D"),None)
+                    assert mode is not None and mode.get("enabled")=="false","failed renderer can still be enabled"
+                return box,current
+        time.sleep(.25)
+    raise AssertionError("usable map did not replace failed renderer")
+
+
+def start(mode=None):
+    args=["shell","am","start","-W","-n",PACKAGE+"/.MainActivity"]
+    if mode:args.extend(["--es","bore2.test.glFailure",mode])
+    adb(*args)
+
+
+def main():
+    results=[]
+    for mode in ("shader","link","egl"):
+        adb("shell","am","force-stop",PACKAGE)
+        adb("shell","pm","clear",PACKAGE)
+        set_rotation(0)
+        start();wait_view(False)
+        adb("shell","input","keyevent","3")
+        before=wait_state(lambda s:s.get("seed")==1234)
+        adb("shell","am","force-stop",PACKAGE)
+        adb("logcat","-c")
+        start(mode)
+        pid=adb("shell","pidof",PACKAGE).strip()
+        assert pid,"renderer failure terminated the application"
+        box,_=wait_map()
+        (OUT/("gl-"+mode+"-map.png")).write_bytes(adb("exec-out","screencap","-p"))
+        # Select the block immediately east of the map center through touch.
+        x,y,X,Y=box;side=min(X-x,Y-y);cell=side/17
+        adb("shell","input","tap",str(round((x+X)/2+cell)),str(round((y+Y)/2)))
+        expected="Block %d, %d"%(before["x"]+1,before["y"])
+        deadline=time.monotonic()+10
+        while not any(expected in n.get("text", "") for n in nodes()):
+            assert time.monotonic()<deadline,"map touch did not select adjacent block"
+            time.sleep(.2)
+        text_tap("Find places");text_tap("Homes to rent")
+        label=tap(lambda s:re.search(r"(\d+) blocks away$",s) is not None,"generated home on fallback map")
+        assert int(re.search(r"(\d+) blocks away$",label).group(1))>0,"fixture must exercise travel"
+        text_tap("Travel here")
+        arrived=wait_state(lambda s:s.get("trips",0)==before["trips"]+1)
+        assert arrived["funds"]==before["funds"] and arrived["seed"]==before["seed"],(mode,before,arrived)
+        assert arrived["minute"]>before["minute"],(mode,before,arrived)
+        assert (arrived["lifeX"],arrived["lifeY"])!=(before["lifeX"],before["lifeY"]),(mode,before,arrived)
+        wait_map(False)
+        set_rotation(1);wait_map(False)
+        (OUT/("gl-"+mode+"-landscape.png")).write_bytes(adb("exec-out","screencap","-p"))
+        log=adb("logcat","-d","-s","BoreRenderer:E","AndroidRuntime:E").decode(errors="replace")
+        (OUT/("gl-"+mode+"-logcat.txt")).write_text(log)
+        assert adb("shell","pidof",PACKAGE).strip()==pid,"map operations restarted the failed app"
+        # Android's mandatory pre-handler logs a GL-thread exception before the
+        # view-specific handler can contain it. Only the intentional EGL error
+        # may reach that boundary; actual process/UI survival is checked above.
+        fatal=re.findall(r"FATAL EXCEPTION: ([^\r\n]+)",log)
+        if mode=="egl":
+            assert len(fatal)<=1 and all(name.startswith("GLThread ") for name in fatal),(mode,log)
+            assert not fatal or "Forced EGL configuration failure" in log,(mode,log)
+        else:assert not fatal,(mode,log)
+        assert log.count("3D renderer unavailable")==1,(mode,"failure should be reported once",log)
+        adb("shell","input","keyevent","3")
+        adb("shell","am","force-stop",PACKAGE)
+        set_rotation(0);start();wait_map(False)
+        restored=state()
+        for key in ("seed","worldGeneration","lifeX","lifeY","minute","funds","trips","energy","food"):
+            assert restored[key]==arrived[key],(mode,key,restored,arrived)
+        # A cold activity may try GL again; a debug injection must never persist.
+        text_tap("3D");wait_view(False)
+        results.append({"mode":mode,"same_process":True,"map_touch":True,"travel":True,"rotation":True,"save_reload":True,"fresh_gl_retry":True})
+        print("Android GL failure fallback PASS",mode,arrived,flush=True)
+    (OUT/"gl-failure-results.json").write_text(json.dumps(results,indent=2)+"\n")
+
+
+if __name__=="__main__":
+    try:main()
+    except Exception:
+        (OUT/"gl-failure.png").write_bytes(adb("exec-out","screencap","-p"))
+        (OUT/"gl-failure-logcat.txt").write_bytes(adb("logcat","-d","-t","1000"))
+        raise

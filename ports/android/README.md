@@ -1,4 +1,14 @@
-# BORE 2 Android — neighborhood life (milestone 0.2)
+# BORE 2 Android — neighborhood life and soundtrack (0.21)
+
+The current Android port includes the shared generation-9 world and all 48 calendar activities, mobile interiors and careers, saved household progress, and a sequenced Toukebox. Use **Music** to choose normal tracks or the **Music archive**, change volume, skip, or pause. The default build packages all 126 tracks; recovery CI supplies 127, with Duck & Cover at its preserved appended ID126. The archive retains all 74 contextual arrangements.
+
+Music uses the existing BDM2 notes and instrument samples, mixed at 44100 Hz independently of rendering. The APK stores the bank without ZIP compression for direct asset reads, and the player decodes only the selected song. Backgrounding and focus loss pause output; rotation preserves the player. Music preferences use a separate file and do not change game saves. Platform sound effects, voice/film audio, console save interchange, the complete console household simulation, and console-only expansion/minigame flows remain outside this milestone.
+
+Gradle prepares and validates the full bank before packaging. To build the recovery candidate, set `BORE_TOUKEBOX_DS` to the approved candidate's `ds` directory. Validation rejects omitted/reordered archive tracks; APK verification compares the actual bank bytes. `emulator_music.py` checks native AudioTrack progress, library ranges, pause/resume, rotation and persistence. The setup-exception regression forces debug-only shader, link and EGL-configuration failures and verifies usable map navigation and save/reload. Silent EGL surface rejection is a separate remaining case; physical-device performance and subjective listening remain unverified until measured.
+
+The sections below retain the implementation history; their pending notes describe each milestone at the time it was written.
+
+## Original 0.2 milestone
 
 Android compiles the original src/bigmap.c generator using the NDK. The
 game draws a depth-tested perspective 3D neighborhood with planned exterior

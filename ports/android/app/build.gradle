@@ -7,8 +7,8 @@ android {
         applicationId 'com.bore2.game'
         minSdk 24
         targetSdk 35
-        versionCode 20
-        versionName '0.20-activity-animation'
+        versionCode 21
+        versionName '0.21-full-soundtrack'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     externalNativeBuild {
@@ -18,4 +18,13 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/music-assets'))
+    androidResources { noCompress 'bin' }
 }
+
+def musicAssets = layout.buildDirectory.dir('generated/music-assets')
+def prepareMusic = tasks.register('prepareMusic', Exec) {
+    workingDir rootProject.projectDir.parentFile.parentFile
+    commandLine 'python3', 'tools/prepare_android_music.py', musicAssets.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn prepareMusic }
