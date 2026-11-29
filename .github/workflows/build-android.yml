@@ -73,13 +73,14 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.ResidentScheduleTest
           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodMotionTest
           java -cp /tmp/bore-mobile com.bore2.game.GroundIndexTest
-      - name: Test score playback, library IDs and safe renderer failure
+      - name: Test score playback, audio focus, library IDs and safe renderer failure
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
-          javac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/MusicLibrary.java" "$J/RenderFailure.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java
+          javac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/MusicLibrary.java" "$J/RenderFailure.java" "$J/AudioFocusRecovery.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java ports/android/test/AudioFocusRecoveryTest.java
           java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest
           java -cp /tmp/bore-audio com.bore2.game.MusicLibraryTest
           java -cp /tmp/bore-audio com.bore2.game.RenderFailureTest
+          java -cp /tmp/bore-audio com.bore2.game.AudioFocusRecoveryTest
           python3 test/test_packaged_port_music.py
           python3 test/test_android_package.py
           python3 -m unittest discover -s ports/android/test -p 'test_emulator_compat.py' -v
@@ -171,9 +172,9 @@ jobs:
           - api: 35
             target: google_apis_ps16k
             pages: 16384
-            # The experimental image's system apps exhaust its default RAM
-            # during first boot, killing even the foreground test activity.
-            ram: 4096M
+            # This experimental image's first-boot services also triggered
+            # lmkd kills with 4 GiB. Public Ubuntu runners have 16 GB RAM.
+            ram: 6144M
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

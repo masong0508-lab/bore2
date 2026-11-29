@@ -1267,6 +1267,14 @@ public final class MainActivity extends Activity {
         if(interiorView!=null)interiorView.setMotionEnabled(inInterior&&crowdMotion);
         if(world3d!=null){world3d.onResume();world3d.setCrowdActive(in3d&&!inInterior&&crowdMotion);if(in3d){requestScene();world3d.requestRender();}}
     }
+    @Override public void onTopResumedActivityChanged(boolean isTopResumedActivity){
+        if(Build.VERSION.SDK_INT>=29)super.onTopResumedActivityChanged(isTopResumedActivity);
+        if(isTopResumedActivity&&soundtrack!=null)soundtrack.foregroundReady(AudioFocusRecovery.TOP_RESUMED);
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus){
+        super.onWindowFocusChanged(hasFocus);
+        if(hasFocus&&soundtrack!=null)soundtrack.foregroundReady(AudioFocusRecovery.WINDOW_FOCUSED);
+    }
     @Override protected void onPause(){
         if(soundtrack!=null)soundtrack.pause();
         resumed=false;if(world3d!=null)world3d.setCrowdActive(false);

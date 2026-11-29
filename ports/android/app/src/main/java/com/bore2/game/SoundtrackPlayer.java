@@ -30,6 +30,7 @@ final class SoundtrackPlayer implements AutoCloseable {
     private final Thread worker;
     private final boolean debug;
     private final AudioManager.OnAudioFocusChangeListener focusListener=this::focusChanged;
+    private final AudioFocusRecovery focusRecovery=new AudioFocusRecovery();
     private AudioFocusRequest focusRequest;
     private AudioTrack output;
     private volatile SequencedMusic.Catalog catalog;
@@ -69,46 +70,70 @@ final class SoundtrackPlayer implements AutoCloseable {
         .putBoolean("enabled",enabled).putBoolean("archive",archive).apply();}
     void select(int id){
         SequencedMusic.Catalog c=catalog;if(c==null||id<0||id>=c.count())return;
+        focusRecovery.cancel();
         synchronized(lock){selected=id;archive=MusicLibrary.position(c.count(),true,id)>=0;enabled=true;revision++;silenceLocked();lock.notifyAll();}
         save();requestFocus();notifyChanged();
     }
     void skip(int direction){SequencedMusic.Catalog c=catalog;if(c!=null)select(MusicLibrary.skip(c.count(),archive,selected,direction));}
     void setArchive(boolean value){
         SequencedMusic.Catalog c=catalog;if(c==null)return;
+        focusRecovery.cancel();
         archive=value;
         if(MusicLibrary.position(c.count(),archive,selected)<0)select(MusicLibrary.index(c.count(),archive,archive?0:Math.min(1,MusicLibrary.size(c.count(),false)-1)));
         else{save();notifyChanged();}
     }
     void setEnabled(boolean value){
+        focusRecovery.cancel();
         synchronized(lock){enabled=value;if(!value)silenceLocked();lock.notifyAll();}
         if(value)requestFocus();else abandonFocus();save();notifyChanged();
     }
     void setVolume(int value){
+        focusRecovery.cancel();
         int previous=volume;volume=Math.max(0,Math.min(100,value));
         synchronized(lock){if(volume==0)silenceLocked();lock.notifyAll();}
         if(volume==0)abandonFocus();else if(previous==0)requestFocus();save();notifyChanged();
     }
-    void resume(){foreground=true;requestFocus();}
+    void resume(){foreground=true;requestFocus(true,"resume");}
+    void foregroundReady(int signal){
+        if(focusRecovery.take(signal,canRequestFocus()))requestFocus(false,
+            signal==AudioFocusRecovery.TOP_RESUMED?"top-resumed":"window-focus");
+    }
     void pause(){
         synchronized(lock){foreground=false;silenceLocked();lock.notifyAll();}
         abandonFocus();notifyChanged();
     }
-    @SuppressWarnings("deprecation")
     private void requestFocus(){
-        if(closed||error!=null||!foreground||!enabled||volume==0||manager==null)return;
+        // Explicit controls start their own request, not a startup retry.
+        focusRecovery.cancel();requestFocus(false,"user");
+    }
+    private boolean canRequestFocus(){
+        return !closed&&error==null&&foreground&&enabled&&volume>0&&manager!=null;
+    }
+    @SuppressWarnings("deprecation")
+    private void requestFocus(boolean resumeRequest,String source){
+        if(!canRequestFocus()){focusRecovery.cancel();return;}
         if(!focused){
             int result=Build.VERSION.SDK_INT>=26?manager.requestAudioFocus(focusRequest):
                 manager.requestAudioFocus(focusListener,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN);
             focused=result==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
-        }
+            // Android 15 can reject a request before it reaches the focus
+            // stack. A denied resume is not promised a later gain callback.
+            // Only distinct foreground signals may spend this finite budget.
+            focusRecovery.result(focused,resumeRequest);
+            if(debug)Log.i(TAG,"focus request source="+source+" result="+result);
+        }else focusRecovery.cancel();
         synchronized(lock){lock.notifyAll();}notifyChanged();
     }
     @SuppressWarnings("deprecation")
     private void abandonFocus(){
+        focusRecovery.cancel();
         focused=false;
         if(manager!=null){if(Build.VERSION.SDK_INT>=26)manager.abandonAudioFocusRequest(focusRequest);else manager.abandonAudioFocus(focusListener);}
     }
     private void focusChanged(int change){
+        // A real loss belongs to the current audio owner. Window or dialog
+        // callbacks must never turn it into another automatic focus request.
+        focusRecovery.cancel();
         synchronized(lock){focused=change==AudioManager.AUDIOFOCUS_GAIN;if(!focused)silenceLocked();lock.notifyAll();}
         notifyChanged();
     }
