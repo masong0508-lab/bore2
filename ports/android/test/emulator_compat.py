@@ -7,6 +7,7 @@ runner. This tests the installed debug APK, not all gameplay or device parity.
 import json
 import os
 import re
+import struct
 import subprocess
 import time
 
@@ -18,7 +19,7 @@ ROWS = re.compile(r"progress track=(\d+) rendered=(\d+) played=(\d+) peak=(\d+) 
 def platform_info(api, page_size, abi, expected_api=None, expected_page_size=None):
     api, page_size = int(api.strip()), int(page_size.strip())
     assert api >= 24, ("SDK below supported minimum", api)
-    assert page_size >= 4096 and page_size & (page_size - 1) == 0, ("invalid getconf PAGE_SIZE", page_size)
+    assert page_size >= 4096 and page_size & (page_size - 1) == 0, ("invalid measured PAGE_SIZE", page_size)
     if expected_api is not None:
         assert api == int(expected_api), ("unexpected measured SDK", api, expected_api)
     if expected_page_size is not None:
@@ -26,6 +27,43 @@ def platform_info(api, page_size, abi, expected_api=None, expected_page_size=Non
     return {"api_level": api, "abi": abi.strip(), "page_size_bytes": page_size,
             "runtime_16kb_pages": page_size == 16384,
             "audio_focus_api": "legacy" if api < 26 else "AudioFocusRequest"}
+
+
+def page_size_from_auxv(data, abi):
+    # API24 images can omit getconf. The kernel still supplies AT_PAGESZ=6
+    # to every process. Android's supported ABIs here are little endian;
+    # reject an unknown layout instead of inferring a page size from the ABI.
+    formats = {"x86": "<II", "armeabi": "<II", "armeabi-v7a": "<II",
+               "x86_64": "<QQ", "arm64-v8a": "<QQ"}
+    assert abi.strip() in formats, ("unsupported auxv ABI", abi)
+    fmt = formats[abi.strip()]
+    width = struct.calcsize(fmt)
+    assert data and len(data) % width == 0, "truncated or empty auxv"
+    page = None
+    terminated = False
+    for index, (tag, value) in enumerate(struct.iter_unpack(fmt, data)):
+        if tag == 0:
+            assert value == 0 and not any(data[(index + 1) * width:]), "data after AT_NULL"
+            terminated = True
+            break
+        if tag == 6:
+            assert page is None, "duplicate AT_PAGESZ"
+            page = value
+    assert terminated and page is not None, "auxv lacks AT_NULL or AT_PAGESZ"
+    assert page >= 4096 and page & (page - 1) == 0, ("invalid AT_PAGESZ", page)
+    return page
+
+
+def measure_page_size(adb_call, abi):
+    try:
+        page = adb_call("shell", "getconf", "PAGE_SIZE").decode().strip()
+        return {"page_size_raw": page, "page_size_source": "getconf PAGE_SIZE"}
+    except subprocess.CalledProcessError as error:
+        # exec-out preserves binary bytes, unlike a terminal's newline path.
+        raw = adb_call("exec-out", "cat", "/proc/self/auxv")
+        return {"page_size_raw": str(page_size_from_auxv(raw, abi)),
+                "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+                "auxv_hex": raw.hex(), "getconf_error": str(error)}
 
 
 def pid_from_ps(output):
@@ -64,6 +102,7 @@ def diagnostics(prefix):
     for suffix, command in (
         (".png", ("exec-out", "screencap", "-p")),
         ("-logcat.txt", ("logcat", "-d", "-v", "threadtime")),
+        ("-meminfo.txt", ("shell", "cat", "/proc/meminfo")),
         ("-audio.txt", ("shell", "dumpsys", "audio")),
         ("-audioflinger.txt", ("shell", "dumpsys", "media.audio_flinger")),
     ):
@@ -81,8 +120,8 @@ def main():
     from emulator_music import music_log, progress
     result = {"result": "FAIL", "phase": "device", "scope": "native scene, sequenced AudioTrack, background/foreground"}
     try:
-        # Write raw device facts first so a missing getconf or wrong image is
-        # visible in failure evidence. Never substitute an expected page size.
+        # Write raw device facts first so a failed measurement or wrong image
+        # is visible in evidence. Never substitute an expected page size.
         measured = result["device"] = {
             "expected_api": os.environ.get("BORE_EXPECT_API"),
             "expected_page_size": os.environ.get("BORE_EXPECT_PAGE_SIZE"),
@@ -91,12 +130,15 @@ def main():
             ("api_raw", ("shell", "getprop", "ro.build.version.sdk")),
             ("abi", ("shell", "getprop", "ro.product.cpu.abi")),
             ("fingerprint", ("shell", "getprop", "ro.build.fingerprint")),
-            ("page_size_raw", ("shell", "getconf", "PAGE_SIZE")),
         ):
             measured[key] = adb(*command).decode().strip()
             (OUT / "compat-device.json").write_text(json.dumps(measured, indent=2) + "\n")
+        measured.update(measure_page_size(adb, measured["abi"]))
+        (OUT / "compat-device.json").write_text(json.dumps(measured, indent=2) + "\n")
         measured.update(platform_info(measured["api_raw"], measured["page_size_raw"], measured["abi"],
                                       measured["expected_api"], measured["expected_page_size"]))
+        (OUT / "compat-device.json").write_text(json.dumps(measured, indent=2) + "\n")
+        (OUT / "compat-memory-before-launch.txt").write_bytes(adb("shell", "cat", "/proc/meminfo"))
         result["phase"] = "launch"
         adb("shell", "am", "force-stop", PACKAGE)
         assert b"Success" in adb("shell", "pm", "clear", PACKAGE), "could not reset compatibility fixture"

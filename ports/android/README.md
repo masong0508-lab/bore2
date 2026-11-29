@@ -8,6 +8,8 @@ Gradle prepares and validates the full bank before packaging. To build the recov
 
 Native libraries are built with 16 KiB LOAD and RELRO alignment, and the packaging gate checks the actual ELF headers and ZIP offsets for ARM64, ARMv7 and x86-64. A compact compatibility job measures the device SDK and page size, renders and orbits the native world, then checks real AudioTrack advancement across background/resume. Its matrix covers API24 with 4 KiB pages and API35's experimental 16 KiB image; the existing API30 gameplay/music/GL-failure suite remains separate. Static alignment alone is not a runtime pass: inspect the exact commit's Actions results and captured evidence.
 
+On API24 images without `getconf`, the page-size measurement reads the kernel's `AT_PAGESZ` from `/proc/self/auxv`; it never substitutes the expected value. The API35 experimental image is provisioned with 4 GiB of emulator RAM because its system services exhausted the default 2.5 GiB during first boot and killed the foreground app. Compatibility evidence records device memory before launch and during final diagnostics so this infrastructure failure is distinguishable from an application error.
+
 The sections below retain the implementation history; their pending notes describe each milestone at the time it was written.
 
 ## Original 0.2 milestone

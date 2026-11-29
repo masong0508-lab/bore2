@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Host regressions for compatibility smoke-test evidence and rejection gates."""
 import os
+import struct
+import subprocess
 import tempfile
 import unittest
 
 os.environ.setdefault("BORE_VISUAL_DIR", tempfile.mkdtemp(prefix="bore-compat-test-"))
 from emulator_compat import platform_info, pid_from_ps, require_advance, require_paused
+import emulator_compat
 
 
 class CompatibilityEvidenceTest(unittest.TestCase):
@@ -27,10 +30,65 @@ class CompatibilityEvidenceTest(unittest.TestCase):
             with self.subTest(api=api, page=page), self.assertRaises(AssertionError):
                 platform_info(api, page, "x86_64", expected_api, expected_page)
 
-    def test_page_size_is_measured_without_a_fallback(self):
+    def test_page_size_is_measured_without_an_assumed_value(self):
         for page in ("", "getconf: not found", "0", "12345", "-4096"):
             with self.subTest(page=page), self.assertRaises((ValueError, AssertionError)):
                 platform_info("35", page, "x86_64")
+
+    def test_auxv_measures_both_process_word_sizes(self):
+        for abi, fmt, page in (("x86", "<II", 4096), ("x86_64", "<QQ", 16384)):
+            data = b"".join(struct.pack(fmt, *entry) for entry in ((3, 0x1234), (6, page), (0, 0)))
+            with self.subTest(abi=abi):
+                self.assertEqual(emulator_compat.page_size_from_auxv(data, abi), page)
+
+    def test_auxv_rejects_incomplete_or_ambiguous_data(self):
+        fixtures = (
+            b"", b"\0", struct.pack("<QQ", 0, 0),
+            struct.pack("<QQ", 6, 4096),
+            struct.pack("<6Q", 6, 4096, 6, 4096, 0, 0),
+            struct.pack("<4Q", 6, 12345, 0, 0),
+            struct.pack("<6Q", 6, 4096, 0, 0, 7, 9),
+        )
+        for data in fixtures:
+            with self.subTest(data=data.hex()), self.assertRaises(AssertionError):
+                emulator_compat.page_size_from_auxv(data, "x86_64")
+        with self.assertRaises(AssertionError):
+            emulator_compat.page_size_from_auxv(struct.pack("<4Q", 6, 4096, 0, 0), "unknown")
+
+    def test_page_measurement_prefers_getconf(self):
+        calls = []
+        def adb(*args):
+            calls.append(args)
+            return b"16384\n"
+        measured = emulator_compat.measure_page_size(adb, "x86_64")
+        self.assertEqual(measured["page_size_raw"], "16384")
+        self.assertEqual(measured["page_size_source"], "getconf PAGE_SIZE")
+        self.assertEqual(calls, [("shell", "getconf", "PAGE_SIZE")])
+
+    def test_missing_getconf_uses_measured_kernel_auxv(self):
+        calls = []
+        data = struct.pack("<6Q", 3, 0x1234, 6, 4096, 0, 0)
+        def adb(*args):
+            calls.append(args)
+            if args[0] == "shell":
+                raise subprocess.CalledProcessError(127, args, output=b"getconf: not found")
+            return data
+        measured = emulator_compat.measure_page_size(adb, "x86_64")
+        self.assertEqual(measured["page_size_raw"], "4096")
+        self.assertEqual(measured["page_size_source"], "AT_PAGESZ in /proc/self/auxv")
+        self.assertEqual(bytes.fromhex(measured["auxv_hex"]), data)
+        self.assertIn("127", measured["getconf_error"])
+        self.assertEqual(calls[-1], ("exec-out", "cat", "/proc/self/auxv"))
+        with self.assertRaises(AssertionError):
+            platform_info("35", measured["page_size_raw"], "x86_64", "35", "16384")
+
+    def test_missing_getconf_never_substitutes_a_page_size(self):
+        def adb(*args):
+            if args[0] == "shell":
+                raise subprocess.CalledProcessError(127, args)
+            return struct.pack("<QQ", 0, 0)
+        with self.assertRaises(AssertionError):
+            emulator_compat.measure_page_size(adb, "x86_64")
 
     def test_audio_requires_actual_playback_head_movement(self):
         before = (89088, 87000, 4000, 0)
