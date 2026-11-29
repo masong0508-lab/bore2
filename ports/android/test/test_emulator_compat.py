@@ -152,6 +152,55 @@ class CompatibilityEvidenceTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             require_paused(row, row + row.replace("89088", "178176"))
 
+    def test_only_bore_runtime_fatals_fail_audio_or_renderer_checks(self):
+        from emulator_evidence import require_healthy_app
+
+        other = "E AndroidRuntime: FATAL EXCEPTION: ReferenceQueueDaemon\n"
+        other += "E AndroidRuntime: Process: com.google.android.apps.messaging, PID: 3355\n"
+        require_healthy_app(other)
+        for fatal in (
+            other.replace("com.google.android.apps.messaging", "com.bore2.game"),
+            other.replace("com.google.android.apps.messaging", "com.bore2.game:worker"),
+            "W BoreMusic: Soundtrack stopped safely",
+            "E BoreRenderer: 3D renderer unavailable",
+        ):
+            with self.subTest(fatal=fatal), self.assertRaises(AssertionError):
+                require_healthy_app(fatal)
+
+    def test_launcher_anr_is_recoverable_without_hiding_game_anr(self):
+        import xml.etree.ElementTree as ET
+        from emulator_evidence import launcher_anr_close_button
+
+        dialog = """<hierarchy>
+          <node package="android" resource-id="android:id/alertTitle"
+                text="Pixel Launcher isn't responding" />
+          <node package="android" resource-id="android:id/aerr_close"
+                bounds="[16,307][304,355]" text="Close app" />
+        </hierarchy>"""
+        self.assertEqual(launcher_anr_close_button(ET.fromstring(dialog)), (160, 331))
+        for different in (dialog.replace("Pixel Launcher", "BORE 2"),
+                          dialog.replace('package="android"', 'package="com.bore2.game"'),
+                          dialog.replace("304,355", "10,300")):
+            with self.subTest(dialog=different):
+                self.assertIsNone(launcher_anr_close_button(ET.fromstring(different)))
+
+    def test_complete_log_keeps_initial_track_load_before_resumed_progress(self):
+        import sys
+        import time
+        from pathlib import Path
+        from emulator_evidence import capture_log
+
+        command = [sys.executable, "-u", "-c",
+                   "import time; print('loaded track=1 name=TEST'); "
+                   "print('progress track=1 rendered=623616 played=46433'); time.sleep(30)"]
+        with tempfile.TemporaryDirectory() as directory:
+            with capture_log(Path(directory) / "score.txt", command) as read_log:
+                deadline = time.monotonic() + 5
+                while "rendered=623616" not in read_log() and time.monotonic() < deadline:
+                    time.sleep(.01)
+                self.assertIn("rendered=623616", read_log())
+                self.assertEqual(read_log().count("loaded track=1 name="), 1)
+
     def test_pid_from_api24_and_current_ps(self):
         for ps in (
             "USER PID PPID VSIZE RSS WCHAN PC NAME\nu0_a71 1224 200 100 80 fffff 0 com.bore2.game\n",

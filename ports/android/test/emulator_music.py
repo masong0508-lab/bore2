@@ -4,23 +4,23 @@ import json, re, time
 import xml.etree.ElementTree as ET
 from emulator_visual import adb, OUT, PACKAGE, set_rotation
 from emulator_life import nodes, text_tap
+from emulator_evidence import capture_log, require_healthy_app
 
 def prefs(name):
     raw=adb('shell','run-as',PACKAGE,'cat','shared_prefs/'+name+'.xml')
     return {n.get('name'):n.get('value') if n.tag!='string' else n.text for n in ET.fromstring(raw)}
 
-def music_log():return adb('logcat','-d','-s','BoreMusic:I','AndroidRuntime:E').decode(errors='replace')
-
-def progress(track,after=0):
+def progress(track,after=0,*,read_log):
     deadline=time.monotonic()+35
     pattern=r'progress track='+str(track)+r' rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)'
     while time.monotonic()<deadline:
-        log=music_log();assert 'Soundtrack stopped safely' not in log and 'FATAL EXCEPTION' not in log,log
+        log=read_log()
+        require_healthy_app(log)
         rows=[tuple(map(int,m)) for m in re.findall(pattern,log)]
         good=[r for r in rows if r[0]>after and r[1]>0 and r[2]>0]
         if good:return good[-1]
         time.sleep(.3)
-    raise AssertionError('No non-silent sequencer output advancing through AudioTrack: '+str(track)+'\n'+music_log())
+    raise AssertionError('No non-silent sequencer output advancing through AudioTrack: '+str(track)+'\n'+read_log())
 
 def open_music():
     for _ in range(8):
@@ -47,32 +47,39 @@ def main():
     adb('shell','input','keyevent','3');time.sleep(.3)
     before=prefs('world_preview')
     adb('shell','am','force-stop',PACKAGE);set_rotation(0);adb('logcat','-c')
+    with capture_log(OUT / 'music-logcat.txt') as read_log:
+        exercise_music(before, read_log)
+
+def exercise_music(before, music_log):
+    def advance(track, after=0):
+        return progress(track, after, read_log=music_log)
+
     adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
-    first=progress(1)
+    first=advance(1)
     match=re.search(r'catalog count=(\d+) archive=(\d+)',music_log());assert match,music_log()
     count,archive=map(int,match.groups());assert count in (126,127) and archive==74,(count,archive)
     open_music()
-    text_tap('Music archive');wait_preference('track',52);archive_first=progress(52)
-    text_tap('Previous');wait_preference('track',125);archive_last=progress(125)
+    text_tap('Music archive');wait_preference('track',52);archive_first=advance(52)
+    text_tap('Previous');wait_preference('track',125);archive_last=advance(125)
     text_tap('Choose track')
     assert any('RESORT' in n.get('text','') or n.get('checked')=='true' for n in nodes()),'selected archive row missing'
     text_tap('Back')
     text_tap('Toukebox');wait_preference('track',1)
     text_tap('Previous');wait_preference('track',0)
     text_tap('Previous');last=126 if count==127 else 51;wait_preference('track',last)
-    public_last=progress(last)
+    public_last=advance(last)
     if count==127:assert any('DUCK & COVER' in n.get('text','') for n in nodes()),'appended import inaccessible'
     text_tap('Pause');wait_preference('enabled','false')
     time.sleep(.3);paused_log=music_log();time.sleep(2.5)
     assert music_log().count('progress track=')==paused_log.count('progress track='),'audio advanced after pause'
-    text_tap('Play');wait_preference('enabled','true');resumed=progress(last,public_last[0])
+    text_tap('Play');wait_preference('enabled','true');resumed=advance(last,public_last[0])
     # The actual slider persists its value independently of world state.
     slider=next(n for n in nodes() if n.get('content-desc')=='Music volume')
     x,y,X,Y=map(int,re.findall(r'\d+',slider.get('bounds','')))
     adb('shell','input','tap',str(x+(X-x)//3),str((y+Y)//2));time.sleep(.4)
     volume=int(prefs('soundtrack')['volume']);assert 15<=volume<=50,volume
     text_tap('Close')
-    pid=adb('shell','pidof',PACKAGE).strip();set_rotation(1);rotated=progress(last,resumed[0])
+    pid=adb('shell','pidof',PACKAGE).strip();set_rotation(1);rotated=advance(last,resumed[0])
     assert adb('shell','pidof',PACKAGE).strip()==pid,'rotation restarted the activity process'
     assert music_log().count('loaded track='+str(last)+' name=')==1,'rotation restarted the song'
     set_rotation(0);adb('shell','input','keyevent','3');time.sleep(.3)
@@ -81,20 +88,21 @@ def main():
     after=prefs('world_preview')
     for key in ('seed','worldGeneration','lifeX','lifeY','minute','funds','homeX','homeY','career','contacts','homeDecor'):
         assert after.get(key)==before.get(key),(key,before.get(key),after.get(key))
-    adb('shell','am','force-stop',PACKAGE);adb('logcat','-c')
-    adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity');restored=progress(last)
+    adb('shell','am','force-stop',PACKAGE)
+    restart_offset = len(music_log())
+    adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
+    restored=progress(last, read_log=lambda: music_log()[restart_offset:])
     assert int(prefs('soundtrack')['volume'])==volume,'music volume was not restored'
     open_music();(OUT/'music-player.png').write_bytes(adb('exec-out','screencap','-p'));text_tap('Close')
     result={'bank_count':count,'archive_count':archive,'first':first,'archive_first':archive_first,'archive_last':archive_last,
         'public_last_id':last,'public_last':public_last,'resumed':resumed,'rotated':rotated,'restored':restored,
         'volume':volume,'background_paused':True,'life_save_unchanged':True}
     (OUT/'music-results.json').write_text(json.dumps(result,indent=2)+'\n')
-    (OUT/'music-logcat.txt').write_text(music_log())
+    require_healthy_app(music_log())
     print('Android sequenced music, actual AudioTrack progress, all library ranges and lifecycle PASS',result,flush=True)
 
 if __name__=='__main__':
     try:main()
     except Exception:
         (OUT/'music-failure.png').write_bytes(adb('exec-out','screencap','-p'))
-        (OUT/'music-failure-logcat.txt').write_text(music_log())
         raise

@@ -8,10 +8,10 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from PIL import Image, ImageChops
+from emulator_evidence import PACKAGE, launcher_anr_close_button
 
 OUT=Path(os.environ.get("BORE_VISUAL_DIR","android-render-evidence"))
 OUT.mkdir(parents=True,exist_ok=True)
-PACKAGE="com.bore2.game"
 
 def adb(*args,timeout=45):
     # A blocked activity/UI dump must leave diagnostics instead of occupying
@@ -22,6 +22,12 @@ def bounds():
     adb("shell","uiautomator","dump","/sdcard/bore-ui.xml")
     xml=adb("exec-out","cat","/sdcard/bore-ui.xml")
     root=ET.fromstring(xml)
+    close_button = launcher_anr_close_button(root)
+    if close_button:
+        (OUT / "launcher-anr.xml").write_bytes(xml)
+        print("Closing a Pixel Launcher ANR dialog over the game", flush=True)
+        adb("shell", "input", "tap", *map(str, close_button))
+        return None
     ready=any("Drag to orbit" in n.get("text","") for n in root.iter("node"))
     node=next((n for n in root.iter("node") if n.get("content-desc","").startswith("San Boreas 3D neighborhood.")),None)
     if not ready or node is None:return None
