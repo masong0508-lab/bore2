@@ -142,7 +142,7 @@ def main():
     # install Pillow before entering the real screenshot/device path.
     from PIL import ImageChops
     from emulator_visual import adb, OUT, bounds, capture, set_rotation, wait_view
-    from emulator_music import music_log, progress
+    from emulator_music import music_log, progress, start_music_log, bind_music_process, stop_music_log
     result = {"result": "FAIL", "phase": "device", "scope": "native scene, sequenced AudioTrack, background/foreground"}
     try:
         # Write raw device facts first so a failed measurement or wrong image
@@ -168,12 +168,13 @@ def main():
         adb("shell", "am", "force-stop", PACKAGE)
         assert b"Success" in adb("shell", "pm", "clear", PACKAGE), "could not reset compatibility fixture"
         set_rotation(0)
-        adb("logcat", "-c")
+        start_music_log()
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        result["pid"] = process_id()
+        bind_music_process(result["pid"])
         wait_view(False)
         result["phase"] = "settle viewport"
         box, xml = stable_view(bounds)
-        result["pid"] = process_id()
         result["phase"] = "render"
         result["baseline_viewport"] = box
         first_image = capture("compat-world", box, xml)
@@ -223,15 +224,16 @@ def main():
         assert process_id() == result["pid"], "foreground resume restarted process"
         assert music_log().count("loaded track=1 name=") == 1, "foreground resume reloaded the score"
         result["resumed_progress"] = [resumed, later]
-        log = adb("logcat", "-d", "-s", "BoreMusic:I", "BoreRenderer:E", "AndroidRuntime:E").decode(errors="replace")
+        log = music_log()
         assert not any(marker in log for marker in ("Soundtrack stopped safely", "3D renderer unavailable", "FATAL EXCEPTION")), log
-        (OUT / "compat-music-logcat.txt").write_text(music_log())
         result.update(result="PASS", phase="complete")
         print("Android compatibility PASS", json.dumps(result), flush=True)
     except Exception as error:
         result["error"] = str(error)
         raise
     finally:
+        stop_music_log()
+        (OUT / "compat-music-logcat.txt").write_text(music_log())
         diagnostics("compat-final" if result["result"] == "PASS" else "compat-failure")
         (OUT / "compat-results.json").write_text(json.dumps(result, indent=2) + "\n")
 

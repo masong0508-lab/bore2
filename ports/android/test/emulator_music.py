@@ -4,14 +4,38 @@ import json, re, time
 import xml.etree.ElementTree as ET
 from emulator_visual import adb, OUT, PACKAGE, set_rotation
 from emulator_life import nodes, text_tap
+from emulator_log import LiveLog
+
+_music_capture = None
+_music_epoch = 0
+
+
+def start_music_log():
+    global _music_capture, _music_epoch
+    stop_music_log()
+    _music_capture = None
+    adb('logcat', '-c')
+    _music_epoch += 1
+    _music_capture = LiveLog(OUT/('music-raw-%d.log' % _music_epoch), PACKAGE).start()
+
+
+def bind_music_process(pid):
+    assert _music_capture is not None, 'music log capture not started'
+    _music_capture.bind(pid)
+
+
+def stop_music_log():
+    if _music_capture is not None:
+        _music_capture.close()
 
 def prefs(name):
     raw=adb('shell','run-as',PACKAGE,'cat','shared_prefs/'+name+'.xml')
     return {n.get('name'):n.get('value') if n.tag!='string' else n.text for n in ET.fromstring(raw)}
 
-def music_log():return adb('logcat','-d','-s','BoreMusic:I','AndroidRuntime:E').decode(errors='replace')
+def music_log():return _music_capture.text() if _music_capture is not None else ''
 
 def progress(track,after=0):
+    assert _music_capture is not None, 'music log capture not started'
     deadline=time.monotonic()+35
     pattern=r'progress track='+str(track)+r' rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)'
     while time.monotonic()<deadline:
@@ -46,8 +70,9 @@ def main():
     # Existing life test leaves a real home/career save. Do not clear it here.
     adb('shell','input','keyevent','3');time.sleep(.3)
     before=prefs('world_preview')
-    adb('shell','am','force-stop',PACKAGE);set_rotation(0);adb('logcat','-c')
+    adb('shell','am','force-stop',PACKAGE);set_rotation(0);start_music_log()
     adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
+    bind_music_process(adb('shell','pidof',PACKAGE).strip())
     first=progress(1)
     match=re.search(r'catalog count=(\d+) archive=(\d+)',music_log());assert match,music_log()
     count,archive=map(int,match.groups());assert count in (126,127) and archive==74,(count,archive)
@@ -81,8 +106,9 @@ def main():
     after=prefs('world_preview')
     for key in ('seed','worldGeneration','lifeX','lifeY','minute','funds','homeX','homeY','career','contacts','homeDecor'):
         assert after.get(key)==before.get(key),(key,before.get(key),after.get(key))
-    adb('shell','am','force-stop',PACKAGE);adb('logcat','-c')
-    adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity');restored=progress(last)
+    adb('shell','am','force-stop',PACKAGE);start_music_log()
+    adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
+    bind_music_process(adb('shell','pidof',PACKAGE).strip());restored=progress(last)
     assert int(prefs('soundtrack')['volume'])==volume,'music volume was not restored'
     open_music();(OUT/'music-player.png').write_bytes(adb('exec-out','screencap','-p'));text_tap('Close')
     result={'bank_count':count,'archive_count':archive,'first':first,'archive_first':archive_first,'archive_last':archive_last,
@@ -95,6 +121,9 @@ def main():
 if __name__=='__main__':
     try:main()
     except Exception:
+        stop_music_log()
         (OUT/'music-failure.png').write_bytes(adb('exec-out','screencap','-p'))
         (OUT/'music-failure-logcat.txt').write_text(music_log())
         raise
+    finally:
+        stop_music_log()
