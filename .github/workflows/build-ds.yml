@@ -103,7 +103,8 @@ jobs:
             oldbuild="$PWD/out-oldsave-$label"
             git fetch --no-tags --depth 1 origin "$commit"
             git worktree add --detach "$oldsrc" "$commit"
-            if ! OUT="$oldbuild" R="$oldsrc" XTRA="-DDSTEST -DAUTO_SCENE=140" bash tools/dsbuild/mkp.sh > "oldsave-$label-build.log" 2>&1; then
+            # Historical snapshots package their own music assets.
+            if ! OUT="$oldbuild" XTRA="-DDSTEST -DAUTO_SCENE=140" bash "$oldsrc/tools/dsbuild/mkp.sh" > "oldsave-$label-build.log" 2>&1; then
               tail -80 "oldsave-$label-build.log" >&2
               exit 2
             fi
