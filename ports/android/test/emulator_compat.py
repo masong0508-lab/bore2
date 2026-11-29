@@ -16,6 +16,31 @@ PACKAGE = "com.bore2.game"
 ROWS = re.compile(r"progress track=(\d+) rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)")
 
 
+def stable_view(read_view, now=time.monotonic, pause=time.sleep,
+                stable_seconds=3, timeout_seconds=20):
+    # SystemUI can publish navigation-bar insets after the first app frame.
+    # Measure an unchanged viewport before taking the orbit baseline; a view
+    # that keeps resizing must still fail instead of normalizing its images.
+    deadline = now() + timeout_seconds
+    previous = None
+    since = None
+    while now() < deadline:
+        current = read_view()
+        observed = now()
+        if observed >= deadline:
+            break
+        if current is None:
+            previous = since = None
+        else:
+            box, xml = current
+            if box != previous:
+                previous, since = box, observed
+            if observed - since >= stable_seconds:
+                return box, xml
+        pause(.25)
+    raise AssertionError("3D viewport did not settle within %s seconds" % timeout_seconds)
+
+
 def platform_info(api, page_size, abi, expected_api=None, expected_page_size=None):
     api, page_size = int(api.strip()), int(page_size.strip())
     assert api >= 24, ("SDK below supported minimum", api)
@@ -116,7 +141,7 @@ def main():
     # Host rejection-gate tests need only the standard library. Emulator jobs
     # install Pillow before entering the real screenshot/device path.
     from PIL import ImageChops
-    from emulator_visual import adb, OUT, capture, set_rotation, wait_view
+    from emulator_visual import adb, OUT, bounds, capture, set_rotation, wait_view
     from emulator_music import music_log, progress
     result = {"result": "FAIL", "phase": "device", "scope": "native scene, sequenced AudioTrack, background/foreground"}
     try:
@@ -145,18 +170,21 @@ def main():
         set_rotation(0)
         adb("logcat", "-c")
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
-        box, xml = wait_view(False)
-        time.sleep(1)
+        wait_view(False)
+        result["phase"] = "settle viewport"
+        box, xml = stable_view(bounds)
         result["pid"] = process_id()
         result["phase"] = "render"
+        result["baseline_viewport"] = box
         first_image = capture("compat-world", box, xml)
         x, y, X, Y = box
         adb("shell", "input", "swipe", str(x + (X-x)*3//4), str(y + (Y-y)//2),
             str(x + (X-x)//4), str(y + (Y-y)*3//5), "500")
         time.sleep(1)
         box, xml = wait_view(False)
+        result["orbit_viewport"] = box
         orbit_image = capture("compat-orbit", box, xml)
-        assert first_image.size == orbit_image.size, "viewport changed during orbit"
+        assert box == result["baseline_viewport"] and first_image.size == orbit_image.size, "viewport changed during orbit"
         diff = ImageChops.difference(first_image, orbit_image).resize((160, 120))
         changed = sum(max(pixel) > 12 for pixel in diff.getdata()) / (160 * 120)
         assert changed > .04, ("native world did not visibly orbit", changed)

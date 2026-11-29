@@ -12,6 +12,49 @@ import emulator_compat
 
 
 class CompatibilityEvidenceTest(unittest.TestCase):
+    def test_initial_orbit_baseline_waits_for_navigation_insets(self):
+        clock = [0.0]
+        initial, settled = (0, 24, 320, 393), (0, 24, 320, 379)
+        def read_view():
+            return (initial if clock[0] < 2 else settled), str(clock[0])
+        def pause(seconds):
+            clock[0] += seconds
+        box, xml = emulator_compat.stable_view(read_view, now=lambda: clock[0], pause=pause)
+        self.assertEqual(box, settled)
+        self.assertGreaterEqual(clock[0], 5.0)
+        self.assertEqual(xml, str(clock[0]))
+
+    def test_stability_requires_the_whole_viewport_bounds(self):
+        clock = [0.0]
+        initial, moved = (0, 24, 320, 379), (0, 48, 320, 403)
+        def read_view():
+            return (initial if clock[0] < 2 else moved), b"current tree"
+        def pause(seconds):
+            clock[0] += seconds
+        box, _ = emulator_compat.stable_view(read_view, now=lambda: clock[0], pause=pause)
+        self.assertEqual(box, moved)
+        self.assertGreaterEqual(clock[0], 5.0)
+
+    def test_unstable_viewport_fails_with_a_bounded_wait(self):
+        clock = [0.0]
+        def read_view():
+            return (0, 24, 320, 379 + int(clock[0] * 4) % 2), b"changing tree"
+        def pause(seconds):
+            clock[0] += seconds
+        with self.assertRaisesRegex(AssertionError, "viewport did not settle"):
+            emulator_compat.stable_view(read_view, now=lambda: clock[0], pause=pause,
+                                       timeout_seconds=8)
+        self.assertLessEqual(clock[0], 8.25)
+
+    def test_lost_ready_view_resets_the_settling_interval(self):
+        clock = [0.0]
+        def read_view():
+            return None if 1 <= clock[0] < 2 else ((0, 24, 320, 379), b"ready tree")
+        def pause(seconds):
+            clock[0] += seconds
+        emulator_compat.stable_view(read_view, now=lambda: clock[0], pause=pause)
+        self.assertGreaterEqual(clock[0], 5.0)
+
     def test_old_and_new_focus_platforms(self):
         old = platform_info("24\n", "4096\n", "x86_64", "24", "4096")
         new = platform_info("35", "16384", "x86_64", "35", "16384")
