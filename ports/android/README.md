@@ -12,6 +12,8 @@ Native libraries are built with 16 KiB LOAD and RELRO alignment, and the packagi
 
 On API24 images without `getconf`, the page-size measurement reads the kernel's `AT_PAGESZ` from `/proc/self/auxv`; it never substitutes the expected value. The API35 experimental image is provisioned with 6 GiB of emulator RAM because first-boot system services triggered low-memory kills with both its default 2.5 GiB and a 4 GiB guest. [Public Ubuntu runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) provide 16 GB of host RAM. Compatibility evidence records device memory before launch and during final diagnostics so this infrastructure failure is distinguishable from an application error. The camera check first waits for stable viewport bounds, retaining the exact geometry and motion assertions after Android publishes its navigation-bar insets.
 
+Audio checks retain a continuous log stream from before launch and attribute errors to the tested BORE process or package. This preserves catalog and load events when the device log ring rolls over, while a crash in an unrelated system app remains diagnostic evidence. The same-process, single-score-load, playback advancement and background-pause assertions remain required. Each intentional cold start gets a new capture, and raw log output is saved on failure as well as success.
+
 The sections below retain the implementation history; their pending notes describe each milestone at the time it was written.
 
 ## Original 0.2 milestone

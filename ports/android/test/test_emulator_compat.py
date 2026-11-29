@@ -153,19 +153,22 @@ class CompatibilityEvidenceTest(unittest.TestCase):
             require_paused(row, row + row.replace("89088", "178176"))
 
     def test_only_bore_runtime_fatals_fail_audio_or_renderer_checks(self):
-        from emulator_evidence import require_healthy_app
+        from emulator_log import process_log, require_healthy_app
 
-        other = "E AndroidRuntime: FATAL EXCEPTION: ReferenceQueueDaemon\n"
-        other += "E AndroidRuntime: Process: com.google.android.apps.messaging, PID: 3355\n"
-        require_healthy_app(other)
+        own_pid = 2135
+        runtime = "11-29 04:38:00.000 3355 3356 E AndroidRuntime: "
+        other = runtime + "FATAL EXCEPTION: ReferenceQueueDaemon\n"
+        other += runtime + "Process: com.google.android.apps.messaging, PID: 3355\n"
+        require_healthy_app(process_log(other, "com.bore2.game", own_pid))
         for fatal in (
             other.replace("com.google.android.apps.messaging", "com.bore2.game"),
             other.replace("com.google.android.apps.messaging", "com.bore2.game:worker"),
-            "W BoreMusic: Soundtrack stopped safely",
-            "E BoreRenderer: 3D renderer unavailable",
+            "11-29 04:38:00.000 2135 2136 E AndroidRuntime: FATAL EXCEPTION: main\n",
+            "11-29 04:38:00.000 2135 2136 W BoreMusic: Soundtrack stopped safely\n",
+            "11-29 04:38:00.000 2135 2136 E BoreRenderer: 3D renderer unavailable\n",
         ):
             with self.subTest(fatal=fatal), self.assertRaises(AssertionError):
-                require_healthy_app(fatal)
+                require_healthy_app(process_log(fatal, "com.bore2.game", own_pid))
 
     def test_launcher_anr_is_recoverable_without_hiding_game_anr(self):
         import xml.etree.ElementTree as ET
@@ -188,18 +191,24 @@ class CompatibilityEvidenceTest(unittest.TestCase):
         import sys
         import time
         from pathlib import Path
-        from emulator_evidence import capture_log
+        from emulator_log import LiveLog
 
+        prefix = "11-29 04:38:00.000 2135 2136 I BoreMusic: "
+        initial = prefix + "loaded track=1 name=TEST"
+        resumed = prefix + "progress track=1 rendered=623616 played=46433 peak=4000 loops=0"
         command = [sys.executable, "-u", "-c",
-                   "import time; print('loaded track=1 name=TEST'); "
-                   "print('progress track=1 rendered=623616 played=46433'); time.sleep(30)"]
+                   f"import time; print({initial!r}); print({resumed!r}); time.sleep(30)"]
         with tempfile.TemporaryDirectory() as directory:
-            with capture_log(Path(directory) / "score.txt", command) as read_log:
+            capture = LiveLog(Path(directory) / "score.txt", "com.bore2.game", command).start()
+            try:
+                capture.bind(2135)
                 deadline = time.monotonic() + 5
-                while "rendered=623616" not in read_log() and time.monotonic() < deadline:
+                while "rendered=623616" not in capture.text() and time.monotonic() < deadline:
                     time.sleep(.01)
-                self.assertIn("rendered=623616", read_log())
-                self.assertEqual(read_log().count("loaded track=1 name="), 1)
+                self.assertIn("rendered=623616", capture.text())
+                self.assertEqual(capture.text().count("loaded track=1 name="), 1)
+            finally:
+                capture.close()
 
     def test_pid_from_api24_and_current_ps(self):
         for ps in (

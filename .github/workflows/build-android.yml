@@ -84,6 +84,7 @@ jobs:
           python3 test/test_packaged_port_music.py
           python3 test/test_android_package.py
           python3 -m unittest discover -s ports/android/test -p 'test_emulator_compat.py' -v
+          python3 -S -B ports/android/test/test_emulator_log.py
       - uses: actions/download-artifact@v4
         if: inputs.bank-artifact != ''
         with:

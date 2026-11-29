@@ -10,10 +10,9 @@ import re
 import struct
 import subprocess
 import time
-from contextlib import ExitStack
-from functools import partial
 
-from emulator_evidence import PACKAGE, capture_log, require_healthy_app
+from emulator_evidence import PACKAGE
+from emulator_log import require_healthy_app
 
 os.environ.setdefault("BORE_VISUAL_DIR", "android-compat-evidence")
 ROWS = re.compile(r"progress track=(\d+) rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)")
@@ -145,9 +144,8 @@ def main():
     # install Pillow before entering the real screenshot/device path.
     from PIL import ImageChops
     from emulator_visual import adb, OUT, bounds, capture, set_rotation, wait_view
-    from emulator_music import progress
+    from emulator_music import music_log, progress, start_music_log, bind_music_process, stop_music_log
     result = {"result": "FAIL", "phase": "device", "scope": "native scene, sequenced AudioTrack, background/foreground"}
-    logs = ExitStack()
     try:
         # Write raw device facts first so a failed measurement or wrong image
         # is visible in evidence. Never substitute an expected page size.
@@ -172,14 +170,13 @@ def main():
         adb("shell", "am", "force-stop", PACKAGE)
         assert b"Success" in adb("shell", "pm", "clear", PACKAGE), "could not reset compatibility fixture"
         set_rotation(0)
-        adb("logcat", "-c")
-        music_log = logs.enter_context(capture_log(OUT / "compat-music-logcat.txt"))
-        advance = partial(progress, read_log=music_log)
+        start_music_log()
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        result["pid"] = process_id()
+        bind_music_process(result["pid"])
         wait_view(False)
         result["phase"] = "settle viewport"
         box, xml = stable_view(bounds)
-        result["pid"] = process_id()
         result["phase"] = "render"
         result["baseline_viewport"] = box
         first_image = capture("compat-world", box, xml)
@@ -196,8 +193,8 @@ def main():
         assert changed > .04, ("native world did not visibly orbit", changed)
         result["orbit_changed_fraction"] = round(changed, 4)
         result["phase"] = "audio"
-        first = advance(1)
-        second = advance(1, first[0])
+        first = progress(1)
+        second = progress(1, first[0])
         require_advance(first, second)
         result["initial_progress"] = [first, second]
         catalog = re.search(r"catalog count=(\d+) archive=(\d+)", music_log())
@@ -222,8 +219,8 @@ def main():
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
         box, xml = wait_view(False)
         capture("compat-resumed-world", box, xml)
-        resumed = advance(1, last[1])
-        later = advance(1, resumed[0])
+        resumed = progress(1, last[1])
+        later = progress(1, resumed[0])
         # flush() resets the playback head, so compare two post-resume rows.
         require_advance(resumed, later)
         assert process_id() == result["pid"], "foreground resume restarted process"
@@ -236,7 +233,8 @@ def main():
         result["error"] = str(error)
         raise
     finally:
-        logs.close()
+        stop_music_log()
+        (OUT / "compat-music-logcat.txt").write_text(music_log())
         diagnostics("compat-final" if result["result"] == "PASS" else "compat-failure")
         (OUT / "compat-results.json").write_text(json.dumps(result, indent=2) + "\n")
 
