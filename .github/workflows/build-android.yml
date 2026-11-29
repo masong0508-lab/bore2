@@ -155,11 +155,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: >-
             adb install -r /tmp/bore-apk/BORE2-Android.apk
+            && /usr/bin/python3 ports/android/test/emulator_backup.py
+            && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
             && /usr/bin/python3 ports/android/test/emulator_visual.py
             && /usr/bin/python3 ports/android/test/emulator_life.py
             && /usr/bin/python3 ports/android/test/emulator_music.py
-            && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
-            && /usr/bin/python3 ports/android/test/emulator_backup.py
             && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
       - uses: actions/upload-artifact@v4
         if: always()
