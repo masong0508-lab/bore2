@@ -13,8 +13,10 @@ OUT=Path(os.environ.get("BORE_VISUAL_DIR","android-render-evidence"))
 OUT.mkdir(parents=True,exist_ok=True)
 PACKAGE="com.bore2.game"
 
-def adb(*args):
-    return subprocess.run(["adb",*args],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE).stdout
+def adb(*args,timeout=45):
+    # A blocked activity/UI dump must leave diagnostics instead of occupying
+    # the entire CI job indefinitely. Normal startup and UI calls are shorter.
+    return subprocess.run(["adb",*args],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout).stdout
 
 def bounds():
     adb("shell","uiautomator","dump","/sdcard/bore-ui.xml")

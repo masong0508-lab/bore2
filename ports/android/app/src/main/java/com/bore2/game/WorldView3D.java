@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
 import android.os.SystemClock;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
@@ -12,6 +13,7 @@ import android.opengl.Matrix;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
+import android.view.SurfaceHolder;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -64,6 +66,13 @@ final class WorldView3D extends GLSurfaceView {
         });
     }
     boolean available(){return renderFailure.available();}
+    @Override public void surfaceRedrawNeededAsync(SurfaceHolder holder,Runnable drawingFinished){
+        // GLSurfaceView does not finish this callback if EGL setup terminates
+        // its thread. Leaving it pending also strands the window's first draw.
+        Runnable completion=renderFailure.trackDraw(drawingFinished);
+        if(!available()||Build.VERSION.SDK_INT<26){completion.run();return;}
+        super.surfaceRedrawNeededAsync(holder,completion);
+    }
     @Override protected void onAttachedToWindow(){
         super.onAttachedToWindow();
         // A real detach/reattach creates a new GL thread; rotation does not.

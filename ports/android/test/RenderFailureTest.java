@@ -1,6 +1,7 @@
 package com.bore2.game;
 
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -25,14 +26,67 @@ public final class RenderFailureTest {
         state.ready(ready::incrementAndGet);
         check(ui.isEmpty(),"failed renderer does not queue more success work");
 
+        // The framework waits for this callback even if EGL initialization
+        // terminates the GL thread before its first frame can be drawn.
+        ConcurrentLinkedQueue<Runnable> drawUi=new ConcurrentLinkedQueue<>();
+        AtomicInteger finished=new AtomicInteger(),drawFallback=new AtomicInteger();
+        RenderFailure draws=new RenderFailure(drawUi::add,()->{
+            check(finished.get()==1,"pending window draw finishes before map fallback");
+            drawFallback.incrementAndGet();
+        },error->{});
+        Runnable pendingDraw=draws.trackDraw(()->{
+            check(!Thread.holdsLock(draws),"framework completion runs outside failure lock");
+            finished.incrementAndGet();
+        });
+        draws.fail(new IllegalArgumentException("EGL config failed before first draw"));
+        check(finished.get()==0,"failed draw waits for UI dispatch");
+        drawUi.remove().run();
+        check(finished.get()==1&&drawFallback.get()==1,"failed EGL releases first-draw barrier");
+        pendingDraw.run();pendingDraw.run();
+        check(finished.get()==1,"late framework completion is not delivered twice");
+        Runnable lateDraw=draws.trackDraw(finished::incrementAndGet);
+        check(finished.get()==2,"draw registered after failure finishes immediately");
+        lateDraw.run();
+        check(finished.get()==2&&drawUi.isEmpty(),"already-failed draw is completed only once");
+
+        AtomicInteger healthyFinished=new AtomicInteger();
+        RenderFailure healthy=new RenderFailure(Runnable::run,()->{},error->{});
+        Runnable healthyDraw=healthy.trackDraw(healthyFinished::incrementAndGet);
+        healthyDraw.run();healthyDraw.run();
+        check(healthyFinished.get()==1&&healthy.available(),"normal framework completion is one-shot");
+        healthy.trackDraw(healthyFinished::incrementAndGet);
+        healthy.trackDraw(healthyFinished::incrementAndGet);
+        healthy.fail(new IllegalStateException("later renderer failure"));
+        check(healthyFinished.get()==3,"all pending draws finish without repeating completed draws");
+
+        // A completed frame may race the UI's failure dispatch. Neither side
+        // can claim the same window callback twice or call it under the lock.
+        for(int i=0;i<32;i++){
+            AtomicInteger raceFinished=new AtomicInteger(),raceFallback=new AtomicInteger();
+            AtomicReference<Throwable> raceError=new AtomicReference<>();
+            RenderFailure racing=new RenderFailure(Runnable::run,raceFallback::incrementAndGet,error->{});
+            Runnable frame=racing.trackDraw(()->{
+                check(!Thread.holdsLock(racing),"racing completion is outside failure lock");
+                raceFinished.incrementAndGet();
+            });
+            CountDownLatch start=new CountDownLatch(1);
+            Thread renderer=new Thread(()->{try{start.await();frame.run();}catch(Throwable error){raceError.set(error);}});
+            Thread failing=new Thread(()->{try{start.await();racing.fail(new IllegalStateException("EGL exit"));frame.run();}catch(Throwable error){raceError.set(error);}});
+            renderer.setDaemon(true);failing.setDaemon(true);
+            renderer.start();failing.start();start.countDown();renderer.join(2000);failing.join(2000);
+            check(!renderer.isAlive()&&!failing.isAlive(),"draw failure race does not deadlock");
+            check(raceError.get()==null&&raceFinished.get()==1&&raceFallback.get()==1,"racing draw/failure completes exactly once");
+        }
+
         Thread.UncaughtExceptionHandler processHandler=Thread.getDefaultUncaughtExceptionHandler();
         for(boolean allocation:new boolean[]{false,true}){
             ConcurrentLinkedQueue<Runnable> pending=new ConcurrentLinkedQueue<>();
-            AtomicInteger restored=new AtomicInteger(),previous=new AtomicInteger();
+            AtomicInteger restored=new AtomicInteger(),previous=new AtomicInteger(),windowDraw=new AtomicInteger();
             AtomicReference<Throwable> cause=new AtomicReference<>();
             RenderFailure boundary=new RenderFailure(pending::add,restored::incrementAndGet,cause::set);
             Thread worker=new Thread(()->{
                 boundary.protectCurrentThread();boundary.protectCurrentThread();
+                boundary.trackDraw(windowDraw::incrementAndGet);
                 if(allocation)throw new OutOfMemoryError("GL staging allocation");
                 throw new IllegalArgumentException("No GLES2 depth config");
             });
@@ -42,6 +96,7 @@ public final class RenderFailureTest {
             check(previous.get()==0&&restored.get()==0,"only GL thread is handled; fallback waits for UI");
             check(pending.size()==1,"one UI callback after thread exits");pending.remove().run();
             check(restored.get()==1,"map fallback delivered after GL thread failure");
+            check(windowDraw.get()==1,"terminated GL thread does not strand window completion");
         }
         AtomicInteger unexpected=new AtomicInteger();
         RenderFailure strict=new RenderFailure(Runnable::run,()->{throw new AssertionError("unexpected fallback");},error->{});
@@ -50,6 +105,6 @@ public final class RenderFailureTest {
         fatal.start();fatal.join();
         check(unexpected.get()==1&&strict.available(),"unrelated fatal errors retain their existing handler");
         check(Thread.getDefaultUncaughtExceptionHandler()==processHandler,"process handler remains unchanged");
-        System.out.println("Renderer failure: one UI fallback, stale-ready suppression, GL-thread isolation and errors PASS");
+        System.out.println("Renderer failure: one UI fallback, completed window draws, stale-ready suppression and GL-thread isolation PASS");
     }
 }

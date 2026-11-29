@@ -2,9 +2,31 @@
 """Force real debug GL setup failures and keep playing through the 2D map."""
 import json
 import re
+import subprocess
 import time
 from emulator_visual import adb, wait_view, set_rotation, OUT, PACKAGE
 from emulator_life import nodes, text_tap, tap, state, wait_state
+
+
+def phase(mode,step):
+    (OUT/"gl-progress.json").write_text(json.dumps({"mode":mode,"phase":step},indent=2)+"\n")
+    print("Android GL failure case",mode,step,flush=True)
+
+
+def failure_evidence():
+    # Request Java thread stacks without requiring the main thread to respond.
+    try:
+        pid=adb("shell","pidof",PACKAGE,timeout=10).decode().strip()
+        if pid.isdigit():adb("shell","run-as",PACKAGE,"kill","-3",pid,timeout=10)
+    except (subprocess.SubprocessError,OSError):pass
+    for suffix,args in (
+        ("logcat.txt",("logcat","-d","-t","1500")),
+        ("activities.txt",("shell","dumpsys","activity","activities")),
+        ("window.txt",("shell","dumpsys","window","windows")),
+        ("png",("exec-out","screencap","-p")),
+    ):
+        try:(OUT/("gl-failure-"+suffix)).write_bytes(adb(*args,timeout=15))
+        except (subprocess.SubprocessError,OSError) as error:print("GL diagnostic unavailable",suffix,error,flush=True)
 
 
 def wait_map(failed=True):
@@ -34,6 +56,7 @@ def start(mode=None):
 def main():
     results=[]
     for mode in ("shader","link","egl"):
+        phase(mode,"prepare healthy fixture")
         adb("shell","am","force-stop",PACKAGE)
         adb("shell","pm","clear",PACKAGE)
         set_rotation(0)
@@ -42,9 +65,11 @@ def main():
         before=wait_state(lambda s:s.get("seed")==1234)
         adb("shell","am","force-stop",PACKAGE)
         adb("logcat","-c")
+        phase(mode,"launch forced failure")
         start(mode)
         pid=adb("shell","pidof",PACKAGE).strip()
         assert pid,"renderer failure terminated the application"
+        phase(mode,"wait for usable fallback map")
         box,_=wait_map()
         (OUT/("gl-"+mode+"-map.png")).write_bytes(adb("exec-out","screencap","-p"))
         # Select the block immediately east of the map center through touch.
@@ -58,12 +83,14 @@ def main():
         text_tap("Find places");text_tap("Homes to rent")
         label=tap(lambda s:re.search(r"(\d+) blocks away$",s) is not None,"generated home on fallback map")
         assert int(re.search(r"(\d+) blocks away$",label).group(1))>0,"fixture must exercise travel"
+        phase(mode,"travel on fallback map")
         text_tap("Travel here")
         arrived=wait_state(lambda s:s.get("trips",0)==before["trips"]+1)
         assert arrived["funds"]==before["funds"] and arrived["seed"]==before["seed"],(mode,before,arrived)
         assert arrived["minute"]>before["minute"],(mode,before,arrived)
         assert (arrived["lifeX"],arrived["lifeY"])!=(before["lifeX"],before["lifeY"]),(mode,before,arrived)
         wait_map(False)
+        phase(mode,"rotate fallback map")
         set_rotation(1);wait_map(False)
         (OUT/("gl-"+mode+"-landscape.png")).write_bytes(adb("exec-out","screencap","-p"))
         log=adb("logcat","-d","-s","BoreRenderer:E","AndroidRuntime:E").decode(errors="replace")
@@ -78,6 +105,7 @@ def main():
             assert not fatal or "Forced EGL configuration failure" in log,(mode,log)
         else:assert not fatal,(mode,log)
         assert log.count("3D renderer unavailable")==1,(mode,"failure should be reported once",log)
+        phase(mode,"save and relaunch")
         adb("shell","input","keyevent","3")
         adb("shell","am","force-stop",PACKAGE)
         set_rotation(0);start();wait_map(False)
@@ -85,15 +113,16 @@ def main():
         for key in ("seed","worldGeneration","lifeX","lifeY","minute","funds","trips","energy","food"):
             assert restored[key]==arrived[key],(mode,key,restored,arrived)
         # A cold activity may try GL again; a debug injection must never persist.
+        phase(mode,"retry healthy 3D")
         text_tap("3D");wait_view(False)
         results.append({"mode":mode,"same_process":True,"map_touch":True,"travel":True,"rotation":True,"save_reload":True,"fresh_gl_retry":True})
         print("Android GL failure fallback PASS",mode,arrived,flush=True)
     (OUT/"gl-failure-results.json").write_text(json.dumps(results,indent=2)+"\n")
+    phase("all","complete")
 
 
 if __name__=="__main__":
     try:main()
     except Exception:
-        (OUT/"gl-failure.png").write_bytes(adb("exec-out","screencap","-p"))
-        (OUT/"gl-failure-logcat.txt").write_bytes(adb("logcat","-d","-t","1000"))
+        failure_evidence()
         raise

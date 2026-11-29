@@ -1,0 +1,406 @@
+{
+  "original_parser_commit": "fa8204e71d4bbfa76d98d9bf27d90a4bd67906f0",
+  "base_raw_size": 9511488,
+  "full_raw_size": 9511488,
+  "base_raw_sha256": "4d23947025c772d1c2a1faadaf8179afdac9e834d30171559316ef58f47196d5",
+  "full_raw_sha256": "9842685e0f27480ff950488eedebc0ae01b554583937e178ab28e395ecf30ced",
+  "base_chd_sha256": "6724dcdcd34507f58a11d08844256163de7136fb31fa03941d3303103e1ee42e",
+  "full_chd_sha256": "8c6d62caa85a1576f9611038299706d375aa5ec9a19da527f83843249bf11c86",
+  "iso_tables_match": true,
+  "slots": [
+    {
+      "owner": "KINGDOM",
+      "start": 7629888,
+      "end": 7723968
+    },
+    {
+      "owner": "ARCADE",
+      "start": 7723968,
+      "end": 7780416
+    },
+    {
+      "owner": "GOTCHI",
+      "start": 7780416,
+      "end": 7855680
+    },
+    {
+      "owner": "PARTY",
+      "start": 7855680,
+      "end": 7874496
+    },
+    {
+      "owner": "SUPER",
+      "start": 7874496,
+      "end": 7940352
+    },
+    {
+      "owner": "DOG",
+      "start": 7940352,
+      "end": 7959168
+    },
+    {
+      "owner": "PRISON",
+      "start": 7959168,
+      "end": 8015616
+    },
+    {
+      "owner": "SPACE",
+      "start": 8015616,
+      "end": 8053248
+    },
+    {
+      "owner": "PARADISE",
+      "start": 8053248,
+      "end": 8090880
+    },
+    {
+      "owner": "FARM",
+      "start": 8090880,
+      "end": 8128512
+    },
+    {
+      "owner": "SKYSEA",
+      "start": 8128512,
+      "end": 8194368
+    },
+    {
+      "owner": "DJ",
+      "start": 8194368,
+      "end": 8232000
+    },
+    {
+      "owner": "GOTCHI",
+      "start": 8232000,
+      "end": 8307264
+    }
+  ],
+  "patches": [
+    {
+      "name": "BORE2-ARCADE.ppf",
+      "sha256": "abf98fe10d0c3685bde08599ba32cd5ee4157579aa1d9d22b886a32e011efd7e",
+      "original_applied_sha256": "35220b21e6eeba43719aa8b2a84ce0f54a97a9fd1447ba2fa24f1f3f41c74af4",
+      "record_owners": [
+        "ARCADE"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "35220b21e6eeba43719aa8b2a84ce0f54a97a9fd1447ba2fa24f1f3f41c74af4",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "35220b21e6eeba43719aa8b2a84ce0f54a97a9fd1447ba2fa24f1f3f41c74af4",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7723968,
+          "end": 7780416,
+          "base_sha256": "88629a3bdffe269587513e0968f2a9229c1df4eabfc15a0ba1d1a5eadb1e08a9",
+          "applied_sha256": "a9a54d4419659c8380adc4fdcf4241687af63e0ebcd60ffc3efaadf1b053ad13",
+          "full_sha256": "ff25437a6077ad8fb86305c634b329c528e5f0b9262f568fda8d1ceab9458243",
+          "different_bytes": 43167,
+          "first_difference": 7723993
+        }
+      ]
+    },
+    {
+      "name": "BORE2-DJ.ppf",
+      "sha256": "f008a33cb0258dcb427814b8088abed4b37e715720d02568ec84d214132c06f6",
+      "original_applied_sha256": "de7b9c2c572ba24ce4cefe5daa7b78b4f2629724d2c910d21360ede9d3f6a48e",
+      "record_owners": [
+        "DJ"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "de7b9c2c572ba24ce4cefe5daa7b78b4f2629724d2c910d21360ede9d3f6a48e",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "de7b9c2c572ba24ce4cefe5daa7b78b4f2629724d2c910d21360ede9d3f6a48e",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 8194368,
+          "end": 8232000,
+          "base_sha256": "c3c5da8e07e973bb8b30ae1a970f947b2bed0862acc22bfa28bd0ce3f30d7d3b",
+          "applied_sha256": "634d700af6a4cec891876058d48d115f7f05b86864eb886048cc887e7676d829",
+          "full_sha256": "ae08da626b4e26a05ceb7b4dcf4b7c44bc38d88829d00065445f2953e1014ed4",
+          "different_bytes": 20236,
+          "first_difference": 8194393
+        }
+      ]
+    },
+    {
+      "name": "BORE2-DOG.ppf",
+      "sha256": "324028aea06f7c656c734009e295797abad45df8de06767f5863abacbe59e241",
+      "original_applied_sha256": "0b2cbe21fc7be7abb10db6ee2139ed4376856ee7d544fe2c7602606a98cf088f",
+      "record_owners": [
+        "DOG"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "0b2cbe21fc7be7abb10db6ee2139ed4376856ee7d544fe2c7602606a98cf088f",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "0b2cbe21fc7be7abb10db6ee2139ed4376856ee7d544fe2c7602606a98cf088f",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7940352,
+          "end": 7959168,
+          "base_sha256": "cd195b5c7e75b97da2d8d8f160152b214a99c49d290eb19928cf0dffdb3cda3f",
+          "applied_sha256": "e76cbde27ecd03cc1e2fe16c35880e6318e4a53896f60ca33f4a92e19c7d57c9",
+          "full_sha256": "810c8f9e3dcc2ef76af093511083973c7bf5d8ada37194c15f0af88d93ba6f28",
+          "different_bytes": 10728,
+          "first_difference": 7940377
+        }
+      ]
+    },
+    {
+      "name": "BORE2-FARM.ppf",
+      "sha256": "4ba051e8b40f2b3ca1d4f890133ad5889047f5483aae7f51fd81e4593d281603",
+      "original_applied_sha256": "04947cdde9642759594b0c729722a7fea40e5e63eab5ec416194f653cd0606e8",
+      "record_owners": [
+        "FARM"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "04947cdde9642759594b0c729722a7fea40e5e63eab5ec416194f653cd0606e8",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "04947cdde9642759594b0c729722a7fea40e5e63eab5ec416194f653cd0606e8",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 8090880,
+          "end": 8128512,
+          "base_sha256": "f9e00083f0023e2a084dd261dfb76945ffb95fe5857afebc160ddc4e814e1e08",
+          "applied_sha256": "989764218a759a3508927997726e44a1f876d46f9cf7f3bd891f10875fec674a",
+          "full_sha256": "45e5dfff241dfcb9694c217c9be5270ca1d43f1fc56dbe9b7f56db278cd36cfb",
+          "different_bytes": 10351,
+          "first_difference": 8090905
+        }
+      ]
+    },
+    {
+      "name": "BORE2-GOTCHI.ppf",
+      "sha256": "3272fd92e7f5cc5aaa67ca4c0f8a42537673e0da6e22af2a96f83fb04e1038c6",
+      "original_applied_sha256": "0527c15ec48fb707793e9f3ae2ee1d0be70529f2218cb84efb0db76b62caee8a",
+      "record_owners": [
+        "GOTCHI",
+        "OUTSIDE"
+      ],
+      "tools_accepts": false,
+      "tools_error": "PPF record outside a pack slot",
+      "release_accepts": false,
+      "release_error": "PPF record outside a pack slot",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7780416,
+          "end": 7855680,
+          "base_sha256": "8948e683c7b1f84a742b2c46a97137f49739624af5ef9af39358fc7c2b09f33e",
+          "applied_sha256": "4521e0fdfa658060d2045ea97611ab4dcc67364c592ea58ac5adebd373c680ad",
+          "full_sha256": "87ed6df8e8d3801b89e7e04fba5b7b7504d5c7849f5c196c97f849b5bce3ac1a",
+          "different_bytes": 52515,
+          "first_difference": 7780441
+        },
+        {
+          "start": 8232000,
+          "end": 8307264,
+          "base_sha256": "77a3408cf8c58162d5df518275670d5ff2b62b212e57572e4bdb887b854b5948",
+          "applied_sha256": "9796bac9844f058441d26e960e2ee7c1037fa017611da530c90a27458af5d508",
+          "full_sha256": "b75a15038e8150a63eca728f4a33c6064a80a524e9366f1b5f0b434444e65ff9",
+          "different_bytes": 71696,
+          "first_difference": 8232024
+        }
+      ]
+    },
+    {
+      "name": "BORE2-KINGDOM.ppf",
+      "sha256": "1151c41d552c72b09a8dd6ee9d04f15e2d4ad5bc478bdce72a5d8167e0d1810f",
+      "original_applied_sha256": "99a3c49d0442b8a23b748c435393cd5f5b1f5e3e139e5594c798d0bb7cec0cf1",
+      "record_owners": [
+        "KINGDOM"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "99a3c49d0442b8a23b748c435393cd5f5b1f5e3e139e5594c798d0bb7cec0cf1",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "99a3c49d0442b8a23b748c435393cd5f5b1f5e3e139e5594c798d0bb7cec0cf1",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7629888,
+          "end": 7723968,
+          "base_sha256": "7edc00a5c7625448cf624d49807a64f6274e6a2cc72169c3e094ebb6b9450872",
+          "applied_sha256": "e3264708baba9095579fb8ba1080e4d487a70654bf63d0ade61f9c6ffa2cd429",
+          "full_sha256": "3ee0f57598e0c92e99ccb667a68992e0eebe3c05abc4bc1ab56c797f340910a5",
+          "different_bytes": 72134,
+          "first_difference": 7629913
+        }
+      ]
+    },
+    {
+      "name": "BORE2-PARADISE.ppf",
+      "sha256": "041bd438a5fa1b1fd6d00cba343a3669e6d86369f5e5d67dde124d939fbf21a6",
+      "original_applied_sha256": "0d436baf5992b274f0dfda37ba5e1bcc0c43cbab6011a3276255539ba977e195",
+      "record_owners": [
+        "PARADISE"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "0d436baf5992b274f0dfda37ba5e1bcc0c43cbab6011a3276255539ba977e195",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "0d436baf5992b274f0dfda37ba5e1bcc0c43cbab6011a3276255539ba977e195",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 8053248,
+          "end": 8090880,
+          "base_sha256": "7f50b2230ead8194cb36ddd63f6895b72577ccd9cbf1e49ef526b6bf605c2b1a",
+          "applied_sha256": "9d786f73b12c87c3a4a51836ee55468ee03959ea7b37fada7dec6619de97aa29",
+          "full_sha256": "f960c6da14ce67635933c5a17fac36f3b755885e674389e371b7be14cc3a7fe5",
+          "different_bytes": 12964,
+          "first_difference": 8053273
+        }
+      ]
+    },
+    {
+      "name": "BORE2-PARTY.ppf",
+      "sha256": "efeb0e3a61c3b9d88544f4b9dd3e1c498089c48d9262432cfa1dac1b19526837",
+      "original_applied_sha256": "8d14e62e7d5d75f75f77c27790f82ed732b56990f26f754136bf1f10fdfeeea0",
+      "record_owners": [
+        "PARTY"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "8d14e62e7d5d75f75f77c27790f82ed732b56990f26f754136bf1f10fdfeeea0",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "8d14e62e7d5d75f75f77c27790f82ed732b56990f26f754136bf1f10fdfeeea0",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7855680,
+          "end": 7874496,
+          "base_sha256": "c54350129999b005937b29c599a72366fe555e591bb0ea21807a6e8d972f224b",
+          "applied_sha256": "a4a49e6749ad6fbf82e9ce18340010395921eeaccdfb229dc27d150cab1515b3",
+          "full_sha256": "611c297679151525f048c619568c2e822b3cce5f08520a37f08cc1f177b888c8",
+          "different_bytes": 9545,
+          "first_difference": 7855705
+        }
+      ]
+    },
+    {
+      "name": "BORE2-PRISON.ppf",
+      "sha256": "76b6207b7945d713506d5209b879ce6a385174388143ebee9d27ea90f28eee9c",
+      "original_applied_sha256": "f802789c7a27be8416c39528d5181a94d3eaca6196d7d96dcaf38247fd5be16e",
+      "record_owners": [
+        "PRISON"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "f802789c7a27be8416c39528d5181a94d3eaca6196d7d96dcaf38247fd5be16e",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "f802789c7a27be8416c39528d5181a94d3eaca6196d7d96dcaf38247fd5be16e",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7959168,
+          "end": 8015616,
+          "base_sha256": "6c8b7705c0c0364358157f5ac17702aa4b46afa332e65bc2e4c3241ec22a96a3",
+          "applied_sha256": "084b20770a0b30c12b96cb7c81eb23235c102d0a8c5e21cabadfe7c257df9995",
+          "full_sha256": "161946e3901fb9011d552a9ee040e2b70343f6fcc5544daf16bbe648f6e94892",
+          "different_bytes": 38139,
+          "first_difference": 7959193
+        }
+      ]
+    },
+    {
+      "name": "BORE2-SKYSEA.ppf",
+      "sha256": "bb3a43e1f17a2481fe4abe6c8da9966d76f8b80caef967f0b4e2604f514b37f2",
+      "original_applied_sha256": "dce4b96de3ff7bfd5512b0bd50865895bfb87b3cfd07f0bdcc018e390159f710",
+      "record_owners": [
+        "SKYSEA"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "dce4b96de3ff7bfd5512b0bd50865895bfb87b3cfd07f0bdcc018e390159f710",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "dce4b96de3ff7bfd5512b0bd50865895bfb87b3cfd07f0bdcc018e390159f710",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 8128512,
+          "end": 8194368,
+          "base_sha256": "1fae8a3041509438d4a7ae6c4703a18dfb428190b4041a15621ee10d820fb43b",
+          "applied_sha256": "ce6b490038461d5d6a17592b9736932dde036e76e988d356a9c8fad7f23ae4f6",
+          "full_sha256": "9ff046f05e47dc3027d0c3f956f583598418046ee52afc9ff60f2f0f147ec90d",
+          "different_bytes": 58751,
+          "first_difference": 8128537
+        }
+      ]
+    },
+    {
+      "name": "BORE2-SPACE.ppf",
+      "sha256": "449943ddbcd1682a5064bd521b21672c41ea9a401ff3bd6be7d8d7a566672dce",
+      "original_applied_sha256": "72110751841fcc2a44d8a316e850e3e79057a916d26436a72461f56901a21ffe",
+      "record_owners": [
+        "SPACE"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "72110751841fcc2a44d8a316e850e3e79057a916d26436a72461f56901a21ffe",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "72110751841fcc2a44d8a316e850e3e79057a916d26436a72461f56901a21ffe",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 8015616,
+          "end": 8053248,
+          "base_sha256": "131f1afeee093c1e680c05057e6ae68ee64717c71e5569314fd4205bd6a7b520",
+          "applied_sha256": "8cdbc68c2cd5a92dd890d7cfaa95fd68800495c3e4f60ffb3994b981c4f82847",
+          "full_sha256": "550a80f3d00948bb53be4c04d1050323b6452fc842abffc8ea5cc76c398755a0",
+          "different_bytes": 12669,
+          "first_difference": 8015641
+        }
+      ]
+    },
+    {
+      "name": "BORE2-SUPER.ppf",
+      "sha256": "405c194c6379c8758eba2b49304ec98da0336cbdab00866ee32b41c61c84f556",
+      "original_applied_sha256": "7981a4a8371c1a01281675b794a19ab1fd017f350454ce7cd4bd0bf7b2a369c7",
+      "record_owners": [
+        "SUPER"
+      ],
+      "tools_accepts": true,
+      "tools_matches_original": true,
+      "tools_applied_sha256": "7981a4a8371c1a01281675b794a19ab1fd017f350454ce7cd4bd0bf7b2a369c7",
+      "release_accepts": true,
+      "release_matches_original": true,
+      "release_applied_sha256": "7981a4a8371c1a01281675b794a19ab1fd017f350454ce7cd4bd0bf7b2a369c7",
+      "original_reproduces_full_pack_slots": false,
+      "slot_comparisons": [
+        {
+          "start": 7874496,
+          "end": 7940352,
+          "base_sha256": "d97536fc87140ab5c94975f04b216423eb01ab13d1db173428f35970f7b81b7b",
+          "applied_sha256": "8ec628ffca9ee1f8944743edba7d0fc71d062a52d5f9e453a4bc18a4eb612627",
+          "full_sha256": "99a88e33d66508393157b5ab5fd9c25660420f347a61d4f782b3b20fd30af423",
+          "different_bytes": 28011,
+          "first_difference": 7874521
+        }
+      ]
+    }
+  ],
+  "combined_original_sha256": "19b3bb39313fcd0e838d893f20b219e2fd189e633955f275ffb53d39d57667f5",
+  "combined_original_matches_full_image": false,
+  "combined_full_slot_different_bytes": 440906,
+  "tools_combined_orders_identical_to_original": 0,
+  "tools_combined_error": "PPF record outside a pack slot",
+  "release_combined_orders_identical_to_original": 0,
+  "release_combined_error": "PPF record outside a pack slot"
+}
