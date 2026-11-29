@@ -59,6 +59,39 @@ public final class RenderFailureTest {
         healthy.fail(new IllegalStateException("later renderer failure"));
         check(healthyFinished.get()==3,"all pending draws finish without repeating completed draws");
 
+        AtomicInteger surfaceReports=new AtomicInteger(),surfaceFallbacks=new AtomicInteger(),surfaceDraws=new AtomicInteger();
+        RenderFailure surfaces=new RenderFailure(Runnable::run,surfaceFallbacks::incrementAndGet,error->surfaceReports.incrementAndGet());
+        RenderFailure.FrameDeadline paused=surfaces.awaitFrame(640,480);
+        surfaces.cancelFrameDeadline();
+        paused.expire(true);
+        check(surfaces.available(),"a paused or destroyed surface cannot time out");
+        RenderFailure.FrameDeadline hidden=surfaces.awaitFrame(640,480);
+        hidden.expire(false);
+        hidden.expire(true);
+        check(surfaces.available(),"a hidden surface retires its deadline without failing");
+        RenderFailure.FrameDeadline readySurface=surfaces.awaitFrame(640,480);
+        RenderFailure.FrameDeadline firstDraw=surfaces.frameAtDrawStart(640,480);
+        check(firstDraw==readySurface,"the first draw sees its deadline without another GL event");
+        firstDraw.completed();
+        // Think of the renderer as busy uploading the mesh after the clear:
+        // the deadline must be satisfied without another GL event or frame.
+        readySurface.expire(true);
+        check(surfaces.available(),"the first clear satisfies the deadline even when mesh upload stalls");
+        RenderFailure.FrameDeadline oldSurface=surfaces.awaitFrame(640,480);
+        RenderFailure.FrameDeadline oldDraw=surfaces.frameAtDrawStart(640,480);
+        RenderFailure.FrameDeadline newSurface=surfaces.awaitFrame(480,640);
+        check(surfaces.frameAtDrawStart(640,480)==null,"an old viewport cannot consume a resized surface's deadline");
+        oldDraw.completed();
+        oldSurface.expire(true);
+        check(surfaces.available(),"stale surface callbacks cannot fail the current surface");
+        // The platform can acknowledge a redraw even when EGL never drew.
+        surfaces.trackDraw(surfaceDraws::incrementAndGet).run();
+        surfaces.trackDraw(surfaceDraws::incrementAndGet);
+        newSurface.expire(true);
+        newSurface.expire(true);
+        check(!surfaces.available()&&surfaceReports.get()==1&&surfaceFallbacks.get()==1&&surfaceDraws.get()==2,
+            "only the current actual frame prevents fallback, and fallback completes pending redraws once");
+
         // A completed frame may race the UI's failure dispatch. Neither side
         // can claim the same window callback twice or call it under the lock.
         for(int i=0;i<32;i++){
@@ -105,6 +138,6 @@ public final class RenderFailureTest {
         fatal.start();fatal.join();
         check(unexpected.get()==1&&strict.available(),"unrelated fatal errors retain their existing handler");
         check(Thread.getDefaultUncaughtExceptionHandler()==processHandler,"process handler remains unchanged");
-        System.out.println("Renderer failure: one UI fallback, completed window draws, stale-ready suppression and GL-thread isolation PASS");
+        System.out.println("Renderer failure: one UI fallback, completed window draws, current first-frame deadlines and GL-thread isolation PASS");
     }
 }

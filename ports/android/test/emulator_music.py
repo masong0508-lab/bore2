@@ -34,15 +34,24 @@ def prefs(name):
 
 def music_log():return _music_capture.text() if _music_capture is not None else ''
 
+
+def progress_rows(track, log):
+    pattern = rf'progress track={track} rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)'
+    return [tuple(map(int, match)) for match in re.findall(pattern, log)]
+
+
+def rendered_watermark(track, log):
+    require_healthy_app(log)
+    return max((row[0] for row in progress_rows(track, log)), default=0)
+
+
 def progress(track,after=0):
     assert _music_capture is not None, 'music log capture not started'
     deadline=time.monotonic()+35
-    pattern=r'progress track='+str(track)+r' rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)'
     while time.monotonic()<deadline:
         log = music_log()
         require_healthy_app(log)
-        rows=[tuple(map(int,m)) for m in re.findall(pattern,log)]
-        good=[r for r in rows if r[0]>after and r[1]>0 and r[2]>0]
+        good=[r for r in progress_rows(track, log) if r[0]>after and r[1]>0 and r[2]>0]
         if good:return good[-1]
         time.sleep(.3)
     raise AssertionError('No non-silent sequencer output advancing through AudioTrack: '+str(track)+'\n'+music_log())
@@ -90,20 +99,30 @@ def main():
     if count==127:assert any('DUCK & COVER' in n.get('text','') for n in nodes()),'appended import inaccessible'
     text_tap('Pause');wait_preference('enabled','false')
     time.sleep(.3);paused_log=music_log();time.sleep(2.5)
-    assert music_log().count('progress track=')==paused_log.count('progress track='),'audio advanced after pause'
-    text_tap('Play');wait_preference('enabled','true');resumed=progress(last,public_last[0])
+    settled_log = music_log()
+    assert settled_log.count('progress track=')==paused_log.count('progress track='),'audio advanced after pause'
+    # AudioTrack.flush resets the playback head, but rendered frames for the
+    # sequencer continue across Play. Capture every report from before Play.
+    before_play = rendered_watermark(last, settled_log)
+    text_tap('Play')
+    wait_preference('enabled','true')
+    resumed = progress(last, before_play)
     # The actual slider persists its value independently of world state.
     slider=next(n for n in nodes() if n.get('content-desc')=='Music volume')
     x,y,X,Y=map(int,re.findall(r'\d+',slider.get('bounds','')))
     adb('shell','input','tap',str(x+(X-x)//3),str((y+Y)//2));time.sleep(.4)
     volume=int(prefs('soundtrack')['volume']);assert 15<=volume<=50,volume
     text_tap('Close')
-    pid=adb('shell','pidof',PACKAGE).strip();set_rotation(1);rotated=progress(last,resumed[0])
+    pid=adb('shell','pidof',PACKAGE).strip()
+    set_rotation(1)
+    confirmed_rotation = rendered_watermark(last, music_log())
+    rotated = progress(last, confirmed_rotation)
     assert adb('shell','pidof',PACKAGE).strip()==pid,'rotation restarted the activity process'
     assert music_log().count('loaded track='+str(last)+' name=')==1,'rotation restarted the song'
     set_rotation(0);adb('shell','input','keyevent','3');time.sleep(.3)
     stopped=music_log();time.sleep(2.5)
     assert music_log().count('progress track=')==stopped.count('progress track='),'background music kept running'
+    assert adb('shell','pidof',PACKAGE).strip()==pid,'process lost while backgrounded'
     after=prefs('world_preview')
     for key in ('seed','worldGeneration','lifeX','lifeY','minute','funds','homeX','homeY','career','contacts','homeDecor'):
         assert after.get(key)==before.get(key),(key,before.get(key),after.get(key))

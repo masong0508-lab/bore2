@@ -4,7 +4,7 @@ import json
 import re
 import subprocess
 import time
-from emulator_visual import adb, wait_view, set_rotation, OUT, PACKAGE
+from emulator_visual import adb, capture, wait_view, set_rotation, OUT, PACKAGE
 from emulator_life import nodes, text_tap, tap, state, wait_state
 
 
@@ -55,7 +55,7 @@ def start(mode=None):
 
 def main():
     results=[]
-    for mode in ("shader","link","egl"):
+    for mode in ("shader","link","egl","surface"):
         phase(mode,"prepare healthy fixture")
         adb("shell","am","force-stop",PACKAGE)
         adb("shell","pm","clear",PACKAGE)
@@ -93,7 +93,7 @@ def main():
         phase(mode,"rotate fallback map")
         set_rotation(1);wait_map(False)
         (OUT/("gl-"+mode+"-landscape.png")).write_bytes(adb("exec-out","screencap","-p"))
-        log=adb("logcat","-d","-s","BoreRenderer:E","AndroidRuntime:E").decode(errors="replace")
+        log=adb("logcat","-d","-s","BoreRenderer:W","AndroidRuntime:E").decode(errors="replace")
         (OUT/("gl-"+mode+"-logcat.txt")).write_text(log)
         assert adb("shell","pidof",PACKAGE).strip()==pid,"map operations restarted the failed app"
         # Android's mandatory pre-handler logs a GL-thread exception before the
@@ -104,6 +104,9 @@ def main():
             assert len(fatal)<=1 and all(name.startswith("GLThread ") for name in fatal),(mode,log)
             assert not fatal or "Forced EGL configuration failure" in log,(mode,log)
         else:assert not fatal,(mode,log)
+        if mode=="surface":
+            assert "Forced EGL window surface rejection" in log,(mode,"did not exercise EGL_NO_SURFACE",log)
+            assert "EGL surface produced no frame" in log,(mode,"did not exercise the frame deadline",log)
         assert log.count("3D renderer unavailable")==1,(mode,"failure should be reported once",log)
         phase(mode,"save and relaunch")
         adb("shell","input","keyevent","3")
@@ -114,7 +117,7 @@ def main():
             assert restored[key]==arrived[key],(mode,key,restored,arrived)
         # A cold activity may try GL again; a debug injection must never persist.
         phase(mode,"retry healthy 3D")
-        text_tap("3D");wait_view(False)
+        text_tap("3D");capture("gl-"+mode+"-retry",*wait_view(False))
         results.append({"mode":mode,"same_process":True,"map_touch":True,"travel":True,"rotation":True,"save_reload":True,"fresh_gl_retry":True})
         print("Android GL failure fallback PASS",mode,arrived,flush=True)
     (OUT/"gl-failure-results.json").write_text(json.dumps(results,indent=2)+"\n")

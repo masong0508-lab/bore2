@@ -3,6 +3,7 @@ package com.bore2.game;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
+import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Build;
@@ -14,16 +15,19 @@ import android.util.Log;
 import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.SurfaceHolder;
+import android.view.View;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.egl.EGL10;
 import javax.microedition.khronos.egl.EGLDisplay;
+import javax.microedition.khronos.egl.EGLSurface;
 import javax.microedition.khronos.opengles.GL10;
 
 /** A depth-buffered, on-demand renderer for the native BORE neighborhood mesh. */
 final class WorldView3D extends GLSurfaceView {
+    private static final long FIRST_FRAME_GRACE_MS=12_000;
     interface Picker { void onPick(int x,int y,int tileX,int tileY,int originX,int originY,int revision); }
     private final SceneRenderer scene;
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -33,12 +37,15 @@ final class WorldView3D extends GLSurfaceView {
     private float startX,startY,lastX,lastY;
     private boolean dragged,multiple;
     private boolean crowdActive,crowdPresent;
+    private boolean rendererResumed;
+    private Runnable firstFrameTimeout;
+    private int watchedWidth,watchedHeight;
     private int lastClock=-1;
     private final Runnable crowdTick=new Runnable(){public void run(){if(!available()||!crowdActive||!crowdPresent)return;requestRender();ui.postDelayed(this,125);}};
     WorldView3D(Context context,Picker pick,Runnable failed){
         super(context);
         renderFailure=new RenderFailure(task->ui.post(task),()->{
-            crowdActive=false;ui.removeCallbacks(crowdTick);failed.run();
+            cancelFirstFrame();crowdActive=false;ui.removeCallbacks(crowdTick);failed.run();
         },error->Log.e("BoreRenderer","3D renderer unavailable",error));
         // CI can exercise the real shader/link/EGL error paths in a debug APK.
         // Release packages ignore the extra, and it is never written to a save.
@@ -48,6 +55,15 @@ final class WorldView3D extends GLSurfaceView {
         setEGLConfigChooser((egl,display)->{
             if("egl".equals(debugFailure))throw new IllegalArgumentException("Forced EGL configuration failure");
             return chooseDepthConfig(egl,display);
+        });
+        if("surface".equals(debugFailure))setEGLWindowSurfaceFactory(new EGLWindowSurfaceFactory(){
+            @Override public EGLSurface createWindowSurface(EGL10 egl,EGLDisplay display,EGLConfig config,Object window){
+                Log.w("BoreRenderer","Forced EGL window surface rejection");
+                return EGL10.EGL_NO_SURFACE;
+            }
+            @Override public void destroySurface(EGL10 egl,EGLDisplay display,EGLSurface surface){
+                egl.eglDestroySurface(display,surface);
+            }
         });
         setPreserveEGLContextOnPause(true);
         scene=new SceneRenderer(pick);
@@ -66,6 +82,57 @@ final class WorldView3D extends GLSurfaceView {
         });
     }
     boolean available(){return renderFailure.available();}
+    private boolean canExpectFrame(SurfaceHolder holder){
+        return rendererResumed&&available()&&isAttachedToWindow()&&isShown()&&getWindowVisibility()==VISIBLE&&
+            holder.getSurface().isValid()&&!holder.getSurfaceFrame().isEmpty();
+    }
+    private void cancelFirstFrame(){
+        if(firstFrameTimeout!=null)ui.removeCallbacks(firstFrameTimeout);
+        firstFrameTimeout=null;
+        watchedWidth=watchedHeight=0;
+        renderFailure.cancelFrameDeadline();
+    }
+    private void watchFirstFrame(SurfaceHolder holder){
+        Rect frame=holder.getSurfaceFrame();
+        watchFirstFrame(holder,frame.width(),frame.height());
+    }
+    private void watchFirstFrame(SurfaceHolder holder,int width,int height){
+        if(!canExpectFrame(holder)||width<=0||height<=0){cancelFirstFrame();return;}
+        if(width==watchedWidth&&height==watchedHeight)return;
+        cancelFirstFrame();
+        watchedWidth=width;watchedHeight=height;
+        // Publish before the framework can draw. A queued GL event might run
+        // only after the first clear and an expensive first mesh upload.
+        RenderFailure.FrameDeadline frame=renderFailure.awaitFrame(width,height);
+        firstFrameTimeout=()->{firstFrameTimeout=null;frame.expire(canExpectFrame(holder));};
+        ui.postDelayed(firstFrameTimeout,FIRST_FRAME_GRACE_MS);
+    }
+    @Override public void surfaceCreated(SurfaceHolder holder){
+        watchFirstFrame(holder);
+        super.surfaceCreated(holder);
+    }
+    @Override public void surfaceChanged(SurfaceHolder holder,int format,int width,int height){
+        watchFirstFrame(holder,width,height);
+        super.surfaceChanged(holder,format,width,height);
+    }
+    @Override public void surfaceDestroyed(SurfaceHolder holder){
+        cancelFirstFrame();
+        super.surfaceDestroyed(holder);
+    }
+    @Override public void onResume(){
+        rendererResumed=true;
+        watchFirstFrame(getHolder());
+        super.onResume();
+    }
+    @Override public void onPause(){
+        rendererResumed=false;
+        cancelFirstFrame();
+        super.onPause();
+    }
+    @Override protected void onVisibilityChanged(View changedView,int visibility){
+        if(renderFailure!=null&&!isShown())cancelFirstFrame();
+        super.onVisibilityChanged(changedView,visibility);
+    }
     @Override public void surfaceRedrawNeededAsync(SurfaceHolder holder,Runnable drawingFinished){
         // GLSurfaceView does not finish this callback if EGL setup terminates
         // its thread. Leaving it pending also strands the window's first draw.
@@ -77,6 +144,10 @@ final class WorldView3D extends GLSurfaceView {
         super.onAttachedToWindow();
         // A real detach/reattach creates a new GL thread; rotation does not.
         super.queueEvent(renderFailure::protectCurrentThread);
+    }
+    @Override protected void onDetachedFromWindow(){
+        cancelFirstFrame();
+        super.onDetachedFromWindow();
     }
     @Override public void queueEvent(Runnable task){
         if(renderFailure==null||available())super.queueEvent(()->{if(renderFailure==null||available())task.run();});
@@ -338,8 +409,10 @@ final class WorldView3D extends GLSurfaceView {
         }
         @Override public void onDrawFrame(GL10 gl){
             if(!available())return;
+            RenderFailure.FrameDeadline firstFrame=renderFailure.frameAtDrawStart(width,height);
             GLES20.glClearColor(lighting[0],lighting[1],lighting[2],1);GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT|GLES20.GL_DEPTH_BUFFER_BIT);
             if(width<=0||height<=0)return;
+            if(firstFrame!=null)firstFrame.completed();
             if(dirty)uploadScene();
             if(vbo==0||mesh.length==0)return;
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,vbo);

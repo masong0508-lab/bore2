@@ -36,6 +36,9 @@ cat >"$OUT/actions.route" <<'ROUTE'
 560 l2
 560 r2
 560 start
+590 l2
+590 r2
+590 right
 700 shot
 ROUTE
 cat >"$OUT/exit.route" <<'ROUTE'
@@ -49,6 +52,9 @@ cat >"$OUT/exit.route" <<'ROUTE'
 560 l2
 560 r2
 560 start
+590 l2
+590 r2
+590 right
 # RetroPad A is the EAST face button: Dreamcast B / PS1 CIRCLE.
 # RetroPad B is SOUTH: Dreamcast A / PS1 CROSS.
 720 a
@@ -87,7 +93,7 @@ def read_state(mode):
         raise SystemExit(f"DC BUILD FAIL: missing real 16MiB RAM: {mode}")
     mem = p.read_bytes()
     result = {}
-    for name in ("state", "build_lvl", "build_peek", "build_tool"):
+    for name in ("state", "build_lvl", "build_peek", "build_tool", "build_fl"):
         addresses = syms.get("_" + name, []) + syms.get(name, [])
         if len(addresses) != 1 or addresses[0] > len(mem) - 4:
             raise SystemExit(f"DC BUILD FAIL: no unique 32-bit symbol {name}")
@@ -112,10 +118,10 @@ def shots(mode, n):
 baseline = read_state("baseline")
 actions = read_state("actions")
 leave = read_state("exit")
-if baseline != dict(state=5, build_lvl=0, build_peek=0, build_tool=0):
+if baseline != dict(state=5, build_lvl=0, build_peek=0, build_tool=0, build_fl=1):
     raise SystemExit(f"DC BUILD FAIL: test-only entry did not reach initial Build Mode: {baseline}")
-if actions != dict(state=5, build_lvl=1, build_peek=1, build_tool=1):
-    raise SystemExit(f"DC BUILD FAIL: trigger+direction/START chords did not update actual Build Mode: {actions}")
+if actions != dict(state=5, build_lvl=1, build_peek=1, build_tool=1, build_fl=2):
+    raise SystemExit(f"DC BUILD FAIL: trigger chords did not change storey, roof, tool, and room floor: {actions}")
 if leave["state"] != 3:
     raise SystemExit(f"DC BUILD FAIL: B did not exit Build Mode to playable life: {leave}")
 pictures = {m: shots(m, 3) for m in ("baseline", "actions", "exit")}
@@ -123,5 +129,5 @@ report = dict(result="PASS", emulator="Flycast HLE", baseline=baseline,
               after_chords=actions, after_exit=leave, screenshots=pictures,
               note="Native Dreamcast rendering and libretro input replay; not physical controller/hardware or FPS certification.")
 (out / "build_ux_results.json").write_text(json.dumps(report, indent=2) + "\n")
-print("DC BUILD MODE PASS: D-pad+2T storey, roof view, SELECT tool, and B exit verified in native game RAM")
+print("DC BUILD MODE PASS: trigger chords for storey, roof view, tool, and room floor, plus B exit verified in native game RAM")
 PY

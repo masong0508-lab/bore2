@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Regression fixtures for retained logs and exact AndroidRuntime ownership."""
+import contextlib
+import importlib.util
+import io
+import json
 import pathlib
 import sys
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from emulator_log import LiveLog, process_log
 
@@ -160,6 +166,119 @@ class LiveLogTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "logcat.*exited.*7"):
                 capture.text()
             capture.close()
+
+
+class MusicLifecycleEvidenceTest(unittest.TestCase):
+    def run_music(self, reports, background_pid=b"2135"):
+        # Exercise the device script and its real log matcher on a host without
+        # Pillow, ADB, or timed sleeps. Only the device-facing inputs are faked.
+        visual = SimpleNamespace(adb=None, OUT=None, PACKAGE=PACKAGE, set_rotation=None)
+        life = SimpleNamespace(nodes=None, text_tap=None)
+        spec = importlib.util.spec_from_file_location(
+            "emulator_music", pathlib.Path(__file__).with_name("emulator_music.py"))
+        music = importlib.util.module_from_spec(spec)
+        with patch.dict(sys.modules, emulator_visual=visual, emulator_life=life):
+            spec.loader.exec_module(music)
+
+        raw = []
+        settings = {"track": "1", "enabled": "true", "volume": "33"}
+        world = {"seed": "2222"}
+        elapsed = 0
+        home_presses = 0
+        pending = iter(())
+
+        def event(message):
+            raw.append(row(2135, "BoreMusic", message))
+
+        def report(track, rendered=89088, played=87000, peak=4000):
+            event("progress track=%s rendered=%s played=%s peak=%s loops=0" %
+                  (track, rendered, played, peak))
+
+        def start_log():
+            raw.clear()
+            event("catalog count=126 archive=74")
+            report(settings["track"])
+
+        def adb(*args):
+            nonlocal home_presses
+            if args == ("shell", "input", "keyevent", "3"):
+                home_presses += 1
+            if args == ("shell", "pidof", PACKAGE):
+                return background_pid if home_presses == 2 else b"2135"
+            return b""
+
+        def sleep(seconds):
+            nonlocal elapsed
+            elapsed += seconds
+            values = next(pending, None)
+            if values is not None:
+                report(51, *values)
+
+        def publish(action):
+            nonlocal pending
+            for values in reports.get(action, ()):
+                report(51, *values)
+            pending = iter(reports.get("after " + action, ()))
+
+        def tap(label):
+            if label == "Music archive":
+                settings["track"] = "52"
+                report(52)
+            elif label == "Toukebox":
+                settings["track"] = "1"
+            elif label == "Previous":
+                new_track = settings["track"] = {"52": "125", "1": "0", "0": "51"}[settings["track"]]
+                event("loaded track=" + new_track + " name=TEST")
+                report(new_track)
+            elif label in ("Pause", "Play"):
+                settings["enabled"] = "true" if label == "Play" else "false"
+            publish(label)
+
+        def rotate(value):
+            if value == 1:
+                publish("Rotate")
+            else:
+                publish("Portrait")
+
+        slider = {"text": "RESORT", "content-desc": "Music volume", "bounds": "[0,0][400,100]"}
+        capture = SimpleNamespace(text=lambda: process_log("".join(raw), PACKAGE, 2135))
+        clock = SimpleNamespace(monotonic=lambda: elapsed, sleep=sleep)
+        with tempfile.TemporaryDirectory() as temp:
+            out = pathlib.Path(temp)
+            with contextlib.redirect_stdout(io.StringIO()), patch.multiple(
+                    music, adb=adb, OUT=out, start_music_log=start_log, _music_capture=capture,
+                    bind_music_process=lambda pid: None, open_music=lambda: None,
+                    prefs={"soundtrack": settings, "world_preview": world}.__getitem__,
+                    set_rotation=rotate, text_tap=tap, nodes=lambda: [slider], time=clock):
+                music.main()
+            return json.loads((out/"music-results.json").read_text())
+
+    def test_play_rejects_progress_retained_from_before_pause(self):
+        with self.assertRaisesRegex(AssertionError, "No non-silent sequencer output"):
+            self.run_music({"Pause": [(178176, 175000, 3500)],
+                            "Rotate": [(267264, 10000, 4000)]})
+
+    def test_rotation_rejects_progress_retained_from_before_confirmation(self):
+        with self.assertRaisesRegex(AssertionError, "No non-silent sequencer output"):
+            self.run_music({"Play": [(178176, 10000, 4000)],
+                            "Rotate": [(267264, 98000, 4000)]})
+
+    def test_watermarks_include_quiet_rows_and_allow_fresh_progress_after_flush(self):
+        result = self.run_music({
+            "Pause": [(178176, 175000, 3500), (267264, 0, 3500)],
+            "Play": [(267264, 10000, 3500)],
+            "after Play": [(356352, 20000, 4000)],
+            "Rotate": [(445440, 98000, 0)],
+            "after Rotate": [(445440, 100000, 4000), (534528, 187000, 4000)],
+        })
+        self.assertEqual(result["resumed"], [356352, 20000, 4000, 0])
+        self.assertEqual(result["rotated"], [534528, 187000, 4000, 0])
+
+    def test_background_quiet_requires_the_original_process(self):
+        reports = {"after Play": [(178176, 10000, 4000)],
+                   "after Rotate": [(267264, 98000, 4000)]}
+        with self.assertRaisesRegex(AssertionError, "process.*backgrounded"):
+            self.run_music(reports, background_pid=b"3152")
 
 
 if __name__ == "__main__":

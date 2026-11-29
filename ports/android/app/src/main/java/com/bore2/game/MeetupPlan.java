@@ -14,6 +14,11 @@ final class MeetupPlan {
     static boolean available(ResidentSchedule.Entry e,int contact,int place){return e!=null&&e.home==contact&&e.location==place&&(e.phase==ResidentSchedule.LEISURE||e.phase==ResidentSchedule.LUNCH);}
     int state(int nowDay,int minute){if(nowDay<day||(nowDay==day&&minute<start))return UPCOMING;return nowDay==day&&minute<=start+ARRIVAL?READY:MISSED;}
     boolean completeAt(int person,int location,int nowDay,int minute){return person==contact&&location==place&&state(nowDay,minute)==READY;}
+    int waitMinutesAt(int location,int nowDay,int minute){
+        if(location!=place||nowDay<0||nowDay>1_000_000||minute<0||minute>=1440)return 0;
+        long remaining=((long)day-nowDay)*1440+start-minute;
+        return remaining>0&&remaining<=60?(int)remaining:0;
+    }
     static MeetupPlan find(int contact,int affinity,int day,int minute,Schedule schedule,IntUnaryOperator lot,IntUnaryOperator travel){
         if(!Household.validKey(contact)||affinity<MIN_AFFINITY||day<0||day>=1_000_000||minute<0||minute>=1440||schedule==null||lot==null||travel==null)return null;
         HashMap<Integer,Integer> routes=new HashMap<>();

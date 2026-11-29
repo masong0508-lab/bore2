@@ -16,9 +16,17 @@ public final class MeetupPlanTest {
         check(p.state(0,p.start-1)==MeetupPlan.UPCOMING&&p.state(0,p.start)==MeetupPlan.READY&&p.state(0,p.start+31)==MeetupPlan.MISSED,"arrival window");
         check(!p.completeAt(resident,office,0,p.start)&&!p.completeAt(resident+1,park,0,p.start),"wrong lot or person cannot complete");
         check(p.completeAt(resident,park,0,p.start+30),"arrive on time at correct lot");
+        check(p.waitMinutesAt(park,0,p.start-15)==15,"wait to appointment from its actual venue");
+        check(p.waitMinutesAt(park,0,p.start-60)==60,"one-hour appointment wait allowed");
+        check(p.waitMinutesAt(park,0,p.start-61)==0,"distant appointment does not skip hours");
+        check(p.waitMinutesAt(office,0,p.start-15)==0,"selected or different lot cannot offer appointment wait");
+        check(p.waitMinutesAt(park,0,p.start)==0&&p.waitMinutesAt(park,0,p.start+31)==0,"ready or missed appointment cannot rewind clock");
+        check(p.waitMinutesAt(park,-1,600)==0&&p.waitMinutesAt(park,0,-1)==0,"invalid current date rejected");
         check(MeetupPlan.find(resident,30,0,600,schedule,k->k==park?16:9,k->-1)==null,"no route, no meetup");
         MeetupPlan later=MeetupPlan.find(resident,30,0,1300,schedule,k->k==park?16:9,k->3);
         check(later!=null&&later.day==1&&later.start>=1026,"rollover finds tomorrow's real leisure window");
+        check(later.waitMinutesAt(park,0,later.start-15)==0,"tomorrow's appointment is not treated as today's time");
+        check(later.waitMinutesAt(park,1,later.start-15)==15,"tomorrow's appointment works after day rollover");
         check(MeetupPlan.find(resident,30,0,600,(d,m)->new ResidentSchedule.Entry(resident,park,ResidentSchedule.WORK),k->16,k->3)==null,"no booking during work");
         check(MeetupPlan.find(resident,30,0,600,(d,m)->new ResidentSchedule.Entry(resident,park,m%60==0?ResidentSchedule.COMMUTE:ResidentSchedule.LEISURE),k->16,k->3)==null,"full duration checked, not just start and end");
         String encoded=p.save(1234);MeetupPlan loaded=MeetupPlan.load(encoded,1234,0,600,k->k==resident?30:0,k->k==park?16:9);

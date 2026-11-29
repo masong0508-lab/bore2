@@ -213,6 +213,7 @@ public final class MainActivity extends Activity {
         lower.addView(play,new LinearLayout.LayoutParams(-1,-2));
         addButton(play,"Activities",this::showActivities);
         addButton(play,"Rest 1h",this::rest);
+        addButton(play,"Wait",this::showWait,true);
         addButton(play,"Meet locals",this::showLocals);
         LinearLayout work=new LinearLayout(this);work.setGravity(Gravity.CENTER);
         lower.addView(work,new LinearLayout.LayoutParams(-1,-2));
@@ -254,10 +255,22 @@ public final class MainActivity extends Activity {
     }
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private Button addButton(LinearLayout row,String label,Runnable action){
+        return addButton(row,label,action,false);
+    }
+    private Button addButton(LinearLayout row,String label,Runnable action,boolean keepWalkMode){
         Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(12);
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
         row.addView(b,new LinearLayout.LayoutParams(0,dp(44),1));
-        b.setOnClickListener(v->{if(travelRoute!=null&&b!=travelButton){notice("Finish or cancel your trip first");return;}if(inInterior){notice("Use a station or leave the building first");return;}if(walkMode&&b!=walkButton){if(outdoorRoute!=null){notice("Finish or stop walking first");return;}endWalkMode(false);}action.run();});return b;
+        b.setOnClickListener(v->{
+            if(travelRoute!=null&&b!=travelButton){notice("Finish or cancel your trip first");return;}
+            if(inInterior){notice("Use a station or leave the building first");return;}
+            if(walkMode&&b!=walkButton){
+                if(outdoorRoute!=null){notice("Finish or stop walking first");return;}
+                if(!keepWalkMode)endWalkMode(false);
+            }
+            action.run();
+        });
+        return b;
     }
     private void resetNative(){
         cachedOutdoorMap=null;cachedOutdoorX=cachedOutdoorY=-1;
@@ -394,8 +407,8 @@ public final class MainActivity extends Activity {
         // Actions already account for their own energy and food costs.
         // Passive social/fun decay uses elapsed clock buckets so short trips
         // cannot reset the fractional portion of the timer.
-        fun=clamp100(fun-LifeRules.elapsedBuckets(minute,elapsed,120));
-        social=clamp100(social-LifeRules.elapsedBuckets(minute,elapsed,180));
+        fun=LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
+        social=LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
         lifeDay=LifeRules.credit(lifeDay,days);weekday=(weekday+days)%7;minute=total%1440;
         int[] bill=household.rent(funds,rentDebt,days,rentedKey());funds=bill[0];rentDebt=bill[1];
     }
@@ -1059,6 +1072,35 @@ public final class MainActivity extends Activity {
         int recovery=atHome()?(atService(InteriorPlan.SOFA)?supplies.restEnergy():20)-care.restPenalty():12;
         advanceTime(60);energy=clamp100(energy+recovery);food=clamp100(food-3);
         updateDetails();saveLife();actionPose(IndoorPose.REST,atHome()?InteriorPlan.SOFA:VenueRules.WAIT);notice("Rested for one hour");
+    }
+    private void showWait(){
+        int until=meetup==null?0:meetup.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute);
+        int[] durations=until>0?new int[]{15,30,60,until}:new int[]{15,30,60};
+        String[] labels=new String[durations.length];
+        for(int i=0;i<durations.length;i++){
+            int elapsed=durations[i];int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);
+            int[] bill=household.rent(funds,rentDebt,(minute+elapsed)/1440,rentedKey());
+            int cashPaid=funds-bill[0],funCost=fun-LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
+            int socialCost=social-LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
+            boolean showRentDue=bill[1]>0&&(cashPaid>0||bill[1]!=rentDebt);
+            labels[i]=(i==3?"Until meetup · ":"")+elapsed+" minutes · "+clock((minute+elapsed)%1440)+
+                "\nEnergy −"+(energy-needs[0])+" · Food −"+(food-needs[1])+" · Fun −"+funCost+" · Social −"+socialCost+
+                (cashPaid>0?"\nRent paid $"+cashPaid:"")+(showRentDue?(cashPaid>0?" · ":"\n")+"Rent due $"+bill[1]:"");
+        }
+        final int[] chosen={0};
+        new AlertDialog.Builder(this).setTitle("Wait here")
+            .setSingleChoiceItems(labels,0,(dialog,which)->chosen[0]=which)
+            .setPositiveButton("Wait",(dialog,which)->{
+                if(travelRoute!=null||outdoorRoute!=null||inInterior)return;
+                int elapsed=durations[chosen[0]];
+                if(chosen[0]==3){
+                    elapsed=meetup==null?0:meetup.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute);
+                    if(elapsed==0){notice("The meetup wait is no longer available");return;}
+                }
+                int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);if(needs==null)return;
+                energy=needs[0];food=needs[1];advanceTime(elapsed);updateDetails();saveLife();
+                notice("Waited "+elapsed+" minutes");
+            }).setNegativeButton("Cancel",null).show();
     }
     private void showGoals(){
         String message=(hasHome()?"✓":"○")+" Lease a home\n"+(homeNights>0?"✓":"○")+" Sleep at home\n"+

@@ -11,6 +11,17 @@ final class RenderFailure {
     private volatile boolean failed;
     private Thread protectedThread;
     private final ArrayList<DrawCompletion> pendingDraws=new ArrayList<>();
+    private FrameDeadline frameDeadline;
+
+    final class FrameDeadline {
+        private final int width,height;
+        FrameDeadline(int width,int height){this.width=width;this.height=height;}
+        void completed(){retireFrame(this);}
+        void expire(boolean surfaceActive){
+            if(retireFrame(this)&&surfaceActive)
+                fail(new IllegalStateException("EGL surface produced no frame"));
+        }
+    }
 
     private final class DrawCompletion implements Runnable {
         private final Runnable callback;
@@ -29,6 +40,20 @@ final class RenderFailure {
         this.dispatch=dispatch;this.fallback=fallback;this.report=report;
     }
     boolean available(){return !failed;}
+    /** The UI owns the current deadline. The renderer can complete only its own token. */
+    synchronized FrameDeadline awaitFrame(int width,int height){
+        frameDeadline=new FrameDeadline(width,height);
+        return frameDeadline;
+    }
+    synchronized FrameDeadline frameAtDrawStart(int width,int height){
+        return frameDeadline!=null&&frameDeadline.width==width&&frameDeadline.height==height?frameDeadline:null;
+    }
+    synchronized void cancelFrameDeadline(){frameDeadline=null;}
+    private synchronized boolean retireFrame(FrameDeadline candidate){
+        if(frameDeadline!=candidate)return false;
+        frameDeadline=null;
+        return true;
+    }
     /** SurfaceView must finish its window draw even when EGL exits before a frame. */
     Runnable trackDraw(Runnable callback){
         DrawCompletion completion=new DrawCompletion(callback);
@@ -45,7 +70,7 @@ final class RenderFailure {
         }
     }
     void fail(Throwable error){
-        synchronized(this){if(failed)return;failed=true;}
+        synchronized(this){if(failed)return;failed=true;frameDeadline=null;}
         try{report.accept(error);}finally{dispatch.accept(()->{
             try{finishDraws();}finally{fallback.run();}
         });}

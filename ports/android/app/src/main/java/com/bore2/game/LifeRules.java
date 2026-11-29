@@ -7,6 +7,7 @@ import java.util.Comparator;
 final class LifeRules {
     static final int HOMES=0, WORK=1, FOOD=2, VENUES=3, TALL=4, HIGHLANDS=5;
     static final int LEASE=75, DAILY_RENT=12, LIMIT=1_000_000;
+    static final int FUN_DECAY_MINUTES=120,SOCIAL_DECAY_MINUTES=180;
     static boolean isHome(int lot){return lot>=1&&lot<=5;}
     static boolean isWork(int lot){switch(lot){case 6:case 7:case 8:case 9:case 14:case 20:case 21:case 25:case 27:case 29:case 30:case 31:return true;default:return false;}}
     static boolean isFood(int lot){switch(lot){case 6:case 7:case 10:case 15:case 21:case 25:case 30:case 31:return true;default:return false;}}
@@ -36,6 +37,14 @@ final class LifeRules {
         return new int[]{(int)(total/WALK_CLOCK_MS),(int)(total%WALK_CLOCK_MS)};
     }
     static int elapsedBuckets(int minute,int elapsed,int interval){return (minute+elapsed)/interval-minute/interval;}
+    static int needAfterTime(int value,int minute,int elapsed,int interval){
+        return Math.max(0,Math.min(100,value)-elapsedBuckets(minute,elapsed,interval));
+    }
+    /** Resulting energy/food for a short wait; null rejects an invalid request. */
+    static int[] waitNeeds(int minute,int elapsed,int energy,int food){
+        if(minute<0||minute>=1440||elapsed<1||elapsed>60)return null;
+        return new int[]{needAfterTime(energy,minute,elapsed,60),needAfterTime(food,minute,elapsed,30)};
+    }
     static int payBonus(int shifts){return Math.min(50,Math.max(0,shifts)/4*10);}
     private static boolean matches(int lot,int kind){
         switch(kind){case HOMES:return isHome(lot);case WORK:return isWork(lot);case FOOD:return isFood(lot);case VENUES:return isVenue(lot);default:return false;}

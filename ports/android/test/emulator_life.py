@@ -24,6 +24,16 @@ def tap(predicate,label):
     raise AssertionError("Could not find tappable "+label)
 
 def text_tap(text):return tap(lambda s:s.casefold()==text.casefold(),text)
+def scroll_tap(text):
+    """Find an actual control in the lower panel without assuming screen size."""
+    for _ in range(6):
+        snapshot=nodes()
+        if any(n.get("text","").casefold()==text.casefold() for n in snapshot):
+            return text_tap(text)
+        panel=next(n for n in snapshot if n.get("class")=="android.widget.ScrollView")
+        x,y,X,Y=map(int,re.findall(r"\d+",panel.get("bounds","")))
+        adb("shell","input","swipe",str((x+X)//2),str(y+(Y-y)*4//5),str((x+X)//2),str(y+(Y-y)//5),"400")
+    raise AssertionError("Could not scroll to "+text)
 def state():
     raw=adb("shell","run-as",PACKAGE,"cat","shared_prefs/world_preview.xml")
     return {n.get("name"):int(n.get("value")) for n in ET.fromstring(raw) if n.tag=="int"}
@@ -133,6 +143,11 @@ def main():
     (OUT/"life-exterior-return.png").write_bytes(adb("exec-out","screencap","-p"))
     text_tap("Walk mode")
     started=wait_state(lambda s:s.get("tileX",-1)>=0 and s.get("tileY",-1)>=0)
+    scroll_tap("Wait")
+    text_tap("Cancel")
+    walk_ui={n.get("text","") for n in nodes()}
+    assert {"Stop walking","East"}<=walk_ui,"canceling a wait exited Walk mode"
+    assert state()==started,"canceling a wait in Walk mode changed saved life"
     # The home arrival spawns on the street/yard strip at local (2,2),
     # one tile east is still outside the generated building footprint.
     text_tap("East")
@@ -311,6 +326,59 @@ def main():
         assert after[k]==employed[k],(k,after,employed)
     (OUT/"life-career.png").write_bytes(adb("exec-out","screencap","-p"))
     print("Android real UI hire, paid shift, employer reload and daily limit PASS",after)
+    text_tap("Exit building")
+    wait_state(lambda s:s.get("roomCell",0)==-1)
+    wait_view(False)
+    before_wait=state()
+    scroll_tap("Wait")
+    text_tap("Cancel")
+    assert state()==before_wait,"canceling a wait changed saved life"
+    scroll_tap("Wait")
+    assert any(n.get("text","").startswith("15 minutes · ") for n in nodes()),"short wait not offered"
+    (OUT/"life-wait-options.png").write_bytes(adb("exec-out","screencap","-p"))
+    text_tap("Wait")
+    waited=wait_state(lambda s:s.get("minute")== (before_wait["minute"]+15)%1440)
+    for key,period in (("energy",60),("food",30),("fun",120),("social",180)):
+        cost=(before_wait["minute"]+15)//period-before_wait["minute"]//period
+        assert waited[key]==max(0,before_wait[key]-cost),(key,waited,before_wait)
+    days=(before_wait["minute"]+15)//1440
+    bill=before_wait["rentDebt"]+12*days
+    assert waited["funds"]==max(0,before_wait["funds"]-bill),waited
+    assert waited["rentDebt"]==max(0,bill-before_wait["funds"]),waited
+    assert waited["day"]==(before_wait["day"]+days)%7,waited
+    assert waited["lifeDay"]==before_wait["lifeDay"]+days,waited
+    assert waited["homeDirt"]==min(100,before_wait["homeDirt"]+3*((before_wait["minute"]+15)//180-before_wait["minute"]//180)),waited
+    for key in ("lifeX","lifeY","tileX","tileY","trips","sessions","careerShifts","homeNights","meetupsDone","supplyStock",*("skill"+str(i) for i in range(7))):
+        assert waited.get(key)==before_wait.get(key),(key,waited,before_wait)
+    adb("shell","input","keyevent","3")
+    adb("shell","am","force-stop",PACKAGE)
+    adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    wait_view(False)
+    restored_wait=state()
+    for key in ("minute","day","lifeDay","energy","food","fun","social","funds","rentDebt","lifeX","lifeY","homeDirt"):
+        assert restored_wait[key]==waited[key],(key,restored_wait,waited)
+    print("Android real UI short wait, cancel, costs, no rewards and reload PASS",restored_wait)
+    # Set up one precise late-night fixture in the debug emulator's existing
+    # world so the public preview and commit exercise the same partial payment.
+    adb("shell","am","force-stop",PACKAGE)
+    snapshot=ET.fromstring(adb("shell","run-as",PACKAGE,"cat","shared_prefs/world_preview.xml"))
+    fields={n.get("name"):n for n in snapshot if n.tag=="int"}
+    for key,value in {"minute":1430,"energy":60,"food":80,"fun":35,"social":0,"funds":5,"rentDebt":0}.items():
+        fields[key].set("value",str(value))
+    subprocess.run(["adb","shell","-T","run-as",PACKAGE,"tee","shared_prefs/world_preview.xml"],
+        input=ET.tostring(snapshot,encoding="utf-8",xml_declaration=True),stdout=subprocess.DEVNULL,check=True,timeout=45)
+    adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    wait_view(False)
+    scroll_tap("Wait")
+    midnight_label=next(n.get("text","") for n in nodes() if n.get("text","").startswith("15 minutes · 00:05"))
+    for effect in ("Energy −1","Food −1","Fun −1","Social −0","Rent paid $5","Rent due $7"):
+        assert effect in midnight_label,(effect,midnight_label)
+    (OUT/"life-wait-midnight.png").write_bytes(adb("exec-out","screencap","-p"))
+    text_tap("Wait")
+    midnight_wait=wait_state(lambda s:s.get("minute")==5)
+    assert {key:midnight_wait[key] for key in ("energy","food","fun","social","funds","rentDebt")}=={
+        "energy":59,"food":79,"fun":34,"social":0,"funds":0,"rentDebt":7},midnight_wait
+    print("Android real UI midnight wait preview matches clamped needs and partial rent payment PASS",midnight_wait)
     print("Android real UI rent/travel/sleep/cooking/relaunch PASS",loaded)
 
 if __name__=="__main__":

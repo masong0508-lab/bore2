@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Verify native Build Mode hint bounds and controller glyphs
+        run: bash test/build_ui_hints_test.sh
       - name: Verify safe household arrival without duplicate or blocked cells
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/arrival_plan_test.c -o /tmp/arrival_plan && /tmp/arrival_plan
       - name: Verify far terrain cache and fine/coarse coverage

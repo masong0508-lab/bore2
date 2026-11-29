@@ -1,18 +1,45 @@
-# BORE 2 Android — neighborhood life and soundtrack (0.21)
+# BORE 2 Android — scheduled life and reliable 3D (0.22)
 
 The current Android port includes the shared generation-9 world and all 48 calendar activities, mobile interiors and careers, saved household progress, and a sequenced Toukebox. Use **Music** to choose normal tracks or the **Music archive**, change volume, skip, or pause. The default build packages all 126 tracks; recovery CI supplies 127, with Duck & Cover at its preserved appended ID126. The archive retains all 74 contextual arrangements.
+
+Use **Wait** beside Rest to advance 15, 30 or 60 minutes outdoors. At the correct meetup venue, a meeting starting within the next hour also offers an exact wait to its start. The choices show the time, all four need costs, rent payment and resulting arrears before confirming. Cancel changes nothing, including idle Walk mode. Waiting advances resident schedules, household upkeep, passive needs and the existing rent clock without granting rest, skill, money or relationship rewards. Food and energy costs follow crossed clock boundaries, so several short waits cost the same as a continuous wait. Existing movement guards and saved progress remain in use.
 
 Music uses the existing BDM2 notes and instrument samples, mixed at 44100 Hz independently of rendering. The APK stores the bank without ZIP compression for direct asset reads, and the player decodes only the selected song. Backgrounding and focus loss pause output; rotation preserves the player. Music preferences use a separate file and do not change game saves. Platform sound effects, voice/film audio, console save interchange, the complete console household simulation, and console-only expansion/minigame flows remain outside this milestone.
 
 [Android 15 restricts audio-focus requests](https://developer.android.com/media/optimize/audio-focus) to the top app or a foreground service. A denied resume request now gets one further opportunity when this activity becomes top resumed and one when its window gains focus. The actual focus result remains authoritative. A grant, focus callback, pause, close, or explicit music control cancels the remaining recovery budget; normal focus loss cannot trigger automatic reclamation through later dialog/window events. Debug builds record each attempted request's source and result. Host regression checks cover both callback orders, cancellation and the finite retry budget; real API35 playback remains a separate device gate.
 
-Gradle prepares and validates the full bank before packaging. To build the recovery candidate, set `BORE_TOUKEBOX_DS` to the approved candidate's `ds` directory. Validation rejects omitted/reordered archive tracks; APK verification compares the actual bank bytes. `emulator_music.py` checks native AudioTrack progress, library ranges, pause/resume, rotation and persistence. The setup-exception regression forces debug-only shader, link and EGL-configuration failures and verifies usable map navigation and save/reload. Silent EGL surface rejection is a separate remaining case; physical-device performance and subjective listening remain unverified until measured.
+Gradle prepares and validates the full bank before packaging. To build the recovery candidate, set `BORE_TOUKEBOX_DS` to the approved candidate's `ds` directory. Validation rejects omitted/reordered archive tracks; APK verification compares the actual bank bytes. `emulator_music.py` checks native AudioTrack progress, library ranges, pause/resume, rotation and persistence. Its Play and rotation assertions require newly rendered positive audio after the respective lifecycle boundary; retained earlier log entries cannot satisfy them. It also checks that the original process remains alive while backgrounded.
+
+The renderer regression forces debug-only shader, link, EGL-configuration and silent EGL window-surface failures, checking usable map navigation, travel and save/reload followed by a healthy 3D retry. A valid, visible and resumed surface has 12 seconds to produce an actual GL frame before using the existing map fallback. Pause, hide, detach and surface destruction retire the deadline; an old frame cannot satisfy a new surface's token. A valid clear completes the deadline before mesh upload, so native world-generation time is independent. Actual device results must be taken from the exact commit's Actions run; physical-device performance and subjective listening remain unverified until measured.
 
 Native libraries are built with 16 KiB LOAD and RELRO alignment, and the packaging gate checks the actual ELF headers and ZIP offsets for ARM64, ARMv7 and x86-64. A compact compatibility job measures the device SDK and page size, renders and orbits the native world, then checks real AudioTrack advancement across background/resume. Its matrix covers API24 with 4 KiB pages and API35's experimental 16 KiB image; the existing API30 gameplay/music/GL-failure suite remains separate. Static alignment alone is not a runtime pass: inspect the exact commit's Actions results and captured evidence.
 
 On API24 images without `getconf`, the page-size measurement reads the kernel's `AT_PAGESZ` from `/proc/self/auxv`; it never substitutes the expected value. The API35 experimental image is provisioned with 6 GiB of emulator RAM because first-boot system services triggered low-memory kills with both its default 2.5 GiB and a 4 GiB guest. [Public Ubuntu runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) provide 16 GB of host RAM. Compatibility evidence records device memory before launch and during final diagnostics so this infrastructure failure is distinguishable from an application error. The camera check first waits for stable viewport bounds, retaining the exact geometry and motion assertions after Android publishes its navigation-bar insets.
 
 Audio checks retain a continuous log stream from before launch and attribute errors to the tested BORE process or package. This preserves catalog and load events when the device log ring rolls over, while a crash in an unrelated system app remains diagnostic evidence. The same-process, single-score-load, playback advancement and background-pause assertions remain required. Each intentional cold start gets a new capture, and raw log output is saved on failure as well as success.
+
+### Updating development APKs
+
+The workflow currently builds debug APKs without a persistent signing key.
+Compare the actual APK certificates before relying on an in-place update;
+matching package IDs and higher version codes alone are insufficient. The
+previous delivered 0.21 APK has signing-certificate SHA-256
+`d1f6161c5a51f50a874a6f9a6b76fd21ca75ad5d37c9afaa1ee6e966597383f4`.
+If Android refuses an update because the certificate differs, keep the old app
+installed until its saves have been copied and verified. Uninstalling removes
+its private data. There is no in-app export yet, and automatic backup is disabled.
+
+For an authorized ADB connection to an installed debug build, the persistent
+files are `shared_prefs/world_preview.xml` (world and life) and
+`shared_prefs/soundtrack.xml` (music). `adb exec-out run-as com.bore2.game cat`
+can copy each file before replacement. Keep both valid XML copies. A deliberate
+clean debug installation can receive them through `adb shell -T run-as
+com.bore2.game tee` while the app is stopped, before its first launch; create
+`shared_prefs` first and verify byte-for-byte readback. The CI fixtures use this
+debug access mechanism, but transfer on a particular user's phone is unverified.
+[Android update requirements](https://developer.android.com/google/play/app-updates)
+and [app signing](https://developer.android.com/studio/publish/app-signing)
+describe the certificate requirement and debug signing behavior.
 
 The sections below retain the implementation history; their pending notes describe each milestone at the time it was written.
 

@@ -4461,6 +4461,51 @@ static void build_update(void) {
     if (PRESSED(PAD_CROSS) || PRESSED(PAD_SQUARE) || HELD(PAD_CROSS) || (build_tool == BT_WALL && HELD(PAD_SQUARE))) world_touched();
     if ((build_tool != BT_BUY && build_tool != BT_FLOOR && build_tool != BT_PAINT && PRESSED(PAD_TRIANGLE)) || PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) { build_lvl = 0; state = ST_LIFE; }
 }
+static void build_draw_room_floor(void) {
+#ifdef BORE_DC
+    const char *title = "ROOM FLOOR (2T+R)";
+#else
+    const char *title = "ROOM FLOOR (R3)";
+#endif
+    int top = ui_window_s(196, 126, 120, 30, title);
+    ui_text_box(204, top, 104, 12, TX_LEFT | TX_MID, 1, world_floor_name(build_fl), UI_INK);
+}
+#ifdef BORE_DC
+#define BUILD_STOREY "L2/R2 STOREY"
+#else
+#define BUILD_STOREY "L2 R2 STOREY"
+#endif
+static void build_draw_footer(void) {
+    const char *first, *second = "SEL TOOL|" BUILD_STOREY "|L3 ROOF|O DONE";
+    switch (build_tool) {
+    case BT_ROOF:
+        first = "X STYLE|SQ PITCH|L1 R1 COLOUR|SEL TOOL";
+        second = BUILD_STOREY "|O DONE";
+        break;
+    case BT_ROOM:
+        // The floor chord is in the Room Floor panel, leaving room for Undo.
+        first = room_on ? "X BUILD IT|O LET GO|L1 R1 WALLS|TRI UNDO"
+                        : "X FIRST CORNER|L1 R1 WALLS|TRI UNDO";
+        second = room_on ? "SQ DOOR|SEL TOOL|" BUILD_STOREY "|START DONE"
+                         : "SQ DOOR|SEL TOOL|" BUILD_STOREY "|O DONE";
+        break;
+    case BT_BUY:
+        first = build_carry ? "L1 R1 PICK|R3 TAB|X PLACE|SQ O PUT BACK"
+                            : "L1 R1 PICK|R3 TAB|X BUY OR MOVE|SQ SELL";
+        second = build_carry ? "TRI TURN|SEL TOOL|" BUILD_STOREY "|START DONE"
+                             : "TRI TURN|SEL TOOL|" BUILD_STOREY "|O DONE";
+        break;
+    case BT_DOOR:  first = "L1 R1 PICK|X PUT IN|SQ TAKE OUT"; break;
+    case BT_WALL:  first = "L1 R1 PICK|X PLACE, HOLD TO DRAW|SQ ERASE"; break;
+    case BT_PAINT: first = "L1 R1 PICK|X PAINT|TRI PAPER ROOM"; break;
+    case BT_FLOOR: first = "L1 R1 PICK|X PLACE|TRI FILL ROOM|SQ ERASE"; break;
+    default:       first = "L1 R1 PICK|X PLACE|SQ ERASE"; break;
+    }
+    ui_card(8, 204, 304, 28);
+    ui_hints(160, 205, first, 1);
+    ui_hints(160, 217, second, 1);
+}
+#undef BUILD_STOREY
 static void build_draw(void) {
     {   // looking at the roof: lift the camera above the ridge and pull back, so the whole roof is in view
         int roofv = build_tool == BT_ROOF || build_peek, keep = cam_dist;
@@ -4534,8 +4579,7 @@ static void build_draw(void) {
             sprintf(t_, "$%d", cst); ui_text_box(203, 188, 50, 12, TX_LEFT | TX_MID, 1, t_, cst > cash ? UI_BADT : UI_GOODT);
             if (cst > cash) ui_text_box(240, 188, 68, 12, TX_RIGHT | TX_MID, 1, "CAN'T AFFORD", UI_BADT);
             else { sprintf(t_, "SELLS $%d", cst * 3 / 4); ui_text_box(240, 188, 68, 12, TX_RIGHT | TX_MID, 1, t_, UI_SOFT); } }
-        else if (build_tool == BT_ROOM) { draw_pick_list("ROOM WALLS", NWALLS, build_wp, world_wall_name);
-            int top = ui_window_s(196, 126, 120, 30, "ROOM FLOOR (R3)"); ui_text_box(204, top, 104, 12, TX_LEFT | TX_MID, 1, world_floor_name(build_fl), UI_INK); }
+        else if (build_tool == BT_ROOM) { draw_pick_list("ROOM WALLS", NWALLS, build_wp, world_wall_name); build_draw_room_floor(); }
         else if (build_tool == BT_WALL) draw_pick_list("WALLS  $50", NWALLS, build_wp, world_wall_name);
         else if (build_tool == BT_DOOR) draw_pick_list("DOORS, WINDOWS", 4, build_open & 3, open_name);
         else if (build_tool == BT_FLOOR) draw_pick_list("FLOORS  $10", NFLOORS, build_fl, world_floor_name);
@@ -4544,12 +4588,7 @@ static void build_draw(void) {
                ui_text_box(204, top, 104, 12, TX_LEFT | TX_MID, 1, world_roof_style_name(world_roof_style), UI_INK);
                ui_text_box(204, top + 13, 104, 12, TX_LEFT | TX_MID, 1, world_roof_pitch_name(world_roof_pitch), UI_SOFT);
                ui_text_box(204, top + 26, 104, 12, TX_LEFT | TX_MID, 1, world_roof_col_name(world_roof_col), UI_SOFT); }
-        ui_card(8, 204, 304, 28);
-        if (build_tool == BT_ROOF) { ui_hints(160, 205, "X STYLE|SQ PITCH|L1 R1 COLOUR|SEL TOOL", 1); ui_hints(160, 217, "L2 R2 STOREY|O DONE", 1); }
-        else if (build_tool == BT_ROOM) { ui_hints(160, 205, room_on ? "X BUILD IT|O LET GO|L1 R1 WALLS|R3 FLOOR" : "X FIRST CORNER|L1 R1 WALLS|R3 FLOOR", 1);
-               ui_hints(160, 217, "SQ DOOR|TRI UNDO|SEL TOOL|L2 R2 STOREY|O DONE", 1); }
-        else { ui_hints(160, 205, build_tool == BT_BUY ? "L1 R1 PICK|R3 TAB|X BUY OR MOVE|SQ SELL" : build_tool == BT_DOOR ? "L1 R1 PICK|X PUT IN|SQ TAKE OUT" : build_tool == BT_WALL ? "L1 R1 PICK|X PLACE, HOLD TO DRAW|SQ ERASE" : build_tool == BT_PAINT ? "L1 R1 PICK|X PAINT|TRI PAPER ROOM" : build_tool == BT_FLOOR ? "L1 R1 PICK|X PLACE|TRI FILL ROOM|SQ ERASE" : "L1 R1 PICK|X PLACE|SQ ERASE", 1);
-               ui_hints(160, 217, build_tool == BT_BUY ? "TRI TURN|SEL TOOL|L2 R2 STOREY|O DONE" : "SEL TOOL|L2 R2 STOREY|L3 ROOF|O DONE", 1); }
+        build_draw_footer();
         // No sliding banner over the build cursor; persistent footer hints already explain the controls.
     }
 }
