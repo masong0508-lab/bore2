@@ -9,13 +9,17 @@ OUT=$(cd "$OUT" && pwd)
 rm -f "$OUT/taxi_results.json" "$OUT/ram.bin" "$OUT/taxi_ram.bin"
 ROM="$OUT/rom"
 ROUTE="$OUT/route.txt"
-python3 - "$ROUTE" <<'PY'
+python3 - "$PORT" "$ROUTE" <<'PY'
 from pathlib import Path
 import sys
 
+# DuckStation's OpenBIOS and CD load can still be on the title after frame
+# 1300. An early confirm leaves the title before AUTO_CITY can start a life.
 # DuckStation and Flycast both use RetroPad B for the console confirm button.
-frames = (1000, 1300, 1600, 1900, 2200, 2500)
-Path(sys.argv[1]).write_text("".join(f"{frame - 60} down\n{frame - 30} shot\n{frame} b\n" for frame in frames))
+port, route = sys.argv[1:]
+first = 3000 if port == "ps1" else 1000
+frames = range(first, first + 6 * 300, 300)
+Path(route).write_text("".join(f"{frame - 60} down\n{frame - 30} shot\n{frame} b\n" for frame in frames))
 PY
 case "$PORT" in
     ps1)
@@ -42,7 +46,7 @@ case "$PORT" in
         python3 "$ROOT/test/ps1_stack_headroom.py" "$OUT/symbols.txt" | tee "$OUT/memory.txt"
         mkdir -p "$OUT/shots"
         if ! (cd "$ROM" && env -u DS8MB DSCROP=None DSRAW=1 DSSCRIPT="$ROUTE" DSRAM="$OUT/ram.bin" \
-              timeout 500 "$RUN" -log info -frames 2800 -dumpdir "$OUT/shots" -dumpinterval 100000 \
+              timeout 500 "$RUN" -log info -frames 4800 -dumpdir "$OUT/shots" -dumpinterval 100000 \
               "$ROM/bore2.cue") >"$OUT/emulate.log" 2>&1; then
             tail -80 "$OUT/emulate.log" >&2
             exit 2
