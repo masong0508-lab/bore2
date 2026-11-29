@@ -8,7 +8,7 @@ on:
         required: false
         default: ""
   push:
-    paths: ["ports/android/**", "tools/prepare_android_music.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
+    paths: ["ports/android/**", "tools/prepare_android_music.py", "tools/verify_android_package.py", "test/test_android_package.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/improve/coherent-world-release-pass-') }}
@@ -81,6 +81,8 @@ jobs:
           java -cp /tmp/bore-audio com.bore2.game.MusicLibraryTest
           java -cp /tmp/bore-audio com.bore2.game.RenderFailureTest
           python3 test/test_packaged_port_music.py
+          python3 test/test_android_package.py
+          python3 -m unittest discover -s ports/android/test -p 'test_emulator_compat.py' -v
       - uses: actions/download-artifact@v4
         if: inputs.bank-artifact != ''
         with:
@@ -108,6 +110,8 @@ jobs:
           python3 tools/verify_packaged_music.py android "$BANK" ports/android/app/build/outputs/apk/debug/app-debug.apk
           java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest "$BANK"
           mkdir android-package
+          python3 tools/verify_android_package.py ports/android/app/build/outputs/apk/debug/app-debug.apk --json android-package/native-alignment.json
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 ports/android/app/build/outputs/apk/debug/app-debug.apk
           cp ports/android/app/build/outputs/apk/debug/app-debug.apk android-package/BORE2-Android.apk
           cp ports/android/app/build/generated/music-assets/soundtrack.json android-package/
           git rev-parse HEAD > android-package/source-commit.txt
@@ -149,4 +153,52 @@ jobs:
         with:
           name: BORE2-android-render-evidence
           path: android-render-evidence/
+          if-no-files-found: warn
+
+  compatibility:
+    name: API ${{ matrix.api }} / ${{ matrix.pages }}-byte pages
+    needs: bootstrap
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 24
+            target: google_apis
+            pages: 4096
+          - api: 35
+            target: google_apis_ps16k
+            pages: 16384
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: BORE2-Android-candidate
+          path: /tmp/bore-apk
+      - name: Enable hardware-accelerated Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+      - name: Check native load, world rendering and audio lifecycle
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          BORE_EXPECT_API: ${{ matrix.api }}
+          BORE_EXPECT_PAGE_SIZE: ${{ matrix.pages }}
+          BORE_VISUAL_DIR: android-compat-evidence
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_compat.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BORE2-android-api${{ matrix.api }}-page${{ matrix.pages }}-evidence
+          path: android-compat-evidence/
           if-no-files-found: warn

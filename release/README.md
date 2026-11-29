@@ -25,8 +25,10 @@ Coming soon (cards and reserved slots and save bytes only, no patch yet): REAL W
 Crime and Law (PRISON) also holds the heist / underworld game. The ARCADE patch holds both arcade files (ARCADE.OVL and ARCADE2.OVL).
 
 To add a pack: convert the base .chd to .bin (`chdman extractcd`), apply the .ppf (a PPF3 tool, or
-`python3 tools/packs.py apply base.bin pack.ppf out.bin`), convert back. Packs only fit the base build they came with:
+`python3 tools/packs.py apply base.bin out.bin pack.ppf`), convert back. The standalone `release/packs.py` accepts the same arguments. Both applicators reject malformed records and writes outside a single pack's disc slots before writing the output. Packs only fit the base build they came with:
 use the base and the patches from the same build.
+
+The checked-in binary files in this directory are historical snapshots. Recovery validation found that the checked-in ARCADE patch does not reproduce the corresponding checked-in full-image slot from the checked-in base image. The patch's replacement bytes are unchanged by the hardened reader. For installation, use a base image and the twelve patches from one current CI run; historical CHDs and PPFs are retained without rewriting them.
 
 Saves: one memory card block per life (a test life is about 6.3 KB; a bigger one takes a second block). Saves from versions 41 to 46 load in this version
 (options, money, home, family, farm, arcade scores and Boreagotchi come back); the pack goals start empty.

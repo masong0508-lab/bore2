@@ -1245,7 +1245,7 @@ public final class MainActivity extends Activity {
     }
     private void updateDetails(){
         String text=NativeWorld.describe(selectedX,selectedY,weekday);
-        detail.setText(text+"\nBlock "+selectedX+", "+selectedY+"  ·  Seed "+Integer.toUnsignedString(seed));
+        detail.setText(text+"\nBlock "+selectedX+", "+selectedY+"  ·  Seed "+Long.toString(seed & 0xffffffffL));
         int best=0;for(int i=1;i<skills.length;i++)if(skills[i]>skills[best])best=i;
         String day=new String[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}[weekday];
         lifeStatus.setText(String.format(java.util.Locale.US,"%s %02d:%02d · $%d · Energy %d\nFood %d · Fun %d · Social %d\n%s · %s %d\n%s · Shifts %d · Trips %d",

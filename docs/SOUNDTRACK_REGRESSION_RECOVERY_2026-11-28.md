@@ -7,3 +7,30 @@ The previous 73-track audio-only candidate was built from main 15b4520 (Nov 25),
 - Full existing normal build workflows remain; candidate workflow requires pinned gameplay ancestry, strict bank checks, full PS1 disc and packs, and DS build/flow. Do not label as release until exact-head native builds, visual replay, stock memory, save/load, DJ, archive and listening checks pass. Dreamcast default remains full 126-track bank; port candidate needs separate native check. Android has no native music parity at this revision.
 
 Follow-up: Superstar's 25 song role maps are also guarded. Decode original and refreshed packed notes; require identical note-on row/channel/instrument/note, timing and ordered pattern lengths for band songs. On mismatch, retain the original in both candidates and record why. The two uploaded CHDs, independently decoded with all hunk CRCs and logical SHA-1 verified, show changed score mappings at IDs 31, 48 and 50; the other 22 band signatures matched. The new workflow also extracts the selected music bank from the actual PS1 raw CD filesystem, checks CHD logical hash against the raw CD, and verifies the DS appended bank using the ROM's patched marker. Prior first integration bank generation passed; exact latest head still requires CI and listening.
+
+## All-port follow-up (PR37)
+
+The Android and Dreamcast limitations above describe the earlier recovery
+checkpoint. PR37 adds Android sequenced playback and guarded Dreamcast candidate
+selection, with all four platforms consuming one preserved 127-entry catalog.
+Android keeps normal IDs 0–51 and 126 accessible separately from archive IDs
+52–125. The default builds still use the complete 126-entry original catalog.
+
+At `fa8204e71d4bbfa76d98d9bf27d90a4bd67906f0`, the native bank job, PS1 full/base
+images and stock-RAM runtime, DS ROM and save/load flow, Dreamcast disc and PS1
+build-isolation check, and Android APK assembly all passed in Actions. The PS1
+runtime recorded 1,156 live frames, five crossings and 12.85 mean emulated FPS;
+two packet-overflow frames and 22 denied allocations remain documented.
+Retail DS touch/button navigation selected archive52 and Duck & Cover126 and
+produced sustained nonzero sampled output. A separate instrumented Dreamcast
+new-save VMU round trip restored world state, options and story progress. These
+are emulator observations, not physical-hardware or old-save migration proof.
+
+The follow-up also restores omitted PR14 Dog/mastery/card additions and stricter
+PPF validation. Both applicators passed all 12 current delivered packs separately
+and 14 combined orders against the matching fa8204e base/full images. The new
+Android native-library gate reproduced 4 KiB alignment in the first APK; the
+follow-up builds with 16 KiB LOAD/RELRO alignment and checks actual APK offsets.
+API24 and API35/16 KiB runtime jobs supplement the full API30 suite. Exact-head
+results and downloadable candidates are recorded in PR37; earlier build success
+does not substitute for the final commit's gates.

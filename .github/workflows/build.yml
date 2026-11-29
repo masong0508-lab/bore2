@@ -40,6 +40,14 @@ jobs:
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life
       - name: Verify classic music rotation and hidden archive indexing
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library && /tmp/music_library
+      - name: Verify restored dog goals, mastery rewards and pack-card bounds
+        run: |
+          cc -O2 -std=c99 -Wall -Wextra -Werror test/pack_dog_progress_test.c -o /tmp/pack_dog_progress && /tmp/pack_dog_progress
+          cc -O2 -std=c99 -Wall -Wextra -Werror test/pack_master_test.c -o /tmp/pack_master && /tmp/pack_master
+          cc -O2 -std=c99 -Wall -Wextra -Werror test/pack_card_status_test.c -o /tmp/pack_card_status && /tmp/pack_card_status
+          cc -O2 -std=c99 -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-parentheses -Wno-pointer-to-int-cast -fno-strict-aliasing -ffunction-sections -fdata-sections -Iports/host/shim -Isrc test/pack_goals_test.c src/fmt.c -Wl,--gc-sections -o /tmp/pack_goals && /tmp/pack_goals
+      - name: Reject malformed and cross-pack patches without changing the image
+        run: python3 -m unittest discover -s test -p 'test_packs.py' -v
       - name: Verify frame ownership and safe cache replacement
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/frame_render_policy_test.c -o /tmp/frame_policy && /tmp/frame_policy
       - name: Check that the audit cannot silently pass on bad output

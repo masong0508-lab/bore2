@@ -6,6 +6,8 @@ Music uses the existing BDM2 notes and instrument samples, mixed at 44100 Hz ind
 
 Gradle prepares and validates the full bank before packaging. To build the recovery candidate, set `BORE_TOUKEBOX_DS` to the approved candidate's `ds` directory. Validation rejects omitted/reordered archive tracks; APK verification compares the actual bank bytes. `emulator_music.py` checks native AudioTrack progress, library ranges, pause/resume, rotation and persistence. The setup-exception regression forces debug-only shader, link and EGL-configuration failures and verifies usable map navigation and save/reload. Silent EGL surface rejection is a separate remaining case; physical-device performance and subjective listening remain unverified until measured.
 
+Native libraries are built with 16 KiB LOAD and RELRO alignment, and the packaging gate checks the actual ELF headers and ZIP offsets for ARM64, ARMv7 and x86-64. A compact compatibility job measures the device SDK and page size, renders and orbits the native world, then checks real AudioTrack advancement across background/resume. Its matrix covers API24 with 4 KiB pages and API35's experimental 16 KiB image; the existing API30 gameplay/music/GL-failure suite remains separate. Static alignment alone is not a runtime pass: inspect the exact commit's Actions results and captured evidence.
+
 The sections below retain the implementation history; their pending notes describe each milestone at the time it was written.
 
 ## Original 0.2 milestone

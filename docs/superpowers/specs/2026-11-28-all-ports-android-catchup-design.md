@@ -17,3 +17,19 @@ Dreamcast receives the same guarded candidate bank/catalog selection as PS1; bot
 Host tests cover malformed music inputs, stable track mapping, sample/tick timing, loop progress, chunk-size independence, volume/mute, and decoded real-bank output. Android emulator tests exercise music UI, actual AudioTrack progress, pause/resume, rotation, persistence, and renderer failure recovery, alongside the existing life/visual suite. Verify the APK's bank bytes against the same candidate artifact. Build and verify Dreamcast's candidate disc, plus existing PS1 and DS recovery gates.
 
 Preserve staged Winner vocals/backing and hidden Duck & Cover source imports; this pass does not invent a new vocal engine or silently replace them. Source/build checks are not physical-device or subjective listening proof. Broader console-only expansion mechanics remain separately identifiable rather than claimed complete because a build passes.
+
+## Additional confirmed omissions and compatibility defect
+
+The GitHub comparison with PR14 exposed omitted shared native Dog progression,
+mastery/card handling and PPF validation. Restore the five goals using spare byte
+18 of the already serialized 24-byte pack extension. Keep the historical reward
+bit, require all current goals for the badge, and offer an unpaid mastery claim
+without paying it twice. Validate an entire PPF before modifying the image;
+derive allowed raw-sector ranges from the original disc and permit one logical
+pack per patch, including its companion art/overlay slots. Keep old save sizes,
+versions and established native wants events unchanged.
+
+The first Android APK's native LOAD segments were only 4 KiB aligned. Apply both
+NDK27 page-size linker flags and validate all packaged ABIs, RELRO boundaries and
+ZIP offsets. Exercise API24's legacy focus path and an API35 experimental 16 KiB
+image, requiring measured SDK/page values and actual native render/audio progress.

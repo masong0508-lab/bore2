@@ -19,7 +19,7 @@ the story screen's R1 PACK GOALS), with five goals that pay cash, kept in the sa
 | PRISON (Crime and Law + heist) | PRISON.OVL | finished | finished | counters kept in `pk_ext` (sentences, parole, breakouts, heists) |
 | PARTY (Family Fun) | PARTY.OVL | finished | finished | party count and best score now saved |
 | SPACE (Space Age) | SPACE.OVL | partly done | finished | panel layout fixed; a flawless flight pays a quarter more and adds astronaut XP |
-| DOG (Create a Dog) | DOG.OVL | finished | finished | |
+| DOG (Create a Dog) | DOG.OVL | three goals | five goals | Five dog-play interactions and a worn collar, hat or outfit join the existing goals |
 | DJ (DJ Booth) | DJ.OVL | partly done | finished | tip lines shortened (one was clipped) |
 | PARADISE (Island Paradise) | PARADISE.OVL | finished | finished | |
 | FARM (Farm Life) | FARM.OVL | finished | finished | |
@@ -41,8 +41,20 @@ Placeholders (final name, icon, reserved slot, reserved save bytes, item codes; 
 | BOREPILOGUE | BOREPILG.OVL | 8 | none |
 
 There is no FAMILY TREE 2 pack: one family tree system, in the base game and GOTCHI. Its code F8 is a spare.
-Save layout: `pk_ext` is 24 live bytes (goals claimed, then counters) and 104 reserved bytes (written as zeros, read past), from save
+Save layout: `pk_ext` is 24 live bytes (goal claims, party counters at 12–13, prison counters at 14–17, dog-play count at 18) and 104 reserved bytes (written as zeros, read past), from save
 version 47. Older saves load with the goals empty. Item codes F7 to FE are the only free ones: do not use them for anything else.
+
+## Progression and patch compatibility
+
+Create a Dog has five claimable goals. Playing with a dog five times pays $600; a worn collar, hat or outfit pays $700. Cat play does not advance the counter, which saturates at 255 in the already saved `pk_ext[18]` byte. Older saves start that previously unused counter at zero. The original three goal bits and their rewards remain intact.
+
+The Pack Master badge requires every currently defined goal claim plus the saved mastery reward bit. A three-goal Dog master keeps its historical $3,000 reward and cannot receive it again; its badge returns after the two new goals are claimed. A save with all goal claims but no mastery reward bit visibly offers the pending bonus. The native PS1 and Dreamcast overlay shares these rules. The extension's introduction version (`PKX_VER=47`), the 24 live bytes, the 104 reserved bytes, overall save format, world size and disc slot allocations are unchanged.
+
+The page renderer also handles base-game entries (Island Creator, Story Missions and Seasons) without indexing the 12-entry installed-pack or patch-name tables with their sentinel ID. The shelf keeps its existing direct actions for those entries.
+
+Both `tools/packs.py` and the standalone `release/packs.py` validate PPF3 header length, format, flags and all record bounds before modifying the image: truncated data, invalid flags, empty records and writes beyond the image are rejected. The `apply` command reads pack extents from the original ISO directory and confines each patch to one pack's slots, including raw-sector error correction bytes. Renamed patches and packs with several files remain supported. Output is written only after every input patch succeeds. This checks structure and slot containment, not the identity of the base build; always use matching base and patch artifacts.
+
+Host regressions cover malformed patches, record and slot boundaries, legacy rewards, dog-only progress, and the actual overlay's claim behavior. The build's disc test additionally applies each generated pack alone and all packs in forward, reverse and shuffled orders. These shared native changes do not introduce separately selectable packs or a new save format on DS or Android.
 
 ## The rule for unfinished work (placeholders)
 Anything not finished ships as a proper placeholder, never as a half-working screen:

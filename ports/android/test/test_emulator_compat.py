@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Host regressions for compatibility smoke-test evidence and rejection gates."""
+import os
+import tempfile
+import unittest
+
+os.environ.setdefault("BORE_VISUAL_DIR", tempfile.mkdtemp(prefix="bore-compat-test-"))
+from emulator_compat import platform_info, pid_from_ps, require_advance, require_paused
+
+
+class CompatibilityEvidenceTest(unittest.TestCase):
+    def test_old_and_new_focus_platforms(self):
+        old = platform_info("24\n", "4096\n", "x86_64", "24", "4096")
+        new = platform_info("35", "16384", "x86_64", "35", "16384")
+        self.assertEqual(old["audio_focus_api"], "legacy")
+        self.assertFalse(old["runtime_16kb_pages"])
+        self.assertEqual(new["audio_focus_api"], "AudioFocusRequest")
+        self.assertTrue(new["runtime_16kb_pages"])
+        self.assertEqual(new["page_size_bytes"], 16384)
+
+    def test_measured_platform_must_match_expected(self):
+        for api, page, expected_api, expected_page in (
+            ("30", "4096", "24", "4096"),
+            ("35", "4096", "35", "16384"),
+            ("24", "4096", "35", "4096"),
+        ):
+            with self.subTest(api=api, page=page), self.assertRaises(AssertionError):
+                platform_info(api, page, "x86_64", expected_api, expected_page)
+
+    def test_page_size_is_measured_without_a_fallback(self):
+        for page in ("", "getconf: not found", "0", "12345", "-4096"):
+            with self.subTest(page=page), self.assertRaises((ValueError, AssertionError)):
+                platform_info("35", page, "x86_64")
+
+    def test_audio_requires_actual_playback_head_movement(self):
+        before = (89088, 87000, 4000, 0)
+        require_advance(before, (178176, 175000, 3500, 0))
+        for after in ((178176, 87000, 3500, 0), (178176, 0, 3500, 0),
+                      (89088, 175000, 3500, 0), (178176, 175000, 0, 0)):
+            with self.subTest(after=after), self.assertRaises(AssertionError):
+                require_advance(before, after)
+
+    def test_resumed_head_can_reset_before_new_advancing_pair(self):
+        # AudioTrack.flush resets its head; comparison must stay within a
+        # foreground epoch, while rendered frames continue from the same song.
+        require_advance((356352, 80000, 2500, 0), (445440, 168000, 3000, 0))
+
+    def test_background_rejects_an_extra_progress_report(self):
+        row = "I BoreMusic: progress track=1 rendered=89088 played=87000 peak=4000 loops=0\n"
+        require_paused(row, row + "unrelated diagnostic\n")
+        with self.assertRaises(AssertionError):
+            require_paused(row, row + row.replace("89088", "178176"))
+
+    def test_pid_from_api24_and_current_ps(self):
+        for ps in (
+            "USER PID PPID VSIZE RSS WCHAN PC NAME\nu0_a71 1224 200 100 80 fffff 0 com.bore2.game\n",
+            "USER PID PPID VSZ RSS WCHAN ADDR S NAME\nu0_a71 2345 200 100 80 0 0 S com.bore2.game\n",
+        ):
+            self.assertIn(pid_from_ps(ps), (1224, 2345))
+        with self.assertRaises(AssertionError):
+            pid_from_ps("USER PID NAME\nu0_a71 1224 com.bore2.game:worker\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

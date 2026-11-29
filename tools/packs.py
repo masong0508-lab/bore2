@@ -124,30 +124,90 @@ def cmd_ppf(basep, fullp, outd):
     if len(out) > 6: sys.exit("the discs differ outside the pack slots in %d sectors (%s ...)" % (len(out), out[:8]))
     print("(outside the slots only the disc maker's dates differ: sectors %s)" % out)
 
-def apply_ppf(img, path):
-    p = open(path, "rb").read(); assert p[:5] == b"PPF30", "not a PPF 3.0 patch"
-    i = 60                                      # "PPF30", method, 50 bytes of description, image type, block check, undo data, dummy
-    if p[57]: i += 1024                         # (a block-check block, if the patch has one)
-    undo = p[58]
+def pack_slots(img):
+    """Read pack ownership from the original disc, independent of patch names.
+
+    Use the image's padded file sizes, not today's generation slot sizes: old
+    matching base/patch releases remain usable. Raw sectors include their ECC.
+    """
+    owners = {pid + ".OVL": pid for pid in (
+        "KINGDOM", "ARCADE", "GOTCHI", "SUPER", "PRISON", "PARTY",
+        "SPACE", "DOG", "DJ", "PARADISE", "FARM", "SKYSEA")}
+    owners.update({"ARCADE2.OVL": "ARCADE", "GOTCHI.ART": "GOTCHI"})
+    try:
+        files = iso_files(img)
+    except (AssertionError, IndexError, struct.error) as exc:
+        raise ValueError("not a readable BORE2 disc image") from exc
+    slots = []
+    for name, (lba, size) in files.items():
+        if name not in owners:
+            continue
+        lo, hi = lba * SECTOR, (lba + (size + 2047) // 2048) * SECTOR
+        if size <= 0 or lo < 0 or hi > len(img):
+            raise ValueError("pack slot outside disc image: " + name)
+        slots.append((lo, hi, owners[name]))
+    slots.sort()
+    if not slots:
+        raise ValueError("disc image has no known BORE2 pack slots")
+    if any(a[1] > b[0] for a, b in zip(slots, slots[1:])):
+        raise ValueError("overlapping pack slots in disc image")
+    return slots
+
+def apply_ppf(img, path, slots=None):
+    """Validate the complete patch before modifying even the first byte."""
+    with open(path, "rb") as source:
+        p = source.read()
+    if len(p) < 60 or p[:5] != b"PPF30" or p[5] != 2:
+        raise ValueError("not a complete PPF 3.0 header")
+    if p[57] not in (0, 1) or p[58] not in (0, 1):
+        raise ValueError("invalid PPF block-check or undo flag")
+    i = 60 + (1024 if p[57] else 0)
+    if i > len(p):
+        raise ValueError("truncated PPF block check")
+    undo, records, patch_owner = p[58], [], None
     while i < len(p):
-        off, n = struct.unpack_from("<QB", p, i); i += 9
-        img[off:off + n] = p[i:i + n]; i += n + (n if undo else 0)
+        if len(p) - i < 9:
+            raise ValueError("truncated PPF record header")
+        off, n = struct.unpack_from("<QB", p, i)
+        i += 9
+        if not n:
+            raise ValueError("empty PPF record")
+        if i + n * (1 + undo) > len(p):
+            raise ValueError("truncated PPF replacement or undo data")
+        if off + n > len(img):
+            raise ValueError("PPF record outside disc image")
+        if slots is not None:
+            owner = next((pid for lo, hi, pid in slots if lo <= off and off + n <= hi), None)
+            if owner is None:
+                raise ValueError("PPF record outside a pack slot")
+            if patch_owner is not None and owner != patch_owner:
+                raise ValueError("one PPF patch cannot modify different packs")
+            patch_owner = owner
+        records.append((off, i, n))
+        i += n * (1 + undo)
+    for off, pos, n in records:
+        img[off:off + n] = p[pos:pos + n]
     return img
 
 def cmd_apply(inp, outp, *ppfs):
-    img = bytearray(open(inp, "rb").read())
-    for f in ppfs: apply_ppf(img, f)
-    open(outp, "wb").write(img)
+    with open(inp, "rb") as source:
+        img = bytearray(source.read())
+    slots = pack_slots(img)
+    for f in ppfs:
+        apply_ppf(img, f, slots)
+    with open(outp, "wb") as output:
+        output.write(img)
 
 def cmd_test(basep, fullp, outd):
     cmd_ppf(basep, fullp, outd)
     base = open(basep, "rb").read(); full = open(fullp, "rb").read()
+    slots = pack_slots(base)
     ppfs = {pid: os.path.join(outd, "BORE2-%s.ppf" % pid) for pid in PACKS}
     bad = 0
     def run(order, label):
         nonlocal bad
         img = bytearray(base)
-        for pid in order: apply_ppf(img, ppfs[pid])
+        for pid in order: apply_ppf(img, ppfs[pid], slots)
         return bytes(img)
     ids = list(PACKS)
     got = run(ids, "forward")

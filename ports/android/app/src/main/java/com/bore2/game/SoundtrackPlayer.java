@@ -95,7 +95,7 @@ final class SoundtrackPlayer implements AutoCloseable {
     }
     @SuppressWarnings("deprecation")
     private void requestFocus(){
-        if(closed||!foreground||!enabled||volume==0||manager==null)return;
+        if(closed||error!=null||!foreground||!enabled||volume==0||manager==null)return;
         if(!focused){
             int result=Build.VERSION.SDK_INT>=26?manager.requestAudioFocus(focusRequest):
                 manager.requestAudioFocus(focusListener,AudioManager.STREAM_MUSIC,AudioManager.AUDIOFOCUS_GAIN);
@@ -173,7 +173,7 @@ final class SoundtrackPlayer implements AutoCloseable {
                 if(debug&&player.framesRendered()-report>=RATE*2){
                     int peak=0;for(short value:samples)peak=Math.max(peak,Math.abs((int)value));
                     Log.i(TAG,"progress track="+loaded+" rendered="+player.framesRendered()+" played="+
-                        Integer.toUnsignedLong(track.getPlaybackHeadPosition())+" peak="+peak+" loops="+player.loopsCompleted());
+                        (track.getPlaybackHeadPosition() & 0xffffffffL)+" peak="+peak+" loops="+player.loopsCompleted());
                     report=player.framesRendered();
                 }
             }

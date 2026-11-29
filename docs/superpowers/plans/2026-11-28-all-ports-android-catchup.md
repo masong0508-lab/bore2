@@ -33,40 +33,56 @@
 Files: `SequencedMusic.java`, pure-JDK music tests under `ports/android/test`.
 Interface: `readCatalog(InputStream)`, `readSong(InputStream,Catalog,int)`, `newPlayer(Song,int)`, `Player.render(short[],int,int)`, diagnostics for frames/loops.
 
-- [ ] Write and run failing synthetic bank/timing/malformed-input tests.
-- [ ] Parse bounded BDM2, decode instruments at song load, mix ten voices without per-render allocation.
-- [ ] Verify timing, loops, chunk-size equivalence, mute, all127 real tracks and existing mobile tests.
+- [x] Write and run failing synthetic bank/timing/malformed-input tests.
+- [x] Parse bounded BDM2, decode instruments at song load, mix ten voices without per-render allocation.
+- [x] Verify timing, loops, chunk-size equivalence, mute, all127 real tracks and existing mobile tests.
 
 ### 2. Android Toukebox, lifecycle and package
 
 Files: `MusicLibrary.java`, `SoundtrackPlayer.java`, `MainActivity.java`, Android build configuration, package preparation/verifier, emulator music tests.
 
-- [ ] Test stable normal/archive mapping and next/previous wrap against126/127 banks.
-- [ ] Add Toukebox with accessible selection, previous/next, pause, archive and volume controls; preserve separate preferences.
-- [ ] Generate126 baseline by default; accept127 only after existing preservation guards. Verify actual APK bank bytes.
+- [x] Test stable normal/archive mapping and next/previous wrap against126/127 banks.
+- [x] Add Toukebox with accessible selection, previous/next, pause, archive and volume controls; preserve separate preferences.
+- [x] Generate126 baseline by default; accept127 only after existing preservation guards. Verify actual APK bank bytes.
 - [ ] Exercise native AudioTrack progress, UI changes, volume, background/relaunch and rotation in emulator.
 
 ### 3. Android renderer failure recovery
 
 Files: `WorldView3D.java`, a failure-state helper and tests, MainActivity callback wiring, emulator fallback test.
 
-- [ ] Reproduce unavailable renderer state with controlled debug-only setup failure.
-- [ ] Catch failures on the view's GL thread, report once on UI thread, stop drawing/picking and fall back to map.
+- [x] Reproduce unavailable renderer state with controlled debug-only setup failure.
+- [x] Catch failures on the view's GL thread, report once on UI thread, stop drawing/picking and fall back to map.
 - [ ] Prove map navigation and persisted life remain usable after failure.
 
 ### 4. Dreamcast candidate integration and controller
 
 Files: Dreamcast Makefile, input helper and tests, Dreamcast workflow.
 
-- [ ] Reproduce discarded analog values; fix packet ID and axes with neutral/extreme/button tests.
-- [ ] Add guarded candidate bank/catalog selection and verify default→candidate→default in reused output.
-- [ ] Restore native toolchain, compile candidate, verify disc bank/catalog, run available native smoke.
+- [x] Reproduce discarded analog values; fix packet ID and axes with neutral/extreme/button tests.
+- [x] Add guarded candidate bank/catalog selection and verify default→candidate→default in reused output.
+- [x] Restore native toolchain, compile candidate, verify disc bank/catalog, run available native smoke.
 
 ### 5. All-port CI and independent review
 
 Files: soundtrack integration workflow, Android workflow, package verifier, recovery report.
 
-- [ ] Build all four ports from the same candidate bank job and preserve source commit/bank identity.
-- [ ] Retain existing PS1 memory/runtime and DS save/load gates; record coverage limits.
-- [ ] Review combined changes independently, fix important findings and rerun affected gates.
+- [x] Build all four ports from the same candidate bank job and preserve source commit/bank identity.
+- [x] Retain existing PS1 memory/runtime and DS save/load gates; record coverage limits.
+- [x] Review combined changes independently, fix important findings and rerun affected gates.
 - [ ] Push reviewable branch/PR, inspect exact-head CI and deliver successful build artifacts with honest limitations.
+
+### 6. Restore confirmed GitHub omissions
+
+- [x] Reproduce three-goal early mastery and malformed PPF writes before restoring PR14 additions.
+- [x] Keep save version/size unchanged, use existing byte18 for Dog play, preserve historical mastery rewards.
+- [x] Pass 46 parser cases and four native goal/card suites; check all12 current delivered patches and14 combined orders with both applicators.
+- [x] Wire restored regression checks into the ordinary native build workflow.
+
+### 7. Android native compatibility
+
+- [x] Reproduce the first delivered APK's 4 KiB ELF alignment failure.
+- [x] Add both NDK27 page-size flags, actual APK/ELF validation and independent all-ABI/RELRO/ZIP fixtures.
+- [x] Add API24 and API35/16 KiB smoke jobs with measured platform values, rendered pixels and real AudioTrack progress.
+- [ ] Inspect successful exact-head runtime results and include them in the final candidate delivery.
+
+Final Actions and artifact links are maintained in PR37. Checked items record observed implementation/verification; pending runtime gates are not implied by an earlier successful build.
