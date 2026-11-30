@@ -137,14 +137,17 @@ def save_download():
     text_tap("OK")
 
 
-def picker_file_row(root, filename):
+def picker_file_row(root, filename, require_focus=False):
     for directory in root.iter("node"):
         if not is_picker(directory) or not directory.get("resource-id", "").endswith(":id/dir_list"):
             continue
         for row in directory.findall("node"):
-            if bounds(row) and any(node.get("resource-id") == "android:id/title"
-                                   and node.get("text") == filename
-                                   and node.get("enabled") == "true" for node in row.iter("node")):
+            if not bounds(row) or row.get("enabled") != "true":
+                continue
+            if require_focus and row.get("focused") != "true":
+                continue
+            if any(node.get("resource-id") == "android:id/title" and node.get("text") == filename
+                   and node.get("enabled") == "true" for node in row.iter("node")):
                 return row
     return None
 
@@ -152,8 +155,8 @@ def picker_file_row(root, filename):
 def pick_backup():
     open_life_action("Restore life")
     open_downloads()
-    # On the API30 picker's grid, tapping the filename text below the card
-    # left the picker open. Select its document row using the list layout.
+    # On this picker the shell-injected taps left both the grid and list
+    # open. Use the document's regular keyboard activation instead.
     mode = ui_node(lambda node: is_picker(node) and node.get("content-desc") in {"List view", "Grid view"},
                    "the Android file picker view control")
     if mode.get("content-desc") == "List view":
@@ -162,9 +165,18 @@ def pick_backup():
                 "the file picker in list view")
     row = wait_for(lambda: picker_file_row(ET.fromstring(dump_ui()), FILENAME),
                    lambda value: value is not None, "the exported backup row in the Downloads list")
-    click(row)
+    if row.get("focused") != "true":
+        # Try directional focus first, then the picker's normal Tab order.
+        for key in ("KEYCODE_DPAD_DOWN",) * 4 + ("KEYCODE_TAB",) * 16:
+            adb("shell", "input", "keyevent", key)
+            if picker_file_row(ET.fromstring(dump_ui()), FILENAME, require_focus=True) is not None:
+                break
+        else:
+            raise AssertionError("Could not focus the exact enabled Downloads backup using the keyboard")
+    print("Android SAF: keyboard focus verified for the exact Downloads backup", flush=True)
+    adb("shell", "input", "keyevent", "KEYCODE_DPAD_CENTER")
     ui_node(lambda node: node.get("package") == PACKAGE,
-            "the game after the Android file picker returns the selected backup")
+            "the game after keyboard activation of the focused Downloads backup")
 
 
 def restore_preview():
