@@ -545,7 +545,9 @@ public final class MainActivity extends Activity {
     }
     private void showFinder(){
         new AlertDialog.Builder(this).setTitle("Find nearby places")
-            .setItems(new String[]{"Homes to rent","Workplaces","Food and groceries","Local venues","Tall buildings","Highlands to explore"},(d,i)->findPlaces(i))
+            .setItems(new String[]{"Homes to rent","Workplaces","Food and groceries","Local venues","Tall buildings","Highlands to explore","Activity calendar"},(d,i)->{
+                if(i==LifeRules.CALENDAR)showActivityCalendar(false);else findPlaces(i);
+            })
             .setNegativeButton("Close",null).show();
     }
     private void findPlaces(int kind){
@@ -559,6 +561,80 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(kind==LifeRules.HOMES?"Homes to rent":kind==LifeRules.WORK?"Workplaces":kind==LifeRules.FOOD?"Food nearby":kind==LifeRules.TALL?"Tall buildings":kind==LifeRules.HIGHLANDS?"Highlands to explore":"Local venues")
             .setItems(labels,(d,i)->{selectedX=LifeRules.x(found[i]);selectedY=LifeRules.y(found[i]);updateDetails();notice("Selected — tap Travel here");})
             .setNegativeButton("Close",null).show();
+    }
+    private String calendarActivity(int[] v){
+        return NativeWorld.activityText(v[ActivityOpening.ID],0)+" · "+
+            clock(v[ActivityOpening.OPENS])+"–"+clock(v[ActivityOpening.CLOSES])+
+            " · $"+v[2]+" · "+v[10]+" min";
+    }
+    private void showActivityCalendar(boolean tomorrow){
+        if(!resumed||inInterior||travelRoute!=null||outdoorRoute!=null||replacingLife)return;
+        int date=(weekday+(tomorrow?1:0))%7;
+        int world=seed,revision=generation,day=lifeDay;
+        int[] found=LifeRules.nearby(tiles,cx,cy,radius,lifeX,lifeY,LifeRules.CALENDAR,12);
+        java.util.ArrayList<Integer> places=new java.util.ArrayList<>();
+        java.util.ArrayList<String> labels=new java.util.ArrayList<>();
+        for(int key:found){
+            int x=LifeRules.x(key),y=LifeRules.y(key);
+            int[] a=NativeWorld.activity(x,y,date,0,minute,funds,energy);
+            int[] b=NativeWorld.activity(x,y,date,1,minute,funds,energy);
+            if(!ActivityOpening.validEntry(a)||!ActivityOpening.validEntry(b))continue;
+            places.add(key);
+            labels.add(NativeWorld.describe(x,y,date).split("\\n",2)[0]+" · "+
+                LifeRules.distance(lifeX,lifeY,x,y)+" blocks away\n"+calendarActivity(a)+"\n"+calendarActivity(b));
+        }
+        String title="Activity calendar · "+(tomorrow?"Tomorrow":"Today");
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(title)
+            .setNegativeButton("Close",null)
+            .setNeutralButton(tomorrow?"Today":"Tomorrow",(d,i)->showActivityCalendar(!tomorrow));
+        if(labels.isEmpty())dialog.setMessage("No scheduled venues in this map area. Explore or zoom out to discover more.");
+        else dialog.setItems(labels.toArray(new String[0]),(d,i)->{
+            if(seed==world&&generation==revision&&lifeDay==day)showCalendarVenue(places.get(i),tomorrow);
+        });
+        dialog.show();
+    }
+    private void showCalendarVenue(int key,boolean tomorrow){
+        if(!resumed||inInterior||travelRoute!=null||outdoorRoute!=null||replacingLife)return;
+        int x=LifeRules.x(key),y=LifeRules.y(key),date=(weekday+(tomorrow?1:0))%7;
+        int[] a=NativeWorld.activity(x,y,date,0,minute,funds,energy);
+        int[] b=NativeWorld.activity(x,y,date,1,minute,funds,energy);
+        if(!ActivityOpening.validEntry(a)||!ActivityOpening.validEntry(b)){notice("This venue no longer has scheduled activities");return;}
+        StringBuilder info=new StringBuilder(tomorrow?"Tomorrow":"Today");
+        info.append("\n").append(calendarActivity(a)).append("\n").append(calendarActivity(b));
+        int[] route=NativeWorld.route(lifeX,lifeY,x,y);
+        if(!LifeRules.validRoute(lifeX,lifeY,x,y,route)){
+            info.append("\n\nNo local land route from here. Select the venue to plan a trip in stages.");
+        }else{
+            int cost=LifeRules.travelEnergy(route.length),elapsed=LifeRules.travelMinutes(route.length);
+            ActivityOpening.Arrival arrival=ActivityOpening.arrival(weekday,minute,route.length,funds,energy,rentDebt,rentedKey(),household);
+            info.append("\n\n");
+            if(route.length==0)info.append("Already at this venue");
+            else info.append("Route now: ").append(route.length).append(" blocks · ").append(elapsed).append(" min · ").append(cost).append(" energy");
+            if(arrival==null)info.append("\nRest before traveling.");
+            else{
+                String[] days={"Mon","Tue","Wed","Thu","Fri","Sat","Sun"};
+                info.append("\nArrival: ").append(days[arrival.weekday()]).append(" ").append(clock(arrival.minute()))
+                    .append(" · $").append(arrival.funds()).append(" · Energy ").append(arrival.energy());
+                if(arrival.days()==(tomorrow?1:0)){
+                    info.append("\nOn arrival (before walking to the station):");
+                    for(int slot=0;slot<2;slot++){
+                        int[] v=NativeWorld.activity(x,y,arrival.weekday(),slot,arrival.minute(),arrival.funds(),arrival.energy());
+                        if(ActivityOpening.validEntry(v))info.append("\n").append(NativeWorld.activityText(v[ActivityOpening.ID],0))
+                            .append(": ").append(NativeWorld.activityText(v[0],2));
+                    }
+                }else info.append("\nThe selected calendar day is different from this trip's arrival day.");
+            }
+        }
+        info.append("\n\nSelecting a venue does not travel, wait, reserve or pay for an activity.");
+        int world=seed,revision=generation;
+        new AlertDialog.Builder(this).setTitle(NativeWorld.describe(x,y,date).split("\\n",2)[0])
+            .setMessage(info.toString())
+            .setPositiveButton("Select venue",(d,i)->{
+                if(!resumed||seed!=world||generation!=revision||inInterior||travelRoute!=null||outdoorRoute!=null||replacingLife)return;
+                selectedX=x;selectedY=y;
+                if(Math.abs(x-cx)>radius||Math.abs(y-cy)>radius){cx=x;cy=y;refresh();}else updateDetails();
+                notice("Venue selected — tap Travel here or Activities if already here");
+            }).setNeutralButton("Back",(d,i)->showActivityCalendar(tomorrow)).setNegativeButton("Cancel",null).show();
     }
     private void homeAction(){
         if(atHome()){enterHome(-1);return;}

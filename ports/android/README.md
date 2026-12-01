@@ -1,4 +1,8 @@
-# BORE 2 Android — portable life and activity hours (0.23)
+# BORE 2 Android — activity calendar (0.24)
+
+**Find places → Activity calendar** lists up to twelve actual scheduled venues in the current map window, with the two weekday/weekend activities, opening hours, fee and duration. **Tomorrow / Today** previews the native calendar without advancing the game. Selecting an entry computes only that venue's actual local route; the preview reports travel time, energy, arrival clock and projected cash after existing rent rules, plus native activity eligibility when the arrival day matches the calendar day. When there is no route or insufficient energy, the preview explains it rather than teleporting the player. **Select venue** only selects the map lot; travel, entering the venue, walking to the correct station and paying for activities still use the original gameplay. Eligibility is recalculated at the station. The directory does not reserve activities or change save data, soundtrack assets or console code. Host checks cover exact venue IDs, nearest ordering, caps, midnight/weekend rollover, existing debt, shared rent and exhaustion; the device regression checks Friday versus Saturday entries and read-only selection. Physical device and new workflow verification are separate from this implementation.
+
+## Portable life and activity hours (0.23)
 
 The current Android port includes the shared generation-9 world and all 48 calendar activities, mobile interiors and careers, saved household progress, and a sequenced Toukebox. Use **Music** to choose normal tracks or the **Music archive**, change volume, skip, or pause. The default build packages all 126 tracks; recovery CI supplies 127, with Duck & Cover at its preserved appended ID126. The archive retains all 74 contextual arrangements.
 

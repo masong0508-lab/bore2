@@ -57,6 +57,25 @@ public final class LifePacingTest {
         check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,9,0,0,466,cafe,0,42),1,15,workshop),"clock advanced during preview");
         check(!ActivityOpening.confirms(preview,new ActivityOpening.At(4321,9,0,0,465,cafe,0,42),1,15,workshop),"world changed during preview");
         check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,8,0,0,465,cafe,0,42),1,15,workshop),"world generation changed during preview");
-        System.out.println("Life pacing: walk fractions, bounded waits, split costs, midnight and activity wait confirmation PASS");
+        check(ActivityOpening.validEntry(workshop),"native calendar entry");
+        check(!ActivityOpening.validEntry(new int[12]),"truncated entry");
+        int[] bad=workshop.clone();bad[1]=48;check(!ActivityOpening.validEntry(bad),"unknown activity");
+        bad=workshop.clone();bad[11]=bad[12];check(!ActivityOpening.validEntry(bad),"invalid hours");
+        Household h=new Household();
+        int home=LifeRules.pack(500,500);
+        ActivityOpening.Arrival same=ActivityOpening.arrival(4,1439,0,20,80,9,home,h);
+        check(same.days()==0&&same.funds()==20&&same.energy()==80&&same.minute()==1439,"already here charges nothing");
+        ActivityOpening.Arrival friday=ActivityOpening.arrival(4,1430,5,20,80,3,home,h);
+        check(friday.weekday()==5&&friday.days()==1&&friday.minute()==5&&friday.elapsed()==15&&
+                friday.energyCost()==2&&friday.energy()==78&&friday.funds()==5,"Friday trip projects weekend clock and rent");
+        check(h.invite(LifeRules.pack(501,500),home,40,0,true,true),"shared household fixture");
+        ActivityOpening.Arrival sunday=ActivityOpening.arrival(6,1439,1,20,80,0,home,h);
+        check(sunday.weekday()==0&&sunday.minute()==2&&sunday.funds()==12,"week wrap and shared rent");
+        ActivityOpening.Arrival debt=ActivityOpening.arrival(0,600,1,5,80,7,home,h);
+        check(debt.funds()==0&&debt.days()==0,"existing overdue rent settled on actual trip");
+        check(ActivityOpening.arrival(0,600,5,20,1,0,home,h)==null,"too tired to travel");
+        check(ActivityOpening.arrival(0,600,1090,20,80,0,home,h)==null,"route bound");
+        check(ActivityOpening.arrival(7,600,1,20,80,0,home,h)==null,"invalid weekday");
+        System.out.println("Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS");
     }
 }

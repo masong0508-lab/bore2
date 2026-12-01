@@ -8,14 +8,14 @@ from emulator_life import nodes, scroll_tap, state, tap, text_tap, wait_state
 from emulator_visual import OUT, PACKAGE, adb, set_rotation
 
 
-def install_fixture():
+def install_fixture(day=0):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "pm", "clear", PACKAGE)
     set_rotation(0)
     # The native world bridge verifies that seed 1234 generation 9 has a
     # one-floor cafe at this address, with a Monday workshop opening at 08:00.
     values = {
-        "seed": 1234, "worldGeneration": 9, "day": 0, "lifeDay": 0,
+        "seed": 1234, "worldGeneration": 9, "day": day, "lifeDay": day,
         "x": 501, "y": 414, "lifeX": 501, "lifeY": 414, "minute": 465,
         "funds": 100, "energy": 80, "food": 90, "fun": 35, "social": 20,
     }
@@ -47,7 +47,33 @@ def saved_life():
     return ET.fromstring(adb("exec-out", "run-as", PACKAGE, "cat", "shared_prefs/world_preview.xml"))
 
 
+def calendar_preview():
+    install_fixture(4)  # Friday; Tomorrow must use the actual weekend activities.
+    before = saved_life()
+    scroll_tap("Find places")
+    text_tap("Activity calendar")
+    assert any("Baking workshop" in n.get("text", "") for n in nodes()), "weekday calendar missing the local workshop"
+    text_tap("Tomorrow")
+    label = tap(lambda text: "Brunch club" in text and "Bread for neighbors" in text,
+                "weekend cafe calendar")
+    assert "08:00–14:00" in label and "$12" in label, label
+    texts = [n.get("text", "") for n in nodes()]
+    assert any("Already at this venue" in t and "different from this trip" in t for t in texts), texts
+    (OUT / "activity-calendar-weekend.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    text_tap("Back")
+    text_tap("Today")
+    tap(lambda text: "Coffee tasting" in text and "Baking workshop" in text, "weekday cafe calendar")
+    texts = [n.get("text", "") for n in nodes()]
+    assert any("On arrival" in t and "Baking workshop: Not open at this hour" in t for t in texts), texts
+    text_tap("Select venue")
+    after = saved_life()
+    for key in ("lifeDay", "day", "minute", "funds", "energy", "food", "lifeX", "lifeY"):
+        assert before.find(f"./int[@name='{key}']").get("value") == after.find(f"./int[@name='{key}']").get("value"), key
+    print("Android calendar weekday/weekend, actual arrival preview and free venue selection PASS")
+
+
 def main():
+    calendar_preview()
     install_fixture()
     scroll_tap("Activities")
     before = wait_state(lambda data: data.get("insideLot") == 21 and

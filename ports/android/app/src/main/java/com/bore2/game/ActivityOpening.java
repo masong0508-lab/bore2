@@ -21,5 +21,30 @@ final class ActivityOpening {
                 waitMinutes(current.minute(), activity) == elapsed && activity[ID] == id;
     }
 
+    /** A read-only projection of the existing native-route travel transaction. */
+    record Arrival(int weekday, int minute, int days, int elapsed, int energyCost,
+                   int funds, int energy) {}
+
+    static boolean validEntry(int[] activity) {
+        return activity != null && activity.length > CLOSES &&
+                activity[ID] >= 0 && activity[ID] < 48 &&
+                activity[2] >= 0 && activity[10] > 0 &&
+                activity[OPENS] >= 0 && activity[CLOSES] <= 1440 &&
+                activity[OPENS] < activity[CLOSES];
+    }
+
+    static Arrival arrival(int weekday, int minute, int blocks, int funds, int energy,
+                           int debt, int home, Household household) {
+        if (weekday < 0 || weekday > 6 || minute < 0 || minute >= 1440 ||
+                blocks < 0 || blocks > 1089 || funds < 0 || funds > LifeRules.LIMIT ||
+                energy < 0 || energy > 100 || debt < 0 || household == null) return null;
+        int elapsed = LifeRules.travelMinutes(blocks), cost = LifeRules.travelEnergy(blocks);
+        if (energy < cost) return null;
+        int total = minute + elapsed, days = total / 1440;
+        // The real trip does not advance the clock or collect debt when already here.
+        int remaining = blocks == 0 ? funds : household.rent(funds, debt, days, home)[0];
+        return new Arrival((weekday + days) % 7, total % 1440, days, elapsed, cost, remaining, energy - cost);
+    }
+
     private ActivityOpening() {}
 }

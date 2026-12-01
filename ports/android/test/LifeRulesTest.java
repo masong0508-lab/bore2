@@ -29,6 +29,17 @@ public final class LifeRulesTest {
         Arrays.fill(tiles,2);tiles[12]=2|(14<<3)|(4<<17);tiles[13]=2|(15<<3)|(3<<17);
         tiles[11]=2|(14<<3)|(1<<17);tiles[7]=(15<<3)|(4<<17);tiles[0]=2|(5<<3)|(4<<17);
         check(Arrays.equals(LifeRules.nearby(tiles,10,10,2,10,10,LifeRules.TALL,8),new int[]{LifeRules.pack(10,10),LifeRules.pack(11,10)}),"tall public buildings only");
-        System.out.println("Android life rules PASS");
+        int[] expectedCalendar={8,10,11,12,13,15,16,20,21,23,27,28,29,33,34};
+        for(int lot=0;lot<64;lot++){
+            boolean expected=Arrays.binarySearch(expectedCalendar,lot)>=0;
+            check(LifeRules.isCalendarVenue(lot)==expected,"exact shared calendar lot "+lot);
+        }
+        Arrays.fill(tiles,2);tiles[12]=2|(21<<3);tiles[11]=2|(22<<3);tiles[13]=2|(11<<3);
+        tiles[7]=(8<<3);tiles[0]=2|(34<<3);
+        check(Arrays.equals(LifeRules.nearby(tiles,10,10,2,10,10,LifeRules.CALENDAR,12),
+                new int[]{LifeRules.pack(10,10),LifeRules.pack(11,10),LifeRules.pack(8,8)}),
+                "calendar excludes bars and water, sorts by distance");
+        check(LifeRules.nearby(tiles,10,10,2,10,10,LifeRules.CALENDAR,1).length==1,"bounded calendar entries");
+        System.out.println("Android life rules and calendar venue search PASS");
     }
 }
