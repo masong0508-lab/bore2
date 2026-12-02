@@ -49,7 +49,7 @@ final class LifeRules {
         if(minute<0||minute>=1440||elapsed<1||elapsed>60)return null;
         return new int[]{needAfterTime(energy,minute,elapsed,60),needAfterTime(food,minute,elapsed,30)};
     }
-    static int payBonus(int shifts){return Math.min(50,Math.max(0,shifts)/4*10);}
+    static int payBonus(int shifts){return Math.min(5,Math.max(0,shifts)/4)*10;}
     private static boolean matches(int lot,int kind){
         switch(kind){case HOMES:return isHome(lot);case WORK:return isWork(lot);case FOOD:return isFood(lot);case VENUES:return isVenue(lot);case CALENDAR:return isCalendarVenue(lot);default:return false;}
     }
