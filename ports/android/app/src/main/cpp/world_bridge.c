@@ -159,7 +159,7 @@ int bore_android_shift(int x,int y,int day,int minute,int energy,int food,int *o
     default:return 0;
     }
     int duration=180,status=minute<from||minute+duration>to?SHIFT_CLOSED:energy<24?SHIFT_TIRED:food<15?SHIFT_HUNGRY:SHIFT_OK;
-    int v[BORE_ANDROID_SHIFT_FIELDS]={status,duration,pay,24,15,skill,40};
+    int v[BORE_ANDROID_SHIFT_FIELDS]={status,duration,pay,24,15,skill,40,from,to};
     for(int i=0;i<BORE_ANDROID_SHIFT_FIELDS;i++)out[i]=v[i];
     return 1;
 }

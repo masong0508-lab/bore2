@@ -1220,7 +1220,10 @@ public final class MainActivity extends Activity {
         int key=career.employer(),x=LifeRules.x(key),y=LifeRules.y(key);
         String name=NativeWorld.describe(x,y,weekday).split("\\n",2)[0];
         String progress=career.nextPromotion()==0?"Highest rank reached":career.nextPromotion()+" shifts to next promotion";
-        new AlertDialog.Builder(this).setTitle("Career · "+career.rank()).setMessage(name+"\nBlock "+x+", "+y+"\n"+career.shifts()+" employer shifts · "+progress+"\nEmployer bonus: $"+career.bonus()+" per shift\n"+(career.canWork(lifeDay)?"Available to work today":"Today's shift already completed"))
+        int[] shift=NativeWorld.shift(x,y,weekday,minute,energy,food);
+        String workInfo=Career.validShift(shift)?"\n\n"+shiftDetails(shift,key,career.lot())+
+            "\n"+(career.canWork(lifeDay)?"At workplace now: "+shiftStatus(shift):"Today's shift already completed"):"\nWorkplace schedule unavailable";
+        new AlertDialog.Builder(this).setTitle("Career · "+career.rank()).setMessage(name+"\nBlock "+x+", "+y+"\n"+career.shifts()+" employer shifts · "+progress+"\nEmployer bonus: $"+career.bonus()+" per shift"+workInfo)
             .setPositiveButton("Locate workplace",(d,i)->{
                 if(career.employer()!=key)return;
                 selectedX=x;selectedY=y;
@@ -1231,29 +1234,67 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("Confirm quit",(q,k)->{if(career.employer()==key){career.quit();updateDetails();saveLife();notice("Job ended");}})
                 .setNegativeButton("Cancel",null).show()).setNegativeButton("Close",null).show();
     }
-    private int[] checkedShift(){
+    private String shiftStatus(int[] v){
+        switch(v[0]){
+            case Career.SHIFT_OK:return "Ready";
+            case Career.SHIFT_TIRED:return "Rest before working";
+            case Career.SHIFT_HUNGRY:return "Eat before working";
+            default:return v[Career.SHIFT_CLOSES]==0?"No shifts today":"No shift fits the opening hours";
+        }
+    }
+    private String shiftDetails(int[] v,int key,int lot){
+        int pay=career.previewPay(key,lot,lifeDay,v[Career.SHIFT_PAY],careerShifts);
+        String hours=v[Career.SHIFT_CLOSES]==0?"No shifts today":
+            "Workplace hours: "+clock(v[Career.SHIFT_OPENS])+"–"+clock(v[Career.SHIFT_CLOSES])+
+            "\nLast shift starts "+clock(v[Career.SHIFT_CLOSES]-v[Career.SHIFT_MINUTES]);
+        return hours+"\nShift: "+v[Career.SHIFT_MINUTES]+" min · "+v[Career.SHIFT_ENERGY]+" energy · "+v[Career.SHIFT_FOOD]+" food"+
+            (pay<0?"\nToday's shift already completed":"\nGross pay: $"+pay+" (before rent)")+
+            "\n"+SKILL_NAMES[v[Career.SHIFT_SKILL]]+" +"+v[Career.SHIFT_GAIN];
+    }
+    private void showWorkOpeningWait(ActivityOpening.At offered,int lot,int elapsed){
+        if(!offered.equals(openingAt(VenueRules.WORK))||lot!=selectedLot())return;
+        new AlertDialog.Builder(this).setTitle("Wait until work opens")
+            .setMessage("The workplace opens at "+clock(minute+elapsed)+".\n\n"+waitPreview(elapsed)+
+                "\n\nWaiting does not start a shift or pay wages. Use the work station again after opening.")
+            .setPositiveButton("Wait",(d,i)->{
+                if(!offered.equals(openingAt(VenueRules.WORK))||lot!=selectedLot()||!career.canWork(lifeDay))return;
+                int[] shift=NativeWorld.shift(lifeX,lifeY,weekday,minute,energy,food);
+                if(Career.waitMinutes(minute,shift,energy,food)!=elapsed){notice("The workplace wait is no longer available");return;}
+                commitWait(elapsed);
+            }).setNegativeButton("Cancel",null).show();
+    }
+    private int[] checkedShift(boolean offerWait){
         if(!atSelected()){notice("Travel to this workplace first");return null;}
         if(VenueRules.supported(selectedLot())&&!atService(VenueRules.WORK)){notice("Use the workplace station first");return null;}
         if(!career.canWork(lifeDay)){notice("You have already worked a shift today");return null;}
         int[] v=NativeWorld.shift(lifeX,lifeY,weekday,minute,energy,food);
-        if(v==null){notice("No work shifts at this location");return null;}
-        if(v[0]!=0){notice(v[0]==1?"No shift fits the opening hours":v[0]==2?"Rest before working":"Eat before working");return null;}
+        if(!Career.validShift(v)){notice("No work shifts at this location");return null;}
+        if(v[0]!=Career.SHIFT_OK){
+            ActivityOpening.At at=offerWait?openingAt(VenueRules.WORK):null;
+            int elapsed=at==null?0:Career.waitMinutes(minute,v,energy,food);
+            if(elapsed>0)showWorkOpeningWait(at,selectedLot(),elapsed);
+            else if(offerWait)new AlertDialog.Builder(this).setTitle("Work unavailable")
+                .setMessage(shiftStatus(v)+"\n\n"+shiftDetails(v,LifeRules.pack(lifeX,lifeY),selectedLot()))
+                .setPositiveButton("Close",null).show();
+            else notice(shiftStatus(v));
+            return null;
+        }
         return v;
     }
     private void workShift(){
         if(!atSelected()){notice("Travel to this workplace first");return;}
         if(requestVenueService(VenueRules.WORK))return;
-        if(checkedShift()==null)return;
+        int[] shift=checkedShift(true);if(shift==null)return;
         int key=LifeRules.pack(lifeX,lifeY),lot=selectedLot();
         if(!career.employed()){
-            new AlertDialog.Builder(this).setTitle("Work here").setMessage("Accept a regular job to gain employer-specific promotions, or work a casual shift without committing to this location.")
+            new AlertDialog.Builder(this).setTitle("Work here").setMessage(shiftDetails(shift,key,lot)+"\n\nAccept a regular job to gain employer-specific promotions, or work a casual shift without committing to this location.")
                 .setPositiveButton("Accept regular job",(d,i)->performCareerShift(key,lot,true))
                 .setNeutralButton("Casual shift",(d,i)->performCareerShift(key,lot,false)).setNegativeButton("Cancel",null).show();
         }else performCareerShift(key,lot,false);
     }
     private void performCareerShift(int key,int lot,boolean hire){
         if(key!=LifeRules.pack(lifeX,lifeY)||lot!=selectedLot())return;
-        int[] v=checkedShift();if(v==null)return;
+        int[] v=checkedShift(false);if(v==null)return;
         if(hire&&(!actualJobSite(key,lot)||!career.hire(key,lot)))return;
         int previousLevel=career.level(),pay=career.work(key,lot,lifeDay,v[2],careerShifts);
         if(pay<0){notice("Shift unavailable");return;}
@@ -1357,9 +1398,10 @@ public final class MainActivity extends Activity {
             else finishActivity(i,id);
         }).setNegativeButton("Close",null).show();
     }
-    private ActivityOpening.At activityOpeningAt(){
-        if(!resumed||!atSelected()||travelRoute!=null||outdoorRoute!=null)return null;
-        if(inInterior?!atService(VenueRules.ACTIVITY):VenueRules.supported(selectedLot()))return null;
+    private ActivityOpening.At activityOpeningAt(){return openingAt(VenueRules.ACTIVITY);}
+    private ActivityOpening.At openingAt(int service){
+        if(!resumed||!atSelected()||travelRoute!=null||outdoorRoute!=null||replacingLife||decorating)return null;
+        if(inInterior?!atService(service):VenueRules.supported(selectedLot()))return null;
         int cell=inInterior?interiorView.cell():OutdoorPath.pack(tileX,tileY);
         return new ActivityOpening.At(seed,generation,lifeDay,weekday,minute,LifeRules.pack(lifeX,lifeY),roomFloor,cell);
     }

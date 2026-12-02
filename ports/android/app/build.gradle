@@ -7,8 +7,8 @@ android {
         applicationId 'com.bore2.game'
         minSdk 24
         targetSdk 35
-        versionCode 24
-        versionName '0.24-activity-calendar'
+        versionCode 25
+        versionName '0.25-career-hours'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     externalNativeBuild {

@@ -89,6 +89,16 @@ int main(void){
         int v[BORE_ANDROID_SHIFT_FIELDS];
         if(bore_android_shift(ix,iy,0,600,100,100,v)){
             assert(v[0]==SHIFT_OK&&v[1]>0&&v[2]>0);
+            int opens=v[7],closes=v[8],duration=v[1];
+            assert(opens>=0&&opens<600&&closes<=1440&&closes>=600+duration);
+            assert(bore_android_shift(ix,iy,0,opens-1,100,100,v)&&v[0]==SHIFT_CLOSED);
+            assert(bore_android_shift(ix,iy,0,opens,100,100,v)&&v[0]==SHIFT_OK&&v[7]==opens&&v[8]==closes);
+            assert(bore_android_shift(ix,iy,0,closes-duration,100,100,v)&&v[0]==SHIFT_OK);
+            assert(bore_android_shift(ix,iy,0,closes-duration+1,100,100,v)&&v[0]==SHIFT_CLOSED);
+            BInfo workplace;bm_block(ix,iy,&workplace);
+            assert(bore_android_shift(ix,iy,5,600,100,100,v));
+            if(workplace.lot==LOT_OFFICE||workplace.lot==LOT_TOWER)assert(v[0]==SHIFT_CLOSED&&v[8]==0);
+            else assert(v[0]==SHIFT_OK&&v[8]==closes);
             assert(bore_android_shift(ix,iy,0,600,0,100,v)&&v[0]==SHIFT_TIRED);
             assert(bore_android_shift(ix,iy,0,600,100,0,v)&&v[0]==SHIFT_HUNGRY);
             assert(bore_android_shift(ix,iy,0,0,100,100,v)&&v[0]==SHIFT_CLOSED);shifts++;

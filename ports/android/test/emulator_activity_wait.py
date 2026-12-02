@@ -8,7 +8,7 @@ from emulator_life import nodes, scroll_tap, state, tap, text_tap, wait_state
 from emulator_visual import OUT, PACKAGE, adb, set_rotation
 
 
-def install_fixture(day=0):
+def install_fixture(day=0, minute=465):
     adb("shell", "am", "force-stop", PACKAGE)
     adb("shell", "pm", "clear", PACKAGE)
     set_rotation(0)
@@ -16,7 +16,7 @@ def install_fixture(day=0):
     # one-floor cafe at this address, with a Monday workshop opening at 08:00.
     values = {
         "seed": 1234, "worldGeneration": 9, "day": day, "lifeDay": day,
-        "x": 501, "y": 414, "lifeX": 501, "lifeY": 414, "minute": 465,
+        "x": 501, "y": 414, "lifeX": 501, "lifeY": 414, "minute": minute,
         "funds": 100, "energy": 80, "food": 90, "fun": 35, "social": 20,
     }
     snapshot = ET.Element("map")
@@ -72,7 +72,36 @@ def calendar_preview():
     print("Android calendar weekday/weekend, actual arrival preview and free venue selection PASS")
 
 
+def work_opening():
+    install_fixture(minute=405)  # Cafe opens at 07:00.
+    scroll_tap("Work shift")
+    before = wait_state(lambda s: s.get("insideLot") == 21 and s.get("roomCell", -1) >= 0
+                        and s.get("roomCell") != 155)
+    assert any("Wait until work opens" in n.get("text", "") for n in nodes()), "work opening dialog missing"
+    before_xml = ET.tostring(saved_life())
+    text_tap("Cancel")
+    assert ET.tostring(saved_life()) == before_xml, "cancel changed life"
+    text_tap("Work counter")
+    assert any("15 minutes · 07:00" in n.get("text", "") for n in nodes()), "wrong opening preview"
+    (OUT / "career-wait-preview.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    text_tap("Wait")
+    waited = wait_state(lambda s: s.get("minute") == 420)
+    assert waited == dict(before, minute=420, energy=79, food=89), (waited, before)
+    text_tap("Work counter")
+    texts = [n.get("text", "") for n in nodes()]
+    assert any("Gross pay: $80" in s and "Last shift starts 18:00" in s for s in texts), texts
+    (OUT / "career-shift-preview.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    text_tap("Casual shift")
+    paid = wait_state(lambda s: s.get("careerShifts") == 1)
+    assert paid["minute"] == 600 and paid["funds"] == 180 and paid["energy"] == 55 and paid["food"] == 74, paid
+    assert paid["skill4"] == 40 and paid["lastShiftDay"] == 0 and paid["jobKey"] == -1, paid
+    text_tap("Work counter")
+    assert state() == paid, "repeated shift changed save"
+    print("Android actual workplace opening wait, wage preview and separate single paid shift PASS")
+
+
 def main():
+    work_opening()
     calendar_preview()
     install_fixture()
     scroll_tap("Activities")
