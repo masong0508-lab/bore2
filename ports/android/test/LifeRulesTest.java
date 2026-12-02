@@ -22,6 +22,7 @@ public final class LifeRulesTest {
         check(LifeRules.elapsedBuckets(1439,2,120)==1&&LifeRules.elapsedBuckets(119,1,120)==1,"fractional time decay");
         check(LifeRules.credit(999999,80)==1000000,"bounded funds");
         check(LifeRules.payBonus(0)==0&&LifeRules.payBonus(4)==10&&LifeRules.payBonus(10000)==50,"career progression cap");
+        check(LifeRules.payBonus(Integer.MIN_VALUE)==0&&LifeRules.payBonus(19)==40&&LifeRules.payBonus(20)==50&&LifeRules.payBonus(1_000_000_000)==50&&LifeRules.payBonus(Integer.MAX_VALUE)==50,"experience bonus saturates before multiplication");
         int[] tiles=new int[25];Arrays.fill(tiles,2);tiles[12]=2|(6<<3);tiles[11]=2|(1<<3);tiles[13]=2|(5<<3);tiles[7]=(1<<3);tiles[0]=2|(2<<3);
         int[] found=LifeRules.nearby(tiles,10,10,2,10,10,LifeRules.HOMES,3);
         check(Arrays.equals(found,new int[]{LifeRules.pack(9,10),LifeRules.pack(11,10),LifeRules.pack(8,8)}),"nearest homes, no water, deterministic ties");
