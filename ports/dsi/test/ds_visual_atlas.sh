@@ -26,6 +26,12 @@ LIVE='100-103:0:212,140;200-203:1:-1,-1'
 # Six consecutive refreshes per window cover both 30-FPS presentation
 # phases at 60 Hz in the first four views. The last two extend static coverage.
 SHOTS='345,346,347,348,349,350,385,386,387,388,389,390,425,426,427,428,429,430,465,466,467,468,469,470,505,545'
+# Diagnostic-only settled-lot windows: keep all original transition frames
+# and the existing temporal gate. These extra consecutive refreshes distinguish
+# delayed presentation at lot entry from stale framebuffers during rotation.
+for start in 357 397 437 477; do
+    for ((frame=start; frame<start+12; frame++)); do SHOTS+=",$frame"; done
+done
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
@@ -86,6 +92,23 @@ for mode in ("cutaway", "always"):
             trace.append(dict(zip(("frame", "tour_index", "requested_yaw", "queued_serial", "shown_count", "vblank"), (row[0], *row[7:]))))
     camera_trace[mode] = trace
     print("DS native camera trace", mode, trace)
+    # Report both physical screen halves, without assuming the HUD or 3D
+    # screen is the one that changes. Do not use these diagnostics to pass QA.
+    for start in (345, 357, 385, 397, 425, 437, 465, 477):
+        count = 12 if start in (357, 397, 437, 477) else 6
+        previous = None
+        deltas = []
+        for frame in range(start, start + count):
+            raw = (root / f"{mode}_{frame}.ppm").read_bytes()
+            if not raw.startswith(header) or len(raw) != len(header) + 2 * screen_bytes:
+                raise SystemExit(f"FAIL invalid diagnostic PPM: {mode} {frame}")
+            pixels = raw[len(header):]
+            if previous is not None:
+                deltas.append({"frame": frame,
+                    "top_changed_channels": sum(a != b for a, b in zip(previous[:screen_bytes], pixels[:screen_bytes])),
+                    "bottom_changed_channels": sum(a != b for a, b in zip(previous[screen_bytes:], pixels[screen_bytes:]))})
+            previous = pixels
+        print("DS native screen refresh deltas", mode, start, deltas)
     if not samples:
         raise SystemExit(f"FAIL no native shell counters: {mode}")
     # Match the existing DS renderer/skating cap; check every sampled
