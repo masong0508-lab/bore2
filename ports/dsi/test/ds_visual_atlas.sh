@@ -43,13 +43,13 @@ for mode in cutaway always; do
     # numbers and saves "<base>_<frame>.ppm". One replay per mode suffices.
     sym() { llvm-nm "$B/bore.elf" | awk -v n="$1" '$3 == n && !found {print $1; found=1}'; }
     addresses=()
-    for name in ds_proxy_shells ds_proxy_triangles ds_proxy_near_attempts ds_proxy_near_bodies ds_proxy_near_degraded polys_last; do
+    for name in ds_proxy_shells ds_proxy_triangles ds_proxy_near_attempts ds_proxy_near_bodies ds_proxy_near_degraded polys_last tour_k live_yaw gf_serial gf_shown vbl_n; do
         address=$(sym "$name")
         test -n "$address" || { echo "Missing DS shell telemetry symbol: $name" >&2; exit 2; }
         addresses+=("$address")
     done
     M=$(IFS=,; echo "${addresses[*]}")
-    if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 650 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
+    if ! DBGMEM="$M" DBGMEMSHOTS=1 "$RUN" "$B/bore.nds" 650 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
         echo "$mode emulator failed:" >&2
         tail -90 "$D/emulate-$mode.log" >&2
         exit 2
@@ -72,12 +72,20 @@ width, height = 256, 384
 screen_bytes = width * (height // 2) * 3
 results = []
 shell_evidence = {}
+camera_trace = {}
 for mode in ("cutaway", "always"):
     samples = []
+    trace = []
     for line in (root / f"emulate-{mode}.log").read_text().splitlines():
-        m = re.fullmatch(r"f(\d+):\s+" + r"\s+".join([r"(\d+)"] * 6) + r"\s*", line)
+        m = re.fullmatch(r"f(\d+):\s+" + r"\s+".join([r"(-?\d+)"] * 11) + r"\s*", line)
         if m and int(m[1]) >= 300:
-            samples.append(tuple(map(int, m.groups())))
+            row = tuple(map(int, m.groups()))
+            # Keep the existing geometry sampling cadence and gate unchanged.
+            if row[0] % 30 == 0:
+                samples.append(row[:7])
+            trace.append(dict(zip(("frame", "tour_index", "requested_yaw", "queued_serial", "shown_count", "vblank"), (row[0], *row[7:]))))
+    camera_trace[mode] = trace
+    print("DS native camera trace", mode, trace)
     if not samples:
         raise SystemExit(f"FAIL no native shell counters: {mode}")
     # Match the existing DS renderer/skating cap; check every sampled
@@ -130,7 +138,8 @@ if sum(r["changed_channels"] >= 300 for r in results) < 3:
     raise SystemExit("FAIL: fewer than three planned-lot views show roof differences; check tour frame timing")
 summary = {"method": "melonDS native 256x384 PPM", "roof_modes": ["cutaway", "always"],
            "world_region": "DS_TOUR first six planned lots",
-           "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence, "passed": True}
+           "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence,
+           "camera_trace_diagnostic_ram": camera_trace, "passed": True}
 (root / "visual_atlas_results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("DS VISUAL ATLAS PASS: screenshots saved in " + str(root))
 PY
