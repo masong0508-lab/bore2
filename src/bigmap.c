@@ -1,6 +1,10 @@
 // bigmap: see bigmap.h
 #include "bigmap.h"
 #include "lot_footprints.h"
+#include "road_index.h"
+#ifdef BORE_VERIFY_ROAD_INDEX
+#include <assert.h>
+#endif
 int bm_packed, bm_gen = 3; char bm_cap_name[18];
 int bm_land = BL_MAINLAND, bm_sea = 2, bm_clim = 2, bm_hills = 2, bm_ncity = 2, bm_ntown = 6, bm_nvil = 12, bm_capsz = 2;
 void bm_dials_default(void) { bm_land = BL_MAINLAND; bm_sea = 2; bm_clim = 2; bm_hills = 2; bm_ncity = 2; bm_ntown = 6; bm_nvil = 12; bm_capsz = 2; }
@@ -172,9 +176,10 @@ int bm_ground_corner(int ax,int ay){
 }
 
 static char ren[NSET_MAX][18];                     // towns the player renamed ("": as made); kept across bm_new, so a save can set them first
-typedef struct { u16 c, a, b; u8 vert; } Seg;    // a highway along block edges: row (or column) c, from a to b
+typedef BoreRoadSegment Seg;    // a highway along block edges: row (or column) c, from a to b
 #define NSEG 140
 static Seg segs[NSEG]; static int nseg;
+static u8 road_order[NSEG]; // 140 bytes, independent of saved/map segment order
 
 u32 bm_hash(int a, int b, u32 s) {
     u32 h = (u32)a * 374761393u + (u32)b * 668265263u + s * 2246822519u + 0x9E3779B9u;
@@ -284,7 +289,8 @@ static int place_set(int kind, int r, int cx, int cy, int spread) {
 }
 static void add_seg(int c, int a, int b, int vert) {
     if (nseg >= NSEG) return;
-    Seg *s = &segs[nseg++]; s->c = (u16)c; s->a = (u16)MIN(a, b); s->b = (u16)MAX(a, b); s->vert = (u8)vert;
+    Seg *s = &segs[nseg]; s->c = (u16)c; s->a = (u16)MIN(a, b); s->b = (u16)MAX(a, b); s->vert = (u8)vert;
+    bore_road_insert(segs,road_order,nseg);nseg++;
 }
 static void link(int i, int j) {                  // a highway: along i's row to j's column, then along j's column to j
     add_seg(sets[i].y, sets[i].x, sets[j].x, 0);
@@ -361,9 +367,14 @@ int bm_render_territory(int bx,int by){
     return set_at(bx,by);
 }
 static int on_road(int bx, int by, int vert) {
-    for (int i = 0; i < nseg; i++) { const Seg *s = &segs[i]; if (s->vert != vert) continue;
-        if (vert ? (s->c == bx && by >= s->a && by <= s->b) : (s->c == by && bx >= s->a && bx <= s->b)) return 1; }
-    return 0;
+    int hit=bore_road_has(segs,road_order,nseg,bx,by,vert,0);
+#ifdef BORE_VERIFY_ROAD_INDEX
+    int linear=0;
+    for(int i=0;i<nseg;i++){const Seg *s=&segs[i];if(s->vert!=vert)continue;
+        if(vert?(s->c==bx&&by>=s->a&&by<=s->b):(s->c==by&&bx>=s->a&&bx<=s->b)){linear=1;break;}}
+    assert(hit==linear);
+#endif
+    return hit;
 }
 /* Regional agricultural clusters, rather than independent farms in
  * roadless wilderness. A working gate must face a real east-west road.

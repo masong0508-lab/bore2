@@ -1,0 +1,7 @@
+# Midweek world — all-port pass
+
+PS1, Dreamcast, DS/DSi and Android use the same appended Wednesday activity table. IDs 0–47 and all original entries are unchanged. IDs 48–71 contain two new sessions per twelve venue groups. Every Wednesday uses these entries; other weekdays and weekends are unchanged. Physical venue access, normal session payment, and completion rules remain authoritative. This is a 50% increase in calendar activities, not 24 standalone minigames. New saves during an appended activity should be used on updated builds; older executables cannot interpret the new IDs.
+
+Shared generation optimization: keep original highway segment order and use a 140-byte array of sorted segment indices, built as segments are appended. Exact inclusive segment lookup uses binary search and then the matching row/column ranges. A host fixture compares 255,126 queries, including duplicate axes, endpoints and out-of-world bounds, against the old linear scan; a separate world-frontage build also cross-checks every actual highway lookup. The fixture counted 1,910,965 indexed comparisons versus 31,264,171 linear comparisons. Flat terrain triangles return their constant height without interpolation; existing landscape tests compare the exact original calculation and verify seams and lot pads. No new world generation number, geometry or save layout, soundtrack change, or physical FPS claim.
+
+Android 0.28 retains 0.27 renderer scheduling and all prior life features. Dedicated native and emulator regression gates remain in CI.

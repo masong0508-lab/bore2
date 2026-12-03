@@ -1,4 +1,8 @@
-# BORE 2 Android — render scheduling (0.27)
+# BORE 2 Android — midweek world (0.28)
+
+The activity calendar now includes two new Wednesday sessions at every one of the twelve existing venue groups. The 24 appended IDs (48–71) are available in the actual native activity station, not just the directory. Monday, Tuesday, Thursday and Friday still use the original weekday sessions, and Saturday/Sunday retain all existing weekend sessions. The same fee, age, time, energy and reward rules apply across the four ports. Android's calendar and station regression exercises a real $6 Wednesday tea tasting. The DS replay retains both original entrance cases and adds the $14 Wednesday pastry lab. No save fields, soundtrack IDs, or existing activity IDs changed. The same shared world improvements reduce highway lookup comparisons with a 140-byte index and avoid interpolation on flat terrain patches, with exact legacy-result tests. New builds and device verification remain required.
+
+## Render scheduling (0.27)
 
 Prepare the two CPU mesh indexes on the existing serial neighborhood worker, before submitting the immutable prepared scene to the graphics thread. Superseded requests stop between preparation stages; only a successful GPU upload adopts the mesh and its matching indexes. Missing bounded indexes still use the original exact scans. Reuse projection/view matrices when the actual camera inputs and viewport are unchanged; compute the inverse only on demand for picking and invalidate it when camera inputs, viewport, mesh or GL context change. The host checks exercise ownership, cancellation, fallback and one camera update across 601 stationary frames, plus motion/rotation invalidation. This does not change world geometry, draw distances, lighting, resident behavior, saves or soundtrack. Device frame-time impact requires measurement.
 

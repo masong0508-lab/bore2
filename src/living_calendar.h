@@ -5,7 +5,8 @@
 #define LIVING_SCORE_COUNT 74
 #define LIVING_BANK_COUNT (LIVING_SCORE_FIRST+LIVING_SCORE_COUNT)
 #define LIVING_OUTING_GROUPS 12
-#define LIVING_OUTING_COUNT 48
+#define LIVING_OUTING_COUNT 72
+#define LIVING_OUTING_MIDWEEK_FIRST 48
 static inline int living_score_index(int cue,int minute,int weekday,int count){
     if(cue<0||cue>=LIVING_SCORE_ROLES)return -1;
     int base=LIVING_SCORE_FIRST+cue;
@@ -22,7 +23,7 @@ static inline int living_score_index(int cue,int minute,int weekday,int count){
 }
 static inline int living_outing_index(int group,int slot,int day){
     if(group<0||group>=LIVING_OUTING_GROUPS||slot<0||slot>1)return -1;
-    return group*2+slot+((day==5||day==6)?24:0);
+    return group*2+slot+(day==2?LIVING_OUTING_MIDWEEK_FIRST:(day==5||day==6)?24:0);
 }
 static inline int living_outing_group(int id){
     return id<0||id>=LIVING_OUTING_COUNT?-1:(id%24)/2;

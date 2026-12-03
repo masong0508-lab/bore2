@@ -100,8 +100,25 @@ def work_opening():
     print("Android actual workplace opening wait, wage preview and separate single paid shift PASS")
 
 
+def midweek_activity():
+    install_fixture(2)
+    scroll_tap("Find places")
+    text_tap("Activity calendar")
+    assert any("Tea tasting" in n.get("text", "") and "Pastry lab" in n.get("text", "") for n in nodes()), "Wednesday calendar missing"
+    text_tap("Close")
+    scroll_tap("Activities")
+    before = wait_state(lambda s: s.get("insideLot") == 21 and s.get("roomCell", -1) >= 0 and s["roomCell"] != 155)
+    label = tap(lambda text: text.startswith("Tea tasting") and "Ready" in text, "Wednesday tea tasting")
+    assert "$6" in label and "07:00–19:00" in label, label
+    paid = wait_state(lambda s: s.get("sessions") == 1)
+    expected = dict(before, minute=500, funds=94, energy=76, food=96, fun=48, social=30, skill4=30, sessions=1)
+    assert paid == expected, (paid, expected)
+    print("Android Wednesday calendar and actual paid appended activity PASS")
+
+
 def main():
     work_opening()
+    midweek_activity()
     calendar_preview()
     install_fixture()
     scroll_tap("Activities")

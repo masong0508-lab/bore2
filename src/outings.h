@@ -70,7 +70,32 @@ const Outing outing_table[OUT_N]={
     {"Homework club","Study with classmates before the new week.","Ready for Monday!",600,0,0,9,17,15,15,18,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
     {"School open day","Welcome families and help with displays.","The school feels alive!",540,0,0,10,17,16,23,27,0,0,OUT_COMMUNITY,OUT_SK_CHAR,55},
     {"Science open house","Explore demonstrations with local visitors.","A fascinating day!",600,10,0,10,20,14,29,20,0,0,OUT_LEARN,OUT_SK_LOGIC,95},
-    {"Astronomy club","Discuss the sky and build a star chart.","A new view of the sky!",540,6,1,12,21,12,25,20,0,0,OUT_LEARN,OUT_SK_LOGIC,90}
+    {"Astronomy club","Discuss the sky and build a star chart.","A new view of the sky!",540,6,1,12,21,12,25,20,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
+    // Wednesday sessions, appended IDs 48–71; never reorder the original 48.
+    {"Tea tasting","Blend leaves and compare fragrant teas.","A favorite new tea!",420,6,1,7,19,8,14,10,6,4,OUT_FUN,OUT_SK_COOK,30},
+    {"Pastry lab","Practice decorating and filling pastries.","A tray of treats!",480,14,1,8,18,16,15,12,20,0,OUT_LEARN,OUT_SK_COOK,70},
+    {"Poetry circle","Read poems and trade interpretations.","A fresh verse!",420,0,0,9,18,8,18,15,0,0,OUT_LEARN,OUT_SK_CREAT,55},
+    {"Archive helpers","Index local photos and old records.","The archive is organized!",540,0,1,10,17,18,10,22,0,0,OUT_COMMUNITY,OUT_SK_LOGIC,60},
+    {"Balance clinic","Practice balance and careful footwork.","Steadier on your feet!",420,5,0,6,20,14,16,8,0,4,OUT_LEARN,OUT_SK_BODY,55},
+    {"Dance fitness","Follow a friendly dance workout.","Found the rhythm!",540,9,1,10,21,24,26,12,0,0,OUT_FUN,OUT_SK_BODY,70},
+    {"Float practice","Learn calm floating and breathing.","More confident in water!",420,6,0,9,19,14,20,8,0,5,OUT_LEARN,OUT_SK_BODY,50},
+    {"Pool volunteers","Help set out equipment and towels.","Poolside ready!",480,0,1,10,17,16,12,24,0,0,OUT_COMMUNITY,OUT_SK_CHAR,55},
+    {"Silent film club","Watch a classic without dialogue.","A wonderful screening!",600,9,0,11,21,10,28,9,0,4,OUT_FUN,OUT_SK_FUN,45},
+    {"Storyboard lab","Sketch shots for a short film.","A new storyboard!",540,6,1,13,20,14,22,16,0,0,OUT_LEARN,OUT_SK_CREAT,80},
+    {"Herb garden","Plant and label culinary herbs.","New sprouts planted!",480,4,0,7,18,16,16,12,0,0,OUT_LEARN,OUT_SK_FARM,75},
+    {"Orchard helpers","Sort fruit and help tend the trees.","The orchard is thriving!",540,0,1,7,17,22,14,25,0,0,OUT_COMMUNITY,OUT_SK_FARM,80},
+    {"Wildlife sketch","Sketch plants and visiting birds.","A lovely nature journal!",420,0,0,7,19,10,22,8,0,0,OUT_LEARN,OUT_SK_CREAT,55},
+    {"Trail survey","Inspect paths and report blocked routes.","The paths are checked!",540,0,1,8,18,20,15,22,0,0,OUT_COMMUNITY,OUT_SK_BODY,50},
+    {"Rhythm contest","Try a friendly timing challenge.","A strong performance!",540,8,0,10,22,14,30,12,0,0,OUT_FUN,OUT_SK_FUN,65},
+    {"Puzzle clinic","Solve puzzles and share strategies.","A clever solution!",480,3,0,12,21,12,20,15,0,0,OUT_LEARN,OUT_SK_LOGIC,70},
+    {"Clay workshop","Shape and decorate a clay model.","A handmade sculpture!",540,10,0,10,18,15,24,10,0,0,OUT_LEARN,OUT_SK_CREAT,90},
+    {"Art display team","Help arrange the gallery displays.","The display looks great!",480,0,1,10,17,16,12,25,0,0,OUT_COMMUNITY,OUT_SK_CHAR,65},
+    {"Quiet hour","Rest in a peaceful wellness lounge.","Feeling refreshed!",480,12,1,9,21,5,18,5,0,28,OUT_FUN,OUT_SK_FUN,25},
+    {"Tasting table","Compare small dishes with the chef.","A delicious discovery!",540,14,1,11,20,12,18,14,25,3,OUT_LEARN,OUT_SK_COOK,85},
+    {"Science club","Explore simple classroom experiments.","A new discovery!",540,0,0,8,17,14,16,12,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
+    {"School garden","Tend the school garden with neighbors.","The garden looks lovely!",480,0,0,9,17,18,18,24,0,0,OUT_COMMUNITY,OUT_SK_FARM,60},
+    {"Star mapping","Make a chart of visible constellations.","A finished sky map!",480,7,0,10,21,10,22,12,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
+    {"Model satellites","Build a small model satellite.","Ready for orbit!",600,11,1,11,19,18,24,14,0,0,OUT_LEARN,OUT_SK_CREAT,95}
 };
 #endif
 static inline int outing_group(int lot,int street){int cue=scene_music_venue(lot);return street||cue<SC_VENUE_FIRST?-1:cue-SC_VENUE_FIRST;}

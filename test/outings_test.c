@@ -3,13 +3,13 @@
 #define OUTINGS_IMPLEMENTATION
 #include "../src/outings.h"
 int main(void){
-    assert(OUT_N==48);
+    assert(OUT_N==72);
     const int lots[]={LOT_CAFE,LOT_LIBRARY,LOT_GYM,LOT_POOL,LOT_CINEMA,LOT_FARM,LOT_PARK,LOT_ARCADE,LOT_GALLERY,LOT_HOTEL,LOT_SCHOOL,LOT_OBS};
     unsigned kinds=0;
     for(int g=0;g<SC_VENUE_COUNT;g++){
         assert(outing_group(lots[g],0)==g&&outing_group(lots[g],1)==-1);
-        for(int k=0;k<4;k++){
-            int id=g*2+(k%2)+(k>=2?24:0);const Outing *o=outing_get(id);kinds|=1u<<o->kind;
+        for(int k=0;k<6;k++){
+            int id=g*2+(k%2)+(k/2)*24;const Outing *o=outing_get(id);assert(o);kinds|=1u<<o->kind;
             assert(o->duration>=300&&o->duration<=720&&o->from<o->to&&o->to<=24);
             assert(!outing_is_open(o,o->from*60-1)&&outing_is_open(o,o->from*60));
             assert(outing_is_open(o,o->to*60-1)&&!outing_is_open(o,o->to*60));
@@ -24,5 +24,5 @@ int main(void){
         }
     }
     assert(kinds==7);assert(!outing_get(-1)&&!outing_get(OUT_N));
-    puts("All 48 local outings: venue, age, schedule, fee, energy and completion rules passed");return 0;
+    puts("All 72 local outings: venue, age, schedule, fee, energy and completion rules passed");return 0;
 }

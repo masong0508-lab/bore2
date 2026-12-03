@@ -8,15 +8,31 @@ static BoreLandPatch patch(int x,int y){
     uint16_t h[9];for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)h[(j+1)*3+i+1]=heights[y+j][x+i];
     BoreLandPatch p;bore_land_build(&p,h);return p;
 }
+/* Previous triangular interpolation, deliberately independent of the fast path. */
+static int reference_sample(const BoreLandPatch *p,int x,int y){
+    x=x<0?0:x>36?36:x;y=y<0?0:y>36?36:y;
+    int i=x<10?0:x<18?1:2,j=y<10?0:y<18?1:2;
+    int w=2*(bore_land_knots[i+1]-bore_land_knots[i]),d=2*(bore_land_knots[j+1]-bore_land_knots[j]);
+    int u=x-2*bore_land_knots[i],v=y-2*bore_land_knots[j],n=w*d;
+    int a=p->h[j][i],b=p->h[j][i+1],c=p->h[j+1][i],e=p->h[j+1][i+1];
+    int U=u*d,V=v*w;
+    return U>=V?(a*(n-U)+b*(U-V)+e*V+n/2)/n:(a*(n-V)+c*(V-U)+e*U+n/2)/n;
+}
 int main(void){
     int seams=0,pads=0,points=0;
+    BoreLandPatch flat;
+    for(int h=0;h<=BORE_LAND_MAX;h+=128){
+        for(int y=0;y<4;y++)for(int x=0;x<4;x++)flat.h[y][x]=(uint16_t)h;
+        for(int v=-1;v<=37;v++)for(int u=-1;u<=37;u++)
+            assert(bore_land_sample2(&flat,u,v)==h&&reference_sample(&flat,u,v)==h);
+    }
     for(unsigned seed=1;seed<=300;seed++){
         for(int y=0;y<5;y++)for(int x=0;x<5;x++){unsigned h=mix(seed*9817u+x*97u+y*3011u);heights[y][x]=(uint16_t)((h%6000u)|((h&32u)?BORE_LAND_PAD:0));}
         for(int y=1;y<=3;y++)for(int x=1;x<=3;x++){
             BoreLandPatch p=patch(x,y);int h=heights[y][x]&32767;
             assert(bore_land_sample(&p,9,9)==h);
             for(int v=0;v<=36;v++)for(int u=0;u<=36;u++){
-                int h2=bore_land_sample2(&p,u,v);assert(h2>=0&&h2<6000);points++;
+                int h2=bore_land_sample2(&p,u,v);assert(h2>=0&&h2<6000&&h2==reference_sample(&p,u,v));points++;
                 if((heights[y][x]&BORE_LAND_PAD)&&u>=10&&v>=10){assert(h2==h);pads++;}
             }
             if(x<3){BoreLandPatch q=patch(x+1,y);for(int v=0;v<=36;v++){assert(bore_land_sample2(&p,36,v)==bore_land_sample2(&q,0,v));seams++;}}

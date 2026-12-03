@@ -59,7 +59,9 @@ public final class LifePacingTest {
         check(!ActivityOpening.confirms(preview,new ActivityOpening.At(1234,8,0,0,465,cafe,0,42),1,15,workshop),"world generation changed during preview");
         check(ActivityOpening.validEntry(workshop),"native calendar entry");
         check(!ActivityOpening.validEntry(new int[12]),"truncated entry");
-        int[] bad=workshop.clone();bad[1]=48;check(!ActivityOpening.validEntry(bad),"unknown activity");
+        int[] bad=workshop.clone();bad[1]=48;check(ActivityOpening.validEntry(bad),"appended Wednesday activity");
+        bad[1]=71;check(ActivityOpening.validEntry(bad),"last appended activity");
+        bad[1]=72;check(!ActivityOpening.validEntry(bad),"unknown activity");
         bad=workshop.clone();bad[11]=bad[12];check(!ActivityOpening.validEntry(bad),"invalid hours");
         Household h=new Household();
         int home=LifeRules.pack(500,500);

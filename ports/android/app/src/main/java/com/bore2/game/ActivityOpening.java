@@ -27,7 +27,7 @@ final class ActivityOpening {
 
     static boolean validEntry(int[] activity) {
         return activity != null && activity.length > CLOSES &&
-                activity[ID] >= 0 && activity[ID] < 48 &&
+                activity[ID] >= 0 && activity[ID] < 72 &&
                 activity[2] >= 0 && activity[10] > 0 &&
                 activity[OPENS] >= 0 && activity[CLOSES] <= 1440 &&
                 activity[OPENS] < activity[CLOSES];

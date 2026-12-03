@@ -43,6 +43,9 @@ static inline int bore_land_sample2(const BoreLandPatch *p,int x,int y){
     int w=2*(bore_land_knots[i+1]-bore_land_knots[i]),d=2*(bore_land_knots[j+1]-bore_land_knots[j]);
     int u=x-2*bore_land_knots[i],v=y-2*bore_land_knots[j],n=w*d;
     int a=p->h[j][i],b=p->h[j][i+1],c=p->h[j+1][i],e=p->h[j+1][i+1];
+    // The common flat lot/water case is exactly constant under either
+    // triangular interpolation branch; avoid the multiplications/division.
+    if(a==b&&a==c&&a==e)return a;
     int U=u*d,V=v*w;
     return U>=V?(a*(n-U)+b*(U-V)+e*V+n/2)/n:(a*(n-V)+c*(V-U)+e*U+n/2)/n;
 }

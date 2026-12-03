@@ -19,7 +19,14 @@ int main(void) {
     assert(living_outing_index(12,0,5) == -1);
     assert(living_outing_index(0,2,5) == -1);
     assert(living_outing_group(47) == 11);
-    assert(living_outing_group(48) == -1);
+    assert(living_outing_group(48) == 0);
+    assert(living_outing_group(71) == 11);
+    assert(living_outing_group(72) == -1);
+    for(int day=0;day<7;day++)for(int g=0;g<12;g++)for(int slot=0;slot<2;slot++){
+        int id=living_outing_index(g,slot,day);
+        assert(id==g*2+slot+(day==2?48:day>=5?24:0));
+        assert(living_outing_group(id)==g&&id%2==slot);
+    }
     for(int day=0;day<7;day++)for(int minute=0;minute<1440;minute+=15)for(int cue=0;cue<20;cue++){
         int id=living_score_index(cue,minute,day,126);assert(id>=52&&id<126);
     }
