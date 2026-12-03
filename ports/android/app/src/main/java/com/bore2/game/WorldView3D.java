@@ -243,6 +243,7 @@ final class WorldView3D extends GLSurfaceView {
         private final float[] projection=new float[16],view=new float[16],vp=new float[16],inverse=new float[16];
         private float[] mesh=new float[0],pendingMesh;
         private GroundIndex groundIndex;
+        private RayIndex rayIndex;
         private float[] lighting=NeighborhoodMotion.light(600);
         private boolean crowdAnimation;
         private float groundAt(float x,float z){return groundIndex==null?ActorMesh.ground(mesh,x,z):groundIndex.height(x,z);}
@@ -353,7 +354,8 @@ final class WorldView3D extends GLSurfaceView {
                 vbo=buffers[0];
                 if(pendingMesh!=null){
                     mesh=next;originX=pendingX;originY=pendingY;revision=pendingRevision;
-                    groundIndex=null;groundIndex=GroundIndex.build(mesh);residentGroundRevision=-1;
+                    groundIndex=null;rayIndex=null;
+                    groundIndex=GroundIndex.build(mesh);rayIndex=RayIndex.build(mesh);residentGroundRevision=-1;
                     activeFailure=pendingFailure;validMatrix=false;
                     float low=Float.POSITIVE_INFINITY;
                     for(int i=0;i<mesh.length;i+=6)
@@ -495,20 +497,8 @@ final class WorldView3D extends GLSurfaceView {
             Matrix.multiplyMV(a,0,inverse,0,n,0);Matrix.multiplyMV(b,0,inverse,0,f,0);
             if(Math.abs(a[3])<1e-7f||Math.abs(b[3])<1e-7f)return;
             for(int j=0;j<3;j++){a[j]/=a[3];b[j]/=b[3];}
-            float dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],best=1.00001f;
-            for(int i=0;i<mesh.length;i+=18){
-                float x=mesh[i],y=mesh[i+1],z=mesh[i+2];
-                float ux=mesh[i+6]-x,uy=mesh[i+7]-y,uz=mesh[i+8]-z;
-                float vx=mesh[i+12]-x,vy=mesh[i+13]-y,vz=mesh[i+14]-z;
-                float px=dy*vz-dz*vy,py=dz*vx-dx*vz,pz=dx*vy-dy*vx;
-                float det=ux*px+uy*py+uz*pz;
-                if(Math.abs(det)<1e-7f)continue;
-                float inv=1/det,tx=a[0]-x,ty=a[1]-y,tz=a[2]-z;
-                float u=(tx*px+ty*py+tz*pz)*inv;if(u<0||u>1)continue;
-                float qx=ty*uz-tz*uy,qy=tz*ux-tx*uz,qz=tx*uy-ty*ux;
-                float v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;
-                float t=(vx*qx+vy*qy+vz*qz)*inv;if(t>=0&&t<best)best=t;
-            }
+            float dx=b[0]-a[0],dz=b[2]-a[2];
+            float best=RayIndex.hit(mesh,rayIndex,a,b);
             if(best>1)return;
             int tx=originX*18+9+(int)Math.floor(a[0]+best*dx),ty=originY*18+9+(int)Math.floor(a[2]+best*dz);
             int ox=originX,oy=originY,id=revision;

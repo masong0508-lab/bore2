@@ -1,4 +1,8 @@
-# BORE 2 Android — career hours (0.25)
+# BORE 2 Android — render queries (0.26)
+
+The 3D renderer uses six-tile ground-query bins instead of 18-tile bins for resident/actor height probes, with the same one-million-reference limit, automatic coarse fallback, and original full scan fallback. Exact tap picking uses conservative padded three-dimensional bounding boxes over consecutive 96-triangle groups, retaining the original triangle hit test and scan order, including walls, roofs and occlusion. Invalid or oversized indexes fall back to the old scan; both indexes belong to the successfully committed mesh and are discarded when that mesh is replaced. No visible geometry, world, soundtrack, collision or save layout changes. Host fixtures check bit-identical heights/hits, edges, roof occlusion, budget fallback and candidate counts. Synthetic benchmark: 47,357 vs 126,399 height candidates and 446,688 vs 27,799,200 ray candidates. These are query-work counts, not measured device FPS.
+
+## Career hours (0.25)
 
 Regular career details now show the native workplace's actual hours, latest possible start for a full shift, duration, energy/food costs, gross wage (including experience and employer rank) and skill gain. The first work-station job/casual choice uses the same non-mutating pay calculation as the actual shift. Closed workplaces provide a schedule explanation. When a full shift opens within 60 minutes and the player will still meet its requirements after waiting, the station offers an exact neutral wait. Confirmation revalidates the world, date, station, daily limit and projected needs. Waiting never starts or pays for a shift; use the work station again. Offices and towers have no weekend shifts. Existing careers, activity calendar, 0.23 portable saves and soundtrack remain compatible; no save fields were added. Host and emulator checks exercise real hours, wage preview, cancellation and separate payment. New runtime verification is required.
 

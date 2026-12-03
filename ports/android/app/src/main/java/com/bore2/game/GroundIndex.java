@@ -2,16 +2,21 @@ package com.bore2.game;
 
 /** Exact x/z triangle bins for terrain-height probes; bounded auxiliary RAM. */
 final class GroundIndex {
-    private static final int SIDE=9,MAX_REFS=1_000_000;
+    private static final int FINE_SIDE=27,COARSE_SIDE=9,MAX_REFS=1_000_000;
     private final float[] mesh;
     private final int[][] bins;
-    private GroundIndex(float[] mesh,int[][] bins){this.mesh=mesh;this.bins=bins;}
-    private static int bin(float x){return (int)Math.floor((x+81f)/18f);}
-    private static int clamp(int x){return Math.max(0,Math.min(SIDE-1,x));}
+    private final int side;
+    private GroundIndex(float[] mesh,int[][] bins,int side){this.mesh=mesh;this.bins=bins;this.side=side;}
+    private static int bin(float x,int side){return (int)Math.floor((x+81f)/(162f/side));}
+    private static int clamp(int x,int side){return Math.max(0,Math.min(side-1,x));}
     static GroundIndex build(float[] mesh){
-        if(mesh==null||mesh.length%18!=0)return null;
+        GroundIndex fine=build(mesh,FINE_SIDE);
+        return fine!=null?fine:build(mesh,COARSE_SIDE);
+    }
+    static GroundIndex build(float[] mesh,int side){
+        if(mesh==null||mesh.length%18!=0||(side!=FINE_SIDE&&side!=COARSE_SIDE))return null;
         try{
-            int[] counts=new int[SIDE*SIDE],pos=new int[SIDE*SIDE];int[][] bins=new int[SIDE*SIDE][];
+            int[] counts=new int[side*side],pos=new int[side*side];int[][] bins=new int[side*side][];
             long total=0;
             for(int pass=0;pass<2;pass++){
                 for(int i=0;i<mesh.length;i+=18){
@@ -19,13 +24,15 @@ final class GroundIndex {
                     float minX=Math.min(ax,Math.min(bx,cx)),maxX=Math.max(ax,Math.max(bx,cx)),minZ=Math.min(az,Math.min(bz,cz)),maxZ=Math.max(az,Math.max(bz,cz));
                     if(!Float.isFinite(minX)||!Float.isFinite(maxX)||!Float.isFinite(minZ)||!Float.isFinite(maxZ)||maxX< -81||minX>81||maxZ< -81||minZ>81)continue;
                     float det=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);if(Math.abs(det)<1e-6f)continue;
-                    for(int z=clamp(bin(minZ));z<=clamp(bin(maxZ));z++)for(int x=clamp(bin(minX));x<=clamp(bin(maxX));x++){
-                        int k=z*SIDE+x;if(pass==0){counts[k]++;if(++total>MAX_REFS)return null;}else bins[k][pos[k]++]=i;
+                    int x0=clamp(bin(minX,side),side),x1=clamp(bin(maxX,side),side);
+                    int z0=clamp(bin(minZ,side),side),z1=clamp(bin(maxZ,side),side);
+                    for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++){
+                        int k=z*side+x;if(pass==0){counts[k]++;if(++total>MAX_REFS)return null;}else bins[k][pos[k]++]=i;
                     }
                 }
                 if(pass==0)for(int k=0;k<bins.length;k++)bins[k]=new int[counts[k]];
             }
-            return new GroundIndex(mesh,bins);
+            return new GroundIndex(mesh,bins,side);
         }catch(OutOfMemoryError e){return null;}
     }
     private static float sample(float[] mesh,int i,float x,float z){
@@ -38,10 +45,12 @@ final class GroundIndex {
         float h=mesh[i+1]+u*(mesh[i+7]-mesh[i+1])+v*(mesh[i+13]-mesh[i+1]);return Float.isFinite(h)?h:Float.POSITIVE_INFINITY;
     }
     static float scan(float[] mesh,float x,float z){float low=Float.POSITIVE_INFINITY;for(int i=0;i+17<mesh.length;i+=18)low=Math.min(low,sample(mesh,i,x,z));return low;}
+    private int[] bucket(float x,float z){return bins[clamp(bin(z,side),side)*side+clamp(bin(x,side),side)];}
     float height(float x,float z){
         if(!Float.isFinite(x)||!Float.isFinite(z))return Float.POSITIVE_INFINITY;
         if(x< -81||x>81||z< -81||z>81)return scan(mesh,x,z);
-        float low=Float.POSITIVE_INFINITY;for(int i:bins[clamp(bin(z))*SIDE+clamp(bin(x))])low=Math.min(low,sample(mesh,i,x,z));return low;
+        float low=Float.POSITIVE_INFINITY;for(int i:bucket(x,z))low=Math.min(low,sample(mesh,i,x,z));return low;
     }
+    int candidateTriangles(float x,float z){return x< -81||x>81||z< -81||z>81?mesh.length/18:bucket(x,z).length;}
     int maxBucket(){int max=0;for(int[] b:bins)max=Math.max(max,b.length);return max;}
 }
