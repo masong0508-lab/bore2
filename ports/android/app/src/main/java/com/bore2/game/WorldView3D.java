@@ -153,7 +153,7 @@ final class WorldView3D extends GLSurfaceView {
         if(renderFailure==null||available())super.queueEvent(()->{if(renderFailure==null||available())task.run();});
     }
     @Override public void requestRender(){if(renderFailure==null||available())super.requestRender();}
-    void setScene(float[] v,int x,int y,int revision,Runnable ready,Runnable failed){
+    void setScene(PreparedScene v,int x,int y,int revision,Runnable ready,Runnable failed){
         queueEvent(()->scene.setScene(v,x,y,revision,ready,failed));requestRender();
     }
     void select(int x,int y){
@@ -241,7 +241,8 @@ final class WorldView3D extends GLSurfaceView {
             "gl_FragColor=vec4(mix(c,uSky,f),1.);}";
         private final Picker picker;
         private final float[] projection=new float[16],view=new float[16],vp=new float[16],inverse=new float[16];
-        private float[] mesh=new float[0],pendingMesh;
+        private float[] mesh=new float[0];
+        private PreparedScene pendingMesh;
         private GroundIndex groundIndex;
         private RayIndex rayIndex;
         private float[] lighting=NeighborhoodMotion.light(600);
@@ -323,18 +324,20 @@ final class WorldView3D extends GLSurfaceView {
             animating=t<1f;swing=0f;
             if(animating)swing=(float)Math.sin(t*Math.PI)*(((playerX+playerY)&1)==0?.48f:-.48f);
         }
-        private boolean dirty=true,validMatrix;
+        private boolean dirty=true,validMatrix,inverseDirty;
+        private final CameraCache cameraCache=new CameraCache();
+        private void invalidateCamera(){cameraCache.invalidate();validMatrix=false;inverseDirty=true;}
         private FloatBuffer upload; // reuse direct staging storage between neighborhood meshes
         private float targetY=0;
         float yaw=42,pitch=49,distance=48;
         SceneRenderer(Picker pick){picker=pick;}
-        void setScene(float[] v,int x,int y,int id,Runnable ready,Runnable failed){
-            if(v==null||v.length==0||v.length%18!=0){if(failed!=null)ui.post(failed);return;}
+        void setScene(PreparedScene v,int x,int y,int id,Runnable ready,Runnable failed){
+            if(v==null||v.mesh.length==0||v.mesh.length%18!=0){if(failed!=null)ui.post(failed);return;}
             pendingMesh=v;pendingX=x;pendingY=y;pendingRevision=id;
             pendingReady=ready;pendingFailure=failed;dirty=true;
         }
         private void uploadScene(){
-            float[] next=pendingMesh!=null?pendingMesh:mesh;
+            float[] next=pendingMesh!=null?pendingMesh.mesh:mesh;
             if(next.length==0){dirty=false;return;}
             int[] buffers=new int[1];boolean ok=false;
             // Never replace a valid GPU buffer until the new upload succeeds.
@@ -354,9 +357,8 @@ final class WorldView3D extends GLSurfaceView {
                 vbo=buffers[0];
                 if(pendingMesh!=null){
                     mesh=next;originX=pendingX;originY=pendingY;revision=pendingRevision;
-                    groundIndex=null;rayIndex=null;
-                    groundIndex=GroundIndex.build(mesh);rayIndex=RayIndex.build(mesh);residentGroundRevision=-1;
-                    activeFailure=pendingFailure;validMatrix=false;
+                    groundIndex=pendingMesh.ground;rayIndex=pendingMesh.ray;residentGroundRevision=-1;
+                    activeFailure=pendingFailure;invalidateCamera();
                     float low=Float.POSITIVE_INFINITY;
                     for(int i=0;i<mesh.length;i+=6)
                         if(Math.abs(mesh[i])<=10&&Math.abs(mesh[i+2])<=10)low=Math.min(low,mesh[i+1]);
@@ -394,12 +396,12 @@ final class WorldView3D extends GLSurfaceView {
             uPlayer=GLES20.glGetUniformLocation(program,"uPlayer");uPlayerVisible=GLES20.glGetUniformLocation(program,"uPlayerVisible");
             uOffset=GLES20.glGetUniformLocation(program,"uOffset");uPose=GLES20.glGetUniformLocation(program,"uPose");uTint=GLES20.glGetUniformLocation(program,"uTint");
             if(playerModel==null)setAppearance(AvatarStyle.defaults());
-            vbo=0;dirty=true;validMatrix=false;actorRevision=-1;
+            vbo=0;dirty=true;invalidateCamera();actorRevision=-1;
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);GLES20.glDepthFunc(GLES20.GL_LEQUAL);
             GLES20.glDisable(GLES20.GL_BLEND);GLES20.glDisable(GLES20.GL_CULL_FACE);
             }catch(RuntimeException|OutOfMemoryError error){
                 if(program!=0)GLES20.glDeleteProgram(program);
-                program=0;validMatrix=false;renderFailure.fail(error);
+                program=0;invalidateCamera();renderFailure.fail(error);
             }finally{
                 if(vs!=0)GLES20.glDeleteShader(vs);
                 if(fs!=0)GLES20.glDeleteShader(fs);
@@ -407,7 +409,7 @@ final class WorldView3D extends GLSurfaceView {
         }
         @Override public void onSurfaceChanged(GL10 gl,int w,int h){
             if(!available())return;
-            width=w;height=h;GLES20.glViewport(0,0,w,h);validMatrix=false;
+            width=w;height=h;GLES20.glViewport(0,0,w,h);invalidateCamera();
         }
         @Override public void onDrawFrame(GL10 gl){
             if(!available())return;
@@ -423,11 +425,13 @@ final class WorldView3D extends GLSurfaceView {
             float yr=(float)Math.toRadians(yaw),pr=(float)Math.toRadians(pitch);
             float d=distance*(float)Math.cos(pr),ex=tx+d*(float)Math.sin(yr),ez=tz+d*(float)Math.cos(yr);
             float ey=ty+distance*(float)Math.sin(pr);
-            float aspect=width/(float)height;
-            Matrix.perspectiveM(projection,0,46,aspect,2.5f,220);
-            Matrix.setLookAtM(view,0,ex,ey,ez,tx,ty,tz,0,1,0);
-            Matrix.multiplyMM(vp,0,projection,0,view,0);
-            validMatrix=Matrix.invertM(inverse,0,vp,0);
+            if(cameraCache.update(width,height,ex,ey,ez,tx,ty,tz)){
+                float aspect=width/(float)height;
+                Matrix.perspectiveM(projection,0,46,aspect,2.5f,220);
+                Matrix.setLookAtM(view,0,ex,ey,ez,tx,ty,tz,0,1,0);
+                Matrix.multiplyMM(vp,0,projection,0,view,0);
+                validMatrix=true;inverseDirty=true;
+            }
             GLES20.glUseProgram(program);
             GLES20.glUniformMatrix4fv(uVP,1,false,vp,0);GLES20.glUniform3f(uOffset,0,0,0);GLES20.glUniform3f(uPose,0,0,0);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
             GLES20.glUniform3f(uEye,ex,ey,ez);GLES20.glUniform3f(uSky,lighting[0],lighting[1],lighting[2]);
@@ -492,6 +496,10 @@ final class WorldView3D extends GLSurfaceView {
         // surfaces, not a guessed coordinate on a flat ground plane.
         void pick(float sx,float sy){
             if(!validMatrix||mesh.length==0||width<=0||height<=0)return;
+            // Only actual taps need the inverse. Multiple taps of the same
+            // rendered view reuse it; any camera/mesh/viewport change dirties it.
+            if(inverseDirty){validMatrix=Matrix.invertM(inverse,0,vp,0);inverseDirty=false;}
+            if(!validMatrix)return;
             float nx=2*sx/width-1,ny=1-2*sy/height;
             float[] n={nx,ny,-1,1},f={nx,ny,1,1},a=new float[4],b=new float[4];
             Matrix.multiplyMV(a,0,inverse,0,n,0);Matrix.multiplyMV(b,0,inverse,0,f,0);

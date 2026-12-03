@@ -327,10 +327,14 @@ public final class MainActivity extends Activity {
         hint.setText("Loading 3D neighborhood…");
         meshWorker.execute(()->{
             if(version!=serial)return;
-            float[] next;
-            try{next=NativeWorld.mesh(x,y,4);}
-            catch(OutOfMemoryError ex){next=null;}
-            final float[] mesh=next;
+            PreparedScene next;
+            try{
+                float[] data=NativeWorld.mesh(x,y,4);
+                // CPU work stays on this serial worker, never the GL thread.
+                // Recheck the request between indexes to avoid publishing stale work.
+                next=PreparedScene.build(data,()->version==serial);
+            }catch(OutOfMemoryError ex){next=null;}
+            final PreparedScene mesh=next;
             if(version!=serial)return;
             runOnUiThread(()->{
                 if(version!=serial||isFinishing()||isDestroyed())return;
@@ -340,7 +344,7 @@ public final class MainActivity extends Activity {
                     if(walkMode)endWalkMode(false);
                     in3d=false;showMode();hint.setText("3D scene unavailable — map remains usable");
                 };
-                if(mesh==null||mesh.length==0){failure.run();return;}
+                if(mesh==null){failure.run();return;}
                 world3d.setScene(mesh,x,y,version,()->{
                     if(version!=serial||isFinishing()||isDestroyed())return;
                     requestX=requestY=-1;meshX=x;meshY=y;meshSeed=key;meshRevision=version;

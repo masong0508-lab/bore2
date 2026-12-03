@@ -1,4 +1,8 @@
-# BORE 2 Android — render queries (0.26)
+# BORE 2 Android — render scheduling (0.27)
+
+Prepare the two CPU mesh indexes on the existing serial neighborhood worker, before submitting the immutable prepared scene to the graphics thread. Superseded requests stop between preparation stages; only a successful GPU upload adopts the mesh and its matching indexes. Missing bounded indexes still use the original exact scans. Reuse projection/view matrices when the actual camera inputs and viewport are unchanged; compute the inverse only on demand for picking and invalidate it when camera inputs, viewport, mesh or GL context change. The host checks exercise ownership, cancellation, fallback and one camera update across 601 stationary frames, plus motion/rotation invalidation. This does not change world geometry, draw distances, lighting, resident behavior, saves or soundtrack. Device frame-time impact requires measurement.
+
+## Render queries (0.26)
 
 The 3D renderer uses six-tile ground-query bins instead of 18-tile bins for resident/actor height probes, with the same one-million-reference limit, automatic coarse fallback, and original full scan fallback. Exact tap picking uses conservative padded three-dimensional bounding boxes over consecutive 96-triangle groups, retaining the original triangle hit test and scan order, including walls, roofs and occlusion. Invalid or oversized indexes fall back to the old scan; both indexes belong to the successfully committed mesh and are discarded when that mesh is replaced. No visible geometry, world, soundtrack, collision or save layout changes. Host fixtures check bit-identical heights/hits, edges, roof occlusion, budget fallback and candidate counts. Synthetic benchmark: 47,357 vs 126,399 height candidates and 446,688 vs 27,799,200 ray candidates. These are query-work counts, not measured device FPS.
 
