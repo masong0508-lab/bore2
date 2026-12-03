@@ -194,7 +194,10 @@ jobs:
           if-no-files-found: warn
       - name: Capture generated-house roof and cutaway atlas at native DS resolution
         timeout-minutes: 10
-        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_visual_atlas.sh "$PWD/out-visual"
+        run: |
+          # The restored runner is prebuilt; relink this test runner from the checked-out source.
+          g++ -std=c++17 -O2 -DARCHITECTURE_x86_64=1 -DGDBSTUB_ENABLED -I/tmp/melonDS/src -I/tmp/melonDS/src/teakra/include tools/dsemu/run.cpp /tmp/mb/src/libcore.a /tmp/mb/src/teakra/src/libteakra.a -lpthread -o /tmp/dsrun-atlas
+          DSRUN=/tmp/dsrun-atlas bash ports/dsi/test/ds_visual_atlas.sh "$PWD/out-visual"
       - name: Verify upstairs stairwell roofs with native camera rotations
         timeout-minutes: 10
         run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_roof_stair_smoke.sh "$PWD/out-roof-stairs"
