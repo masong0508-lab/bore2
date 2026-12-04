@@ -26,6 +26,12 @@ LIVE='100-103:0:212,140;200-203:1:-1,-1'
 # Six consecutive refreshes per window cover both 30-FPS presentation
 # phases at 60 Hz in the first four views. The last two extend static coverage.
 SHOTS='345,346,347,348,349,350,385,386,387,388,389,390,425,426,427,428,429,430,465,466,467,468,469,470,505,545'
+# Diagnostic-only settled-lot windows: keep all original transition frames
+# and the existing temporal gate. These extra consecutive refreshes distinguish
+# delayed presentation at lot entry from stale framebuffers during rotation.
+for start in 357 397 437 477; do
+    for ((frame=start; frame<start+12; frame++)); do SHOTS+=",$frame"; done
+done
 for mode in cutaway always; do
     B="$D/rom-$mode"
     mkdir -p "$B"
@@ -43,13 +49,13 @@ for mode in cutaway always; do
     # numbers and saves "<base>_<frame>.ppm". One replay per mode suffices.
     sym() { llvm-nm "$B/bore.elf" | awk -v n="$1" '$3 == n && !found {print $1; found=1}'; }
     addresses=()
-    for name in ds_proxy_shells ds_proxy_triangles ds_proxy_near_attempts ds_proxy_near_bodies ds_proxy_near_degraded polys_last; do
+    for name in ds_proxy_shells ds_proxy_triangles ds_proxy_near_attempts ds_proxy_near_bodies ds_proxy_near_degraded polys_last tour_k live_yaw gf_serial gf_shown vbl_n; do
         address=$(sym "$name")
         test -n "$address" || { echo "Missing DS shell telemetry symbol: $name" >&2; exit 2; }
         addresses+=("$address")
     done
     M=$(IFS=,; echo "${addresses[*]}")
-    if ! DBGMEM="$M" "$RUN" "$B/bore.nds" 650 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
+    if ! DBGMEM="$M" DBGMEMSHOTS=1 "$RUN" "$B/bore.nds" 650 "$D/$mode.ppm" "$LIVE" "$SHOTS" >"$D/emulate-$mode.log" 2>&1; then
         echo "$mode emulator failed:" >&2
         tail -90 "$D/emulate-$mode.log" >&2
         exit 2
@@ -72,12 +78,37 @@ width, height = 256, 384
 screen_bytes = width * (height // 2) * 3
 results = []
 shell_evidence = {}
+camera_trace = {}
 for mode in ("cutaway", "always"):
     samples = []
+    trace = []
     for line in (root / f"emulate-{mode}.log").read_text().splitlines():
-        m = re.fullmatch(r"f(\d+):\s+" + r"\s+".join([r"(\d+)"] * 6) + r"\s*", line)
+        m = re.fullmatch(r"f(\d+):\s+" + r"\s+".join([r"(-?\d+)"] * 11) + r"\s*", line)
         if m and int(m[1]) >= 300:
-            samples.append(tuple(map(int, m.groups())))
+            row = tuple(map(int, m.groups()))
+            # Keep the existing geometry sampling cadence and gate unchanged.
+            if row[0] % 30 == 0:
+                samples.append(row[:7])
+            trace.append(dict(zip(("frame", "tour_index", "requested_yaw", "queued_serial", "shown_count", "vblank"), (row[0], *row[7:]))))
+    camera_trace[mode] = trace
+    print("DS native camera trace", mode, trace)
+    # Report both physical screen halves, without assuming the HUD or 3D
+    # screen is the one that changes. Do not use these diagnostics to pass QA.
+    for start in (345, 357, 385, 397, 425, 437, 465, 477):
+        count = 12 if start in (357, 397, 437, 477) else 6
+        previous = None
+        deltas = []
+        for frame in range(start, start + count):
+            raw = (root / f"{mode}_{frame}.ppm").read_bytes()
+            if not raw.startswith(header) or len(raw) != len(header) + 2 * screen_bytes:
+                raise SystemExit(f"FAIL invalid diagnostic PPM: {mode} {frame}")
+            pixels = raw[len(header):]
+            if previous is not None:
+                deltas.append({"frame": frame,
+                    "top_changed_channels": sum(a != b for a, b in zip(previous[:screen_bytes], pixels[:screen_bytes])),
+                    "bottom_changed_channels": sum(a != b for a, b in zip(previous[screen_bytes:], pixels[screen_bytes:]))})
+            previous = pixels
+        print("DS native screen refresh deltas", mode, start, deltas)
     if not samples:
         raise SystemExit(f"FAIL no native shell counters: {mode}")
     # Match the existing DS renderer/skating cap; check every sampled
@@ -130,7 +161,8 @@ if sum(r["changed_channels"] >= 300 for r in results) < 3:
     raise SystemExit("FAIL: fewer than three planned-lot views show roof differences; check tour frame timing")
 summary = {"method": "melonDS native 256x384 PPM", "roof_modes": ["cutaway", "always"],
            "world_region": "DS_TOUR first six planned lots",
-           "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence, "passed": True}
+           "frames": results, "solid_proxy_boxes_per_display_list": shell_evidence,
+           "camera_trace_diagnostic_ram": camera_trace, "passed": True}
 (root / "visual_atlas_results.json").write_text(json.dumps(summary, indent=2) + "\n")
 print("DS VISUAL ATLAS PASS: screenshots saved in " + str(root))
 PY
