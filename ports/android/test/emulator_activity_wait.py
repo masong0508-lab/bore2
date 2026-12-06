@@ -135,10 +135,27 @@ def tuesday_activity():
     print("Android Tuesday activity details and free community session PASS")
 
 
+def thursday_activity():
+    install_fixture(3, minute=540)
+    scroll_tap("Find places")
+    text_tap("Activity calendar")
+    tap(lambda s: "Breakfast crew" in s and "Bread lab" in s, "Thursday cafe calendar")
+    text_tap("Select venue")
+    scroll_tap("Activities")
+    before = wait_state(lambda s: s.get("insideLot") == 21 and s.get("roomCell", -1) >= 0 and s["roomCell"] != 155)
+    label = tap(lambda s: s.startswith("Bread lab") and "Ready" in s, "Thursday paid bread lab")
+    assert "$12" in label and "08:00–18:00" in label, label
+    paid = wait_state(lambda s: s.get("sessions") == 1)
+    assert paid["minute"] == before["minute"] + 40, paid
+    assert paid["funds"] == before["funds"] - 12 and paid["skill4"] == before["skill4"] + 80, paid
+    print("Android Thursday calendar and paid bread lab PASS")
+
+
 def main():
     work_opening()
     midweek_activity()
     tuesday_activity()
+    thursday_activity()
     calendar_preview()
     install_fixture()
     scroll_tap("Activities")

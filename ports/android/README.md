@@ -1,4 +1,8 @@
-# BORE 2 Android — community world (0.29)
+# BORE 2 Android — weekly clubs (0.30)
+
+Thursday adds 24 new local activities (IDs 96–119) across the twelve venue groups. The activity calendar and actual station menus both use these entries; the native bridge and Android entry validation accept all 120 activities. The new regression exercises the Thursday cafe's paid Bread lab and retains Tuesday, Wednesday, weekend and original weekday fixtures. No existing activity IDs, world generation, save format, contact rules or soundtrack were changed. Android SDK/emulator and hardware verification are required.
+
+## Previous update: community world (0.29)
 
 Twenty-four new Tuesday sessions (IDs 72–95) join the 72 existing activities. Each venue has one free community-service program and one learning or leisure option; the existing Monday/Thursday/Friday, Wednesday and weekend sessions remain. The map calendar's venue detail now displays the native description, need effects, skill gains and possible contact reward before any spending. Successful participation may add +6 affinity for community sessions or +3 for sufficiently social sessions to one resident who is free on the same venue and floor at both start and finish. It uses the normal saved contact book, shared 30-minute interval and three-interaction daily limit, preserves the prior conversation topic and does not complete scheduled meetups. If no qualifying local resident is available, no contact is created. This does not simulate uninterrupted attendance between the endpoints. The shared settlement lookup uses a bounded sorted ID index; original world layouts, road order and save formats remain intact. New runtime tests are required.
 

@@ -5,9 +5,14 @@
 #define LIVING_SCORE_COUNT 74
 #define LIVING_BANK_COUNT (LIVING_SCORE_FIRST+LIVING_SCORE_COUNT)
 #define LIVING_OUTING_GROUPS 12
-#define LIVING_OUTING_COUNT 96
+#define LIVING_OUTING_COUNT 120
 #define LIVING_OUTING_MIDWEEK_FIRST 48
 #define LIVING_OUTING_TUESDAY_FIRST 72
+#define LIVING_OUTING_THURSDAY_FIRST 96
+/* DS queued venue IDs use 128 + id in the reserved byte range. */
+#if LIVING_OUTING_COUNT > 128
+#error Local outing IDs exceed the pending action range
+#endif
 static inline int living_score_index(int cue,int minute,int weekday,int count){
     if(cue<0||cue>=LIVING_SCORE_ROLES)return -1;
     int base=LIVING_SCORE_FIRST+cue;
@@ -24,7 +29,7 @@ static inline int living_score_index(int cue,int minute,int weekday,int count){
 }
 static inline int living_outing_index(int group,int slot,int day){
     if(group<0||group>=LIVING_OUTING_GROUPS||slot<0||slot>1)return -1;
-    return group*2+slot+(day==1?LIVING_OUTING_TUESDAY_FIRST:day==2?LIVING_OUTING_MIDWEEK_FIRST:(day==5||day==6)?24:0);
+    return group*2+slot+(day==1?LIVING_OUTING_TUESDAY_FIRST:day==2?LIVING_OUTING_MIDWEEK_FIRST:day==3?LIVING_OUTING_THURSDAY_FIRST:(day==5||day==6)?24:0);
 }
 static inline int living_outing_group(int id){
     return id<0||id>=LIVING_OUTING_COUNT?-1:(id%24)/2;

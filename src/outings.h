@@ -120,7 +120,32 @@ const Outing outing_table[OUT_N]={
     {"Peer tutors","Help another learner practice a lesson.","The class learned together!",480,0,0,8,17,14,16,26,0,0,OUT_COMMUNITY,OUT_SK_LOGIC,70},
     {"Paper engineering","Build a strong paper bridge.","The bridge held!",540,0,0,9,17,16,22,10,0,0,OUT_LEARN,OUT_SK_CREAT,85},
     {"Exhibit hosts","Explain science displays to visitors.","The visitors learned a lot!",480,0,1,10,19,14,18,26,0,0,OUT_COMMUNITY,OUT_SK_CHAR,70},
-    {"Orbit models","Compare miniature planetary orbits.","The model is complete!",600,9,0,11,20,16,24,12,0,0,OUT_LEARN,OUT_SK_LOGIC,95}
+    {"Orbit models","Compare miniature planetary orbits.","The model is complete!",600,9,0,11,20,16,24,12,0,0,OUT_LEARN,OUT_SK_LOGIC,95},
+    // Thursday skills and clubs program, appended IDs 96-119.
+    {"Breakfast crew","Prepare a shared breakfast for early visitors.","Breakfast is served!",480,0,1,7,16,14,12,24,10,0,OUT_COMMUNITY,OUT_SK_COOK,60},
+    {"Bread lab","Knead dough and bake a fresh loaf.","A beautiful loaf!",480,12,1,8,18,14,16,14,18,0,OUT_LEARN,OUT_SK_COOK,80},
+    {"Mystery club","Solve a short mystery with fellow readers.","Mystery solved!",480,0,0,9,19,10,23,16,0,0,OUT_LEARN,OUT_SK_LOGIC,75},
+    {"Story hour hosts","Welcome families and share favorite tales.","The children loved it!",420,0,1,10,17,12,14,26,0,0,OUT_COMMUNITY,OUT_SK_CHAR,55},
+    {"Footwork drills","Practice quick turns and controlled steps.","A nimble workout!",480,8,1,7,21,20,22,12,0,0,OUT_LEARN,OUT_SK_BODY,85},
+    {"Walking club","Take a gentle group walk and cool down.","A refreshing walk!",360,0,0,8,19,10,18,22,0,5,OUT_FUN,OUT_SK_BODY,40},
+    {"Relay practice","Practice team relays in the pool.","Great teamwork!",600,10,0,10,19,24,28,20,0,0,OUT_LEARN,OUT_SK_BODY,85},
+    {"Aqua stretch","Join a gentle shallow-water stretch.","Feeling loose and rested!",360,6,0,9,18,8,19,12,0,8,OUT_FUN,OUT_SK_BODY,35},
+    {"Film club quiz","Test your film knowledge with the club.","A winning answer!",420,5,0,12,21,8,26,19,0,0,OUT_FUN,OUT_SK_LOGIC,50},
+    {"Prop workshop","Make a simple prop for a local film.","The prop is ready!",540,9,1,13,20,16,22,15,0,0,OUT_LEARN,OUT_SK_CREAT,90},
+    {"Flower nursery","Pot and label flowers for the season.","Flowers ready to grow!",480,5,0,7,18,16,19,12,0,0,OUT_LEARN,OUT_SK_FARM,85},
+    {"Market packing","Pack baskets for the neighborhood market.","Baskets ready to share!",540,0,1,7,17,22,13,26,0,0,OUT_COMMUNITY,OUT_SK_FARM,80},
+    {"Nature trail club","Follow a nature trail and compare finds.","A wonderful trail!",480,0,0,7,19,16,24,18,0,0,OUT_LEARN,OUT_SK_LOGIC,65},
+    {"Flower bed crew","Help plant flowers along the park paths.","The park is blooming!",540,0,0,8,18,18,15,25,0,0,OUT_COMMUNITY,OUT_SK_FARM,65},
+    {"Co-op game night","Team up for friendly arcade challenges.","A brilliant team score!",600,12,0,13,22,15,35,25,0,0,OUT_FUN,OUT_SK_FUN,80},
+    {"Logic league","Try timed puzzles with the arcade club.","A sharp solution!",480,5,0,11,21,12,22,16,0,0,OUT_LEARN,OUT_SK_LOGIC,85},
+    {"Color workshop","Mix colors and paint a small landscape.","A colorful landscape!",540,12,0,10,18,14,24,12,0,0,OUT_LEARN,OUT_SK_CREAT,95},
+    {"Exhibit setup","Help the artists arrange their new work.","The exhibit is ready!",480,0,1,10,17,16,14,25,0,0,OUT_COMMUNITY,OUT_SK_CHAR,65},
+    {"Spa music hour","Enjoy a calming acoustic session.","Feeling refreshed!",420,12,1,9,21,5,24,12,0,24,OUT_FUN,OUT_SK_FUN,35},
+    {"Lunch masterclass","Learn to prepare a balanced lunch.","A satisfying lunch!",540,16,1,11,19,14,20,15,24,0,OUT_LEARN,OUT_SK_COOK,95},
+    {"Math team","Work through friendly math challenges.","The team solved it!",540,0,0,8,17,14,19,18,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
+    {"Craft club","Make classroom decorations together.","A brighter classroom!",480,0,0,9,17,16,23,24,0,0,OUT_COMMUNITY,OUT_SK_CREAT,65},
+    {"Telescope basics","Learn to focus and aim a telescope.","The view is clear!",480,8,0,10,21,10,22,12,0,0,OUT_LEARN,OUT_SK_LOGIC,85},
+    {"Robotics lab","Assemble and test a simple robot model.","The robot works!",600,12,1,11,19,18,26,14,0,0,OUT_LEARN,OUT_SK_CREAT,100}
 };
 #endif
 static inline int outing_group(int lot,int street){int cue=scene_music_venue(lot);return street||cue<SC_VENUE_FIRST?-1:cue-SC_VENUE_FIRST;}

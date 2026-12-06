@@ -63,7 +63,9 @@ public final class LifePacingTest {
         bad[1]=71;check(ActivityOpening.validEntry(bad),"last appended activity");
         bad[1]=72;check(ActivityOpening.validEntry(bad),"Tuesday activity");
         bad[1]=95;check(ActivityOpening.validEntry(bad),"last Tuesday activity");
-        bad[1]=96;check(!ActivityOpening.validEntry(bad),"unknown activity");
+        bad[1]=96;check(ActivityOpening.validEntry(bad),"Thursday activity");
+        bad[1]=119;check(ActivityOpening.validEntry(bad),"last Thursday activity");
+        bad[1]=120;check(!ActivityOpening.validEntry(bad),"unknown activity");
         int[] social=java.util.Arrays.copyOf(workshop,14);
         social[13]=6;check(ActivityOpening.contactGain(social)==6,"native community contact gain");
         social[13]=3;check(ActivityOpening.contactGain(social)==3,"native ordinary social gain");

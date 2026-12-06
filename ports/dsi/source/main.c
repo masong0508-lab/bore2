@@ -5616,14 +5616,14 @@ static void ds_isl_test(void) {
 #ifdef DS_OUTING_TEST
 /* The default seed has real café flags on opposite plot edges. Choose the
  * ordinary popup action from the sidewalk and let the normal Sim step run. */
-volatile int ds_outing_result[4][8], ds_outing_done;
+volatile int ds_outing_result[5][8], ds_outing_done;
 static void ds_outing_test(void) {
     if (mode != M_LIVE || ds_outing_done) return;
     static const s16 cafes[2][2] = { {497,418}, {501,414} };
     nsim = 1; ctl = cur_sim = LV = 0;
     zone = Z_CITY; nb_ok = 1; on_board = 0; o_need = o_rt = 0;
     memset(&dtr[0], 0, sizeof dtr[0]);
-    for (int scenario = 0; scenario < 4; scenario++) {
+    for (int scenario = 0; scenario < 5; scenario++) {
         int north=scenario&1;
         volatile int *result = ds_outing_result[scenario];
         lot_enter(cafes[north][0], cafes[north][1]);
@@ -5643,7 +5643,7 @@ static void ds_outing_test(void) {
         m->y = m->ty = m->wy = sidewalk * 16;
         m->age = 24; m->act = -1; m->act_left = 0;
         for (int i = 0; i < 6; i++) m->need[i] = 50;
-        funds = 100; minutes = scenario==3?1440+11*60:(scenario==2?2*1440:0)+9*60;
+        funds = 100; minutes = scenario==4?3*1440+9*60:scenario==3?1440+11*60:(scenario==2?2*1440:0)+9*60;
         popup_n = obj_acts(popup_i, popup_lab, popup_code);
         if (popup_n != 2 || popup_code[1] != WORLD_OUT_1) continue;
         popup = 1;

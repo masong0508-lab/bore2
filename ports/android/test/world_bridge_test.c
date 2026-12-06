@@ -74,6 +74,13 @@ int main(void){
     assert(opening[0]==OUT_OK&&opening[1]==72&&opening[2]==0&&opening[10]==45&&opening[13]==6);
     assert(!strcmp(bore_android_activity_text(72,3),"Prepare simple meals for neighbors."));
     assert(bore_android_activity(501,414,1,1,600,100,100,opening)&&opening[1]==73&&opening[13]==3);
+    assert(bore_android_activity(501,414,3,0,540,100,100,opening));
+    assert(opening[0]==OUT_OK&&opening[1]==96&&opening[2]==0&&opening[10]==40&&opening[13]==6);
+    assert(!strcmp(bore_android_activity_text(96,0),"Breakfast crew"));
+    assert(bore_android_activity(501,414,3,1,540,100,100,opening));
+    assert(opening[0]==OUT_OK&&opening[1]==97&&opening[2]==12&&opening[10]==40&&opening[9]==80);
+    assert(!strcmp(bore_android_activity_text(97,0),"Bread lab"));
+    assert(bore_android_activity(501,414,3,1,540,11,100,opening)&&opening[0]==OUT_MONEY);
     bore_android_init(1234u);
     uint32_t route[BORE_ANDROID_ROUTE_MAX];
     assert(bore_android_route(x,y,x,y,route,BORE_ANDROID_ROUTE_MAX)==0);

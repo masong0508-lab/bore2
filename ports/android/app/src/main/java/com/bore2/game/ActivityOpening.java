@@ -5,6 +5,8 @@ final class ActivityOpening {
     static final int ID = 1;
     static final int OPENS = 11;
     static final int CLOSES = 12;
+    // Keep aligned with the shared native LIVING_OUTING_COUNT; bridge tests cover all days.
+    static final int ACTIVITY_COUNT = 120;
 
     record At(int seed, int generation, int day, int weekday, int minute, int place, int floor, int cell) {}
 
@@ -27,7 +29,7 @@ final class ActivityOpening {
 
     static boolean validEntry(int[] activity) {
         return activity != null && activity.length > CLOSES &&
-                activity[ID] >= 0 && activity[ID] < 96 &&
+                activity[ID] >= 0 && activity[ID] < ACTIVITY_COUNT &&
                 activity[2] >= 0 && activity[10] > 0 &&
                 activity[OPENS] >= 0 && activity[CLOSES] <= 1440 &&
                 activity[OPENS] < activity[CLOSES];
