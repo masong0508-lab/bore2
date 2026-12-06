@@ -2,6 +2,7 @@
 #include "bigmap.h"
 #include "lot_footprints.h"
 #include "road_index.h"
+#include "settlement_index.h"
 #ifdef BORE_VERIFY_ROAD_INDEX
 #include <assert.h>
 #endif
@@ -101,6 +102,8 @@ int bm_ovr_next(int *it, int *bx, int *by, int *f, u8 *v) {   // walk the change
 }
 #define NSET_MAX 62
 static Settle sets[NSET_MAX]; static int nset;
+static u8 settle_order[NSET_MAX];
+static int settle_index_n,settle_max_r;
 // ---- the hills you walk on: the height of a block's middle in world units, from the same land as the 3D model (0 at the sea, the beach and in and round towns, which are built level) ----
 typedef struct { s16 x, y, h; u8 town; } HillC;
 #define HC_N 128
@@ -314,7 +317,7 @@ static void place_space(void) {   // the spaceport: the open country furthest fr
 static void g8_reset(void);
 void bm_new(u32 seed) {
     ov_live = 0; bm_hill_reset(); g8_reset();
-    wseed = seed ? seed : 1; rs = wseed ^ 0xA5A5A5A5u; nset = 0; nseg = 0;
+    wseed = seed ? seed : 1; rs = wseed ^ 0xA5A5A5A5u; nset = 0; nseg = 0; settle_index_n=0;
     static const u8 capr[6] = { 6, 8, 11, 14, 18, 22 };
     place_set(ST_CITY, capr[bm_capsz % 6], BM_N / 2, BM_N / 2, 110);       // BORE CITY, near the middle (CAPITAL SIZE)
     if (!nset) place_set(ST_CITY, 9, BM_N / 2, BM_N / 2, 300);              // (a watery world: wherever there is room)
@@ -324,6 +327,7 @@ void bm_new(u32 seed) {
     for (int i = 0; i < MIN(bm_ntown, BM_MAXTOWN); i++) place_set(ST_TOWN, 5 + (int)(rr() % 2), BM_N / 2, BM_N / 2, 400);
     for (int i = 0; i < MIN(bm_nvil, BM_MAXVIL); i++) place_set(ST_VILLAGE, 3 + (int)(rr() % 2), BM_N / 2, BM_N / 2, 420);
     if (bm_gen >= 5) place_space();                                       // (worlds from now on: the spaceport, far out)
+    settle_max_r=bore_settle_index(sets,settle_order,nset);settle_index_n=nset;
     // the highways: the shortest network that reaches every town (Prim), and a few more for loops
     u8 in[NSET_MAX] = { 0 }; in[0] = 1;
     for (int k = 1; k < nset; k++) {
@@ -350,8 +354,18 @@ int bm_capital(void) { return 0; }
 
 // ---- a block ----
 static int set_at(int bx, int by) {
-    for (int i = 0; i < nset; i++) { int dx = bx - sets[i].x, dy = by - sets[i].y, r = sets[i].r; if (dx * dx + dy * dy <= r * r) return i; }
-    return 255;
+    // During generation the original list may still be growing.
+    if(settle_index_n!=nset){
+        for(int i=0;i<nset;i++){int dx=bx-sets[i].x,dy=by-sets[i].y,r=sets[i].r;if(dx*dx+dy*dy<=r*r)return i;}
+        return 255;
+    }
+    int hit=bore_settle_at(sets,settle_order,nset,settle_max_r,bx,by,0);
+#ifdef BORE_VERIFY_ROAD_INDEX
+    int linear=255;
+    for(int i=0;i<nset;i++){int dx=bx-sets[i].x,dy=by-sets[i].y,r=sets[i].r;if(dx*dx+dy*dy<=r*r){linear=i;break;}}
+    assert(hit==linear);
+#endif
+    return hit;
 }
 int bm_set_at(int bx, int by) { return set_at(bx, by); }
 /* Far classification needs the edited territory, not a second full lot

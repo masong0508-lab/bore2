@@ -6,6 +6,7 @@
 #include "bigmap.h"
 #define OUTINGS_IMPLEMENTATION
 #include "outings.h"
+#include "outing_links.h"
 #include "park_plan.h"
 #include <stdarg.h>
 extern void bm_hill_center(int bx,int by);
@@ -87,14 +88,14 @@ int bore_android_activity(int x,int y,int day,int slot,int minute,int funds,int 
     const Outing *o=outing_get(id);if(!o)return 0;
     int check=outing_check(id,g,2,minute,funds,rest,0);
     int values[BORE_ANDROID_ACTIVITY_FIELDS]={check,id,o->fee,o->energy,o->fun,o->social,o->food,o->rest,
-        o->skill,o->gain,(o->duration+11)/12,o->from*60,o->to*60};
+        o->skill,o->gain,(o->duration+11)/12,o->from*60,o->to*60,outing_link_social_gain(o->kind==OUT_COMMUNITY,o->social)};
     for(int i=0;i<BORE_ANDROID_ACTIVITY_FIELDS;i++)out[i]=values[i];
     return 1;
 }
 const char *bore_android_activity_text(int id,int field){
     const Outing *o=outing_get(id);
     if(field==2)return id>=OUT_OK&&id<=OUT_BUSY?outing_reason[id]:"Unavailable";
-    return !o?"":field==1?o->done:o->title;
+    return !o?"":field==1?o->done:field==3?o->desc:o->title;
 }
 
 /* Conservative cardinal block connectivity. Water blocks are traversable only

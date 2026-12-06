@@ -8,7 +8,7 @@ on:
         required: false
         default: ""
   push:
-    paths: ["ports/android/**", "tools/prepare_android_music.py", "tools/verify_android_package.py", "test/test_android_package.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/road_index.h", "test/road_index_test.c", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
+    paths: ["ports/android/**", "tools/prepare_android_music.py", "tools/verify_android_package.py", "test/test_android_package.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/road_index.h", "test/road_index_test.c", "src/settlement_index.h", "test/settlement_index_test.c", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/improve/coherent-world-release-pass-') }}
@@ -26,6 +26,8 @@ jobs:
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/landscape_test.c -o /tmp/landscape_test && /tmp/landscape_test
       - name: Verify indexed highway lookup against the original linear scan
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/road_index_test.c -o /tmp/road_index_test && /tmp/road_index_test
+      - name: Verify indexed settlement lookup and original ID tie priority
+        run: cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test
       - name: Verify window bounds and tile encoding
         run: cc -std=c99 -Wall -Wextra -Werror ports/android/test/window_math_test.c -o /tmp/window_math && /tmp/window_math
       - name: Exercise actual BORE 2 world generator through Android bridge

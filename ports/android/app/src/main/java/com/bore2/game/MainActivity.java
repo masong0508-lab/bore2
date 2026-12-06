@@ -604,7 +604,8 @@ public final class MainActivity extends Activity {
         int[] b=NativeWorld.activity(x,y,date,1,minute,funds,energy);
         if(!ActivityOpening.validEntry(a)||!ActivityOpening.validEntry(b)){notice("This venue no longer has scheduled activities");return;}
         StringBuilder info=new StringBuilder(tomorrow?"Tomorrow":"Today");
-        info.append("\n").append(calendarActivity(a)).append("\n").append(calendarActivity(b));
+        info.append("\n\n").append(calendarActivity(a)).append("\n").append(activityDetails(a))
+            .append("\n\n").append(calendarActivity(b)).append("\n").append(activityDetails(b));
         int[] route=NativeWorld.route(lifeX,lifeY,x,y);
         if(!LifeRules.validRoute(lifeX,lifeY,x,y,route)){
             info.append("\n\nNo local land route from here. Select the venue to plan a trip in stages.");
@@ -1378,13 +1379,21 @@ public final class MainActivity extends Activity {
                 funds=left;advanceTime(15);updateDetails();saveLife();notice(item==HomeSupplies.GROCERIES?"Groceries added":"Upgrade installed at your leased home");
             }).setNegativeButton("Cancel",null).show();
     }
+    private String activityDetails(int[] v){
+        String description=NativeWorld.activityText(v[ActivityOpening.ID],3);
+        String effects="Energy −"+v[3]+(v[7]>0?" (+"+v[7]+" recovery)":"")+
+            " · Fun +"+v[4]+" · Social +"+v[5]+(v[6]>0?" · Food +"+v[6]:"")+
+            "\n"+SKILL_NAMES[v[8]]+" +"+v[9];
+        int gain=ActivityOpening.contactGain(v);
+        return description+"\n"+effects+(gain>0?"\nPotential local contact gain: +"+gain:"");
+    }
     private void showActivities(){
         if(lifeX!=selectedX||lifeY!=selectedY){notice("Travel to this lot first");return;}
         if(requestVenueService(VenueRules.ACTIVITY))return;
         if(inInterior&&!atService(VenueRules.ACTIVITY))return;
         int[] a=NativeWorld.activity(lifeX,lifeY,weekday,0,minute,funds,energy);
         int[] b=NativeWorld.activity(lifeX,lifeY,weekday,1,minute,funds,energy);
-        if(a==null||b==null){notice("No scheduled venue activities on this lot");return;}
+        if(!ActivityOpening.validEntry(a)||!ActivityOpening.validEntry(b)){notice("No scheduled venue activities on this lot");return;}
         int[][] options={a,b};
         ActivityOpening.At offered=activityOpeningAt();
         int[] waits=new int[options.length];
@@ -1427,13 +1436,18 @@ public final class MainActivity extends Activity {
         if(lifeX!=selectedX||lifeY!=selectedY)return;
         if(VenueRules.supported(selectedLot())&&!atService(VenueRules.ACTIVITY))return;
         int[] v=NativeWorld.activity(lifeX,lifeY,weekday,slot,minute,funds,energy);
-        if(v==null||v[1]!=expected){notice("The venue schedule changed");return;}
+        if(!ActivityOpening.validEntry(v)||v[1]!=expected){notice("The venue schedule changed");return;}
         if(v[0]!=0){notice(NativeWorld.activityText(v[0],2));return;}
+        int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay;
+        java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?localEntries():null;
         funds-=v[2];energy=clamp100(energy-v[3]+v[7]);fun=clamp100(fun+v[4]);
         social=clamp100(social+v[5]);food=clamp100(food+v[6]);
         if(v[8]>=0&&v[8]<skills.length)skills[v[8]]=Math.min(4400,skills[v[8]]+v[9]);
-        advanceTime(v[10]);sessions=LifeRules.credit(sessions,1);updateDetails();saveLife();actionPose(selectedLot()==8?IndoorPose.EXERCISE:selectedLot()==27?IndoorPose.READ:IndoorPose.WORK,VenueRules.ACTIVITY);
-        notice(NativeWorld.activityText(v[1],1));
+        advanceTime(v[10]);sessions=LifeRules.credit(sessions,1);
+        MobileContacts.ActivityReward connection=before!=null&&startDay==lifeDay?
+            contacts.awardActivity(before,localEntries(),LifeRules.pack(lifeX,lifeY),lifeDay,minute,contactGain):null;
+        updateDetails();saveLife();actionPose(selectedLot()==8?IndoorPose.EXERCISE:selectedLot()==27?IndoorPose.READ:IndoorPose.WORK,VenueRules.ACTIVITY);
+        notice(NativeWorld.activityText(v[1],1)+(connection==null?"":" · "+resident(connection.key()).name+" +"+connection.gain()+" relationship"));
     }
     private void saveLife(){
         if(replacingLife)return;

@@ -27,10 +27,15 @@ final class ActivityOpening {
 
     static boolean validEntry(int[] activity) {
         return activity != null && activity.length > CLOSES &&
-                activity[ID] >= 0 && activity[ID] < 72 &&
+                activity[ID] >= 0 && activity[ID] < 96 &&
                 activity[2] >= 0 && activity[10] > 0 &&
                 activity[OPENS] >= 0 && activity[CLOSES] <= 1440 &&
                 activity[OPENS] < activity[CLOSES];
+    }
+
+    static int contactGain(int[] activity){
+        if(!validEntry(activity)||activity.length<14)return 0;
+        int gain=activity[13];return gain==3||gain==6?gain:0;
     }
 
     static Arrival arrival(int weekday, int minute, int blocks, int funds, int energy,

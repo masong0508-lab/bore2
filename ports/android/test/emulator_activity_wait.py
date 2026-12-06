@@ -116,9 +116,29 @@ def midweek_activity():
     print("Android Wednesday calendar and actual paid appended activity PASS")
 
 
+def tuesday_activity():
+    install_fixture(1, minute=495)
+    scroll_tap("Find places")
+    text_tap("Activity calendar")
+    tap(lambda s: "Soup kitchen" in s and "Recipe swap" in s, "Tuesday cafe calendar")
+    texts = [n.get("text", "") for n in nodes()]
+    assert any("Prepare simple meals for neighbors." in s and "Potential local contact gain: +6" in s for s in texts), texts
+    (OUT / "activity-tuesday-preview.png").write_bytes(adb("exec-out", "screencap", "-p"))
+    text_tap("Select venue")
+    scroll_tap("Activities")
+    before = wait_state(lambda s: s.get("insideLot") == 21 and s.get("roomCell", -1) >= 0 and s["roomCell"] != 155)
+    label = tap(lambda s: s.startswith("Soup kitchen") and "Ready" in s, "Tuesday community activity")
+    assert "$0" in label and "08:00–18:00" in label, label
+    joined = wait_state(lambda s: s.get("sessions") == 1)
+    expected = dict(before, minute=540, energy=62, food=100, fun=49, social=44, skill4=70, sessions=1)
+    assert joined == expected, (joined, expected)
+    print("Android Tuesday activity details and free community session PASS")
+
+
 def main():
     work_opening()
     midweek_activity()
+    tuesday_activity()
     calendar_preview()
     install_fixture()
     scroll_tap("Activities")

@@ -95,7 +95,32 @@ const Outing outing_table[OUT_N]={
     {"Science club","Explore simple classroom experiments.","A new discovery!",540,0,0,8,17,14,16,12,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
     {"School garden","Tend the school garden with neighbors.","The garden looks lovely!",480,0,0,9,17,18,18,24,0,0,OUT_COMMUNITY,OUT_SK_FARM,60},
     {"Star mapping","Make a chart of visible constellations.","A finished sky map!",480,7,0,10,21,10,22,12,0,0,OUT_LEARN,OUT_SK_LOGIC,90},
-    {"Model satellites","Build a small model satellite.","Ready for orbit!",600,11,1,11,19,18,24,14,0,0,OUT_LEARN,OUT_SK_CREAT,95}
+    {"Model satellites","Build a small model satellite.","Ready for orbit!",600,11,1,11,19,18,24,14,0,0,OUT_LEARN,OUT_SK_CREAT,95},
+    // Tuesday community program, appended IDs 72-95.
+    {"Soup kitchen","Prepare simple meals for neighbors.","The soup was shared!",540,0,1,8,18,18,14,25,12,0,OUT_COMMUNITY,OUT_SK_COOK,70},
+    {"Recipe swap","Share favorite recipes with the cafe club.","A new recipe to try!",420,5,0,10,19,9,18,20,12,3,OUT_LEARN,OUT_SK_COOK,50},
+    {"Reading buddies","Help a reader work through a story.","Another chapter read!",480,0,1,9,18,12,16,26,0,0,OUT_COMMUNITY,OUT_SK_CHAR,65},
+    {"Map room","Study historic maps of San Boreas.","Found a forgotten route!",540,0,0,10,19,10,18,12,0,0,OUT_LEARN,OUT_SK_LOGIC,75},
+    {"Team warmup","Guide a friendly group stretch.","The team is ready!",360,0,1,7,20,14,18,22,0,4,OUT_COMMUNITY,OUT_SK_BODY,45},
+    {"Agility course","Practice changes of direction and pace.","A sharper stride!",480,8,1,10,21,22,24,10,0,0,OUT_LEARN,OUT_SK_BODY,80},
+    {"Pool cleanup","Help put the pool area in order.","The pool looks great!",480,0,1,9,17,17,12,24,0,0,OUT_COMMUNITY,OUT_SK_CHAR,50},
+    {"Water games","Join a supervised team water game.","A splash of fun!",540,7,0,10,19,22,30,20,0,0,OUT_FUN,OUT_SK_BODY,60},
+    {"Cinema hosts","Help welcome visitors to the cinema.","Everyone found a seat!",420,0,1,11,20,14,12,25,0,0,OUT_COMMUNITY,OUT_SK_CHAR,60},
+    {"Film sound lab","Explore sound effects and film scores.","The scene sounds alive!",480,6,0,13,21,12,24,12,0,0,OUT_LEARN,OUT_SK_CREAT,80},
+    {"Harvest share","Sort produce for local households.","The harvest is shared!",540,0,1,7,17,22,12,26,0,0,OUT_COMMUNITY,OUT_SK_FARM,85},
+    {"Compost lesson","Learn how to improve garden soil.","Better soil for next season!",420,3,0,8,18,15,14,10,0,0,OUT_LEARN,OUT_SK_FARM,65},
+    {"Park hosts","Welcome visitors and explain the trails.","The park feels welcoming!",420,0,0,8,18,12,16,26,0,0,OUT_COMMUNITY,OUT_SK_CHAR,50},
+    {"Bird walk","Identify birds along the park paths.","A new bird spotted!",480,0,0,7,18,12,22,10,0,0,OUT_LEARN,OUT_SK_LOGIC,65},
+    {"Game helpers","Teach a newcomer the arcade games.","A new player joined!",420,0,1,11,20,12,22,24,0,0,OUT_COMMUNITY,OUT_SK_CHAR,55},
+    {"Score attack","Try a friendly high-score session.","A score to remember!",540,10,0,12,22,18,32,12,0,0,OUT_FUN,OUT_SK_FUN,75},
+    {"Gallery helpers","Prepare labels and help exhibition visitors.","The exhibit is ready!",480,0,1,10,17,16,12,26,0,0,OUT_COMMUNITY,OUT_SK_CHAR,65},
+    {"Print workshop","Design and make a simple art print.","A beautiful print!",540,11,0,10,18,15,22,10,0,0,OUT_LEARN,OUT_SK_CREAT,85},
+    {"Lounge hosts","Welcome guests and help set up the lounge.","The guests feel at home!",420,0,1,9,18,10,12,24,0,0,OUT_COMMUNITY,OUT_SK_CHAR,55},
+    {"Wellness tea","Enjoy a restful tea with the wellness club.","Rested and refreshed!",420,10,1,11,20,5,20,12,10,22,OUT_FUN,OUT_SK_FUN,30},
+    {"Peer tutors","Help another learner practice a lesson.","The class learned together!",480,0,0,8,17,14,16,26,0,0,OUT_COMMUNITY,OUT_SK_LOGIC,70},
+    {"Paper engineering","Build a strong paper bridge.","The bridge held!",540,0,0,9,17,16,22,10,0,0,OUT_LEARN,OUT_SK_CREAT,85},
+    {"Exhibit hosts","Explain science displays to visitors.","The visitors learned a lot!",480,0,1,10,19,14,18,26,0,0,OUT_COMMUNITY,OUT_SK_CHAR,70},
+    {"Orbit models","Compare miniature planetary orbits.","The model is complete!",600,9,0,11,20,16,24,12,0,0,OUT_LEARN,OUT_SK_LOGIC,95}
 };
 #endif
 static inline int outing_group(int lot,int street){int cue=scene_music_venue(lot);return street||cue<SC_VENUE_FIRST?-1:cue-SC_VENUE_FIRST;}

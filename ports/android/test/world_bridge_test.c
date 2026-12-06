@@ -53,7 +53,7 @@ int main(void){
     int cafe[BORE_ANDROID_INTERIOR_FIELDS];
     assert(bore_android_storeys(501,414)==1&&bore_android_place_interior(501,414,cafe,BORE_ANDROID_INTERIOR_FIELDS));
     assert(cafe[0]==LOT_CAFE&&cafe[2]*18+cafe[1]==155);
-    int opening[13];
+    int opening[BORE_ANDROID_ACTIVITY_FIELDS];
     for(int day=0;day<7;day++)for(int slot=0;slot<2;slot++){
         const Outing *event=outing_get(living_outing_index(0,slot,day));
         assert(event);
@@ -70,6 +70,10 @@ int main(void){
     assert(bore_android_activity(501,414,2,0,465,100,100,opening));
     assert(opening[0]==OUT_OK&&opening[1]==48&&opening[2]==6&&opening[10]==35&&opening[11]==420&&opening[12]==1140);
     assert(!strcmp(bore_android_activity_text(48,0),"Tea tasting"));
+    assert(bore_android_activity(501,414,1,0,480,100,100,opening));
+    assert(opening[0]==OUT_OK&&opening[1]==72&&opening[2]==0&&opening[10]==45&&opening[13]==6);
+    assert(!strcmp(bore_android_activity_text(72,3),"Prepare simple meals for neighbors."));
+    assert(bore_android_activity(501,414,1,1,600,100,100,opening)&&opening[1]==73&&opening[13]==3);
     bore_android_init(1234u);
     uint32_t route[BORE_ANDROID_ROUTE_MAX];
     assert(bore_android_route(x,y,x,y,route,BORE_ANDROID_ROUTE_MAX)==0);

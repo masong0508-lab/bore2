@@ -61,7 +61,14 @@ public final class LifePacingTest {
         check(!ActivityOpening.validEntry(new int[12]),"truncated entry");
         int[] bad=workshop.clone();bad[1]=48;check(ActivityOpening.validEntry(bad),"appended Wednesday activity");
         bad[1]=71;check(ActivityOpening.validEntry(bad),"last appended activity");
-        bad[1]=72;check(!ActivityOpening.validEntry(bad),"unknown activity");
+        bad[1]=72;check(ActivityOpening.validEntry(bad),"Tuesday activity");
+        bad[1]=95;check(ActivityOpening.validEntry(bad),"last Tuesday activity");
+        bad[1]=96;check(!ActivityOpening.validEntry(bad),"unknown activity");
+        int[] social=java.util.Arrays.copyOf(workshop,14);
+        social[13]=6;check(ActivityOpening.contactGain(social)==6,"native community contact gain");
+        social[13]=3;check(ActivityOpening.contactGain(social)==3,"native ordinary social gain");
+        social[13]=99;check(ActivityOpening.contactGain(social)==0,"bad gain rejected");
+        check(ActivityOpening.contactGain(workshop)==0,"short native payload has no contact reward");
         bad=workshop.clone();bad[11]=bad[12];check(!ActivityOpening.validEntry(bad),"invalid hours");
         Household h=new Household();
         int home=LifeRules.pack(500,500);

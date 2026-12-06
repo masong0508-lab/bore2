@@ -21,7 +21,7 @@ import sys
 symbols = {parts[2]: int(parts[0], 16) for line in Path(sys.argv[1]).read_text().splitlines()
            if len(parts := line.split()) == 3}
 addresses = [symbols["ds_outing_done"]]
-addresses += [symbols["ds_outing_result"] + index * 4 for index in range(24)]
+addresses += [symbols["ds_outing_result"] + index * 4 for index in range(32)]
 print(",".join(f"{address:x}" for address in addresses))
 PY
 )
@@ -37,19 +37,20 @@ import re
 import sys
 
 out = Path(sys.argv[1])
-rows = re.findall(r"^f[^:\r\n]*:((?:\s+-?\d+){25})\s*$", (out / "emulate.log").read_text(), re.M)
+rows = re.findall(r"^f[^:\r\n]*:((?:\s+-?\d+){33})\s*$", (out / "emulate.log").read_text(), re.M)
 if not rows:
     raise SystemExit("DS OUTING FAIL: emulator did not report the action results")
 done, *values = map(int, rows[-1].split())
 keys = ("clear_sidewalk", "queued", "wallet_queued", "entered_plot", "wallet_started",
         "starting_duration", "wallet_finished", "fun_finished")
 sides = {side: dict(zip(keys, values[index:index+8]))
-         for side, index in (("south", 0), ("north", 8), ("wednesday", 16))}
+         for side, index in (("south", 0), ("north", 8), ("wednesday", 16), ("tuesday", 24))}
 expected = dict(zip(keys, (1, 1, 100, 1, 82, 540, 82, 62)))
 midweek = dict(zip(keys, (1, 1, 100, 1, 86, 480, 86, 65)))
-if done != 1 or sides["south"] != expected or sides["north"] != expected or sides["wednesday"] != midweek:
+tuesday = dict(zip(keys, (1, 1, 100, 1, 95, 420, 95, 68)))
+if done != 1 or sides["south"] != expected or sides["north"] != expected or sides["wednesday"] != midweek or sides["tuesday"] != tuesday:
     raise SystemExit(f"DS OUTING FAIL: done={done}, {sides}")
 (out / "outing_results.json").write_text(json.dumps({"result": "PASS", "emulator": "melonDS",
-    "seed": 1234, "activity": "Baking workshop / Wednesday Pastry lab", "sides": sides}, indent=2) + "\n")
-print("DS OUTING PASS: north and south approaches retain old workshop; Wednesday pastry lab pays $14 once and finishes")
+    "seed": 1234, "activity": "Baking workshop / Wednesday Pastry lab / Tuesday Recipe swap", "sides": sides}, indent=2) + "\n")
+print("DS OUTING PASS: old north/south workshop, Wednesday pastry lab and Tuesday recipe swap all pay once and finish")
 PY

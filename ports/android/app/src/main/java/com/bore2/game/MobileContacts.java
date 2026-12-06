@@ -40,6 +40,34 @@ final class MobileContacts {
         e.day=day;e.minute=minute;e.count++;e.lastTopic=topic;e.affinity=Math.min(100,e.affinity+gain);
         return gain;
     }
+    record ActivityReward(int key,int gain){}
+    private boolean activityEligible(int key,int day,int minute){
+        if(!Household.validKey(key))return false;
+        Entry e=entries.get(key);
+        if(e==null)return entries.size()<64;
+        return e.affinity<100&&e.day<=day&&(e.day!=day||(e.count<3&&minute-e.minute>=30));
+    }
+    /** Award once to a real local resident who was free at both endpoints.
+     * The ordinary contact budget is shared; do not invent a conversation topic. */
+    ActivityReward awardActivity(java.util.List<ResidentSchedule.Entry> before,
+                                 java.util.List<ResidentSchedule.Entry> after,
+                                 int place,int day,int minute,int gain){
+        if(before==null||after==null||!Household.validKey(place)||day<0||
+                minute<0||minute>=1440||(gain!=3&&gain!=6))return null;
+        int best=-1;
+        for(ResidentSchedule.Entry a:before){
+            if(a==null||!MeetupPlan.available(a,a.home,place)||!activityEligible(a.home,day,minute))continue;
+            if(best>=0&&a.home>=best)continue;
+            for(ResidentSchedule.Entry b:after)if(MeetupPlan.available(b,a.home,place)){best=a.home;break;}
+        }
+        if(best<0)return null;
+        Entry e=entries.get(best);
+        if(e==null){e=new Entry();entries.put(best,e);}
+        int awarded=Math.min(100-e.affinity,gain);
+        if(e.day!=day)e.count=0;
+        e.day=day;e.minute=minute;e.count++;e.affinity+=awarded;
+        return new ActivityReward(best,awarded);
+    }
     String save(){StringBuilder s=new StringBuilder();for(Map.Entry<Integer,Entry> item:entries.entrySet()){
         Entry e=item.getValue();if(s.length()>0)s.append(';');s.append(item.getKey()).append(',').append(e.affinity).append(',').append(e.day).append(',').append(e.count).append(',').append(e.minute).append(',').append(e.lastTopic);
     }return s.toString();}
