@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "date": "2026-12-06",
+  "base_commit": "dc8e133b9a30955d9b280899eb9725ef706a76cf",
+  "source_sha256": {
+    "src/world.c": "0ded918d3a74609ee420fbd760c1f76dc0e218f74c9d5de8ec17191e560cfd86",
+    "test/projection_near.c": "83ac0b7f913f9e474208ee6c91f47fac054e5c8429e1d563bfcfc5516f77f976",
+    "src/roof_height_cache.h": "69dc9db5ab06a78cc3ed33ffae90713bd91c89f58b91d08e0e52006009d80b80",
+    "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+  },
+  "fix": "Release clipping/projecting/leaf-emission scratch before recursing; retain each parent midpoint pair until both children return.",
+  "preserved_current_main": "Lossless two-bit roof cache, its shift/bounds tests, all concurrent workflow/docs changes, and the strengthened 16384-byte SDK heap/stack gate are retained.",
+  "toolchain": {
+    "sdk": "PSn00bSDK 0.24",
+    "compiler": "mipsel-none-elf-gcc 12.3.0",
+    "compiler_sha256": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227",
+    "emulator": "DuckStation regtest 0.1-5570-ga003832e with OpenBIOS",
+    "emulator_branch_commit": "7c00548cfc3279e834b3443326a5fda749fcb2c7",
+    "emulator_sha256": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087"
+  },
+  "gcc_stack_frame_bytes": {
+    "baseline": {
+      "nc_piece": 424,
+      "nc_quad": 64,
+      "draw_layer": 480,
+      "world_draw": 320
+    },
+    "fixed": {
+      "nc_piece": 128,
+      "nc_piece_action": 384,
+      "nc_quad": 64,
+      "draw_layer": 480,
+      "world_draw": 320
+    },
+    "measurement_base_commit": "dc8e133b9a30955d9b280899eb9725ef706a76cf",
+    "method": "GCC -fstack-usage on baseline and repaired world.c with the native taxi build flags"
+  },
+  "rendering_preserved": {
+    "maximum_subdivision_depth": 8,
+    "exact_packet_streams": 576,
+    "full_depth_events": 848,
+    "packet_comparison": "All GPU words, normalized ordering links and budget/depth counters match the pre-fix implementation.",
+    "depth_four_mutation": "FAIL as expected against the packet goldens.",
+    "other_limits": "Subdivision thresholds, piece budget, packet capacity and memory gates unchanged."
+  },
+  "combined_validation": {
+    "memory_gate_unit_tests": {
+      "result": "PASS",
+      "tests": 4,
+      "command": "python3 test/test_ps1_stack_headroom.py"
+    },
+    "roof_cache": {
+      "result": "PASS",
+      "shifts": 6561,
+      "layers": 6,
+      "height_range": [
+        0,
+        3
+      ],
+      "padding_and_bounds": true
+    },
+    "host_projection": {
+      "command": "bash test/projection_regression.sh",
+      "result": "PASS",
+      "near_corner_checks": 4860,
+      "near_far_corner_checks": 4860,
+      "packet_streams": 576
+    },
+    "native_taxi": {
+      "result": "PASS",
+      "ram_bytes": 2097152,
+      "cases": {
+        "base_exact": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "base_short": {
+          "travelled": 0,
+          "balance": 19,
+          "moved": 0,
+          "arrived_near_selected_town": 0
+        },
+        "quiet_bus_hero": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "warm_bus_hero_short": {
+          "travelled": 0,
+          "balance": 20,
+          "moved": 0,
+          "arrived_near_selected_town": 0
+        },
+        "warm_bus_hero_exact": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "god_ticket": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        }
+      },
+      "resident_end": "0x1fba64",
+      "free_for_sdk_heap_and_stack_bytes": 17820,
+      "minimum_required_bytes": 16384,
+      "invalid_execution_messages": 0
+    },
+    "standard_playable_build": {
+      "result": "PASS",
+      "image": "BORE2.chd",
+      "build_type": "Release",
+      "extra_c_flags": "",
+      "soundtrack_candidate_override": "",
+      "default_song_count": 126,
+      "fixture_boot_overrides": false,
+      "ram_bytes": 2097152,
+      "emulator_vblanks": 3500,
+      "real_controller_input": [
+        "2300: Cross (title to menu)",
+        "2800: Cross (Story Mode to Pick a Mode)"
+      ],
+      "final_ram": {
+        "state": 38,
+        "frame": 464,
+        "title_t": 328,
+        "md_t": 136,
+        "md_sel": 0
+      },
+      "resident_end": "0x1facec",
+      "static_headroom_bytes": 21268,
+      "minimum_required_bytes": 16384,
+      "artifacts": {
+        "bore2.bin": {
+          "bytes": 33511296,
+          "sha256": "4b0294ad801bcca6374f38b0a38e7d911a090859d89e28b289ac34503e0732c7"
+        },
+        "bore2.cue": {
+          "bytes": 68,
+          "sha256": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85"
+        },
+        "BORE2.chd": {
+          "bytes": 25090125,
+          "sha256": "150858d189e2b57baa6aeddae549f6162bb4c2c956700161ce401985902e5b52"
+        },
+        "bore2.elf": {
+          "bytes": 4289508,
+          "sha256": "6a709c88cdae91f19b1be89ecc5dfa06dc278c114ba61954392d4d7b66f08fb4"
+        }
+      },
+      "limits": "Basic boot and two real controller transitions; emulator, not physical hardware."
+    }
+  },
+  "prior_stack_only_evidence": {
+    "base_commit": "8b053f9ff473ce8762fda788b5289c8162fb8566",
+    "scope": "8b053f9 plus the same stack-lifetime repair, before concurrent roof-cache integration. These measurements are not combined-tree FPS or house-replay results.",
+    "reproduction": {
+      "baseline_native_taxi": "FAIL: title 100% freeze, invalid execution at 0x060c7e00, zero completed taxi cases",
+      "sdk_cd_heap_bytes": 6144,
+      "baseline_heap_end": "0x801ff5a0",
+      "same_address_diagnostic": "Changing only four compiled depth-limit immediates from 8 to 4 restored all six taxi cases. Diagnostic only; not shipped."
+    },
+    "native_validation": {
+      "ram_bytes": 2097152,
+      "taxi": {
+        "command": "bash test/native_taxi_smoke.sh ps1 OUT",
+        "result": "PASS",
+        "controller_purchase_cases": 6,
+        "correct_fares_and_destinations": true
+      },
+      "moving_house": {
+        "command": "bash test/ps1_house_motion_visual.sh OUT",
+        "result": "PASS",
+        "screenshots": 53,
+        "temporal_bursts": 2,
+        "large_isolated_flash_candidates": 0
+      },
+      "city": {
+        "command": "bash test/ps1_stream_motion.sh OUT",
+        "result": "PASS",
+        "mean_emulated_fps": 12.58,
+        "baseline_ci_mean_emulated_fps": 12.79,
+        "baseline_ci_run": "https://github.com/masong0508-lab/bore2/actions/runs/47712731445",
+        "window_crossings": 4,
+        "temporal_bursts": 9,
+        "packet_overflow_frames": 0,
+        "denied_packet_allocations": 0,
+        "flash_candidates": 0,
+        "local_switch_candidates": 0
+      }
+    },
+    "taxi_elf_memory": {
+      "baseline_text_bytes": 1156652,
+      "fixed_text_bytes": 1156768,
+      "data_bytes_unchanged": 12604,
+      "bss_bytes_unchanged": 853512,
+      "fixed_resident_end": "0x1fddec",
+      "static_headroom_bytes": 8724,
+      "unchanged_static_minimum_bytes": 8192
+    },
+    "artifact_status": "Earlier 8b053f9-based downloads are superseded by the dc8e133-based combined image."
+  },
+  "limitations": [
+    "Results use DuckStation/OpenBIOS, not physical PS1 hardware.",
+    "The earlier stack-only city run measured 12.58 FPS versus 12.79 in its published baseline, about 1.6% lower. Combined-tree FPS and house motion were not remeasured; no 30 FPS or performance-improvement claim.",
+    "Combined-source validation covers packet equivalence, memory/cache gates, six native taxi cases, and normal CHD boot/menu input. Finite routes cannot establish every gameplay path or all flicker/stack peaks.",
+    "The static free-memory figure also contains SDK heap allocations; it is not measured free stack."
+  ]
+}

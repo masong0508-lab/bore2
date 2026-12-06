@@ -1638,18 +1638,22 @@ static void nc_put(const XV *a, const XV *b, const XV *c, const XV *d, const NV 
         xv_link(q, 8, otz);
     }
 }
-static void nc_piece(const NV *p0, const NV *p1, const NV *p2, const NV *p3, int depth) {   // the piece with these corners, round: (0,0) (1,0) (1,1) (0,1)
+/* Clip/project a piece and either emit it or choose its split axis. Keep
+ * these temporary polygon buffers out of the recursive call chain: the
+ * stock PS1's SDK CD heap shares the remaining RAM with the normal stack.
+ * Return 0 when finished, 1 to split along s, or 2 to split along t. */
+static __attribute__((noinline)) int nc_piece_action(const NV *p0, const NV *p1, const NV *p2, const NV *p3, int depth) {
     NV o_[5]; const NV *o[5] = { p0, p1, p2, p3 }; const NV *const P[4] = { p0, p1, p2, p3 };
     int n = 4, behind = (p0->z < NC_Z) + (p1->z < NC_Z) + (p2->z < NC_Z) + (p3->z < NC_Z);
-    if (behind == 4) return;                                                                  // all behind the plane
-    if (behind) { n = nc_clip(P, o_); if (n < 3) return; for (int i = 0; i < n; i++) o[i] = &o_[i]; }   // (all in front: the corners as they are)
+    if (behind == 4) return 0;                                                                // all behind the plane
+    if (behind) { n = nc_clip(P, o_); if (n < 3) return 0; for (int i = 0; i < n; i++) o[i] = &o_[i]; }   // (all in front: the corners as they are)
     int x0 = 1 << 20, x1 = -(1 << 20), y0 = 1 << 20, y1 = -(1 << 20), zlo = 1 << 30, zhi = 0;
     for (int i = 0; i < n; i++) {
         int sx = o[i]->sx, sy = o[i]->sy, z = o[i]->z;
         if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
         if (z < zlo) zlo = z; if (z > zhi) zhi = z;
     }
-    if (x1 < 0 || x0 >= SCREEN_W || y1 < 0 || y0 >= SCREEN_H) return;                         // off the screen
+    if (x1 < 0 || x0 >= SCREEN_W || y1 < 0 || y0 >= SCREEN_H) return 0;                       // off the screen
     int sw = x1 - x0, sh = y1 - y0;
     int big = sw > NC_BIGW || sh > NC_BIGH || x0 < -1000 || x1 > 1000 || y0 < -1000 || y1 > 1000;   // too big for the GPU to draw (a polygon over 1023 wide or 511 tall is dropped; its corners must be inside +-1024)
     int warp = 0;   // a textured piece running away from the eye: it would swim (the PlayStation maps a quad flat, not in perspective)
@@ -1675,13 +1679,10 @@ static void nc_piece(const NV *p0, const NV *p1, const NV *p2, const NV *p3, int
         } else {     // (the texture warp: cut across the way the depth changes, so a piece's depth range shrinks fastest: fewer pieces for the same accuracy)
             ls = ABS(p1->z - p0->z) + ABS(p2->z - p3->z); lt = ABS(p3->z - p0->z) + ABS(p2->z - p1->z);
         }
-        NV m0, m1;
-        if (ls >= lt) { nc_mid(&m0, p0, p1); nc_mid(&m1, p3, p2); nc_piece(p0, &m0, &m1, p3, depth + 1); nc_piece(&m0, p1, p2, &m1, depth + 1); }
-        else { nc_mid(&m0, p0, p3); nc_mid(&m1, p1, p2); nc_piece(p0, p1, &m1, &m0, depth + 1); nc_piece(&m0, &m1, p2, p3, depth + 1); }
-        return;
+        return ls >= lt ? 1 : 2;
     }
-    if (sw > NC_BIGW + 100 || sh > NC_BIGH + 40) return;                                       // (split as far as it goes and still too big: leave it)
-    if ((AB_SKIP & 16) && (x0 < -1024 || x1 > 1023 || y0 < -1024 || y1 > 1023)) return;
+    if (sw > NC_BIGW + 100 || sh > NC_BIGH + 40) return 0;                                     // (split as far as it goes and still too big: leave it)
+    if ((AB_SKIP & 16) && (x0 < -1024 || x1 > 1023 || y0 < -1024 || y1 > 1023)) return 0;
     XV v[5];
     for (int i = 0; i < n; i++) { v[i].x = (short)o[i]->sx; v[i].y = (short)o[i]->sy; v[i].z = o[i]->z; }
     if (n == 3) nc_put(&v[0], &v[1], &v[2], &v[2], o[0], o[1], o[2], o[2]);
@@ -1689,6 +1690,16 @@ static void nc_piece(const NV *p0, const NV *p1, const NV *p2, const NV *p3, int
         nc_put(&v[0], &v[1], &v[3], &v[2], o[0], o[1], o[3], o[2]);
         if (n == 5) nc_put(&v[0], &v[3], &v[4], &v[4], o[0], o[3], o[4], o[4]);
     }
+    return 0;
+}
+static void nc_piece(const NV *p0, const NV *p1, const NV *p2, const NV *p3, int depth) {   // the piece with these corners, round: (0,0) (1,0) (1,1) (0,1)
+    int split = nc_piece_action(p0, p1, p2, p3, depth);
+    if (!split) return;
+    /* Each parent retains only its own midpoint pair until both children
+     * finish. No child references the action helper's expired scratch. */
+    NV m0, m1;
+    if (split == 1) { nc_mid(&m0, p0, p1); nc_mid(&m1, p3, p2); nc_piece(p0, &m0, &m1, p3, depth + 1); nc_piece(&m0, p1, p2, &m1, depth + 1); }
+    else { nc_mid(&m0, p0, p3); nc_mid(&m1, p1, p2); nc_piece(p0, p1, &m1, &m0, depth + 1); nc_piece(&m0, &m1, p2, p3, depth + 1); }
 }
 // a quad given as its corners a b / c d (world space), a colour and a texel for each, cut and drawn by the above
 static void nc_quad(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVECTOR *d, const u32 *col, int tex, u16 tpage, u16 clut, const u32 *uv, int cull) {

@@ -4,6 +4,8 @@
 
 **Rendering continuity repairs (2026-12-06):** [Seven reproduced fixes across PS1/Dreamcast, DS/DSi and Android, including a PS1 startup memory collision, with native captures and regression results](docs/RENDER_CONTINUITY_2026-12-06.md).
 
+**PS1 recursive-stack reduction (2026-12-06):** Near-renderer recursive frames shrink from 424 to 128 bytes while preserving depth-eight detail and 576 exact GPU packet streams. Native taxi and normal boot pass with the packed roof cache and strengthened 16 KiB memory gate. The earlier stack-only city replay measured 12.58 FPS versus 12.79; combined-build FPS has not been measured. [Validation record](docs/evidence/ps1-stack-lifetime-2026-12-06.json).
+
 
 The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by the GBA game's own buildLook), the items
 (the GBA's textured boxes), the 40x40 lots, 103 wallpapers and all 33 jukebox songs are on the disc.
