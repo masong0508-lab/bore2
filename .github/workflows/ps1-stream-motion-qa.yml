@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "src/world.c"
+      - "src/roof_height_cache.h"
+      - "test/roof_height_cache_test.c"
       - "src/bigmap.h"
       - "src/world_stream_models.h"
       - "src/gfx.c"
@@ -35,6 +37,7 @@ on:
       - "test/ps1_stream_motion*"
       - "test/ps1_frame_flash.py"
       - "test/ps1_stack_headroom.py"
+      - "test/test_ps1_stack_headroom.py"
       - "test/taxi_fare_test.py"
       - "test/native_taxi_smoke.sh"
       - "CMakeLists.txt"
@@ -48,6 +51,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the PS1 SDK heap and render-stack memory gate
+        run: python3 test/test_ps1_stack_headroom.py
+      - name: Verify lossless roof cache packing and streaming shifts
+        run: cc -O2 -std=c11 -Wall -Wextra -Werror -Isrc test/roof_height_cache_test.c -o /tmp/roof_height_cache && /tmp/roof_height_cache
       - name: Verify actual fare traits against the console map purchase handler
         run: python3 test/taxi_fare_test.py
       - name: Restore PS1 compiler and OpenBIOS emulator

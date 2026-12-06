@@ -1,0 +1,42 @@
+{
+  "result": "PASS",
+  "port": "ps1",
+  "cases": {
+    "base_exact": {
+      "travelled": 1,
+      "balance": 0,
+      "moved": 1,
+      "arrived_near_selected_town": 1
+    },
+    "base_short": {
+      "travelled": 0,
+      "balance": 19,
+      "moved": 0,
+      "arrived_near_selected_town": 0
+    },
+    "quiet_bus_hero": {
+      "travelled": 1,
+      "balance": 0,
+      "moved": 1,
+      "arrived_near_selected_town": 1
+    },
+    "warm_bus_hero_short": {
+      "travelled": 0,
+      "balance": 20,
+      "moved": 0,
+      "arrived_near_selected_town": 0
+    },
+    "warm_bus_hero_exact": {
+      "travelled": 1,
+      "balance": 0,
+      "moved": 1,
+      "arrived_near_selected_town": 1
+    },
+    "god_ticket": {
+      "travelled": 1,
+      "balance": 0,
+      "moved": 1,
+      "arrived_near_selected_town": 1
+    }
+  }
+}

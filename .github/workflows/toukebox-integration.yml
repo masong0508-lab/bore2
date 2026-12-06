@@ -91,6 +91,7 @@ jobs:
           sudo chmod -R a+rx /opt/mipsel /opt/psn00bsdk
       - name: Compile full game and verify selected bank
         run: |
+          set -euo pipefail
           export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
           P="$PWD/candidate-package/port-candidate/ps1"
           cmake --preset default -DBORE_TOUKEBOX_PS1="$P"

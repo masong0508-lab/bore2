@@ -2,7 +2,7 @@
 
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).
 
-**Rendering continuity repairs (2026-12-06):** [Six reproduced fixes across PS1/Dreamcast, DS/DSi and Android, with native captures and regression results](docs/RENDER_CONTINUITY_2026-12-06.md).
+**Rendering continuity repairs (2026-12-06):** [Seven reproduced fixes across PS1/Dreamcast, DS/DSi and Android, including a PS1 startup memory collision, with native captures and regression results](docs/RENDER_CONTINUITY_2026-12-06.md).
 
 
 The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by the GBA game's own buildLook), the items

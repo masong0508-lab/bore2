@@ -6,9 +6,9 @@ Established 2026-11-21. Companion to [OPEN_WORLD_LIFE_SIM_ROADMAP.md](OPEN_WORLD
 
 ## Rendering continuity checkpoint — 2026-12-06
 
-[Six reproduced defects are repaired](RENDER_CONTINUITY_2026-12-06.md): scaled PS1/Dreamcast projection disagreement, zero-depth near-plane intersections, DS detached-building cutaways, DS pool-deck origins, Android invisible collidable trees and Android finite-scene camera coverage. The record includes regression commands, native PS1/DS evidence, offscreen production GLES captures and explicit coverage limits. QA-009 is **PARTIALLY ADDRESSED**, not closed.
+[Seven reproduced defects are repaired](RENDER_CONTINUITY_2026-12-06.md): scaled PS1/Dreamcast projection disagreement, zero-depth near-plane intersections, a PS1 renderer/SDK heap collision during startup, DS detached-building cutaways, DS pool-deck origins, Android invisible collidable trees and Android finite-scene camera coverage. The record includes regression commands, native PS1/DS evidence, offscreen production GLES captures and explicit coverage limits. QA-009 is **PARTIALLY ADDRESSED**, not closed. The PS1 memory repair preserves all roof corners while recovering 9,720 bytes of cache storage; the previously crashing native taxi replay now completes all six cases.
 
-The current PS1 stock-timing 2 MiB replay confirms QA-001 remains **OPEN**: 12.79 mean emulated FPS over four world-window crossings. It passed packet-overflow and sampled temporal checks; this does not establish a performance improvement or hardware frame rate.
+The final PS1 stock-timing 2 MiB replay confirms QA-001 remains **OPEN**: 12.64 mean emulated FPS over four world-window crossings, compared with 12.89 on the pre-fix route. It passed packet-overflow and sampled temporal checks; this is not a performance improvement or hardware frame rate.
 
 ## Recorded quality checkpoint — 2026-11-21 (PR #3)
 
@@ -71,7 +71,7 @@ The DS pass fixes the roof over the Man Base's intentionally open upstairs stair
 
 | ID | Priority | Candidate issue | Evidence / proper current status | Required verification |
 |---|---|---|---|---|
-| QA-001 | P1 | PS1 city can run below target frame rate | OPEN: [2026-12-06 stock-timing replay](RENDER_CONTINUITY_2026-12-06.md) measured 12.79 mean emulated FPS on 2 MiB over four window crossings. Historical profiles describe different scenes. | Matched before/after 2 MB/8 MB runs, p95/p99 frame times, geometry/packet/RAM logs and hardware validation. |
+| QA-001 | P1 | PS1 city can run below target frame rate | OPEN: [2026-12-06 stock-timing replay](RENDER_CONTINUITY_2026-12-06.md) measured 12.64 mean emulated FPS on 2 MiB over four window crossings; pre-fix route 12.89. Historical profiles describe different scenes. | Matched before/after 2 MB/8 MB runs, p95/p99 frame times, geometry/packet/RAM logs and hardware validation. |
 | QA-002 | P2 | PS1 close-floor and wall texture warping | Open in ROADMAP.md but later PS1_PERFORMANCE.md records better near-camera texture cutting. FIXED-REVERIFY; may be residual. | Fixed-camera strict/normal/helper shots, moving tile-by-tile. |
 | QA-003 | P1 | Inaccessible fixtures, cramped flats, upper-floor reachability blind spots | ROADMAP.md records remaining narrow flats, inaccessible upper-floor audit counts and some venue items; recent housing rounds fix much earlier overlap. HISTORICAL. | Test all lot archetypes, facings and advertised floors using room reachability and interactive object use. |
 | QA-004 | P1 | DS missing room furniture, green floor bleed, wall seams | DSI_ROADMAP.md D86 reports polygon-budget/item fallback and floor z-fight fixes with 30 fps capture. FIXED-REVERIFY, not a newly confirmed bug. | Repeat same D86+ native scenes; add explicit save/flow regressions marked unrun in those notes. |

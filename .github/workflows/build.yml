@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Verify the PS1 SDK heap and render-stack memory gate
+        run: python3 test/test_ps1_stack_headroom.py
       - name: Verify native Build Mode hint bounds and controller glyphs
         run: bash test/build_ui_hints_test.sh
       - name: Verify trait-adjusted taxi affordability and exact payment
@@ -72,6 +74,8 @@ jobs:
         run: cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/neighborhood_life_test.c -o /tmp/neighborhood_life && /tmp/neighborhood_life
       - name: Verify shared capped roof profiles
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/roof_profile_test.c -o /tmp/roof_profile && /tmp/roof_profile
+      - name: Verify lossless roof cache packing and streaming shifts
+        run: cc -O2 -std=c11 -Wall -Wextra -Werror -Isrc test/roof_height_cache_test.c -o /tmp/roof_height_cache && /tmp/roof_height_cache
       - name: Verify compact L-house skyline geometry cache
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/house_shape_test.c -o /tmp/house_shape && /tmp/house_shape
       - name: Verify near/far house footprint edges match generated inclusive walls
@@ -139,6 +143,12 @@ jobs:
         run: |
           export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH PSN00BSDK_LIBS=/opt/psn00bsdk/lib/libpsn00b
           cmake --preset default && cmake --build build --target chd base_chd packs
+      - name: Require room for the SDK heap and render stack on a stock PS1
+        run: |
+          set -euo pipefail
+          export PATH=/opt/mipsel/bin:$PATH
+          mipsel-none-elf-nm --defined-only --print-size build/bore2.elf > build/resident-symbols.txt
+          python3 test/ps1_stack_headroom.py build/resident-symbols.txt | tee build/resident-memory.txt
       - name: Memory report (what the game's RAM goes on)
         continue-on-error: true
         run: |

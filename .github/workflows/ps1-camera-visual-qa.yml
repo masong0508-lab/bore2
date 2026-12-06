@@ -10,6 +10,8 @@ on:
       - "src/gfx.c"
       - "src/gfx.h"
       - "src/world.c"
+      - "src/roof_height_cache.h"
+      - "test/roof_height_cache_test.c"
       - "src/bigmap.h"
       - "src/far.c"
       - "src/voxel.c"

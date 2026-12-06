@@ -20,6 +20,7 @@
 #include "frame_render_policy.h"
 #include "world_stream_models.h"
 #include "world_surface.h"
+#include "roof_height_cache.h"
 #include "nature.h"
 #include "island.h"
 #include "save.h"
@@ -2466,11 +2467,11 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
 // its distance in from the footprint's edge (chessboard distance for a HIP roof, across the short side for a GABLE, none
 // for FLAT), capped so a big building levels off. Eaves overhang the walls; gable ends are filled with plaster walls.
 // (packed: a corner's height is 0..3, a tile is under a roof or not; 5 storeys of each as bytes were 65 KB)
-#define RHW ((MW + 2) / 2)
-static u8 roofH[NLEVELS][MH + 1][RHW];           // corner heights, in pitch steps: a nibble each (the low nibble is the even X)
+#define RHW BORE_ROOF_HEIGHT_BYTES(MW + 1)
+static u8 roofH[NLEVELS][MH + 1][RHW];           // exact 0..3 pitch steps: two bits per corner, all storeys retained
 static u32 roofM[NLEVELS][MH][(MW + 31) / 32];   // 1: this tile is under the roof of storey l (a bit each, as lvl_edge)
-static inline int rh_get(int l, int X, int Y) { return (roofH[l][Y][X >> 1] >> ((X & 1) << 2)) & 15; }
-static inline void rh_set(int l, int X, int Y, int h) { u8 *p = &roofH[l][Y][X >> 1]; int s = (X & 1) << 2; *p = (u8)((*p & ~(15 << s)) | (h << s)); }
+static inline int rh_get(int l, int X, int Y) { return bore_roof_height_get(roofH[l][Y], X); }
+static inline void rh_set(int l, int X, int Y, int h) { bore_roof_height_set(roofH[l][Y], X, h); }
 static inline int rm_get(int l, int x, int y) { return (roofM[l][y][x >> 5] >> (x & 31)) & 1; }
 static inline void rm_set(int l, int x, int y) { roofM[l][y][x >> 5] |= 1u << (x & 31); }
 static u8 bld[MH][MW];                             // the building each ground tile belongs to (0: outdoors)
@@ -2719,7 +2720,7 @@ static void bits_shift(u32 (*rows)[(MW + 31) / 32], int dx, int dy) {
 static void roof_shift(int dx, int dy) {
     bld_gen++;
     for (int l = 0; l < NLEVELS; l++) {
-        shift2d(&roofH[l][0][0],RHW,(CITY_TILES+2)/2,CITY_TILES+1,dx/2,dy,0);   // (whole blocks of 16 tiles: 8 bytes of nibbles)
+        bore_roof_height_shift(&roofH[l][0][0],RHW,CITY_TILES+1,CITY_TILES+1,dx,dy);
         bits_shift(roofM[l], dx, dy);
         if (l) {
             bits_shift(lvl_edge[l], dx, dy);

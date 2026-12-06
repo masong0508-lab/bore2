@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-06",
+  "base_commit": "7a593ac8532e79135169650ea396f7c06bc9ff95",
+  "projection_fix_commit": "8b053f9ff473ce8762fda788b5289c8162fb8566",
+  "final_snapshot": "projection fix plus lossless packed roof cache and 16 KiB static heap/stack guard",
+  "source_sha256": {
+    "src/far.c": "65b8023eb533bd53d7bf97f675d41e206f77ac25141580f3230c3c02ad261012",
+    "src/world.c": "1b75c6f198abbb578e202757a6fb5f29b3325615eb2ea89f7857dc8f01ad2657",
+    "src/roof_height_cache.h": "69dc9db5ab06a78cc3ed33ffae90713bd91c89f58b91d08e0e52006009d80b80",
+    "src/main.c": "ebf9e1f3a21b197406969b1365e4a1ce5b440adb7dc2f907b38bd3c53b936401",
+    "test/native_taxi_smoke.sh": "5999cdf0c9cec6d4ad5f92c5674538b1659c37cf4ad4a0101c650c17835f5f29",
+    "test/ps1_stream_motion.sh": "9c7af05ad1bd98c06b95196a83b9f25d35372c15daf51e248e5058d1ee578006",
+    "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+  },
+  "environment": {
+    "psn00bsdk": "0.24",
+    "compiler": "mipsel-none-elf GCC 12.3.0",
+    "runner": "DuckStation 0.1-5570-ga003832e-dirty, OpenBIOS",
+    "ram_bytes": 2097152,
+    "timing": "default; no AB_LOCK or AB_NOSHED",
+    "content": "unchanged 126-track cache; full input key and output SHA256 values verified before reuse",
+    "known_startup_notice": "Not patching fast boot, as BIOS is not patch compatible."
+  },
+  "taxi": {
+    "before": {
+      "baseline_result": "500-second emulator timeout; corrupt cached directory captured at vblank 1154",
+      "projection_only_result": "six cases remain zero; invalid jump 0x060c7e00 in first title frame",
+      "projection_only_resident_free_bytes": 8836,
+      "projection_only_heap_span_bytes": 6176
+    },
+    "after": {
+      "result": "PASS",
+      "six_cases": {
+        "base_exact": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "base_short": {
+          "travelled": 0,
+          "balance": 19,
+          "moved": 0,
+          "arrived_near_selected_town": 0
+        },
+        "quiet_bus_hero": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "warm_bus_hero_short": {
+          "travelled": 0,
+          "balance": 20,
+          "moved": 0,
+          "arrived_near_selected_town": 0
+        },
+        "warm_bus_hero_exact": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "god_ticket": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        }
+      },
+      "memory": {
+        "resident_end": "0x1fb9f4",
+        "resident_free_bytes": 17932,
+        "sdk_heap_payload_bytes": 6144,
+        "sdk_heap_peak_payload_bytes": 6144,
+        "sdk_heap_span_with_headers_bytes": 6176,
+        "sdk_heap_start": "0x801fb9f8",
+        "sdk_heap_end": "0x801fd218",
+        "untouched_heap_to_stack_gap_bytes": 6152,
+        "lowest_observed_stack_write": "0x1fea20",
+        "observed_stack_bytes_below_0x1ffff0": 5584,
+        "cached_directory_matches_iso": true,
+        "invalid_code_messages": 0,
+        "runtime_exception_messages": 0,
+        "ram_bytes": 2097152,
+        "source_hashes_still_match": true
+      }
+    },
+    "representative_before": "ps1-startup-before.png",
+    "representative_after": "ps1-startup-after.png",
+    "capture": "same harness frame_103004.png"
+  },
+  "stock_city": {
+    "baseline": {
+      "result": "PASS",
+      "live_frames": 1175,
+      "live_vblanks": 5466,
+      "mean_emulated_fps": 12.89,
+      "mean_cpu_hblanks": 1116.31,
+      "mean_world_hblanks": 850.14,
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 231,
+      "packet_overflow_frames": 0,
+      "packet_allocations_denied": 0,
+      "peak_packet_bytes": 48904,
+      "captures": 225,
+      "flash_candidates": 0,
+      "local_switch_candidates": 0,
+      "identical_adjacent_frames": 170
+    },
+    "projection_only": {
+      "result": "PASS",
+      "live_frames": 1166,
+      "live_vblanks": 5464,
+      "mean_emulated_fps": 12.79,
+      "mean_cpu_hblanks": 1122.64,
+      "mean_world_hblanks": 847.95,
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 230,
+      "packet_overflow_frames": 0,
+      "packet_allocations_denied": 0,
+      "peak_packet_bytes": 50944,
+      "captures": 225,
+      "flash_candidates": 0,
+      "local_switch_candidates": 0,
+      "identical_adjacent_frames": 169
+    },
+    "final": {
+      "result": "PASS",
+      "live_frames": 1152,
+      "live_vblanks": 5465,
+      "mean_emulated_fps": 12.64,
+      "mean_cpu_hblanks": 1138.78,
+      "mean_world_hblanks": 860.43,
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 321,
+      "packet_overflow_frames": 0,
+      "packet_allocations_denied": 0,
+      "peak_packet_bytes": 50160,
+      "captures": 225,
+      "flash_candidates": 0,
+      "local_switch_candidates": 0,
+      "identical_adjacent_frames": 170
+    },
+    "final_memory": {
+      "resident_end": "0x1fb6dc",
+      "resident_free_bytes": 18724,
+      "sdk_heap_payload_bytes": 6144,
+      "sdk_heap_peak_payload_bytes": 6144,
+      "sdk_heap_span_with_headers_bytes": 6176,
+      "sdk_heap_start": "0x801fb6e0",
+      "sdk_heap_end": "0x801fcf00",
+      "untouched_heap_to_stack_gap_bytes": 6960,
+      "lowest_observed_stack_write": "0x1fea30",
+      "observed_stack_bytes_below_0x1ffff0": 5568,
+      "cached_directory_matches_iso": true,
+      "invalid_code_messages": 0,
+      "runtime_exception_messages": 0,
+      "ram_bytes": 2097152,
+      "source_hashes_still_match": true
+    },
+    "visual_review": "All five anchors reviewed; roofs, roads, and interior cutaways remain coherent.",
+    "representative": "ps1-city-4600.png"
+  },
+  "limits": [
+    "Emulated results, not physical hardware FPS.",
+    "The final replay is slower than baseline; no FPS improvement claimed.",
+    "Finite route and burst coverage do not prove absence of all flicker or all possible stack peaks."
+  ]
+}
