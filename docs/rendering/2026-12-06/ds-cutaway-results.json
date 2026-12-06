@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "method": "native melonDS fixed-camera replay plus production floor/wall host checks",
+  "frames": [
+    {
+      "frame": 450,
+      "phase": 0,
+      "top_storey": 1,
+      "controlled_building": 0,
+      "frame_triangles": 3348
+    },
+    {
+      "frame": 630,
+      "phase": 1,
+      "top_storey": 1,
+      "controlled_building": 1,
+      "frame_triangles": 3086
+    },
+    {
+      "frame": 840,
+      "phase": 2,
+      "top_storey": 1,
+      "controlled_building": 2,
+      "frame_triangles": 3206
+    }
+  ]
+}

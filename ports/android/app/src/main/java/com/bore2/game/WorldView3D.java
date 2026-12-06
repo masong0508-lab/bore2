@@ -181,7 +181,7 @@ final class WorldView3D extends GLSurfaceView {
         queueEvent(()->scene.lighting=lighting);requestRender();
     }
     void zoomBy(float factor){
-        queueEvent(()->scene.distance=Math.max(10,Math.min(105,scene.distance*factor)));requestRender();
+        queueEvent(()->scene.distance=Math.max(SceneCoverage.MIN_DISTANCE,Math.min(SceneCoverage.MAX_DISTANCE,scene.distance*factor)));requestRender();
     }
     void resetCamera(){
         queueEvent(()->{scene.yaw=42;scene.pitch=49;scene.distance=48;});requestRender();
@@ -235,9 +235,9 @@ final class WorldView3D extends GLSurfaceView {
             "float cs=cos(uPose.z),sn=sin(uPose.z);p.xz=vec2(cs*p.x+sn*p.z,-sn*p.x+cs*p.z);}p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vXZ=p.xz;}";
         private static final String FS=
             "precision mediump float;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec2 vXZ;"+
-            "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec2 uPlayer;uniform float uPlayerVisible;"+
+            "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec2 uPlayer;uniform float uPlayerVisible;uniform vec2 uCoverage;"+
             "void main(){vec2 q=abs(vXZ-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
-            "vec3 c=mix(vColor,vec3(.99,.85,.49),sel*.14);vec2 p=abs(vXZ-uPlayer);float d=max(p.x,p.y);float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d));c=mix(c,vec3(.35,.95,.80),edge*.7);float f=smoothstep(85.,172.,vDist);"+
+            "vec3 c=mix(vColor,vec3(.99,.85,.49),sel*.14);vec2 p=abs(vXZ-uPlayer);float d=max(p.x,p.y);float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d));c=mix(c,vec3(.35,.95,.80),edge*.7);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(abs(vXZ.x),abs(vXZ.y)));float f=max(smoothstep(85.,172.,vDist),boundary);"+
             "gl_FragColor=vec4(mix(c,uSky,f),1.);}";
         private final Picker picker;
         private final float[] projection=new float[16],view=new float[16],vp=new float[16],inverse=new float[16];
@@ -251,7 +251,7 @@ final class WorldView3D extends GLSurfaceView {
         private int pendingX,pendingY,pendingRevision,revision;
         private Runnable pendingReady,pendingFailure,activeFailure;
         private int originX,originY,selX=Integer.MIN_VALUE,selY,width,height,program,vbo;
-        private int aPosition,aColor,aLimb,uVP,uEye,uSelection,uSelected,uSky,uPlayer,uPlayerVisible,uOffset,uPose,uTint;
+        private int aPosition,aColor,aLimb,uVP,uEye,uSelection,uSelected,uSky,uPlayer,uPlayerVisible,uOffset,uPose,uTint,uCoverage;
         private final class AvatarModel {
             final FloatBuffer buffer;final int count;
             AvatarModel(AvatarStyle appearance,boolean detailed){
@@ -395,6 +395,7 @@ final class WorldView3D extends GLSurfaceView {
             uSky=GLES20.glGetUniformLocation(program,"uSky");
             uPlayer=GLES20.glGetUniformLocation(program,"uPlayer");uPlayerVisible=GLES20.glGetUniformLocation(program,"uPlayerVisible");
             uOffset=GLES20.glGetUniformLocation(program,"uOffset");uPose=GLES20.glGetUniformLocation(program,"uPose");uTint=GLES20.glGetUniformLocation(program,"uTint");
+            uCoverage=GLES20.glGetUniformLocation(program,"uCoverage");
             if(playerModel==null)setAppearance(AvatarStyle.defaults());
             vbo=0;dirty=true;invalidateCamera();actorRevision=-1;
             GLES20.glEnable(GLES20.GL_DEPTH_TEST);GLES20.glDepthFunc(GLES20.GL_LEQUAL);
@@ -422,12 +423,13 @@ final class WorldView3D extends GLSurfaceView {
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,vbo);
             actorPose();
             float tx=follow&&actorVisible?actorPX:0,tz=follow&&actorVisible?actorPZ:0,ty=follow&&actorVisible?actorPY+1f:targetY;
+            float cameraDistance=SceneCoverage.distance(distance,width,height,yaw,pitch,tx,tz);
             float yr=(float)Math.toRadians(yaw),pr=(float)Math.toRadians(pitch);
-            float d=distance*(float)Math.cos(pr),ex=tx+d*(float)Math.sin(yr),ez=tz+d*(float)Math.cos(yr);
-            float ey=ty+distance*(float)Math.sin(pr);
+            float d=cameraDistance*(float)Math.cos(pr),ex=tx+d*(float)Math.sin(yr),ez=tz+d*(float)Math.cos(yr);
+            float ey=ty+cameraDistance*(float)Math.sin(pr);
             if(cameraCache.update(width,height,ex,ey,ez,tx,ty,tz)){
                 float aspect=width/(float)height;
-                Matrix.perspectiveM(projection,0,46,aspect,2.5f,220);
+                Matrix.perspectiveM(projection,0,SceneCoverage.FIELD_OF_VIEW,aspect,2.5f,220);
                 Matrix.setLookAtM(view,0,ex,ey,ez,tx,ty,tz,0,1,0);
                 Matrix.multiplyMM(vp,0,projection,0,view,0);
                 validMatrix=true;inverseDirty=true;
@@ -435,6 +437,7 @@ final class WorldView3D extends GLSurfaceView {
             GLES20.glUseProgram(program);
             GLES20.glUniformMatrix4fv(uVP,1,false,vp,0);GLES20.glUniform3f(uOffset,0,0,0);GLES20.glUniform3f(uPose,0,0,0);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
             GLES20.glUniform3f(uEye,ex,ey,ez);GLES20.glUniform3f(uSky,lighting[0],lighting[1],lighting[2]);
+            GLES20.glUniform2f(uCoverage,SceneCoverage.FADE_START,SceneCoverage.HALF_SIZE);
             boolean selected=Math.abs((long)selX-originX)<=4&&Math.abs((long)selY-originY)<=4;
             GLES20.glUniform1f(uSelected,selected?1:0);
             GLES20.glUniform2f(uSelection,selected?(selX-originX)*18f:0,selected?(selY-originY)*18f:0);

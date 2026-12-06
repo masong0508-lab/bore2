@@ -2223,7 +2223,7 @@ static void far_lot(const BInfo *b, int ox, int oz, int pop, int yaw, const LotP
     if(ds_draw_planned_proxy(b,pl,ox,oz))return;
     if(bm_gen>=9&&k==LOT_POOL){
         int w=6+(h&1),d=4+((h>>1)&1),z=pl&&pl->face==LF_NORTH?13-3-d:3;
-        ground(ox,oz,ox+tl(26),oz+tl(26),-24,C15(24,24,23));
+        ground(ox+tl(0),oz+tl(0),ox+tl(26),oz+tl(26),-24,C15(24,24,23));
         if(!(t7()&&r7_bx>=0&&ABS(r7_bx-lot_bx)<=1&&ABS(r7_by-lot_by)<=1))
             ground(ox+tl(6),oz+tl(2*z),ox+tl(2*(3+w)),oz+tl(2*(z+d)),-32,C15(5,12,24));
         return;
@@ -2648,6 +2648,7 @@ static void roof_shape(int X0, int Z0, int X1, int Z1, int ry, int sty, int rise
     tx_want = -1; (void)c0;
 }
 typedef struct { s8 x0, y0, x1, y1, top; u8 sty, col, pit; } Bld;
+static int cutaway_building_id;   // frame snapshot: only this building loses upper geometry
 static Bld blds[12]; static int nbld; static u8 bld_id[GN][GN];   // (bld_id: the building, 1 up, each inside cell belongs to)
 static void bld_scan(void) {   // the enclosed buildings of the lot (cells the outside cannot reach without crossing a wall or a shut door), each with its box and top storey
     static u8 out[GN + 2][GN + 2]; u8 (*id)[GN] = bld_id; static u8 qx[(GN + 2) * (GN + 2)], qy[(GN + 2) * (GN + 2)]; memset(out, 0, sizeof out); memset(bld_id, 0, sizeof bld_id); nbld = 0;
@@ -2698,19 +2699,35 @@ static void bld_scan(void) {   // the enclosed buildings of the lot (cells the o
             if (!roof_st) b->sty = (u8)sy; b->col = (u8)cl; b->pit = (u8)pt; }
         if (zone == Z_ISLAND && b->sty == 1) b->sty = 2; }   // (the island's huts: thatch-brown gables)
 }
+static int camera_building(void) {
+    if (mode != M_LIVE || ctl < 0 || ctl >= nsim) return 0;
+    int x = fdiv(sims[ctl].x + 8, 16), y = fdiv(sims[ctl].y + 8, 16);
+    return x >= 0 && y >= 0 && x < GN && y < GN ? bld_id[y][x] : 0;
+}
+/* Floors, walls, furniture and Sims must agree with the roof's building
+ * ownership. A global storey cutoff left a detached building's roof
+ * floating when the controlled Sim entered another building on the lot. */
+static int storey_cell_visible(int L, int x, int y) {
+    return L <= view_lv() || !cutaway_building_id ||
+           x < 0 || y < 0 || x >= GN || y >= GN ||
+           bld_id[y][x] != cutaway_building_id;
+}
+static int storey_wall_owner(int x, int y, int vertical) {
+    int a = x >= 0 && y >= 0 && x < GN && y < GN ? bld_id[y][x] : 0;
+    if (vertical) --x; else --y;
+    int b = x >= 0 && y >= 0 && x < GN && y < GN ? bld_id[y][x] : 0;
+    return cutaway_building_id && (a == cutaway_building_id || b == cutaway_building_id);
+}
+static int storey_wall_visible(int L, int x, int y, int vertical) {
+    return L <= view_lv() || !storey_wall_owner(x, y, vertical);
+}
 static int bld_seen(const Bld *b) {   // (Cutaway) only the *controlled* Sim can open this building's roof
     if (mode != M_LIVE) return mode == M_BUILD && tool == 5;
     if (o_roof == 2 || o_roof == 1) return ds_camera_roof_visible(o_roof, 0);
     /* The cutaway belongs to the camera, not any household member.
      * When an unselected Sim goes inside, the exterior must stay intact.
      * Use actual enclosed cells, not the bounding box of L courtyards. */
-    int inside = 0, id = (int)(b - blds) + 1;
-    if (ctl >= 0 && ctl < nsim) {
-        int cx = fdiv(sims[ctl].x + 8, 16), cy = fdiv(sims[ctl].y + 8, 16);
-        inside = cx >= 0 && cy >= 0 && cx < GN && cy < GN &&
-                 bld_id[cy][cx] == id;
-    }
-    return ds_camera_roof_visible(o_roof, inside);
+    return ds_camera_roof_visible(o_roof, camera_building() == (int)(b - blds) + 1);
 }
 static u32 roof_bits(void) { bld_scan(); u32 m = 0; for (int i = 0; i < nbld; i++) if (bld_seen(&blds[i])) m |= 1u << i; return m; }
 #if defined(DSTEST) && defined(DS_ROOF_STAIRS_TEST)
@@ -2765,9 +2782,9 @@ static void roof_draw(int top) {   // (D82) a roof over each rectangle of the bu
 }
 static void draw_floors(int L) {   // floors as the biggest same-type rectangles: no seams for the edge anti-aliasing to show the grass through (upstairs: slabs, so a storey has a thickness)
     static u8 dn[GN][GN]; memset(dn, 0, sizeof dn); u8 (*fl)[GN] = FLv(L);
-    for (int y = 0; y < GN; y++) for (int x = 0; x < GN; x++) { int t = fl[y][x]; if (!t || dn[y][x]) continue; int w = 1, d = 1;
-        while (x + w < GN && fl[y][x + w] == t && !dn[y][x + w]) w++;
-        for (;;) { if (y + d >= GN) break; int ok = 1; for (int k = 0; k < w; k++) if (fl[y + d][x + k] != t || dn[y + d][x + k]) ok = 0; if (!ok) break; d++; }
+    for (int y = 0; y < GN; y++) for (int x = 0; x < GN; x++) { int t = fl[y][x]; if (!t || dn[y][x] || !storey_cell_visible(L, x, y)) continue; int w = 1, d = 1;
+        while (x + w < GN && fl[y][x + w] == t && !dn[y][x + w] && storey_cell_visible(L, x + w, y)) w++;
+        for (;;) { if (y + d >= GN) break; int ok = 1; for (int k = 0; k < w; k++) if (fl[y + d][x + k] != t || dn[y + d][x + k] || !storey_cell_visible(L, x + k, y + d)) ok = 0; if (!ok) break; d++; }
         for (int j = 0; j < d; j++) for (int k = 0; k < w; k++) dn[y + j][x + k] = 1;
         { static const s8 FT[5] = { TX_WOOD_DECK, TX_POOL_TILE, TX_SOIL, TX_GRAVEL, TX_PAVING }; tx_want = FT[t >= 1 && t <= 5 ? t - 1 : 0]; }   // (D43: wood, tiles, carpet, rush mat, slate)
         /* The old +/-4 overlap placed two different floor materials at the
@@ -2789,15 +2806,19 @@ static void draw_walls(int L, int yaw) {   // thin walls (a skirting board, the 
     }
     int allow_cut=ds_wall_cutaway_allowed(mode==M_LIVE,o_roof,inside);
     int th = T / 16, whf = WHF, whl = T * 2, cs = cosLerp(yaw), sn = sinLerp(yaw); int tx0 = mode == M_LIVE ? camx : 0, tz0 = mode == M_LIVE ? camz : 0;
-    for (int y = 0; y <= GN; y++) for (int x = 0; x < GN; x++) { int v = hw[y][x]; if (!v) continue; int e = x + 1; if (v != 5 && v != 6) while (e < GN && hw[y][e] == v) e++;   // runs of the same wall are one piece (the polygon budget)
-        int mx = (tl(x * 2) + tl(e * 2)) / 2, mz = tl(y * 2); int near = allow_cut && (((mx - tx0) * -sn + (mz - tz0) * cs) >> 12) > 2000;
+    for (int y = 0; y <= GN; y++) for (int x = 0; x < GN; x++) { int v = hw[y][x]; if (!v || !storey_wall_visible(L, x, y, 0)) continue;
+        int cut = storey_wall_owner(x, y, 0), e = x + 1;
+        if (v != 5 && v != 6) while (e < GN && hw[y][e] == v && storey_wall_visible(L, e, y, 0) && storey_wall_owner(e, y, 0) == cut) e++;   // runs of the same wall are one piece (the polygon budget)
+        int mx = (tl(x * 2) + tl(e * 2)) / 2, mz = tl(y * 2); int near = allow_cut && (mode != M_LIVE || cut) && (((mx - tx0) * -sn + (mz - tz0) * cs) >> 12) > 2000;
         if (wsig) { *wsig = (*wsig ^ (u32)(near + x * 2 + y * 64)) * 16777619u; x = e - 1; continue; }
         if (v == 5 ? (dpass != 0 && dpass != 2) : (dpass != 0 && dpass != 1)) { x = e - 1; continue; }   // (doors open and shut as the sims pass: they are drawn with what moves)
         if (v == 5) { door_open = 0; for (int q = 0; q < nsim; q++) if (slv[q] == L && abs(sims[q].x - x * 16) < 26 && abs(sims[q].y - (y * 16 - 8)) < 26) door_open = 1; }
         int through0 = v != 6 && y > 0 && y < GN && vw[y - 1][x] && vw[y][x], through1 = v != 6 && y > 0 && y < GN && e <= GN && vw[y - 1][e] && vw[y][e];   // does a wall run right across the end? then stop inside it (no poking out)
         wall_seg(tl(x * 2) - (through0 ? -6 : th + 4), tl(y * 2) - th, tl(e * 2) + (through1 ? -6 : th + 4), tl(y * 2) + th, v, 0, near ? whl : whf); x = e - 1; }
-    for (int x = 0; x <= GN; x++) for (int y = 0; y < GN; y++) { int v = vw[y][x]; if (!v) continue; int e = y + 1; if (v != 5 && v != 6) while (e < GN && vw[e][x] == v) e++;
-        int mx = tl(x * 2), mz = (tl(y * 2) + tl(e * 2)) / 2; int near = allow_cut && (((mx - tx0) * -sn + (mz - tz0) * cs) >> 12) > 2000;
+    for (int x = 0; x <= GN; x++) for (int y = 0; y < GN; y++) { int v = vw[y][x]; if (!v || !storey_wall_visible(L, x, y, 1)) continue;
+        int cut = storey_wall_owner(x, y, 1), e = y + 1;
+        if (v != 5 && v != 6) while (e < GN && vw[e][x] == v && storey_wall_visible(L, x, e, 1) && storey_wall_owner(x, e, 1) == cut) e++;
+        int mx = tl(x * 2), mz = (tl(y * 2) + tl(e * 2)) / 2; int near = allow_cut && (mode != M_LIVE || cut) && (((mx - tx0) * -sn + (mz - tz0) * cs) >> 12) > 2000;
         if (wsig) { *wsig = (*wsig ^ (u32)(near + x * 4096 + y * 128)) * 16777619u; y = e - 1; continue; }
         if (v == 5 ? (dpass != 0 && dpass != 2) : (dpass != 0 && dpass != 1)) { y = e - 1; continue; }
         if (v == 5) { door_open = 0; for (int q = 0; q < nsim; q++) if (slv[q] == L && abs(sims[q].x - (x * 16 - 8)) < 26 && abs(sims[q].y - y * 16) < 26) door_open = 1; }
@@ -2806,18 +2827,10 @@ static void draw_walls(int L, int yaw) {   // thin walls (a skirting board, the 
 }
 static int view_lv(void) { return mode == M_LIVE ? slv[ctl] : ed_lv; }   // the storey you are looking at: the ones above it are cut away
 static u8 ID2CH[NITEM];
-static int show_lv(void) {   // exterior keeps its upper floors even when the roof is Hidden; indoor players keep a cutaway
-    int top = top_lv(), vl = view_lv(), in = 0;
-    if (mode == M_LIVE && top > 0 && o_roof != 1 &&
-        ctl >= 0 && ctl < nsim) {
-        /* Only the camera's controlled Sim can open a floor cutaway.
-         * Another household member indoors must not erase the building
-         * while the player is outside or visiting another wing. */
-        int cx = fdiv(sims[ctl].x + 8, 16);
-        int cy = fdiv(sims[ctl].y + 8, 16);
-        in = ds_cell_enclosed(&hwl[0][0], &vwl[0][0], GN, cx, cy);
-    }
-    return ds_visible_storey_top(top, vl, mode == M_LIVE, o_roof, in,
+static int show_lv(void) {
+    /* Consider all live storeys; the cell/wall filters cut only the
+     * controlled building. Buy/Build retain their selected-floor view. */
+    return ds_visible_storey_top(top_lv(), view_lv(), mode == M_LIVE, o_roof, 0,
                                  mode == M_BUILD && tool == 5);
 }
 static int roof_seen(int top) {   // (D39, from roof_draw) 0: Cutaway hides the roof because someone is up there
@@ -2854,11 +2867,11 @@ static void draw_build(int yaw) {   // (D39) dpass 1: the still part (recorded o
         gy_off = -WHF * L; lod_force = L < vl;   // (the things on the storeys under yours: simple boxes)
         if (st) { gx_pid(1); draw_floors(L); }
         gx_pid(2); draw_walls(L, yaw);
-        if (mv) { if (dpass == 2) PROF(6); for (int i = 0; i < nsim; i++) if (slv[i] == L) { gx_pid(8 + i); sim3d(i, yaw); }   // sims first: they always get their polygons
+        if (mv) { if (dpass == 2) PROF(6); for (int i = 0; i < nsim; i++) if (slv[i] == L && storey_cell_visible(L, fdiv(sims[i].x + 8, 16), fdiv(sims[i].y + 8, 16))) { gx_pid(8 + i); sim3d(i, yaw); }   // sims first: they always get their polygons
             if (dpass == 2) PROF(7);
-            for (int i = 0; i < nobj; i++) if (OBJ_LV(&objs[i]) == L && ID2CH[OBJ_ID(&objs[i])] == 0xDC) gx_pid(16 + i % 40), obj3d(objs[i].x, objs[i].y, IT_OF(&objs[i]), objs[i].rot, 0); }   // (the hens peck about: they move)
+            for (int i = 0; i < nobj; i++) if (OBJ_LV(&objs[i]) == L && storey_cell_visible(L, objs[i].x, objs[i].y) && ID2CH[OBJ_ID(&objs[i])] == 0xDC) gx_pid(16 + i % 40), obj3d(objs[i].x, objs[i].y, IT_OF(&objs[i]), objs[i].rot, 0); }   // (the hens peck about: they move)
         if (it) for (int i = 0; i < nobj; i++) {   // then the items, nearest the camera first in budget terms: far ones are skipped when the DS runs out of polygons
-            if (OBJ_LV(&objs[i]) != L) continue;
+            if (OBJ_LV(&objs[i]) != L || !storey_cell_visible(L, objs[i].x, objs[i].y)) continue;
             if (mode == M_LIVE) { int ox2 = tl(objs[i].x * 2) - camx, oz2 = tl(objs[i].y * 2) - camz; if (!on_board && abs(ox2) + abs(oz2) > 9000 && polys > 3600) continue; }
             if (ds_item_over_budget(polys, i >= yard_i0)) continue;
             int lf_ = lod_force;
@@ -2897,7 +2910,7 @@ static u32 world_sig(void) {   // (D41) what the world round the lot depends on
 static u32 still_sig(int yaw, int part) {   // (D39) everything a still list depends on: when this changes, it is recorded again (D41: part 0 the build, 1 the things)
     u32 h = 2166136261u + (u32)part;
     #define HM(v) h = (h ^ (u32)(v)) * 16777619u
-    HM(fm_season()); HM(mode); HM(zone); HM(bm_seed()); HM(bm_gen); HM(bm_edit_stamp); HM(ds_relief_active()); HM(lot_bx); HM(lot_by); HM(nb_ok); HM(nobj); HM(roof_st); HM(tool); HM(ed_lv); HM(view_lv()); HM(door_cx + door_cy * 32); HM(lit_on); HM(lit_sgn);
+    HM(cutaway_building_id); HM(fm_season()); HM(mode); HM(zone); HM(bm_seed()); HM(bm_gen); HM(bm_edit_stamp); HM(ds_relief_active()); HM(lot_bx); HM(lot_by); HM(nb_ok); HM(nobj); HM(roof_st); HM(tool); HM(ed_lv); HM(view_lv()); HM(door_cx + door_cy * 32); HM(lit_on); HM(lit_sgn);
     int show = show_lv(), top = top_lv(); HM(show); HM(top); if (part == 0) { HM(roof_bits()); HM(roof_st | lot_seed << 2); }
     HM(o_det | o_chk << 1 | o_shd << 2 | o_lit << 3 | o_roof << 4 | o_dd << 6 | o_sty << 8 | o_trf << 10 | o_look << 12 | o_out << 14 | ring_r << 16 | prof_full << 20 | o_tex << 22);
     h = ds_floor_signature(h, &flr[0][0], sizeof flr);
@@ -5500,7 +5513,7 @@ static void bub_calc(int b) {   // (every 3D frame in Live) which bubbles this f
     if (mode != M_LIVE || mg_ui || on_board || menu_open || popup || jobui || juke || travel_ui || craft_ui || farm_ui || !nsim) return;
     u32 now = vbl_n >> 1;   // (30 a second)
     int top = show_lv();
-    for (int i = 0; i < nsim && i < SIM_MAX; i++) { const Sim *m = &sims[i]; if (slv[i] > top) continue;
+    for (int i = 0; i < nsim && i < SIM_MAX; i++) { const Sim *m = &sims[i]; if (slv[i] > top || !storey_cell_visible(slv[i], fdiv(m->x + 8, 16), fdiv(m->y + 8, 16))) continue;
         int kind = -1, urg = 0, per, dur;
         if (m->act >= 100 && (m->soc == 2 || m->soc == 6 || m->soc == 7 || m->soc == 8) ) { kind = 6; bb_need[i] = -2; per = 1; dur = 1; }   // a kiss, a hug, a flirt: a heart as long as it lasts
         else { int lo = 0; for (int n = 1; n < 6; n++) if (m->need[n] < m->need[lo]) lo = n;
@@ -5665,6 +5678,9 @@ static void ds_outing_test(void) {
     DC_FlushRange((void *)ds_outing_result, sizeof ds_outing_result);
     DC_FlushRange((void *)&ds_outing_done, sizeof ds_outing_done);
 }
+#endif
+#if defined(DSTEST) && defined(DS_CUTAWAY_TEST)
+#include "../test/ds_cutaway_fixture.inc"
 #endif
 #if defined(DSTEST) && defined(DS_ROOF_STAIRS_TEST)
 /* A fixed initial Man Base lot exposes the roof over its actual stairs.
@@ -5888,6 +5904,9 @@ int main(void) {
 #endif
 #ifdef DS_OUTING_TEST
         ds_outing_test();
+#endif
+#if defined(DSTEST) && defined(DS_CUTAWAY_TEST)
+        ds_cutaway_fixture();
 #endif
 #if defined(DSTEST) && defined(DS_ROOF_STAIRS_TEST)
         ds_roof_stairs_test();
@@ -6135,6 +6154,7 @@ int main(void) {
                 static u32 st_sig = 1, w_sig = 1; static int st_n, st_polys, st_k, w_n, w_polys, w_k; static u8 st_mode = 255, f_st[2], f_w[2];
                 int b = gf_fly == 0 ? 1 : 0; GFrm *f = &gfr[b]; f->ns=f->bad=0; gf_serial++;
                 polys = 0; lit_on = o_lit;
+                bld_scan(); cutaway_building_id = o_roof == 1 ? 0 : camera_building();
                 gx_base = POLY_ALPHA(31) | POLY_CULL_FRONT | POLY_ID(1) | POLY_FOG | (lit_on ? (POLY_FORMAT_LIGHT0 | POLY_FORMAT_LIGHT1) : 0);
                 gx_begin(gx_dlb[b], GXD_MAX); gf_rec = f; gf_ss = 0;
                 gx_cam(dist, pitch, yaw, mode == M_LIVE ? camx : 0, cam_y, mode == M_LIVE ? camz : 0);

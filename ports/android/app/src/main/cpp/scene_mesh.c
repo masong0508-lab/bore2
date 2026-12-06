@@ -278,7 +278,10 @@ static void block(Scene*s,int bx,int bz,int detail){
     if(b.terrain==BT_SEA||b.lot==LOT_RIVER)return;
     building(s,&b,bx,bz,detail);
     if(garden){
-        for(int i=0,tx,tz;i<(detail?11:4)&&park_tree_at(b.h,b.lot==LOT_SQUARE,north,i,&tx,&tz);i++)
+        // These trees also occupy the shared walk mask. Keep each physical
+        // silhouette when the mesh window recenters; facade detail may vary,
+        // but a collidable tree must never disappear at the detail boundary.
+        for(int i=0,tx,tz;park_tree_at(b.h,b.lot==LOT_SQUARE,north,i,&tx,&tz);i++)
             tree(s,x+BM_LOT0+tx,z+BM_LOT0+tz,b.h);
         // A simple fountain silhouette marks formal gardens and squares.
         if(b.lot==LOT_SQUARE||park_variant(b.h)==0){
@@ -295,7 +298,7 @@ static void block(Scene*s,int bx,int bz,int detail){
         int tx=7+(int)(b.h&3u),tz=7+(int)((b.h>>2)&3u);
         if(!bore_trail_cell(&trail,tx,tz))tree(s,x+tx,z+tz,b.h);
         if(!bore_trail_cell(&trail,tx+4,tz+4))tree(s,x+tx+4,z+tz+4,b.h>>3);
-        if(detail&&!bore_trail_cell(&trail,tx+4,tz))tree(s,x+tx+4,z+tz,b.h>>7);
+        if(!bore_trail_cell(&trail,tx+4,tz))tree(s,x+tx+4,z+tz,b.h>>7);
     }
 }
 int bore_scene_build(int cx,int cy,int r,BoreMesh *out){

@@ -8,6 +8,58 @@
 #include "scene_mesh.h"
 #include "window_math.h"
 #include "house_shape.h"
+#include "park_plan.h"
+
+/* Identify each tree by its unshaded trunk cap in world coordinates. Counts
+ * alone could pass with the wrong tree moved to a different part of the lot. */
+static float tree_cap(const BoreMesh *m,int cx,int cy,int tx,int ty){
+    float x=tx+.5f-(cx*BM_BLK+BM_BLK/2),z=ty+.5f-(cy*BM_BLK+BM_BLK/2);
+    float height=INFINITY;int caps=0;
+    for(int i=0;i<m->count;i+=3){
+        const float *p=m->v+i*6;int match=1;
+        for(int j=0;j<3;j++){
+            const float *v=p+j*6;
+            if(fabsf(v[0]-x)>.13f||fabsf(v[2]-z)>.13f||v[1]!=p[1]||
+               v[3]!=103/255.f||v[4]!=81/255.f||v[5]!=62/255.f)match=0;
+        }
+        if(match){height=p[1];caps++;}
+    }
+    return caps==2?height:INFINITY;
+}
+static void tree_continuity(int bx,int by){
+    BInfo b;LotPlan p={0};BoreTrail trail;bm_block(bx,by,&b);
+    bm_lot_plan(bx,by,&b,&p);bm_trail_plan(bx,by,&b,&trail);
+    int tx[11],ty[11],count=0;
+    if(b.lot==LOT_PARK){
+        int north=bm_gen>=7&&!(b.road&BR_MEGA)&&p.face==LF_NORTH;
+        while(count<11&&park_tree_at(b.h,0,north,count,&tx[count],&ty[count])){
+            tx[count]+=BM_LOT0;ty[count]+=BM_LOT0;count++;
+        }
+        assert(count>4);
+    }else{
+        assert(b.lot==LOT_WILD&&b.terrain==BT_FOREST);
+        int x=7+(b.h&3u),y=7+((b.h>>2)&3u);
+        const int X[]={x,x+4,x+4},Y[]={y,y+4,y};
+        for(int i=0;i<3;i++)if(!bore_trail_cell(&trail,X[i],Y[i])){tx[count]=X[i];ty[count++]=Y[i];}
+        assert(count==3);
+    }
+    int walk[BORE_ANDROID_WALK_FIELDS];
+    assert(bore_android_walk_mask(bx,by,walk,BORE_ANDROID_WALK_FIELDS));
+    BoreMesh near,far;
+    assert(bore_scene_build(bx,by,4,&near));
+    assert(bore_scene_build(bx+3,by,4,&far));
+    for(int i=0;i<count;i++){
+        assert(!walk[(BM_BLK+ty[i])*54+BM_BLK+tx[i]]);
+        float a=tree_cap(&near,bx,by,bx*BM_BLK+tx[i],by*BM_BLK+ty[i]);
+        float b0=tree_cap(&far,bx+3,by,bx*BM_BLK+tx[i],by*BM_BLK+ty[i]);
+        if(!isfinite(a)||a!=b0){
+            fprintf(stderr,"Tree continuity failed: generation %d block %d,%d tree %d cell %d,%d near %f far %f\n",bm_gen,bx,by,i,tx[i],ty[i],a,b0);
+            abort();
+        }
+    }
+    printf("Generation %d block %d,%d: %d physical trees retain identity and ground height after recentering\n",bm_gen,bx,by,count);
+    bore_scene_free(&near);bore_scene_free(&far);
+}
 int main(void){
     BoreMesh a,b;
     assert(!bore_scene_build(512,512,0,&a)&&!a.v);
@@ -65,6 +117,11 @@ int main(void){
     assert(a.height_samples==(3u*BM_BLK+1)*(3u*BM_BLK+1));
     assert(a.height_samples+a.border_hits==9u*(BM_BLK+1)*(BM_BLK+1));
     bore_scene_free(&a);
+    for(int gen=8;gen<=BM_GEN_CURRENT;gen++){
+        bore_android_init_gen(1234,gen);
+        tree_continuity(497,427); /* Real generated park with more than four trees. */
+        tree_continuity(493,434); /* Real generated forest with three clear tree cells. */
+    }
     puts("Native 3D mesh: deterministic, bounded, finite, volumetric");
     return 0;
 }

@@ -1,4 +1,10 @@
-# BORE 2 Android — weekly clubs (0.30)
+# BORE 2 Android — rendering continuity (0.31)
+
+The 3D camera now accounts for the viewport shape, orbit, pitch and follow position when choosing its actual zoom distance. It keeps foreground ground coverage inside the bounded native 9×9-block mesh. The last half block fades into the current sky color, so shallow horizon views and wide overhead views do not expose a sharp square end to the world. Requested zoom remains within 10–105 tiles; wide views may stop farther inward to preserve visible terrain. Drawing and tap picking share the resulting projection matrix.
+
+Physical trees now keep the same positions and silhouettes throughout that mesh. Previously, changing the neighborhood center could remove four to seven park trees or a forest tree while those invisible trees still blocked movement. The regression checks each tree's actual world position, ground height and collision in generated generation-8 and generation-9 neighborhoods before and after recentering. Camera tests cover portrait and landscape views, every control pitch extreme, multiple orbit directions, follow offsets and zoom levels. Host geometry/math tests and offscreen GLES captures do not substitute for Android emulator or phone verification; the normal APK and runtime workflows remain required. Saves, world generation, activities and soundtrack are unchanged.
+
+## Previous update: weekly clubs (0.30)
 
 Thursday adds 24 new local activities (IDs 96–119) across the twelve venue groups. The activity calendar and actual station menus both use these entries; the native bridge and Android entry validation accept all 120 activities. The new regression exercises the Thursday cafe's paid Bread lab and retains Tuesday, Wednesday, weekend and original weekday fixtures. No existing activity IDs, world generation, save format, contact rules or soundtrack were changed. Android SDK/emulator and hardware verification are required.
 

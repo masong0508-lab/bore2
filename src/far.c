@@ -56,6 +56,14 @@ static void fxf(int x, int y, int z, FV *o) {
     gte_stsxy(&sxy); gte_stsz(&sz); gte_stlvnl(&mac);
     o->sx = (short)(sxy & 0xffff); o->sy = (short)(sxy >> 16); o->z = sz << 4;
     o->vx = mac.vx; o->vy = mac.vy; o->vz = mac.vz;
+    /* Scaling positions down does not scale the GTE's H/Z divide limit.
+     * Below H/2 the hardware XY contracts toward the screen centre, even
+     * though the same unscaled world corner projects normally. Keep local
+     * ground, proxy walls and billboard anchors in the world camera lens. */
+    if (o->vz >= ZN && o->vz * 2 <= gfx_focal) {
+        o->sx = (short)CLAMP(CENTER_X + gfx_focal * o->vx / o->vz, -1024, 1023);
+        o->sy = (short)CLAMP(CENTER_Y + gfx_focal * o->vy / o->vz, -1024, 1023);
+    }
 }
 static inline int fv_in(const FV *v) { return v->vz >= ZN && ABS(v->vx) <= GB * v->vz && ABS(v->vy) <= GB * v->vz; }
 
@@ -85,6 +93,11 @@ static inline int fv_screen_safe(const FV *v){
     for(int k=1;k<5;k++)if(render_screen_plane(v->vx,v->vy,v->vz,gfx_focal,CENTER_X,CENTER_Y,SCREEN_W,SCREEN_H,k)<0)return 0;
     return 1;
 }
+static int near_mix(int a,int b,int num,int den){
+    int d=b-a;
+    if(d>=-32768&&d<=32767&&num<=65535)return a+d*num/den;
+    return a+(int)((long long)d*num/den);
+}
 static int clip1(const CV *in, int n, CV *out, int k) {
     int m = 0;
     for (int i = 0; i < n; i++) {
@@ -92,9 +105,20 @@ static int clip1(const CV *in, int n, CV *out, int k) {
         int da = pdist(a, k), db = pdist(b, k);
         if (da >= 0) out[m++] = *a;
         if ((da >= 0) != (db >= 0)) {
+            CV *c = &out[m++];
+            if(k==0){
+                /* A coarse span can be thousands of scaled units deep.
+                 * Quantizing the intersection to 12 bits can put it back
+                 * at z=0. Use the exact near-plane ratio, always from the
+                 * outside endpoint so shared edges round identically. */
+                const CV *p=da<0?a:b,*q=da<0?b:a;
+                int num=ZN-p->z,den=q->z-p->z;
+                c->x=near_mix(p->x,q->x,num,den);c->y=near_mix(p->y,q->y,num,den);c->z=ZN;
+                c->r=near_mix(p->r,q->r,num,den);c->g=near_mix(p->g,q->g,num,den);c->b=near_mix(p->b,q->b,num,den);
+                continue;
+            }
             unsigned aa=(unsigned)ABS(da),bb=(unsigned)ABS(db),den=aa+bb;
             int t=aa<=0xfffffu?(int)((aa<<12)/den):(int)(((unsigned long long)aa<<12)/den);
-            CV *c = &out[m++];
             c->x = a->x + (((b->x - a->x) * t) >> 12); c->y = a->y + (((b->y - a->y) * t) >> 12); c->z = a->z + (((b->z - a->z) * t) >> 12);
             c->r = a->r + (((b->r - a->r) * t) >> 12); c->g = a->g + (((b->g - a->g) * t) >> 12); c->b = a->b + (((b->b - a->b) * t) >> 12);
         }
@@ -132,7 +156,9 @@ static inline int far_outcode(const XV *v){
 }
 static inline int far_vertex_safe(const XV *v){
     const int gx=MIN(SCREEN_W,(1000-SCREEN_W)/2),gy=MIN(SCREEN_H/2,(480-SCREEN_H)/2);
-    return v->z>=ZN*2&&v->x>=-gx&&v->x<=SCREEN_W+gx&&v->y>=-gy&&v->y<=SCREEN_H+gy;
+    /* A bounded screen XY is not sufficient: the scaled GTE may have
+     * saturated its reciprocal. Reproject/clip those corners with fxf. */
+    return v->z*2>gfx_focal&&v->x>=-gx&&v->x<=SCREEN_W+gx&&v->y>=-gy&&v->y<=SCREEN_H+gy;
 }
 static void ground_quad(int x0, int x1, int z0, int z1, int r, int g, int b, int slot, const int *hh) {   // hh: the ground's height at the four corners (the hills), or 0
     FV v[4]; int h0 = hh ? hh[0] : 0, h1 = hh ? hh[1] : 0, h2 = hh ? hh[2] : 0, h3 = hh ? hh[3] : 0;

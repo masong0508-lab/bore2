@@ -6,7 +6,85 @@ u32 *projection_packets(void);
 static int packet_x(u32 xy) { return (s16)(xy & 0xffff); }
 static int packet_y(u32 xy) { return (s16)(xy >> 16); }
 
+static void test_far_near_intersection(void) {
+    /* Large terrain spans can cross the eye. The old 12-bit fraction
+     * rounded this intersection back to z=0, allowing a divide by zero
+     * in emit_clipped. Opposite traversal of a shared edge must agree. */
+    const CV edge[2] = {{-157,-95,-32000,20,40,60},
+                        {161,99,32000,220,200,180}};
+    CV forward[4], reverse[4], reversed[2] = {edge[1], edge[0]};
+    assert(clip1(edge, 2, forward, 0) == 3);
+    assert(clip1(reversed, 2, reverse, 0) == 3);
+    for (int i = 0; i < 3; i++) {
+        assert(forward[i].z >= ZN && reverse[i].z >= ZN);
+        if (forward[i].z != edge[1].z) {
+            assert(forward[i].z == 4 && forward[i].x == 2 && forward[i].y == 2);
+        }
+        if (reverse[i].z != edge[1].z) {
+            assert(reverse[i].z == 4 && reverse[i].x == 2 && reverse[i].y == 2);
+        }
+    }
+    FV v[3] = {{.vx=0,.vy=-160,.vz=-32000},
+               {.vx=0,.vy=160,.vz=32000}, {.vx=160,.vy=0,.vz=32000}};
+    const u32 col[3] = {0x888888,0x888888,0x888888};
+    u32 *p = projection_packets();
+    emit_clipped(v, col, 3, 100);
+    assert(gfx_pk_next > (char *)p);
+    puts("far near-plane intersection: positive depth and shared-edge agreement passed");
+}
+
+static void test_scaled_projection(void) {
+    /* Far vertices are divided by 16 before entering the GTE. Its H/Z
+     * divider then saturates much farther from the eye than the ordinary
+     * world pass. A corner must keep its position through that boundary. */
+    const int lenses[] = {200, 230, 260, 320};
+    const int depths[] = {256, 512, 640, 1280, 1600, 1824, 1840, 1856,
+                          2064, 2080, 2096, 2544, 2560, 2576, 4096};
+    int checked = 0;
+    cam.eye = feye = (VECTOR){0, 0, 0};
+    for (unsigned f = 0; f < sizeof lenses / sizeof *lenses; f++) {
+        gfx_set_focal(lenses[f]);
+        for (unsigned d = 0; d < sizeof depths / sizeof *depths; d++) {
+            for (int x = -64; x <= 64; x += 16) {
+                for (int y = -64; y <= 64; y += 16) {
+                    SVECTOR world = {(s16)x, (s16)y, (s16)depths[d], 0};
+                    int sx, sy, z;
+                    gfx_set_identity();
+                    assert(gfx_project(&world, &sx, &sy, &z));
+                    FV proxy;
+                    far_gte(); fxf(x, y, depths[d], &proxy);
+                    if (ABS(proxy.sx - sx) > 1 || ABS(proxy.sy - sy) > 1) {
+                        fprintf(stderr, "proxy corner moved: lens=%d world=(%d,%d,%d) near=(%d,%d) proxy=(%d,%d)\n",
+                                lenses[f], x, y, depths[d], sx, sy, proxy.sx, proxy.sy);
+                        assert(0);
+                    }
+                    checked++;
+                }
+            }
+        }
+        /* Exercise the actual ground packet path as well as its projector.
+         * All four corners are onscreen; none may use a saturated GTE XY. */
+        int heights[4] = {-64, -64, -64, -64};
+        const SVECTOR corners[4] = {{-160,64,1280,0}, {160,64,1280,0},
+                                   {-160,64,640,0}, {160,64,640,0}};
+        int sx[4], sy[4], z;
+        gfx_set_identity();
+        for (int i = 0; i < 4; i++) assert(gfx_project(&corners[i], &sx[i], &sy[i], &z));
+        far_gte();
+        u32 *p = projection_packets();
+        ground_quad(-160, 160, 1280, 640, 128, 128, 128, OT_GROUND_WIN, heights);
+        assert(gfx_pk_next == (char *)(p + 9));
+        for (int i = 0; i < 4; i++) {
+            assert(ABS(packet_x(p[2 + i * 2]) - sx[i]) <= 1);
+            assert(ABS(packet_y(p[2 + i * 2]) - sy[i]) <= 1);
+        }
+    }
+    printf("scaled proxy projection: %d near/far corners and ground packets agree\n", checked);
+}
+
 void test_far_projection(void) {
+    test_far_near_intersection();
+    test_scaled_projection();
     const int lenses[] = {230, 260, 200, 320};
     for (unsigned f = 0; f < sizeof lenses / sizeof *lenses; f++) {
         int focal = lenses[f]; gfx_set_focal(focal);
