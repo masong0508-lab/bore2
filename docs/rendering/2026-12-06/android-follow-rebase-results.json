@@ -1,0 +1,181 @@
+{
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "native_seed": 1234,
+  "generation": 9,
+  "source_center": [
+    498,
+    426
+  ],
+  "rebase_tiles": [
+    18,
+    0
+  ],
+  "cases": [
+    {
+      "mode": "legacy",
+      "pitch": 76,
+      "requested": 105,
+      "synthetic_tiled_ground": false,
+      "before_distance": 63.9157,
+      "after_distance": 80.52085,
+      "pixels_changed_gt8": 507314,
+      "mean_channel_max_difference": 43.01008911132813,
+      "max_channel_difference": 162
+    },
+    {
+      "mode": "legacy",
+      "pitch": 76,
+      "requested": 105,
+      "synthetic_tiled_ground": true,
+      "before_distance": 63.9157,
+      "after_distance": 80.52085,
+      "pixels_changed_gt8": 326342,
+      "mean_channel_max_difference": 24.03143768310547,
+      "max_channel_difference": 175
+    },
+    {
+      "mode": "legacy",
+      "pitch": 49,
+      "requested": 48,
+      "synthetic_tiled_ground": false,
+      "before_distance": 48.0,
+      "after_distance": 48.0,
+      "pixels_changed_gt8": 9356,
+      "mean_channel_max_difference": 1.0450668334960938,
+      "max_channel_difference": 174
+    },
+    {
+      "mode": "legacy",
+      "pitch": 49,
+      "requested": 48,
+      "synthetic_tiled_ground": true,
+      "before_distance": 48.0,
+      "after_distance": 48.0,
+      "pixels_changed_gt8": 13873,
+      "mean_channel_max_difference": 2.459947204589844,
+      "max_channel_difference": 163
+    },
+    {
+      "mode": "legacy",
+      "pitch": 24,
+      "requested": 22,
+      "synthetic_tiled_ground": false,
+      "before_distance": 22.0,
+      "after_distance": 22.0,
+      "pixels_changed_gt8": 14821,
+      "mean_channel_max_difference": 1.5440780639648437,
+      "max_channel_difference": 174
+    },
+    {
+      "mode": "legacy",
+      "pitch": 24,
+      "requested": 22,
+      "synthetic_tiled_ground": true,
+      "before_distance": 22.0,
+      "after_distance": 22.0,
+      "pixels_changed_gt8": 12882,
+      "mean_channel_max_difference": 2.3768051147460936,
+      "max_channel_difference": 178
+    },
+    {
+      "mode": "fixed",
+      "pitch": 76,
+      "requested": 105,
+      "synthetic_tiled_ground": false,
+      "before_distance": 46.53063,
+      "after_distance": 46.53063,
+      "pixels_changed_gt8": 476,
+      "mean_channel_max_difference": 0.04878082275390625,
+      "max_channel_difference": 110
+    },
+    {
+      "mode": "fixed",
+      "pitch": 76,
+      "requested": 105,
+      "synthetic_tiled_ground": true,
+      "before_distance": 46.53063,
+      "after_distance": 46.53063,
+      "pixels_changed_gt8": 0,
+      "mean_channel_max_difference": 6.103515625e-06,
+      "max_channel_difference": 1
+    },
+    {
+      "mode": "fixed",
+      "pitch": 49,
+      "requested": 48,
+      "synthetic_tiled_ground": false,
+      "before_distance": 48.0,
+      "after_distance": 48.0,
+      "pixels_changed_gt8": 611,
+      "mean_channel_max_difference": 0.075115966796875,
+      "max_channel_difference": 174
+    },
+    {
+      "mode": "fixed",
+      "pitch": 49,
+      "requested": 48,
+      "synthetic_tiled_ground": true,
+      "before_distance": 48.0,
+      "after_distance": 48.0,
+      "pixels_changed_gt8": 0,
+      "mean_channel_max_difference": 4.57763671875e-06,
+      "max_channel_difference": 1
+    },
+    {
+      "mode": "fixed",
+      "pitch": 24,
+      "requested": 22,
+      "synthetic_tiled_ground": false,
+      "before_distance": 22.0,
+      "after_distance": 22.0,
+      "pixels_changed_gt8": 463,
+      "mean_channel_max_difference": 0.0724090576171875,
+      "max_channel_difference": 174
+    },
+    {
+      "mode": "fixed",
+      "pitch": 24,
+      "requested": 22,
+      "synthetic_tiled_ground": true,
+      "before_distance": 22.0,
+      "after_distance": 22.0,
+      "pixels_changed_gt8": 0,
+      "mean_channel_max_difference": 7.62939453125e-06,
+      "max_channel_difference": 1
+    }
+  ],
+  "schema_version": 1,
+  "date": "2026-12-06",
+  "viewport": [
+    1280,
+    512
+  ],
+  "yaw_degrees": 42,
+  "actor_before": [
+    9.5,
+    -6.5
+  ],
+  "actor_after": [
+    -8.5,
+    -6.5
+  ],
+  "legacy_source_commit": "dc8e133b9a30955d9b280899eb9725ef706a76cf",
+  "foreground_configurations": 200000,
+  "physical_eye_cases": 108,
+  "fog_comparisons": 314928,
+  "portable_mobile_tests": 31,
+  "limitations": [
+    "Mesa llvmpipe offscreen rendering, not an Android-device performance test.",
+    "The isolated tiled-ground fixture verifies camera and fog continuity; native mesh detail can still change on recentering.",
+    "Coverage rays use the target-height plane.",
+    "The pre-existing outer-world map-center clamp mismatch remains open."
+  ],
+  "source_sha256": {
+    "ports/android/app/src/main/java/com/bore2/game/SceneCoverage.java": "fa2095e3e73b157bcc645e4d374a1ecf7d84acc185488abf0b0e5c3167887880",
+    "ports/android/app/src/main/java/com/bore2/game/WorldView3D.java": "51ed766cf9d88fbde5c2c0fbcffcd4cb571862e66397e94113820227e48e8952",
+    "ports/android/test/SceneCoverageTest.java": "d2835469a332b7a8df2730180ba5f9ac4835341d8e71fde4c1cccca687457d21",
+    "ports/android/app/src/main/cpp/scene_mesh.c": "ac401607f1b2b20cd2d266fd9a677e741bc292ca6d812948106d200141b7ea72",
+    "ports/android/app/src/main/cpp/world_bridge.c": "d240aa9bfd88b2f519e7532fc47af519c726e8b30cfa2ce27ecf2bb7fee856cd",
+    "src/bigmap.c": "6932958caa9a48706440226937eaf04c13fe57e93ba3dd61bffae055347b23e9"
+  }
+}

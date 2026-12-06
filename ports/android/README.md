@@ -1,4 +1,12 @@
-# BORE 2 Android — rendering continuity (0.31)
+# BORE 2 Android — rendering continuity (0.32)
+
+Walk-mode camera distance and boundary fog now stay anchored to the player across neighborhood mesh swaps. The previous 0.31 coverage calculation could change the physical camera distance when the same player position was expressed relative to a new mesh origin; its edge fog could also change abruptly on shared terrain. Follow mode now reserves the full ±26.5-tile walking offset, using a fixed 54.5-tile extent with a 45.5–54.5 fade interval around the player. Overview mode retains the 81-tile extent and 72–81 fade interval. Drawing, picking, residents and the player use the same active camera and fog origin.
+
+The ordinary 22-tile follow distance is unchanged. The tradeoff is a tighter maximum follow zoom: at a 1280×512 viewport, yaw 42° and pitch 76°, a requested 105 tiles is limited to approximately 46.53 tiles throughout a mesh rebase; overview mode still allows approximately 73.63 tiles at that angle. The requested zoom is retained. Entering Walk mode waits for a compatible actor mesh before applying its initial zoom, and pinches during that wait are retained without moving an unrelated old overview. This does not redesign the existing world-edge map-center clamping behavior.
+
+Regressions cover 200,000 foreground camera configurations, identical physical camera positions and world-point fog through ±18/±36-tile rebases, fully faded departing/arriving strips, and deferred initial follow activation versus later scene swaps. Use the version 32 APK/emulator workflow result for this correction; version 31's successful workflow does not verify it.
+
+## Previous update: rendering continuity (0.31)
 
 The 3D camera now accounts for the viewport shape, orbit, pitch and follow position when choosing its actual zoom distance. It keeps foreground ground coverage inside the bounded native 9×9-block mesh. The last half block fades into the current sky color, so shallow horizon views and wide overhead views do not expose a sharp square end to the world. Requested zoom remains within 10–105 tiles; wide views may stop farther inward to preserve visible terrain. Drawing and tap picking share the resulting projection matrix.
 

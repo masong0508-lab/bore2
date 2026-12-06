@@ -4,7 +4,7 @@
 
 **Rendering continuity repairs (2026-12-06):** [Seven reproduced fixes across PS1/Dreamcast, DS/DSi and Android, including a PS1 startup memory collision, with native captures and regression results](docs/RENDER_CONTINUITY_2026-12-06.md).
 
-**PS1 recursive-stack reduction (2026-12-06):** Near-renderer recursive frames shrink from 424 to 128 bytes while preserving depth-eight detail and 576 exact GPU packet streams. Native taxi and normal boot pass with the packed roof cache and strengthened 16 KiB memory gate. The earlier stack-only city replay measured 12.58 FPS versus 12.79; combined-build FPS has not been measured. [Validation record](docs/evidence/ps1-stack-lifetime-2026-12-06.json).
+**PS1 recursive-stack reduction (2026-12-06):** Near-renderer recursive frames shrink from 424 to 128 bytes while preserving depth-eight detail and 576 exact GPU packet streams. Native taxi and normal boot pass with the packed roof cache and strengthened 16 KiB memory gate. The subsequent combined-source CI replay measured 12.60 emulated FPS; this is a memory-safety repair, not a frame-rate improvement. [Original validation record](docs/evidence/ps1-stack-lifetime-2026-12-06.json) · [Combined-source traversal](docs/rendering/2026-12-06/ps1-combined-stream-results.json).
 
 
 The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by the GBA game's own buildLook), the items
@@ -153,7 +153,7 @@ START, then SAVE GAME, then pick one of 3 slots. CONTINUE on the title shows the
 Each Bore has 4 wants and 2 fears from their aspiration, age and personality. Doing a want pays aspiration points; a fear coming true takes them. Wants include throwing a party, buying a home, riding a skateboard, finding an island secret, visiting the island or the town, skills, money and friends. Fears include losing someone in the family. Reaching PLATINUM gives a PROUD moodlet.
 
 ## Memory
-The game fits the PS1's 2 MB with about 140 KB to spare. A Bore keeps room for 96 solid blocks (the most any rolled Bore used was 58),
+The game targets the PS1's 2 MB. The ordinary disc at `f770a56` leaves 21,268 bytes above the resident executable for the SDK heap and CPU stack; this is shared space, not unused memory available for new features. [The rendering repair record](docs/RENDER_CONTINUITY_2026-12-06.md) includes the startup collision diagnosis and native heap/stack measurements. A Bore keeps room for 96 solid blocks (the most any rolled Bore used was 58),
 the creator's studio parks the live lot in a free storey slot instead of a copy of its own, a townsperson is built in the same
 scratch Bore the crowd unpacks into, the song buffer is exactly the biggest song (94 KB), and the packet buffers share the crowd's arena (see "Packet buffers and the stack" below).
 
@@ -164,10 +164,12 @@ A film is data: camera keys (a smooth path with hard cuts), actor walks and pose
 R3 in the world (or SELECT in the Bore panel) opens a card with everyone in the household. X plays that person, SQUARE tells a housemate to wait (no free will) or lets them live again.
 
 ## Packet buffers and the stack
-The street's packet buffers are 76 KB each and live in the crowd's arena (the overlays' room, which the street leaves idle); the small ones every other mode uses (32 KB each) sit at the arena's end. Keep `_end` under about 0x801F8000 (0x801F255C now): the stack, the SDK heap and the CD buffers all need real room past it. See docs/PS1_PERFORMANCE.md, RAM round 4.
+The street's packet buffers are 76 KB each and live in the crowd's arena (the overlays' room, which the street leaves idle); the small ones every other mode uses (32 KB each) sit at the arena's end. The build requires at least 16 KiB between `_end` and the end of RAM for the SDK heap and CPU stack. This static gate complements native stack/heap checks; it does not prove every recursive render path safe. See [the current memory measurements](docs/RENDER_CONTINUITY_2026-12-06.md) and docs/PS1_PERFORMANCE.md, RAM round 4, for the earlier allocation work.
 
 ## Speed
 In SAN BOREAS, as soon as a frame runs long the full-detail range pulls in a tile (up to 4) (buildings past it are drawn as simple boxes) and goes back out when things are quiet, so the city holds 30 frames a second more often. Far-off roofs are drawn as bigger pieces.
+
+The combined `f770a56` stock-timing city replay still averages 12.60 emulated FPS on 2 MiB, compared with 12.89 before the December 6 rendering repairs. City frame delivery remains an open performance issue; these fixes do not establish a speed improvement or a physical-console frame rate.
 
 ## Buying and building
 BUILD MODE (START, BUILD MODE), BUY tool: the catalog has eight tabs (SEATS, TABLES, KITCHEN, FUN AND TECH, DECOR, GARDEN, SKATE, SPECIAL),

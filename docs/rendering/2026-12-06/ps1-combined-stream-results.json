@@ -1,0 +1,181 @@
+{
+  "result": "PASS",
+  "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+  "live_frames": 1149,
+  "live_vblanks": 5465,
+  "mean_emulated_fps": 12.6,
+  "frame_period_histogram": [
+    0,
+    0,
+    0,
+    0,
+    469,
+    679
+  ],
+  "mean_cpu_hblanks": 1136.98,
+  "mean_frame_parts_hblanks": {
+    "update": 97.37,
+    "logic": 92.28,
+    "world": 833.52,
+    "people": 97.33,
+    "bubbles": 8.11,
+    "HUD": 53.84
+  },
+  "mean_world_parts_hblanks": {
+    "ground_storey": 240.36,
+    "upper_storeys": 63.47,
+    "roofs": 120.92,
+    "skyline": 22.71,
+    "far_land": 37.48,
+    "far_buildings": 24.51,
+    "far_trees": 0.05,
+    "unused": 0
+  },
+  "mean_primitive_counts": {
+    "floor": 80.94,
+    "wall": 71.29,
+    "prop": 0,
+    "roof_far": 195.32,
+    "household": 43.31,
+    "crowd_live": 0,
+    "crowd_lod": 5.48,
+    "misc": 3.25
+  },
+  "mean_shed_level": 4.97,
+  "mean_detail_radius_tiles": 5.06,
+  "speed_helper_counters": [
+    12,
+    0,
+    0,
+    13644,
+    2258,
+    1049
+  ],
+  "window_crossings": 4,
+  "worst_window_shift_hblanks": 318,
+  "packet_overflow_frames_all_game_states": 0,
+  "packet_allocations_denied_all_game_states": 0,
+  "peak_packet_bytes": 54556,
+  "anchor_distinct_colors": {
+    "2600": 787,
+    "3600": 836,
+    "4600": 1362,
+    "5600": 1548,
+    "6600": 765
+  },
+  "temporal_audit": [
+    {
+      "start": 2600,
+      "end": 2624,
+      "samples": 25,
+      "max_isolated_jump": 23.02,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 18
+    },
+    {
+      "start": 3100,
+      "end": 3124,
+      "samples": 25,
+      "max_isolated_jump": 21.21,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 3600,
+      "end": 3624,
+      "samples": 25,
+      "max_isolated_jump": 7.49,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 20
+    },
+    {
+      "start": 4100,
+      "end": 4124,
+      "samples": 25,
+      "max_isolated_jump": 15.8,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 4600,
+      "end": 4624,
+      "samples": 25,
+      "max_isolated_jump": 19.54,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 5100,
+      "end": 5124,
+      "samples": 25,
+      "max_isolated_jump": 24.91,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 5600,
+      "end": 5624,
+      "samples": 25,
+      "max_isolated_jump": 20.39,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 6100,
+      "end": 6124,
+      "samples": 25,
+      "max_isolated_jump": 14.02,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 6600,
+      "end": 6624,
+      "samples": 25,
+      "max_isolated_jump": 21.37,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    }
+  ],
+  "local_switch_candidates": 0,
+  "identical_adjacent_frames": 171,
+  "final_ram_counters": {
+    "state": 3,
+    "world_zone": 3,
+    "wsalt": 1592594996,
+    "bm_gen": 9,
+    "world_wbx": 415,
+    "world_wby": 474,
+    "dbg_life_n": 1149,
+    "dbg_life_vb": 5465,
+    "dbg_shifts": 4,
+    "dbg_shift_hb": 318,
+    "dbg_pk_frames": 1203,
+    "dbg_pk_ovf": 0,
+    "dbg_pk_ovf_n": 0,
+    "gfx_peak_bytes": 54556
+  },
+  "issues": [],
+  "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware.",
+  "source_commit": "f770a56008528c53cb5c46993eca58f6b23702c5",
+  "source_sha256": {
+    "src/world.c": "0ded918d3a74609ee420fbd760c1f76dc0e218f74c9d5de8ec17191e560cfd86",
+    "test/projection_near.c": "83ac0b7f913f9e474208ee6c91f47fac054e5c8429e1d563bfcfc5516f77f976",
+    "src/roof_height_cache.h": "69dc9db5ab06a78cc3ed33ffae90713bd91c89f58b91d08e0e52006009d80b80",
+    "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+  },
+  "ci_run": "https://github.com/masong0508-lab/bore2/actions/runs/47716563102",
+  "static_memory": {
+    "resident_end": "0x1fb75c",
+    "free_for_sdk_heap_and_stack_bytes": 18596
+  }
+}
