@@ -1,0 +1,160 @@
+{
+  "repository": "masong0508-lab/bore2",
+  "commit": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+  "observed_at_utc": "2026-12-07T01:04:49.189Z",
+  "result": "PASS",
+  "run": {
+    "id": 47726036708,
+    "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "jobs": [
+    {
+      "id": 146324441408,
+      "name": "disc",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 146324441615,
+      "name": "Generated-world map/lot coherence",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "console_source_provenance": {
+    "native_qa_commit": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+    "direct_parent": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+    "changed_paths": [
+      "docs/PRODUCT_QA_AUDIT_ROADMAP.md",
+      "docs/RENDER_OPTIMIZATION_2026-12-06.md",
+      "docs/rendering/2026-12-06/android33-api35-focus-failure.json",
+      "docs/rendering/2026-12-06/android34-audio-host-results.json",
+      "ports/android/README.md",
+      "ports/android/app/build.gradle",
+      "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java",
+      "ports/android/app/src/main/java/com/bore2/game/MainActivity.java",
+      "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java",
+      "ports/android/test/AudioFocusRecoveryTest.java",
+      "ports/android/test/emulator_compat.py"
+    ],
+    "only_android_and_docs_changed": true,
+    "world_sha256": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+    "native_results_file": "ci_results.json",
+    "native_results_sha256": "fdee19658be678609d11b668b0069a43e18d8156412cca9c29f4bfa25369b2bd"
+  },
+  "production_package": {
+    "disc_artifact_id": 16019079495,
+    "production_exe_byte_identical_to_9457": true,
+    "production_elf_byte_identical_to_9457": true,
+    "sha256": {
+      "bore2.exe": "5702b5e4b0171b9d35a2f426cb5d2196c16c4f81a4b3e1f1069c3956e9bfcdb2",
+      "bore2.elf": "42bbea6872c94c94493175e5f8368a2d4ab1a44e033d80b58fa0ded3f17945d8",
+      "bore2.bin": "11955e0a485ff0cf3e62167747e9a8b2a5340a332e9eb134c593ad4a785934df",
+      "bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+      "bore2.map": "453810095b7547789d8c5dbf6c415dfd366e38ad97e6a91badfd85f7cf17c8bb"
+    },
+    "packaged_SONGS_BIN_bytes": 22736896,
+    "packaged_SONGS_BIN_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "packaged_bank_extracted_and_verified": true,
+    "default126_baseline_host_check": "PASS",
+    "content_manifest_all_fields_identical_to_9457": true,
+    "manifest_output_hashes": {
+      "SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+      "songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+      "dsmusic.bin": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2"
+    },
+    "limits": "ELF and EXE match exactly; whole disc BIN differs and is not claimed byte-identical."
+  },
+  "memory": {
+    "resident_end": "0x1facfc",
+    "free_for_sdk_heap_and_cpu_stack_bytes": 21252,
+    "minimum_gate_bytes": 16384,
+    "result": "PASS"
+  },
+  "host_checks": {
+    "result": "PASS",
+    "world_coherence": "18/18",
+    "near_attribute_cases": 524288,
+    "near_ratio_decisions": 3279180,
+    "exact_near_packet_streams": 576,
+    "row_intervals": 1248800,
+    "individual_tile_plane_comparisons": 29530880
+  },
+  "artifacts": [
+    {
+      "id": 16020205606,
+      "name": "BORE2_release",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16020205606",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:8deaa56c26694db63b98252beaa89d7469899c69f46028089f0a8f54d102a3f7",
+      "size_in_bytes": 50197402
+    },
+    {
+      "id": 16019965982,
+      "name": "memreport",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16019965982",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:10429da94a6d03ea0e9103ee2dcbd059affa7dce43442960011cc2fed428c51c",
+      "size_in_bytes": 1179
+    },
+    {
+      "id": 16019343822,
+      "name": "BORE2-base",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16019343822",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:80c316fdc5354b602c7036045daf2df13aedfd6f1264660cc7465537c58d9340",
+      "size_in_bytes": 24675073
+    },
+    {
+      "id": 16019208060,
+      "name": "world-coherence-audit",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16019208060",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:ca8a063bc35d2022c0c3e2a20d50bba9f90eab2d572c6640ea6a3238b9f48388",
+      "size_in_bytes": 446
+    },
+    {
+      "id": 16019079495,
+      "name": "bore2_disc",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16019079495",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:810d5eecc9668297ecefddb802b8be7cb3b87967417e252842e7775d9b912eaa",
+      "size_in_bytes": 27564752
+    },
+    {
+      "id": 16018924993,
+      "name": "BORE2-full",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16018924993",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:365907a3db291c69468c8dba1bc96c617ab8cc50566ca3635297e1f10c960dd7",
+      "size_in_bytes": 25091266
+    },
+    {
+      "id": 16018903834,
+      "name": "neighborhood-content-manifest",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16018903834",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "digest": "sha256:17b0c87d626dbc9e87a9f6358a3ffda7c6ab248ec89b2973a6c41d525dae2f0b",
+      "size_in_bytes": 5098
+    }
+  ],
+  "verified_downloads": [
+    {
+      "artifact_id": 16019079495,
+      "archive_sha256": "810d5eecc9668297ecefddb802b8be7cb3b87967417e252842e7775d9b912eaa",
+      "head_sha_matches": true,
+      "digest_matches": true
+    },
+    {
+      "artifact_id": 16018903834,
+      "archive_sha256": "17b0c87d626dbc9e87a9f6358a3ffda7c6ab248ec89b2973a6c41d525dae2f0b",
+      "head_sha_matches": true,
+      "digest_matches": true
+    }
+  ],
+  "failures_observed": [],
+  "retries_dispatched": [],
+  "scope": "Latest default 126-track build and content provenance only. PS1 native runtime and Dreamcast were already verified on unchanged console source at 9457. Android 34 is monitored independently; the separate 127-track candidate is not the primary package."
+}

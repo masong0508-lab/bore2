@@ -1,0 +1,707 @@
+{
+  "result": "PASS",
+  "source_commit": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+  "source_tree": "4779cb446ade64425b06b60172ab39fb81a98ab0",
+  "source_files_sha256": {
+    "ports/android/app/build.gradle": "a98284dc8a8a3280a732dd12f8e42003a33982bd0969620c3325ab669cb67cd1",
+    "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java": "b2d3eee95e23a5698f5abcf0708d5e4a12830fc3713bc975439fc898c74bfef4",
+    "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java": "bd1e8f48822afb325a5c9d9b44a4ea6978a6e87910b7f4c8cceb0a829ddec151",
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "05416a5ea569b9d41f39c42e1e8ed308e7e0d5296274369a0b7e403ee3f7896d",
+    "ports/android/test/AudioFocusRecoveryTest.java": "23348e2a4e49ab043e9a88b9ca699098b7c6bdafc0bf806132be408ea9ebc4c7",
+    "ports/android/test/emulator_compat.py": "309362b8248d602c20b3d8172467bfe6d2c32302b5a45580cb89bd24b5f3da01",
+    ".github/workflows/build-android.yml": "86428703e6bd59ef56b752e5db2783c6e3589785d883278986af4a5f722eec96"
+  },
+  "render_source_files_sha256": {
+    "ports/android/app/src/main/java/com/bore2/game/NeighborhoodWindow.java": "0bcc8ff5df4280569fb4221f127ae5a607c3e055344d737ddc7b9e937c77f2ef",
+    "ports/android/app/src/main/java/com/bore2/game/WorldView3D.java": "51ed766cf9d88fbde5c2c0fbcffcd4cb571862e66397e94113820227e48e8952",
+    "ports/android/app/src/main/java/com/bore2/game/SceneCoverage.java": "fa2095e3e73b157bcc645e4d374a1ecf7d84acc185488abf0b0e5c3167887880",
+    "ports/android/app/src/main/cpp/scene_mesh.c": "d2d502ed3ffc3f968afb9327bab0387d15b4980185263aa61e692a8476ccb2a4",
+    "ports/android/test/NeighborhoodWindowTest.java": "8de15fb037f847d02b775c3f5d7a1aaabe0b79fc1a8637b33274b73b57eb76d0",
+    "ports/android/test/scene_boundary_test.c": "ac060a5be1d9914bf2c03a2bd1002a294d1c7ed339a4ea03c1d5d166265879e2",
+    "src/bigmap.c": "6932958caa9a48706440226937eaf04c13fe57e93ba3dd61bffae055347b23e9"
+  },
+  "workflow": {
+    "run": {
+      "id": 47726036663,
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663",
+      "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "created_at": "2026-12-07T00:59:40Z",
+      "updated_at": "2026-12-07T01:23:30Z"
+    },
+    "jobs": [
+      {
+        "id": 146324440781,
+        "name": "bootstrap",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/job/146324440781"
+      },
+      {
+        "id": 146327153040,
+        "name": "render-qa",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/job/146327153040"
+      },
+      {
+        "id": 146327153086,
+        "name": "API 35 / 16384-byte pages",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/job/146327153086"
+      },
+      {
+        "id": 146327153162,
+        "name": "API 24 / 4096-byte pages",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/job/146327153162"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16020671417,
+        "name": "BORE2-android-render-evidence",
+        "bytes": 1658395,
+        "sha256": "efd0f1692eb9d68f068b5813f22e8cd50e3ef96ac7e0fc3f0f7a7a9c2377319b",
+        "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16020671417",
+        "expired": false
+      },
+      {
+        "id": 16020276933,
+        "name": "BORE2-android-api24-page4096-evidence",
+        "bytes": 378945,
+        "sha256": "9f487b98862e796b0174894b51d86c598f56017a9a1c1fff174e12bc8b4b7ac4",
+        "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16020276933",
+        "expired": false
+      },
+      {
+        "id": 16019872956,
+        "name": "BORE2-Android-candidate",
+        "bytes": 12786772,
+        "sha256": "9aba26b3a7f5e3af0aa78e6db6250d3efb181175c7f31730cd83c6e2e9353d6c",
+        "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16019872956",
+        "expired": false
+      },
+      {
+        "id": 16019728414,
+        "name": "BORE2-android-api35-page16384-evidence",
+        "bytes": 1545456,
+        "sha256": "55d7d1bfbbc90458547abd8ee931433fe0dfdcf60c7e801ebb4699098547f3d0",
+        "head_sha": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16019728414",
+        "expired": false
+      }
+    ]
+  },
+  "retry_count": 0,
+  "apk": {
+    "version_code": 34,
+    "version_name": "0.34-foreground-audio-recovery",
+    "version_source": "decoded APK binary manifest",
+    "bytes": 21847121,
+    "sha256": "02f5ced637dc2891ed434dda51d15e26de6f4ffdf5284c14d709de8c0491fd09",
+    "source_commit": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "soundtrack": {
+      "count": 126,
+      "archive_count": 74,
+      "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+      "format": "BDM2",
+      "source": "full baseline",
+      "count_source": "actual packaged BDM2 header (offset4);96-byte directory entries"
+    },
+    "native_alignment": {
+      "apk": "BORE2-Android.apk",
+      "page_alignment": 16384,
+      "libraries": [
+        {
+          "path": "lib/arm64-v8a/libbore2_world.so",
+          "bytes": 118928,
+          "zip_data_offset": 180224,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 109024,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 109024,
+              "address": 125408,
+              "size": 22048,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 116800,
+              "address": 149568,
+              "size": 14880,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        },
+        {
+          "path": "lib/armeabi-v7a/libbore2_world.so",
+          "bytes": 88512,
+          "zip_data_offset": 311296,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 81792,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 81792,
+              "address": 98176,
+              "size": 16512,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 86884,
+              "address": 119652,
+              "size": 14892,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            114688
+          ]
+        },
+        {
+          "path": "lib/x86_64/libbore2_world.so",
+          "bytes": 125544,
+          "zip_data_offset": 409600,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 115568,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 115568,
+              "address": 131952,
+              "size": 15504,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 123416,
+              "address": 156184,
+              "size": 14988,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        }
+      ],
+      "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+    }
+  },
+  "bootstrap": {
+    "result": "PASS",
+    "main_activity_java_compiled": true,
+    "native_abis_built": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "native_test_executables": 12,
+    "mobile_java_test_executables": 32,
+    "audio_renderer_java_test_executables": 4,
+    "audio_focus_policy_checks": 79,
+    "python_tests": 42,
+    "native_edge_fixtures": 16,
+    "production_route_count": 64,
+    "production_route_steps": 3392,
+    "camera_configurations": 200000,
+    "actual_packaged_bank_checks": 227,
+    "actual_packaged_tracks_audible": 126,
+    "log": "bootstrap-job146324440781.log"
+  },
+  "api24": {
+    "result": "PASS",
+    "phase": "complete",
+    "scope": "native scene, sequenced AudioTrack, background/foreground",
+    "device": {
+      "expected_api": "24",
+      "expected_page_size": "4096",
+      "api_raw": "24",
+      "abi": "x86_64",
+      "fingerprint": "Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys",
+      "page_size_raw": "4096",
+      "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+      "auxv_hex": "210000000000000000306a85ff7f00001000000000000000fdfb8a17000000000600000000000000001000000000000011000000000000006400000000000000030000000000000040203f33657b00000400000000000000380000000000000005000000000000000900000000000000070000000000000000f03033657b0000080000000000000000000000000000000900000000000000f0683f33657b00000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d007000000000000170000000000000000000000000000001900000000000000c9b66685ff7f00001f00000000000000e9bf6685ff7f00000f00000000000000d9b66685ff7f000000000000000000000000000000000000",
+      "getconf_error": "Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.",
+      "api_level": 24,
+      "page_size_bytes": 4096,
+      "runtime_16kb_pages": false,
+      "audio_focus_api": "legacy"
+    },
+    "pid": 3243,
+    "baseline_viewport": [
+      0,
+      24,
+      320,
+      393
+    ],
+    "orbit_viewport": [
+      0,
+      24,
+      320,
+      393
+    ],
+    "orbit_changed_fraction": 0.706,
+    "initial_progress": [
+      [
+        356352,
+        353505,
+        815,
+        0
+      ],
+      [
+        445440,
+        442411,
+        3195,
+        0
+      ]
+    ],
+    "bank_count": 126,
+    "archive_count": 74,
+    "background_paused": true,
+    "resumed_progress": [
+      [
+        534528,
+        69854,
+        2499,
+        0
+      ],
+      [
+        623616,
+        158760,
+        1652,
+        0
+      ]
+    ]
+  },
+  "api35": {
+    "source_commit": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+    "source_tree": "4779cb446ade64425b06b60172ab39fb81a98ab0",
+    "source_files_sha256": {
+      "ports/android/app/build.gradle": "a98284dc8a8a3280a732dd12f8e42003a33982bd0969620c3325ab669cb67cd1",
+      "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java": "b2d3eee95e23a5698f5abcf0708d5e4a12830fc3713bc975439fc898c74bfef4",
+      "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java": "bd1e8f48822afb325a5c9d9b44a4ea6978a6e87910b7f4c8cceb0a829ddec151",
+      "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "05416a5ea569b9d41f39c42e1e8ed308e7e0d5296274369a0b7e403ee3f7896d",
+      "ports/android/test/AudioFocusRecoveryTest.java": "23348e2a4e49ab043e9a88b9ca699098b7c6bdafc0bf806132be408ea9ebc4c7",
+      "ports/android/test/emulator_compat.py": "309362b8248d602c20b3d8172467bfe6d2c32302b5a45580cb89bd24b5f3da01",
+      ".github/workflows/build-android.yml": "86428703e6bd59ef56b752e5db2783c6e3589785d883278986af4a5f722eec96"
+    },
+    "run_id": 47726036663,
+    "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663",
+    "job_id": 146327153086,
+    "job_url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/job/146327153086",
+    "artifact_id": 16019728414,
+    "artifact_url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16019728414",
+    "attempt": 1,
+    "result": "PASS",
+    "observed_delayed_recovery": true,
+    "initial_grant": false,
+    "focus_sequence": [
+      {
+        "device_time": "01:09:19.186",
+        "pid": 1978,
+        "source": "resume",
+        "result": 0,
+        "ms_from_initial_request": 0
+      },
+      {
+        "device_time": "01:09:19.216",
+        "pid": 1978,
+        "source": "top-resumed",
+        "result": 0,
+        "ms_from_initial_request": 30
+      },
+      {
+        "device_time": "01:09:21.051",
+        "pid": 1978,
+        "source": "window-focus",
+        "result": 0,
+        "ms_from_initial_request": 1865
+      },
+      {
+        "device_time": "01:09:21.556",
+        "pid": 1978,
+        "source": "foreground-delay",
+        "result": 0,
+        "ms_from_initial_request": 2370
+      },
+      {
+        "device_time": "01:09:22.567",
+        "pid": 1978,
+        "source": "foreground-delay",
+        "result": 0,
+        "ms_from_initial_request": 3381
+      },
+      {
+        "device_time": "01:09:24.578",
+        "pid": 1978,
+        "source": "foreground-delay",
+        "result": 1,
+        "ms_from_initial_request": 5392
+      },
+      {
+        "device_time": "01:09:42.837",
+        "pid": 1978,
+        "source": "resume",
+        "result": 1,
+        "ms_from_initial_request": 23651
+      }
+    ],
+    "grant_ms_after_window_ready": 3527,
+    "loaded_track_time": "01:09:24.966",
+    "score_load_count": 1,
+    "playback_only_after_grant": true,
+    "compatibility_result": {
+      "result": "PASS",
+      "phase": "complete",
+      "scope": "native scene, sequenced AudioTrack, background/foreground",
+      "device": {
+        "expected_api": "35",
+        "expected_page_size": "16384",
+        "api_raw": "35",
+        "abi": "x86_64",
+        "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+        "page_size_raw": "16384",
+        "page_size_source": "getconf PAGE_SIZE",
+        "api_level": 35,
+        "page_size_bytes": 16384,
+        "runtime_16kb_pages": true,
+        "audio_focus_api": "AudioFocusRequest"
+      },
+      "pid": 1978,
+      "baseline_viewport": [
+        0,
+        24,
+        320,
+        379
+      ],
+      "orbit_viewport": [
+        0,
+        24,
+        320,
+        379
+      ],
+      "orbit_changed_fraction": 0.7107,
+      "initial_progress": [
+        [
+          445440,
+          441823,
+          3195,
+          0
+        ],
+        [
+          534528,
+          531787,
+          2499,
+          0
+        ]
+      ],
+      "bank_count": 126,
+      "archive_count": 74,
+      "background_paused": true,
+      "resumed_progress": [
+        [
+          623616,
+          69972,
+          1652,
+          0
+        ],
+        [
+          712704,
+          157936,
+          1930,
+          0
+        ]
+      ]
+    },
+    "final_appops": {
+      "state": "top",
+      "capability": "LCMNFUA",
+      "TAKE_AUDIO_FOCUS_mode": "foreground",
+      "successful_top_access_recorded": true
+    },
+    "memory_kib": {
+      "before_launch": {
+        "MemTotal": 6072632,
+        "MemAvailable": 4761740
+      },
+      "final": {
+        "MemTotal": 6072632,
+        "MemAvailable": 3988932
+      }
+    },
+    "evidence_sha256": {
+      "api35/compat-results.json": "b6700a90cbd8c4a8ed99a033e7f8fbeb5f19702ec133d3969b808ee9bee473f9",
+      "api35/compat-music-logcat.txt": "a2b00e3f175c023ed5a05bb2a2e54c17a7438e2339c1b737a10461a1817a2360",
+      "api35/compat-final-appops-state.txt": "2cadc3f7b43f99672e559cac116117b4f590253c0296553aaef7e7a9d8c5cf4b",
+      "api35/compat-final-activity-processes.txt": "33b2886e9c4c3d52f20cebc6d94f1a21dd4c1a135d9e51072fdfee3d40ec211b",
+      "api35/compat-final-audio.txt": "4ec96ab1eae6964cec66b950be4938523d0e6a1444dc3767a25e68b062790232",
+      "api35/compat-final-logcat.txt": "6ee60768f73bc131e844b5f90c598236236145eecff1e02b12801a93bff6a5ab"
+    },
+    "limits": [
+      "Late focus grant is directly observed on this API 35 experimental 16 KiB x86_64 image; it is not inferred from a passing initial request.",
+      "This does not identify the exact framework cause of startup AppOps denial or guarantee a later grant on every device.",
+      "The finite budget and all cancellation conditions remain in effect; assertions, timeouts and permissions were unchanged."
+    ]
+  },
+  "api30": {
+    "result": "PASS",
+    "visual_metrics": [
+      {
+        "capture": "portrait",
+        "viewport": [
+          320,
+          369
+        ],
+        "material_bins": 108,
+        "dominant_fraction": 0.336
+      },
+      {
+        "capture": "portrait-orbit",
+        "viewport": [
+          320,
+          369
+        ],
+        "material_bins": 83,
+        "dominant_fraction": 0.35
+      },
+      {
+        "capture": "landscape",
+        "viewport": [
+          384,
+          296
+        ],
+        "material_bins": 90,
+        "dominant_fraction": 0.368
+      },
+      {
+        "capture": "portrait-return",
+        "viewport": [
+          320,
+          369
+        ],
+        "material_bins": 83,
+        "dominant_fraction": 0.349
+      }
+    ],
+    "orbit_changed_fraction": 0.712,
+    "backup": {
+      "cancel_export_picker": true,
+      "export": {
+        "bytes": 272,
+        "sha256": "e8672b0fa8b8301402f6da2dfbb9b021f32268220ce4535100ada43c12ea01ab"
+      },
+      "cancel_restore_picker": true,
+      "cancel_restore_preview": true,
+      "reject_corrupt": true,
+      "replace_life": true,
+      "cold_relaunch": {
+        "seed": 1234,
+        "minute": 1055,
+        "funds": 317,
+        "home": [
+          498,
+          414
+        ],
+        "avatar": "Harbor Sage",
+        "style": 1048714,
+        "cooking_skill": 181,
+        "unrelated_preserved": true,
+        "music_preserved": true
+      },
+      "status": "pass"
+    },
+    "music": {
+      "bank_count": 126,
+      "archive_count": 74,
+      "first": [
+        89088,
+        85888,
+        1328,
+        0
+      ],
+      "archive_first": [
+        89088,
+        85888,
+        1027,
+        0
+      ],
+      "archive_last": [
+        89088,
+        85888,
+        895,
+        0
+      ],
+      "public_last_id": 51,
+      "public_last": [
+        89088,
+        87840,
+        386,
+        0
+      ],
+      "resumed": [
+        178176,
+        5856,
+        726,
+        0
+      ],
+      "rotated": [
+        445440,
+        272304,
+        648,
+        0
+      ],
+      "restored": [
+        89088,
+        87840,
+        218,
+        0
+      ],
+      "volume": 31,
+      "background_paused": true,
+      "life_save_unchanged": true
+    },
+    "gl_failure_modes": [
+      {
+        "mode": "shader",
+        "same_process": true,
+        "map_touch": true,
+        "travel": true,
+        "rotation": true,
+        "save_reload": true,
+        "fresh_gl_retry": true
+      },
+      {
+        "mode": "link",
+        "same_process": true,
+        "map_touch": true,
+        "travel": true,
+        "rotation": true,
+        "save_reload": true,
+        "fresh_gl_retry": true
+      },
+      {
+        "mode": "egl",
+        "same_process": true,
+        "map_touch": true,
+        "travel": true,
+        "rotation": true,
+        "save_reload": true,
+        "fresh_gl_retry": true
+      },
+      {
+        "mode": "surface",
+        "same_process": true,
+        "map_touch": true,
+        "travel": true,
+        "rotation": true,
+        "save_reload": true,
+        "fresh_gl_retry": true
+      }
+    ],
+    "pass_messages": [
+      "Android real document-picker export, cancel, corrupt rejection, restore and cold relaunch PASS",
+      "Android actual workplace opening wait, wage preview and separate single paid shift PASS",
+      "Android Wednesday calendar and actual paid appended activity PASS",
+      "Android Tuesday activity details and free community session PASS",
+      "Android Thursday calendar and paid bread lab PASS",
+      "Android calendar weekday/weekend, actual arrival preview and free venue selection PASS",
+      "Android real UI activity opening wait, cancellation, retained station and paid join PASS",
+      "Android real UI character appearance save and reload PASS",
+      "Android real UI furniture relocation, theme and reload PASS",
+      "Android real UI outdoor step and relaunch PASS",
+      "Android real UI venue counter service and reload PASS",
+      "Android real UI aligned stair transition and upper floor reload PASS",
+      "Android real UI shop purchase, pantry cooking and mattress recovery PASS",
+      "Android real UI cleaning, time cost and home care reload PASS",
+      "Android real UI hire, paid shift, employer reload and daily limit PASS",
+      "Android real UI short wait, cancel, costs, no rewards and reload PASS",
+      "Android real UI midnight wait preview matches clamped needs and partial rent payment PASS",
+      "Android real UI rent/travel/sleep/cooking/relaunch PASS",
+      "Android sequenced music, actual AudioTrack progress, all library ranges and lifecycle PASS",
+      "Android GL failure fallback PASS",
+      "Android GL failure fallback PASS",
+      "Android GL failure fallback PASS",
+      "Android GL failure fallback PASS"
+    ],
+    "log": "render-job146327153040.log"
+  },
+  "independent_review": {
+    "agent": "ds_render",
+    "code_policy_checks": 79,
+    "api35_raw_evidence": "All six evidence hashes and raw compatibility JSON verified; third delayed grant, subsequent single score load and actual AudioTrack advancement confirmed; background pause and same-PID resume confirmed."
+  },
+  "visual_review": {
+    "reviewed": [
+      "api35/compat-resumed-world.png",
+      "render/life-outdoor-walk.png",
+      "render/landscape.png"
+    ],
+    "observed": "Resumed native scene and controls remain present. Walking capture shows the player and intact neighborhood; landscape contains populated streets, lots and trees. No raw finite-mesh square perimeter is visible in these frames.",
+    "limits": "Static ordinary-world captures do not establish physical-device frame pacing, every outer-world edge, or continuous animation across every mesh rebase."
+  },
+  "previous_failure": {
+    "source_commit": "7efe006169a659902adfb8bbb91380561b4de059",
+    "run_id": 47723504374,
+    "api35_job": 146318408838,
+    "result": "FAIL",
+    "record": "docs/rendering/2026-12-06/android33-api35-focus-failure.json",
+    "retained_without_retry": true
+  },
+  "evidence_files_sha256": {
+    "source.json": "9fe926162c83b4a2374ac681f80c3c48a6560df64af382b7b52a8b7cee4d53e7",
+    "package-verified.json": "90c9a7d4b79410330aae0f6d3d194cd9fcac3f0df80e42be60913c1e4e1c0a64",
+    "github-final-metadata.json": "067695f3c8d8b9d7dd13d1d23510f9881fcb1b5141beee1b97ee03011e09643b",
+    "api35-recovery-verified.json": "bdaee1e6da5ba13c4c43d6cfd34e198729d105bda53e8523e1027c4fe303e434",
+    "bootstrap-job146324440781.log": "846676f96743acc8216aa61f337b31fda468c0b62a59e3011699bc9faf7ceb3e",
+    "render-job146327153040.log": "963ffda4a9edb6ead1e8bc22a1f66ad5a099e4dcffc988e9b1f62f3af4e1b58b",
+    "api24-job146327153162.log": "5a3491b36324c8220408132ded4ca9a6303d4a21db9e73e6a8deb6af1d6499d0",
+    "api35-job146327153086.log": "4c84618abff94d20bab986474bbe63c0068feb05269d9a2534fddc93efb8c37e",
+    "api24/compat-results.json": "431af0e39309305fa861fe3732c35478885deb2a8b8968670dd2e099b2851df7",
+    "api35/compat-results.json": "b6700a90cbd8c4a8ed99a033e7f8fbeb5f19702ec133d3969b808ee9bee473f9",
+    "api35/compat-music-logcat.txt": "a2b00e3f175c023ed5a05bb2a2e54c17a7438e2339c1b737a10461a1817a2360",
+    "render/backup-results.json": "b348738b4dfd5ffc0829c83200923b87140cd6ffc9ddc985192c6443f4291a81",
+    "render/music-results.json": "c0cd75d14cbe145b615afb980d6e24d7e097c4776c970633b838d58159a58384",
+    "render/gl-failure-results.json": "5660e13be0989eb35b3faeb741481b6a3150899005e7ff8f8be88613c0044fca",
+    "render/life-outdoor-walk.png": "bde02ee8ea6966d5c1511443b4f6789c3a0c35013222dc383ea15bbe3516d579",
+    "render/landscape.png": "7d780cce9a4d97feb13620be2fc6dc6c0b09be601d6531fa4c68429dfa83737c"
+  },
+  "limits": [
+    "Late audio-focus grant is directly observed on this API 35 experimental 16 KiB x86_64 image; the exact framework cause of the earlier denials is not established.",
+    "Passing emulator and host checks do not establish physical-device performance, subjective listening quality or all gameplay paths.",
+    "The recovery budget remains finite and respects actual focus denial; no assertions, timeouts or permissions were weakened."
+  ]
+}

@@ -1,0 +1,1374 @@
+{
+  "repository": "masong0508-lab/bore2",
+  "commit": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+  "observed_at_utc": "2026-12-07T01:02:21.440Z",
+  "scope": "Default 126-track content; separate 127-track soundtrack integration candidate recorded separately. Exact-commit push CI; emulator metrics are not physical hardware measurements.",
+  "source_sha256": {
+    "src/world.c": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+    "CMakeLists.txt": "fe35c3748dd4067a6c59a18c77c9df4b3261071690f38446683bc5deab2fc3b5",
+    "test/projection_near.c": "de22fee646a89649c651c4e9374f5f9fc06d4af9440c80c321d395137c1da3b6",
+    "test/projection_span.h": "c7b2eb16fa243c5ef0adc00521a0b2aa469167f3bc0aa473bac22e576de46175",
+    "test/projection_test.c": "b5a7a0d274888bfdda0f6243a1a71cb721f45241d2bf4343c5d63fdfc33af795",
+    "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d",
+    ".github/workflows/build.yml": "51e11dacbdb27637137ff305e60c65225ecf3c04839e89eb617e616ba9fe6ddd",
+    ".github/workflows/build-dreamcast.yml": "27652be75f9d64d8f1a3b8803849be70572fd72b44c30d3060910ab2425cdf56",
+    ".github/workflows/build-ds.yml": "2154391d3661f16e9c5d565b009c6afbda005ae6bf661159b9f38d72aa78317b",
+    ".github/workflows/ps1-stream-motion-qa.yml": "f3bef1154b898e346e9e649c307ed94721dabc86edc4aaf2ead35c0dba262019",
+    ".github/workflows/ps1-camera-visual-qa.yml": "caa2e02229b53b013d2bf49734615e3b90db260109dd25f7d6118a035d722fc7"
+  },
+  "workflows": [
+    {
+      "id": 47724430806,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806",
+      "jobs": [
+        {
+          "id": 146319295730,
+          "name": "Generated-world map/lot coherence",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/job/146319295730",
+          "completed_steps": 51,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146319296016,
+          "name": "disc",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/job/146319296016",
+          "completed_steps": 26,
+          "unfinished_or_failed_steps": []
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16019541549,
+          "name": "BORE2_release",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:e174fe9368ff6aae1e7fe00621ffd7d5ac63b2c50dbc8cc168975b259b45575a",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16019541549",
+          "size_in_bytes": 50197405
+        },
+        {
+          "id": 16019446016,
+          "name": "neighborhood-content-manifest",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:0929b9f44325c44295766fc4eb60edcd1899573e5b92e06f2c7b2c7528f56088",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16019446016",
+          "size_in_bytes": 5098
+        },
+        {
+          "id": 16019051735,
+          "name": "bore2_disc",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:778dffebc6726c42e15d0bfde2124bee8db2b2fceec0a5d71153571bf359dc2f",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16019051735",
+          "size_in_bytes": 27564748
+        },
+        {
+          "id": 16018911847,
+          "name": "BORE2-base",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:e4b34294883ff89830a1e8bcb8cdf2d1ebdd7904b5066bdc6ae857463118914e",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16018911847",
+          "size_in_bytes": 24675075
+        },
+        {
+          "id": 16018861865,
+          "name": "memreport",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:eefe5acbe94c58d580207a5220bed2ecbb34b5154b7a16f94ee1f45e870266bd",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16018861865",
+          "size_in_bytes": 1179
+        },
+        {
+          "id": 16018647272,
+          "name": "BORE2-full",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:769497d78fcacd413653051189cf02e136172829225531ba416570c709e22c13",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16018647272",
+          "size_in_bytes": 25091267
+        },
+        {
+          "id": 16018628071,
+          "name": "world-coherence-audit",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:71d56b68c9a65c68db31766f64e6a686cacd36271d6e8d61be262dcc395ab5a1",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430806/artifacts/16018628071",
+          "size_in_bytes": 446
+        }
+      ]
+    },
+    {
+      "id": 47724430748,
+      "name": "ps1-camera-visual-qa",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430748",
+      "jobs": [
+        {
+          "id": 146319295578,
+          "name": "ps1-camera",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430748/job/146319295578",
+          "completed_steps": 14,
+          "unfinished_or_failed_steps": []
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16019083620,
+          "name": "bore2_ps1_house_motion_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:56f7e04ee6601e2a14a2a53323d15a117be390537647f868ae714b7037b010ab",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430748/artifacts/16019083620",
+          "size_in_bytes": 3892190
+        },
+        {
+          "id": 16018878708,
+          "name": "bore2_ps1_film_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:e1d821f4f67bf5666705fcbc362a02adc119233b98e0f581c746a39063d67891",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430748/artifacts/16018878708",
+          "size_in_bytes": 42033
+        },
+        {
+          "id": 16018742345,
+          "name": "bore2_ps1_camera_native_ab",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:e49d45d71e89d189a22c6ddb697b092d95f2eed662fef1143e695c7f5cfda5d3",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430748/artifacts/16018742345",
+          "size_in_bytes": 2277305
+        },
+        {
+          "id": 16018658121,
+          "name": "bore2_ps1_title_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:01aeb0024ada47c71efcebe1720608346cd5289cbc81b9a60d90c0a96b9030a8",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430748/artifacts/16018658121",
+          "size_in_bytes": 99228
+        }
+      ]
+    },
+    {
+      "id": 47724430804,
+      "name": "ps1-save-compat-qa",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430804",
+      "jobs": [
+        {
+          "id": 146319295383,
+          "name": "historical-cards",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430804/job/146319295383",
+          "completed_steps": 7,
+          "unfinished_or_failed_steps": []
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16018728664,
+          "name": "bore2_ps1_historical_memory_cards",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:2ce0a86a8791ce0378d6cf4423170ec5f72d3a07208edad82052a39b070a333b",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430804/artifacts/16018728664",
+          "size_in_bytes": 46421
+        }
+      ]
+    },
+    {
+      "id": 47724430771,
+      "name": "ps1-stream-motion-qa",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430771",
+      "jobs": [
+        {
+          "id": 146319295507,
+          "name": "stock-city",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430771/job/146319295507",
+          "completed_steps": 12,
+          "unfinished_or_failed_steps": []
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16019183168,
+          "name": "bore2_ps1_stock_stream_motion",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:7bd9c9e5fa342078e139327ec75034000d3f0d2bfd8b645d68d5404e0b57dfdb",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430771/artifacts/16019183168",
+          "size_in_bytes": 10996528
+        },
+        {
+          "id": 16018548032,
+          "name": "bore2_ps1_taxi_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:99ca244d55128c040f58c22e00fa4c3f06009adb833071ccebde256dfae63ed3",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430771/artifacts/16018548032",
+          "size_in_bytes": 268236
+        }
+      ]
+    },
+    {
+      "id": 47724430792,
+      "name": "build-dreamcast",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792",
+      "jobs": [
+        {
+          "id": 146319295846,
+          "name": "disc",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792/job/146319295846",
+          "completed_steps": 30,
+          "unfinished_or_failed_steps": []
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16020175075,
+          "name": "bore2_dc_disc",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:207b064229964de98b26a2c2abef998073890a551a0817b4597b20fdbcba45e7",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792/artifacts/16020175075",
+          "size_in_bytes": 25430731
+        },
+        {
+          "id": 16020015390,
+          "name": "bore2_dc_taxi_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:326c9b76924b67ab9a1296b3fc6ea45835dab54bb721b1f52482c87f1cc7377d",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792/artifacts/16020015390",
+          "size_in_bytes": 343709
+        },
+        {
+          "id": 16019531499,
+          "name": "bore2_dc_film_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:1e5b002617d65b6aba118c2b6569c19fb76f35a025009808b18e5e230be23274",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792/artifacts/16019531499",
+          "size_in_bytes": 296803
+        },
+        {
+          "id": 16019269518,
+          "name": "bore2_dc_build_mode_ux",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:f280335635ed2163265d0b6a3c4ad5ced4ba0e0709ddd8f0479e9890dff137fc",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792/artifacts/16019269518",
+          "size_in_bytes": 437807
+        },
+        {
+          "id": 16018862386,
+          "name": "bore2_dc_title_native",
+          "head_sha": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+          "digest": "sha256:34b96cda10a4738f5b772edc6a1f2cea5be5aef4704c6bd21f14182d9f84a436",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430792/artifacts/16018862386",
+          "size_in_bytes": 334600
+        }
+      ]
+    }
+  ],
+  "separate_127_candidate": [
+    {
+      "id": 47724430741,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741",
+      "jobs": [
+        {
+          "id": 146319295923,
+          "name": "native-banks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146319295923",
+          "completed_steps": 14,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146321648729,
+          "name": "dreamcast-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146321648729",
+          "completed_steps": 9,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146321648736,
+          "name": "ps1-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146321648736",
+          "completed_steps": 8,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146321648760,
+          "name": "ps1-runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146321648760",
+          "completed_steps": 8,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146321648804,
+          "name": "ds-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146321648804",
+          "completed_steps": 11,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146321649967,
+          "name": "android / bootstrap",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146321649967",
+          "completed_steps": 27,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146323940970,
+          "name": "android / API 24 / 4096-byte pages",
+          "status": "in_progress",
+          "conclusion": null,
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146323940970",
+          "completed_steps": 4,
+          "unfinished_or_failed_steps": [
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "pending",
+              "conclusion": null,
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "pending",
+              "conclusion": null,
+              "number": 12
+            }
+          ]
+        },
+        {
+          "id": 146323941000,
+          "name": "android / render-qa",
+          "status": "queued",
+          "conclusion": null,
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146323941000",
+          "completed_steps": 0,
+          "unfinished_or_failed_steps": []
+        },
+        {
+          "id": 146323941028,
+          "name": "android / API 35 / 16384-byte pages",
+          "status": "queued",
+          "conclusion": null,
+          "url": "https://github.com/masong0508-lab/bore2/actions/runs/47724430741/job/146323941028",
+          "completed_steps": 0,
+          "unfinished_or_failed_steps": []
+        }
+      ],
+      "artifacts": []
+    }
+  ],
+  "ds_normal": {
+    "triggered": false,
+    "reason": "No watched build-ds.yml source path changed in 9457; normal DS source unchanged. Candidate 127-track DS is separate."
+  },
+  "default126_package": {
+    "artifact_id": 16019051735,
+    "commit": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+    "packaged_bank_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "packaged_bank_bytes": 22736896,
+    "matches_default126_verified_bank": true,
+    "sha256": {
+      "bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+      "bore2.elf": "42bbea6872c94c94493175e5f8368a2d4ab1a44e033d80b58fa0ded3f17945d8",
+      "bore2.bin": "ef2e92085b4fcf8f357c6e2441651739674e0da9e039a75f018d80b7dda134ce",
+      "bore2.map": "453810095b7547789d8c5dbf6c415dfd366e38ad97e6a91badfd85f7cf17c8bb",
+      "bore2.exe": "5702b5e4b0171b9d35a2f426cb5d2196c16c4f81a4b3e1f1069c3956e9bfcdb2",
+      "artifact.zip": "778dffebc6726c42e15d0bfde2124bee8db2b2fceec0a5d71153571bf359dc2f"
+    }
+  },
+  "host_checks": {
+    "result": "PASS",
+    "near_attribute_cases": 524288,
+    "near_ratio_decisions": 3279180,
+    "near_shared_corners": 4860,
+    "exact_near_packet_streams": 576,
+    "depth_limit_events": 848,
+    "row_intervals": 1248800,
+    "individual_tile_plane_comparisons": 29530880,
+    "world_coherence_passed": 18,
+    "world_coherence_total": 18,
+    "roofcache_shift_cases": 6561,
+    "full126_baseline_verified": true
+  },
+  "native_results": {
+    "stock": {
+      "result": "PASS",
+      "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+      "live_frames": 1152,
+      "live_vblanks": 5465,
+      "mean_emulated_fps": 12.64,
+      "frame_period_histogram": [
+        0,
+        0,
+        0,
+        0,
+        485,
+        666
+      ],
+      "mean_cpu_hblanks": 1140.22,
+      "mean_frame_parts_hblanks": {
+        "update": 95.96,
+        "logic": 90.26,
+        "world": 840.77,
+        "people": 94.3,
+        "bubbles": 8.13,
+        "HUD": 54.15
+      },
+      "mean_world_parts_hblanks": {
+        "ground_storey": 257.28,
+        "upper_storeys": 45.79,
+        "roofs": 104.66,
+        "skyline": 22.8,
+        "far_land": 37.97,
+        "far_buildings": 24.71,
+        "far_trees": 0.05,
+        "unused": 0.0
+      },
+      "mean_primitive_counts": {
+        "floor": 85.11,
+        "wall": 79.76,
+        "prop": 0.0,
+        "roof_far": 222.57,
+        "household": 41.61,
+        "crowd_live": 0.0,
+        "crowd_lod": 5.09,
+        "misc": 2.92
+      },
+      "mean_shed_level": 4.97,
+      "mean_detail_radius_tiles": 5.06,
+      "speed_helper_counters": [
+        12,
+        0,
+        0,
+        13680,
+        2264,
+        1052
+      ],
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 314,
+      "packet_overflow_frames_all_game_states": 0,
+      "packet_allocations_denied_all_game_states": 0,
+      "peak_packet_bytes": 50196,
+      "anchor_distinct_colors": {
+        "2600": 809,
+        "3600": 850,
+        "4600": 1322,
+        "5600": 1388,
+        "6600": 1390
+      },
+      "temporal_audit": [
+        {
+          "start": 2600,
+          "end": 2624,
+          "samples": 25,
+          "max_isolated_jump": 24.01,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 18
+        },
+        {
+          "start": 3100,
+          "end": 3124,
+          "samples": 25,
+          "max_isolated_jump": 19.19,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 3600,
+          "end": 3624,
+          "samples": 25,
+          "max_isolated_jump": 8.28,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 20
+        },
+        {
+          "start": 4100,
+          "end": 4124,
+          "samples": 25,
+          "max_isolated_jump": 20.59,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 4600,
+          "end": 4624,
+          "samples": 25,
+          "max_isolated_jump": 18.74,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 5100,
+          "end": 5124,
+          "samples": 25,
+          "max_isolated_jump": 23.6,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 5600,
+          "end": 5624,
+          "samples": 25,
+          "max_isolated_jump": 24.24,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 6100,
+          "end": 6124,
+          "samples": 25,
+          "max_isolated_jump": 17.79,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 6600,
+          "end": 6624,
+          "samples": 25,
+          "max_isolated_jump": 16.28,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 20
+        }
+      ],
+      "local_switch_candidates": 0,
+      "identical_adjacent_frames": 172,
+      "final_ram_counters": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 415,
+        "world_wby": 475,
+        "dbg_life_n": 1152,
+        "dbg_life_vb": 5465,
+        "dbg_shifts": 4,
+        "dbg_shift_hb": 314,
+        "dbg_pk_frames": 1206,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "gfx_peak_bytes": 50196
+      },
+      "issues": [],
+      "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware."
+    },
+    "taxi": {
+      "result": "PASS",
+      "port": "ps1",
+      "cases": {
+        "base_exact": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "base_short": {
+          "travelled": 0,
+          "balance": 19,
+          "moved": 0,
+          "arrived_near_selected_town": 0
+        },
+        "quiet_bus_hero": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "warm_bus_hero_short": {
+          "travelled": 0,
+          "balance": 20,
+          "moved": 0,
+          "arrived_near_selected_town": 0
+        },
+        "warm_bus_hero_exact": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        },
+        "god_ticket": {
+          "travelled": 1,
+          "balance": 0,
+          "moved": 1,
+          "arrived_near_selected_town": 1
+        }
+      }
+    },
+    "house": {
+      "result": "PASS",
+      "engine": "DuckStation/OpenBIOS",
+      "resolution": "320x240",
+      "world": "generated version-8 two-storey home, seen from yard; seed 0x5EED1234",
+      "camera": "test-only orbit and continuous dolly",
+      "captures": [
+        {
+          "index": 0,
+          "file": "house_0.png",
+          "scene_sha256": "599f8123ebd10ca28094e84ffb171f3943dbfa9683dca7e181dcd972260e6c36",
+          "changed_scene_rgb_channels": 0
+        },
+        {
+          "index": 1,
+          "file": "house_1.png",
+          "scene_sha256": "622738a46641c2b6357b2cfb778da759235976742aa977a517c7ccffbf625342",
+          "changed_scene_rgb_channels": 106150
+        },
+        {
+          "index": 2,
+          "file": "house_2.png",
+          "scene_sha256": "c7c9456524296456d693122d1b41a198a9e486b6364591c8e0323dd25fe2abe4",
+          "changed_scene_rgb_channels": 116769
+        },
+        {
+          "index": 3,
+          "file": "house_3.png",
+          "scene_sha256": "0f8216429445ea34338f47aa30f596b6babd19b34107d930d431510d38564a34",
+          "changed_scene_rgb_channels": 119507
+        },
+        {
+          "index": 4,
+          "file": "house_4.png",
+          "scene_sha256": "c1d67670b02e9cfef015ea79e948ebfe73282f21ea9efc3c12a3075e7b6db515",
+          "changed_scene_rgb_channels": 112701
+        }
+      ],
+      "final_ram": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 415,
+        "world_wby": 473,
+        "cam_yaw": 1813,
+        "cam_dist": 3206,
+        "cam_pitch": 571,
+        "dbg_life_n": 411
+      },
+      "temporal_audit": [
+        {
+          "start": 2800,
+          "end": 2824,
+          "samples": 25,
+          "max_isolated_jump": 11.96,
+          "flash_candidates": []
+        },
+        {
+          "start": 3200,
+          "end": 3224,
+          "samples": 25,
+          "max_isolated_jump": 14.12,
+          "flash_candidates": []
+        }
+      ],
+      "limits": "Five motion anchors and two 25-vblank bursts; large isolated flashes only, not full flicker/performance/hardware proof."
+    },
+    "title": {
+      "result": "PASS",
+      "renderer": "DuckStation/OpenBIOS",
+      "resolution": "320x240",
+      "state": 0,
+      "title_frames": 230,
+      "screenshots": [
+        {
+          "image": "shots/bore2/frame_101834.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 1373
+        },
+        {
+          "image": "shots/bore2/frame_102134.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 1393
+        }
+      ],
+      "note": "Screenshots and final title-state verified. Manual review still needed to check composition, banner absence and clipping; this is not physical hardware validation."
+    },
+    "film": {
+      "result": "PASS",
+      "renderer": "DuckStation/OpenBIOS",
+      "resolution": "320x240",
+      "state": 40,
+      "detailed_screenshots": 5,
+      "screenshots": [
+        {
+          "image": "shots/bore2/frame_101834.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 219
+        },
+        {
+          "image": "shots/bore2/frame_102134.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 90
+        },
+        {
+          "image": "shots/bore2/frame_102434.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 103
+        },
+        {
+          "image": "shots/bore2/frame_102734.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 101
+        },
+        {
+          "image": "shots/bore2/frame_103034.png",
+          "width": 320,
+          "height": 240,
+          "distinct_colors": 128
+        }
+      ],
+      "note": "Actual story-film state verified; inspect images for cutscene composition, subtitle readability and restrained transitions. Does not establish FPS gain or physical hardware compatibility."
+    },
+    "lens": {
+      "result": "PASS",
+      "native_resolution": "320x240",
+      "engine": "DuckStation/OpenBIOS",
+      "legacy_focal_px": 230,
+      "corrected_focal_px": 260,
+      "scene": "One fixed two-storey home, one close angle sampled three times",
+      "flags": "AUTO_CITY AUTO_LOTS=0 AUTO_LOTS_K=6 AUTO_CAMTEST=2 AB_LOCK4 AB_FREEZE=150 AB_NOSHED",
+      "shot_times_from_bios_marker": [
+        3000,
+        3200,
+        3400
+      ],
+      "final_states": {
+        "legacy": {
+          "matched": {
+            "state": 3,
+            "wsalt": 1592594996,
+            "wseed": 1592594996,
+            "bm_gen": 9,
+            "world_zone": 3,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "world_view_lvl": 0,
+            "clock_min": 495,
+            "clock_day": 0,
+            "nsims": 3,
+            "player": 0,
+            "cam_fx": 12672,
+            "cam_fy": -738,
+            "cam_fz": -11904,
+            "cam_yaw": 2600,
+            "cam_pitch": 380,
+            "cam_dist": 700,
+            "cam_view": 0,
+            "world_detail_r": 10,
+            "logic_steps": 450,
+            "map_sha256": {
+              "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+              "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+              "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c"
+            }
+          },
+          "completed_life_draws": 268,
+          "freeze_reached_at_end": true,
+          "note": "Final RAM state only; draw-driven animation and per-shot state are not synchronized."
+        },
+        "corrected": {
+          "matched": {
+            "state": 3,
+            "wsalt": 1592594996,
+            "wseed": 1592594996,
+            "bm_gen": 9,
+            "world_zone": 3,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "world_view_lvl": 0,
+            "clock_min": 495,
+            "clock_day": 0,
+            "nsims": 3,
+            "player": 0,
+            "cam_fx": 12672,
+            "cam_fy": -738,
+            "cam_fz": -11904,
+            "cam_yaw": 2600,
+            "cam_pitch": 380,
+            "cam_dist": 700,
+            "cam_view": 0,
+            "world_detail_r": 10,
+            "logic_steps": 450,
+            "map_sha256": {
+              "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+              "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+              "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c"
+            }
+          },
+          "completed_life_draws": 271,
+          "freeze_reached_at_end": true,
+          "note": "Final RAM state only; draw-driven animation and per-shot state are not synchronized."
+        }
+      },
+      "comparisons": [
+        {
+          "pair": 0,
+          "old": "frame_103034.png",
+          "corrected": "frame_103034.png",
+          "changed_rgb_channels": 49924
+        },
+        {
+          "pair": 1,
+          "old": "frame_103234.png",
+          "corrected": "frame_103234.png",
+          "changed_rgb_channels": 49674
+        },
+        {
+          "pair": 2,
+          "old": "frame_103434.png",
+          "corrected": "frame_103434.png",
+          "changed_rgb_channels": 49643
+        }
+      ],
+      "note": "Final RAM matches world/clock/camera state. Animation is not frame-identical. Changed pixels alone do not certify improved perspective; inspect every capture."
+    },
+    "historical_saves": [
+      {
+        "result": "PASS",
+        "old_version": 53,
+        "old_save_wrote": true,
+        "old_home": [
+          415,
+          479
+        ],
+        "loaded": {
+          "save_ver": 53,
+          "state": 3,
+          "cash": 54321,
+          "home_city": 1,
+          "home_bx": 415,
+          "home_by": 479,
+          "nsims": 3,
+          "job_level": 2
+        },
+        "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+        "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+      },
+      {
+        "result": "PASS",
+        "old_version": 41,
+        "old_save_wrote": true,
+        "old_home": [
+          415,
+          479
+        ],
+        "loaded": {
+          "save_ver": 41,
+          "state": 3,
+          "cash": 54321,
+          "home_city": 1,
+          "home_bx": 415,
+          "home_by": 479,
+          "nsims": 3,
+          "job_level": 2
+        },
+        "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+        "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+      },
+      {
+        "result": "PASS",
+        "old_version": 40,
+        "old_save_wrote": true,
+        "old_home": [
+          415,
+          479
+        ],
+        "loaded": {
+          "save_ver": 40,
+          "state": 3,
+          "cash": 54321,
+          "home_city": 1,
+          "home_bx": 415,
+          "home_by": 479,
+          "nsims": 3,
+          "job_level": 2
+        },
+        "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+        "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+      }
+    ]
+  },
+  "memory": {
+    "production_disc": {
+      "resident_end": "0x1facfc",
+      "free_for_sdk_heap_and_cpu_stack_bytes": 21252,
+      "minimum_gate_bytes": 16384,
+      "passed": true
+    },
+    "stock_ci": {
+      "resident_end": "0x1fb76c",
+      "free_for_sdk_heap_and_cpu_stack_bytes": 18580,
+      "minimum_gate_bytes": 16384,
+      "passed": true
+    },
+    "taxi_ci": {
+      "resident_end": "0x1fba74",
+      "free_for_sdk_heap_and_cpu_stack_bytes": 17804,
+      "minimum_gate_bytes": 16384,
+      "passed": true
+    },
+    "stock_local_runtime": {
+      "sdk_heap_start": "0x801fb770",
+      "sdk_heap_end": "0x801fcf90",
+      "sdk_heap_allocation_bytes": 6144,
+      "sdk_heap_span_including_headers": 6176,
+      "untouched_heap_to_stack_gap_bytes": 8160,
+      "first_modified_word_above_heap": "0x801fef70",
+      "stack_top_convention": "0x801ffff0",
+      "deepest_modified_stack_extent_bytes": 4224,
+      "limits": "Observed contiguous preserved paint immediately above allocated SDK heap; route-specific high-water evidence, not a bound for all paths."
+    },
+    "runtime_limit": "Local composite RAM evidence is route-specific. CI stock artifacts omit ram.bin, so runtime paint gap is not represented as independently remeasured in CI."
+  },
+  "reproducibility": {
+    "world_source_matches_tested_composite": true,
+    "stock_results_all_fields_and_bytes_equal": true,
+    "stock_results_sha256": "4b4a54b5b3608ea3f05d89d99f03035dda29a39c2c731b4e44b195ecf751d157",
+    "stock_symbols_byte_equal": true,
+    "stock_symbols_sha256": "5a7f43ca8ebb270c7c8832551b237f000bea689a6041eaf02bd3c32e30c6acac",
+    "stock_png_count": 230,
+    "stock_png_names_and_sha256_all_equal_to_local": true,
+    "stock_png_manifest_sha256": "2f03b424eba98f4a07667c8246257e38b6c2e9ce5c4ba56a5504216183130e5b",
+    "downloads": [
+      {
+        "artifact_id": 16019051735,
+        "folder": "ps1-disc",
+        "archive_sha256": "778dffebc6726c42e15d0bfde2124bee8db2b2fceec0a5d71153571bf359dc2f",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16019183168,
+        "folder": "ps1-stock",
+        "archive_sha256": "7bd9c9e5fa342078e139327ec75034000d3f0d2bfd8b645d68d5404e0b57dfdb",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16018548032,
+        "folder": "ps1-taxi",
+        "archive_sha256": "99ca244d55128c040f58c22e00fa4c3f06009adb833071ccebde256dfae63ed3",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16019083620,
+        "folder": "ps1-house",
+        "archive_sha256": "56f7e04ee6601e2a14a2a53323d15a117be390537647f868ae714b7037b010ab",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16018878708,
+        "folder": "ps1-film",
+        "archive_sha256": "e1d821f4f67bf5666705fcbc362a02adc119233b98e0f581c746a39063d67891",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16018742345,
+        "folder": "ps1-lens",
+        "archive_sha256": "e49d45d71e89d189a22c6ddb697b092d95f2eed662fef1143e695c7f5cfda5d3",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16018658121,
+        "folder": "ps1-title",
+        "archive_sha256": "01aeb0024ada47c71efcebe1720608346cd5289cbc81b9a60d90c0a96b9030a8",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16018728664,
+        "folder": "ps1-saves",
+        "archive_sha256": "2ce0a86a8791ce0378d6cf4423170ec5f72d3a07208edad82052a39b070a333b",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16018862386,
+        "folder": "dc_title",
+        "archive_sha256": "34b96cda10a4738f5b772edc6a1f2cea5be5aef4704c6bd21f14182d9f84a436",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16019531499,
+        "folder": "dc_film",
+        "archive_sha256": "1e5b002617d65b6aba118c2b6569c19fb76f35a025009808b18e5e230be23274",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16019269518,
+        "folder": "dc_build",
+        "archive_sha256": "f280335635ed2163265d0b6a3c4ad5ced4ba0e0709ddd8f0479e9890dff137fc",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      },
+      {
+        "artifact_id": 16020015390,
+        "folder": "dc_taxi",
+        "archive_sha256": "326c9b76924b67ab9a1296b3fc6ea45835dab54bb721b1f52482c87f1cc7377d",
+        "matches_github_digest": true,
+        "head_sha_matches": true
+      }
+    ]
+  },
+  "native_emulator_exception_scan": {
+    "ps1-stock": [],
+    "ps1-taxi": [],
+    "ps1-house": [],
+    "ps1-title": [],
+    "ps1-film": [],
+    "ps1-lens": []
+  },
+  "visual_review": {
+    "reviewer": "ds_render",
+    "method": "view_image on representative actual exact-9457 CI captures",
+    "files": [
+      "ps1-title/shots/bore2/frame_102134.png",
+      "ps1-film/shots/bore2/frame_102434.png",
+      "ps1-lens/shots-corrected/bore2/frame_103234.png",
+      "ps1-house/house_0.png",
+      "ps1-house/house_2.png",
+      "ps1-house/house_4.png"
+    ],
+    "finding": "No high-confidence visible rendering defect in representative title, staged film, close-home lens and moving-house stills. Furnishings, geometry, terrain, facade, roof and HUD remained legible/coherent in sampled views.",
+    "limits": "Representative stills do not independently establish continuous motion, unseen angles or hardware performance. Native assertions supply sampled temporal checks."
+  },
+  "failures_observed": [],
+  "retries_dispatched": [],
+  "limitations": [
+    "Stock route still averages 12.64 emulated FPS with 172 held adjacent capture pairs; no 30 FPS claim.",
+    "Burst audits find no tested flash/local-switch candidate but cannot prove all-frame flicker absence.",
+    "Only matched-world frozen diagnostic supports about 2.5% world-stage cost reduction; stock adaptive work differs from baseline."
+  ],
+  "dreamcast": {
+    "result": "PASS",
+    "emulator": "Flycast HLE",
+    "ps1_before_after_loadable_image_sha256": "57952f0d1b2408d9dd33ed938786603ac131c251f64e273f5176594e1a6891c1",
+    "ps1_before_after_end": "ffffffff801facfc",
+    "matches_downloaded_production_ps1_loadable_image": true,
+    "packaged_default126_bank_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "native_results": {
+      "title": {
+        "result": "PASS",
+        "renderer": "Flycast HLE",
+        "state": 0,
+        "title_ticks": 1381,
+        "screenshots": [
+          {
+            "frame": "title_01000.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 6851
+          },
+          {
+            "frame": "title_01300.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 7140
+          },
+          {
+            "frame": "title_01449.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 8204
+          }
+        ],
+        "note": "Native title scene reached; inspect pictures manually for banner removal, text clipping and motion. Not an FPS benchmark or real-console certification."
+      },
+      "film": {
+        "result": "PASS",
+        "emulator": "Flycast HLE",
+        "normal_state": 40,
+        "skipped_state": 25,
+        "completed_state": 25,
+        "normal_images": [
+          {
+            "image": "film_normal_00500.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 27
+          },
+          {
+            "image": "film_normal_00750.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 113
+          },
+          {
+            "image": "film_normal_01000.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 261
+          },
+          {
+            "image": "film_normal_01250.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 284
+          },
+          {
+            "image": "film_normal_01449.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 252
+          }
+        ],
+        "skip_images": [
+          {
+            "image": "film_skip_00500.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 27
+          },
+          {
+            "image": "film_skip_00780.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 2907
+          },
+          {
+            "image": "film_skip_00899.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 2597
+          }
+        ],
+        "complete_images": [
+          {
+            "image": "film_complete_01500.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 206
+          },
+          {
+            "image": "film_complete_02600.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 2503
+          },
+          {
+            "image": "film_complete_03400.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 2608
+          },
+          {
+            "image": "film_complete_04300.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 2588
+          },
+          {
+            "image": "film_complete_04399.ppm",
+            "width": 640,
+            "height": 480,
+            "distinct_colors": 2471
+          }
+        ],
+        "note": "Real GDI, real renderer, START input, and unskipped film completion. Not a physical-console or FPS benchmark; review visual captures for text clipping and transitions."
+      },
+      "build_mode": {
+        "result": "PASS",
+        "emulator": "Flycast HLE",
+        "baseline": {
+          "state": 5,
+          "build_lvl": 0,
+          "build_peek": 0,
+          "build_tool": 0,
+          "build_fl": 1
+        },
+        "after_chords": {
+          "state": 5,
+          "build_lvl": 1,
+          "build_peek": 1,
+          "build_tool": 1,
+          "build_fl": 2
+        },
+        "after_exit": {
+          "state": 3,
+          "build_lvl": 0,
+          "build_peek": 1,
+          "build_tool": 1,
+          "build_fl": 2
+        },
+        "screenshots": {
+          "baseline": [
+            {
+              "name": "build_baseline_00400.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 2316
+            },
+            {
+              "name": "build_baseline_00700.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 2316
+            },
+            {
+              "name": "build_baseline_00799.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 2341
+            }
+          ],
+          "actions": [
+            {
+              "name": "build_actions_00400.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 2316
+            },
+            {
+              "name": "build_actions_00700.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 4223
+            },
+            {
+              "name": "build_actions_00799.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 4201
+            }
+          ],
+          "exit": [
+            {
+              "name": "build_exit_00400.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 2316
+            },
+            {
+              "name": "build_exit_00850.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 3600
+            },
+            {
+              "name": "build_exit_00899.ppm",
+              "width": 640,
+              "height": 480,
+              "colors": 4198
+            }
+          ]
+        },
+        "note": "Native Dreamcast rendering and libretro input replay; not physical controller/hardware or FPS certification."
+      },
+      "taxi": {
+        "result": "PASS",
+        "port": "dreamcast",
+        "cases": {
+          "base_exact": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          },
+          "base_short": {
+            "travelled": 0,
+            "balance": 19,
+            "moved": 0,
+            "arrived_near_selected_town": 0
+          },
+          "quiet_bus_hero": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          },
+          "warm_bus_hero_short": {
+            "travelled": 0,
+            "balance": 20,
+            "moved": 0,
+            "arrived_near_selected_town": 0
+          },
+          "warm_bus_hero_exact": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          },
+          "god_ticket": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          }
+        }
+      }
+    },
+    "visual_review": {
+      "files": [
+        "dc_title/title_01300.ppm",
+        "dc_film/film_normal_01250.ppm",
+        "dc_film/film_complete_04399.ppm",
+        "dc_build/build_actions_00799.ppm"
+      ],
+      "finding": "Representative native title, film, story-completion and Build Mode captures have coherent geometry and readable UI; no high-confidence defect in sampled stills.",
+      "limits": "Stills do not establish temporal continuity or physical console compatibility/performance."
+    }
+  },
+  "normal_console_gates_result": "PASS",
+  "latest_source_provenance": {
+    "commit": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+    "direct_parent": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+    "only_android_and_docs_changed": true,
+    "console_sources_unchanged": true,
+    "world_sha256": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+    "latest_default_build_run": 47726036708,
+    "latest_build_evidence": "Latest b412 build outcome will be recorded separately in b412_default_build.json."
+  }
+}

@@ -20,7 +20,23 @@ The version 33 APK passed API 24 compatibility and the API 30 render/life/music 
 
 Version 34 retains the existing immediate lifecycle opportunities and adds at most three delayed requests, spaced 500, 1,000 and 2,000 milliseconds apart. Automatic delayed recovery requires current window focus and, on API 29 or newer, current top-resumed state. A system focus grant remains necessary for playback. Pause, mute, disable, closure, focus callbacks, real readiness loss and explicit controls cancel the pending startup recovery. Generation tokens make callbacks from an earlier resume inert. An initial "not ready yet" notification preserves the first genuine foreground opportunity, and repeated notifications cannot replenish the budget.
 
-The production-helper regression first reproduced the exhausted-budget and initial-false ordering failures. The final host pass and independent review confirm **79 recovery checks**, alongside the existing sequencer, library, renderer-failure and package suites. [Exact source hashes and host evidence](rendering/2026-12-06/android34-audio-host-results.json). Compatibility failures now also capture read-only AppOps and ActivityManager diagnostics; assertions, timeouts, permissions, soundtrack content and saved life coordinates are retained. The exact version 34 APK/API 35 workflow must establish actual platform recovery separately from these host policy checks.
+The production-helper regression first reproduced the exhausted-budget and initial-false ordering failures. The final host pass and independent review confirm **79 recovery checks**, alongside the existing sequencer, library, renderer-failure and package suites. [Exact source hashes and host evidence](rendering/2026-12-06/android34-audio-host-results.json). Compatibility failures now also capture read-only AppOps and ActivityManager diagnostics; assertions, timeouts, permissions, soundtrack content and saved life coordinates are retained.
+
+The exact version 34 API 35 run on source `b412d49` then **passed on its first attempt and exercised actual delayed recovery**. Resume, top-resumed and window-focus requests were denied again. The first two delayed requests were also denied; the third was granted, 3,527 ms after the logged window-focus attempt. The score loaded only after that grant, and both rendered samples and the real AudioTrack playback head advanced with nonzero peaks. Background silence and same-process foreground resumption also passed, with one score load throughout. The emulator measured **16,384-byte pages**; the packaged bank remained 126 tracks / 74 archive tracks. [Native recovery sequence, AppOps state and evidence hashes](rendering/2026-12-06/android34-api35-recovery-results.json). This verifies recovery for the observed version 34 run without rewriting the limits of the earlier version 33 evidence.
+
+### Completed Android APK and gameplay verification
+
+All four jobs in the [version 34 workflow](https://github.com/masong0508-lab/bore2/actions/runs/47726036663) passed on attempt one, with no retries. The actual APK manifest reports version code 34 / `0.34-foreground-audio-recovery`, minimum API 24 and target API 35. Its three native ABI libraries pass 16 KiB ELF/RELRO and ZIP alignment checks. The actual packaged bank retains all 126 tracks, including 74 archive tracks, and passes 126 audible-score checks. [Exact source, package hashes, job results and evidence](rendering/2026-12-06/android34-ci-results.json).
+
+| Gate | Verified result |
+|---|---|
+| Bootstrap | Actual Java activity and all three native ABIs compile; host, package and soundtrack checks pass. |
+| API 24, measured 4,096-byte pages | Native scene and orbit, real AudioTrack advancement, background pause and same-process resume pass. |
+| API 30 gameplay and rendering | Portrait/orbit/landscape, walking, interiors/stairs, character and furniture persistence, activities/careers and home interactions pass. |
+| API 30 saves and recovery | Real document-picker export, cancellation, corrupt-save rejection, restore and cold reload pass; all four shader/link/EGL/surface failure modes retain playable fallback and fresh-renderer retry. |
+| API 35, measured 16,384-byte pages | Native scene/orbit and the observed bounded startup-audio recovery pass, followed by background pause and same-process resume. |
+
+The reviewed walking and landscape captures retain the player, populated neighborhood and controls, with no high-confidence visible defect in those frames. Ordinary-world stills do not establish frame pacing on phones, every outer-world boundary or every animation across a mesh rebase. The boundary claim rests on the separate production mesh/routing fixtures above.
 
 ## PS1: remove redundant arithmetic without changing render decisions
 
@@ -74,6 +90,24 @@ Subtracting cumulative counters at 3,600 and 4,800 vblanks and dividing by compl
 The actual 56-byte camera structure, world state and maps match across all six endpoint snapshots. Each completed world draw retains 258 floor, 99 wall, zero prop-bucket and 232 roof/far-bucket primitives. Far counters also match per completed draw: 40 quads, 24 clips, 538 cone tests, 53 land primitives, 67 building primitives and zero trees. The detail radius remains ten tiles and the speed-helper shed level remains zero. The combined build retains 20,716 bytes of static heap/stack space in this diagnostic.
 
 This supports retaining the arithmetic simplifications: **world-render CPU work falls by about 2.5% in this fixed full-detail scene with the recorded geometry workload preserved**. It does not establish a whole-frame or gameplay FPS improvement. Crowd representation differs between builds, so complete-frame CPU totals and screenshots are not matched. Frame-driven animation also remains active. In-progress far counters are excluded from the matching claim; completed-frame accumulators provide the comparison. [Raw endpoints, source/toolchain hashes and comparison limits](rendering/2026-12-06/ps1-optimization-matched-results.json).
+
+## Published console validation
+
+All normal console workflows passed on the optimized source in `9457f02`: PS1 disc/host coherence, stock-city streaming, six controller-driven taxi cases, title/film/lens/moving-house captures, historical version 40/41/53 saves, and Dreamcast disc/title/film/skip/Build Mode/taxi checks. The stock CI result and symbol listing match the tested local composite byte-for-byte, as do all **230 PNG files**: 225 burst captures and five anchors. [Complete console CI record](rendering/2026-12-06/console-ci-results.json).
+
+The subsequent `b412d49` default build also passed. Its downloaded production PS1 **ELF and EXE are byte-identical** to the tested `9457f02` package; the later commit changes Android audio and documentation only. The extracted disc soundtrack is the same verified default 126-track bank. Production heap/stack space is **21,252 bytes**; stock and taxi fixtures retain **18,580** and **17,804 bytes**. [Latest package and source-provenance proof](rendering/2026-12-06/ps1-latest-package-results.json).
+
+Normal DS CI did not trigger because its watched source files were unchanged. Separate 127-track integration-candidate results are kept distinct from the normal 126-track downloads and measurements. These native checks use emulators; physical-device performance remains unmeasured.
+
+## Verified builds and Android save transfer
+
+| Platform | Normal 126-track build | Tested source |
+|---|---|---|
+| Android | [Version 34 APK artifact](https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16019872956) | `b412d49` |
+| PS1 | [Disc BIN/CUE and ELF artifact](https://github.com/masong0508-lab/bore2/actions/runs/47726036708/artifacts/16019079495) | `b412d49`; production ELF/EXE byte-identical to tested console source `9457f02` |
+| Dreamcast | [Disc artifact](https://github.com/masong0508-lab/bore2/actions/runs/47724430792/artifacts/16020175075) | `9457f02`; console sources unchanged by `b412d49` |
+
+The actual version 33 and 34 APKs carry **different debug signing certificates**, as recorded in the [public-certificate comparison](rendering/2026-12-06/android33-34-signing-comparison.json). They therefore cannot be used for an ordinary in-place update from 33 to 34 under [Android's signing requirements](https://developer.android.com/studio/publish/app-signing). Before replacing an existing development installation, use **Life saves → Export life** and keep the old app until the exported file has been copied and verified. After replacement, use **Restore life**. Uninstalling removes the old app's private data. Life export carries the life save; separate music preferences are not included. Builds through version 22 lack in-app export; their separate authorized-ADB transfer instructions remain in [Updating development APKs](../ports/android/README.md#updating-development-apks). The successful API 30 save checks verify the current export/restore path; they do not imply automatic migration between differently signed installations.
 
 ## Remaining work
 

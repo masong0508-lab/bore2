@@ -1,0 +1,170 @@
+{
+  "source_commit": "b412d49d12cbbe605c83d71779f4c203cf0d1cbb",
+  "source_tree": "4779cb446ade64425b06b60172ab39fb81a98ab0",
+  "source_files_sha256": {
+    "ports/android/app/build.gradle": "a98284dc8a8a3280a732dd12f8e42003a33982bd0969620c3325ab669cb67cd1",
+    "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java": "b2d3eee95e23a5698f5abcf0708d5e4a12830fc3713bc975439fc898c74bfef4",
+    "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java": "bd1e8f48822afb325a5c9d9b44a4ea6978a6e87910b7f4c8cceb0a829ddec151",
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "05416a5ea569b9d41f39c42e1e8ed308e7e0d5296274369a0b7e403ee3f7896d",
+    "ports/android/test/AudioFocusRecoveryTest.java": "23348e2a4e49ab043e9a88b9ca699098b7c6bdafc0bf806132be408ea9ebc4c7",
+    "ports/android/test/emulator_compat.py": "309362b8248d602c20b3d8172467bfe6d2c32302b5a45580cb89bd24b5f3da01",
+    ".github/workflows/build-android.yml": "86428703e6bd59ef56b752e5db2783c6e3589785d883278986af4a5f722eec96"
+  },
+  "run_id": 47726036663,
+  "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663",
+  "job_id": 146327153086,
+  "job_url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/job/146327153086",
+  "artifact_id": 16019728414,
+  "artifact_url": "https://github.com/masong0508-lab/bore2/actions/runs/47726036663/artifacts/16019728414",
+  "attempt": 1,
+  "result": "PASS",
+  "observed_delayed_recovery": true,
+  "initial_grant": false,
+  "focus_sequence": [
+    {
+      "device_time": "01:09:19.186",
+      "pid": 1978,
+      "source": "resume",
+      "result": 0,
+      "ms_from_initial_request": 0
+    },
+    {
+      "device_time": "01:09:19.216",
+      "pid": 1978,
+      "source": "top-resumed",
+      "result": 0,
+      "ms_from_initial_request": 30
+    },
+    {
+      "device_time": "01:09:21.051",
+      "pid": 1978,
+      "source": "window-focus",
+      "result": 0,
+      "ms_from_initial_request": 1865
+    },
+    {
+      "device_time": "01:09:21.556",
+      "pid": 1978,
+      "source": "foreground-delay",
+      "result": 0,
+      "ms_from_initial_request": 2370
+    },
+    {
+      "device_time": "01:09:22.567",
+      "pid": 1978,
+      "source": "foreground-delay",
+      "result": 0,
+      "ms_from_initial_request": 3381
+    },
+    {
+      "device_time": "01:09:24.578",
+      "pid": 1978,
+      "source": "foreground-delay",
+      "result": 1,
+      "ms_from_initial_request": 5392
+    },
+    {
+      "device_time": "01:09:42.837",
+      "pid": 1978,
+      "source": "resume",
+      "result": 1,
+      "ms_from_initial_request": 23651
+    }
+  ],
+  "grant_ms_after_window_ready": 3527,
+  "loaded_track_time": "01:09:24.966",
+  "score_load_count": 1,
+  "playback_only_after_grant": true,
+  "compatibility_result": {
+    "result": "PASS",
+    "phase": "complete",
+    "scope": "native scene, sequenced AudioTrack, background/foreground",
+    "device": {
+      "expected_api": "35",
+      "expected_page_size": "16384",
+      "api_raw": "35",
+      "abi": "x86_64",
+      "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+      "page_size_raw": "16384",
+      "page_size_source": "getconf PAGE_SIZE",
+      "api_level": 35,
+      "page_size_bytes": 16384,
+      "runtime_16kb_pages": true,
+      "audio_focus_api": "AudioFocusRequest"
+    },
+    "pid": 1978,
+    "baseline_viewport": [
+      0,
+      24,
+      320,
+      379
+    ],
+    "orbit_viewport": [
+      0,
+      24,
+      320,
+      379
+    ],
+    "orbit_changed_fraction": 0.7107,
+    "initial_progress": [
+      [
+        445440,
+        441823,
+        3195,
+        0
+      ],
+      [
+        534528,
+        531787,
+        2499,
+        0
+      ]
+    ],
+    "bank_count": 126,
+    "archive_count": 74,
+    "background_paused": true,
+    "resumed_progress": [
+      [
+        623616,
+        69972,
+        1652,
+        0
+      ],
+      [
+        712704,
+        157936,
+        1930,
+        0
+      ]
+    ]
+  },
+  "final_appops": {
+    "state": "top",
+    "capability": "LCMNFUA",
+    "TAKE_AUDIO_FOCUS_mode": "foreground",
+    "successful_top_access_recorded": true
+  },
+  "memory_kib": {
+    "before_launch": {
+      "MemTotal": 6072632,
+      "MemAvailable": 4761740
+    },
+    "final": {
+      "MemTotal": 6072632,
+      "MemAvailable": 3988932
+    }
+  },
+  "evidence_sha256": {
+    "api35/compat-results.json": "b6700a90cbd8c4a8ed99a033e7f8fbeb5f19702ec133d3969b808ee9bee473f9",
+    "api35/compat-music-logcat.txt": "a2b00e3f175c023ed5a05bb2a2e54c17a7438e2339c1b737a10461a1817a2360",
+    "api35/compat-final-appops-state.txt": "2cadc3f7b43f99672e559cac116117b4f590253c0296553aaef7e7a9d8c5cf4b",
+    "api35/compat-final-activity-processes.txt": "33b2886e9c4c3d52f20cebc6d94f1a21dd4c1a135d9e51072fdfee3d40ec211b",
+    "api35/compat-final-audio.txt": "4ec96ab1eae6964cec66b950be4938523d0e6a1444dc3767a25e68b062790232",
+    "api35/compat-final-logcat.txt": "6ee60768f73bc131e844b5f90c598236236145eecff1e02b12801a93bff6a5ab"
+  },
+  "limits": [
+    "Late focus grant is directly observed on this API 35 experimental 16 KiB x86_64 image; it is not inferred from a passing initial request.",
+    "This does not identify the exact framework cause of startup AppOps denial or guarantee a later grant on every device.",
+    "The finite budget and all cancellation conditions remain in effect; assertions, timeouts and permissions were unchanged."
+  ]
+}

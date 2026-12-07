@@ -1,0 +1,24 @@
+{
+  "33": {
+    "apk_sha256": "707e6955b40fa698527f93783444a1a3e0a49b64321a4609c8f9639abd528083",
+    "certificates": [
+      {
+        "scheme_id": "0x7109871a",
+        "certificate_sha256": "85d811a914c3cceb84f66e42c176233fbe884e2b54ef3b03fa217925dcd83df7",
+        "subject": "C=US,O=Android,CN=Android Debug"
+      }
+    ]
+  },
+  "34": {
+    "apk_sha256": "02f5ced637dc2891ed434dda51d15e26de6f4ffdf5284c14d709de8c0491fd09",
+    "certificates": [
+      {
+        "scheme_id": "0x7109871a",
+        "certificate_sha256": "fffe27190289d7bf5b609cf784b82627dde8709323cdc614ede2e4effd695f91",
+        "subject": "C=US,O=Android,CN=Android Debug"
+      }
+    ]
+  },
+  "same_certificate": false,
+  "scope": "Public signing certificates extracted from the actual APK Signing Blocks of the two CI artifacts; both APKs were installed by their emulator jobs."
+}
