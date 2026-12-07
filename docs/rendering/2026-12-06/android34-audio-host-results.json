@@ -1,0 +1,90 @@
+{
+  "candidate_version": 34,
+  "candidate_name": "0.34-foreground-audio-recovery",
+  "base_commit": "9457f0295d76bc1a04545827ff3daaf6ab6066c4",
+  "files_sha256": {
+    "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java": "b2d3eee95e23a5698f5abcf0708d5e4a12830fc3713bc975439fc898c74bfef4",
+    "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java": "bd1e8f48822afb325a5c9d9b44a4ea6978a6e87910b7f4c8cceb0a829ddec151",
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "05416a5ea569b9d41f39c42e1e8ed308e7e0d5296274369a0b7e403ee3f7896d",
+    "ports/android/test/AudioFocusRecoveryTest.java": "23348e2a4e49ab043e9a88b9ca699098b7c6bdafc0bf806132be408ea9ebc4c7",
+    "ports/android/test/emulator_compat.py": "309362b8248d602c20b3d8172467bfe6d2c32302b5a45580cb89bd24b5f3da01",
+    "ports/android/app/build.gradle": "a98284dc8a8a3280a732dd12f8e42003a33982bd0969620c3325ab669cb67cd1",
+    "ports/android/README.md": "cfae347e1f69f4bfae7d0565bcc03340c7844504caefa8108a3f3cbfe9b5406d"
+  },
+  "change": "Bounded recovery for audio focus denied on resume after immediate top/window opportunities are exhausted.",
+  "policy": {
+    "delays_ms": [
+      500,
+      1000,
+      2000
+    ],
+    "maximum_delayed_attempts": 3,
+    "api29_plus_readiness": [
+      "current top-resumed",
+      "current window-focus"
+    ],
+    "api24_28_readiness": [
+      "current window-focus"
+    ],
+    "actual_focus_grant_required": true,
+    "stale_generation_inert": true,
+    "legitimate_focus_loss_cancels": true,
+    "negative_initial_readiness_is_not_loss": true,
+    "rendering_and_soundtrack_unchanged": true
+  },
+  "red": [
+    {
+      "log": "audio-red.log",
+      "assertion": "three denied lifecycle requests retain a later bounded recovery opportunity",
+      "scope": "Existing finite lifecycle budget with a no-op delayed scheduling seam, then production-helper regression before delayed behavior."
+    },
+    {
+      "log": "readiness-red.log",
+      "exit_code": 1,
+      "assertion": "initial false callbacks must preserve the first real foreground opportunity",
+      "scope": "New initial-not-ready ordering regression before transition-only cancellation correction."
+    }
+  ],
+  "green": {
+    "command": "bash /tmp/bore-android33-audio.sh",
+    "command_copy": "run-host-checks.sh",
+    "log": "host-green.log",
+    "exit_code": 0,
+    "java_executables": 4,
+    "audio_focus_checks": 79,
+    "sequencer_checks": 99,
+    "python_tests": 42,
+    "python_suites": [
+      2,
+      5,
+      19,
+      16
+    ],
+    "git_diff_check": "PASS",
+    "reproduce": "Run the score playback, audio focus, library IDs and safe renderer failure step in .github/workflows/build-android.yml at the recorded source hashes."
+  },
+  "device_regression": {
+    "commit": "7efe006169a659902adfb8bbb91380561b4de059",
+    "run_id": 47723504374,
+    "api35_job": 146318408838,
+    "failure": "No non-silent sequencer output advancing through AudioTrack: 1",
+    "failure_record": "docs/rendering/2026-12-06/android33-api35-focus-failure.json",
+    "three_denied_focus_requests": [
+      "resume",
+      "top-resumed",
+      "window-focus"
+    ],
+    "underlying_framework_denial_transient": "not established; first-attempt AppOps/UID capability evidence absent"
+  },
+  "diagnostics_added_read_only": [
+    "cmd appops get com.bore2.game TAKE_AUDIO_FOCUS",
+    "dumpsys appops --package com.bore2.game",
+    "dumpsys activity processes",
+    "dumpsys activity activities com.bore2.game"
+  ],
+  "limits": [
+    "Host production-policy tests do not prove Android grants focus later.",
+    "No local Android SDK or emulator; exact candidate APK/API35 runtime remains required.",
+    "Original compatibility assertions, timeouts and permissions unchanged."
+  ]
+}

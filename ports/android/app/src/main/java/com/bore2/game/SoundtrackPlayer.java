@@ -30,7 +30,7 @@ final class SoundtrackPlayer implements AutoCloseable {
     private final Thread worker;
     private final boolean debug;
     private final AudioManager.OnAudioFocusChangeListener focusListener=this::focusChanged;
-    private final AudioFocusRecovery focusRecovery=new AudioFocusRecovery();
+    private final AudioFocusRecovery focusRecovery=new AudioFocusRecovery(Build.VERSION.SDK_INT>=29);
     private AudioFocusRequest focusRequest;
     private AudioTrack output;
     private volatile SequencedMusic.Catalog catalog;
@@ -94,12 +94,20 @@ final class SoundtrackPlayer implements AutoCloseable {
         if(volume==0)abandonFocus();else if(previous==0)requestFocus();save();notifyChanged();
     }
     void resume(){foreground=true;requestFocus(true,"resume");}
-    void foregroundReady(int signal){
+    void foregroundReady(int signal,boolean active){
+        focusRecovery.foreground(signal,active);
+        if(!active)return;
         if(focusRecovery.take(signal,canRequestFocus()))requestFocus(false,
             signal==AudioFocusRecovery.TOP_RESUMED?"top-resumed":"window-focus");
+        scheduleFocusRecovery();
+    }
+    private void scheduleFocusRecovery(){
+        focusRecovery.schedule(main::postDelayed,()->canRequestFocus()&&!focused,
+            ()->requestFocus(false,"foreground-delay"));
     }
     void pause(){
         synchronized(lock){foreground=false;silenceLocked();lock.notifyAll();}
+        focusRecovery.background();
         abandonFocus();notifyChanged();
     }
     private void requestFocus(){
@@ -118,10 +126,12 @@ final class SoundtrackPlayer implements AutoCloseable {
             focused=result==AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
             // Android 15 can reject a request before it reaches the focus
             // stack. A denied resume is not promised a later gain callback.
-            // Only distinct foreground signals may spend this finite budget.
+            // Distinct foreground signals and three delayed foreground-only
+            // attempts share this resume's finite, cancellable recovery.
             focusRecovery.result(focused,resumeRequest);
             if(debug)Log.i(TAG,"focus request source="+source+" result="+result);
         }else focusRecovery.cancel();
+        scheduleFocusRecovery();
         synchronized(lock){lock.notifyAll();}notifyChanged();
     }
     @SuppressWarnings("deprecation")

@@ -132,6 +132,10 @@ def diagnostics(prefix):
         ("-meminfo.txt", ("shell", "cat", "/proc/meminfo")),
         ("-audio.txt", ("shell", "dumpsys", "audio")),
         ("-audioflinger.txt", ("shell", "dumpsys", "media.audio_flinger")),
+        ("-audio-focus-appops.txt", ("shell", "cmd", "appops", "get", PACKAGE, "TAKE_AUDIO_FOCUS")),
+        ("-appops-state.txt", ("shell", "dumpsys", "appops", "--package", PACKAGE)),
+        ("-activity-processes.txt", ("shell", "dumpsys", "activity", "processes")),
+        ("-activity-activities.txt", ("shell", "dumpsys", "activity", "activities", PACKAGE)),
     ):
         try:
             (OUT / (prefix + suffix)).write_bytes(adb(*command))

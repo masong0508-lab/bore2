@@ -1,0 +1,52 @@
+{
+  "result": "FAIL",
+  "phase": "audio",
+  "scope": "native scene, sequenced AudioTrack, background/foreground",
+  "device": {
+    "expected_api": "35",
+    "expected_page_size": "16384",
+    "api_raw": "35",
+    "abi": "x86_64",
+    "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+    "page_size_raw": "16384",
+    "page_size_source": "getconf PAGE_SIZE",
+    "api_level": 35,
+    "page_size_bytes": 16384,
+    "runtime_16kb_pages": true,
+    "audio_focus_api": "AudioFocusRequest"
+  },
+  "pid": 2076,
+  "baseline_viewport": [
+    0,
+    24,
+    320,
+    379
+  ],
+  "orbit_viewport": [
+    0,
+    24,
+    320,
+    379
+  ],
+  "orbit_changed_fraction": 0.7146,
+  "error": "No non-silent sequencer output advancing through AudioTrack: 1\n12-07 00:45:49.457  2076  2128 I BoreMusic: catalog count=126 archive=74\n12-07 00:45:49.660  2076  2076 I BoreMusic: focus request source=resume result=0\n12-07 00:45:49.703  2076  2076 I BoreMusic: focus request source=top-resumed result=0\n12-07 00:45:50.450  2076  2076 I BoreMusic: focus request source=window-focus result=0\n",
+  "source_commit": "7efe006169a659902adfb8bbb91380561b4de059",
+  "android_version_code": 33,
+  "workflow_run": "https://github.com/masong0508-lab/bore2/actions/runs/47723504374",
+  "workflow_job_id": 146318408838,
+  "evidence_artifact": "https://github.com/masong0508-lab/bore2/actions/runs/47723504374/artifacts/16019126041",
+  "system_focus_evidence": [
+    "AudioService: Audio focus request blocked by hardening",
+    "HardeningEnforcer: Focus request DENIED for uid:10207; procState:2; observed at all three requests"
+  ],
+  "interpretation": "The scene and orbit passed on actual 16384-byte pages. The catalog loaded, but all three foreground startup focus requests were denied and no track started. The app had exhausted its automatic recovery budget.",
+  "limitations": [
+    "This run did not collect AppOps TAKE_AUDIO_FOCUS mode or ActivityManager capability state. It does not establish that a later request would have been granted.",
+    "AOSP checks the audio-focus AppOp separately from the process state printed in this denial log. Foreground-capability propagation is a hypothesis, not a confirmed cause for this image.",
+    "The original audio-progress assertion and timeout remain unchanged. This failed result is preserved rather than replaced with a retry."
+  ],
+  "primary_sources": [
+    "https://developer.android.com/about/versions/15/behavior-changes-15#restrictions-audio-focus",
+    "https://android.googlesource.com/platform/frameworks/base/+/fc990b40b47dc6df666f56c1b080a8a1f991a372/services/core/java/com/android/server/audio/HardeningEnforcer.java"
+  ]
+}

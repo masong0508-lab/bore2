@@ -1507,11 +1507,11 @@ public final class MainActivity extends Activity {
     }
     @Override public void onTopResumedActivityChanged(boolean isTopResumedActivity){
         if(Build.VERSION.SDK_INT>=29)super.onTopResumedActivityChanged(isTopResumedActivity);
-        if(isTopResumedActivity&&soundtrack!=null)soundtrack.foregroundReady(AudioFocusRecovery.TOP_RESUMED);
+        if(soundtrack!=null)soundtrack.foregroundReady(AudioFocusRecovery.TOP_RESUMED,isTopResumedActivity);
     }
     @Override public void onWindowFocusChanged(boolean hasFocus){
         super.onWindowFocusChanged(hasFocus);
-        if(hasFocus&&soundtrack!=null)soundtrack.foregroundReady(AudioFocusRecovery.WINDOW_FOCUSED);
+        if(soundtrack!=null)soundtrack.foregroundReady(AudioFocusRecovery.WINDOW_FOCUSED,hasFocus);
     }
     @Override protected void onPause(){
         if(soundtrack!=null)soundtrack.pause();
