@@ -2,6 +2,8 @@
 
 How the city's frame time is measured (used for docs/PS1_PERFORMANCE.md). All of it runs in the test emulator, headless.
 
+The current default-timing comparison is `test/ps1_stream_motion.sh`: normal content and detail settings, 2 MiB RAM, and the 16 KiB heap/stack guard. Frozen/locked probes below are separate matched-work diagnostics; their timing is not a production frame-rate measurement. [December 6 comparison and source hashes](../../docs/RENDER_OPTIMIZATION_2026-12-06.md).
+
 **The test emulator** (`/home/claude/tools/ds/b/bin/duckstation-regtest`, the path `test/ds.sh` and everything here calls). After a new machine:
 `tools/perf/restore.sh` unpacks the built one from the `ps1-toolchain` branch (and installs the compiler and PSn00bSDK in `/opt/psn00bsdk` if they are
 missing, with `/opt/mipsel` as a link to it). `tools/perf/build_runner.sh` builds it from source instead:
@@ -48,9 +50,10 @@ missing, with `/opt/mipsel` as a link to it). `tools/perf/build_runner.sh` build
    in the runner's build): `DSCARD=<file>` makes card 1 that file, kept from run to run (made and formatted if missing), so a save made by one
    build can be loaded by another (`test/oldsave.sh`); `DSWAV=<file.wav>` writes everything the SPU plays (44.1 kHz stereo; `test/audiocheck.py`
    measures the AUDIO sliders with it); `DSSPU=<file>` writes the SPU's registers (1F801C00..1F801DFF) at the end. Without them it runs as before.
-11. **Test builds and RAM**: a test hook's code and data come out of the room past `_end`; under about 7 KB the boot or a busy frame can crash (the
-   stack runs into the SDK's interrupt tables, and the log then fills with "Unhandled instruction": cap it, e.g. `| head -c 30000000`).
-   `-DPLACE_MAX=1300` gives a test build about 3 KB back (the AUTO_CITY world has 1256 places of the 1800 kept for).
+11. **Test builds and RAM**: a test hook's code and data consume the space past `_end`. Run `python3 test/ps1_stack_headroom.py symbols.txt`
+   on the native `nm` output before emulating; the current minimum is **16,384 bytes** for the SDK heap and CPU stack together. The December
+   startup reproduction corrupted the SDK's cached CD directory with 8,836 bytes free, so the former 7 KB estimate is unsafe. Keep normal
+   content capacities in stock comparisons; older `PLACE_MAX` overrides below belong to their explicitly limited diagnostic fixtures.
 12. **Lean test hooks** (`-DAUTO_CITY=1 -DAUTO_LE=n`, main.c `le_tick`; results in `dbg_le`): 1 a home and properties, then the phone's map; 2 the AUDIO
    sliders (with `DSWAV`, then `test/audiocheck.py`); 3 the townsfolk who know you (hellos and calls, `dbg_greet`); 4 FARM LIFE lived through the pie
    menus for four days (the farm job, crops, animals, chores, the frost, a save: load that card with today's plain build and `test/oldsave_load.txt`);

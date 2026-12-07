@@ -1,9 +1,99 @@
 /* Include the real static near-plane projector; unused world code is discarded. */
 #include <assert.h>
+#define AB_CFG 1
 #define NC_STAT 1
 #include "../src/world.c"
 
 u32 *projection_packets(void);
+volatile u8 ab_par[20];
+
+/* Input channels are bytes; all subsequent vertices are convex
+ * interpolations. Compare the production interpolators/packers with a
+ * nonnegative weighted-sum oracle, including reversed and constant ranges. */
+static void test_near_attributes(void) {
+    static const int fractions[] = {0,1,2047,2048,2049,4095,4096};
+    unsigned checked = 0;
+    for (int a = 0; a < 256; a++) for (int b = 0; b < 256; b++) {
+        NV p = {.z=500,.u=a<<8,.v=b<<8,.r=a,.g=b,.b=a^b};
+        NV q = {.z=500,.u=b<<8,.v=a<<8,.r=b,.g=a,.b=255-(a^b)};
+        nq_u0 = nq_v0 = MIN(a,b); nq_u1 = nq_v1 = MAX(a,b);
+        for (unsigned j = 0; j <= sizeof fractions / sizeof *fractions; j++) {
+            NV n = {0};
+            int t = j == sizeof fractions / sizeof *fractions ? 2048 : fractions[j];
+            if (j == sizeof fractions / sizeof *fractions) nc_mid(&n,&p,&q);
+            else nc_lerp(&n,&p,&q,t);
+            int r = ((4096-t)*p.r+t*q.r)/4096;
+            int g = ((4096-t)*p.g+t*q.g)/4096;
+            int blue = ((4096-t)*p.b+t*q.b)/4096;
+            int u = ((4096-t)*p.u+t*q.u)/4096;
+            int v = ((4096-t)*p.v+t*q.v)/4096;
+            assert(n.r==r && n.g==g && n.b==blue && n.u==u && n.v==v);
+            assert(n.r>=0 && n.r<=255 && n.g>=0 && n.g<=255 && n.b>=0 && n.b<=255);
+            assert(n.u>=nq_u0*256 && n.u<=nq_u1*256 && n.v>=nq_v0*256 && n.v<=nq_v1*256);
+            assert(nc_rgb(&n)==((u32)r|((u32)g<<8)|((u32)blue<<16)));
+            u = CLAMP((u+NC_UVR)>>8,nq_u0,nq_u1);
+            v = CLAMP((v+NC_UVR)>>8,nq_v0,nq_v1);
+            assert(nc_uv(&n)==((u32)u|((u32)v<<8)));
+            checked++;
+        }
+    }
+    printf("near attributes: %u byte-endpoint/interpolation/rounding cases\n",checked);
+}
+
+/* Exercise the actual near decisions around every positive quotient
+ * boundary. The screen rectangle isolates the ratio from the separate
+ * large-polygon rule; depth zero also avoids the per-frame split budget. */
+static void test_near_ratio(void) {
+    XV v[4] = {{100,100,0},{140,100,0},{100,120,0},{140,120,0}};
+    NV p[4] = {{.x=-30,.y=-10,.sx=100,.sy=100},
+               {.x=30,.y=-10,.sx=160,.sy=100},
+               {.x=30,.y=10,.sx=160,.sy=120},
+               {.x=-30,.y=10,.sx=100,.sy=120}};
+    u32 *base = projection_packets();
+    world_fp = nc_loose = 0; nq_tex = 1; nq_cull = 0;
+    gfx_fog_on = 0; gfx_floor_pass = 0; gfx_zbias = gfx_zbase = 0;
+    nq_u0 = nq_v0 = nq_u1 = nq_v1 = 0;
+    unsigned checked = 0;
+    for (int z = Z_NEAR; z < NC_NEAR_TP; z++) {
+        int quotient = z/6;
+        const int deltas[] = {0,quotient-1,quotient,quotient+1,z,65535-z};
+        for (unsigned i = 0; i < sizeof deltas / sizeof *deltas; i++) {
+            int dz = deltas[i];
+            v[0].z = v[2].z = z; v[1].z = v[3].z = z+dz;
+            assert(nc_need4(&v[0],&v[1],&v[2],&v[3])==(dz>z/6));
+            checked++;
+        }
+    }
+    for (int setting = 0; setting < 256; setting++) {
+        ab_par[4] = (u8)setting; nc_tick++;
+        int divisor = setting ? setting : 6;
+        for (int z = NC_Z; z < NC_NEAR_TP; z++) {
+            int quotient = z/divisor;
+            const int deltas[] = {MAX(0,quotient-1),quotient,quotient+1,z,65535-z};
+            for (unsigned i = 0; i < sizeof deltas / sizeof *deltas; i++) {
+                int dz = deltas[i];
+                p[0].z = p[3].z = z; p[1].z = p[2].z = z+dz;
+                gfx_pk_next = (char *)base;
+                assert(nc_piece_action(&p[0],&p[1],&p[2],&p[3],0)==(dz>z/divisor));
+                checked++;
+            }
+        }
+    }
+    ab_par[4] = 0; nc_loose = 1;
+    p[1].sx = p[2].sx = 200; /* Wider than the loose path's 96-pixel gate. */
+    for (int z = NC_LOOSE_Z; z < NC_NEAR_TP; z++) {
+        const int deltas[] = {z/4-1,z/4,z/4+1,z,65535-z};
+        for (unsigned i = 0; i < sizeof deltas / sizeof *deltas; i++) {
+            int dz = deltas[i];
+            p[0].z = p[3].z = z; p[1].z = p[2].z = z+dz;
+            gfx_pk_next = (char *)base;
+            assert(nc_piece_action(&p[0],&p[1],&p[2],&p[3],0)==(dz>z/4));
+            checked++;
+        }
+    }
+    nc_loose = 0;
+    printf("near ratio: %u production decisions, all 255 configured divisors and default\n",checked);
+}
 
 /* Recorded packet streams protect split direction, clipping, UV/color
  * interpolation, painter order and the existing per-frame piece budget
@@ -88,6 +178,8 @@ static void test_near_subdivision(void) {
 }
 
 void test_near_projection(void) {
+    test_near_attributes();
+    test_near_ratio();
     const int lenses[] = {230, 260, 200, 320};
     const int depths[] = {56, 80, 100, 115, 129, 130, 131, 160, 200, 500,
                           1024, 2599, 2600, 8192, 16000};
@@ -120,3 +212,5 @@ void test_near_projection(void) {
     printf("near projection: %d shared-corner checks passed\n", checked);
     test_near_subdivision();
 }
+
+#include "projection_span.h"

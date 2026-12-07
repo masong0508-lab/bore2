@@ -4,6 +4,7 @@
 #include "../src/gfx.h"
 
 void test_near_projection(void);
+void test_tile_row_span(void);
 void test_far_projection(void);
 void test_crowd_projection(void);
 
@@ -29,6 +30,7 @@ int main(void) {
     cam.view = (MATRIX){{{4096, 0, 0}, {0, 4096, 0}, {0, 0, 4096}}, {0, 0, 0}};
     gte_SetRotMatrix(&cam.view); gte_SetTransMatrix(&cam.view);
     test_near_projection();
+    test_tile_row_span();
     test_far_projection();
     test_crowd_projection();
 

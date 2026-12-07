@@ -1,0 +1,24 @@
+{
+  "baseline": {
+    "divisions": 5725597,
+    "stdout": "tile row spans: 1248800 rows, 29530880 individual tile/plane comparisons\ndivisions=5725597\n"
+  },
+  "optimized": {
+    "divisions": 1073335,
+    "stdout": "tile row spans: 1248800 rows, 29530880 individual tile/plane comparisons\ndivisions=1073335\n"
+  },
+  "division_reduction_percent": 81.254,
+  "limits": "Temporary call counter around actual fdiv_ while running the production tile_row_span oracle. Counts operations in this fixture, not FPS or hardware timing. No instrumentation added to production.",
+  "source_sha256": {
+    "baseline_world_c": "0ded918d3a74609ee420fbd760c1f76dc0e218f74c9d5de8ec17191e560cfd86",
+    "optimized_world_c": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+    "test_projection_span_h": "c7b2eb16fa243c5ef0adc00521a0b2aa469167f3bc0aa473bac22e576de46175"
+  },
+  "mutation_control": {
+    "mutation": "tighten every positive row-plane bound by one extra tile",
+    "exit_code": -6,
+    "stdout": "",
+    "stderr": "probe: test/projection_span.h:19: check_tile_span: Assertion `visible == (x >= got_lo && x <= got_hi)' failed.\n",
+    "expected": "assertion failure in check_tile_span"
+  }
+}

@@ -1577,6 +1577,13 @@ static __attribute__((noinline)) int nc_need_big(const XV *a, const XV *b, const
     int ey = MAX(MAX(a->y, b->y), MAX(c->y, d->y)) - MIN(MIN(a->y, b->y), MIN(c->y, d->y));
     return MAX(ex, ey) > NC_BIG && dz * MAX(ex, ey) > NC_E2 * z;
 }
+static inline int nc_depth_ratio(int dz, int z, int divisor) {
+    // Callers have 0 < z < NC_NEAR_TP, dz >= 0 and divisor in 1..255.
+    // For positive integers dz > z/divisor iff dz*divisor > z. Short
+    // circuit a large depth range before multiplying: the remaining
+    // product is at most 2599*255, even for the configurable warp ratio.
+    return dz > z || dz * divisor > z;
+}
 static inline int nc_need4(const XV *a, const XV *b, const XV *c, const XV *d) {   // 1: this quad goes the careful way
     if (AB_SKIP & 8) return 0;
     int z = MIN(MIN(a->z, b->z), MIN(c->z, d->z));
@@ -1586,7 +1593,7 @@ static inline int nc_need4(const XV *a, const XV *b, const XV *c, const XV *d) {
     // third person: a quad that runs away from the eye swims; so does a big one that is only a little slanted (the flat warp's error is about its size on the screen
     // times how much its depth changes as a share of its nearest depth, over 4: past NC_E2 a big one is cut as well, the title room's wall)
     int dz = MAX(MAX(a->z, b->z), MAX(c->z, d->z)) - z;
-    if (dz > z / 6) return 1;
+    if (nc_depth_ratio(dz, z, 6)) return 1;
     return dz > 0 && nc_need_big(a, b, c, d, z, dz);
 }
 static void nc_lerp(NV *o, const NV *p, const NV *q, int t) {
@@ -1610,9 +1617,20 @@ static int nc_clip(const NV *const *in, NV *out) {   // the polygon (4 corners r
     }
     return n;
 }
-static inline u32 nc_rgb(const NV *n) { return (u32)CLAMP(n->r, 0, 255) | ((u32)CLAMP(n->g, 0, 255) << 8) | ((u32)CLAMP(n->b, 0, 255) << 16); }
+// nc_quad starts with byte channels; midpoint and clipped-edge interpolation
+// are convex, so every generated channel remains in 0..255.
+static inline u32 nc_rgb(const NV *n) { return (u32)n->r | ((u32)n->g << 8) | ((u32)n->b << 16); }
 static int nq_u0, nq_u1, nq_v0, nq_v1;   // (the quad's own texel range: a cut piece never reads past it, so it cannot pick up the next texture in the page)
-static inline u32 nc_uv(const NV *n) { return (u32)CLAMP((n->u + NC_UVR) >> 8, nq_u0, nq_u1) | ((u32)CLAMP((n->v + NC_UVR) >> 8, nq_v0, nq_v1) << 8); }   // (the texel is carried in 8.8: a piece cut in two halves its corners' texels without losing the half)
+static inline u32 nc_uv(const NV *n) {   // 8.8 texels retain fractional positions through subdivision.
+#if NC_UVR >= 0 && NC_UVR < 256
+    // Convex interpolation stays between the original integer texels.
+    // Adding a fractional rounding bias cannot escape those endpoints.
+    return (u32)((n->u + NC_UVR) >> 8) | ((u32)((n->v + NC_UVR) >> 8) << 8);
+#else
+    // Preserve nonstandard compile-time rounding experiments as well.
+    return (u32)CLAMP((n->u + NC_UVR) >> 8, nq_u0, nq_u1) | ((u32)CLAMP((n->v + NC_UVR) >> 8, nq_v0, nq_v1) << 8);
+#endif
+}
 // one primitive: a, b, c, d in the order the GPU strips them (a b / c d), the corners' view-space data alongside
 static void nc_put(const XV *a, const XV *b, const XV *c, const XV *d, const NV *na, const NV *nb, const NV *nc, const NV *nd) {
     if (AB_SKIP & 4) return;
@@ -1659,8 +1677,8 @@ static __attribute__((noinline)) int nc_piece_action(const NV *p0, const NV *p1,
     int warp = 0;   // a textured piece running away from the eye: it would swim (the PlayStation maps a quad flat, not in perspective)
     if (nq_tex) {
         if (world_fp) warp = zhi * 2 > zlo * 3 && zlo < NC_NEAR_FP && (sw > 64 || sh > 48);
-        else if (nc_loose && zlo >= NC_LOOSE_Z) warp = zhi - zlo > zlo / 4 && zlo < NC_NEAR_TP && (sw > 96 || sh > 72);
-        else warp = zlo < NC_NEAR_TP && ((zhi - zlo > zlo / NC_WDIV && (sw > NC_WW || sh > NC_WH)) || (MAX(sw, sh) > NC_BIG && (zhi - zlo) * MAX(sw, sh) > NC_E2 * zlo));
+        else if (nc_loose && zlo >= NC_LOOSE_Z) warp = zlo < NC_NEAR_TP && zhi - zlo > (zlo >> 2) && (sw > 96 || sh > 72);
+        else warp = zlo < NC_NEAR_TP && ((nc_depth_ratio(zhi - zlo, zlo, NC_WDIV) && (sw > NC_WW || sh > NC_WH)) || (MAX(sw, sh) > NC_BIG && (zhi - zlo) * MAX(sw, sh) > NC_E2 * zlo));
     }
     if (warp && depth > 0) { static int fr_ = -1, cnt_; if (fr_ != nc_tick) { fr_ = nc_tick; cnt_ = 0; } if (++cnt_ > NC_BUDGET || gfx_room() < NC_ROOM) { warp = 0;
 #ifdef NC_STAT
@@ -2281,16 +2299,22 @@ static inline int fdiv_(int n, int d) { return n >= 0 ? n / d : -((-n + d - 1) /
 static void tile_row_span(const TileView *tv, int my, int tz, int kx, int ky, int *lo, int *hi) {
     int Bx = tv->bx + my * tv->yx, By = tv->by + my * tv->yy, Bz = tv->bz + my * tv->yz;
     int l = *lo, h = *hi;
-    #define SPAN_LIM(A, C) { int a_ = (A), c_ = (C);   /* a_ * mx + c_ <= 0 */ \
+    // A linear plane reaches its maximum at one end of the remaining row.
+    // Divide only when that end is outside: otherwise the entire interval
+    // already passes. Stop on an empty interval before evaluating another
+    // endpoint, so all products stay within the original map-column bounds.
+    #define SPAN_LIM(A, C) { if (l > h) goto span_done; \
+        int a_ = (A), c_ = (C);   /* a_ * mx + c_ <= 0 */ \
         if (a_ == 0) { if (c_ > 0) h = l - 1; } \
-        else if (a_ > 0) { int m_ = fdiv_(-c_, a_); if (m_ < h) h = m_; } \
-        else { int m_ = -fdiv_(-c_, -a_); if (m_ > l) l = m_; } }   /* (a < 0: mx >= ceil(c / -a)) */
+        else if (a_ > 0) { if (a_ * h + c_ > 0) h = fdiv_(-c_, a_); } \
+        else { if (a_ * l + c_ > 0) l = -fdiv_(-c_, -a_); } }   /* mx >= ceil(c / -a) */
     SPAN_LIM(-tv->xz, -Bz - 16 * tz)                                           // in front of the eye (past the near edge by tz)
     SPAN_LIM(4 * tv->xx - 3 * tv->xz, 4 * Bx - 3 * Bz - 64 * kx)               // inside the right edge  (|vx| <= vz * 3/4 + kx)
     SPAN_LIM(-4 * tv->xx - 3 * tv->xz, -4 * Bx - 3 * Bz - 64 * kx)             // inside the left edge
     SPAN_LIM(8 * tv->xy - 5 * tv->xz, 8 * By - 5 * Bz - 128 * ky)              // inside the bottom edge (|vy| <= vz * 5/8 + ky)
     SPAN_LIM(-8 * tv->xy - 5 * tv->xz, -8 * By - 5 * Bz - 128 * ky)            // inside the top edge
     #undef SPAN_LIM
+span_done:
     *lo = l; *hi = h;
 }
 static u8 bld[MH][MW];

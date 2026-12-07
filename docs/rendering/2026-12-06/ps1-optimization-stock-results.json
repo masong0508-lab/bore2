@@ -1,0 +1,865 @@
+{
+  "baseline_commit": "6f81744d797ab14310c6d409c2b8d9d10af708f5",
+  "baseline_console_source_commit": "f770a56008528c53cb5c46993eca58f6b23702c5",
+  "scope": "Native stock-city adaptive replay; isolated source variants change only src/world.c.",
+  "toolchain": {
+    "sdk": "PSn00bSDK 0.24 Linux",
+    "compiler": "mipsel-none-elf-gcc 12.3.0",
+    "compiler_sha256": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227",
+    "runner": "duckstation-regtest / OpenBIOS",
+    "runner_sha256": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087",
+    "cmake_sha256": "17dcf15d92e03ba4f5f642997ee960319b09276e4c58578f49c1fbea67462005"
+  },
+  "settings": {
+    "harness": "test/ps1_stream_motion.sh",
+    "build_type": "Release",
+    "c_flags": "-DAUTO_CITY=1",
+    "render_vblanks": 7200,
+    "runtime_ram_bytes": 2097152,
+    "AB_LOCK4": false,
+    "AB_NOSHED": false,
+    "PROF_FULL": false,
+    "soundtrack": "normal default 126-track bank",
+    "static_free_minimum_bytes": 16384,
+    "extra_runtime_instrumentation": false
+  },
+  "common_source_sha256": {
+    "CMakeLists.txt": "fe35c3748dd4067a6c59a18c77c9df4b3261071690f38446683bc5deab2fc3b5",
+    "src/main.c": "ebf9e1f3a21b197406969b1365e4a1ce5b440adb7dc2f907b38bd3c53b936401",
+    "src/far.c": "65b8023eb533bd53d7bf97f675d41e206f77ac25141580f3230c3c02ad261012",
+    "src/gfx.c": "5ab4131ae14f1037b6e1f3d5939d4709699b2de587c67d97a6c6ceb97d8cd1e8",
+    "src/gfx.h": "bc6fa4371adf94569b43f970dc55bb100e83383eb80bd11a9a113fa8a81075c5",
+    "src/gfx_fast.h": "21ddef9c3a7609e4f6e9e77036a564b1bb80f90fe5c37e63658b27f428bee8b0",
+    "src/roof_height_cache.h": "69dc9db5ab06a78cc3ed33ffae90713bd91c89f58b91d08e0e52006009d80b80",
+    "test/ps1_stream_motion.sh": "9c7af05ad1bd98c06b95196a83b9f25d35372c15daf51e248e5058d1ee578006",
+    "test/ps1_stream_motion.py": "74535c80cd527ef1d6e755eaf2e39e57669b0652b42ac89e834b1c6ef98e52ab",
+    "test/ps1_frame_flash.py": "6d27b58693859fed6ca1bb0263b2d364cddd7347640f7a7dcb2cad12b9e9d8ec",
+    "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+  },
+  "baseline_matches_prior_f770_ci_all_report_fields": true,
+  "runs": {
+    "baseline": {
+      "result": "PASS",
+      "live_frames": 1149,
+      "live_vblanks": 5465,
+      "mean_emulated_fps": 12.6,
+      "mean_cpu_hblanks": 1136.98,
+      "frame_period_histogram": [
+        0,
+        0,
+        0,
+        0,
+        469,
+        679
+      ],
+      "mean_frame_parts_hblanks": {
+        "update": 97.37,
+        "logic": 92.28,
+        "world": 833.52,
+        "people": 97.33,
+        "bubbles": 8.11,
+        "HUD": 53.84
+      },
+      "mean_world_parts_hblanks": {
+        "ground_storey": 240.36,
+        "upper_storeys": 63.47,
+        "roofs": 120.92,
+        "skyline": 22.71,
+        "far_land": 37.48,
+        "far_buildings": 24.51,
+        "far_trees": 0.05,
+        "unused": 0.0
+      },
+      "mean_primitive_counts": {
+        "floor": 80.94,
+        "wall": 71.29,
+        "prop": 0.0,
+        "roof_far": 195.32,
+        "household": 43.31,
+        "crowd_live": 0.0,
+        "crowd_lod": 5.48,
+        "misc": 3.25
+      },
+      "mean_shed_level": 4.97,
+      "mean_detail_radius_tiles": 5.06,
+      "speed_helper_counters": [
+        12,
+        0,
+        0,
+        13644,
+        2258,
+        1049
+      ],
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 318,
+      "packet_overflow_frames_all_game_states": 0,
+      "packet_allocations_denied_all_game_states": 0,
+      "peak_packet_bytes": 54556,
+      "final_ram_counters": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 415,
+        "world_wby": 474,
+        "dbg_life_n": 1149,
+        "dbg_life_vb": 5465,
+        "dbg_shifts": 4,
+        "dbg_shift_hb": 318,
+        "dbg_pk_frames": 1203,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "gfx_peak_bytes": 54556
+      },
+      "issues": [],
+      "world_sha256": "0ded918d3a74609ee420fbd760c1f76dc0e218f74c9d5de8ec17191e560cfd86",
+      "artifact_sha256": {
+        "build/bore2.elf": "9b5061f8dbfd8a0150b3d219f9a22a0be722df85a4b06d4d85757fd0cc2e1fea",
+        "build/bore2.exe": "98549f6cbea28275a14cfff97983aa5e5c5d1e9b760e23b0d0cfabf897822060",
+        "build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "ram.bin": "db1669017abc459bc6d010a07b6dea217523716838284e6091c57ddc3afeeb27",
+        "route.txt": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758",
+        "symbols.txt": "307976c346b6fd012e3abea8eca67613cef8d18b7c3ab2e0810db7f997c271d8"
+      },
+      "ram": {
+        "resident_end": "0x1fb75c",
+        "resident_free_bytes": 18596,
+        "runtime_ram_bytes": 2097152,
+        "sdk_heap_start": "0x801fb760",
+        "sdk_heap_end": "0x801fcf80",
+        "sdk_heap_allocation_bytes": 6144,
+        "sdk_heap_span_including_headers": 6176,
+        "untouched_heap_to_stack_gap_bytes": 8176,
+        "first_modified_word_above_heap": "0x801fef70",
+        "stack_top_convention": "0x801ffff0",
+        "deepest_modified_stack_extent_bytes": 4224,
+        "limits": "Observed contiguous preserved paint immediately above allocated SDK heap; route-specific high-water evidence, not a bound for all paths."
+      },
+      "temporal": {
+        "bursts": 9,
+        "captures": 225,
+        "flash_candidates": 0,
+        "local_switch_candidates": 0,
+        "identical_adjacent_frames": 171,
+        "anchor_distinct_colors": {
+          "2600": 787,
+          "3600": 836,
+          "4600": 1362,
+          "5600": 1548,
+          "6600": 765
+        },
+        "anchor_sha256": {
+          "anchor_2600.png": "b29b3321082b8563cd16441644dbc09fdc24fe69f009ebe68065902d3bd7f23e",
+          "anchor_3600.png": "76a7c72b01bfe2c50d01212e8941c5ba24571ac5cb499766c808eaef3371c8d5",
+          "anchor_4600.png": "d7cd2e135e5f7fbbada4546b3c96984ea026d313ad6229a764c7bdc343155c19",
+          "anchor_5600.png": "ce03b19d0824eec36509f568fa57b3241714375382b682b023c9458e9a8d486c",
+          "anchor_6600.png": "8341420d17203354af974bfae03f6bb3d1142a825f626745c90406ee6fa429e2"
+        }
+      },
+      "additional_profile": {
+        "primitive_category_hblanks": {
+          "floor": 81.262,
+          "wall": 104.7659,
+          "item": 0.0,
+          "roof_skyline_props_far": 373.154,
+          "household": 52.107,
+          "crowd_full": 0.0,
+          "crowd_lod": 7.3438,
+          "misc": 5.3725
+        },
+        "logic_hblanks_and_steps": {
+          "sim_step_hblanks": 36.7241,
+          "citizens_hblanks": 32.5135,
+          "traffic_hblanks": 23.1201,
+          "logic_steps": 4.5918
+        },
+        "people_hblanks": {
+          "crowd": 11.9356,
+          "crowd_spare_work": 6.3072,
+          "household": 57.2263,
+          "traffic": 26.0705
+        },
+        "far_counts": {
+          "quads": 45.9721,
+          "clipped_quads": 9.4238,
+          "cone_tests": 446.53,
+          "land_primitives": 59.8198,
+          "building_primitives": 6.2759,
+          "tree_primitives": 0.0
+        },
+        "cache_misses_and_far_ring_hblanks": {
+          "height_corner_misses": 3.6545,
+          "block_hill_misses": 0.2132,
+          "terrain_queries": 75.7815,
+          "far_ring_hblanks": 0.0418
+        },
+        "far_roads_hblanks": 25.1236,
+        "gpu_wait": [
+          65,
+          0,
+          1
+        ],
+        "window_shift_maxima_hblanks": {
+          "keep_and_maps": 143,
+          "ao_and_roof_move": 175,
+          "new_blocks": 1,
+          "new_block_shading": 0,
+          "keep_only": 1,
+          "ground_maps": 54,
+          "storeys": 87,
+          "storey_slides": 5
+        },
+        "window_shifts_during_spare_time": 0,
+        "max_ao_rebuild_hblanks": 203,
+        "max_roof_rebuild_hblanks": 1547,
+        "sampling_profiler_on": 1,
+        "sampling_profiler_histogram_bytes": 32,
+        "inferred_timer_residuals_hblanks": {
+          "world_setup_and_ground_before_layers": 156.5466,
+          "city_props_local_trees_and_skyline_pass_overhead": 167.4778,
+          "frame_outside_update_world_people_bubbles_hud": 46.8233
+        }
+      },
+      "delta_from_baseline": {
+        "fps": 0.0,
+        "fps_percent": 0.0,
+        "cpu_hblanks": 0.0,
+        "cpu_percent": 0.0,
+        "world_hblanks": 0.0,
+        "resident_free_bytes": 0
+      },
+      "execution": {
+        "exit_code": 0,
+        "wall_seconds": 118.013
+      },
+      "runtime_error_lines": []
+    },
+    "near-only": {
+      "result": "PASS",
+      "live_frames": 1139,
+      "live_vblanks": 5466,
+      "mean_emulated_fps": 12.49,
+      "mean_cpu_hblanks": 1140.96,
+      "frame_period_histogram": [
+        0,
+        0,
+        0,
+        0,
+        511,
+        626
+      ],
+      "mean_frame_parts_hblanks": {
+        "update": 94.63,
+        "logic": 88.27,
+        "world": 859.74,
+        "people": 83.98,
+        "bubbles": 7.61,
+        "HUD": 47.83
+      },
+      "mean_world_parts_hblanks": {
+        "ground_storey": 249.09,
+        "upper_storeys": 71.45,
+        "roofs": 141.7,
+        "skyline": 20.68,
+        "far_land": 46.93,
+        "far_buildings": 24.74,
+        "far_trees": 0.03,
+        "unused": 0.0
+      },
+      "mean_primitive_counts": {
+        "floor": 77.45,
+        "wall": 72.54,
+        "prop": 0.0,
+        "roof_far": 140.06,
+        "household": 39.58,
+        "crowd_live": 0.0,
+        "crowd_lod": 2.13,
+        "misc": 1.83
+      },
+      "mean_shed_level": 4.97,
+      "mean_detail_radius_tiles": 5.06,
+      "speed_helper_counters": [
+        12,
+        0,
+        0,
+        13524,
+        2238,
+        1039
+      ],
+      "window_crossings": 5,
+      "worst_window_shift_hblanks": 317,
+      "packet_overflow_frames_all_game_states": 0,
+      "packet_allocations_denied_all_game_states": 0,
+      "peak_packet_bytes": 49872,
+      "final_ram_counters": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 416,
+        "world_wby": 474,
+        "dbg_life_n": 1139,
+        "dbg_life_vb": 5466,
+        "dbg_shifts": 5,
+        "dbg_shift_hb": 317,
+        "dbg_pk_frames": 1193,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "gfx_peak_bytes": 49872
+      },
+      "issues": [],
+      "world_sha256": "167c42bdd3124e5130e8e2a9bc09de6ffd244bc44d437c573616ca0037567006",
+      "artifact_sha256": {
+        "build/bore2.elf": "6b9f45ef3c6ddfea67cf6e83761066d6c25d121c6fc2d3962a415a44662f5aaa",
+        "build/bore2.exe": "2003f6224012842016e88125c1f24b49c078fb83f072333b33445caabe9bd806",
+        "build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "ram.bin": "470f26ee6c36f9ecb52799f9fcc843a3c1f8dfc4ea17fe9d395d9911bb52f9a9",
+        "route.txt": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758",
+        "symbols.txt": "5c80011aa30012d3573f13b668a3c8cb6ae5991a2027d93ae3d4858329fee518"
+      },
+      "ram": {
+        "resident_end": "0x1fb6fc",
+        "resident_free_bytes": 18692,
+        "runtime_ram_bytes": 2097152,
+        "sdk_heap_start": "0x801fb700",
+        "sdk_heap_end": "0x801fcf20",
+        "sdk_heap_allocation_bytes": 6144,
+        "sdk_heap_span_including_headers": 6176,
+        "untouched_heap_to_stack_gap_bytes": 8272,
+        "first_modified_word_above_heap": "0x801fef70",
+        "stack_top_convention": "0x801ffff0",
+        "deepest_modified_stack_extent_bytes": 4224,
+        "limits": "Observed contiguous preserved paint immediately above allocated SDK heap; route-specific high-water evidence, not a bound for all paths."
+      },
+      "temporal": {
+        "bursts": 9,
+        "captures": 225,
+        "flash_candidates": 0,
+        "local_switch_candidates": 0,
+        "identical_adjacent_frames": 174,
+        "anchor_distinct_colors": {
+          "2600": 796,
+          "3600": 854,
+          "4600": 1396,
+          "5600": 786,
+          "6600": 746
+        },
+        "anchor_sha256": {
+          "anchor_2600.png": "6b32770f0a05690b15aa19d480aa5c3a1909375c6b24974074c9f75f27c8cff2",
+          "anchor_3600.png": "bdccfbb2c4fbb290c4e72117299fad67c6ea82e3e11af3ea6e120206e113d8ae",
+          "anchor_4600.png": "6cea9d4c5215a713eebdb434d7f4fe14260e278a4dac7f7bfe409aa2fc0bb048",
+          "anchor_5600.png": "353949e4f4b2f0d498ef58c818e3497ba35f153cc1fa514aca4c6c2ec687210e",
+          "anchor_6600.png": "ec9ed502f48e4dc05b27387160aa387bf9d6dc0a624fa7afd90a0d983e326e98"
+        }
+      },
+      "additional_profile": {
+        "primitive_category_hblanks": {
+          "floor": 77.971,
+          "wall": 109.9605,
+          "item": 0.0,
+          "roof_skyline_props_far": 369.2625,
+          "household": 46.8209,
+          "crowd_full": 0.0,
+          "crowd_lod": 2.8411,
+          "misc": 3.1133
+        },
+        "logic_hblanks_and_steps": {
+          "sim_step_hblanks": 33.9025,
+          "citizens_hblanks": 31.3687,
+          "traffic_hblanks": 22.9965,
+          "logic_steps": 4.547
+        },
+        "people_hblanks": {
+          "crowd": 6.6778,
+          "crowd_spare_work": 2.0,
+          "household": 51.2151,
+          "traffic": 24.0061
+        },
+        "far_counts": {
+          "quads": 49.5742,
+          "clipped_quads": 9.504,
+          "cone_tests": 461.2169,
+          "land_primitives": 60.6216,
+          "building_primitives": 6.2353,
+          "tree_primitives": 0.0
+        },
+        "cache_misses_and_far_ring_hblanks": {
+          "height_corner_misses": 4.9078,
+          "block_hill_misses": 0.2467,
+          "terrain_queries": 86.1905,
+          "far_ring_hblanks": 0.0237
+        },
+        "far_roads_hblanks": 34.5777,
+        "gpu_wait": [
+          80,
+          0,
+          1
+        ],
+        "window_shift_maxima_hblanks": {
+          "keep_and_maps": 138,
+          "ao_and_roof_move": 177,
+          "new_blocks": 1,
+          "new_block_shading": 1,
+          "keep_only": 1,
+          "ground_maps": 53,
+          "storeys": 85,
+          "storey_slides": 7
+        },
+        "window_shifts_during_spare_time": 0,
+        "max_ao_rebuild_hblanks": 203,
+        "max_roof_rebuild_hblanks": 1547,
+        "sampling_profiler_on": 1,
+        "sampling_profiler_histogram_bytes": 32,
+        "inferred_timer_residuals_hblanks": {
+          "world_setup_and_ground_before_layers": 169.935,
+          "city_props_local_trees_and_skyline_pass_overhead": 135.1835,
+          "frame_outside_update_world_people_bubbles_hud": 47.1879
+        }
+      },
+      "delta_from_baseline": {
+        "fps": -0.11,
+        "fps_percent": -0.873,
+        "cpu_hblanks": 3.98,
+        "cpu_percent": 0.3501,
+        "world_hblanks": 26.22,
+        "resident_free_bytes": 96
+      },
+      "execution": {
+        "exit_code": 0,
+        "wall_seconds": 114.246,
+        "world_sha256_before": "167c42bdd3124e5130e8e2a9bc09de6ffd244bc44d437c573616ca0037567006",
+        "world_sha256_after": "167c42bdd3124e5130e8e2a9bc09de6ffd244bc44d437c573616ca0037567006"
+      },
+      "runtime_error_lines": []
+    },
+    "row-only": {
+      "result": "PASS",
+      "live_frames": 1129,
+      "live_vblanks": 5466,
+      "mean_emulated_fps": 12.38,
+      "mean_cpu_hblanks": 1168.54,
+      "frame_period_histogram": [
+        0,
+        0,
+        0,
+        0,
+        482,
+        645
+      ],
+      "mean_frame_parts_hblanks": {
+        "update": 92.45,
+        "logic": 87.1,
+        "world": 869.42,
+        "people": 96.34,
+        "bubbles": 8.04,
+        "HUD": 54.76
+      },
+      "mean_world_parts_hblanks": {
+        "ground_storey": 252.27,
+        "upper_storeys": 81.09,
+        "roofs": 120.55,
+        "skyline": 23.81,
+        "far_land": 46.51,
+        "far_buildings": 24.69,
+        "far_trees": 0.04,
+        "unused": 0.0
+      },
+      "mean_primitive_counts": {
+        "floor": 85.56,
+        "wall": 78.12,
+        "prop": 0.0,
+        "roof_far": 167.64,
+        "household": 40.4,
+        "crowd_live": 0.0,
+        "crowd_lod": 3.3,
+        "misc": 2.01
+      },
+      "mean_shed_level": 4.97,
+      "mean_detail_radius_tiles": 5.06,
+      "speed_helper_counters": [
+        12,
+        0,
+        0,
+        13404,
+        2218,
+        1029
+      ],
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 315,
+      "packet_overflow_frames_all_game_states": 0,
+      "packet_allocations_denied_all_game_states": 0,
+      "peak_packet_bytes": 52452,
+      "final_ram_counters": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 415,
+        "world_wby": 474,
+        "dbg_life_n": 1129,
+        "dbg_life_vb": 5466,
+        "dbg_shifts": 4,
+        "dbg_shift_hb": 315,
+        "dbg_pk_frames": 1183,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "gfx_peak_bytes": 52452
+      },
+      "issues": [],
+      "world_sha256": "43e2e42171ead5c5cfe5bd37592c974dbd7ec5678b8e2c29fa6c7e3927cb6c6b",
+      "artifact_sha256": {
+        "build/bore2.elf": "d4280c96742f61a56db5668081d5286c862ca3342938ff6885aa3771dd07ae93",
+        "build/bore2.exe": "5e49ea616bc527c86ff653f590c8256bf6e90358a73e6490b3a83134514cb492",
+        "build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "ram.bin": "eacb84e31a78d44d70a947d0331157de80b6a1da197a0e3724de064b5efe519f",
+        "route.txt": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758",
+        "symbols.txt": "f509b49f2af3c27d608b818b286989d6e8dff70ca4eaca1d209cedace365d4a3"
+      },
+      "ram": {
+        "resident_end": "0x1fb7cc",
+        "resident_free_bytes": 18484,
+        "runtime_ram_bytes": 2097152,
+        "sdk_heap_start": "0x801fb7d0",
+        "sdk_heap_end": "0x801fcff0",
+        "sdk_heap_allocation_bytes": 6144,
+        "sdk_heap_span_including_headers": 6176,
+        "untouched_heap_to_stack_gap_bytes": 8064,
+        "first_modified_word_above_heap": "0x801fef70",
+        "stack_top_convention": "0x801ffff0",
+        "deepest_modified_stack_extent_bytes": 4224,
+        "limits": "Observed contiguous preserved paint immediately above allocated SDK heap; route-specific high-water evidence, not a bound for all paths."
+      },
+      "temporal": {
+        "bursts": 9,
+        "captures": 225,
+        "flash_candidates": 0,
+        "local_switch_candidates": 0,
+        "identical_adjacent_frames": 173,
+        "anchor_distinct_colors": {
+          "2600": 782,
+          "3600": 814,
+          "4600": 1080,
+          "5600": 643,
+          "6600": 1643
+        },
+        "anchor_sha256": {
+          "anchor_2600.png": "6af13f77b6757e368d8b083dcf36363f69c61ce10fcd29e0e314e370e78cc9f9",
+          "anchor_3600.png": "0d8734f35e14a43290066d2f25a7f6658a979a4bb43d0f65effbb91d4e9fa1bc",
+          "anchor_4600.png": "08f4d9f6b32cbf51997bac834d9f2516c02fddd66071127968a8b9f408627b58",
+          "anchor_5600.png": "ce0b7149376af461fbb413b01c4e0a44baafc748c7892c7e29ce993b550e358f",
+          "anchor_6600.png": "2ddc678495ae035dd2116dd98e6d8cfda972cec2225363a125042ff55f4a0616"
+        }
+      },
+      "additional_profile": {
+        "primitive_category_hblanks": {
+          "floor": 84.6253,
+          "wall": 117.2967,
+          "item": 0.0,
+          "roof_skyline_props_far": 370.6643,
+          "household": 48.0177,
+          "crowd_full": 0.0,
+          "crowd_lod": 4.2471,
+          "misc": 3.3773
+        },
+        "logic_hblanks_and_steps": {
+          "sim_step_hblanks": 34.1134,
+          "citizens_hblanks": 30.2604,
+          "traffic_hblanks": 22.7219,
+          "logic_steps": 4.5686
+        },
+        "people_hblanks": {
+          "crowd": 8.1674,
+          "crowd_spare_work": 2.1603,
+          "household": 52.5651,
+          "traffic": 33.5536
+        },
+        "far_counts": {
+          "quads": 48.5589,
+          "clipped_quads": 9.3313,
+          "cone_tests": 458.6678,
+          "land_primitives": 60.7502,
+          "building_primitives": 6.395,
+          "tree_primitives": 0.0
+        },
+        "cache_misses_and_far_ring_hblanks": {
+          "height_corner_misses": 4.0035,
+          "block_hill_misses": 0.2179,
+          "terrain_queries": 86.3082,
+          "far_ring_hblanks": 0.0292
+        },
+        "far_roads_hblanks": 34.705,
+        "gpu_wait": [
+          81,
+          0,
+          1
+        ],
+        "window_shift_maxima_hblanks": {
+          "keep_and_maps": 138,
+          "ao_and_roof_move": 178,
+          "new_blocks": 2,
+          "new_block_shading": 1,
+          "keep_only": 2,
+          "ground_maps": 53,
+          "storeys": 86,
+          "storey_slides": 5
+        },
+        "window_shifts_during_spare_time": 0,
+        "max_ao_rebuild_hblanks": 203,
+        "max_roof_rebuild_hblanks": 1548,
+        "sampling_profiler_on": 1,
+        "sampling_profiler_histogram_bytes": 32,
+        "inferred_timer_residuals_hblanks": {
+          "world_setup_and_ground_before_layers": 165.3942,
+          "city_props_local_trees_and_skyline_pass_overhead": 155.0655,
+          "frame_outside_update_world_people_bubbles_hud": 47.527
+        }
+      },
+      "delta_from_baseline": {
+        "fps": -0.22,
+        "fps_percent": -1.746,
+        "cpu_hblanks": 31.56,
+        "cpu_percent": 2.7758,
+        "world_hblanks": 35.9,
+        "resident_free_bytes": -112
+      },
+      "execution": {
+        "exit_code": 0,
+        "wall_seconds": 112.992,
+        "world_sha256_before": "43e2e42171ead5c5cfe5bd37592c974dbd7ec5678b8e2c29fa6c7e3927cb6c6b",
+        "world_sha256_after": "43e2e42171ead5c5cfe5bd37592c974dbd7ec5678b8e2c29fa6c7e3927cb6c6b"
+      },
+      "runtime_error_lines": []
+    },
+    "composite": {
+      "result": "PASS",
+      "live_frames": 1152,
+      "live_vblanks": 5465,
+      "mean_emulated_fps": 12.64,
+      "mean_cpu_hblanks": 1140.22,
+      "frame_period_histogram": [
+        0,
+        0,
+        0,
+        0,
+        485,
+        666
+      ],
+      "mean_frame_parts_hblanks": {
+        "update": 95.96,
+        "logic": 90.26,
+        "world": 840.77,
+        "people": 94.3,
+        "bubbles": 8.13,
+        "HUD": 54.15
+      },
+      "mean_world_parts_hblanks": {
+        "ground_storey": 257.28,
+        "upper_storeys": 45.79,
+        "roofs": 104.66,
+        "skyline": 22.8,
+        "far_land": 37.97,
+        "far_buildings": 24.71,
+        "far_trees": 0.05,
+        "unused": 0.0
+      },
+      "mean_primitive_counts": {
+        "floor": 85.11,
+        "wall": 79.76,
+        "prop": 0.0,
+        "roof_far": 222.57,
+        "household": 41.61,
+        "crowd_live": 0.0,
+        "crowd_lod": 5.09,
+        "misc": 2.92
+      },
+      "mean_shed_level": 4.97,
+      "mean_detail_radius_tiles": 5.06,
+      "speed_helper_counters": [
+        12,
+        0,
+        0,
+        13680,
+        2264,
+        1052
+      ],
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 314,
+      "packet_overflow_frames_all_game_states": 0,
+      "packet_allocations_denied_all_game_states": 0,
+      "peak_packet_bytes": 50196,
+      "final_ram_counters": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 415,
+        "world_wby": 475,
+        "dbg_life_n": 1152,
+        "dbg_life_vb": 5465,
+        "dbg_shifts": 4,
+        "dbg_shift_hb": 314,
+        "dbg_pk_frames": 1206,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "gfx_peak_bytes": 50196
+      },
+      "issues": [],
+      "world_sha256": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+      "artifact_sha256": {
+        "build/bore2.elf": "5d08a0af7ace3ae61ca11ed65a71e5065884e82ce0e31e9371c75e447e585e3a",
+        "build/bore2.exe": "3121eea38c614539435612b04ef3929d2547e034d2f73c6dee4f835364164c5a",
+        "build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "ram.bin": "22b8e9c8a8108432f9375a4383f0ccdf9d9f04fb2ef5afbf8e57f577785d565d",
+        "route.txt": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758",
+        "symbols.txt": "5a7f43ca8ebb270c7c8832551b237f000bea689a6041eaf02bd3c32e30c6acac"
+      },
+      "ram": {
+        "resident_end": "0x1fb76c",
+        "resident_free_bytes": 18580,
+        "runtime_ram_bytes": 2097152,
+        "sdk_heap_start": "0x801fb770",
+        "sdk_heap_end": "0x801fcf90",
+        "sdk_heap_allocation_bytes": 6144,
+        "sdk_heap_span_including_headers": 6176,
+        "untouched_heap_to_stack_gap_bytes": 8160,
+        "first_modified_word_above_heap": "0x801fef70",
+        "stack_top_convention": "0x801ffff0",
+        "deepest_modified_stack_extent_bytes": 4224,
+        "limits": "Observed contiguous preserved paint immediately above allocated SDK heap; route-specific high-water evidence, not a bound for all paths."
+      },
+      "temporal": {
+        "bursts": 9,
+        "captures": 225,
+        "flash_candidates": 0,
+        "local_switch_candidates": 0,
+        "identical_adjacent_frames": 172,
+        "anchor_distinct_colors": {
+          "2600": 809,
+          "3600": 850,
+          "4600": 1322,
+          "5600": 1388,
+          "6600": 1390
+        },
+        "anchor_sha256": {
+          "anchor_2600.png": "78e93ad54d73cea1b7023487e5dae7630ab6245797eeda830d3f17779463c383",
+          "anchor_3600.png": "14de09fda3b272d3afc6e5cba5afd35934de2ef844eea747823e4ca54595f8fc",
+          "anchor_4600.png": "6bd6519b0d3177c5f28fb0a6961dcfa963fe2e6dd2be03c54f4a8b9234150dc3",
+          "anchor_5600.png": "b99cd83b6eb5aab4b873130bca7ecd016a188da4b4142e94f877b6c7a145449f",
+          "anchor_6600.png": "23c041cb7d7db300b9154bb2f5e2966b6c5915d919f60015e969dc7f54deec58"
+        }
+      },
+      "additional_profile": {
+        "primitive_category_hblanks": {
+          "floor": 84.1936,
+          "wall": 105.5356,
+          "item": 0.0,
+          "roof_skyline_props_far": 382.3229,
+          "household": 49.612,
+          "crowd_full": 0.0,
+          "crowd_lod": 6.5043,
+          "misc": 4.6589
+        },
+        "logic_hblanks_and_steps": {
+          "sim_step_hblanks": 36.592,
+          "citizens_hblanks": 30.0391,
+          "traffic_hblanks": 23.7196,
+          "logic_steps": 4.579
+        },
+        "people_hblanks": {
+          "crowd": 11.2118,
+          "crowd_spare_work": 5.3411,
+          "household": 54.4158,
+          "traffic": 26.5781
+        },
+        "far_counts": {
+          "quads": 45.8455,
+          "clipped_quads": 9.4861,
+          "cone_tests": 444.2214,
+          "land_primitives": 59.4731,
+          "building_primitives": 6.1849,
+          "tree_primitives": 0.0
+        },
+        "cache_misses_and_far_ring_hblanks": {
+          "height_corner_misses": 3.5981,
+          "block_hill_misses": 0.2005,
+          "terrain_queries": 75.8906,
+          "far_ring_hblanks": 0.0217
+        },
+        "far_roads_hblanks": 25.6693,
+        "gpu_wait": [
+          68,
+          0,
+          1
+        ],
+        "window_shift_maxima_hblanks": {
+          "keep_and_maps": 138,
+          "ao_and_roof_move": 179,
+          "new_blocks": 1,
+          "new_block_shading": 1,
+          "keep_only": 1,
+          "ground_maps": 50,
+          "storeys": 87,
+          "storey_slides": 5
+        },
+        "window_shifts_during_spare_time": 0,
+        "max_ao_rebuild_hblanks": 203,
+        "max_roof_rebuild_hblanks": 1547,
+        "sampling_profiler_on": 1,
+        "sampling_profiler_histogram_bytes": 32,
+        "inferred_timer_residuals_hblanks": {
+          "world_setup_and_ground_before_layers": 155.3793,
+          "city_props_local_trees_and_skyline_pass_overhead": 192.1389,
+          "frame_outside_update_world_people_bubbles_hud": 46.9219
+        }
+      },
+      "delta_from_baseline": {
+        "fps": 0.04,
+        "fps_percent": 0.3175,
+        "cpu_hblanks": 3.24,
+        "cpu_percent": 0.285,
+        "world_hblanks": 7.25,
+        "resident_free_bytes": -16
+      },
+      "execution": {
+        "exit_code": 0,
+        "wall_seconds": 106.563,
+        "world_sha256_before": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+        "world_sha256_after": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee"
+      },
+      "runtime_error_lines": []
+    }
+  },
+  "limits": [
+    "Emulator measurements; no hardware FPS claim.",
+    "The same 7200-vblank scripted route can reach different world positions and scene/animation states when frame cadence changes. Aggregate CPU/world means are adaptive replay outcomes, not identical-work microbenchmarks.",
+    "No detail, subdivision budget, packet arena or memory mode changes were used. Exact packet and row-visibility equivalence are covered separately by host regressions.",
+    "Temporal bursts can detect sampled flashes and held images but cannot prove absence of all flicker.",
+    "Paint gaps are observed stock-route memory high-water evidence, not a bound for every gameplay path.",
+    "Nested timer residuals are inferred scopes; city-prop residual includes rendering and local-tree traversal, not just map scanning."
+  ],
+  "visual_review": {
+    "baseline": [
+      2600,
+      5600
+    ],
+    "near-only": [
+      2600,
+      5600
+    ],
+    "row-only": [
+      2600,
+      5600
+    ],
+    "composite": [
+      2600,
+      5600,
+      6600
+    ],
+    "observation": "Representative native street, cutaway venue and home frames remain populated and coherent. Different variants reach different animation/camera/scene states at the same vblank; images are preserved by hash, not claimed identical.",
+    "limits": "Static review supplements sampled temporal metrics and exact host packet/visibility tests; it does not establish absence of all rendering faults."
+  }
+}

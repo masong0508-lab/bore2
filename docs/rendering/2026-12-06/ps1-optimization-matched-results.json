@@ -1,0 +1,862 @@
+{
+  "classification": "PASS for matched world-stage cost only; whole-frame CPU and images are unmatched",
+  "baseline_commit": "6f81744d797ab14310c6d409c2b8d9d10af708f5",
+  "settings": {
+    "build_type": "Release",
+    "c_flags": "-DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1",
+    "runtime_ram_bytes": 2097152,
+    "bank": "normal 126-track bank, identical hashes across all variants",
+    "sdk": "PSn00bSDK 0.24",
+    "compiler": "mipsel-none-elf GCC 12.3.0",
+    "resident_free_minimum_bytes": 16384,
+    "endpoints_emulator_vblanks": [
+      3600,
+      4800
+    ],
+    "runner_command": "env -u DS8MB DSCROP=None DSRAW=1 DSSCRIPT=<endpoint>/route.txt DSRAM=<endpoint>/ram.bin duckstation-regtest -log info -frames <3600 or 4800> -dumpdir <endpoint>/shots -dumpinterval 100000 <variant>/build/bore2.cue",
+    "screenshot_script": "Each endpoint run requests shots at endpoint minus 200 and minus 100; the runner adds its observed BIOS GAMESTART offset."
+  },
+  "measurement": "Subtract cumulative completed-life-draw counters at 3600 from 4800 vblanks, divide by the difference in completed draws. t_world is refreshed by every life_draw. No new runtime instrumentation.",
+  "matched_world_state_at_all_six_endpoints": {
+    "state": 3,
+    "wsalt": 1592594996,
+    "wseed": 1592594996,
+    "bm_gen": 9,
+    "world_zone": 3,
+    "world_wbx": 415,
+    "world_wby": 473,
+    "world_view_lvl": 0,
+    "clock_min": 495,
+    "clock_day": 0,
+    "nsims": 3,
+    "player": 0,
+    "cam_fx": 12672,
+    "cam_fy": -738,
+    "cam_fz": -11904,
+    "cam_yaw": 2600,
+    "cam_pitch": 380,
+    "cam_dist": 700,
+    "cam_view": 0,
+    "world_detail_r": 10,
+    "world_item_r": 10,
+    "nc_loose": 0,
+    "far_view": 2,
+    "far_trees": 1,
+    "far_detail": 1,
+    "far_lite": 0,
+    "gfx_focal": 260,
+    "logic_steps": 450,
+    "maps_sha256": {
+      "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+      "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+      "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+      "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df"
+    },
+    "option_bytes": [
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      2,
+      1,
+      1,
+      2,
+      1,
+      1,
+      3,
+      0,
+      1,
+      1,
+      2,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      10,
+      10,
+      10,
+      1,
+      1,
+      1,
+      2,
+      1,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ]
+  },
+  "matched_actual_camera": {
+    "eye": [
+      13169,
+      -1175,
+      -11464
+    ],
+    "at": [
+      12672,
+      -738,
+      -11904
+    ],
+    "struct_bytes": 56,
+    "sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+    "includes": "eye, at, and actual view matrix; all six snapshots match"
+  },
+  "equivalence_checks": {
+    "world_state_maps_clock_camera_options_equal_at_all_endpoints": true,
+    "last_completed_world_primitive_buckets_equal_at_all_endpoints": true,
+    "far_primitive_buckets_equal_at_all_endpoints": true,
+    "cumulative_world_primitives_align_by_completed_draw_count_at_both_endpoints": true,
+    "cumulative_far_geometry_align_by_completed_draw_count_at_both_endpoints": true,
+    "aligned_world_counter_offsets": [
+      -5189,
+      -955,
+      0,
+      4484
+    ],
+    "aligned_far_counter_offsets": [
+      -330,
+      -230,
+      -1614,
+      -336,
+      -1881,
+      0
+    ],
+    "method": "For every endpoint, cumulative_counter minus completed_draws times the common frozen per-draw count yields the same offset, including the common pre-freeze work."
+  },
+  "common_source_sha256": {
+    "CMakeLists.txt": "fe35c3748dd4067a6c59a18c77c9df4b3261071690f38446683bc5deab2fc3b5",
+    "src/main.c": "ebf9e1f3a21b197406969b1365e4a1ce5b440adb7dc2f907b38bd3c53b936401",
+    "src/far.c": "65b8023eb533bd53d7bf97f675d41e206f77ac25141580f3230c3c02ad261012",
+    "src/gfx.c": "5ab4131ae14f1037b6e1f3d5939d4709699b2de587c67d97a6c6ceb97d8cd1e8",
+    "src/gfx.h": "bc6fa4371adf94569b43f970dc55bb100e83383eb80bd11a9a113fa8a81075c5",
+    "src/gfx_fast.h": "21ddef9c3a7609e4f6e9e77036a564b1bb80f90fe5c37e63658b27f428bee8b0",
+    "src/roof_height_cache.h": "69dc9db5ab06a78cc3ed33ffae90713bd91c89f58b91d08e0e52006009d80b80",
+    "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+  },
+  "tool_sha256": {
+    "bin/mipsel-none-elf-gcc": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227",
+    "lib/libpsn00b/cmake/sdk.cmake": "bdcd7731a2ef2754cfb6686971b80d59258f4cfc8206fccf43b5d4bf490e4439",
+    "openbios.bin": "92c2f6d5e6ff056bf2ba177f37246e5468b6164337935297cf7b22266af20cc8",
+    "runner": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087"
+  },
+  "diagnostic_script_sha256": {
+    "matched_runner.py": "85992c035105cbca26598e788fc773ff3801314c41190d3b315c0fde044667fe",
+    "matched_analyze.py": "ef97506fbeb999e07e545803e99813167a7a37a886934ef76361b2d8c0aecbe4",
+    "finalize_matched.py": "8fab661299b94856bd970db5bc135d6219c7f265ec3c259136e7cb250e3e2cd5"
+  },
+  "variants": {
+    "baseline": {
+      "source_world_sha256": "0ded918d3a74609ee420fbd760c1f76dc0e218f74c9d5de8ec17191e560cfd86",
+      "only_changed_production_file_relative_to_baseline": [],
+      "native_artifact_sha256": {
+        "bore2.elf": "90f36a8ddfa19a197074a4a5f6f190717facbd8ffc34ab2d1ad0aa89b3364da1",
+        "bore2.bin": "d321b5d044c06a94ee7723c11c8536ad8045cd2ee6df3ab96f7e4367e58e0f60",
+        "bore2.exe": "177725b23dede89bb58241dea729da0b115bdf9c6f05d5c20ae7540cfb53953f",
+        "content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e"
+      },
+      "actual_world_compile_command": "/workspace/scratch/f8f1cbd3b883/bore2-tools/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc -DNDEBUG=1 -DPSN00BSDK=1 -DWALLS_DISC=1 -I/workspace/scratch/f8f1cbd3b883/bore2-tools/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/../../../include/libpsn00b -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/matched-baseline/build/content -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/baseline-source/src -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/baseline-source/assets -DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1 -O3 -DNDEBUG -mno-check-zero-division -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-misleading-indentation -Wno-parentheses -Wno-strict-aliasing -fno-strict-aliasing -g -Wa,--strip-local-absolute -ffreestanding -fno-builtin -nostdlib -fdata-sections -ffunction-sections -fsigned-char -fno-strict-overflow -fdiagnostics-color=always -msoft-float -march=r3000 -mtune=r3000 -mabi=32 -mno-mt -mno-llsc -O2 -G8 -fno-pic -mno-abicalls -mgpopt -mno-extern-sdata -Os -o CMakeFiles/bore2.dir/src/world.c.obj -c /workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/baseline-source/src/world.c",
+      "memory_guard": "PS1 resident end: 0x1faf04; free for SDK heap and CPU stack: 20732 bytes",
+      "resident_free_bytes": 20732,
+      "sdk_heap_start": "0x801faf08",
+      "sdk_heap_end": "0x801fc728",
+      "endpoints": {
+        "3600": {
+          "ram_sha256": "331ae7b1a5d84125a0e2602dd1cd937fbd1e3c96bda9379cbcaedfd23dddd0a3",
+          "life_draws": 247,
+          "total_cpu_hblanks": 469561,
+          "total_world_hblanks": 344518,
+          "total_world_parts_hblanks": [
+            157802,
+            4239,
+            7787,
+            4304,
+            18308,
+            18992,
+            432,
+            0
+          ],
+          "total_primitive_counts": [
+            58537,
+            23498,
+            0,
+            61788,
+            25923,
+            0,
+            8285,
+            4178
+          ],
+          "total_far_geometry_counts": [
+            9550,
+            5698,
+            131272,
+            12755,
+            14668,
+            0
+          ],
+          "total_shed": 0,
+          "total_detail_radius": 2470,
+          "last_completed_primitive_counts": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            0,
+            74,
+            14
+          ],
+          "current_far_primitive_counts": [
+            53,
+            67,
+            0
+          ],
+          "in_progress_far_counts": [
+            36,
+            20,
+            363
+          ],
+          "actual_camera_eye_at": [
+            13169,
+            -1175,
+            -11464,
+            12672,
+            -738,
+            -11904
+          ],
+          "actual_camera_struct_sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "world_state_matches_common": true,
+          "gpu_wait_endpoint_counters": [
+            7,
+            0,
+            1
+          ],
+          "packet_peak_endpoint_bytes": 58104,
+          "packet_overflow_frames_endpoint": 0,
+          "packet_allocations_denied_endpoint": 0,
+          "heap_to_stack_painted_gap_bytes": 10312
+        },
+        "4800": {
+          "ram_sha256": "7df8fa8384e08ded98dabc4052becb16d440ca904de394b19b6b37abbc2c701c",
+          "life_draws": 418,
+          "total_cpu_hblanks": 771671,
+          "total_world_hblanks": 587819,
+          "total_world_parts_hblanks": [
+            272972,
+            7314,
+            11649,
+            7198,
+            23380,
+            33498,
+            736,
+            0
+          ],
+          "total_primitive_counts": [
+            102655,
+            40427,
+            0,
+            101460,
+            44431,
+            0,
+            17654,
+            7525
+          ],
+          "total_far_geometry_counts": [
+            16390,
+            9802,
+            223270,
+            21818,
+            26125,
+            0
+          ],
+          "total_shed": 0,
+          "total_detail_radius": 4180,
+          "last_completed_primitive_counts": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            0,
+            74,
+            14
+          ],
+          "current_far_primitive_counts": [
+            53,
+            67,
+            0
+          ],
+          "in_progress_far_counts": [
+            40,
+            24,
+            538
+          ],
+          "actual_camera_eye_at": [
+            13169,
+            -1175,
+            -11464,
+            12672,
+            -738,
+            -11904
+          ],
+          "actual_camera_struct_sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "world_state_matches_common": true,
+          "gpu_wait_endpoint_counters": [
+            18,
+            0,
+            1
+          ],
+          "packet_peak_endpoint_bytes": 58104,
+          "packet_overflow_frames_endpoint": 0,
+          "packet_allocations_denied_endpoint": 0,
+          "heap_to_stack_painted_gap_bytes": 10312
+        }
+      },
+      "frozen_interval": {
+        "completed_life_draws": 171,
+        "world_hblanks_per_draw": 1422.8128655,
+        "world_parts_hblanks_per_draw": {
+          "ground_storey": 673.50877193,
+          "upper_storeys": 17.98245614,
+          "roofs": 22.58479532,
+          "skyline": 16.92397661,
+          "far_land": 29.66081871,
+          "far_buildings": 84.83040936,
+          "far_trees": 1.77777778,
+          "unused": 0.0
+        },
+        "world_primitives_per_draw": {
+          "floor": 258,
+          "wall": 99,
+          "prop": 0,
+          "roof_far": 232
+        },
+        "far_geometry_per_draw": {
+          "quads": 40,
+          "clips": 24,
+          "cone_tests": 538,
+          "land_primitives": 53,
+          "building_primitives": 67,
+          "tree_primitives": 0
+        },
+        "frame_cpu_hblanks_per_draw_UNMATCHED": 1766.7251462,
+        "nonworld_primitives_per_draw_UNMATCHED": {
+          "household": 108.23391813,
+          "crowd_full": 0.0,
+          "crowd_lod": 54.78947368,
+          "misc": 19.57309942
+        },
+        "mean_shed_level": 0.0,
+        "mean_detail_radius_tiles": 10.0
+      }
+    },
+    "near": {
+      "source_world_sha256": "167c42bdd3124e5130e8e2a9bc09de6ffd244bc44d437c573616ca0037567006",
+      "only_changed_production_file_relative_to_baseline": [
+        "src/world.c"
+      ],
+      "native_artifact_sha256": {
+        "bore2.elf": "bcafff8925d8dc074431d02f22259999d1cfe5c7601baa08141f52d759343240",
+        "bore2.bin": "8770c79a01a27967a5c639c2de57d37d3a14da188b98e130a50a9533084a5c70",
+        "bore2.exe": "40a85a19446c96156cbe2858230dc8e008e40ead77bd6930d293e8cfa02ca6fb",
+        "content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e"
+      },
+      "actual_world_compile_command": "/workspace/scratch/f8f1cbd3b883/bore2-tools/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc -DNDEBUG=1 -DPSN00BSDK=1 -DWALLS_DISC=1 -I/workspace/scratch/f8f1cbd3b883/bore2-tools/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/../../../include/libpsn00b -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/matched-near/build/content -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/near-only-source/src -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/near-only-source/assets -DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1 -O3 -DNDEBUG -mno-check-zero-division -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-misleading-indentation -Wno-parentheses -Wno-strict-aliasing -fno-strict-aliasing -g -Wa,--strip-local-absolute -ffreestanding -fno-builtin -nostdlib -fdata-sections -ffunction-sections -fsigned-char -fno-strict-overflow -fdiagnostics-color=always -msoft-float -march=r3000 -mtune=r3000 -mabi=32 -mno-mt -mno-llsc -O2 -G8 -fno-pic -mno-abicalls -mgpopt -mno-extern-sdata -Os -o CMakeFiles/bore2.dir/src/world.c.obj -c /workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/near-only-source/src/world.c",
+      "memory_guard": "PS1 resident end: 0x1faea4; free for SDK heap and CPU stack: 20828 bytes",
+      "resident_free_bytes": 20828,
+      "sdk_heap_start": "0x801faea8",
+      "sdk_heap_end": "0x801fc6c8",
+      "endpoints": {
+        "3600": {
+          "ram_sha256": "41a24de46e876810df630a96089ce78d7efe9c004db4b173890be6ff783e8b3d",
+          "life_draws": 243,
+          "total_cpu_hblanks": 463000,
+          "total_world_hblanks": 331151,
+          "total_world_parts_hblanks": [
+            148908,
+            4155,
+            7579,
+            4258,
+            18218,
+            18687,
+            422,
+            0
+          ],
+          "total_primitive_counts": [
+            57505,
+            23102,
+            0,
+            60860,
+            25439,
+            16346,
+            735,
+            7490
+          ],
+          "total_far_geometry_counts": [
+            9390,
+            5602,
+            129120,
+            12543,
+            14400,
+            0
+          ],
+          "total_shed": 0,
+          "total_detail_radius": 2430,
+          "last_completed_primitive_counts": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            73,
+            0,
+            14
+          ],
+          "current_far_primitive_counts": [
+            53,
+            67,
+            0
+          ],
+          "in_progress_far_counts": [
+            40,
+            24,
+            538
+          ],
+          "actual_camera_eye_at": [
+            13169,
+            -1175,
+            -11464,
+            12672,
+            -738,
+            -11904
+          ],
+          "actual_camera_struct_sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "world_state_matches_common": true,
+          "gpu_wait_endpoint_counters": [
+            12,
+            0,
+            1
+          ],
+          "packet_peak_endpoint_bytes": 57500,
+          "packet_overflow_frames_endpoint": 0,
+          "packet_allocations_denied_endpoint": 0,
+          "heap_to_stack_painted_gap_bytes": 10408
+        },
+        "4800": {
+          "ram_sha256": "e8f1a629591d1f53356c1fa5b11262ac1c5ea6d3a983072e59fc579e54d464d8",
+          "life_draws": 411,
+          "total_cpu_hblanks": 756061,
+          "total_world_hblanks": 564372,
+          "total_world_parts_hblanks": [
+            257279,
+            7191,
+            11372,
+            7095,
+            23259,
+            33033,
+            718,
+            0
+          ],
+          "total_primitive_counts": [
+            100849,
+            39734,
+            0,
+            99836,
+            43694,
+            28610,
+            735,
+            11425
+          ],
+          "total_far_geometry_counts": [
+            16110,
+            9634,
+            219504,
+            21447,
+            25656,
+            0
+          ],
+          "total_shed": 0,
+          "total_detail_radius": 4110,
+          "last_completed_primitive_counts": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            73,
+            0,
+            14
+          ],
+          "current_far_primitive_counts": [
+            53,
+            67,
+            0
+          ],
+          "in_progress_far_counts": [
+            36,
+            20,
+            363
+          ],
+          "actual_camera_eye_at": [
+            13169,
+            -1175,
+            -11464,
+            12672,
+            -738,
+            -11904
+          ],
+          "actual_camera_struct_sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "world_state_matches_common": true,
+          "gpu_wait_endpoint_counters": [
+            22,
+            0,
+            1
+          ],
+          "packet_peak_endpoint_bytes": 57500,
+          "packet_overflow_frames_endpoint": 0,
+          "packet_allocations_denied_endpoint": 0,
+          "heap_to_stack_painted_gap_bytes": 10408
+        }
+      },
+      "frozen_interval": {
+        "completed_life_draws": 168,
+        "world_hblanks_per_draw": 1388.2202381,
+        "world_parts_hblanks_per_draw": {
+          "ground_storey": 645.06547619,
+          "upper_storeys": 18.07142857,
+          "roofs": 22.57738095,
+          "skyline": 16.88690476,
+          "far_land": 30.00595238,
+          "far_buildings": 85.39285714,
+          "far_trees": 1.76190476,
+          "unused": 0.0
+        },
+        "world_primitives_per_draw": {
+          "floor": 258,
+          "wall": 99,
+          "prop": 0,
+          "roof_far": 232
+        },
+        "far_geometry_per_draw": {
+          "quads": 40,
+          "clips": 24,
+          "cone_tests": 538,
+          "land_primitives": 53,
+          "building_primitives": 67,
+          "tree_primitives": 0
+        },
+        "frame_cpu_hblanks_per_draw_UNMATCHED": 1744.41071429,
+        "nonworld_primitives_per_draw_UNMATCHED": {
+          "household": 108.66071429,
+          "crowd_full": 73.0,
+          "crowd_lod": 0.0,
+          "misc": 23.42261905
+        },
+        "mean_shed_level": 0.0,
+        "mean_detail_radius_tiles": 10.0
+      }
+    },
+    "composite": {
+      "source_world_sha256": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+      "only_changed_production_file_relative_to_baseline": [
+        "src/world.c"
+      ],
+      "native_artifact_sha256": {
+        "bore2.elf": "51665a3c40ffaff0693005e9b7a90884c4bb68f8982ef32af72140bb42f2cdbc",
+        "bore2.bin": "d1c81825b40221c7f475061287e4c9acb6a0fb690078b888d28afd892a764b74",
+        "bore2.exe": "82d6d45cbba6ce75f213cee6d4939c5b4c6c42bd4c7163f07b3bc10060a3ec1b",
+        "content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e"
+      },
+      "actual_world_compile_command": "/workspace/scratch/f8f1cbd3b883/bore2-tools/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc -DNDEBUG=1 -DPSN00BSDK=1 -DWALLS_DISC=1 -I/workspace/scratch/f8f1cbd3b883/bore2-tools/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/../../../include/libpsn00b -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/matched-composite/build/content -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/composite-source/src -I/workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/composite-source/assets -DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1 -O3 -DNDEBUG -mno-check-zero-division -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-misleading-indentation -Wno-parentheses -Wno-strict-aliasing -fno-strict-aliasing -g -Wa,--strip-local-absolute -ffreestanding -fno-builtin -nostdlib -fdata-sections -ffunction-sections -fsigned-char -fno-strict-overflow -fdiagnostics-color=always -msoft-float -march=r3000 -mtune=r3000 -mabi=32 -mno-mt -mno-llsc -O2 -G8 -fno-pic -mno-abicalls -mgpopt -mno-extern-sdata -Os -o CMakeFiles/bore2.dir/src/world.c.obj -c /workspace/scratch/f8f1cbd3b883/bore2-verification/ps1-opt-20261206/composite-source/src/world.c",
+      "memory_guard": "PS1 resident end: 0x1faf14; free for SDK heap and CPU stack: 20716 bytes",
+      "resident_free_bytes": 20716,
+      "sdk_heap_start": "0x801faf18",
+      "sdk_heap_end": "0x801fc738",
+      "endpoints": {
+        "3600": {
+          "ram_sha256": "0a90fca0eb1e11608c85f218f289506cec5956390722be087f264eaeb04ae6b4",
+          "life_draws": 243,
+          "total_cpu_hblanks": 462759,
+          "total_world_hblanks": 330906,
+          "total_world_parts_hblanks": [
+            148862,
+            4081,
+            7481,
+            4259,
+            18200,
+            18707,
+            407,
+            0
+          ],
+          "total_primitive_counts": [
+            57505,
+            23102,
+            0,
+            60860,
+            25439,
+            16346,
+            735,
+            7490
+          ],
+          "total_far_geometry_counts": [
+            9390,
+            5602,
+            129120,
+            12543,
+            14400,
+            0
+          ],
+          "total_shed": 0,
+          "total_detail_radius": 2430,
+          "last_completed_primitive_counts": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            73,
+            0,
+            14
+          ],
+          "current_far_primitive_counts": [
+            53,
+            67,
+            0
+          ],
+          "in_progress_far_counts": [
+            36,
+            20,
+            363
+          ],
+          "actual_camera_eye_at": [
+            13169,
+            -1175,
+            -11464,
+            12672,
+            -738,
+            -11904
+          ],
+          "actual_camera_struct_sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "world_state_matches_common": true,
+          "gpu_wait_endpoint_counters": [
+            8,
+            0,
+            1
+          ],
+          "packet_peak_endpoint_bytes": 57500,
+          "packet_overflow_frames_endpoint": 0,
+          "packet_allocations_denied_endpoint": 0,
+          "heap_to_stack_painted_gap_bytes": 10296
+        },
+        "4800": {
+          "ram_sha256": "c41a9244cc7cf47d31e4df203932060492d1a463a534ee607d74942d5474e35a",
+          "life_draws": 411,
+          "total_cpu_hblanks": 755677,
+          "total_world_hblanks": 563960,
+          "total_world_parts_hblanks": [
+            257248,
+            7028,
+            11201,
+            7116,
+            23247,
+            33054,
+            707,
+            0
+          ],
+          "total_primitive_counts": [
+            100849,
+            39734,
+            0,
+            99836,
+            43694,
+            28610,
+            735,
+            11425
+          ],
+          "total_far_geometry_counts": [
+            16110,
+            9634,
+            219504,
+            21447,
+            25656,
+            0
+          ],
+          "total_shed": 0,
+          "total_detail_radius": 4110,
+          "last_completed_primitive_counts": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            73,
+            0,
+            14
+          ],
+          "current_far_primitive_counts": [
+            53,
+            67,
+            0
+          ],
+          "in_progress_far_counts": [
+            40,
+            24,
+            538
+          ],
+          "actual_camera_eye_at": [
+            13169,
+            -1175,
+            -11464,
+            12672,
+            -738,
+            -11904
+          ],
+          "actual_camera_struct_sha256": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "world_state_matches_common": true,
+          "gpu_wait_endpoint_counters": [
+            16,
+            0,
+            1
+          ],
+          "packet_peak_endpoint_bytes": 57500,
+          "packet_overflow_frames_endpoint": 0,
+          "packet_allocations_denied_endpoint": 0,
+          "heap_to_stack_painted_gap_bytes": 10296
+        }
+      },
+      "frozen_interval": {
+        "completed_life_draws": 168,
+        "world_hblanks_per_draw": 1387.22619048,
+        "world_parts_hblanks_per_draw": {
+          "ground_storey": 645.1547619,
+          "upper_storeys": 17.54166667,
+          "roofs": 22.14285714,
+          "skyline": 17.00595238,
+          "far_land": 30.04166667,
+          "far_buildings": 85.39880952,
+          "far_trees": 1.78571429,
+          "unused": 0.0
+        },
+        "world_primitives_per_draw": {
+          "floor": 258,
+          "wall": 99,
+          "prop": 0,
+          "roof_far": 232
+        },
+        "far_geometry_per_draw": {
+          "quads": 40,
+          "clips": 24,
+          "cone_tests": 538,
+          "land_primitives": 53,
+          "building_primitives": 67,
+          "tree_primitives": 0
+        },
+        "frame_cpu_hblanks_per_draw_UNMATCHED": 1743.55952381,
+        "nonworld_primitives_per_draw_UNMATCHED": {
+          "household": 108.66071429,
+          "crowd_full": 73.0,
+          "crowd_lod": 0.0,
+          "misc": 23.42261905
+        },
+        "mean_shed_level": 0.0,
+        "mean_detail_radius_tiles": 10.0
+      }
+    }
+  },
+  "comparisons": {
+    "near": {
+      "world_stage_equivalence": "PASS",
+      "world_hblanks_saved_per_draw": 34.5926274,
+      "world_hblanks_change_percent": -2.431284,
+      "ground_storey_hblanks_change_percent": -4.223151,
+      "whole_frame_equivalence": "NOT MATCHED: crowd representation and frame-driven effects differ",
+      "screenshots_equivalence": "NOT MATCHED",
+      "screenshot_changed_pixel_counts": [
+        2944,
+        2740,
+        3008,
+        3045
+      ],
+      "screenshot_paths": [
+        {
+          "baseline": "matched-baseline/vblank-3600/shots/bore2/frame_103434.png",
+          "candidate": "matched-near/vblank-3600/shots/bore2/frame_103434.png"
+        },
+        {
+          "baseline": "matched-baseline/vblank-3600/shots/bore2/frame_103534.png",
+          "candidate": "matched-near/vblank-3600/shots/bore2/frame_103534.png"
+        },
+        {
+          "baseline": "matched-baseline/vblank-4800/shots/bore2/frame_104634.png",
+          "candidate": "matched-near/vblank-4800/shots/bore2/frame_104634.png"
+        },
+        {
+          "baseline": "matched-baseline/vblank-4800/shots/bore2/frame_104734.png",
+          "candidate": "matched-near/vblank-4800/shots/bore2/frame_104734.png"
+        }
+      ]
+    },
+    "composite": {
+      "world_stage_equivalence": "PASS",
+      "world_hblanks_saved_per_draw": 35.58667502,
+      "world_hblanks_change_percent": -2.501149,
+      "ground_storey_hblanks_change_percent": -4.209895,
+      "whole_frame_equivalence": "NOT MATCHED: crowd representation and frame-driven effects differ",
+      "screenshots_equivalence": "NOT MATCHED",
+      "screenshot_changed_pixel_counts": [
+        2944,
+        2740,
+        3050,
+        3045
+      ],
+      "screenshot_paths": [
+        {
+          "baseline": "matched-baseline/vblank-3600/shots/bore2/frame_103434.png",
+          "candidate": "matched-composite/vblank-3600/shots/bore2/frame_103434.png"
+        },
+        {
+          "baseline": "matched-baseline/vblank-3600/shots/bore2/frame_103534.png",
+          "candidate": "matched-composite/vblank-3600/shots/bore2/frame_103534.png"
+        },
+        {
+          "baseline": "matched-baseline/vblank-4800/shots/bore2/frame_104634.png",
+          "candidate": "matched-composite/vblank-4800/shots/bore2/frame_104634.png"
+        },
+        {
+          "baseline": "matched-baseline/vblank-4800/shots/bore2/frame_104734.png",
+          "candidate": "matched-composite/vblank-4800/shots/bore2/frame_104734.png"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "One fixed close-home camera and full configured detail. This result is not stock gameplay FPS or real-hardware performance.",
+    "AB_LOCK4 is only a minimum four-vblank interval. It does not force identical completed draw counts when this full-detail scene takes longer.",
+    "AB_FREEZE stops life_update, while citizens_draw still uses clock-dependent spare-time work and model/sprite selection. Baseline crowd LOD and candidate full-model primitive buckets differ, as do frame-driven household/miscellaneous counts. Whole-frame CPU values are raw observations, not a matched-work speed claim.",
+    "All screenshots differ. Their pixel counts are preserved as evidence of unmatched complete frames; they are not a pixel-equivalence claim.",
+    "Current far counters can be captured partway through a frame (36/20/363 versus completed 40/24/538). Only cumulative completed-frame far counters and the stable far primitive tuple support the world-work comparison.",
+    "t_upd and t_logic retain pre-freeze values and are intentionally excluded from timing conclusions.",
+    "GPU wait maxima and packet peaks are endpoint maxima, not interval sums. The unchanged 16 KiB static guard passes; runtime paint separation is specific to these replays.",
+    "Native world primitive/camera/map equivalence complements the separately run exact host packet and row-visibility tests; this diagnostic alone does not prove all scenes or all emitted packet bytes."
+  ]
+}
