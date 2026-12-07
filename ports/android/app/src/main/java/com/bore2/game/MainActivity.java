@@ -175,7 +175,7 @@ public final class MainActivity extends Activity {
         hint=new TextView(this);hint.setTextColor(Color.rgb(180,201,190));hint.setTextSize(12);
         hint.setPadding(dp(12),0,dp(12),dp(6));panel.addView(hint);
         world3d=new WorldView3D(this,(x,y,tx,ty,ox,oy,id)->{
-            if(inInterior||travelRoute!=null||!in3d||id!=serial||id!=meshRevision||ox!=cx||oy!=cy||meshSeed!=seed||meshX!=cx||meshY!=cy)return;
+            if(inInterior||travelRoute!=null||!in3d||!currentScene()||id!=meshRevision||ox!=meshX||oy!=meshY)return;
             if(walkMode){walkTo(tx,ty);return;}
             selectedX=x;selectedY=y;updateDetails();
         },this::fallback3D);
@@ -275,11 +275,15 @@ public final class MainActivity extends Activity {
             if(replacingLife)return;
             if(travelRoute!=null&&b!=travelButton){notice("Finish or cancel your trip first");return;}
             if(inInterior){notice("Use a station or leave the building first");return;}
+            boolean wasWalking=walkMode;
             if(walkMode&&b!=walkButton){
                 if(outdoorRoute!=null){notice("Finish or stop walking first");return;}
                 if(!keepWalkMode)endWalkMode(false);
             }
             action.run();
+            // Overview can use a different map-window origin at the world
+            // edge. Request it after the action chooses the resulting view.
+            if(wasWalking&&!walkMode&&in3d)requestScene();
         });
         return b;
     }
@@ -287,9 +291,16 @@ public final class MainActivity extends Activity {
         cachedOutdoorMap=null;cachedOutdoorX=cachedOutdoorY=-1;
         int center=NativeWorld.initGeneration(seed,generation);capitalX=center&65535;capitalY=center>>>16;
     }
-    private int clampCenter(int x){return Math.max(radius,Math.min(MAP_SIZE-radius-1,x));}
+    private int clampCenter(int x){return NeighborhoodWindow.mapCenter(x,radius);}
+    // The full map stays inside the world; the walking scene instead shares
+    // the collision grid's center and pads its outer ocean as needed.
+    private int sceneCenterX(){return NeighborhoodWindow.sceneCenter(cx,lifeX,walkMode);}
+    private int sceneCenterY(){return NeighborhoodWindow.sceneCenter(cy,lifeY,walkMode);}
+    private boolean currentScene(){return meshRevision==serial&&meshSeed==seed&&meshX==sceneCenterX()&&meshY==sceneCenterY();}
+    private void updateTitle(){title.setText("BORE 2  /  SAN BOREAS   "+(walkMode?lifeX:cx)+", "+(walkMode?lifeY:cy));}
     private void toggleCrowds(){crowdMotion=!crowdMotion;crowdButton.setText(crowdMotion?"Crowds: moving":"Crowds: still");world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);interiorView.setMotionEnabled(resumed&&inInterior&&crowdMotion);saveLife();}
     private void showMode(){
+        updateTitle();
         world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);
         interiorView.setMotionEnabled(resumed&&inInterior&&crowdMotion);
         walkButton.setVisibility(in3d&&!inInterior?View.VISIBLE:View.GONE);
@@ -300,7 +311,7 @@ public final class MainActivity extends Activity {
         modeButton.setText(in3d?"Map":"3D");
         modeButton.setEnabled(world3d.available());
         hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":!in3d?"Drag to explore · Tap a lot · Center lot to travel":
-                meshRevision==serial&&meshSeed==seed&&meshX==cx&&meshY==cy?
+                currentScene()?
                 "Drag to orbit · Pinch to zoom · Tap a lot":"Loading 3D neighborhood…");
         world3d.select(selectedX,selectedY);
     }
@@ -309,7 +320,7 @@ public final class MainActivity extends Activity {
         int[] next=NativeWorld.tiles(cx,cy,radius);
         int side=2*radius+1;
         tiles=next!=null&&next.length==side*side?next:new int[0];
-        title.setText("BORE 2  /  SAN BOREAS   "+cx+", "+cy);
+        updateTitle();
         if(selectedX<cx-radius||selectedX>cx+radius||selectedY<cy-radius||selectedY>cy+radius){
             selectedX=cx;selectedY=cy;
         }
@@ -317,12 +328,13 @@ public final class MainActivity extends Activity {
     }
     private void requestScene(){
         if(inInterior||!world3d.available())return;
-        if(meshX==cx&&meshY==cy&&meshSeed==seed&&meshRevision==serial){
+        if(currentScene()){
             world3d.select(selectedX,selectedY);
             hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":"Drag to orbit · Pinch to zoom · Tap a lot");updateStreetResidents();return;
         }
-        if(requestX==cx&&requestY==cy&&requestSeed==seed)return;
-        final int version=++serial,x=cx,y=cy,key=seed;
+        final int x=sceneCenterX(),y=sceneCenterY();
+        if(requestX==x&&requestY==y&&requestSeed==seed)return;
+        final int version=++serial,key=seed;
         requestX=x;requestY=y;requestSeed=key;
         hint.setText("Loading 3D neighborhood…");
         meshWorker.execute(()->{
@@ -483,7 +495,7 @@ public final class MainActivity extends Activity {
     }
     private void resetOutdoorPosition(){tileX=lifeX*18+2;tileY=lifeY*18+2;}
     private OutdoorPath makeOutdoorMap(){
-        int bx=Math.max(1,Math.min(1022,lifeX)),by=Math.max(1,Math.min(1022,lifeY));
+        int bx=NeighborhoodWindow.walkCenter(lifeX),by=NeighborhoodWindow.walkCenter(lifeY);
         if(cachedOutdoorMap!=null&&cachedOutdoorX==bx&&cachedOutdoorY==by)return cachedOutdoorMap;
         cachedOutdoorMap=OutdoorPath.create((bx-1)*18,(by-1)*18,NativeWorld.walkMask(bx,by),NativeWorld.walkHeights(bx,by));
         cachedOutdoorX=bx;cachedOutdoorY=by;return cachedOutdoorMap;
@@ -500,7 +512,7 @@ public final class MainActivity extends Activity {
     private void walkTo(int tx,int ty){walkTo(tx,ty,false);}
     private void walkTo(int tx,int ty,boolean direct){
         if(!walkMode||outdoorRoute!=null)return;
-        if(!in3d||meshRevision!=serial||meshSeed!=seed||meshX!=cx||meshY!=cy){notice("Loading the current neighborhood");return;}
+        if(!in3d||!currentScene()){notice("Loading the current neighborhood");return;}
         OutdoorPath p=makeOutdoorMap();
         int from=OutdoorPath.pack(tileX,tileY),to=OutdoorPath.pack(tx,ty);
         int[] route=p==null||!OutdoorPath.valid(tx,ty)?null:direct?(p.canStep(from,to)?new int[]{to}:null):p.route(from,to);
@@ -959,12 +971,12 @@ public final class MainActivity extends Activity {
         return residentGrid;
     }
     private void updateStreetResidents(){
-        if(!in3d||inInterior||meshRevision!=serial||meshSeed!=seed||meshX!=cx||meshY!=cy)return;
+        if(!in3d||inInterior||!currentScene())return;
         int bucket=minute/6,home=rentedKey(),roommate=household.member();
         if(residentRevision==meshRevision&&residentDay==weekday&&residentTime==bucket&&residentHome==home&&residentRoommate==roommate)return;
-        ResidentSchedule.Grid grid=residentGridAt(cx,cy,8);
+        ResidentSchedule.Grid grid=residentGridAt(meshX,meshY,8);
         if(grid==null)return;
-        int[] people=grid.streetActors(seed,cx,cy,2,weekday,minute,home,roommate,16);
+        int[] people=grid.streetActors(seed,meshX,meshY,2,weekday,minute,home,roommate,16);
         world3d.residents(people,meshRevision);
         residentRevision=meshRevision;residentDay=weekday;residentTime=bucket;residentHome=home;residentRoommate=roommate;
     }

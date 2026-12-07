@@ -1,4 +1,12 @@
-# BORE 2 Android — rendering continuity (0.32)
+# BORE 2 Android — world-edge rendering (0.33)
+
+Walking near an outer world boundary now keeps the native scene, collision grid, player and picking in the same world coordinates. Previously the map's zoom-dependent center could push the 3D neighborhood several blocks away from the player; native mesh construction also moved near-edge requests inward without updating the origin used by Java. Walking now requests the same center as its 3×3-block collision grid. The renderer preserves that origin and fills the bounded portion beyond the finite world with ocean. Map and overview windows retain their existing bounds, and returning from walking requests the correct overview scene.
+
+This supports walkable tiles in every valid world block, including blocks 0 and 1023, without relocating saved life/tile coordinates or changing world generation. Ocean and other blocked terrain remain unwalkable. The 9×9-block mesh budget and the fixed ±26.5-tile follow offset from version 32 are retained, with the same 22-tile ordinary follow distance and zoom/fog continuity.
+
+Regressions first reproduced both wrong-origin failures, then verified all four edges and corners in generations 8 and 9. Actual native mesh/mask/height fixtures feed Java's production routing and ground-query code: 64 routes and 3,392 steps retain their world positions, ground heights and follow coverage. Tests also cover every map radius control setting and retain the prior camera/rebase suite. The outermost-land fixtures use the existing world editor API only in tests; naturally generated shores need not reach every world edge. Use the version 33 APK/emulator workflow result for device verification; host fixtures do not measure phone frame pacing.
+
+## Previous update: rendering continuity (0.32)
 
 Walk-mode camera distance and boundary fog now stay anchored to the player across neighborhood mesh swaps. The previous 0.31 coverage calculation could change the physical camera distance when the same player position was expressed relative to a new mesh origin; its edge fog could also change abruptly on shared terrain. Follow mode now reserves the full ±26.5-tile walking offset, using a fixed 54.5-tile extent with a 45.5–54.5 fade interval around the player. Overview mode retains the 81-tile extent and 72–81 fade interval. Drawing, picking, residents and the player use the same active camera and fog origin.
 

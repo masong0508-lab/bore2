@@ -4,7 +4,6 @@
 #include "scene_surface.h"
 #include "park_plan.h"
 #include "parcel_plan.h"
-#include "window_math.h"
 #include "bigmap.h"
 #include <math.h>
 #include <string.h>
@@ -82,6 +81,10 @@ static int scene_hill(Scene*s,int bx,int bz,int*town){
 // This follows world.c gh_raw0 rather than inventing a second elevation map.
 static float height_raw(Scene*s,int ax,int az){
     s->m->height_samples++;
+    // The bounded scene may include ocean beyond the finite world. Keep its
+    // height consistent with bm_ground_corner instead of dividing negative
+    // tile coordinates into a different in-world interpolation patch.
+    if(ax<0||az<0||ax>BM_N*BM_BLK||az>BM_N*BM_BLK)return 0;
     int bx=ax/BM_BLK,bz=az/BM_BLK,lx=ax%BM_BLK,lz=az%BM_BLK;
     if(bx==BM_N){bx--;lx=BM_BLK;}
     if(bz==BM_N){bz--;lz=BM_BLK;}
@@ -305,8 +308,10 @@ int bore_scene_build(int cx,int cy,int r,BoreMesh *out){
     if(!out)return 0;
     memset(out,0,sizeof *out);
     if(r<1||r>BORE_SCENE_RADIUS)return 0;
-    cx=bore_window_center(cx,r,BM_N);cy=bore_window_center(cy,r,BM_N);
-    if(cx<0||cy<0)return 0;
+    // Preserve the requested world origin near an edge. The map window has
+    // its own radius clamp; moving this 9x9 mesh independently would misplace
+    // every actor, ground query and pick that uses the supplied origin.
+    cx=CLAMP(cx,0,BM_N-1);cy=CLAMP(cy,0,BM_N-1);
     bm_hill_center(cx,cy);
     Scene s={.m=out,.ox=cx*BM_BLK+BM_BLK/2,.oz=cy*BM_BLK+BM_BLK/2};
     scene_hills(&s,cx,cy,r);
