@@ -90,6 +90,8 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.CameraCacheTest
           java -cp /tmp/bore-mobile com.bore2.game.SceneCoverageTest
           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodWindowTest /tmp/bore-scene-boundary.bin
+      - name: Keep residents visible during native scene swaps
+        run: python3 ports/android/test/scene_population_test.py
       - name: Test score playback, audio focus, library IDs and safe renderer failure
         run: |
           J=ports/android/app/src/main/java/com/bore2/game

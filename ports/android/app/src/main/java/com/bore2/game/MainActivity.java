@@ -357,9 +357,15 @@ public final class MainActivity extends Activity {
                     in3d=false;showMode();hint.setText("3D scene unavailable — map remains usable");
                 };
                 if(mesh==null){failure.run();return;}
-                world3d.setScene(mesh,x,y,version,()->{
+                final int peopleDay=weekday,peopleTime=minute/6,peopleHome=rentedKey(),peopleRoommate=household.member();
+                final int[] people=streetResidents(x,y);
+                world3d.setScene(mesh,x,y,version,people,()->{
                     if(version!=serial||isFinishing()||isDestroyed())return;
                     requestX=requestY=-1;meshX=x;meshY=y;meshSeed=key;meshRevision=version;
+                    residentRevision=version;residentDay=peopleDay;residentTime=peopleTime;residentHome=peopleHome;residentRoommate=peopleRoommate;
+                    // Publish timer presence on the UI thread; the renderer
+                    // already adopted these same people with the new mesh.
+                    world3d.residents(people,version);
                     world3d.select(selectedX,selectedY);updateStreetResidents();
                     if(in3d&&!inInterior)hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":"Drag to orbit · Pinch to zoom · Tap a lot");
                 },failure);
@@ -970,13 +976,15 @@ public final class MainActivity extends Activity {
         residentGrid=ResidentSchedule.Grid.create(X,Y,r,NativeWorld.tiles(X,Y,r));residentGridSeed=seed;
         return residentGrid;
     }
+    private int[] streetResidents(int x,int y){
+        ResidentSchedule.Grid grid=residentGridAt(x,y,8);
+        return grid==null?new int[0]:grid.streetActors(seed,x,y,2,weekday,minute,rentedKey(),household.member(),16);
+    }
     private void updateStreetResidents(){
         if(!in3d||inInterior||!currentScene())return;
         int bucket=minute/6,home=rentedKey(),roommate=household.member();
         if(residentRevision==meshRevision&&residentDay==weekday&&residentTime==bucket&&residentHome==home&&residentRoommate==roommate)return;
-        ResidentSchedule.Grid grid=residentGridAt(meshX,meshY,8);
-        if(grid==null)return;
-        int[] people=grid.streetActors(seed,meshX,meshY,2,weekday,minute,home,roommate,16);
+        int[] people=streetResidents(meshX,meshY);
         world3d.residents(people,meshRevision);
         residentRevision=meshRevision;residentDay=weekday;residentTime=bucket;residentHome=home;residentRoommate=roommate;
     }

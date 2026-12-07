@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Exercise the actual SceneRenderer with a recording GLES boundary.
+
+No Android framework or GPU is needed for this event-order regression: the
+unmodified production renderer submits all draw commands, uploads and callbacks.
+The negative control removes population adoption from the successful mesh
+commit: the first frame then contains only terrain. Failed upload, replaced
+pending requests and context recreation protect the same ownership boundary.
+"""
+from pathlib import Path
+import subprocess,sys,tempfile
+repo=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else Path(__file__).resolve().parents[3]
+source=(repo/'ports/android/app/src/main/java/com/bore2/game/WorldView3D.java').read_text()
+renderer=source[source.index('    private final class SceneRenderer'):source.rfind('\n}')]
+legacy='int[] people' not in renderer[renderer.index('void setScene('):renderer.index('private void uploadScene()')]
+wrapper='''package com.bore2.game;
+import java.nio.*;
+import java.util.*;
+public final class WorldView3D {
+ interface Picker {void onPick(int x,int y,int tx,int ty,int ox,int oy,int revision);}
+ interface Renderer {void onSurfaceCreated(GL10 gl,EGLConfig cfg);void onSurfaceChanged(GL10 gl,int w,int h);void onDrawFrame(GL10 gl);}
+ static final class GL10{} static final class EGLConfig{}
+ static final class SystemClock {static long uptimeMillis(){return 1000;}}
+ static final class Matrix {
+  static void perspectiveM(float[] a,int b,float c,float d,float e,float f){}
+  static void setLookAtM(float[] a,int b,float c,float d,float e,float f,float g,float h,float i,float j,float k){}
+  static void multiplyMM(float[] a,int b,float[] c,int d,float[] e,int f){}
+  static boolean invertM(float[] a,int b,float[] c,int d){return true;}
+  static void multiplyMV(float[] a,int b,float[] c,int d,float[] e,int f){}
+ }
+ static final class Queue {
+  final ArrayDeque<Runnable> tasks=new ArrayDeque<>();
+  void post(Runnable task){tasks.add(task);}
+  void flush(){while(!tasks.isEmpty())tasks.remove().run();}
+ }
+ private final Queue ui=new Queue();
+ private final RenderFailure renderFailure=new RenderFailure(ui::post,()->{},e->{throw new AssertionError(e);});
+ private final String debugFailure=null;
+ boolean available(){return renderFailure.available();}
+ void requestRender(){}
+'''+renderer+'''
+ static final int[] PEOPLE={1802,1802,123};
+ static PreparedScene mesh(float ground){
+  float[] data={-81,0,-81,1,1,1,81,0,-81,1,1,1,81,0,81,1,1,1,
+                 -81,0,-81,1,1,1,81,0,81,1,1,1,-81,0,81,1,1,1};
+  for(int i=1;i<data.length;i+=6)data[i]=ground;
+  return PreparedScene.build(data,()->true);
+ }
+ int readyCount,failedCount;
+ void submit(SceneRenderer scene,int x,int id,int[] people,float ground){
+  SCENE_SUBMIT
+ }
+ static void require(boolean value,String label){if(!value)throw new AssertionError(label);}
+ public static void main(String[] args){
+  WorldView3D world=new WorldView3D();SceneRenderer scene=world.new SceneRenderer((a,b,c,d,e,f,g)->{});
+  scene.onSurfaceCreated(null,null);scene.onSurfaceChanged(null,320,379);
+  world.submit(scene,100,1,PEOPLE,0);scene.onDrawFrame(null);world.ui.flush();
+  GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(GLES20.actorDraws==1,"fixture must submit one resident before rebase");
+  world.submit(scene,101,2,PEOPLE,2);
+  GLES20.actorDraws=0;scene.onDrawFrame(null);
+  System.out.println("First rebase frame resident draw count="+GLES20.actorDraws+"; queued ready callbacks="+world.ui.tasks.size());
+  require(GLES20.actorDraws==1,"mesh rebase must not omit the unchanged resident before UI-ready callback");
+  world.ui.flush();GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(GLES20.actorDraws==1,"resident remains after ready callback");
+  require(GLES20.lastX==-24.5f&&GLES20.lastY==2.035f&&GLES20.lastZ==-6.5f,"resident uses new origin and new ground on first frame");
+  int beforeReady=world.readyCount,oldBuffer=scene.vbo;
+  GLES20.failUpload=true;world.submit(scene,102,3,new int[]{1820,1802,234,1821,1802,345},9);
+  GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(GLES20.actorDraws==1&&scene.vbo==oldBuffer,"failed upload keeps old resident and mesh");
+  require(GLES20.lastX==-24.5f&&GLES20.lastY==2.035f,"failed upload keeps old origin and ground");
+  world.ui.flush();require(world.readyCount==beforeReady&&world.failedCount==1,"failed upload reports failure without ready callback");
+  world.submit(scene,102,4,new int[]{1820,1802,234},4);
+  world.submit(scene,103,5,new int[]{1820,1802,234,1821,1802,345},7);
+  GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(GLES20.actorDraws==2&&scene.originX==103,"superseded pending handoff adopts only newest population and mesh");
+  require(GLES20.lastX==-41.5f&&GLES20.lastY==7.035f,"latest resident is placed on latest ground");
+  world.ui.flush();require(world.readyCount==beforeReady+1,"only latest pending ready callback runs");
+  scene.onSurfaceCreated(null,null);GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(GLES20.actorDraws==2&&scene.originX==103,"GL context recreation retains committed population");
+  world.submit(scene,104,6,new int[0],1);GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(GLES20.actorDraws==0&&scene.originX==104,"intentionally empty population replaces prior residents immediately");
+  world.ui.flush();
+  world.submit(scene,100,7,PEOPLE,3);scene.onDrawFrame(null);world.ui.flush();
+  int invalidFailures=world.failedCount;
+  for(int[] invalid:new int[][]{null,new int[1],new int[49],new int[51]}){
+   world.submit(scene,104,8,invalid,20);GLES20.actorDraws=0;scene.onDrawFrame(null);
+   require(GLES20.actorDraws==1&&scene.originX==100&&GLES20.lastY==3.035f,"invalid population must preserve valid scene and residents");
+   world.ui.flush();
+  }
+  require(world.failedCount==invalidFailures+4,"each malformed population reports failure");
+  System.out.println("Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS");
+ }
+}
+'''
+submit=('scene.setScene(mesh(ground),x,100,id,()->{readyCount++;scene.setResidents(people,id);},()->failedCount++);' if legacy else
+        'scene.setScene(mesh(ground),x,100,id,people,()->{readyCount++;scene.setResidents(people,id);},()->failedCount++);')
+wrapper=wrapper.replace('SCENE_SUBMIT',submit)
+gles='''package com.bore2.game;
+import java.nio.*;
+final class GLES20 {
+ static final int GL_ARRAY_BUFFER=1,GL_BLEND=2,GL_COLOR_BUFFER_BIT=4,GL_COMPILE_STATUS=8,GL_CULL_FACE=16,GL_DEPTH_BUFFER_BIT=32,GL_DEPTH_TEST=64,GL_FLOAT=128,GL_FRAGMENT_SHADER=256,GL_LEQUAL=512,GL_LINK_STATUS=1024,GL_NO_ERROR=0,GL_STATIC_DRAW=2048,GL_TRIANGLES=4096,GL_VERTEX_SHADER=8192;
+ static final java.util.Map<String,Integer> locations=new java.util.HashMap<>();
+ static int actorDraws,bound,next=1,error;static boolean failUpload;
+ static float x,y,z,lastX,lastY,lastZ;
+ static void glGenBuffers(int n,int[] ids,int off){for(int i=0;i<n;i++)ids[off+i]=next++;}
+ static void glBindBuffer(int target,int id){bound=id;}
+ static void glBufferData(int target,int bytes,Buffer data,int usage){if(failUpload){error=99;failUpload=false;}}
+ static int glGetError(){int result=error;error=0;return result;}
+ static void glDrawArrays(int mode,int first,int count){if(bound==0&&count>0){actorDraws++;lastX=x;lastY=y;lastZ=z;}}
+ static void glDeleteBuffers(int n,int[] ids,int off){}
+ static int glCreateShader(int type){return next++;}static int glCreateProgram(){return next++;}
+ static int glGetAttribLocation(int id,String name){return locations.computeIfAbsent(name,k->locations.size()+1);}
+ static int glGetUniformLocation(int id,String name){return locations.computeIfAbsent(name,k->locations.size()+1);}
+ static String glGetShaderInfoLog(int id){return "";}static String glGetProgramInfoLog(int id){return "";}
+ static void glGetShaderiv(int a,int b,int[] out,int off){out[off]=1;}
+ static void glGetProgramiv(int a,int b,int[] out,int off){out[off]=1;}
+ static void glUniformMatrix4fv(int a,int b,boolean c,float[] d,int e){}
+ static void glVertexAttribPointer(int a,int b,int c,boolean d,int e,int f){}
+ static void glVertexAttribPointer(int a,int b,int c,boolean d,int e,Buffer f){}
+ static void glUniform3f(int handle,float X,float Y,float Z){if(handle==locations.get("uOffset")){x=X;y=Y;z=Z;}}
+ static void glShaderSource(int a,String b){}
+'''
+for name in ['glAttachShader','glClear','glClearColor','glCompileShader','glDeleteProgram','glDeleteShader','glDepthFunc','glDisable','glDisableVertexAttribArray','glEnable','glEnableVertexAttribArray','glLinkProgram','glUniform1f','glUniform2f','glUseProgram','glVertexAttrib1f','glViewport']:
+ gles+=' static void '+name+'(float... values){}\n'
+gles+='}\n'
+with tempfile.TemporaryDirectory(prefix='bore-renderer-') as temp:
+ p=Path(temp);(p/'WorldView3D.java').write_text(wrapper);(p/'GLES20.java').write_text(gles)
+ j=repo/'ports/android/app/src/main/java/com/bore2/game'
+ deps=['RenderFailure','PreparedScene','GroundIndex','RayIndex','ActorMesh','AvatarStyle','AvatarMesh','NeighborhoodMotion','ResidentSchedule','Household','LifeRules','CameraCache','SceneCoverage','OutdoorPath']
+ subprocess.run(['java','-m','jdk.compiler/com.sun.tools.javac.Main','-Xlint:all','-d',str(p),str(p/'WorldView3D.java'),str(p/'GLES20.java')]+[str(j/(x+'.java')) for x in deps],check=True)
+ subprocess.run(['java','-cp',str(p),'com.bore2.game.WorldView3D'],check=True)

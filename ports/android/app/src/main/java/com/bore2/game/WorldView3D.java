@@ -153,8 +153,8 @@ final class WorldView3D extends GLSurfaceView {
         if(renderFailure==null||available())super.queueEvent(()->{if(renderFailure==null||available())task.run();});
     }
     @Override public void requestRender(){if(renderFailure==null||available())super.requestRender();}
-    void setScene(PreparedScene v,int x,int y,int revision,Runnable ready,Runnable failed){
-        queueEvent(()->scene.setScene(v,x,y,revision,ready,failed));requestRender();
+    void setScene(PreparedScene v,int x,int y,int revision,int[] people,Runnable ready,Runnable failed){
+        queueEvent(()->scene.setScene(v,x,y,revision,people,ready,failed));requestRender();
     }
     void select(int x,int y){
         queueEvent(()->{scene.selX=x;scene.selY=y;});requestRender();
@@ -243,6 +243,7 @@ final class WorldView3D extends GLSurfaceView {
         private final float[] projection=new float[16],view=new float[16],vp=new float[16],inverse=new float[16];
         private float[] mesh=new float[0];
         private PreparedScene pendingMesh;
+        private int[] pendingResidents;
         private GroundIndex groundIndex;
         private RayIndex rayIndex;
         private float[] lighting=NeighborhoodMotion.light(600);
@@ -333,9 +334,10 @@ final class WorldView3D extends GLSurfaceView {
         private float targetY=0;
         float yaw=42,pitch=49,distance=48;
         SceneRenderer(Picker pick){picker=pick;}
-        void setScene(PreparedScene v,int x,int y,int id,Runnable ready,Runnable failed){
-            if(v==null||v.mesh.length==0||v.mesh.length%18!=0){if(failed!=null)ui.post(failed);return;}
+        void setScene(PreparedScene v,int x,int y,int id,int[] people,Runnable ready,Runnable failed){
+            if(v==null||v.mesh.length==0||v.mesh.length%18!=0||people==null||people.length%3!=0||people.length>48){if(failed!=null)ui.post(failed);return;}
             pendingMesh=v;pendingX=x;pendingY=y;pendingRevision=id;
+            pendingResidents=people;
             pendingReady=ready;pendingFailure=failed;dirty=true;
         }
         private void uploadScene(){
@@ -360,6 +362,9 @@ final class WorldView3D extends GLSurfaceView {
                 if(pendingMesh!=null){
                     mesh=next;originX=pendingX;originY=pendingY;revision=pendingRevision;
                     groundIndex=pendingMesh.ground;rayIndex=pendingMesh.ray;residentGroundRevision=-1;
+                    // The first frame of a new neighborhood must include its
+                    // population. Its UI-ready callback runs after this draw.
+                    setResidents(pendingResidents,revision);
                     activeFailure=pendingFailure;invalidateCamera();
                     float low=Float.POSITIVE_INFINITY;
                     for(int i=0;i<mesh.length;i+=6)
@@ -372,7 +377,7 @@ final class WorldView3D extends GLSurfaceView {
                 Runnable failure=pendingMesh!=null?pendingFailure:activeFailure;
                 if(failure!=null)ui.post(failure);
             }
-            pendingMesh=null;pendingReady=null;pendingFailure=null;dirty=false;
+            pendingMesh=null;pendingResidents=null;pendingReady=null;pendingFailure=null;dirty=false;
         }
         private int shader(int type,String source){
             int id=GLES20.glCreateShader(type);GLES20.glShaderSource(id,source);GLES20.glCompileShader(id);

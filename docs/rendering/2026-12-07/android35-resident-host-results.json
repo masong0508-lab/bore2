@@ -1,0 +1,141 @@
+{
+  "baseline_commit": "89e1b10c125aab305e0071b5d56758dcf5d247cf",
+  "result": "PASS",
+  "issue": "Every successful scene-revision handoff omitted all residents until the UI-ready callback queued the replacement population.",
+  "correction": "Prepare a population snapshot before scene handoff and adopt it on the GL thread inside the successful mesh-buffer commit. Reuse the exact snapshot and its schedule cache stamp in the UI readiness callback.",
+  "source_sha256": {
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "8393e3b78720e85b1ab5335bc440ca827540a8c15afd46d20a2956add99bc29f",
+    "ports/android/app/src/main/java/com/bore2/game/WorldView3D.java": "f07f4d1acdea78fb348febcd4e72d25e735c2fde0e399d8a798f590bf63c962a",
+    "ports/android/test/scene_population_test.py": "ece3ae7387d5f636d7f8ec89144a96cd62877d5da10d43dcfa3cabdaedc035bc"
+  },
+  "regression": [
+    {
+      "case": "baseline-red",
+      "exit_code": 1,
+      "log": "baseline-red.log"
+    },
+    {
+      "case": "missing-adoption-red",
+      "exit_code": 1,
+      "log": "missing-adoption-red.log"
+    },
+    {
+      "case": "final-green",
+      "exit_code": 0,
+      "log": "final-green.log"
+    }
+  ],
+  "host_steps": [
+    {
+      "name": "Verify connected trail masks and generated world boundaries",
+      "exit_code": 0,
+      "seconds": 1.61,
+      "log": "host-01.log"
+    },
+    {
+      "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+      "exit_code": 0,
+      "seconds": 0.32,
+      "log": "host-02.log"
+    },
+    {
+      "name": "Verify indexed highway lookup against the original linear scan",
+      "exit_code": 0,
+      "seconds": 0.19,
+      "log": "host-03.log"
+    },
+    {
+      "name": "Verify indexed settlement lookup and original ID tie priority",
+      "exit_code": 0,
+      "seconds": 0.23,
+      "log": "host-04.log"
+    },
+    {
+      "name": "Verify window bounds and tile encoding",
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "host-05.log"
+    },
+    {
+      "name": "Exercise actual BORE 2 world generator through Android bridge",
+      "exit_code": 0,
+      "seconds": 2.12,
+      "log": "host-06.log"
+    },
+    {
+      "name": "Test roof footprint union and exact geometry edges",
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "host-07.log"
+    },
+    {
+      "name": "Test shared landscape plans and local resident preferences",
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "host-08.log"
+    },
+    {
+      "name": "Test exact street, river and mega-plaza surface routing",
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "host-09.log"
+    },
+    {
+      "name": "Test generated 3D scene geometry and bounds",
+      "exit_code": 0,
+      "seconds": 3.07,
+      "log": "host-10.log"
+    },
+    {
+      "name": "Test world-edge scene origins and walking masks",
+      "exit_code": 0,
+      "seconds": 3.38,
+      "log": "host-11.log"
+    },
+    {
+      "name": "Verify mobile life rules and resident geometry (JDK only)",
+      "exit_code": 0,
+      "seconds": 7.38,
+      "log": "host-12.log"
+    },
+    {
+      "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+      "exit_code": 0,
+      "seconds": 2.13,
+      "log": "host-13.log"
+    }
+  ],
+  "counts": {
+    "native_test_executables": 12,
+    "mobile_java_test_executables": 32,
+    "audio_failure_java_test_executables": 4,
+    "python_tests": 42,
+    "renderer_handoff_programs": 1
+  },
+  "java_runtime": "OpenJDK21.0.13.1 embedded jdk.compiler; full Java17 and Android compilation deferred to native CI",
+  "limits": [
+    "Recording GLES boundary verifies actual renderer draw submissions and atomic event order, not pixels, native Android frame pacing or GPU performance.",
+    "Matrix projection calls are no-op test boundaries; camera and ground behavior retain separate production suites.",
+    "The untouched walking interpolation timestamp concern was not bundled with this verified handoff fix."
+  ],
+  "evidence_sha256": {
+    "baseline-red.log": "9fcb6f3ccbfc04ae66a274f2dce89487148eb4bb5a6ade0f034f7fdf319fea02",
+    "final-green.log": "ef519b2ec748e8c4534eaee5f139e34ba07d3e6c3172bbb356eb042fd7b1c6b1",
+    "host-01.log": "41f7df1e2bc0b124af770983c573d14eab777a4575484e5587c776514138ae12",
+    "host-02.log": "33ac629669f83b8f1efd53807b0d710b8a19be6d395c82645aad6a4a4e760b10",
+    "host-03.log": "3fdc1d88f1dcf85c48a29f280e1f3d4a15ac659ba3f679ffa7a06867b4f45228",
+    "host-04.log": "9211534740a77c137bc722093d6eb81143cc4cfa9ad922e5f731510cc3b850fc",
+    "host-05.log": "b2fe9f53947b8499578978ded88938a08a5c250c82622bf30d2eb7f2a2df55e9",
+    "host-06.log": "ca4180196a78da36d38641ecdfac5a1b849443b55211312f217e79faa7c55f05",
+    "host-07.log": "f0ef9448704670dcc48e5790719d94ea1e2df4f74964765ff0244b6d5f7d1eda",
+    "host-08.log": "ab4881b1aae7506bbbb5106832db1adc612d6e9d18f8cfee10d763b3f010756c",
+    "host-09.log": "d0e5136590f5bde856067729be49a48f73b830d7e46dc7534de228ee78a3f60b",
+    "host-10.log": "1636936ddf0fd2a52e77f572fe282fa45505710b1f83e8f2abeec56b32323127",
+    "host-11.log": "4aca9b064027627e7dc3e6ed2e20e45575a7c5c97fa4bff6d6f7d209a6494552",
+    "host-12.log": "907b29083d6fbca750297da61ec0a537c1496a8c5f9b443612c0d51b5d270829",
+    "host-13.log": "cc060ff1e0c2e66c90bb64dea38d5ca342506ef9cc3ad594217117dea1c6da34",
+    "missing-adoption-red.log": "d5d917fa2a10495fe7ed7c7e9b7db8e635f5147f77524785c0caf316bf52e6a7",
+    "scene-population-green.log": "49961a4a3a54323553f8bfa5b11d6781cadcfe3bbb318a79caf9d85d56b62836",
+    "scene-population-red.log": "8eaaf22ec31e1ddb53b1170e104edcb4227539756f5c54927536adaa9e23c0bd"
+  }
+}

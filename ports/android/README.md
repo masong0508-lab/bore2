@@ -1,4 +1,10 @@
-# BORE 2 Android — foreground audio recovery (0.34)
+# BORE 2 Android — resident continuity (0.35)
+
+Residents now arrive with the neighborhood mesh in the same successful GPU-buffer commit. Previously a scene rebase changed the mesh revision before its UI-ready callback could submit the matching residents, so the first new-scene frame omitted every resident. The new handoff includes the prepared population, preserving its world positions on the new ground from that first frame. A failed upload retains the previous scene and population; a deliberately empty population removes the old residents immediately.
+
+The UI callback reuses that snapshot and its schedule-cache values instead of calculating the population again. A production-renderer event-order regression records the actual draw submissions, GPU-upload boundary and queued UI callbacks: the old source and a removed-adoption mutation submit zero residents on the first rebase frame, while the corrected source submits the expected resident before its callback runs. It also covers replacement requests, failed uploads, new origins/heights, GL context recreation, empty populations and malformed inputs. These checks establish submission and ownership continuity; native APK/emulator verification remains a separate workflow. [Host evidence](../../docs/rendering/2026-12-07/android35-resident-host-results.json).
+
+## Previous update: foreground audio recovery (0.34)
 
 The version 33 Android 15 / 16 KiB runtime check exposed a startup recovery gap: Android denied the resume, top-resumed and window-focus audio requests, then the app had no remaining opportunity to request focus. Native rendering and orbiting had passed, but music never started. The failure is retained as a failed audio check; it is not treated as a passing render/audio run or hidden by a retry.
 
