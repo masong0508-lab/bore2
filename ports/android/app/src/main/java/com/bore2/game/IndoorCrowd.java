@@ -7,6 +7,9 @@ final class IndoorCrowd {
     private static final int SIDE=18,N=SIDE*SIDE,MAX=4;
     private final boolean[] floor,blocked=new boolean[N];
     private final int[] walls,ids=new int[MAX],cells=new int[MAX];
+    // Per-room scratch is never returned to callers. A rejected candidate's
+    // safety search must not overwrite the goal distances used by the next.
+    private final int[] distances=new int[N],parents=new int[N],queue=new int[N];
     private int size;
     private IndoorCrowd(boolean[] floor,int[] walls){this.floor=floor.clone();this.walls=walls.clone();}
     static IndoorCrowd create(boolean[] floor,int[] walls,int[][] stations,int entry,int stairs,int player,int[] people,int preferred){
@@ -81,7 +84,7 @@ final class IndoorCrowd {
         return at!=player&&at!=entry&&at!=stairs&&clear(at);
     }
     private int[] goalDistances(int[] goals,int player,int entry,int stairs){
-        int[] dist=new int[N],queue=new int[N];Arrays.fill(dist,-1);int head=0,tail=0;
+        int[] dist=distances;Arrays.fill(dist,-1);int head=0,tail=0;
         for(int goal:goals)if(npcClear(goal,player,entry,stairs)&&dist[goal]<0){dist[goal]=0;queue[tail++]=goal;}
         while(head<tail){int at=queue[head++];for(int d=0;d<4;d++){
             int next=neighbor(at,d);
@@ -108,7 +111,7 @@ final class IndoorCrowd {
     }
     boolean canStep(int a,int b){return clear(a)&&clear(b)&&edge(a,b);}
     private int[] search(int start){
-        int[] parent=new int[N],queue=new int[N];Arrays.fill(parent,-1);
+        int[] parent=parents;Arrays.fill(parent,-1);
         if(!clear(start))return parent;
         int head=0,tail=0;parent[start]=start;queue[tail++]=start;
         while(head<tail){int at=queue[head++];for(int d=0;d<4;d++){
@@ -133,9 +136,12 @@ final class IndoorCrowd {
     int[] route(int start,int goal){return path(start,goal,search(start));}
     int[] routeToAny(int start,int[] goals){
         if(goals==null)return null;
-        int[] parent=search(start),best=null;
-        for(int goal:goals){int[] route=path(start,goal,parent);if(route!=null&&(best==null||route.length<best.length))best=route;}
-        return best;
+        int[] parent=search(start);int best=-1,length=Integer.MAX_VALUE;
+        for(int goal:goals)if(goal>=0&&goal<N&&parent[goal]>=0){
+            int n=0;for(int at=goal;at!=start;at=parent[at])n++;
+            if(n<length){best=goal;length=n;}
+        }
+        return path(start,best,parent);
     }
     boolean adjacent(int at,int id){int i=index(id);return i>=0&&clear(at)&&edge(at,cells[i]);}
     int[] routeToPerson(int start,int id){

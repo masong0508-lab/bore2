@@ -1,0 +1,318 @@
+{
+  "baseline_commit": "38e18acdfa139165798a6388702a8065aeb629b4",
+  "local_java": "OpenJDK21.0.13.1",
+  "compiler_compatibility": "Java17 source and target; local runtime lacks ct.sym so --release17/API-surface enforcement unavailable. Native Android CI must enforce actual Java17/API24 compatibility.",
+  "host_suites": [
+    "HomeCareTest",
+    "HomeCarePriorityTest",
+    "HomeRoutineTest",
+    "IndoorCrowdTest",
+    "IndoorMotionTest",
+    "IndoorRoutineTest",
+    "IndoorCrowdTraceTest"
+  ],
+  "baseline_reproduction": "Actual baseline HomeCare failed critical-exhaustion-priority assertion; candidate passed.",
+  "navigation_trace": "IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209",
+  "benchmarks": {
+    "baseline": {
+      "iterations": 6000,
+      "cold_rooms": 100,
+      "cold_allocated_bytes": 1653384,
+      "cold_nanos": 14486944,
+      "cold_cpu_nanos": 14541537,
+      "movement_count": 910,
+      "movement_checksum": 2504350142842845081,
+      "movement_allocated_bytes": 18153680,
+      "movement_nanos": 81246878,
+      "movement_cpu_nanos": 69269527,
+      "total_route_length": 42000,
+      "route_allocated_bytes": 16320000,
+      "route_nanos": 19482339,
+      "route_cpu_nanos": 19495013
+    },
+    "candidate": {
+      "iterations": 6000,
+      "cold_rooms": 100,
+      "cold_allocated_bytes": 998184,
+      "cold_nanos": 5955307,
+      "cold_cpu_nanos": 5911645,
+      "movement_count": 910,
+      "movement_checksum": 2504350142842845081,
+      "movement_allocated_bytes": 21840,
+      "movement_nanos": 8708471,
+      "movement_cpu_nanos": 8420225,
+      "total_route_length": 42000,
+      "route_allocated_bytes": 288000,
+      "route_nanos": 8054797,
+      "route_cpu_nanos": 8062236
+    }
+  },
+  "comparison": {
+    "cold_allocated_bytes": {
+      "baseline": 1653384,
+      "candidate": 998184,
+      "reduction_percent": 39.6278178571947
+    },
+    "movement_allocated_bytes": {
+      "baseline": 18153680,
+      "candidate": 21840,
+      "reduction_percent": 99.87969381414678
+    },
+    "route_allocated_bytes": {
+      "baseline": 16320000,
+      "candidate": 288000,
+      "reduction_percent": 98.23529411764706
+    },
+    "cold_nanos": {
+      "baseline": 14486944,
+      "candidate": 5955307,
+      "reduction_percent": 58.89190294378166
+    },
+    "movement_nanos": {
+      "baseline": 81246878,
+      "candidate": 8708471,
+      "reduction_percent": 89.28146999076075
+    },
+    "route_nanos": {
+      "baseline": 19482339,
+      "candidate": 8054797,
+      "reduction_percent": 58.655903687950406
+    },
+    "cold_cpu_nanos": {
+      "baseline": 14541537,
+      "candidate": 5911645,
+      "reduction_percent": 59.346491364702366
+    },
+    "movement_cpu_nanos": {
+      "baseline": 69269527,
+      "candidate": 8420225,
+      "reduction_percent": 87.84425798085788
+    },
+    "route_cpu_nanos": {
+      "baseline": 19495013,
+      "candidate": 8062236,
+      "reduction_percent": 58.64462362759132
+    }
+  },
+  "benchmark_caveats": [
+    "Host JVM only, not Android phone FPS or memory measurements.",
+    "Three unmeasured warmup rounds per process; 100 cold room creations and 6000 measured calls per warm scenario.",
+    "Identical input room, goals, move count/checksum and total route length.",
+    "Elapsed wall time and actual current-thread CPU time are reported separately. CPU values exclude other threads, including separate GC/JIT workers. Each is one observation per process without CPU isolation; allocation reduction is the primary metric.",
+    "Resident callbacks still stop after arrival/obstruction; benchmark explicitly invokes the bounded production method 6000 times.",
+    "Reusable distance, parent and queue arrays add 3888 raw bytes per active room, excluding VM-specific object headers."
+  ],
+  "sha256": {
+    "ports/android/app/src/main/java/com/bore2/game/HomeCare.java": "57e8915d7ae3b31565b3a277a3566e6bc1bbf12188d3f57e35d39b9625cf54ca",
+    "ports/android/app/src/main/java/com/bore2/game/HomeRoutine.java": "162851e545e0dca5a00596a88cd5778cbb2cb913e7e4ef02f572fd36a20b9968",
+    "ports/android/app/src/main/java/com/bore2/game/IndoorCrowd.java": "8782f11f106273cbe9d1732b8bdeeb5a7c5188a0c6dbc19f294f4357d243a0ad",
+    "ports/android/test/HomeCareTest.java": "c9685b03985f5685a804047ef1e2b4f16e637c95753e8c43198fc6b062fcf095",
+    "ports/android/test/HomeCarePriorityTest.java": "86e712ecace612846d329914cdf5b13ed67099e55d1c005f19a72188a45e3bb2",
+    "ports/android/test/HomeRoutineTest.java": "037296fbe5b44f25a23e898910e4005278aaf4c4f88f82050e4e03e4091a87ce",
+    "ports/android/test/IndoorCrowdTest.java": "de0532c61a7381f3a12a8f4593f23b3655e55991b81c7a3dd16ff8c595693de1",
+    "ports/android/test/IndoorMotionTest.java": "b3dfb58219497ece90f15a49a01c581ea1bf459bb9ac52cdaa2b947e000c1029",
+    "ports/android/test/IndoorRoutineTest.java": "7bf7a1d68a215046bd4b92a0bdf37a66d611eafb2c975459f945268fd46a2083",
+    "ports/android/test/IndoorCrowdTraceTest.java": "79d9ff43ab4f35ccf4f6aaa926287e81f3cac94bacbeae0eac6ca96d093ec59a",
+    "ports/android/test/IndoorCrowdAllocationBenchmark.java": "29e02ce34dba647040f51caab03de860e14693418ce0007faede546de6df00e4"
+  },
+  "baseline_sha256": {
+    "HomeCare.java": "9be5e404af598c850e9834daefbc2c253222f92aa7bfb5ce61e1accc9fb432e3",
+    "IndoorCrowd.java": "c9e12a94d77f9e0fb6f1e6aec6b83389145bc9d63d6ba6157171c1e5c2f171ee"
+  },
+  "commands": [
+    {
+      "label": "candidate-compile",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-m",
+        "jdk.compiler/com.sun.tools.javac.Main",
+        "-source",
+        "17",
+        "-target",
+        "17",
+        "-Xlint:all",
+        "-d",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/app/src/main/java/com/bore2/game/HomeCare.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/app/src/main/java/com/bore2/game/HomeRoutine.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/app/src/main/java/com/bore2/game/IndoorCrowd.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/HomeCareTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/HomeCarePriorityTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/HomeRoutineTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorCrowdTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorMotionTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorRoutineTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorCrowdTraceTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorCrowdAllocationBenchmark.java"
+      ],
+      "exit_code": 0,
+      "output": "candidate-compile.log"
+    },
+    {
+      "label": "baseline-compile",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-m",
+        "jdk.compiler/com.sun.tools.javac.Main",
+        "-source",
+        "17",
+        "-target",
+        "17",
+        "-Xlint:all",
+        "-d",
+        "/workspace/scratch/4b6401816633/android-ai/household/baseline-classes",
+        "/workspace/scratch/4b6401816633/android-ai/household/baseline-src/HomeCare.java",
+        "/workspace/scratch/4b6401816633/android-ai/household/baseline-src/IndoorCrowd.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/HomeCarePriorityTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorCrowdTraceTest.java",
+        "/workspace/scratch/4b6401816633/bore2/ports/android/test/IndoorCrowdAllocationBenchmark.java"
+      ],
+      "exit_code": 0,
+      "output": "baseline-compile.log"
+    },
+    {
+      "label": "green-HomeCareTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.HomeCareTest"
+      ],
+      "exit_code": 0,
+      "output": "green-HomeCareTest.log"
+    },
+    {
+      "label": "green-HomeCarePriorityTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.HomeCarePriorityTest"
+      ],
+      "exit_code": 0,
+      "output": "green-HomeCarePriorityTest.log"
+    },
+    {
+      "label": "green-HomeRoutineTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.HomeRoutineTest"
+      ],
+      "exit_code": 0,
+      "output": "green-HomeRoutineTest.log"
+    },
+    {
+      "label": "green-IndoorCrowdTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.IndoorCrowdTest"
+      ],
+      "exit_code": 0,
+      "output": "green-IndoorCrowdTest.log"
+    },
+    {
+      "label": "green-IndoorMotionTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.IndoorMotionTest"
+      ],
+      "exit_code": 0,
+      "output": "green-IndoorMotionTest.log"
+    },
+    {
+      "label": "green-IndoorRoutineTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.IndoorRoutineTest"
+      ],
+      "exit_code": 0,
+      "output": "green-IndoorRoutineTest.log"
+    },
+    {
+      "label": "green-IndoorCrowdTraceTest",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.IndoorCrowdTraceTest"
+      ],
+      "exit_code": 0,
+      "output": "green-IndoorCrowdTraceTest.log"
+    },
+    {
+      "label": "homecare-baseline-red",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/baseline-classes",
+        "com.bore2.game.HomeCarePriorityTest"
+      ],
+      "exit_code": 1,
+      "output": "homecare-baseline-red.log"
+    },
+    {
+      "label": "crowd-baseline-trace",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/baseline-classes",
+        "com.bore2.game.IndoorCrowdTraceTest"
+      ],
+      "exit_code": 0,
+      "output": "crowd-baseline-trace.log"
+    },
+    {
+      "label": "crowd-baseline-benchmark",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/baseline-classes",
+        "com.bore2.game.IndoorCrowdAllocationBenchmark"
+      ],
+      "exit_code": 0,
+      "output": "crowd-baseline-benchmark.log"
+    },
+    {
+      "label": "crowd-candidate-benchmark",
+      "argv": [
+        "java",
+        "-XX:-UsePerfData",
+        "-cp",
+        "/workspace/scratch/4b6401816633/android-ai/household/candidate-classes",
+        "com.bore2.game.IndoorCrowdAllocationBenchmark"
+      ],
+      "exit_code": 0,
+      "output": "crowd-candidate-benchmark.log"
+    }
+  ],
+  "additional_regression": "Satisfied lunch/leisure residents have no shared-room household destination; failed before the final phase guard and passed after it.",
+  "household_choice_checks": 1286,
+  "timing_fields": {
+    "cold_nanos": "elapsed wall time from System.nanoTime",
+    "movement_nanos": "elapsed wall time from System.nanoTime",
+    "route_nanos": "elapsed wall time from System.nanoTime",
+    "cold_cpu_nanos": "current-thread CPU time from ThreadMXBean.getCurrentThreadCpuTime",
+    "movement_cpu_nanos": "current-thread CPU time from ThreadMXBean.getCurrentThreadCpuTime",
+    "route_cpu_nanos": "current-thread CPU time from ThreadMXBean.getCurrentThreadCpuTime"
+  }
+}

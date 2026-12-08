@@ -1,0 +1,5 @@
+ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS
+Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS
+Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+NeighborhoodMotion: commute, bounded animation, day/night PASS
+MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS

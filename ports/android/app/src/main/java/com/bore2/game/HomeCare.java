@@ -11,6 +11,7 @@ final class HomeCare {
     int food(){return food;}
     int chores(){return chores;}
     int meals(){return meals;}
+    int intention(int phase,int minute,int trait){return HomeRoutine.choose(phase,minute,trait,food,energy,dirt);}
     String lastTask(){switch(last){case CLEANED:return "Cleaned the home";case ATE:return "Had a meal";case RESTED:return "Rested";default:return "No recent household task";}}
     private static int clamp(int x){return Math.max(0,Math.min(100,x));}
     private static int increment(int n){return Math.min(1_000_000,n+1);}
@@ -20,6 +21,9 @@ final class HomeCare {
     int restPenalty(){return dirt>=70?5:0;}
     void sharedMeal(){food=clamp(food+40);meals=increment(meals);last=ATE;}
     void advance(int weekday,int minute,int elapsed,boolean leased,boolean roommate,Schedule schedule){
+        advance(weekday,minute,elapsed,leased,roommate,0,schedule);
+    }
+    void advance(int weekday,int minute,int elapsed,boolean leased,boolean roommate,int trait,Schedule schedule){
         if(!leased||minute<0||minute>=1440||weekday<0||weekday>=7||elapsed<=0)return;
         // Current native trips are bounded to 3,267 minutes; accept up to one
         // week per action. Tick absolute hour boundaries, not API calls.
@@ -29,13 +33,15 @@ final class HomeCare {
             if(!roommate||schedule==null)continue;
             int phase=schedule.phase((weekday+t/1440)%7,t%1440);
             food=clamp(food-(phase==SLEEP?3:8));
-            if(phase==SLEEP){energy=clamp(energy+12);continue;}
-            energy=clamp(energy-(phase==WORK||phase==COMMUTE?8:3));
+            if(phase!=SLEEP)energy=clamp(energy-(phase==WORK||phase==COMMUTE?8:3));
             // The roommate pays for their own food. Never touch player cash or groceries.
-            if(food<=55&&(phase==HOME||phase==LUNCH||phase==LEISURE)){food=clamp(food+40);meals=increment(meals);last=ATE;continue;}
-            if(phase!=HOME)continue;
-            if(energy<=45){energy=clamp(energy+25);last=RESTED;continue;}
-            if(dirt>=12){dirt=Math.max(0,dirt-12);energy=clamp(energy-8);chores=increment(chores);last=CLEANED;}
+            switch(intention(phase,t%1440,trait)){
+                case HomeRoutine.SLEEP:energy=clamp(energy+12);break;
+                case HomeRoutine.MEAL:food=clamp(food+40);meals=increment(meals);last=ATE;break;
+                case HomeRoutine.REST:energy=clamp(energy+25);last=RESTED;break;
+                case HomeRoutine.CLEAN:dirt=Math.max(0,dirt-12);energy=clamp(energy-8);chores=increment(chores);last=CLEANED;break;
+                default:break; // Leisure intentions never award simulation effects from animation.
+            }
         }
     }
     String save(int seed,int home,int member){return home<0?"":"1,"+seed+","+home+","+member+","+dirt+","+energy+","+food+","+chores+","+meals+","+last;}

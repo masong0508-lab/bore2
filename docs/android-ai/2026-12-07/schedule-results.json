@@ -1,0 +1,60 @@
+{
+  "baseline_commit": "38e18acdfa139165798a6388702a8065aeb629b4",
+  "source_hashes": {
+    "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": "885d22f05dfaba9d6bc8327273026f225151e955b53c63b0f3a2f1082546db2a",
+    "ports/android/test/ResidentScheduleBaseline.java": "ca752ccbde8c8b476a53a15005add1edd154c66b712659d68a00238a7d863c91",
+    "ports/android/test/ResidentScheduleCacheTest.java": "4f79c6105cbf461277533c17f8544bdfc5923e7c92917b9de962f33b2004e61d",
+    "ports/android/test/ResidentScheduleBenchmark.java": "8ea2bf4b824372d84bcb9401c31b06ade030542f3143a29d4a7a2603760bed04"
+  },
+  "baseline_oracle_verified": true,
+  "compile": {
+    "command": "java -m jdk.compiler/com.sun.tools.javac.Main -source 17 -target 17 -Xlint:all -sourcepath ports/android/app/src/main/java -d /workspace/scratch/4b6401816633/android-ai/schedule/classes ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/MeetupPlanTest.java",
+    "runtime": "OpenJDK21.0.13.1",
+    "limitation": "Installed runtime lacks ct.sym; --release17 unavailable. Local source/bytecode target17 checks do not enforce Java17 API surface; real JDK17 Android CI remains necessary."
+  },
+  "tests": [
+    {
+      "test": "ResidentScheduleCacheTest",
+      "exit_code": 0,
+      "output": "ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS"
+    },
+    {
+      "test": "ResidentScheduleTest",
+      "exit_code": 0,
+      "output": "Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS"
+    },
+    {
+      "test": "RoommateScheduleTest",
+      "exit_code": 0,
+      "output": "Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS"
+    },
+    {
+      "test": "NeighborhoodMotionTest",
+      "exit_code": 0,
+      "output": "NeighborhoodMotion: commute, bounded animation, day/night PASS"
+    },
+    {
+      "test": "MeetupPlanTest",
+      "exit_code": 0,
+      "output": "MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS"
+    }
+  ],
+  "benchmark": {
+    "path": "benchmark.json",
+    "command": "java -Xms192m -Xmx192m -cp /workspace/scratch/4b6401816633/android-ai/schedule/classes com.bore2.game.ResidentScheduleBenchmark",
+    "interpretation": "Synthetic desktop JVM production-method workload; warm/cold conditions and seven alternating-order samples. Full-day minute queries stress availability checks and are not recorded application frequency. No phone FPS claim."
+  },
+  "cache_bounds": {
+    "maximum_grid_side": 33,
+    "maximum_lazy_plan_slots": 1089,
+    "normal_grid_side": 21,
+    "normal_lazy_plan_slots": 441,
+    "max_reachable_cells_per_plan": 25,
+    "decision_entries_per_plan": 2,
+    "max_commute_entries_per_plan": 6
+  },
+  "deferred": [
+    "Native Android APK build/API24 and API35 compatibility and household scenario owned by parent.",
+    "No new contact save fields or social reward rules."
+  ]
+}

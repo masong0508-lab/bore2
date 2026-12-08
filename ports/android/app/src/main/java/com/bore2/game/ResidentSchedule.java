@@ -50,9 +50,40 @@ final class ResidentSchedule {
         Entry(int home,int location,int phase){this.home=home;this.location=location;this.phase=phase;}
     }
     static final class Grid {
+        // Owned by MainActivity's UI thread. The terrain is immutable; lazy
+        // decision caches are private to this grid and are not thread-safe.
         final int cx,cy,radius,side;
         private final int[] cells;
-        private Grid(int cx,int cy,int radius,int[] cells){this.cx=cx;this.cy=cy;this.radius=radius;side=2*radius+1;this.cells=cells.clone();}
+        // One lazy slot per bounded terrain cell, owned by this immutable grid.
+        // Entries are immutable; callers never receive search scratch storage.
+        private final Plan[] plans;
+        private static final class Plan {
+            int[] reachable;
+            int seed,home,day=-1,firstBoundary,secondBoundary;
+            Entry first,second;
+            int routeFrom=-1,routeTo=-1;
+            Entry[] commute;
+            void identify(int nextSeed,int nextHome,int nextDay){
+                if(seed==nextSeed&&home==nextHome&&day==nextDay)return;
+                seed=nextSeed;home=nextHome;day=nextDay;first=second=null;
+                routeFrom=routeTo=-1;commute=null;
+            }
+            Entry cached(int boundary){
+                if(first!=null&&firstBoundary==boundary)return first;
+                if(second==null||secondBoundary!=boundary)return null;
+                Entry old=first;first=second;second=old;
+                int oldBoundary=firstBoundary;firstBoundary=secondBoundary;secondBoundary=oldBoundary;
+                return first;
+            }
+            Entry remember(int boundary,Entry entry){
+                second=first;secondBoundary=firstBoundary;first=entry;firstBoundary=boundary;
+                return entry;
+            }
+        }
+        private Grid(int cx,int cy,int radius,int[] cells){
+            this.cx=cx;this.cy=cy;this.radius=radius;side=2*radius+1;this.cells=cells.clone();
+            plans=new Plan[cells.length];
+        }
         static Grid create(int cx,int cy,int radius,int[] cells){
             if(radius<REACH||radius>16||cx<radius||cy<radius||cx>=MAP-radius||cy>=MAP-radius||cells==null||cells.length!=(2*radius+1)*(2*radius+1))return null;
             return new Grid(cx,cy,radius,cells);
@@ -63,25 +94,16 @@ final class ResidentSchedule {
             int code=cells[(Y-cy+radius)*side+X-cx+radius],lot=(code>>>3)&63;
             return (code&7)==0||lot==32?-1:lot;
         }
-        Entry where(int seed,int home,int day,int minute){return whereAt(seed,home,home,day,minute);}
-        Entry whereAt(int seed,int home,int residence,int day,int minute){
+        private Plan plan(int residence){
+            int index=(y(residence)-cy+radius)*side+x(residence)-cx+radius;
+            Plan p=plans[index];if(p==null)plans[index]=p=new Plan();return p;
+        }
+        private int[] reachable(int residence){
             int hx=x(residence),hy=y(residence);
-            if(!covers(hx,hy,REACH)||!homeLot(lot(hx,hy)))return null;
-            if(day<0||day>6||minute<0||minute>=1440||minute<420||minute>=1320)return new Entry(home,residence,SLEEP);
-            int t=trait(seed,home),phase=HOME;
-            if(day<5&&minute>=480&&minute<1020)phase=minute>=720&&minute<780?LUNCH:WORK;
-            else if((day>=5&&minute>=600&&minute<1260)||(day<5&&minute>=1020&&minute<1260)){
-                if(t!=8||(mix(seed^home^day)&3)==0)phase=LEISURE;
-            }
-            if(phase==HOME)return new Entry(home,residence,HOME);
-            // Search the same bounded diamond around the home for every query.
-            // Water/river blocks are deliberately excluded (conservative travel).
             int[] queue=new int[49],dist=new int[49];Arrays.fill(dist,-1);
-            int head=0,tail=1,best=residence,score=Integer.MIN_VALUE;queue[0]=24;dist[24]=0;
+            int head=0,tail=1;queue[0]=24;dist[24]=0;
             while(head<tail){
-                int at=queue[head++],u=at%7,v=at/7,d=dist[at],X=hx+u-3,Y=hy+v-3,lot=lot(X,Y);
-                boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&openAt(lot,minute):leisureLot(lot)&&openAt(lot,minute);
-                if(d>0&&match){int key=pack(X,Y);int s=5*preference(t,lot)-2*d+(mix(seed^home^key)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
+                int at=queue[head++],u=at%7,v=at/7,d=dist[at];
                 if(d>=REACH)continue;
                 for(int k=0;k<4;k++){
                     int U=u+(k==0?1:k==2?-1:0),V=v+(k==1?1:k==3?-1:0);
@@ -90,7 +112,36 @@ final class ResidentSchedule {
                     dist[i]=d+1;queue[tail++]=i;
                 }
             }
-            return new Entry(home,best,best==residence?HOME:phase);
+            // At most 25 reachable cells in the original radius-three diamond.
+            int[] out=new int[tail];
+            for(int i=0;i<tail;i++)out[i]=queue[i]|(dist[queue[i]]<<6);
+            return out;
+        }
+        Entry where(int seed,int home,int day,int minute){return whereAt(seed,home,home,day,minute);}
+        Entry whereAt(int seed,int home,int residence,int day,int minute){
+            int hx=x(residence),hy=y(residence);
+            if(!covers(hx,hy,REACH)||!homeLot(lot(hx,hy)))return null;
+            if(day<0||day>6||minute<0||minute>=1440)return new Entry(home,residence,SLEEP);
+            Plan p=plan(residence);p.identify(seed,home,day);
+            // Commutes already share this table with schedule and venue hours.
+            // Keep both neighboring segments: locatedAt queries now and before.
+            int boundary=NeighborhoodMotion.boundary(minute);Entry cached=p.cached(boundary);
+            if(cached!=null)return cached;
+            int t=trait(seed,home),phase=HOME;
+            if(minute<420||minute>=1320)phase=SLEEP;
+            else if(day<5&&minute>=480&&minute<1020)phase=minute>=720&&minute<780?LUNCH:WORK;
+            else if((day>=5&&minute>=600&&minute<1260)||(day<5&&minute>=1020&&minute<1260)){
+                if(t!=8||(mix(seed^home^day)&3)==0)phase=LEISURE;
+            }
+            if(phase==HOME||phase==SLEEP)return p.remember(boundary,new Entry(home,residence,phase));
+            if(p.reachable==null)p.reachable=reachable(residence);
+            int best=residence,score=Integer.MIN_VALUE;
+            for(int cell:p.reachable){
+                int at=cell&63,u=at%7,v=at/7,d=cell>>>6,X=hx+u-3,Y=hy+v-3,lot=lot(X,Y);
+                boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&openAt(lot,minute):leisureLot(lot)&&openAt(lot,minute);
+                if(d>0&&match){int key=pack(X,Y);int s=5*preference(t,lot)-2*d+(mix(seed^home^key)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
+            }
+            return p.remember(boundary,new Entry(home,best,best==residence?HOME:phase));
         }
         Entry located(int seed,int home,int day,int minute){return locatedAt(seed,home,home,day,minute);}
         Entry locatedAt(int seed,int home,int residence,int day,int minute){
@@ -100,9 +151,15 @@ final class ResidentSchedule {
             if(boundary==0||elapsed>=2*REACH*NeighborhoodMotion.MINUTES_PER_BLOCK)return now;
             Entry before=whereAt(seed,home,residence,day,boundary-1);
             if(before==null||before.location==now.location)return now;
-            int[] path=NeighborhoodMotion.route(this::lot,residence,before.location,now.location);
-            if(path==null||elapsed>=(path.length-1)*NeighborhoodMotion.MINUTES_PER_BLOCK)return now;
-            return new Entry(home,NeighborhoodMotion.blockAt(path,elapsed),COMMUTE);
+            Plan p=plan(residence);
+            if(p.routeFrom!=before.location||p.routeTo!=now.location){
+                int[] path=NeighborhoodMotion.route(this::lot,residence,before.location,now.location);
+                p.routeFrom=before.location;p.routeTo=now.location;
+                p.commute=path==null?null:new Entry[path.length-1];
+                if(path!=null)for(int i=0;i<p.commute.length;i++)p.commute[i]=new Entry(home,path[i],COMMUTE);
+            }
+            if(p.commute==null||elapsed>=p.commute.length*NeighborhoodMotion.MINUTES_PER_BLOCK)return now;
+            return p.commute[elapsed/NeighborhoodMotion.MINUTES_PER_BLOCK];
         }
         ArrayList<Entry> snapshot(int seed,int X,int Y,int radius,int day,int minute,int excluded){return snapshot(seed,X,Y,radius,day,minute,excluded,-1);}
         ArrayList<Entry> snapshot(int seed,int X,int Y,int radius,int day,int minute,int excluded,int roommate){

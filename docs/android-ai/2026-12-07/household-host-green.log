@@ -1,0 +1,7 @@
+HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+HomeCarePriority: urgent recovery before ordinary hunger PASS
+HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+IndoorCrowd: distinct residents, blocked tiles, protected routes, safe adjacency and deterministic layout PASS
+IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS
+IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS
+IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209

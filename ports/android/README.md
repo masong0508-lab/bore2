@@ -1,4 +1,14 @@
-# BORE 2 Android — resident continuity (0.35)
+# BORE 2 Android — resident AI (0.36)
+
+Roommate intentions now use the same food, energy, cleanliness and personality decisions as the hourly household simulation. Urgent hunger and exhaustion take priority; Foodie and Lazy residents tend to eat or recover earlier, while Neat and Messy residents have different cleaning thresholds. Satisfied residents prefer reading, hobbies, stretching, company or relaxation according to their traits. Home care and Household show **Next** and **Why**, and the roommate's day conversation uses the actual current plan. A follow-up after a conversation checks the newly advanced clock.
+
+Indoor goals retain safe player access and separate the activity pose from the furnishing: tidying near a sofa uses a cleaning pose, and reading at a desk uses a reading pose. The first placement follows the current intention; later changes use ordinary movement. An NPC waits when a narrow passage would otherwise block the player's room access. Seeking company does not invent a call or award a relationship, and leisure animation does not grant money or skills. The existing one-roommate model, ten-field household-condition save and 60-key life backup remain.
+
+Neighborhood schedules reuse bounded, per-grid reachability, destination and commute data while preserving their exact previous locations and times. Indoor navigation reuses separate distance/parent/queue storage and allocates only the chosen returned player route. The normal soundtrack remains 126 tracks. Actual-method desktop benchmarks and their cold-cache tradeoff are documented in the [AI pass report](../../docs/ANDROID_AI_2026-12-07.md); they do not establish Android FPS.
+
+The normal [Android workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build-android.yml) retains its APK, API30 gameplay/rendering and API24/4 KiB plus API35/16 KiB checks. It also runs a real generated-household fixture through the installed APK's Wait UI, checking autonomous chores/meals/rest, no remote cleaning while at work, unchanged player resources, displayed intentions and cold reload. Select a successful run containing the changes, then download **BORE2-Android-candidate** for `BORE2-Android.apk`.
+
+## Previous update: resident continuity (0.35)
 
 Residents now arrive with the neighborhood mesh in the same successful GPU-buffer commit. Previously a scene rebase changed the mesh revision before its UI-ready callback could submit the matching residents, so the first new-scene frame omitted every resident. The new handoff includes the prepared population, preserving its world positions on the new ground from that first frame. A failed upload retains the previous scene and population; a deliberately empty population removes the old residents immediately.
 

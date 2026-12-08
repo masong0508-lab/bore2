@@ -19,9 +19,9 @@ final class InteriorView extends View {
     private AvatarStyle[] peopleStyles=new AvatarStyle[0];
     private int targetPerson=-1;
     private int crowdSeed;
-    private int[] crowdKeys=new int[0],crowdRoles=new int[0];
+    private int[] crowdKeys=new int[0],crowdRoles=new int[0],crowdIntentions=new int[0];
     private int[][] crowdStations,crowdGoals;
-    private int[] crowdSlots=new int[0];
+    private int[] crowdSlots=new int[0],crowdTasks=new int[0];
     private final float[] poseBuffer=new float[IndoorPose.SIZE];
     private long playerPoseUntil,npcPoseUntil;
     private int playerPose=IndoorPose.IDLE,playerFacing;
@@ -43,6 +43,11 @@ final class InteriorView extends View {
         int action=plan.actionAt(slot);
         if(action==VenueRules.ACTIVITY){if(plan.lot==8)return IndoorPose.EXERCISE;if(plan.lot==27)return IndoorPose.READ;}
         return IndoorPose.forAction(action);
+    }
+    private int residentPose(int index){
+        int task=crowdTasks[index];
+        return !plan.commercial&&task>HomeRoutine.IDLE&&task<=HomeRoutine.SLEEP?
+            HomeRoutineView.pose(task):stationPose(crowdSlots[index]);
     }
     void playActivity(int mode,int service){
         if(plan==null||busy()||decorating)return;
@@ -98,20 +103,26 @@ final class InteriorView extends View {
         int[] out=new int[4];for(int d=0;d<4;d++){int cell=InteriorPlan.neighbor(plan.objects[slot],d);out[d]=plan.canUse(cell,slot)?cell:-1;}return out;
     }
     void setPeople(int seed,int[] ids,int[] roles){
+        setPeople(seed,ids,roles,null);
+    }
+    void setPeople(int seed,int[] ids,int[] roles,int[] intentions){
         if(plan==null||busy())return;
         if(decorating||ids==null||ids.length==0||roles==null||roles.length!=ids.length){
-            stopMotion();crowd=null;crowdKeys=new int[0];crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];invalidate();return;
+            stopMotion();crowd=null;crowdKeys=new int[0];crowdRoles=new int[0];crowdIntentions=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];invalidate();return;
         }
+        if(intentions==null||intentions.length!=ids.length)intentions=new int[ids.length];
         if(crowd!=null&&crowdSeed==seed&&java.util.Arrays.equals(ids,crowdKeys)){
-            if(!java.util.Arrays.equals(roles,crowdRoles)){
-                crowdRoles=roles.clone();refreshGoals();restartMotion();animateArrivals();
+            if(!java.util.Arrays.equals(roles,crowdRoles)||!java.util.Arrays.equals(intentions,crowdIntentions)){
+                crowdRoles=roles.clone();crowdIntentions=intentions.clone();refreshGoals();restartMotion();animateArrivals();
             }
             return;
         }
-        stopMotion();crowdSeed=seed;crowdKeys=ids.clone();crowdRoles=roles.clone();
+        stopMotion();crowdSeed=seed;crowdKeys=ids.clone();crowdRoles=roles.clone();crowdIntentions=intentions.clone();
         boolean[] floor=new boolean[InteriorPlan.N];for(int i=0;i<floor.length;i++)floor[i]=plan.walkable(i);
         int[][] stations=new int[plan.actionCount()][];for(int k=0;k<stations.length;k++)stations[k]=stationGoals(k);
-        int slot=plan.slotFor(plan.commercial?VenueRules.MEET:InteriorPlan.SOFA);
+        int preferredService=plan.commercial?VenueRules.MEET:InteriorPlan.SOFA;
+        if(!plan.commercial&&crowdIntentions[0]!=HomeRoutine.IDLE)preferredService=crowdRoles[0];
+        int slot=plan.slotFor(preferredService);
         int preferred=slot>=0?plan.objects[slot]:plan.entry;
         crowdStations=stations;crowd=IndoorCrowd.create(floor,plan.walls,stations,plan.entry,landing,at,ids,preferred);
         peopleStyles=new AvatarStyle[crowd.size()];for(int i=0;i<peopleStyles.length;i++)peopleStyles[i]=AvatarStyle.resident(seed,crowd.id(i));
@@ -119,10 +130,10 @@ final class InteriorView extends View {
     }
     private void refreshGoals(){
         if(crowd==null)return;
-        crowdGoals=new int[crowd.size()][];crowdSlots=new int[crowd.size()];
+        crowdGoals=new int[crowd.size()][];crowdSlots=new int[crowd.size()];crowdTasks=new int[crowd.size()];
         for(int i=0;i<crowd.size();i++){
             int slot=-1;
-            for(int k=0;k<crowdKeys.length;k++)if(crowdKeys[k]==crowd.id(i)){slot=plan.slotFor(crowdRoles[k]);break;}
+            for(int k=0;k<crowdKeys.length;k++)if(crowdKeys[k]==crowd.id(i)){slot=plan.slotFor(crowdRoles[k]);crowdTasks[i]=crowdIntentions[k];break;}
             if(slot<0)slot=plan.slotFor(plan.commercial?VenueRules.MEET:InteriorPlan.SOFA);
             if(slot<0)slot=plan.slotFor(plan.commercial?VenueRules.WAIT:InteriorPlan.HOBBY);
             crowdSlots[i]=slot;crowdGoals[i]=slot>=0?stationGoals(slot):new int[0];
@@ -303,7 +314,7 @@ final class InteriorView extends View {
                 mode=IndoorPose.WALK;face=Integer.signum(cell%18-from%18);
                 wave=(float)Math.sin(t*Math.PI)*(((cell+from)&2)==0?1f:-1f);
             }else if(crowdGoals!=null&&IndoorPose.atGoal(cell,crowdGoals[i])){
-                mode=stationPose(crowdSlots[i]);face=facingStation(cell,crowdSlots[i]);
+                mode=residentPose(i);face=facingStation(cell,crowdSlots[i]);
                 if(motionEnabled&&npcPoseUntil>now)wave=(float)Math.sin((now+(crowd.id(i)&255))*Math.PI/320);
             }
             drawPerson(c,x,y,mode,face,wave,peopleStyles[i],false);

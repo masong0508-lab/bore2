@@ -430,7 +430,7 @@ public final class MainActivity extends Activity {
         if(hasHome()&&minute%60+elapsed>=60){
             final int member=household.member(),home=rentedKey();
             final ResidentSchedule.Grid grid=member>=0?residentGridAt(homeX,homeY,6):null;
-            care.advance(weekday,minute,elapsed,true,member>=0,(day,m)->{
+            care.advance(weekday,minute,elapsed,true,member>=0,ResidentSchedule.trait(seed,member),(day,m)->{
                 ResidentSchedule.Entry e=grid==null?null:grid.locatedAt(seed,member,home,day,m);
                 if(e==null)return HomeCare.AWAY;
                 return e.phase==ResidentSchedule.HOME&&e.location!=home?HomeCare.AWAY:e.phase;
@@ -822,11 +822,21 @@ public final class MainActivity extends Activity {
         ResidentSchedule.Grid grid=residentGridAt(homeX,homeY,6);
         return grid==null?null:grid.locatedAt(seed,key,rentedKey(),weekday,minute);
     }
+    private int roommateIntention(ResidentSchedule.Entry resident){
+        int member=household.member();
+        return HomeRoutineView.intention(care,resident,member,rentedKey(),minute,ResidentSchedule.trait(seed,member));
+    }
+    private String roommatePlanText(ResidentSchedule.Entry resident){
+        int task=roommateIntention(resident);
+        if(task==HomeRoutine.IDLE)return "";
+        int trait=ResidentSchedule.trait(seed,household.member());
+        return "\nNext: "+HomeRoutine.label(task)+"\nWhy: "+HomeRoutine.reason(task,trait,care.food(),care.energy(),care.dirt());
+    }
     private void actionPose(int mode,int service){if(inInterior&&interiorView!=null)interiorView.playActivity(mode,service);}
     private void showHomeCare(){
         if(!interiorCurrent()||!atHome()||decorating||interiorView.busy()){notice("Finish your current action first");return;}
         String status="Cleanliness: "+(100-care.dirt())+"/100\n"+(care.restPenalty()>0?"A very untidy home reduces rest recovery by 5.":"Home comfort is normal.");
-        if(household.member()>=0)status+="\n\n"+resident(household.member()).name+"\nEnergy "+care.energy()+"/100 · Food "+care.food()+"/100\nChores completed: "+care.chores()+" · Meals: "+care.meals()+"\nLast task: "+care.lastTask()+"\nRoommates manage their own meals and contribute to cleaning while at home.";
+        if(household.member()>=0)status+="\n\n"+resident(household.member()).name+"\nEnergy "+care.energy()+"/100 · Food "+care.food()+"/100\nChores completed: "+care.chores()+" · Meals: "+care.meals()+"\nLast task: "+care.lastTask()+roommatePlanText(roommateLocation())+"\nRoommates manage their own meals and contribute to cleaning while at home.";
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Home care").setMessage(status).setNegativeButton("Close",null);
         if(care.dirt()>0)dialog.setPositiveButton("Clean home",(d,i)->{
             if(!interiorCurrent()||!atHome()||decorating||interiorView.busy())return;
@@ -852,6 +862,7 @@ public final class MainActivity extends Activity {
         if(e!=null&&e.location!=rentedKey())status+=" · Block "+LifeRules.x(e.location)+", "+LifeRules.y(e.location);
         boolean together=e!=null&&e.phase==ResidentSchedule.HOME&&e.location==rentedKey()&&roomFloor==0;
         if(e!=null&&e.phase==ResidentSchedule.HOME&&e.location==rentedKey()&&roomFloor>0)status+=" · Downstairs";
+        status+=roommatePlanText(e);
         new AlertDialog.Builder(this).setTitle("Household")
             .setMessage(r.name+" · "+MobileContacts.TRAITS[r.trait]+"\n"+status+"\nRelationship "+contacts.affinity(key)+"/100\n\nRent: $8/day after roommate contribution.")
             .setPositiveButton(together?"Chat together":"Close",(d,i)->{if(together&&household.member()==key)showConversation(r);})
@@ -995,9 +1006,10 @@ public final class MainActivity extends Activity {
         int service=e.phase==ResidentSchedule.WORK?VenueRules.WORK:e.phase==ResidentSchedule.LUNCH?VenueRules.MEAL:VenueRules.MEET;
         int floor=buildingPlan.floorFor(service);return floor>=0?floor:Math.max(0,buildingPlan.floorFor(VenueRules.MEET));
     }
-    private int indoorRole(ResidentSchedule.Entry e){
+    private int indoorRole(ResidentSchedule.Entry e,int intention){
         if(!interiorPlan.commercial){
             // Household members use the same home layout as the player.
+            if(intention!=HomeRoutine.IDLE)return HomeRoutineView.service(intention);
             if((minute>=420&&minute<480)||(minute>=1020&&minute<1140))return InteriorPlan.KITCHEN;
             if(minute>=1140||minute<540)return InteriorPlan.SOFA;
             return InteriorPlan.HOBBY;
@@ -1011,9 +1023,13 @@ public final class MainActivity extends Activity {
         if(!inInterior||interiorPlan==null||interiorView==null||interiorView.busy())return;
         if(decorating){interiorView.setPeople(seed,new int[0],new int[0]);return;}
         java.util.ArrayList<ResidentSchedule.Entry> people=localEntries();
-        int[] keys=new int[people.size()],roles=new int[people.size()];
-        for(int i=0;i<keys.length;i++){keys[i]=people.get(i).home;roles[i]=indoorRole(people.get(i));}
-        interiorView.setPeople(seed,keys,roles);
+        int[] keys=new int[people.size()],roles=new int[people.size()],intentions=new int[people.size()];
+        for(int i=0;i<keys.length;i++){
+            ResidentSchedule.Entry person=people.get(i);keys[i]=person.home;
+            intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
+            roles[i]=indoorRole(person,intentions[i]);
+        }
+        interiorView.setPeople(seed,keys,roles,intentions);
     }
     private java.util.ArrayList<ResidentSchedule.Entry> localEntries(){
         java.util.ArrayList<ResidentSchedule.Entry> people=new java.util.ArrayList<>();
@@ -1064,11 +1080,14 @@ public final class MainActivity extends Activity {
         return false;
     }
     private void showConversation(MobileContacts.Resident r){openConversation(r,false);}
+    private ResidentDialogue residentDialogue(MobileContacts.Resident r,ResidentSchedule.Entry e,boolean phone){
+        String place=e==null?null:NativeWorld.describe(LifeRules.x(e.location),LifeRules.y(e.location),weekday).split("\\n",2)[0];
+        return new ResidentDialogue(r.trait,r.favorite,contacts.affinity(r.key),e==null?-1:e.phase,place,contacts.lastTopic(r.key),phone,
+            HomeRoutineView.dialogue(roommateIntention(e)));
+    }
     private void openConversation(MobileContacts.Resident r,boolean phone){
         if(!canSpeak(r,phone)){notice(phone?"They are busy or unavailable right now":"They have left");return;}
-        ResidentSchedule.Entry e=currentResident(r);
-        String place=e==null?null:NativeWorld.describe(LifeRules.x(e.location),LifeRules.y(e.location),weekday).split("\\n",2)[0];
-        ResidentDialogue flow=new ResidentDialogue(r.trait,r.favorite,contacts.affinity(r.key),e==null?-1:e.phase,place,contacts.lastTopic(r.key),phone);
+        ResidentDialogue flow=residentDialogue(r,currentResident(r),phone);
         final int startedDay=lifeDay,startedMinute=minute;
         String title=r.name+" · "+MobileContacts.TRAITS[r.trait];
         new AlertDialog.Builder(this).setTitle(title).setItems(ResidentDialogue.TOPICS,(d,topic)->{
@@ -1171,7 +1190,10 @@ public final class MainActivity extends Activity {
             MeetupPlan.available(currentResident(r),r.key,place)&&(!VenueRules.supported(selectedLot())||atService(VenueRules.MEET)||(inInterior&&interiorView.nearResident(r.key)));
         if(completed){meetup=null;meetupsDone=LifeRules.credit(meetupsDone,1);}
         skills[6]=Math.min(4400,skills[6]+gain);advanceTime(30);updateDetails();saveLife();
-        new AlertDialog.Builder(this).setTitle(r.name).setMessage(flow.close(topic,reaction)+"\n\nRelationship: "+contacts.affinity(r.key)+"/100"+(completed?"\nMeetup completed!":""))
+        // The conversation advances the game clock. A day-plan follow-up
+        // must observe any meal, recovery or departure that just happened.
+        String closing=topic==6&&reaction==1?residentDialogue(r,currentResident(r),phone).close(topic,reaction):flow.close(topic,reaction);
+        new AlertDialog.Builder(this).setTitle(r.name).setMessage(closing+"\n\nRelationship: "+contacts.affinity(r.key)+"/100"+(completed?"\nMeetup completed!":""))
             .setPositiveButton("Goodbye",null).show();
     }
 

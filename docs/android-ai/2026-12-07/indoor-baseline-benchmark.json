@@ -1,0 +1,16 @@
+{
+  "iterations": 6000,
+  "cold_rooms": 100,
+  "cold_allocated_bytes": 1653384,
+  "cold_nanos": 14486944,
+  "cold_cpu_nanos": 14541537,
+  "movement_count": 910,
+  "movement_checksum": 2504350142842845081,
+  "movement_allocated_bytes": 18153680,
+  "movement_nanos": 81246878,
+  "movement_cpu_nanos": 69269527,
+  "total_route_length": 42000,
+  "route_allocated_bytes": 16320000,
+  "route_nanos": 19482339,
+  "route_cpu_nanos": 19495013
+}

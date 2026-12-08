@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: critical exhaustion must recover before ordinary hunger
+	at com.bore2.game.HomeCarePriorityTest.check(HomeCarePriorityTest.java:5)
+	at com.bore2.game.HomeCarePriorityTest.main(HomeCarePriorityTest.java:10)

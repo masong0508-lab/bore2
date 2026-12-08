@@ -13,6 +13,14 @@ public final class ResidentDialogueTest {
         check(atLunch.reply(3).contains("cooking")&&atLunch.followUps(3)[1].contains("recipe"),"food conversation stays on topic");
         ResidentDialogue unknown=new ResidentDialogue(0,1,0,-1,null,-1,true);
         check(!unknown.reply(6).contains("work")&&!unknown.reply(6).contains("null"),"unknown schedule not invented");
+        String plan="I'm going to get something to eat.";
+        ResidentDialogue roommate=new ResidentDialogue(7,3,30,ResidentSchedule.HOME,"our home",3,false,plan);
+        check(roommate.greeting().contains(plan)&&roommate.reply(6).contains(plan),"roommate explains the actual need-driven intention");
+        check(roommate.close(6,1).equals(plan),"follow-up agrees with real household plan");
+        ResidentDialogue working=new ResidentDialogue(7,3,30,ResidentSchedule.WORK,"the shop",3,false,plan);
+        check(!working.reply(6).contains(plan)&&!working.close(6,1).contains(plan),"stale home intention cannot override workplace context");
+        ResidentDialogue blank=new ResidentDialogue(0,1,0,ResidentSchedule.HOME,"home",-1,false,"  ");
+        check(!blank.greeting().contains("null")&&blank.reply(6).equals("I'm at home."),"empty plans preserve legacy dialogue");
         for(int t=0;t<16;t++)for(int topic=0;topic<7;topic++){
             ResidentDialogue d=new ResidentDialogue(t,1,20,3,"the park",-1,false);
             check(!d.reply(topic).isEmpty()&&d.followUps(topic).length==3,"complete topic coverage");
