@@ -16,3 +16,9 @@ cc -std=gnu99 -O2 -DBORE_DC -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -W
   test/projection_crowd.c src/gfx.c ports/dreamcast/dc_psx.c \
   -Wl,--gc-sections -lm -o "$TMP/projection_test"
 "$TMP/projection_test"
+cc -std=gnu99 -O2 -DBORE_DC -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Wno-attributes \
+  -Iports/dreamcast/psx -I"$TMP" -ffunction-sections -fdata-sections \
+  test/floor_shading_test.c src/gfx.c ports/dreamcast/dc_psx.c \
+  -Wl,--gc-sections -lm -o "$TMP/floor_shading_test"
+"$TMP/floor_shading_test"
+bash test/crowd_draw_regression.sh

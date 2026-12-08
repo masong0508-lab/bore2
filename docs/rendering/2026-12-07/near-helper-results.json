@@ -1,0 +1,744 @@
+{
+  "result": "KEEP_CANDIDATE_FOR_INTEGRATION",
+  "hypothesis": "The common all-in-front quad can use direct pairwise bounds instead of a variable polygon pointer loop; the clipped path can set its pointer and bounds in one scan.",
+  "baseline_commit": "89e1b10c125aab305e0071b5d56758dcf5d247cf",
+  "changed_files": [
+    "src/world.c"
+  ],
+  "source_world_sha256": {
+    "baseline": "0ee80e5e0383c441043db7079a9b4e178d9269919c8395b3ae1ec52e66db25ee",
+    "candidate": "29862889738fab1a52c2f204363e709ab96fbf0643ad203ea01d8cec02bdcaf7"
+  },
+  "patch": {
+    "name": "near-helper.patch",
+    "sha256": "e9940caed8caa7898a0aca4039334ad418a4392cb5f3b7c4b1e311d29674e3c8"
+  },
+  "settings": {
+    "flags": "-DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1",
+    "runtime_ram_bytes": 2097152,
+    "normal_bank_track_count": 126,
+    "minimum_resident_guard_bytes": 16384,
+    "endpoint_vblanks": [
+      3600,
+      4800
+    ],
+    "pc_sampling": "Both baseline and candidate sample only their 4800 endpoint from vblank3600."
+  },
+  "projection_regression": {
+    "before": "PASS",
+    "after": "PASS",
+    "exact_packet_streams": 576,
+    "full_depth_events": 848,
+    "attribute_cases": 524288,
+    "depth_decisions": 3279180,
+    "row_intervals": 1248800,
+    "tile_plane_checks": 29530880,
+    "commands": "bash test/projection_regression.sh",
+    "before_log_sha256": "e58ad5ba14ba0ad71168f1480aea636f13336856b3910b2c6c7fe2b38126c209",
+    "after_log_sha256": "e58ad5ba14ba0ad71168f1480aea636f13336856b3910b2c6c7fe2b38126c209"
+  },
+  "native_world_comparison": {
+    "baseline_hblanks": 1387.2738095238096,
+    "candidate_hblanks": 1352.4619883040937,
+    "change_hblanks": -34.811821219715966,
+    "change_percent": -2.5093691656779216,
+    "baseline_ground_storey_hblanks": 645.172619047619,
+    "candidate_ground_storey_hblanks": 620.3567251461989,
+    "ground_storey_change_percent": -3.8463960138377384,
+    "all_endpoint_camera_maps_world_equal": true,
+    "geometry_counts_equal": true,
+    "world_primitives_per_draw": [
+      258.0,
+      99.0,
+      0.0,
+      232.0
+    ],
+    "far_geometry_per_draw": [
+      40.0,
+      24.0,
+      538.0,
+      53.0,
+      67.0,
+      0.0
+    ],
+    "baseline_draws": 168,
+    "candidate_draws": 171
+  },
+  "memory": {
+    "baseline_resident_free_bytes": 20716,
+    "candidate_resident_free_bytes": 20316,
+    "resident_cost_bytes": 400,
+    "stack_frame_bytes": {
+      "baseline": {
+        "nc_piece_action": 384,
+        "nc_piece": 128
+      },
+      "candidate": {
+        "nc_piece_action": 368,
+        "nc_piece": 128
+      }
+    },
+    "guard_pass": true
+  },
+  "candidate_compile_command": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc -DNDEBUG=1 -DPSN00BSDK=1 -DWALLS_DISC=1 -I/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/../../../include/libpsn00b -I/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-near/matched/build/content -I/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-near/source/src -I/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-near/source/assets -DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1 -O3 -DNDEBUG -mno-check-zero-division -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable -Wno-misleading-indentation -Wno-parentheses -Wno-strict-aliasing -fno-strict-aliasing -g -Wa,--strip-local-absolute -ffreestanding -fno-builtin -nostdlib -fdata-sections -ffunction-sections -fsigned-char -fno-strict-overflow -fdiagnostics-color=always -msoft-float -march=r3000 -mtune=r3000 -mabi=32 -mno-mt -mno-llsc -O2 -G8 -fno-pic -mno-abicalls -mgpopt -mno-extern-sdata -Os -o CMakeFiles/bore2.dir/src/world.c.obj -c /workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-near/source/src/world.c",
+  "toolchain": {
+    "compiler": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc",
+      "sha256": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227"
+    },
+    "sdk_cmake": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake",
+      "sha256": "bdcd7731a2ef2754cfb6686971b80d59258f4cfc8206fccf43b5d4bf490e4439"
+    },
+    "runner": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+      "sha256": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087"
+    },
+    "openbios": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/bios/openbios.bin",
+      "sha256": "92c2f6d5e6ff056bf2ba177f37246e5468b6164337935297cf7b22266af20cc8"
+    }
+  },
+  "baseline_endpoint_record": {
+    "endpoints": [
+      {
+        "endpoint": 3600,
+        "ram_sha256": "364d325731539fc1500b42fc0eaf318958fb960fa7cd37e70d9f92cc83655876",
+        "state": {
+          "state": 3,
+          "wsalt": 1592594996,
+          "wseed": 1592594996,
+          "bm_gen": 9,
+          "world_zone": 3,
+          "world_wbx": 415,
+          "world_wby": 473,
+          "world_view_lvl": 0,
+          "clock_min": 495,
+          "clock_day": 0,
+          "nsims": 3,
+          "player": 0,
+          "cam_fx": 12672,
+          "cam_fy": -738,
+          "cam_fz": -11904,
+          "cam_yaw": 2600,
+          "cam_pitch": 380,
+          "cam_dist": 700,
+          "cam_view": 0,
+          "world_detail_r": 10,
+          "world_item_r": 10,
+          "nc_loose": 0,
+          "far_view": 2,
+          "far_trees": 1,
+          "far_detail": 1,
+          "far_lite": 0,
+          "gfx_focal": 260
+        },
+        "raw_state_sha256": {
+          "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+          "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+          "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+          "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+          "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+        },
+        "raw_state_sizes": {
+          "cam": 56,
+          "lifeMap": 6480,
+          "floorMap": 6400,
+          "wallMap": 6400,
+          "roofH": 10206,
+          "opt": 49
+        },
+        "counters": {
+          "dbg_life_n": 243,
+          "dbg_sum_cpu": 462759,
+          "dbg_sum_part": [
+            20028,
+            18963,
+            330906,
+            52606,
+            3556,
+            19990
+          ],
+          "dbg_sum_w": [
+            148862,
+            4081,
+            7481,
+            4259,
+            18200,
+            18707,
+            407,
+            0
+          ],
+          "dbg_sum_prof": [
+            82970,
+            39684,
+            0,
+            138863,
+            26424,
+            18639,
+            1161,
+            7060
+          ],
+          "dbg_sum_pn": [
+            57505,
+            23102,
+            0,
+            60860,
+            25439,
+            16346,
+            735,
+            7490
+          ],
+          "dbg_sum_far": [
+            9390,
+            5602,
+            129120,
+            12543,
+            14400,
+            0
+          ],
+          "dbg_sum_shed": 0,
+          "dbg_sum_r": 2430,
+          "gfx_profn_last": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            73,
+            0,
+            14
+          ],
+          "dbg_gw": [
+            8,
+            0,
+            1
+          ],
+          "gfx_peak_bytes": 57500,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0,
+          "dbg_sum_lg": [
+            6494,
+            3915,
+            2114,
+            450
+          ]
+        }
+      },
+      {
+        "endpoint": 4800,
+        "ram_sha256": "41734a62696d79ff95a7a2dd9d9e73fb1039504d835073cf391644b5b2ddfc53",
+        "state": {
+          "state": 3,
+          "wsalt": 1592594996,
+          "wseed": 1592594996,
+          "bm_gen": 9,
+          "world_zone": 3,
+          "world_wbx": 415,
+          "world_wby": 473,
+          "world_view_lvl": 0,
+          "clock_min": 495,
+          "clock_day": 0,
+          "nsims": 3,
+          "player": 0,
+          "cam_fx": 12672,
+          "cam_fy": -738,
+          "cam_fz": -11904,
+          "cam_yaw": 2600,
+          "cam_pitch": 380,
+          "cam_dist": 700,
+          "cam_view": 0,
+          "world_detail_r": 10,
+          "world_item_r": 10,
+          "nc_loose": 0,
+          "far_view": 2,
+          "far_trees": 1,
+          "far_detail": 1,
+          "far_lite": 0,
+          "gfx_focal": 260
+        },
+        "raw_state_sha256": {
+          "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+          "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+          "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+          "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+          "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+        },
+        "raw_state_sizes": {
+          "cam": 56,
+          "lifeMap": 6480,
+          "floorMap": 6400,
+          "wallMap": 6400,
+          "roofH": 10206,
+          "opt": 49
+        },
+        "counters": {
+          "dbg_life_n": 411,
+          "dbg_sum_cpu": 755675,
+          "dbg_sum_part": [
+            32124,
+            30728,
+            563968,
+            92639,
+            7074,
+            34373
+          ],
+          "dbg_sum_w": [
+            257251,
+            7025,
+            11200,
+            7118,
+            23247,
+            33059,
+            698,
+            0
+          ],
+          "dbg_sum_prof": [
+            144613,
+            68243,
+            0,
+            227116,
+            45087,
+            35131,
+            1161,
+            12663
+          ],
+          "dbg_sum_pn": [
+            100849,
+            39734,
+            0,
+            99836,
+            43694,
+            28610,
+            735,
+            11425
+          ],
+          "dbg_sum_far": [
+            16110,
+            9634,
+            219504,
+            21447,
+            25656,
+            0
+          ],
+          "dbg_sum_shed": 0,
+          "dbg_sum_r": 4110,
+          "gfx_profn_last": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            73,
+            0,
+            14
+          ],
+          "dbg_gw": [
+            27,
+            0,
+            1
+          ],
+          "gfx_peak_bytes": 57500,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0,
+          "dbg_sum_lg": [
+            6501,
+            3913,
+            2114,
+            450
+          ]
+        }
+      }
+    ],
+    "interval_draws": 168,
+    "per_draw": {
+      "dbg_sum_cpu": 1743.547619047619,
+      "dbg_sum_part": [
+        72.0,
+        70.0297619047619,
+        1387.2738095238096,
+        238.29166666666666,
+        20.94047619047619,
+        85.61309523809524
+      ],
+      "dbg_sum_w": [
+        645.172619047619,
+        17.523809523809526,
+        22.136904761904763,
+        17.017857142857142,
+        30.041666666666668,
+        85.42857142857143,
+        1.7321428571428572,
+        0.0
+      ],
+      "dbg_sum_prof": [
+        366.92261904761904,
+        169.99404761904762,
+        0.0,
+        525.3154761904761,
+        111.08928571428571,
+        98.16666666666667,
+        0.0,
+        33.351190476190474
+      ],
+      "dbg_sum_pn": [
+        258.0,
+        99.0,
+        0.0,
+        232.0,
+        108.66071428571429,
+        73.0,
+        0.0,
+        23.422619047619047
+      ],
+      "dbg_sum_far": [
+        40.0,
+        24.0,
+        538.0,
+        53.0,
+        67.0,
+        0.0
+      ],
+      "dbg_sum_shed": 0.0,
+      "dbg_sum_r": 10.0
+    },
+    "state_equal": true,
+    "raw_state_equal": true,
+    "pc_profile": {
+      "endpoint": 4800,
+      "from_vblank": 3600,
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-baseline/matched/4800/pc.txt"
+    }
+  },
+  "candidate_endpoint_record": {
+    "endpoints": [
+      {
+        "endpoint": 3600,
+        "ram_sha256": "290436f75eeb09ccf53a5e448af646b61f2927c68b4688c50152bf3aaa2de57e",
+        "state": {
+          "state": 3,
+          "wsalt": 1592594996,
+          "wseed": 1592594996,
+          "bm_gen": 9,
+          "world_zone": 3,
+          "world_wbx": 415,
+          "world_wby": 473,
+          "world_view_lvl": 0,
+          "clock_min": 495,
+          "clock_day": 0,
+          "nsims": 3,
+          "player": 0,
+          "cam_fx": 12672,
+          "cam_fy": -738,
+          "cam_fz": -11904,
+          "cam_yaw": 2600,
+          "cam_pitch": 380,
+          "cam_dist": 700,
+          "cam_view": 0,
+          "world_detail_r": 10,
+          "world_item_r": 10,
+          "nc_loose": 0,
+          "far_view": 2,
+          "far_trees": 1,
+          "far_detail": 1,
+          "far_lite": 0,
+          "gfx_focal": 260
+        },
+        "raw_state_sha256": {
+          "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+          "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+          "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+          "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+          "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+        },
+        "raw_state_sizes": {
+          "cam": 56,
+          "lifeMap": 6480,
+          "floorMap": 6400,
+          "wallMap": 6400,
+          "roofH": 10206,
+          "opt": 49
+        },
+        "counters": {
+          "dbg_life_n": 251,
+          "dbg_sum_cpu": 456104,
+          "dbg_sum_part": [
+            20603,
+            19530,
+            334055,
+            41712,
+            3764,
+            20791
+          ],
+          "dbg_sum_w": [
+            148407,
+            4209,
+            7530,
+            4397,
+            18422,
+            19412,
+            435,
+            0
+          ],
+          "dbg_sum_prof": [
+            81884,
+            39411,
+            0,
+            140866,
+            27505,
+            0,
+            7541,
+            3789
+          ],
+          "dbg_sum_pn": [
+            59569,
+            23894,
+            0,
+            62716,
+            26423,
+            0,
+            5471,
+            3982
+          ],
+          "dbg_sum_far": [
+            9710,
+            5794,
+            133424,
+            12967,
+            14936,
+            0
+          ],
+          "dbg_sum_shed": 0,
+          "dbg_sum_r": 2510,
+          "gfx_profn_last": [
+            258,
+            99,
+            0,
+            232,
+            233,
+            0,
+            1,
+            57
+          ],
+          "dbg_gw": [
+            16,
+            0,
+            1
+          ],
+          "gfx_peak_bytes": 57896,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0,
+          "dbg_sum_lg": [
+            6506,
+            3919,
+            2105,
+            450
+          ]
+        }
+      },
+      {
+        "endpoint": 4800,
+        "ram_sha256": "d383a7f94c09196c20fece47317779e1f053f50685c598cb5773bf0e9783e0d3",
+        "state": {
+          "state": 3,
+          "wsalt": 1592594996,
+          "wseed": 1592594996,
+          "bm_gen": 9,
+          "world_zone": 3,
+          "world_wbx": 415,
+          "world_wby": 473,
+          "world_view_lvl": 0,
+          "clock_min": 495,
+          "clock_day": 0,
+          "nsims": 3,
+          "player": 0,
+          "cam_fx": 12672,
+          "cam_fy": -738,
+          "cam_fz": -11904,
+          "cam_yaw": 2600,
+          "cam_pitch": 380,
+          "cam_dist": 700,
+          "cam_view": 0,
+          "world_detail_r": 10,
+          "world_item_r": 10,
+          "nc_loose": 0,
+          "far_view": 2,
+          "far_trees": 1,
+          "far_detail": 1,
+          "far_lite": 0,
+          "gfx_focal": 260
+        },
+        "raw_state_sha256": {
+          "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+          "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+          "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+          "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+          "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+          "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+        },
+        "raw_state_sizes": {
+          "cam": 56,
+          "lifeMap": 6480,
+          "floorMap": 6400,
+          "wallMap": 6400,
+          "roofH": 10206,
+          "opt": 49
+        },
+        "counters": {
+          "dbg_life_n": 422,
+          "dbg_sum_cpu": 734502,
+          "dbg_sum_part": [
+            32915,
+            31507,
+            565326,
+            68483,
+            7447,
+            35510
+          ],
+          "dbg_sum_w": [
+            254488,
+            7186,
+            11298,
+            7313,
+            23513,
+            34056,
+            757,
+            0
+          ],
+          "dbg_sum_prof": [
+            141504,
+            67372,
+            0,
+            229070,
+            46489,
+            0,
+            10315,
+            5741
+          ],
+          "dbg_sum_pn": [
+            103687,
+            40823,
+            0,
+            102388,
+            44937,
+            0,
+            7394,
+            5892
+          ],
+          "dbg_sum_far": [
+            16550,
+            9898,
+            225422,
+            22030,
+            26393,
+            0
+          ],
+          "dbg_sum_shed": 0,
+          "dbg_sum_r": 4220,
+          "gfx_profn_last": [
+            258,
+            99,
+            0,
+            232,
+            84,
+            0,
+            1,
+            0
+          ],
+          "dbg_gw": [
+            19,
+            0,
+            1
+          ],
+          "gfx_peak_bytes": 57896,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0,
+          "dbg_sum_lg": [
+            6519,
+            3907,
+            2111,
+            450
+          ]
+        }
+      }
+    ],
+    "interval_draws": 171,
+    "per_draw": {
+      "dbg_sum_cpu": 1628.0584795321638,
+      "dbg_sum_part": [
+        72.0,
+        70.04093567251462,
+        1352.4619883040937,
+        156.55555555555554,
+        21.538011695906434,
+        86.07602339181287
+      ],
+      "dbg_sum_w": [
+        620.3567251461989,
+        17.4093567251462,
+        22.035087719298247,
+        17.05263157894737,
+        29.771929824561404,
+        85.6374269005848,
+        1.8830409356725146,
+        0.0
+      ],
+      "dbg_sum_prof": [
+        348.65497076023394,
+        163.51461988304092,
+        0.0,
+        515.812865497076,
+        111.01754385964912,
+        0.0,
+        16.22222222222222,
+        11.415204678362572
+      ],
+      "dbg_sum_pn": [
+        258.0,
+        99.0,
+        0.0,
+        232.0,
+        108.26900584795321,
+        0.0,
+        11.24561403508772,
+        11.169590643274853
+      ],
+      "dbg_sum_far": [
+        40.0,
+        24.0,
+        538.0,
+        53.0,
+        67.0,
+        0.0
+      ],
+      "dbg_sum_shed": 0.0,
+      "dbg_sum_r": 10.0
+    },
+    "state_equal": true,
+    "raw_state_equal": true,
+    "pc_profile": {
+      "endpoint": 4800,
+      "from_vblank": 3600,
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-near/matched/4800/pc.txt"
+    }
+  },
+  "artifact_sha256": {
+    "matched/build/bore2.elf": "50581ed37bb12a4ce81778cca7c97cf775b16d4dfdbca29d10584861fa918da3",
+    "matched/build/bore2.exe": "b0803ad7382f63280b761cfb6ae9fd7bae4dbff0be10e50fb1bb37c982192211",
+    "matched/build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "matched/build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+    "matched/results.json": "c1a2b374b3a165e0fc56fea11ed182e79c37c7bc9ced696dc735fa0abd10191f",
+    "matched/3600/ram.bin": "290436f75eeb09ccf53a5e448af646b61f2927c68b4688c50152bf3aaa2de57e",
+    "matched/4800/ram.bin": "d383a7f94c09196c20fece47317779e1f053f50685c598cb5773bf0e9783e0d3",
+    "matched/4800/pc.txt": "d657a39d6d2f7ccc2974db731b9d98eaa9397e8b2a74c5bbde21ca1fd5f5092d"
+  },
+  "limits": [
+    "One measured hypothesis; no detail, depth, budget, clipping, split or packet semantics changed.",
+    "The approximately2.51% reduction applies to the fixed full-detail world stage. Crowd representation and whole-frame CPU differ, so no whole-frame or gameplay FPS improvement is claimed.",
+    "Integrated stock/taxi memory and runtime remain to be verified after combining unrelated rendering fixes.",
+    "Host regression and native emulator evidence do not establish physical-console performance."
+  ]
+}

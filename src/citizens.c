@@ -1825,7 +1825,7 @@ void citizens_draw(void) {
     }
     // the nearest few (by the eye) are drawn live in 3D; the rest are sprites of the very same model, re-rendered round the
     // crowd as the frame's time allows (the ones that turned, moved or are busy first)
-    crowd_frame(); cit_n_vis = n;
+    cit_n_vis = n;
     static u8 tier[MAXDRAW]; static VECTOR pp[MAXDRAW]; const int mcap = crowd_capacity();
     static s16 need[MAXDRAW];
     for (int k = 0; k < n; k++) {
@@ -1885,8 +1885,10 @@ void citizens_draw(void) {
             over = 1;
         }
         Cit *c = &cits[order[best]];
-        PROF_BEGIN(); crowd_sprite(order[best], &pp[best], c->yaw, &c->gait, 1); PROF_END(6);
-        tier[best] = 2;
+        PROF_BEGIN(); int drawn = crowd_sprite(order[best], &pp[best], c->yaw, &c->gait, 1); PROF_END(6);
+        /* A failed first render still needs the ordinary LOD fallback.
+         * Do not retry the same failed request repeatedly in this frame. */
+        tier[best] = drawn ? 2 : 1; score[best] = 0;
         if (first) fresh++; else nr++;
         if (fits) cit_spare_hb += gfx_hb() - t0;
 #ifdef AUTO_CITY

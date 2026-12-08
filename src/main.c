@@ -500,6 +500,7 @@ static int lying_drop(const Bore *b) {   // a Bore lying on its back (voxel.c's 
 int dbg_hh_spr, dbg_hh_full, dbg_hh_miss;
 #define LOD_DIST 1280   // beyond this many world units (5 tiles) from the camera's focus, people are drawn with the crowd model
 static void draw_sims(void) {
+    crowd_frame();   // one cache epoch owns household and citizen images in this scene
     gfx_set_reserve(RESERVE_UI);   // the people may use what the world left, but not the HUD's share
 #ifdef AUTO_CITY
     { extern int dbg_sum_ppl[4]; dbg_sum_ppl[2] -= hb_now(); }

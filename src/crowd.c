@@ -67,14 +67,20 @@ static Spr spr[SPR_MAX];
 static void cell_free(int id) { spr[id].shelf = -1; spr[id].ok = 0; }
 static int shelf_n(int k) { int n = 0; for (int i = 0; i < SPR_MAX; i++) n += spr[i].shelf == k; return n; }
 COLD static int shelf_gap(int k, int w) {            // the x of the first gap w wide on shelf k (-1: none)
-    s16 xs[64], ws[64]; int n = 0;
-    for (int i = 0; i < CROWD_MAX && n < 64; i++) if (spr[i].shelf == k) {
-        int j = n++; while (j > 0 && xs[j - 1] > spr[i].cx) { xs[j] = xs[j - 1]; ws[j] = ws[j - 1]; j--; }
-        xs[j] = spr[i].cx; ws[j] = spr[i].cw;
-    }
+    /* Household images share these shelves. Advance past every overlapping
+     * owner, then revisit earlier ids if the candidate moved. This finds
+     * the first gap without a truncated list or temporary stack arrays. */
     int x = 0;
-    for (int j = 0; j < n; j++) { if (xs[j] - x >= w) return x; x = xs[j] + ws[j]; }
-    return VX1 - x >= w ? x : -1;
+    while (x + w <= VX1) {
+        int before = x;
+        for (int i = 0; i < SPR_MAX; i++) if (spr[i].shelf == k &&
+                spr[i].cx < x + w && spr[i].cx + spr[i].cw > x) {
+            x = spr[i].cx + spr[i].cw;
+            if (x + w > VX1) return -1;
+        }
+        if (x == before) return x;
+    }
+    return -1;
 }
 static void shelf_insert(int at, int y, int h) {
     if (nsh >= NSHELF) return;
@@ -185,9 +191,11 @@ int crowd_models(void) { int n = 0; for (int i = 0; i < CROWD_MAX; i++) n += m_o
 
 void crowd_drop_sprite(int id) { cell_free(id); }
 void crowd_forget(int id) {
-    if (id < 0 || id >= CROWD_MAX) return;
-    m_off[id] = -1;
-    if (face_of[id] != 255) { face_owner[face_of[id]] = -1; face_of[id] = 255; }
+    if (id < 0 || id >= SPR_MAX) return;
+    if (id < CROWD_MAX) {
+        m_off[id] = -1;
+        if (face_of[id] != 255) { face_owner[face_of[id]] = -1; face_of[id] = 255; }
+    }
     crowd_drop_sprite(id); spr[id].meas = 0;
 }
 static void compact(void) {   // slide the models down over the holes

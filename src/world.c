@@ -1661,15 +1661,30 @@ static void nc_put(const XV *a, const XV *b, const XV *c, const XV *d, const NV 
  * stock PS1's SDK CD heap shares the remaining RAM with the normal stack.
  * Return 0 when finished, 1 to split along s, or 2 to split along t. */
 static __attribute__((noinline)) int nc_piece_action(const NV *p0, const NV *p1, const NV *p2, const NV *p3, int depth) {
-    NV o_[5]; const NV *o[5] = { p0, p1, p2, p3 }; const NV *const P[4] = { p0, p1, p2, p3 };
+    NV o_[5]; const NV *o[5];
     int n = 4, behind = (p0->z < NC_Z) + (p1->z < NC_Z) + (p2->z < NC_Z) + (p3->z < NC_Z);
     if (behind == 4) return 0;                                                                // all behind the plane
-    if (behind) { n = nc_clip(P, o_); if (n < 3) return 0; for (int i = 0; i < n; i++) o[i] = &o_[i]; }   // (all in front: the corners as they are)
     int x0 = 1 << 20, x1 = -(1 << 20), y0 = 1 << 20, y1 = -(1 << 20), zlo = 1 << 30, zhi = 0;
-    for (int i = 0; i < n; i++) {
-        int sx = o[i]->sx, sy = o[i]->sy, z = o[i]->z;
-        if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
-        if (z < zlo) zlo = z; if (z > zhi) zhi = z;
+    if (behind) {
+        const NV *const P[4] = { p0, p1, p2, p3 };
+        n = nc_clip(P, o_); if (n < 3) return 0;
+        for (int i = 0; i < n; i++) {
+            o[i] = &o_[i];
+            int sx = o_[i].sx, sy = o_[i].sy, z = o_[i].z;
+            if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
+            if (z < zlo) zlo = z; if (z > zhi) zhi = z;
+        }
+    } else {
+        // The common uncut quad has four known corners. Pairwise bounds
+        // avoid the variable polygon's pointer traversal and loop control.
+        // Retain the original sentinel limits for identical decisions.
+        o[0] = p0; o[1] = p1; o[2] = p2; o[3] = p3;
+        x0 = MIN(x0, MIN(MIN(p0->sx, p1->sx), MIN(p2->sx, p3->sx)));
+        x1 = MAX(x1, MAX(MAX(p0->sx, p1->sx), MAX(p2->sx, p3->sx)));
+        y0 = MIN(y0, MIN(MIN(p0->sy, p1->sy), MIN(p2->sy, p3->sy)));
+        y1 = MAX(y1, MAX(MAX(p0->sy, p1->sy), MAX(p2->sy, p3->sy)));
+        zlo = MIN(zlo, MIN(MIN(p0->z, p1->z), MIN(p2->z, p3->z)));
+        zhi = MAX(zhi, MAX(MAX(p0->z, p1->z), MAX(p2->z, p3->z)));
     }
     if (x1 < 0 || x0 >= SCREEN_W || y1 < 0 || y0 >= SCREEN_H) return 0;                       // off the screen
     int sw = x1 - x0, sh = y1 - y0;
@@ -1766,7 +1781,7 @@ int world_hills_on(void) {
 static int gh_raw0(int ax,int ay){return bm_ground_corner(ax,ay);}
 // The land far past the window (the far view's ground quads, its roads, buildings and trees) asks for the same few hundred corners every
 // frame, each a stack of noise: kept in a small table by the corner's world tile (the land never changes unless it is edited or remade).
-// The stock PS1 must retain at least 8 KiB of resident stack headroom.
+// The stock PS1 must retain at least 16 KiB for the SDK heap and CPU stack.
 // Reduce only this exact-key memoization table; misses still evaluate the
 // same physical surface. Expanded RAM retains the existing 8192-entry path.
 #ifdef WALLS_DISC
@@ -1855,7 +1870,7 @@ extern u8 dc_scratchpad[1024];   // (Dreamcast: the PS1 scratchpad is a plain ar
 static int flc_on; static const u32 *flc_lut; static u32 flc_key[8] = { 0xffffffffu };
 static void flc_frame(void) {   // (world_draw, each frame: throws the cache away when what it was worked out from has changed)
     if (!flc_up) { flc_up = 1; if (ram8) { u32 *p = (u32 *)xalloc(32 * 32 * 4); u8 *t = (u8 *)xalloc(32 * 32); if (p && t) { flc_sh = p; flc_tag = t; flc_b = 5; flc_key[0] = 0xffffffffu; } } }
-    u32 k[8] = { (u32)gfx_light_key(), (u32)world_stamp, ao_gen, (u32)world_wbx, (u32)world_wby, (u32)world_zone, gh_gen, (u32)dbg_noao };
+    u32 k[8] = { (u32)gfx_light_key(), (u32)world_stamp, ao_gen, (u32)world_wbx, (u32)world_wby, (u32)world_zone, gh_gen, (u32)(dbg_noao != 0) | ((u32)gfx_cel << 1) };
     int same = 1; for (int i = 0; i < 8; i++) if (k[i] != flc_key[i]) { same = 0; flc_key[i] = k[i]; }
     if (!same) memset(flc_tag, 0, 1u << (2 * flc_b));
     flc_lut = gfx_grade_lut();
@@ -1869,6 +1884,11 @@ static __attribute__((noinline)) void flc_emit(u32 sh, int four, const XV *A, co
     else gfx_put_ft4(A, B, C, Dq, G[sh & 255], tp, 0, (u32)u | ((u32)v << 8), (u32)(u + w) | ((u32)v << 8), (u32)u | ((u32)(v + w) << 8), (u32)(u + w) | ((u32)(v + w) << 8), 0);
 }
 static inline u32 flc_pack(int s0, int s1, int s2, int s3) { return (u32)(s0 & 255) | ((u32)(s1 & 255) << 8) | ((u32)(s2 & 255) << 16) | ((u32)(s3 & 255) << 24); }
+static inline void flc_colors(u32 sh, int four, u32 col[4]) {
+    col[0] = flc_lut[sh & 255];
+    if (four) { col[1] = flc_lut[(sh >> 8) & 255]; col[2] = flc_lut[(sh >> 16) & 255]; col[3] = flc_lut[sh >> 24]; }
+    else col[1] = col[2] = col[3] = col[0];
+}
 static int floor_Lup(void) { static int Lfr = -1, Lup; if (Lfr != frame_t) { Lfr = frame_t; Lup = gfx_light(0, -ONE, 0); } return Lup; }   // (the floor's light: once a frame)
 static void floor_tile(int mx, int my) {
     int fl = dfl[my][mx] % NFLOORS;
@@ -1879,31 +1899,30 @@ static void floor_tile(int mx, int my) {
     #define FLOOR_L() int L; { int slope = (hB + hD - hA - hC) / 2 + (hC + hD - hA - hB) / 2; L = floor_Lup() + slope * 5 / 16; if ((mx + my) & 1) L = (L * fl_odd[fl]) >> 4; L = CLAMP(L, 40, 200); }
     int u = t->u, v = t->v;
     if (fl != FL_WATER) {   // the fast path (all but water)
-        SVECTOR sv[4]; setVector(&sv[0], x0, -hA, zN); setVector(&sv[1], x1, -hB, zN); setVector(&sv[2], x0, -hC, zS); setVector(&sv[3], x1, -hD, zS);
+        SVECTOR sv[4] SVEC_ALIGN; setVector(&sv[0], x0, -hA, zN); setVector(&sv[1], x1, -hB, zN); setVector(&sv[2], x0, -hC, zS); setVector(&sv[3], x1, -hD, zS);
         XV xv[4]; gfx_xform(sv, xv, 4);
         const XV *A = &xv[0], *B = &xv[1], *C = &xv[2], *Dd = &xv[3];
-        if (nc_need4(A, B, C, Dd)) {   // (the eye is close: cut at the near plane, split in first person)
-            FLOOR_L()
-            u32 cc[4], uv4[4] = { (u32)u | ((u32)v << 8), (u32)(u + 7) | ((u32)v << 8), (u32)u | ((u32)(v + 7) << 8), (u32)(u + 7) | ((u32)(v + 7) << 8) };
-            if (!dbg_noao && !is_wall(dm[my][mx]) && near_wall(mx, my)) {
-                cc[0] = gfx_grade_tex((u32)ao_corner(mx, my, L) * 0x010101u); cc[1] = gfx_grade_tex((u32)ao_corner(mx + 1, my, L) * 0x010101u);
-                cc[2] = gfx_grade_tex((u32)ao_corner(mx, my + 1, L) * 0x010101u); cc[3] = gfx_grade_tex((u32)ao_corner(mx + 1, my + 1, L) * 0x010101u);
-            } else cc[0] = cc[1] = cc[2] = cc[3] = gfx_grade_tex((u32)L * 0x010101u);
-            nc_quad(&sv[0], &sv[1], &sv[2], &sv[3], cc, 1, t->tpage, 0, uv4, 0);
-            return;
-        }
-        if (!xv_vis4(A, B, C, Dd, 0)) return;
+        int near = nc_need4(A, B, C, Dd);
+        if (!near && !xv_vis4(A, B, C, Dd, 0)) return;
         int i = flc_slot(mx, my), want = flc_want(mx, my, 0);
-        if (flc_on) { int tg = flc_tag[i]; if ((tg & 0x3f) == want) { flc_emit(flc_sh[i], tg >> 6, A, B, C, Dd, (u32)t->tpage << 16, u, v, 7); return; } }   // (baked)
-        FLOOR_L()
         u32 sh; int four = 1;
-        if (!dbg_noao && !is_wall(dm[my][mx]) && near_wall(mx, my)) sh = flc_pack(ao_corner(mx, my, L), ao_corner(mx + 1, my, L), ao_corner(mx, my + 1, L), ao_corner(mx + 1, my + 1, L));   // next to a wall: the corners by it darken (contact shadow)
-        else if (fl == FL_GRASS) {   // (grass: a tint that wanders corner to corner, so a lawn is never one flat green)
-            int Lc[4]; for (int k = 0; k < 4; k++) Lc[k] = CLAMP(L * gvar(mx + (k & 1), my + (k >> 1)) >> 8, 20, 250);
-            sh = flc_pack(Lc[0], Lc[1], Lc[2], Lc[3]);
-        } else { sh = (u32)L; four = 0; }
-        if (flc_on) { flc_sh[i] = sh; flc_tag[i] = (u8)(want | (four << 6)); }
-        flc_emit(sh, four, A, B, C, Dd, (u32)t->tpage << 16, u, v, 7);
+        if (flc_on && (flc_tag[i] & 0x3f) == want) { sh = flc_sh[i]; four = flc_tag[i] >> 6; }
+        else {
+            FLOOR_L()
+            if (!dbg_noao && !is_wall(dm[my][mx]) && near_wall(mx, my)) sh = flc_pack(ao_corner(mx, my, L), ao_corner(mx + 1, my, L), ao_corner(mx, my + 1, L), ao_corner(mx + 1, my + 1, L));
+            else if (fl == FL_GRASS) {
+                int Lc[4]; for (int k = 0; k < 4; k++) Lc[k] = CLAMP(L * gvar(mx + (k & 1), my + (k >> 1)) >> 8, 20, 250);
+                sh = flc_pack(Lc[0], Lc[1], Lc[2], Lc[3]);
+            } else { sh = (u32)L; four = 0; }
+            if (flc_on) { flc_sh[i] = sh; flc_tag[i] = (u8)(want | (four << 6)); }
+        }
+        // Clipping changes the geometry, never the tile's lighting. Near
+        // tiles share the same cached grass variation and contact shadows.
+        if (near) {
+            u32 cc[4], uv4[4] = { (u32)u | ((u32)v << 8), (u32)(u + 7) | ((u32)v << 8), (u32)u | ((u32)(v + 7) << 8), (u32)(u + 7) | ((u32)(v + 7) << 8) };
+            flc_colors(sh, four, cc);
+            nc_quad(&sv[0], &sv[1], &sv[2], &sv[3], cc, 1, t->tpage, 0, uv4, 0);
+        } else flc_emit(sh, four, A, B, C, Dd, (u32)t->tpage << 16, u, v, 7);
         return;
     }
     int y = 14 + (isin((frame_t * 40 + mx * 300 + my * 500) & 4095) >> 10);   // water sits a little low and heaves
@@ -2046,34 +2065,29 @@ static void floor_block(int mx, int my) {   // the 2x2 tiles at (mx,my) (even), 
     int x0 = mx * TILE, x1 = x0 + 2 * TILE, zN = -my * TILE, zS = zN - 2 * TILE;
     int hA = 0, hB = 0, hC = 0, hD = 0, slope = 0;
     if (world_hills_on()) { hA = gh_c(mx, my); hB = gh_c(mx + 2, my); hC = gh_c(mx, my + 2); hD = gh_c(mx + 2, my + 2); slope = ((hB + hD - hA - hC) + (hC + hD - hA - hB)) / 4; }
-    SVECTOR sv[4]; setVector(&sv[0], x0, -hA, zN); setVector(&sv[1], x1, -hB, zN); setVector(&sv[2], x0, -hC, zS); setVector(&sv[3], x1, -hD, zS);
+    SVECTOR sv[4] SVEC_ALIGN; setVector(&sv[0], x0, -hA, zN); setVector(&sv[1], x1, -hB, zN); setVector(&sv[2], x0, -hC, zS); setVector(&sv[3], x1, -hD, zS);
     XV xv[4]; gfx_xform(sv, xv, 4);
     const XV *A = &xv[0], *B = &xv[1], *C = &xv[2], *Dd = &xv[3];
     #define BLOCK_L() int L = CLAMP(CLAMP(floor_Lup(), 40, 200) + slope * 5 / 16, 40, 215);
-    const int var = (fl >= FL_PAVING || fl == FL_GRASS) && fl != FL_WATER && fl != FL_ROCK && !FL_IS_ROAD(fl);   // (the streets and paving: a tint that wanders from corner to corner)
-    if (nc_need4(A, B, C, Dd)) {   // (the eye is close: cut at the near plane, split in first person)
-        BLOCK_L()
-        u32 cc[4], uv4[4] = { (u32)t->u | ((u32)t->v << 8), (u32)(t->u + 31) | ((u32)t->v << 8), (u32)t->u | ((u32)(t->v + 31) << 8), (u32)(t->u + 31) | ((u32)(t->v + 31) << 8) };
-        if (!dbg_noao && (near_wall(mx, my) | near_wall(mx + 1, my) | near_wall(mx, my + 1) | near_wall(mx + 1, my + 1))) {
-            cc[0] = gfx_grade_tex((u32)ao_corner(mx, my, L) * 0x010101u); cc[1] = gfx_grade_tex((u32)ao_corner(mx + 2, my, L) * 0x010101u);
-            cc[2] = gfx_grade_tex((u32)ao_corner(mx, my + 2, L) * 0x010101u); cc[3] = gfx_grade_tex((u32)ao_corner(mx + 2, my + 2, L) * 0x010101u);
-        } else cc[0] = cc[1] = cc[2] = cc[3] = gfx_grade_tex((u32)L * 0x010101u);
-        if (var) for (int k = 0; k < 4; k++) { int Lc = CLAMP(L * gvar(mx + 2 * (k & 1), my + 2 * (k >> 1)) >> 8, 20, 250); cc[k] = gfx_grade_tex((u32)Lc * 0x010101u); }
-        SVECTOR s4[4] SVEC_ALIGN; s4[0] = sv[0]; s4[1] = sv[1]; s4[2] = sv[2]; s4[3] = sv[3];
-        nc_quad(&s4[0], &s4[1], &s4[2], &s4[3], cc, 1, t->tpage, 0, uv4, 0);
-        return;
-    }
-    if (!xv_vis4(A, B, C, Dd, 0)) return;
+    int near = nc_need4(A, B, C, Dd);
+    if (!near && !xv_vis4(A, B, C, Dd, 0)) return;
     int i = flc_slot(mx, my), want = flc_want(mx, my, 1);
-    if (flc_on) { int tg = flc_tag[i]; if ((tg & 0x3f) == want) { flc_emit(flc_sh[i], tg >> 6, A, B, C, Dd, (u32)t->tpage << 16, t->u, t->v, 31); return; } }   // (baked)
-    BLOCK_L()
-    #undef BLOCK_L
     u32 sh; int four = 1;
-    if (!dbg_noao && (near_wall(mx, my) | near_wall(mx + 1, my) | near_wall(mx, my + 1) | near_wall(mx + 1, my + 1))) sh = flc_pack(ao_corner(mx, my, L), ao_corner(mx + 2, my, L), ao_corner(mx, my + 2, L), ao_corner(mx + 2, my + 2, L));
-    else if (var) { int Lc[4]; for (int k = 0; k < 4; k++) Lc[k] = CLAMP(L * gvar(mx + 2 * (k & 1), my + 2 * (k >> 1)) >> 8, 20, 250); sh = flc_pack(Lc[0], Lc[1], Lc[2], Lc[3]); }
-    else { sh = (u32)L; four = 0; }
-    if (flc_on) { flc_sh[i] = sh; flc_tag[i] = (u8)(want | (four << 6)); }
-    flc_emit(sh, four, A, B, C, Dd, (u32)t->tpage << 16, t->u, t->v, 31);
+    if (flc_on && (flc_tag[i] & 0x3f) == want) { sh = flc_sh[i]; four = flc_tag[i] >> 6; }
+    else {
+        BLOCK_L()
+        const int var = (fl >= FL_PAVING || fl == FL_GRASS) && fl != FL_WATER && fl != FL_ROCK && !FL_IS_ROAD(fl);
+        if (!dbg_noao && (near_wall(mx, my) | near_wall(mx + 1, my) | near_wall(mx, my + 1) | near_wall(mx + 1, my + 1))) sh = flc_pack(ao_corner(mx, my, L), ao_corner(mx + 2, my, L), ao_corner(mx, my + 2, L), ao_corner(mx + 2, my + 2, L));
+        else if (var) { int Lc[4]; for (int k = 0; k < 4; k++) Lc[k] = CLAMP(L * gvar(mx + 2 * (k & 1), my + 2 * (k >> 1)) >> 8, 20, 250); sh = flc_pack(Lc[0], Lc[1], Lc[2], Lc[3]); }
+        else { sh = (u32)L; four = 0; }
+        if (flc_on) { flc_sh[i] = sh; flc_tag[i] = (u8)(want | (four << 6)); }
+    }
+    #undef BLOCK_L
+    if (near) {
+        u32 cc[4], uv4[4] = { (u32)t->u | ((u32)t->v << 8), (u32)(t->u + 31) | ((u32)t->v << 8), (u32)t->u | ((u32)(t->v + 31) << 8), (u32)(t->u + 31) | ((u32)(t->v + 31) << 8) };
+        flc_colors(sh, four, cc);
+        nc_quad(&sv[0], &sv[1], &sv[2], &sv[3], cc, 1, t->tpage, 0, uv4, 0);
+    } else flc_emit(sh, four, A, B, C, Dd, (u32)t->tpage << 16, t->u, t->v, 31);
 }
 
 // ---- thin walls: a wall tile is a slab 40 units thick running along the line its neighbours make, like a Sims wall ----

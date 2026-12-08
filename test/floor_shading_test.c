@@ -1,0 +1,110 @@
+/* The same ground must keep its lighting when the near renderer takes over.
+ * Exercise real floor_tile/floor_block, the C GTE and emitted GPU packets. */
+#include <assert.h>
+#include "../src/world.c"
+
+/* These fixtures use stock RAM and explicit cached terrain. No allocator or
+ * procedural-world substitute may silently affect the shading under test. */
+int ram8, dbg_miss[4];
+extern int gfx_grade;
+void *xalloc(u32 bytes) { (void)bytes; assert(!"unexpected expanded-RAM allocation"); return NULL; }
+int bm_ground_corner(int x, int y) { (void)x; (void)y; assert(!"unexpected terrain cache miss"); return 0; }
+
+static u32 packets[4096], order[OT_LEN];
+static int failures, checked;
+
+static void capture(int x, int y, int block, int depth, int cached, u32 color[4]) {
+    int span = block ? 2 : 1;
+    cam.view = (MATRIX){{{4096,0,0},{0,0,-4096},{0,4096,0}},
+                       {-(x*TILE+span*TILE/2),-(y*TILE+span*TILE/2),depth}};
+    gfx_lift = 0; gfx_set_identity();
+    frame_t++; nc_tick++;
+    flc_on = cached;
+    if (cached) flc_frame(); else flc_lut = gfx_grade_lut();
+    memset(packets,0,sizeof packets); memset(order,0,sizeof order);
+    gfx_pk_next = (char *)packets; gfx_pk_end = (char *)(packets+4096);
+    gfx_ot_cur = order; gfx_ot_max = OT_NEAR-1;
+    gfx_floor_pass = 1; gfx_overflow = 0;
+    if (block) floor_block(x,y); else floor_tile(x,y);
+    assert(!gfx_overflow && gfx_pk_next>(char *)packets);
+    unsigned command = packets[1]>>24;
+    assert(command==0x3c || command==0x2c);
+    assert(gfx_pk_next==(char *)(packets+(command==0x3c?13:10)));
+    for (int i=0;i<4;i++) color[i]=packets[command==0x3c?1+i*3:1]&0xffffff;
+}
+
+static void expect_colors(const char *name, const u32 actual[4], const int want[4]) {
+    for(int i=0;i<4;i++) {
+        u32 expected=(u32)want[i]*0x010101u;
+        checked++;
+        if(actual[i]!=expected) {
+            fprintf(stderr,"%s corner %d: %06x != %06x\n",name,i,actual[i],expected);
+            failures++;
+        }
+    }
+}
+
+static void fixture(int fl,int light) {
+    memset(lifeMap,'.',sizeof lifeMap); memset(floorMap,fl,sizeof floorMap);
+    memset(ao,0,sizeof ao); ao_gen++; world_stamp++;
+    memset(flc_tag,0,1u<<(2*flc_b));
+    fl_tex[fl]=(TexRef){0}; fl_tex4[fl]=(TexRef){0};
+    gfx_set_ambient(light,0); gfx_grade=0; gfx_cel=0; gfx_fog_on=0;
+    gfx_zbias=gfx_zbase=0; dbg_noao=0; world_fp=1; nc_loose=0;
+    world_zone=ZONE_HOME; world_wbx=-1; world_lvl=0;
+    /* A fixed input permutation makes the literal grass fixture independent
+     * of the game's shuffle. It still exercises the production gvar path. */
+    for(int i=0;i<256;i++)gperm[i]=(u8)i;
+    gperm_ok=1;
+}
+
+int main(void) {
+    InitGeom(); gte_SetGeomOffset(CENTER_X,CENTER_Y); gfx_set_focal(260);
+    for(int cached=0;cached<=1;cached++) {
+        fixture(FL_GRASS,200);
+        /* At (7,7), the input noise gives 235,235,235,236 / 256 of 200. */
+        static const int grass[4]={183,183,183,184};
+        u32 colors[4];
+        capture(7,7,0,540,cached,colors); expect_colors("grass ordinary",colors,grass);
+        capture(7,7,0,500,cached,colors); expect_colors("grass near",colors,grass);
+        capture(7,7,0,540,cached,colors); expect_colors("grass return",colors,grass);
+
+        fixture(FL_PAVING,180);
+        ao[2][2]=0; ao[2][4]=1; ao[4][2]=2; ao[4][4]=3; ao_gen++;
+        /* The contact shadow retains 100%,84%,68%,52% of the 180 light. */
+        static const int shadow[4]={180,151,122,93};
+        capture(2,2,1,540,cached,colors); expect_colors("paving ordinary",colors,shadow);
+        capture(2,2,1,500,cached,colors); expect_colors("paving near",colors,shadow);
+        capture(2,2,1,540,cached,colors); expect_colors("paving return",colors,shadow);
+    }
+    /* A warm near tile must follow each input to the lighting function. */
+    fixture(FL_ROCK,180);
+    u32 colors[4];
+    static const int plain[4]={180,180,180,180}, cel[4]={192,192,192,192};
+    capture(2,2,0,500,1,colors); expect_colors("plain near",colors,plain);
+    gfx_cel=1;
+    capture(2,2,0,500,1,colors); expect_colors("cel change",colors,cel);
+
+    fixture(FL_PAVING,180);
+    ao[2][4]=1; ao[4][2]=2; ao[4][4]=3; ao_gen++;
+    static const int shadow[4]={180,151,122,93}, dusk[4]={160,134,108,83};
+    static const int unshaded[4]={146,146,146,146}, rock[4]={160,160,160,160};
+    capture(2,2,1,500,1,colors); expect_colors("cold near shadow",colors,shadow);
+    gfx_set_ambient(160,0);
+    capture(2,2,1,500,1,colors); expect_colors("changed light",colors,dusk);
+    dbg_noao=1;
+    capture(2,2,1,500,1,colors); expect_colors("disabled contact shading",colors,unshaded);
+    floorMap[2][2]=FL_ROCK; world_touched();
+    capture(2,2,1,500,1,colors); expect_colors("edited material",colors,rock);
+
+    fixture(FL_GRASS,160);
+    world_zone=ZONE_CITY; world_wbx=world_wby=100; gh_cache_clear(7,7);
+    memset(gh_cache,0,sizeof gh_cache); gh_live=1;
+    gh_cache[7][8]=gh_cache[8][8]=16;
+    /* A 16-unit eastward rise raises the light to165 before grass variation. */
+    static const int slope[4]={151,151,151,152};
+    capture(7,7,0,500,1,colors); expect_colors("sloped near grass",colors,slope);
+    capture(7,7,0,540,1,colors); expect_colors("sloped ordinary grass",colors,slope);
+    printf("floor shading: %d emitted corner checks, %d failures\n",checked,failures);
+    return failures?1:0;
+}

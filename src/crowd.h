@@ -25,7 +25,7 @@ const Bore *crowd_unpack(int id);
 Bore *crowd_temp_bore(void);      // the unpacking Bore, lent out (its contents are gone at the next unpack) // the full model again (a shared scratch Bore: valid until the next call)
 
 // drawing, once a frame per visible person, nearest first
-void crowd_frame(void);           // start of the citizens' drawing: budgets and the frame stamp
+void crowd_frame(void);           // start of draw_sims, before household or citizen images: one frame stamp
 int  crowd_draw_live(int id, const VECTOR *pos, int yaw, const Gait *g);   // 0 if the model is not stored
 // the sprite: draws it if valid, and (re)renders it first when asked and time allows; 0 if nothing could be drawn
 int  crowd_sprite(int id, const VECTOR *pos, int yaw, const Gait *g, int render);

@@ -1,0 +1,1649 @@
+{
+  "result": "PASS",
+  "source_snapshot": {
+    "base_commit": "929fa1e47b51bd30a17cda680e29e024cb5d90d1",
+    "base_tree": "9d15b0ed7bb3ca0151ad15f272fd99befa1be375",
+    "snapshot_files_sha256": {
+      "src/world.c": "ef9ab12f9d21a3ac8c61d0c6a7a74154a748821880d68014b6516fc82e1e688e",
+      "src/crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+      "src/crowd.h": "ec1061aabb367cf1b23783ecc369f6d7e81204b56d699cde07ff19871e1a2399",
+      "src/citizens.c": "7b3cdd4456f90996b77a68ccd24f0f91be1925ff85821d7f968a9ece4bfe9dbc",
+      "src/main.c": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f"
+    },
+    "patch_sha256": "6f7b99fa51b16ae94a925891e5edede41f7c022896cbeac8c5aea959657d8905",
+    "normal_bank_track_count": 126,
+    "runtime_ram_bytes": 2097152,
+    "minimum_static_guard_bytes": 16384
+  },
+  "shared_production_source_matches_snapshot": true,
+  "runtime": {
+    "engine": "DuckStation/OpenBIOS",
+    "ram_bytes": 2097152,
+    "timing": "default",
+    "minimum_static_guard_bytes": 16384,
+    "pc_sampling_on_compared_endpoints": false
+  },
+  "toolchain": {
+    "compiler": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc",
+      "sha256": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227"
+    },
+    "sdk_cmake": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake",
+      "sha256": "bdcd7731a2ef2754cfb6686971b80d59258f4cfc8206fccf43b5d4bf490e4439"
+    },
+    "runner": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+      "sha256": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087"
+    },
+    "openbios": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/bios/openbios.bin",
+      "sha256": "92c2f6d5e6ff056bf2ba177f37246e5468b6164337935297cf7b22266af20cc8"
+    }
+  },
+  "builds": {
+    "production": {
+      "result": "PASS",
+      "static_heap_stack_free_bytes": 22324,
+      "static_guard_margin_bytes": 5940,
+      "memory_guard_output": "PS1 resident end: 0x1fa8cc; free for SDK heap and CPU stack: 22324 bytes",
+      "build_flags": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "",
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG"
+      },
+      "normal_bank_track_count": 126,
+      "runtime_disc_bank_matches_generated_bank": true,
+      "artifact_sha256": {
+        "production/build/bore2.elf": "a0639c8eeb351b9ba7a0b39c50c73972e49cfae5f611c4aeeb36018501ce64a4",
+        "production/build/bore2.exe": "513545ebfb859e2c7fe26fcba7f2205f3b4900fa16ce42abb325af996ca2446e",
+        "production/build/bore2.bin": "fe88cc540b8fc81f60647a986930568081cade97824f759e44dda9bc12c3434b",
+        "production/build/bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+        "production/build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "production/build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "production/build/compile_commands.json": "333076270901aa3fef8ecec8bc39d17118f7535c9f023de29e78912a19276d82",
+        "production/build/CMakeCache.txt": "3ea9fc23869a3aefb1e9641e25456effded802b11ba0560e9e5472071552740b",
+        "production/symbols.txt": "2aefd9b1c3a6fb2845e7ce490106b0436100891e5c581c9a48185609897d18c5",
+        "production/memory.txt": "0fef6f55311c2069f51f1f4f17340942ff0643efe4045f8abfa110bf23e042b1"
+      }
+    },
+    "stock": {
+      "result": "PASS",
+      "static_heap_stack_free_bytes": 19652,
+      "static_guard_margin_bytes": 3268,
+      "memory_guard_output": "PS1 resident end: 0x1fb33c; free for SDK heap and CPU stack: 19652 bytes",
+      "build_flags": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "-DAUTO_CITY=1",
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG"
+      },
+      "normal_bank_track_count": 126,
+      "runtime_disc_bank_matches_generated_bank": true,
+      "artifact_sha256": {
+        "stock/build/bore2.elf": "59d0d9d694810e4719c4491cd5d63ecb49037aa2a53af8821716213ceb6d58e0",
+        "stock/build/bore2.exe": "01bc2b135675e17f1a60cf22bf581cfa3e2508b30fb1f3d4002d91bc9200cad6",
+        "stock/build/bore2.bin": "4992e2b6bc5b7607265b535c278de0d0b8c2fe934e5a28a34c3c6983e2eaa421",
+        "stock/build/bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+        "stock/build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "stock/build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "stock/build/compile_commands.json": "6e6dc442b5672d710aadfb0cbb17ed7428bc9b2a60783ce80534e9ede1081022",
+        "stock/build/CMakeCache.txt": "ab2a4efb2665be5b0739cc0f22d5beb5d50079fc48cd6b21e38c312bd3410106",
+        "stock/symbols.txt": "b04868532865471315259487efbdf2024c6a0d53d49819a89c15249c94dcb033",
+        "stock/memory.txt": "eba9fb7468a2583e9f538f576d33de0493292da8153af2543f0a3559ea283ecf"
+      }
+    },
+    "taxi": {
+      "result": "PASS",
+      "static_heap_stack_free_bytes": 18876,
+      "static_guard_margin_bytes": 2492,
+      "memory_guard_output": "PS1 resident end: 0x1fb644; free for SDK heap and CPU stack: 18876 bytes",
+      "build_flags": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "-DAUTO_CITY=1 -DNATIVE_TAXI_SMOKE=1",
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG"
+      },
+      "normal_bank_track_count": 126,
+      "runtime_disc_bank_matches_generated_bank": true,
+      "artifact_sha256": {
+        "taxi/rom/bore2.elf": "20ffbfd37c97967cc62d305e4c823bee8603e2ce97aaf88db29978e7723c465e",
+        "taxi/rom/bore2.exe": "2f737d7666aae5c52027d1b60ba5dce5e82e0ae695fbc4524e1de82284d7559c",
+        "taxi/rom/bore2.bin": "817a31ec8171b0b2a866471a2a6d44d7189ce9f48b9283b601300fabd7d9a4da",
+        "taxi/rom/bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+        "taxi/rom/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "taxi/rom/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "taxi/rom/compile_commands.json": "65cb18a1c053f121d3d3cedbd5abca516fd3af27105f8d5a1551b65e14f69065",
+        "taxi/rom/CMakeCache.txt": "363557d8537cb44ffd0fa271fa369a9ec73f2f931a1b35b89afe3eae0fe77439",
+        "taxi/symbols.txt": "a12db548f94c5dd4ff646b96ddfe89041bf10db67108df7a598591ed4011ae70",
+        "taxi/memory.txt": "2447ebb2b8a8d326089484fc6df9c19568281f5d178d1abdbe69c3d18126a85e"
+      }
+    },
+    "matched": {
+      "result": "PASS",
+      "static_heap_stack_free_bytes": 21788,
+      "static_guard_margin_bytes": 5404,
+      "memory_guard_output": "PS1 resident end: 0x1faae4; free for SDK heap and CPU stack: 21788 bytes",
+      "build_flags": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_FLAGS": "-DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1",
+        "CMAKE_C_FLAGS_RELEASE": "-O3 -DNDEBUG"
+      },
+      "normal_bank_track_count": 126,
+      "runtime_disc_bank_matches_generated_bank": true,
+      "artifact_sha256": {
+        "matched/build/bore2.elf": "e1fac0afa7c019b61924c0f898896c910a1d18372a5cd4f4acf3c8f9c5f14c7c",
+        "matched/build/bore2.exe": "46558d9c19f08696079fd42587128b20e6e1a09431298c756a44b46b63691c9d",
+        "matched/build/bore2.bin": "ffebd516b2467cac2d3e5571b1493698fa3ae57188b6452519087c720db0c71b",
+        "matched/build/bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+        "matched/build/content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "matched/build/content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+        "matched/build/compile_commands.json": "69e4ed39568cee49916b14d1a8c2a01f903a79edab3737d965f75cbc8a9831ac",
+        "matched/build/CMakeCache.txt": "a09435583eb2c5557451e16b71fcd6e32249c1937ee56f8308d899b4bccbbb52",
+        "matched/symbols.txt": "40eb65ab2b6ff50b6a5e8974166e8001d5d0be20770886add8871743b21b6bf8",
+        "matched/memory.txt": "7151a86a7cd59f123e19c19bb99617fd0cc8edfdb9731fda3f496777f1ef4629"
+      }
+    }
+  },
+  "stock": {
+    "result": "PASS",
+    "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+    "live_frames": 1185,
+    "live_vblanks": 5465,
+    "mean_emulated_fps": 13.0,
+    "frame_period_histogram": [
+      0,
+      0,
+      0,
+      0,
+      589,
+      595
+    ],
+    "mean_cpu_hblanks": 1103.9,
+    "mean_frame_parts_hblanks": {
+      "update": 94.22,
+      "logic": 89.76,
+      "world": 797.79,
+      "people": 102.36,
+      "bubbles": 7.76,
+      "HUD": 55.98
+    },
+    "mean_world_parts_hblanks": {
+      "ground_storey": 229.78,
+      "upper_storeys": 35.34,
+      "roofs": 103.6,
+      "skyline": 25.21,
+      "far_land": 36.45,
+      "far_buildings": 23.89,
+      "far_trees": 0.04,
+      "unused": 0.0
+    },
+    "mean_primitive_counts": {
+      "floor": 86.21,
+      "wall": 67.03,
+      "prop": 0.0,
+      "roof_far": 227.9,
+      "household": 42.25,
+      "crowd_live": 0.0,
+      "crowd_lod": 7.7,
+      "misc": 3.66
+    },
+    "mean_shed_level": 4.97,
+    "mean_detail_radius_tiles": 5.05,
+    "speed_helper_counters": [
+      12,
+      0,
+      0,
+      14076,
+      2330,
+      1085
+    ],
+    "window_crossings": 3,
+    "worst_window_shift_hblanks": 315,
+    "packet_overflow_frames_all_game_states": 0,
+    "packet_allocations_denied_all_game_states": 0,
+    "peak_packet_bytes": 53156,
+    "anchor_distinct_colors": {
+      "2600": 797,
+      "3600": 853,
+      "4600": 1348,
+      "5600": 1402,
+      "6600": 1368
+    },
+    "temporal_audit": [
+      {
+        "start": 2600,
+        "end": 2624,
+        "samples": 25,
+        "max_isolated_jump": 23.42,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 18
+      },
+      {
+        "start": 3100,
+        "end": 3124,
+        "samples": 25,
+        "max_isolated_jump": 19.36,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 19
+      },
+      {
+        "start": 3600,
+        "end": 3624,
+        "samples": 25,
+        "max_isolated_jump": 8.09,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 20
+      },
+      {
+        "start": 4100,
+        "end": 4124,
+        "samples": 25,
+        "max_isolated_jump": 20.32,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 18
+      },
+      {
+        "start": 4600,
+        "end": 4624,
+        "samples": 25,
+        "max_isolated_jump": 18.76,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 19
+      },
+      {
+        "start": 5100,
+        "end": 5124,
+        "samples": 25,
+        "max_isolated_jump": 25.52,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 19
+      },
+      {
+        "start": 5600,
+        "end": 5624,
+        "samples": 25,
+        "max_isolated_jump": 24.58,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 19
+      },
+      {
+        "start": 6100,
+        "end": 6124,
+        "samples": 25,
+        "max_isolated_jump": 0.0,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 20
+      },
+      {
+        "start": 6600,
+        "end": 6624,
+        "samples": 25,
+        "max_isolated_jump": 23.43,
+        "flash_candidates": [],
+        "local_switch_candidates": [],
+        "identical_adjacent_frames": 20
+      }
+    ],
+    "local_switch_candidates": 0,
+    "identical_adjacent_frames": 172,
+    "final_ram_counters": {
+      "state": 3,
+      "world_zone": 3,
+      "wsalt": 1592594996,
+      "bm_gen": 9,
+      "world_wbx": 414,
+      "world_wby": 474,
+      "dbg_life_n": 1185,
+      "dbg_life_vb": 5465,
+      "dbg_shifts": 3,
+      "dbg_shift_hb": 315,
+      "dbg_pk_frames": 1239,
+      "dbg_pk_ovf": 0,
+      "dbg_pk_ovf_n": 0,
+      "gfx_peak_bytes": 53156
+    },
+    "issues": [],
+    "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware."
+  },
+  "stock_comparison": {
+    "baseline_source_commit": "89e1b10c125aab305e0071b5d56758dcf5d247cf",
+    "baseline_fps": 12.64,
+    "candidate_fps": 13.0,
+    "baseline_cpu_hblanks": 1140.22,
+    "candidate_cpu_hblanks": 1103.9,
+    "baseline_world_hblanks": 840.77,
+    "candidate_world_hblanks": 797.79,
+    "baseline_window_crossings": 4,
+    "candidate_window_crossings": 3,
+    "limitation": "Observed scripted-route performance. Adaptive timing changes trajectory and work (four baseline crossings versus three candidate crossings); these means do not establish an identical-work whole-frame speedup."
+  },
+  "taxi": {
+    "result": "PASS",
+    "port": "ps1",
+    "cases": {
+      "base_exact": {
+        "travelled": 1,
+        "balance": 0,
+        "moved": 1,
+        "arrived_near_selected_town": 1
+      },
+      "base_short": {
+        "travelled": 0,
+        "balance": 19,
+        "moved": 0,
+        "arrived_near_selected_town": 0
+      },
+      "quiet_bus_hero": {
+        "travelled": 1,
+        "balance": 0,
+        "moved": 1,
+        "arrived_near_selected_town": 1
+      },
+      "warm_bus_hero_short": {
+        "travelled": 0,
+        "balance": 20,
+        "moved": 0,
+        "arrived_near_selected_town": 0
+      },
+      "warm_bus_hero_exact": {
+        "travelled": 1,
+        "balance": 0,
+        "moved": 1,
+        "arrived_near_selected_town": 1
+      },
+      "god_ticket": {
+        "travelled": 1,
+        "balance": 0,
+        "moved": 1,
+        "arrived_near_selected_town": 1
+      }
+    }
+  },
+  "controlled_fixed_world_comparison": {
+    "baseline": {
+      "source_commit": "89e1b10c125aab305e0071b5d56758dcf5d247cf",
+      "endpoints": [
+        {
+          "endpoint": 3600,
+          "ram_sha256": "364d325731539fc1500b42fc0eaf318958fb960fa7cd37e70d9f92cc83655876",
+          "state": {
+            "state": 3,
+            "wsalt": 1592594996,
+            "wseed": 1592594996,
+            "bm_gen": 9,
+            "world_zone": 3,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "world_view_lvl": 0,
+            "clock_min": 495,
+            "clock_day": 0,
+            "nsims": 3,
+            "player": 0,
+            "cam_fx": 12672,
+            "cam_fy": -738,
+            "cam_fz": -11904,
+            "cam_yaw": 2600,
+            "cam_pitch": 380,
+            "cam_dist": 700,
+            "cam_view": 0,
+            "world_detail_r": 10,
+            "world_item_r": 10,
+            "nc_loose": 0,
+            "far_view": 2,
+            "far_trees": 1,
+            "far_detail": 1,
+            "far_lite": 0,
+            "gfx_focal": 260
+          },
+          "raw_state_sha256": {
+            "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+            "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+            "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+            "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+            "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+            "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+          },
+          "raw_state_sizes": {
+            "cam": 56,
+            "lifeMap": 6480,
+            "floorMap": 6400,
+            "wallMap": 6400,
+            "roofH": 10206,
+            "opt": 49
+          },
+          "counters": {
+            "dbg_life_n": 243,
+            "dbg_sum_cpu": 462759,
+            "dbg_sum_part": [
+              20028,
+              18963,
+              330906,
+              52606,
+              3556,
+              19990
+            ],
+            "dbg_sum_w": [
+              148862,
+              4081,
+              7481,
+              4259,
+              18200,
+              18707,
+              407,
+              0
+            ],
+            "dbg_sum_prof": [
+              82970,
+              39684,
+              0,
+              138863,
+              26424,
+              18639,
+              1161,
+              7060
+            ],
+            "dbg_sum_pn": [
+              57505,
+              23102,
+              0,
+              60860,
+              25439,
+              16346,
+              735,
+              7490
+            ],
+            "dbg_sum_far": [
+              9390,
+              5602,
+              129120,
+              12543,
+              14400,
+              0
+            ],
+            "dbg_sum_shed": 0,
+            "dbg_sum_r": 2430,
+            "gfx_profn_last": [
+              258,
+              99,
+              0,
+              232,
+              84,
+              73,
+              0,
+              14
+            ],
+            "dbg_gw": [
+              8,
+              0,
+              1
+            ],
+            "gfx_peak_bytes": 57500,
+            "dbg_pk_ovf": 0,
+            "dbg_pk_ovf_n": 0,
+            "dbg_sum_lg": [
+              6494,
+              3915,
+              2114,
+              450
+            ]
+          }
+        },
+        {
+          "endpoint": 4800,
+          "ram_sha256": "2e08c792563ffa005bf99b0f934ea70cc18d914fc7e7f7101acacc8679e9436b",
+          "state": {
+            "state": 3,
+            "wsalt": 1592594996,
+            "wseed": 1592594996,
+            "bm_gen": 9,
+            "world_zone": 3,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "world_view_lvl": 0,
+            "clock_min": 495,
+            "clock_day": 0,
+            "nsims": 3,
+            "player": 0,
+            "cam_fx": 12672,
+            "cam_fy": -738,
+            "cam_fz": -11904,
+            "cam_yaw": 2600,
+            "cam_pitch": 380,
+            "cam_dist": 700,
+            "cam_view": 0,
+            "world_detail_r": 10,
+            "world_item_r": 10,
+            "nc_loose": 0,
+            "far_view": 2,
+            "far_trees": 1,
+            "far_detail": 1,
+            "far_lite": 0,
+            "gfx_focal": 260
+          },
+          "raw_state_sha256": {
+            "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+            "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+            "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+            "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+            "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+            "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+          },
+          "raw_state_sizes": {
+            "cam": 56,
+            "lifeMap": 6480,
+            "floorMap": 6400,
+            "wallMap": 6400,
+            "roofH": 10206,
+            "opt": 49
+          },
+          "counters": {
+            "dbg_life_n": 411,
+            "dbg_sum_cpu": 755677,
+            "dbg_sum_part": [
+              32124,
+              30723,
+              563960,
+              92631,
+              7093,
+              34364
+            ],
+            "dbg_sum_w": [
+              257248,
+              7028,
+              11201,
+              7116,
+              23247,
+              33054,
+              707,
+              0
+            ],
+            "dbg_sum_prof": [
+              144585,
+              68274,
+              0,
+              227107,
+              45105,
+              35138,
+              1161,
+              12671
+            ],
+            "dbg_sum_pn": [
+              100849,
+              39734,
+              0,
+              99836,
+              43694,
+              28610,
+              735,
+              11425
+            ],
+            "dbg_sum_far": [
+              16110,
+              9634,
+              219504,
+              21447,
+              25656,
+              0
+            ],
+            "dbg_sum_shed": 0,
+            "dbg_sum_r": 4110,
+            "gfx_profn_last": [
+              258,
+              99,
+              0,
+              232,
+              84,
+              73,
+              0,
+              14
+            ],
+            "dbg_gw": [
+              16,
+              0,
+              1
+            ],
+            "gfx_peak_bytes": 57500,
+            "dbg_pk_ovf": 0,
+            "dbg_pk_ovf_n": 0,
+            "dbg_sum_lg": [
+              6494,
+              3915,
+              2114,
+              450
+            ]
+          }
+        }
+      ],
+      "interval_draws": 168,
+      "per_draw": {
+        "dbg_sum_cpu": 1743.5595238095239,
+        "dbg_sum_part": [
+          72.0,
+          70.0,
+          1387.2261904761904,
+          238.24404761904762,
+          21.053571428571427,
+          85.55952380952381
+        ],
+        "dbg_sum_w": [
+          645.1547619047619,
+          17.541666666666668,
+          22.142857142857142,
+          17.00595238095238,
+          30.041666666666668,
+          85.39880952380952,
+          1.7857142857142858,
+          0.0
+        ],
+        "dbg_sum_prof": [
+          366.7559523809524,
+          170.17857142857142,
+          0.0,
+          525.2619047619048,
+          111.19642857142857,
+          98.20833333333333,
+          0.0,
+          33.398809523809526
+        ],
+        "dbg_sum_pn": [
+          258.0,
+          99.0,
+          0.0,
+          232.0,
+          108.66071428571429,
+          73.0,
+          0.0,
+          23.422619047619047
+        ],
+        "dbg_sum_far": [
+          40.0,
+          24.0,
+          538.0,
+          53.0,
+          67.0,
+          0.0
+        ],
+        "dbg_sum_shed": 0.0,
+        "dbg_sum_r": 10.0
+      },
+      "state_equal": true,
+      "raw_state_equal": true,
+      "pc_profile": {
+        "enabled": false
+      },
+      "replay_note": "The original unprofiled 3600 endpoint is paired with a fresh 4800 endpoint run with DSPROF and DSPROFFROM unset. Original sampled-baseline records are preserved."
+    },
+    "candidate": {
+      "endpoints": [
+        {
+          "endpoint": 3600,
+          "ram_sha256": "6b8853e3f4567017b247f47dd03946f594cb7da57f9d5b89b22f018b09f3bc78",
+          "state": {
+            "state": 3,
+            "wsalt": 1592594996,
+            "wseed": 1592594996,
+            "bm_gen": 9,
+            "world_zone": 3,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "world_view_lvl": 0,
+            "clock_min": 495,
+            "clock_day": 0,
+            "nsims": 3,
+            "player": 0,
+            "cam_fx": 12672,
+            "cam_fy": -738,
+            "cam_fz": -11904,
+            "cam_yaw": 2600,
+            "cam_pitch": 380,
+            "cam_dist": 700,
+            "cam_view": 0,
+            "world_detail_r": 10,
+            "world_item_r": 10,
+            "nc_loose": 0,
+            "far_view": 2,
+            "far_trees": 1,
+            "far_detail": 1,
+            "far_lite": 0,
+            "gfx_focal": 260
+          },
+          "raw_state_sha256": {
+            "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+            "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+            "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+            "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+            "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+            "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+          },
+          "raw_state_sizes": {
+            "cam": 56,
+            "lifeMap": 6480,
+            "floorMap": 6400,
+            "wallMap": 6400,
+            "roofH": 10206,
+            "opt": 49
+          },
+          "counters": {
+            "dbg_life_n": 249,
+            "dbg_sum_cpu": 461960,
+            "dbg_sum_part": [
+              20557,
+              19485,
+              327365,
+              54601,
+              3744,
+              20490
+            ],
+            "dbg_sum_w": [
+              143038,
+              4168,
+              7494,
+              4357,
+              18367,
+              19246,
+              446,
+              0
+            ],
+            "dbg_sum_prof": [
+              77224,
+              38942,
+              0,
+              139836,
+              27065,
+              19192,
+              1819,
+              7451
+            ],
+            "dbg_sum_pn": [
+              59053,
+              23696,
+              0,
+              62252,
+              26096,
+              16784,
+              627,
+              7619
+            ],
+            "dbg_sum_far": [
+              9630,
+              5746,
+              132348,
+              12861,
+              14802,
+              0
+            ],
+            "dbg_sum_shed": 0,
+            "dbg_sum_r": 2490,
+            "gfx_profn_last": [
+              258,
+              99,
+              0,
+              232,
+              84,
+              73,
+              0,
+              14
+            ],
+            "dbg_gw": [
+              10,
+              0,
+              1
+            ],
+            "gfx_peak_bytes": 57500,
+            "dbg_pk_ovf": 0,
+            "dbg_pk_ovf_n": 0,
+            "dbg_sum_lg": [
+              6493,
+              3916,
+              2118,
+              450
+            ]
+          }
+        },
+        {
+          "endpoint": 4800,
+          "ram_sha256": "c81b9aa9a4a75c26c441bb78ae0466f1328c5b82dfa809d7bdfe19566b99eace",
+          "state": {
+            "state": 3,
+            "wsalt": 1592594996,
+            "wseed": 1592594996,
+            "bm_gen": 9,
+            "world_zone": 3,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "world_view_lvl": 0,
+            "clock_min": 495,
+            "clock_day": 0,
+            "nsims": 3,
+            "player": 0,
+            "cam_fx": 12672,
+            "cam_fy": -738,
+            "cam_fz": -11904,
+            "cam_yaw": 2600,
+            "cam_pitch": 380,
+            "cam_dist": 700,
+            "cam_view": 0,
+            "world_detail_r": 10,
+            "world_item_r": 10,
+            "nc_loose": 0,
+            "far_view": 2,
+            "far_trees": 1,
+            "far_detail": 1,
+            "far_lite": 0,
+            "gfx_focal": 260
+          },
+          "raw_state_sha256": {
+            "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+            "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+            "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+            "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+            "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+            "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+          },
+          "raw_state_sizes": {
+            "cam": 56,
+            "lifeMap": 6480,
+            "floorMap": 6400,
+            "wallMap": 6400,
+            "roofH": 10206,
+            "opt": 49
+          },
+          "counters": {
+            "dbg_life_n": 421,
+            "dbg_sum_cpu": 753191,
+            "dbg_sum_part": [
+              33113,
+              31697,
+              557269,
+              95503,
+              7514,
+              35176
+            ],
+            "dbg_sum_w": [
+              246911,
+              7172,
+              11289,
+              7284,
+              23463,
+              33980,
+              761,
+              0
+            ],
+            "dbg_sum_prof": [
+              134342,
+              67031,
+              0,
+              228566,
+              46244,
+              35956,
+              1819,
+              13225
+            ],
+            "dbg_sum_pn": [
+              103429,
+              40724,
+              0,
+              102156,
+              44837,
+              29340,
+              627,
+              11667
+            ],
+            "dbg_sum_far": [
+              16510,
+              9874,
+              224884,
+              21977,
+              26326,
+              0
+            ],
+            "dbg_sum_shed": 0,
+            "dbg_sum_r": 4210,
+            "gfx_profn_last": [
+              258,
+              99,
+              0,
+              232,
+              84,
+              73,
+              0,
+              14
+            ],
+            "dbg_gw": [
+              18,
+              0,
+              1
+            ],
+            "gfx_peak_bytes": 57500,
+            "dbg_pk_ovf": 0,
+            "dbg_pk_ovf_n": 0,
+            "dbg_sum_lg": [
+              6493,
+              3916,
+              2118,
+              450
+            ]
+          }
+        }
+      ],
+      "interval_draws": 172,
+      "per_draw": {
+        "dbg_sum_cpu": 1693.203488372093,
+        "dbg_sum_part": [
+          73.0,
+          71.0,
+          1336.6511627906978,
+          237.80232558139534,
+          21.91860465116279,
+          85.38372093023256
+        ],
+        "dbg_sum_w": [
+          603.9127906976744,
+          17.46511627906977,
+          22.063953488372093,
+          17.017441860465116,
+          29.627906976744185,
+          85.66279069767442,
+          1.8313953488372092,
+          0.0
+        ],
+        "dbg_sum_prof": [
+          332.0813953488372,
+          163.3081395348837,
+          0.0,
+          515.8720930232558,
+          111.50581395348837,
+          97.46511627906976,
+          0.0,
+          33.56976744186046
+        ],
+        "dbg_sum_pn": [
+          258.0,
+          99.0,
+          0.0,
+          232.0,
+          108.95930232558139,
+          73.0,
+          0.0,
+          23.53488372093023
+        ],
+        "dbg_sum_far": [
+          40.0,
+          24.0,
+          538.0,
+          53.0,
+          67.0,
+          0.0
+        ],
+        "dbg_sum_shed": 0.0,
+        "dbg_sum_r": 10.0
+      },
+      "state_equal": true,
+      "raw_state_equal": true,
+      "pc_profile": {
+        "enabled": false
+      }
+    },
+    "camera_maps_options_and_scalar_state_equal_at_all_four_endpoints": true,
+    "floor_wall_prop_roof_counts_per_draw_equal": [
+      258,
+      99,
+      0,
+      232
+    ],
+    "far_counts_per_draw_equal": [
+      40,
+      24,
+      538,
+      53,
+      67,
+      0
+    ],
+    "detail_radius_per_draw": 10,
+    "shed_level_per_draw": 0,
+    "world_hblanks_per_draw": {
+      "baseline": 1387.2261904761904,
+      "candidate": 1336.6511627906978,
+      "reduction_percent": 3.645766496675775
+    },
+    "ground_storey_hblanks_per_draw": {
+      "baseline": 645.1547619047619,
+      "candidate": 603.9127906976744,
+      "reduction_percent": 6.392570223821072
+    },
+    "claim_scope": "Controlled world-stage timing for the same camera/maps/options and emitted world geometry. Crowd/household cache fixes alter people/misc work, so this is not an identical-work whole-frame comparison."
+  },
+  "native_sprite_ram": {
+    "stock": {
+      "record": "stock/sprite-ram.json",
+      "record_sha256": "90f00067c9719dbd969afcda49afa976760cb92760aa99ac81ddf090805e5583",
+      "result": "PASS",
+      "elf_sha256": "59d0d9d694810e4719c4491cd5d63ecb49037aa2a53af8821716213ceb6d58e0",
+      "ram_sha256": "bea62ab300c73d80d08192b1b92fef6ce181efac17a8fc66face465421bdb5c6",
+      "layout_source": "Actual crowd.c DWARF types and native static-variable addresses",
+      "slots_inspected": 136,
+      "spr_bytes": 44,
+      "spr_address": "0x19c940",
+      "member_offsets": {
+        "rx": 0,
+        "ry": 2,
+        "rw": 4,
+        "rh": 6,
+        "mx0": 8,
+        "my0": 10,
+        "mx1": 12,
+        "my1": 14,
+        "cx": 16,
+        "cy": 18,
+        "cw": 20,
+        "ch": 21,
+        "tw": 22,
+        "th": 23,
+        "shelf": 24,
+        "ok": 25,
+        "clip": 26,
+        "pose": 27,
+        "meas": 28,
+        "z": 32,
+        "ang": 36,
+        "frame": 38,
+        "drawn": 40,
+        "focal": 42
+      },
+      "frame_stamp": 1185,
+      "shelves": [
+        {
+          "id": 0,
+          "y": 256,
+          "h": 32
+        },
+        {
+          "id": 1,
+          "y": 288,
+          "h": 24
+        },
+        {
+          "id": 2,
+          "y": 312,
+          "h": 16
+        },
+        {
+          "id": 3,
+          "y": 328,
+          "h": 16
+        },
+        {
+          "id": 4,
+          "y": 344,
+          "h": 40
+        },
+        {
+          "id": 5,
+          "y": 384,
+          "h": 40
+        }
+      ],
+      "allocated_count": 6,
+      "ready_count": 6,
+      "household_allocated_ids": [
+        129,
+        130
+      ],
+      "household_ready_ids": [
+        129,
+        130
+      ],
+      "pinned_this_frame_ids": [
+        129,
+        130
+      ],
+      "occupied_cells": [
+        {
+          "id": 51,
+          "rx": -7,
+          "ry": -11,
+          "rw": 17,
+          "rh": 18,
+          "mx0": -5,
+          "my0": -8,
+          "mx1": 8,
+          "my1": 4,
+          "cx": 96,
+          "cy": 288,
+          "cw": 20,
+          "ch": 24,
+          "tw": 18,
+          "th": 19,
+          "shelf": 1,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 3932,
+          "ang": 1403,
+          "frame": 1071,
+          "drawn": 1074,
+          "focal": 260
+        },
+        {
+          "id": 53,
+          "rx": -10,
+          "ry": -13,
+          "rw": 20,
+          "rh": 19,
+          "mx0": -7,
+          "my0": -11,
+          "mx1": 6,
+          "my1": 4,
+          "cx": 116,
+          "cy": 288,
+          "cw": 24,
+          "ch": 24,
+          "tw": 21,
+          "th": 20,
+          "shelf": 1,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 3909,
+          "ang": 3999,
+          "frame": 1107,
+          "drawn": 1108,
+          "focal": 260
+        },
+        {
+          "id": 54,
+          "rx": -9,
+          "ry": -8,
+          "rw": 20,
+          "rh": 16,
+          "mx0": -8,
+          "my0": -6,
+          "mx1": 9,
+          "my1": 5,
+          "cx": 36,
+          "cy": 288,
+          "cw": 24,
+          "ch": 24,
+          "tw": 21,
+          "th": 17,
+          "shelf": 1,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 3415,
+          "ang": 3883,
+          "frame": 1073,
+          "drawn": 1074,
+          "focal": 260
+        },
+        {
+          "id": 56,
+          "rx": -12,
+          "ry": -16,
+          "rw": 18,
+          "rh": 19,
+          "mx0": -10,
+          "my0": -14,
+          "mx1": 3,
+          "my1": 3,
+          "cx": 76,
+          "cy": 288,
+          "cw": 20,
+          "ch": 24,
+          "tw": 19,
+          "th": 20,
+          "shelf": 1,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 5405,
+          "ang": 2383,
+          "frame": 1069,
+          "drawn": 1074,
+          "focal": 260
+        },
+        {
+          "id": 129,
+          "rx": -14,
+          "ry": -11,
+          "rw": 34,
+          "rh": 19,
+          "mx0": -14,
+          "my0": -8,
+          "mx1": 12,
+          "my1": 6,
+          "cx": 0,
+          "cy": 288,
+          "cw": 36,
+          "ch": 24,
+          "tw": 35,
+          "th": 20,
+          "shelf": 1,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 3376,
+          "ang": 3108,
+          "frame": 1181,
+          "drawn": 1185,
+          "focal": 260
+        },
+        {
+          "id": 130,
+          "rx": -14,
+          "ry": -16,
+          "rw": 23,
+          "rh": 31,
+          "mx0": -12,
+          "my0": -14,
+          "mx1": 6,
+          "my1": 12,
+          "cx": 0,
+          "cy": 344,
+          "cw": 28,
+          "ch": 40,
+          "tw": 24,
+          "th": 32,
+          "shelf": 4,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 3491,
+          "ang": 3417,
+          "frame": 1018,
+          "drawn": 1185,
+          "focal": 260
+        }
+      ],
+      "problems": [],
+      "limits": "All 136 owner slots are inspected, but only the listed allocated cells are exercised by this native snapshot. This is a stopped emulator RAM state, not a claim of continuous cache-pressure coverage."
+    },
+    "taxi": {
+      "record": "taxi/sprite-ram.json",
+      "record_sha256": "7ad9f653cc0d748727599365acf6fe9312bed6e7c07328148ecd9e5e67c3a62f",
+      "result": "PASS",
+      "elf_sha256": "20ffbfd37c97967cc62d305e4c823bee8603e2ce97aaf88db29978e7723c465e",
+      "ram_sha256": "a6b124a8a6f105ed7180b3e2451798d2aadfdd9b5e2dc9ee4a0e7bc1946310e5",
+      "layout_source": "Actual crowd.c DWARF types and native static-variable addresses",
+      "slots_inspected": 136,
+      "spr_bytes": 44,
+      "spr_address": "0x19cc48",
+      "member_offsets": {
+        "rx": 0,
+        "ry": 2,
+        "rw": 4,
+        "rh": 6,
+        "mx0": 8,
+        "my0": 10,
+        "mx1": 12,
+        "my1": 14,
+        "cx": 16,
+        "cy": 18,
+        "cw": 20,
+        "ch": 21,
+        "tw": 22,
+        "th": 23,
+        "shelf": 24,
+        "ok": 25,
+        "clip": 26,
+        "pose": 27,
+        "meas": 28,
+        "z": 32,
+        "ang": 36,
+        "frame": 38,
+        "drawn": 40,
+        "focal": 42
+      },
+      "frame_stamp": 172,
+      "shelves": [
+        {
+          "id": 0,
+          "y": 256,
+          "h": 80
+        }
+      ],
+      "allocated_count": 1,
+      "ready_count": 1,
+      "household_allocated_ids": [
+        129
+      ],
+      "household_ready_ids": [
+        129
+      ],
+      "pinned_this_frame_ids": [],
+      "occupied_cells": [
+        {
+          "id": 129,
+          "rx": -22,
+          "ry": -51,
+          "rw": 54,
+          "rh": 62,
+          "mx0": -18,
+          "my0": -48,
+          "mx1": 30,
+          "my1": 7,
+          "cx": 0,
+          "cy": 256,
+          "cw": 72,
+          "ch": 80,
+          "tw": 55,
+          "th": 63,
+          "shelf": 0,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 2089,
+          "ang": 2084,
+          "frame": 157,
+          "drawn": 162,
+          "focal": 260
+        }
+      ],
+      "problems": [],
+      "limits": "All 136 owner slots are inspected, but only the listed allocated cells are exercised by this native snapshot. This is a stopped emulator RAM state, not a claim of continuous cache-pressure coverage."
+    },
+    "fixed_3600": {
+      "record": "matched/3600/sprite-ram.json",
+      "record_sha256": "dfebe48bb5822d00363ba001edf70db8dd9e1632f46b2929e9572e1c2d0c36b2",
+      "result": "PASS",
+      "elf_sha256": "e1fac0afa7c019b61924c0f898896c910a1d18372a5cd4f4acf3c8f9c5f14c7c",
+      "ram_sha256": "6b8853e3f4567017b247f47dd03946f594cb7da57f9d5b89b22f018b09f3bc78",
+      "layout_source": "Actual crowd.c DWARF types and native static-variable addresses",
+      "slots_inspected": 136,
+      "spr_bytes": 44,
+      "spr_address": "0x19c0e8",
+      "member_offsets": {
+        "rx": 0,
+        "ry": 2,
+        "rw": 4,
+        "rh": 6,
+        "mx0": 8,
+        "my0": 10,
+        "mx1": 12,
+        "my1": 14,
+        "cx": 16,
+        "cy": 18,
+        "cw": 20,
+        "ch": 21,
+        "tw": 22,
+        "th": 23,
+        "shelf": 24,
+        "ok": 25,
+        "clip": 26,
+        "pose": 27,
+        "meas": 28,
+        "z": 32,
+        "ang": 36,
+        "frame": 38,
+        "drawn": 40,
+        "focal": 42
+      },
+      "frame_stamp": 249,
+      "shelves": [
+        {
+          "id": 0,
+          "y": 256,
+          "h": 136
+        }
+      ],
+      "allocated_count": 2,
+      "ready_count": 2,
+      "household_allocated_ids": [
+        129
+      ],
+      "household_ready_ids": [
+        129
+      ],
+      "pinned_this_frame_ids": [
+        129
+      ],
+      "occupied_cells": [
+        {
+          "id": 55,
+          "rx": -70,
+          "ry": -111,
+          "rw": 102,
+          "rh": 124,
+          "mx0": -51,
+          "my0": -105,
+          "mx1": 20,
+          "my1": 11,
+          "cx": 112,
+          "cy": 256,
+          "cw": 104,
+          "ch": 136,
+          "tw": 103,
+          "th": 125,
+          "shelf": 0,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 895,
+          "ang": 2939,
+          "frame": 55,
+          "drawn": 55,
+          "focal": 260
+        },
+        {
+          "id": 129,
+          "rx": -57,
+          "ry": -122,
+          "rw": 101,
+          "rh": 151,
+          "mx0": -46,
+          "my0": -114,
+          "mx1": 33,
+          "my1": 19,
+          "cx": 216,
+          "cy": 256,
+          "cw": 124,
+          "ch": 136,
+          "tw": 91,
+          "th": 136,
+          "shelf": 0,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 903,
+          "ang": 1495,
+          "frame": 245,
+          "drawn": 249,
+          "focal": 260
+        }
+      ],
+      "problems": [],
+      "limits": "All 136 owner slots are inspected, but only the listed allocated cells are exercised by this native snapshot. This is a stopped emulator RAM state, not a claim of continuous cache-pressure coverage."
+    },
+    "fixed_4800": {
+      "record": "matched/4800/sprite-ram.json",
+      "record_sha256": "1f0a3b1457a6f7adff9c2731956a57da48bbcd77cd7f8cf1fe5c39482d11cb17",
+      "result": "PASS",
+      "elf_sha256": "e1fac0afa7c019b61924c0f898896c910a1d18372a5cd4f4acf3c8f9c5f14c7c",
+      "ram_sha256": "c81b9aa9a4a75c26c441bb78ae0466f1328c5b82dfa809d7bdfe19566b99eace",
+      "layout_source": "Actual crowd.c DWARF types and native static-variable addresses",
+      "slots_inspected": 136,
+      "spr_bytes": 44,
+      "spr_address": "0x19c0e8",
+      "member_offsets": {
+        "rx": 0,
+        "ry": 2,
+        "rw": 4,
+        "rh": 6,
+        "mx0": 8,
+        "my0": 10,
+        "mx1": 12,
+        "my1": 14,
+        "cx": 16,
+        "cy": 18,
+        "cw": 20,
+        "ch": 21,
+        "tw": 22,
+        "th": 23,
+        "shelf": 24,
+        "ok": 25,
+        "clip": 26,
+        "pose": 27,
+        "meas": 28,
+        "z": 32,
+        "ang": 36,
+        "frame": 38,
+        "drawn": 40,
+        "focal": 42
+      },
+      "frame_stamp": 421,
+      "shelves": [
+        {
+          "id": 0,
+          "y": 256,
+          "h": 136
+        }
+      ],
+      "allocated_count": 2,
+      "ready_count": 2,
+      "household_allocated_ids": [
+        129
+      ],
+      "household_ready_ids": [
+        129
+      ],
+      "pinned_this_frame_ids": [
+        129
+      ],
+      "occupied_cells": [
+        {
+          "id": 55,
+          "rx": -70,
+          "ry": -111,
+          "rw": 102,
+          "rh": 124,
+          "mx0": -51,
+          "my0": -105,
+          "mx1": 20,
+          "my1": 11,
+          "cx": 112,
+          "cy": 256,
+          "cw": 104,
+          "ch": 136,
+          "tw": 103,
+          "th": 125,
+          "shelf": 0,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 895,
+          "ang": 2939,
+          "frame": 55,
+          "drawn": 55,
+          "focal": 260
+        },
+        {
+          "id": 129,
+          "rx": -58,
+          "ry": -123,
+          "rw": 101,
+          "rh": 152,
+          "mx0": -47,
+          "my0": -115,
+          "mx1": 31,
+          "my1": 20,
+          "cx": 216,
+          "cy": 256,
+          "cw": 124,
+          "ch": 136,
+          "tw": 91,
+          "th": 136,
+          "shelf": 0,
+          "ok": 1,
+          "clip": 0,
+          "pose": 0,
+          "meas": 1,
+          "z": 903,
+          "ang": 1495,
+          "frame": 419,
+          "drawn": 421,
+          "focal": 260
+        }
+      ],
+      "problems": [],
+      "limits": "All 136 owner slots are inspected, but only the listed allocated cells are exercised by this native snapshot. This is a stopped emulator RAM state, not a claim of continuous cache-pressure coverage."
+    }
+  },
+  "representative_images": {
+    "stock/anchor_4600.png": {
+      "sha256": "bcc987ff356eb3f094eac43ed26974df36d8f197c6bbb544284a6065b7a3df06",
+      "review": "Reviewed: shop/road scene, furniture, household and HUD render; no new blocking visual defect identified in this frame."
+    },
+    "matched/4800/shots/bore2/frame_104734.png": {
+      "sha256": "70dad8e49400055fb3e2738c9fd429a68e9985580200448da8705ffc232bd561",
+      "review": "Reviewed: frozen close home scene retains floor/wall geometry and HUD; static review does not establish motion continuity."
+    },
+    "taxi/shots/bore2/frame_103904.png": {
+      "sha256": "cd9b2b352b7df2898e8db1503e02165b74ca72cb4119dc8b3ce35ce23432755d",
+      "review": "Reviewed: taxi map, city selection, fare and labels are visible; behavior is covered by the six controller cases."
+    }
+  },
+  "evidence_sha256": {
+    "stock/stream_motion_results.json": "d3ab2f9c47f67153e766fe62f9edb7b1daccb6093b31e461c54e33021dcbe5d0",
+    "stock/ram.bin": "bea62ab300c73d80d08192b1b92fef6ce181efac17a8fc66face465421bdb5c6",
+    "stock/route.txt": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758",
+    "stock/emulate.log": "5bfbf8d063fad90e3f8584bcc7c139c620a21633919d25872e63283521264456",
+    "taxi/taxi_results.json": "dd7fc6fae40c80328a554ed6376914467443e7b7163fd3f28ceab0c9397a05f7",
+    "taxi/ram.bin": "a6b124a8a6f105ed7180b3e2451798d2aadfdd9b5e2dc9ee4a0e7bc1946310e5",
+    "taxi/route.txt": "77e0b2c342aa8805d49a3a922faab53ff5f99924a1a7ea3f602697358721d530",
+    "taxi/emulate.log": "16a23e873dc64980edb29b049988d7873516480c19b1bbc40ce5599d8c0b3861",
+    "matched/results.json": "9dc397a95add7335897a55057b93740fbfdda694cddc883a14820761c56ebb93",
+    "matched/3600/endpoint.json": "6b32d27ce7220d21627b11512cb9fbb860b247a167f3aff341306b91a9b0a357",
+    "matched/4800/endpoint.json": "5261170e57a5407fd51b07c3847189b078f791697afa0fcf53027bdd3a5b1f78",
+    "matched/3600/ram.bin": "6b8853e3f4567017b247f47dd03946f594cb7da57f9d5b89b22f018b09f3bc78",
+    "matched/4800/ram.bin": "c81b9aa9a4a75c26c441bb78ae0466f1328c5b82dfa809d7bdfe19566b99eace",
+    "matched/3600/route.txt": "feb7ff488a58e13caa4dcb71c074de391abbc61870b21aee239985d291ae598b",
+    "matched/4800/route.txt": "e7e32fb36e357150f16f291e26641fc0253602e3cc9a4ba760b19f1c190fe2a4",
+    "matched/3600/emulate.log": "3af39616c065343b90553b08b904ed9bd98c9b1f7f4f530cc42d0e8db7ab0e9b",
+    "matched/4800/emulate.log": "80df61544ee29e254b8a3a150a44c53c213de0c05de9e1539cdd9ddd27eb6380"
+  },
+  "baseline_unprofiled_evidence_sha256": {
+    "matched/unprofiled-results.json": "bf4799b55154a6c50a92c61a444964107382357f620b62801eafc53206fec94e",
+    "matched/3600/ram.bin": "364d325731539fc1500b42fc0eaf318958fb960fa7cd37e70d9f92cc83655876",
+    "matched/3600/endpoint.json": "b30307bb3ecf266b8b8f12dc45fd8ec95315fc252c643373ad7fed5002f86d13",
+    "matched/4800-unprofiled/ram.bin": "2e08c792563ffa005bf99b0f934ea70cc18d914fc7e7f7101acacc8679e9436b",
+    "matched/4800-unprofiled/endpoint.json": "2821fa26bee4405a988d0e3fe5e7627a0415fb28ceb1050f4b722ee1e62c8f5e",
+    "matched/4800-unprofiled/route.txt": "e7e32fb36e357150f16f291e26641fc0253602e3cc9a4ba760b19f1c190fe2a4",
+    "matched/4800-unprofiled/emulate.log": "eebe55ffd1447c7f0e52f7942897b89b3e64eb705fadfa0ddcbfc5891c2031f0",
+    "matched/build/bore2.exe": "82d6d45cbba6ce75f213cee6d4939c5b4c6c42bd4c7163f07b3bc10060a3ec1b",
+    "matched/symbols.txt": "8f5c3919520164f94be41c234f2f261e717fc9755d977249a37deae59a72d6e3"
+  },
+  "verification_scripts_sha256": {
+    "finalize_integrated.py": "1780589542a228fa3b06253a74840d391207ac7770807998eec5d1f988d3db29",
+    "matched_probe.py": "37e451c8b146a6e051419a5de67b0c712e80f11fc9adf7948c7e18ec7a1b5eda",
+    "inspect_sprite_ram.py": "ec58b254c4c905a867ce4292f1c99f493b063b42471aa3fb2ee3e4cfdcfadea4",
+    "ps1_stream_motion.py": "74535c80cd527ef1d6e755eaf2e39e57669b0652b42ac89e834b1c6ef98e52ab",
+    "ps1_stream_motion.sh": "9c7af05ad1bd98c06b95196a83b9f25d35372c15daf51e248e5058d1ee578006",
+    "native_taxi_smoke.sh": "5999cdf0c9cec6d4ad5f92c5674538b1659c37cf4ad4a0101c650c17835f5f29",
+    "ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+  },
+  "limits": [
+    "Emulated native PS1 execution; physical-console behavior is not measured here.",
+    "Static heap/stack headroom is not a runtime stack watermark.",
+    "All 136 sprite owner slots are inspected at each snapshot; only 6, 1, 2 and 2 allocated cells are exercised in stock, taxi and the two frozen snapshots. These are endpoint bounds/disjointness checks, not continuous full-cache pressure coverage.",
+    "Stock temporal audits use nine 25-capture bursts and cannot exclude every possible flicker. The observed city rate remains well below 30 FPS.",
+    "Floor shade corrections and sprite ownership/lifetime fixes intentionally change pixels. Full-frame image or RAM identity is not claimed.",
+    "Root separately ran the integrated host regression suite; this manifest records only the isolated native gates."
+  ]
+}

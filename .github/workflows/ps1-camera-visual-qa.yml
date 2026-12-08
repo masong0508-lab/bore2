@@ -21,6 +21,7 @@ on:
       - "test/far_land_cache_test.c"
       - "test/render_cache_compact_test.c"
       - "src/crowd.c"
+      - "src/crowd.h"
       - "src/citizens.c"
       - "src/camera_lens.h"
       - "test/camera_lens_test.c"

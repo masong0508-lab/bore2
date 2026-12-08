@@ -1,0 +1,83 @@
+{
+  "result": "PASS (four scoped sprite/cache fixes; final integrated native validation remains with root)",
+  "baseline_commit": "89e1b10c125aab305e0071b5d56758dcf5d247cf",
+  "source_files_sha256": {
+    "src/crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+    "src/crowd.h": "ec1061aabb367cf1b23783ecc369f6d7e81204b56d699cde07ff19871e1a2399",
+    "src/main.c": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f",
+    "src/citizens.c": "7b3cdd4456f90996b77a68ccd24f0f91be1925ff85821d7f968a9ece4bfe9dbc",
+    "test/projection_crowd.c": "9700c78a9b8f1b081e3ac1dd1647b32736e4744d5d28be365e8fd902f2f05beb",
+    "test/crowd_scene_test.c": "6a2f91e0b55f1ac5461db067263b940e0006c6dc53c5b2de82f836820235c4da",
+    "test/crowd_refresh_test.c": "c1acc55ca4ad3af28c63dea6ea0bbf6c53bf692ab844c071709a8357dd19aa3e",
+    "test/crowd_draw_regression.sh": "188339b1c4f0e038c12333da2c8080e930136e4b5252b53ae20d7dc3950c68e9"
+  },
+  "fixes": [
+    {
+      "id": "all_sprite_owners",
+      "root_cause": "shelf_gap ignored the eight household ids and truncated shelf owners at64; allocated VRAM could overlap live sprites",
+      "red": "actual allocator gave household129 and citizen0 identical (0,256,32,64) cells;80 narrow-cell fixture also overlapped after64",
+      "green": "all136 possible owners are considered; mixed household/citizen and80-cell fixtures remain disjoint;10496 gap searches match independent640-pixel occupancy oracle",
+      "implementation": "monotonic interval scan with no temporary arrays; existing256-byte local sorting arrays removed; VRAM bounds and sprite tables unchanged"
+    },
+    {
+      "id": "household_invalidation",
+      "root_cause": "crowd_forget rejected ids>=CROWD_MAX although appearance/age/household-slot callers pass CROWD_MAX+i",
+      "red": "crowd_forget(130) left shelf0,ok1,meas1",
+      "green": "household invalidation frees its image and measurement; citizen-specific model/face arrays accessed only for citizen ids"
+    },
+    {
+      "id": "scene_frame_ownership",
+      "root_cause": "crowd_frame advanced the pin epoch inside citizens_draw, after household submissions, and never advanced at homes without guests",
+      "red": "actual draw_sims entry ran household visibility,traffic and citizen boundaries before starting a scene epoch;empty scenes also failed",
+      "green": "one epoch begins at draw_sims entry before all character submission;citizens_draw no longer resets it",
+      "caller_scope": "the two draw_sims callers are Live and Build; all production citizens_draw calls are inside draw_sims"
+    },
+    {
+      "id": "failed_refresh_fallback",
+      "root_cause": "citizens_draw marked tier2 after attempting a sprite refresh even when crowd_sprite returned0",
+      "red": {
+        "attempts": 1,
+        "sprites": 0,
+        "lod": 0,
+        "epoch_changes": 1,
+        "visible": 1
+      },
+      "green_failure": {
+        "attempts": 1,
+        "sprites": 0,
+        "lod": 1,
+        "epoch_changes": 0,
+        "visible": 1
+      },
+      "green_success": {
+        "attempts": 1,
+        "sprites": 1,
+        "lod": 0,
+        "epoch_changes": 0,
+        "visible": 1
+      },
+      "implementation": "only a successful submission suppresses fallback; clear the attempted score so failure is not retried repeatedly in the same frame"
+    }
+  ],
+  "commands": [
+    "bash test/projection_regression.sh",
+    "bash test/crowd_draw_regression.sh"
+  ],
+  "evidence_sha256": {
+    "crowd_cache_repro.c": "7aedaf9d0f50a1aded572933479822943b5be2c3324ec7c9d8e3ec5436a10a2f",
+    "crowd.before.c": "ded47e81fac98764de5a2b6f50f5450364ed6363df50ada81d7c0b172376c8dd",
+    "projection-red-final.log": "179aca0074fcc975bbc9afdfb4a13643158f3c8421daf3b353fa39662a669cf3",
+    "projection-green-cache.log": "7f0a5034212b44cecdeea5336cbd26771fe6360d97f3a53d226a7dacceee80c5",
+    "scene-red.log": "4a8644442f16820db1e32d4c04a5c0c61c696130785185f301ff52455aaedb4b",
+    "refresh-red.log": "c06fd04aff1f71a39f36d7783f97a3b1818434e7e10baeecf885a6485cc81755",
+    "draw-green.log": "2af3e47de39f1b62c97b82a386dd749818919290dcecd12c5ea2f1d7290826f6",
+    "projection-combined-green.log": "e340c34bd94443437bd387c523def6301bf4d232f8721c1e6160e1aa19db4933"
+  },
+  "limits": [
+    "Host allocator tests include actual src/crowd.c. Scheduling tests include actual src/main.c or src/citizens.c and record rendering backend boundaries; they do not submit GPU pixels.",
+    "Scoped checks use the shared production code compiled with Dreamcast compatibility headers; final native PS1/Dreamcast compilation, memory guards and captures remain with root.",
+    "The broader projection-combined-green.log passed the then-current48 floor checks; root is extending floor/near checks and will rerun final integrated validation.",
+    "No DS or Android production files were edited by this agent. Their renderers do not use this shared crowd cache.",
+    "Household refresh fairness under sustained frame pressure remains a separate unverified follow-up; no new turn-refresh rate or FPS claim is made."
+  ]
+}

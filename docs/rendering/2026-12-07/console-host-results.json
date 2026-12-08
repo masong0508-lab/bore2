@@ -1,0 +1,80 @@
+{
+  "status": "PASS: integrated production-path host regression; native verification recorded separately",
+  "baseline_commit": "929fa1e47b51bd30a17cda680e29e024cb5d90d1",
+  "console_baseline_commit": "89e1b10c125aab305e0071b5d56758dcf5d247cf",
+  "command": "bash test/projection_regression.sh",
+  "exit_code": 0,
+  "source_files_sha256": {
+    "src/world.c": "ef9ab12f9d21a3ac8c61d0c6a7a74154a748821880d68014b6516fc82e1e688e",
+    "src/crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+    "src/crowd.h": "ec1061aabb367cf1b23783ecc369f6d7e81204b56d699cde07ff19871e1a2399",
+    "src/main.c": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f",
+    "src/citizens.c": "7b3cdd4456f90996b77a68ccd24f0f91be1925ff85821d7f968a9ece4bfe9dbc",
+    "test/projection_crowd.c": "9700c78a9b8f1b081e3ac1dd1647b32736e4744d5d28be365e8fd902f2f05beb",
+    "test/projection_regression.sh": "c3ae6c3972a9821e63e7f42114c041b3d664d826b22c8a53ac6a693824719514",
+    "test/floor_shading_test.c": "63f0b9e06b7461d49903380efda2e6dd332488ee70dfd016fc31a21c0e298e65",
+    "test/crowd_scene_test.c": "6a2f91e0b55f1ac5461db067263b940e0006c6dc53c5b2de82f836820235c4da",
+    "test/crowd_refresh_test.c": "c1acc55ca4ad3af28c63dea6ea0bbf6c53bf692ab844c071709a8357dd19aa3e",
+    "test/crowd_draw_regression.sh": "188339b1c4f0e038c12333da2c8080e930136e4b5252b53ae20d7dc3950c68e9"
+  },
+  "checks": {
+    "byte_endpoint_interpolation_and_rounding_cases": 524288,
+    "near_depth_decisions": 3279180,
+    "near_shared_corner_checks": 4860,
+    "unchanged_near_packet_streams": 576,
+    "full_detail_depth_limits": 848,
+    "tile_row_intervals": 1248800,
+    "tile_plane_comparisons": 29530880,
+    "cross_scale_projection_checks": 4860,
+    "independent_sprite_gap_oracle_cases": 10496,
+    "emitted_floor_color_corners": 80,
+    "floor_color_failures": 0,
+    "actual_draw_sims_frame_ownership": "PASS: begins once before household, traffic and citizens, including empty scenes",
+    "citizen_refresh_failure": {
+      "attempts": 1,
+      "sprites": 0,
+      "lod": 1,
+      "epoch_changes": 0,
+      "visible": 1
+    },
+    "citizen_refresh_success": {
+      "attempts": 1,
+      "sprites": 1,
+      "lod": 0,
+      "epoch_changes": 0,
+      "visible": 1
+    }
+  },
+  "floor_reproduction": {
+    "original_ordinary_vs_near": {
+      "checked_corners": 48,
+      "failures": 16,
+      "exit_code": 1,
+      "cause": "Near grass omitted variation; near 2x2 paving overwrote contact shadows with variation.",
+      "log": "floor shading: 48 emitted corner checks, 16 failures\ngrass near corner 0: c8c8c8 != b7b7b7\ngrass near corner 1: c8c8c8 != b7b7b7\ngrass near corner 2: c8c8c8 != b7b7b7\ngrass near corner 3: c8c8c8 != b8b8b8\npaving near corner 0: a5a5a5 != b4b4b4\npaving near corner 1: a5a5a5 != 979797\npaving near corner 2: a5a5a5 != 7a7a7a\npaving near corner 3: a5a5a5 != 5d5d5d\ngrass near corner 0: c8c8c8 != b7b7b7\ngrass near corner 1: c8c8c8 != b7b7b7\ngrass near corner 2: c8c8c8 != b7b7b7\ngrass near corner 3: c8c8c8 != b8b8b8\npaving near corner 0: a5a5a5 != b4b4b4\npaving near corner 1: a5a5a5 != 979797\npaving near corner 2: a5a5a5 != 7a7a7a\npaving near corner 3: a5a5a5 != 5d5d5d\nexit=1\n"
+    },
+    "cel_cache_key": {
+      "checked_corners": 56,
+      "failures": 4,
+      "exit_code": 1,
+      "cause": "gfx_light_key excludes gfx_cel although the lighting function uses it. The local floor-cache key now includes it.",
+      "log": "floor shading: 56 emitted corner checks, 4 failures\ncel change corner 0: b4b4b4 != c0c0c0\ncel change corner 1: b4b4b4 != c0c0c0\ncel change corner 2: b4b4b4 != c0c0c0\ncel change corner 3: b4b4b4 != c0c0c0\nexit=1\n"
+    },
+    "green_coverage": [
+      "Near/ordinary/return transitions with and without cache",
+      "Grass variation and 2x2 paving contact shadows",
+      "Cold near-cache entry",
+      "Changed ambient light and contact-shadow toggle",
+      "Edited material after world_touched",
+      "Cel-mode change on a warm tile",
+      "Sloped cached terrain in both near and ordinary paths"
+    ]
+  },
+  "limits": [
+    "Tests execute production renderer paths with the Dreamcast C GTE; they do not establish native GPU timing or hardware behavior.",
+    "Floor fixtures inspect actual GPU packet corner colors; intentional color repairs are not claimed to preserve old wrong output.",
+    "The cel fixture proves the cache input contract; no active gameplay caller changing gfx_cel was observed.",
+    "Scene/citizen caller tests record backend boundaries without submitting GPU pixels.",
+    "Matched native world-stage optimization and ordinary gameplay performance must be reported separately."
+  ]
+}
