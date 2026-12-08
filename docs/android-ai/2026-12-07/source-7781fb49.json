@@ -1,0 +1,30 @@
+{
+  "source_commit": "7781fb49dcd6cb33a104c63b404848090c0f8bc2",
+  "source_tree": "672e97e48dc66d4670924165a49d6a8a6cfc6743",
+  "baseline": "38e18acdfa139165798a6388702a8065aeb629b4",
+  "files": {
+    ".github/workflows/build-android.yml": "c09d7754875b5bdf239ac8905fc4941b021f2c47027b4d245a3a43a1bc6dfcb2",
+    "ports/android/README.md": "8d2bed6bffb1a438ccb2ee9f155d2bd77ea53383b7fcd6f063d2ef9663b3e451",
+    "ports/android/app/build.gradle": "60dd3c5763a20e8e2faf658e350b160f0f4c80c9453947deb9ba891726e44810",
+    "ports/android/app/src/main/java/com/bore2/game/HomeCare.java": "57e8915d7ae3b31565b3a277a3566e6bc1bbf12188d3f57e35d39b9625cf54ca",
+    "ports/android/app/src/main/java/com/bore2/game/HomeRoutine.java": "162851e545e0dca5a00596a88cd5778cbb2cb913e7e4ef02f572fd36a20b9968",
+    "ports/android/app/src/main/java/com/bore2/game/HomeRoutineView.java": "21c02c32e52a241a2356bde70b3c98f32c2f2738d470414cc5e9863dd720d186",
+    "ports/android/app/src/main/java/com/bore2/game/IndoorCrowd.java": "8782f11f106273cbe9d1732b8bdeeb5a7c5188a0c6dbc19f294f4357d243a0ad",
+    "ports/android/app/src/main/java/com/bore2/game/InteriorView.java": "1be859d3e7ccb5b1157fb395bb426b349db06a50171eecce4ded7d67839c8065",
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "425ecb68010dc240202338b20e429312e0d08c0f8d70934e9f119db0c36686a9",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentDialogue.java": "206948a3e3bcdeb20d0880892b552593ff9db783e2a8c11c78bf7db0344b33aa",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": "abd99074ff84f13ca70f3af98651f2b8402c8b0fd3ce85903c141d7d2a57523f",
+    "ports/android/test/AIFixture.java": "4d6099d71527411f06d5ffba5c16c6785077a2d29baa14870a2c9e1bc1c762ae",
+    "ports/android/test/HomeCarePriorityTest.java": "86e712ecace612846d329914cdf5b13ed67099e55d1c005f19a72188a45e3bb2",
+    "ports/android/test/HomeRoutineTest.java": "037296fbe5b44f25a23e898910e4005278aaf4c4f88f82050e4e03e4091a87ce",
+    "ports/android/test/HomeRoutineViewTest.java": "e4980cf6fef99ab68189983fc36ddfac71773a7b0a0b037b55d08eb7ac5ee7be",
+    "ports/android/test/IndoorCrowdAllocationBenchmark.java": "29e02ce34dba647040f51caab03de860e14693418ce0007faede546de6df00e4",
+    "ports/android/test/IndoorCrowdTraceTest.java": "79d9ff43ab4f35ccf4f6aaa926287e81f3cac94bacbeae0eac6ca96d093ec59a",
+    "ports/android/test/ResidentDialogueTest.java": "2f986677e015af45c6bd1962b6210c048f3c85e71298d83a5a14f8dfd58da921",
+    "ports/android/test/ResidentScheduleBaseline.java": "ca752ccbde8c8b476a53a15005add1edd154c66b712659d68a00238a7d863c91",
+    "ports/android/test/ResidentScheduleBenchmark.java": "8ea2bf4b824372d84bcb9401c31b06ade030542f3143a29d4a7a2603760bed04",
+    "ports/android/test/ResidentScheduleCacheTest.java": "4f79c6105cbf461277533c17f8544bdfc5923e7c92917b9de962f33b2004e61d",
+    "ports/android/test/ai_fixture.c": "89068b6599bcd12afa203c89a53b9cf3975bf3d18f6da0e73137a0235d269ec8",
+    "ports/android/test/emulator_ai.py": "31e293259cfbfecaf694d555ff51eff7cd78af2acf3b6acd6f8b5c32d5218129"
+  }
+}

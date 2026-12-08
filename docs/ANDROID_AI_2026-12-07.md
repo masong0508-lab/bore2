@@ -151,8 +151,55 @@ python3 ports/android/test/emulator_ai.py
 The script refuses to seed a physical device. Native results and screenshots
 are saved into the normal `BORE2-android-render-evidence` workflow artifact.
 
-### Exact-build status
+### Exact-build results
 
-Host verification and task reviews are complete; integrated review and the
-normal Android APK/API30/API24/API35 gates are pending at this checkpoint.
-Final native outcomes must be recorded against the published source commit.
+The reviewed implementation was published as
+[`7781fb49`](https://github.com/masong0508-lab/bore2/commit/7781fb49dcd6cb33a104c63b404848090c0f8bc2),
+with source tree `672e97e48dc66d4670924165a49d6a8a6cfc6743`.
+The [source manifest](android-ai/2026-12-07/source-7781fb49.json) records the
+changed Android/workflow file hashes. Final review and the separate evidence
+consistency review are complete. The subsequent evidence update changes only
+documentation, not this tested application or workflow.
+
+The [normal Android run](https://github.com/masong0508-lab/bore2/actions/runs/47975513399)
+completed successfully on its first attempt at that exact source commit.
+Runtime checks used x86_64 Android emulators. Physical-phone frame pacing
+and battery use were not measured in this pass.
+
+| Job | Result | Coverage |
+|---|---|---|
+| [Bootstrap](https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147171785589) | PASS | Temurin 17 host regressions, actual APK assembly, packaged soundtrack and native alignment |
+| [Android 11 / API30](https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147172941258) | PASS | Backup/restore, activity waits, rendering, life/economy, music lifecycle, new household AI and renderer-failure recovery |
+| [Android 7 / API24](https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147172941222) | PASS | 4 KiB pages, native loading, world rendering and audio lifecycle |
+| [Android 15 / API35](https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147172941266) | PASS | 16 KiB pages, native loading, world rendering and audio lifecycle |
+
+The installed APK, using the generated Neat roommate Ben Moss, produced these
+observed states after the actual 15-minute Wait crossed an hourly boundary:
+
+| Case | Dirt | Energy | Food | Completed action |
+|---|---:|---:|---:|---|
+| Neat roommate, mild dirt | 0 | 89 | 92 | One chore, no meal |
+| Critical hunger and exhaustion | 33 | 12 | 52 | One meal, no chore |
+| Critical exhaustion, adequate food | 33 | 37 | 92 | Recovery rest, no meal or chore |
+| Roommate working away | 6 | 92 | 92 | No household action |
+
+All four cases passed the player cash, groceries, seven skills, contact and
+reward preservation assertions, while retaining the normal player costs of
+Wait. The home panels showed real intentions; the working case showed the
+actual workplace without a fabricated home plan. The cleaned-home case also
+passed cold reload, checking freshly loaded state and the displayed panel.
+Existing life/economy/reload and AudioTrack/library/lifecycle checks passed
+before the AI fixture; all four renderer-failure cases passed afterward.
+The [CI record](android-ai/2026-12-07/ci-results.json) preserves job IDs,
+artifact metadata and the relevant native PASS evidence.
+
+Download the verified
+[`BORE2-Android-candidate` artifact](https://github.com/masong0508-lab/bore2/actions/runs/47975513399/artifacts/16130306378)
+and extract `BORE2-Android.apk`. The artifact archive SHA-256 is
+`38b3f479a8db1905dc1819bbb756092d509300812547dc7d530e72b0a1c23455`.
+Screenshots, per-case state and UI evidence are in
+[`BORE2-android-render-evidence`](https://github.com/masong0508-lab/bore2/actions/runs/47975513399/artifacts/16131131861).
+This verified APK contains the normal 126-track bank; it is separate from the
+automatically built 127-track integration candidate.
+That separate [integration run](https://github.com/masong0508-lab/bore2/actions/runs/47975513449)
+also completed successfully at the same source commit.

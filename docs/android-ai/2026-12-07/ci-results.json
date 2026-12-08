@@ -1,0 +1,619 @@
+{
+  "source_sha": "7781fb49dcd6cb33a104c63b404848090c0f8bc2",
+  "tested_source_tree": "672e97e48dc66d4670924165a49d6a8a6cfc6743",
+  "recorded_at_utc": "2026-12-08 03:23:25 UTC",
+  "workflow": {
+    "id": 47975513399,
+    "name": "build-android",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "attempt": 1,
+    "created_at": "2026-12-08T03:01:38Z",
+    "updated_at": "2026-12-08T03:20:38Z",
+    "url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399"
+  },
+  "jobs": [
+    {
+      "id": 147171785589,
+      "name": "bootstrap",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147171785589",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Verify window bounds and tile encoding",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Exercise actual BORE 2 world generator through Android bridge",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Test roof footprint union and exact geometry edges",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 10,
+          "name": "Test shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 11,
+          "name": "Test exact street, river and mega-plaza surface routing",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Test generated 3D scene geometry and bounds",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Test world-edge scene origins and walking masks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 15,
+          "name": "Verify mobile life rules and resident geometry (JDK only)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 16,
+          "name": "Keep residents visible during native scene swaps",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 17,
+          "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 18,
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 19,
+          "name": "Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 20,
+          "name": "Set up Android SDK command-line tools",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 21,
+          "name": "Install pinned Android SDK and NDK",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 22,
+          "name": "Assemble playable Android candidate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 23,
+          "name": "Verify the bank inside the APK and render every score",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 24,
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 46,
+          "name": "Post Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 47,
+          "name": "Post Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 48,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 49,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147172941222,
+      "name": "API 24 / 4096-byte pages",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147172941222",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147172941258,
+      "name": "render-qa",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147172941258",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Capture native portrait, orbit and landscape rendering",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 147172941266,
+      "name": "API 35 / 16384-byte pages",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/job/147172941266",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16131131861,
+      "name": "BORE2-android-render-evidence",
+      "size_in_bytes": 1985246,
+      "digest": "sha256:10cce4795326529f2f32cb3a8872d678e7851c32f938700f2ef48fbe88eb0ae0",
+      "expired": false,
+      "expires_at": "2027-03-08T03:01:38Z",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16131131861/zip",
+      "view_url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/artifacts/16131131861"
+    },
+    {
+      "id": 16130306378,
+      "name": "BORE2-Android-candidate",
+      "size_in_bytes": 12797391,
+      "digest": "sha256:38b3f479a8db1905dc1819bbb756092d509300812547dc7d530e72b0a1c23455",
+      "expired": false,
+      "expires_at": "2027-03-08T03:01:38Z",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16130306378/zip",
+      "view_url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/artifacts/16130306378"
+    },
+    {
+      "id": 16129897487,
+      "name": "BORE2-android-api35-page16384-evidence",
+      "size_in_bytes": 1430377,
+      "digest": "sha256:b2b70cdf23085f2325400eb3c7cfa0eb5aad31884ff2279ef9485239cd2c3204",
+      "expired": false,
+      "expires_at": "2027-03-08T03:01:38Z",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16129897487/zip",
+      "view_url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/artifacts/16129897487"
+    },
+    {
+      "id": 16129863017,
+      "name": "BORE2-android-api24-page4096-evidence",
+      "size_in_bytes": 378553,
+      "digest": "sha256:fedcb5127a3196d77a79b4ad8872bffda6d04fde5ef5af6c99b5228cdedff99a",
+      "expired": false,
+      "expires_at": "2027-03-08T03:01:38Z",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16129863017/zip",
+      "view_url": "https://github.com/masong0508-lab/bore2/actions/runs/47975513399/artifacts/16129863017"
+    }
+  ],
+  "api30": {
+    "job_id": 147172941258,
+    "decoded_log_path": "/workspace/scratch/4b6401816633/android-ai/normal-api30-147172941258.log",
+    "ai_scenarios": {
+      "neat-clean": {
+        "passed": true,
+        "reported_state": {
+          "dirt": 0,
+          "energy": 89,
+          "food": 92,
+          "chores": 1,
+          "meals": 0,
+          "last": 1
+        },
+        "exact_pass_line": "2026-12-08T03:17:29.5570581Z Android installed-APK AI neat-clean PASS {'dirt': 0, 'energy': 89, 'food': 92, 'chores': 1, 'meals': 0, 'last': 1}"
+      },
+      "urgent-meal": {
+        "passed": true,
+        "reported_state": {
+          "dirt": 33,
+          "energy": 12,
+          "food": 52,
+          "chores": 0,
+          "meals": 1,
+          "last": 2
+        },
+        "exact_pass_line": "2026-12-08T03:17:49.7958410Z Android installed-APK AI urgent-meal PASS {'dirt': 33, 'energy': 12, 'food': 52, 'chores': 0, 'meals': 1, 'last': 2}"
+      },
+      "urgent-rest": {
+        "passed": true,
+        "reported_state": {
+          "dirt": 33,
+          "energy": 37,
+          "food": 92,
+          "chores": 0,
+          "meals": 0,
+          "last": 3
+        },
+        "exact_pass_line": "2026-12-08T03:18:10.0853395Z Android installed-APK AI urgent-rest PASS {'dirt': 33, 'energy': 37, 'food': 92, 'chores': 0, 'meals': 0, 'last': 3}"
+      },
+      "working-away": {
+        "passed": true,
+        "reported_state": {
+          "dirt": 6,
+          "energy": 92,
+          "food": 92,
+          "chores": 0,
+          "meals": 0,
+          "last": 0
+        },
+        "exact_pass_line": "2026-12-08T03:18:36.1583659Z Android installed-APK AI working-away PASS {'dirt': 6, 'energy': 92, 'food': 92, 'chores': 0, 'meals': 0, 'last': 0}"
+      }
+    },
+    "assertions_covered_by_ai_pass": {
+      "real_ui_wait_minutes": 15,
+      "no_player_funds_or_groceries_consumed": true,
+      "no_unrelated_gameplay_rewards": true,
+      "home_next_intention_and_reason_visible": true,
+      "working_resident_destination_visible_without_fabricated_home_plan": true,
+      "cold_reload_preserves_ai_state_and_visible_counters": true
+    },
+    "assertion_basis": "These checks execute in emulator_ai.py at the recorded source SHA before each scenario emits its PASS line. The neat-clean line is emitted after cold-reload and visible-counter checks. Detailed ai-results.json, fixture/source metadata, state files, screenshots and UI XML are retained in BORE2-android-render-evidence.",
+    "life_pass_markers": [
+      "2026-12-08T03:09:08.4999333Z Android real document-picker export, cancel, corrupt rejection, restore and cold relaunch PASS",
+      "2026-12-08T03:11:16.8666057Z Android actual workplace opening wait, wage preview and separate single paid shift PASS",
+      "2026-12-08T03:11:16.8676693Z Android real UI activity opening wait, cancellation, retained station and paid join PASS",
+      "2026-12-08T03:14:53.2518116Z Android real UI character appearance save and reload PASS",
+      "2026-12-08T03:14:53.2519708Z Android real UI furniture relocation, theme and reload PASS",
+      "2026-12-08T03:14:53.2522272Z Android real UI outdoor step and relaunch PASS",
+      "2026-12-08T03:14:53.2526886Z Android real UI venue counter service and reload PASS",
+      "2026-12-08T03:14:53.2530200Z Android real UI aligned stair transition and upper floor reload PASS",
+      "2026-12-08T03:14:53.2535373Z Android real UI shop purchase, pantry cooking and mattress recovery PASS",
+      "2026-12-08T03:14:53.2539359Z Android real UI cleaning, time cost and home care reload PASS",
+      "2026-12-08T03:15:45.8922621Z Android real UI hire, paid shift, employer reload and daily limit PASS",
+      "2026-12-08T03:15:45.8927761Z Android real UI short wait, cancel, costs, no rewards and reload PASS",
+      "2026-12-08T03:15:45.8932071Z Android real UI midnight wait preview matches clamped needs and partial rent payment PASS",
+      "2026-12-08T03:15:45.8936761Z Android real UI rent/travel/sleep/cooking/relaunch PASS"
+    ],
+    "renderer_pass_line": "2026-12-08T03:11:32.9520797Z Native Android renderer portrait/orbit/landscape/return regression passed",
+    "music_pass_line": "2026-12-08T03:16:42.9199050Z Android sequenced music, actual AudioTrack progress, all library ranges and lifecycle PASS {'bank_count': 126, 'archive_count': 74, 'first': (89088, 87840, 1328, 0), 'archive_first': (89088, 85888, 1027, 0), 'archive_last': (89088, 85888, 895, 0), 'public_last_id': 51, 'public_last': (89088, 85888, 386, 0), 'resumed': (267264, 90768, 2298, 0), 'rotated': (534528, 357216, 1409, 0), 'restored': (89088, 87840, 218, 0), 'volume': 31, 'background_paused': True, 'life_save_unchanged': True}",
+    "gl_failure_pass_markers": [
+      "2026-12-08T03:19:02.4155877Z Android GL failure fallback PASS shader",
+      "2026-12-08T03:19:28.5103514Z Android GL failure fallback PASS link",
+      "2026-12-08T03:19:54.5874537Z Android GL failure fallback PASS egl",
+      "2026-12-08T03:20:32.3432061Z Android GL failure fallback PASS surface"
+    ]
+  },
+  "compatibility": [
+    {
+      "job_id": 147172941222,
+      "log_path": "/workspace/scratch/4b6401816633/android-ai/normal-api24-147172941222.log",
+      "result": "PASS",
+      "scope": "native scene, sequenced AudioTrack, background/foreground",
+      "device": {
+        "api_level": 24,
+        "page_size_bytes": 4096,
+        "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+        "abi": "x86_64",
+        "runtime_16kb_pages": false,
+        "audio_focus_api": "legacy"
+      },
+      "viewport_read_errors": [],
+      "orbit_changed_fraction": 0.71,
+      "bank_count": 126,
+      "archive_count": 74,
+      "background_paused": true,
+      "initial_progress": [
+        [
+          356352,
+          353505,
+          815,
+          0
+        ],
+        [
+          445440,
+          442411,
+          3195,
+          0
+        ]
+      ],
+      "resumed_progress": [
+        [
+          534528,
+          71971,
+          2499,
+          0
+        ],
+        [
+          623616,
+          160876,
+          1652,
+          0
+        ]
+      ],
+      "exact_pass_line": "2026-12-08T03:06:31.2340430Z Android compatibility PASS {\"result\": \"PASS\", \"phase\": \"complete\", \"scope\": \"native scene, sequenced AudioTrack, background/foreground\", \"device\": {\"expected_api\": \"24\", \"expected_page_size\": \"4096\", \"api_raw\": \"24\", \"abi\": \"x86_64\", \"fingerprint\": \"Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys\", \"page_size_raw\": \"4096\", \"page_size_source\": \"AT_PAGESZ in /proc/self/auxv\", \"auxv_hex\": \"21000000000000000060145aff7f00001000000000000000fdfb8a17000000000600000000000000001000000000000011000000000000006400000000000000030000000000000040b00f67d17900000400000000000000380000000000000005000000000000000900000000000000070000000000000000800167d1790000080000000000000000000000000000000900000000000000f0f80f67d17900000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d007000000000000170000000000000000000000000000001900000000000000a9a1105aff7f00001f00000000000000e9af105aff7f00000f00000000000000b9a1105aff7f000000000000000000000000000000000000\", \"getconf_error\": \"Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.\", \"api_level\": 24, \"page_size_bytes\": 4096, \"runtime_16kb_pages\": false, \"audio_focus_api\": \"legacy\"}, \"pid\": 3228, \"viewport_read_errors\": [], \"baseline_viewport\": [0, 24, 320, 393], \"orbit_viewport\": [0, 24, 320, 393], \"orbit_changed_fraction\": 0.71, \"initial_progress\": [[356352, 353505, 815, 0], [445440, 442411, 3195, 0]], \"bank_count\": 126, \"archive_count\": 74, \"background_paused\": true, \"resumed_progress\": [[534528, 71971, 2499, 0], [623616, 160876, 1652, 0]]}"
+    },
+    {
+      "job_id": 147172941266,
+      "log_path": "/workspace/scratch/4b6401816633/android-ai/normal-api35-147172941266.log",
+      "result": "PASS",
+      "scope": "native scene, sequenced AudioTrack, background/foreground",
+      "device": {
+        "api_level": 35,
+        "page_size_bytes": 16384,
+        "page_size_source": "getconf PAGE_SIZE",
+        "abi": "x86_64",
+        "runtime_16kb_pages": true,
+        "audio_focus_api": "AudioFocusRequest"
+      },
+      "viewport_read_errors": [],
+      "orbit_changed_fraction": 0.7108,
+      "bank_count": 126,
+      "archive_count": 74,
+      "background_paused": true,
+      "initial_progress": [
+        [
+          623616,
+          621751,
+          1652,
+          0
+        ],
+        [
+          712704,
+          709716,
+          1930,
+          0
+        ]
+      ],
+      "resumed_progress": [
+        [
+          801792,
+          76969,
+          3032,
+          0
+        ],
+        [
+          890880,
+          165933,
+          2412,
+          0
+        ]
+      ],
+      "exact_pass_line": "2026-12-08T03:06:30.1882871Z Android compatibility PASS {\"result\": \"PASS\", \"phase\": \"complete\", \"scope\": \"native scene, sequenced AudioTrack, background/foreground\", \"device\": {\"expected_api\": \"35\", \"expected_page_size\": \"16384\", \"api_raw\": \"35\", \"abi\": \"x86_64\", \"fingerprint\": \"google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys\", \"page_size_raw\": \"16384\", \"page_size_source\": \"getconf PAGE_SIZE\", \"api_level\": 35, \"page_size_bytes\": 16384, \"runtime_16kb_pages\": true, \"audio_focus_api\": \"AudioFocusRequest\"}, \"pid\": 2919, \"viewport_read_errors\": [], \"baseline_viewport\": [0, 24, 320, 379], \"orbit_viewport\": [0, 24, 320, 379], \"orbit_changed_fraction\": 0.7108, \"initial_progress\": [[623616, 621751, 1652, 0], [712704, 709716, 1930, 0]], \"bank_count\": 126, \"archive_count\": 74, \"background_paused\": true, \"resumed_progress\": [[801792, 76969, 3032, 0], [890880, 165933, 2412, 0]]}"
+    }
+  ],
+  "limitations": [
+    "Native evidence uses x86_64 Android emulators, not a physical phone.",
+    "Host CPU/allocation benchmarks are separate and are not Android FPS measurements."
+  ],
+  "monitoring": {
+    "workflow_reruns": 0,
+    "repository_mutations": 0,
+    "live_log_attempt": "One in-progress API30 log request returned404 BlobNotFound; completed log fetched after success."
+  },
+  "decoded_logs": [
+    {
+      "path": "/workspace/scratch/4b6401816633/android-ai/normal-api30-147172941258.log",
+      "bytes": 75591,
+      "sha256": "f185cb869f260f401cf0f4b0fce308d6cb08338a29b3ee823d7919a423e20b72"
+    },
+    {
+      "path": "/workspace/scratch/4b6401816633/android-ai/normal-api24-147172941222.log",
+      "bytes": 46660,
+      "sha256": "bb36413da595df1caf16e34b9b7b19cdf97af58b708225c9416585a8f432f3df"
+    },
+    {
+      "path": "/workspace/scratch/4b6401816633/android-ai/normal-api35-147172941266.log",
+      "bytes": 52665,
+      "sha256": "aae15b732c0f7da94f2cf2a56cc8192c4d57d7538b2d4c58ef9b2c2cf5ee0386"
+    }
+  ]
+}

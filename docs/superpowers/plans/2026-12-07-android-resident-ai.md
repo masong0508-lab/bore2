@@ -54,5 +54,5 @@
 - [x] Display the current intention/reason and use it in the roommate's day dialogue; distinguish last completed work from next intention.
 - [x] Add one native household fixture checking real UI clock advance, need/cleanliness changes, player resources, visible plan and reload.
 - [x] Integrate new pure Java regressions into the normal workflow and run the relevant host suite locally with Java 17 source/target syntax; the installed compiler lacks `ct.sym`, so exact Java 17 API validation uses the workflow's Temurin 17 JDK.
-- [ ] Independently review changed code, fix concrete findings, then publish to main and verify normal Android build/API30/API24/API35 results.
-- [ ] Record source, benchmark conditions, exact results, APK artifact and remaining limitations.
+- [x] Independently review changed code, fix concrete findings, then publish to main and verify normal Android build/API30/API24/API35 results.
+- [x] Record source, benchmark conditions, exact results, APK artifact and remaining limitations. Published code `7781fb49`; normal Android run `47975513399` passed all four jobs on attempt 1. See `docs/ANDROID_AI_2026-12-07.md` and its retained source/CI records.
