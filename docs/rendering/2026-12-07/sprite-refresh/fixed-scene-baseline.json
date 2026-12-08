@@ -1,0 +1,329 @@
+{
+  "endpoints": [
+    {
+      "endpoint": 3600,
+      "ram_sha256": "f22ccf0c746fca0f5988ded234b6398cc9bb53ab8eaf7ea5020d201c38e2b092",
+      "state": {
+        "state": 3,
+        "wsalt": 1592594996,
+        "wseed": 1592594996,
+        "bm_gen": 9,
+        "world_zone": 3,
+        "world_wbx": 415,
+        "world_wby": 473,
+        "world_view_lvl": 0,
+        "clock_min": 495,
+        "clock_day": 0,
+        "nsims": 3,
+        "player": 0,
+        "cam_fx": 12672,
+        "cam_fy": -738,
+        "cam_fz": -11904,
+        "cam_yaw": 2600,
+        "cam_pitch": 380,
+        "cam_dist": 700,
+        "cam_view": 0,
+        "world_detail_r": 10,
+        "world_item_r": 10,
+        "nc_loose": 0,
+        "far_view": 2,
+        "far_trees": 1,
+        "far_detail": 1,
+        "far_lite": 0,
+        "gfx_focal": 260
+      },
+      "raw_state_sha256": {
+        "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+        "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+        "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+        "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+        "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+        "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+      },
+      "raw_state_sizes": {
+        "cam": 56,
+        "lifeMap": 6480,
+        "floorMap": 6400,
+        "wallMap": 6400,
+        "roofH": 10206,
+        "opt": 49
+      },
+      "counters": {
+        "dbg_life_n": 249,
+        "dbg_sum_cpu": 461960,
+        "dbg_sum_part": [
+          20557,
+          19485,
+          327365,
+          54601,
+          3744,
+          20490
+        ],
+        "dbg_sum_w": [
+          143038,
+          4168,
+          7494,
+          4357,
+          18367,
+          19246,
+          446,
+          0
+        ],
+        "dbg_sum_prof": [
+          77224,
+          38942,
+          0,
+          139836,
+          27065,
+          19192,
+          1819,
+          7451
+        ],
+        "dbg_sum_pn": [
+          59053,
+          23696,
+          0,
+          62252,
+          26096,
+          16784,
+          627,
+          7619
+        ],
+        "dbg_sum_far": [
+          9630,
+          5746,
+          132348,
+          12861,
+          14802,
+          0
+        ],
+        "dbg_sum_shed": 0,
+        "dbg_sum_r": 2490,
+        "gfx_profn_last": [
+          258,
+          99,
+          0,
+          232,
+          84,
+          73,
+          0,
+          14
+        ],
+        "dbg_gw": [
+          10,
+          0,
+          1
+        ],
+        "gfx_peak_bytes": 57500,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "dbg_sum_lg": [
+          6493,
+          3916,
+          2118,
+          450
+        ],
+        "dbg_sum_ppl": [
+          22174,
+          1194,
+          28594,
+          3318
+        ]
+      }
+    },
+    {
+      "endpoint": 4800,
+      "ram_sha256": "4a1ad8709d7df5afea4741bb37a4548f0554536d76c0133436081dd3389df7b2",
+      "state": {
+        "state": 3,
+        "wsalt": 1592594996,
+        "wseed": 1592594996,
+        "bm_gen": 9,
+        "world_zone": 3,
+        "world_wbx": 415,
+        "world_wby": 473,
+        "world_view_lvl": 0,
+        "clock_min": 495,
+        "clock_day": 0,
+        "nsims": 3,
+        "player": 0,
+        "cam_fx": 12672,
+        "cam_fy": -738,
+        "cam_fz": -11904,
+        "cam_yaw": 2600,
+        "cam_pitch": 380,
+        "cam_dist": 700,
+        "cam_view": 0,
+        "world_detail_r": 10,
+        "world_item_r": 10,
+        "nc_loose": 0,
+        "far_view": 2,
+        "far_trees": 1,
+        "far_detail": 1,
+        "far_lite": 0,
+        "gfx_focal": 260
+      },
+      "raw_state_sha256": {
+        "cam": "e8ed32bd55a136bd7262c0a4bf50052c1a926d9d96ac50eb2d3860218a5844cc",
+        "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+        "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+        "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c",
+        "roofH": "b01e8b7b10c2e7e2e048239658513f945566b0a7db2d24fef3a3e0f5ca9769df",
+        "opt": "63eda565f03325031e7101b18b675fa3ee41a3d2ada8c44802ac73bf7df4c700"
+      },
+      "raw_state_sizes": {
+        "cam": 56,
+        "lifeMap": 6480,
+        "floorMap": 6400,
+        "wallMap": 6400,
+        "roofH": 10206,
+        "opt": 49
+      },
+      "counters": {
+        "dbg_life_n": 421,
+        "dbg_sum_cpu": 753191,
+        "dbg_sum_part": [
+          33113,
+          31697,
+          557269,
+          95503,
+          7514,
+          35176
+        ],
+        "dbg_sum_w": [
+          246911,
+          7172,
+          11289,
+          7284,
+          23463,
+          33980,
+          761,
+          0
+        ],
+        "dbg_sum_prof": [
+          134342,
+          67031,
+          0,
+          228566,
+          46244,
+          35956,
+          1819,
+          13225
+        ],
+        "dbg_sum_pn": [
+          103429,
+          40724,
+          0,
+          102156,
+          44837,
+          29340,
+          627,
+          11667
+        ],
+        "dbg_sum_far": [
+          16510,
+          9874,
+          224884,
+          21977,
+          26326,
+          0
+        ],
+        "dbg_sum_shed": 0,
+        "dbg_sum_r": 4210,
+        "gfx_profn_last": [
+          258,
+          99,
+          0,
+          232,
+          84,
+          73,
+          0,
+          14
+        ],
+        "dbg_gw": [
+          18,
+          0,
+          1
+        ],
+        "gfx_peak_bytes": 57500,
+        "dbg_pk_ovf": 0,
+        "dbg_pk_ovf_n": 0,
+        "dbg_sum_lg": [
+          6493,
+          3916,
+          2118,
+          450
+        ],
+        "dbg_sum_ppl": [
+          39743,
+          1194,
+          48841,
+          6070
+        ]
+      }
+    }
+  ],
+  "interval_draws": 172,
+  "per_draw": {
+    "dbg_sum_cpu": 1693.203488372093,
+    "dbg_sum_part": [
+      73.0,
+      71.0,
+      1336.6511627906978,
+      237.80232558139534,
+      21.91860465116279,
+      85.38372093023256
+    ],
+    "dbg_sum_w": [
+      603.9127906976744,
+      17.46511627906977,
+      22.063953488372093,
+      17.017441860465116,
+      29.627906976744185,
+      85.66279069767442,
+      1.8313953488372092,
+      0.0
+    ],
+    "dbg_sum_prof": [
+      332.0813953488372,
+      163.3081395348837,
+      0.0,
+      515.8720930232558,
+      111.50581395348837,
+      97.46511627906976,
+      0.0,
+      33.56976744186046
+    ],
+    "dbg_sum_pn": [
+      258.0,
+      99.0,
+      0.0,
+      232.0,
+      108.95930232558139,
+      73.0,
+      0.0,
+      23.53488372093023
+    ],
+    "dbg_sum_far": [
+      40.0,
+      24.0,
+      538.0,
+      53.0,
+      67.0,
+      0.0
+    ],
+    "dbg_sum_shed": 0.0,
+    "dbg_sum_r": 10.0,
+    "dbg_sum_ppl": [
+      102.1453488372093,
+      0.0,
+      117.71511627906976,
+      16.0
+    ]
+  },
+  "state_equal": true,
+  "raw_state_equal": true,
+  "pc_profile": {
+    "enabled": false
+  }
+}

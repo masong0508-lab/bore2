@@ -505,6 +505,15 @@ static void draw_sims(void) {
 #ifdef AUTO_CITY
     { extern int dbg_sum_ppl[4]; dbg_sum_ppl[2] -= hb_now(); }
 #endif
+    /* Prepare each pose once, then pin every visible household image before
+     * any refresh can allocate its VRAM. Pick the greatest visible error;
+     * equal priorities rotate so a missing/failed low slot cannot own every
+     * refresh. Submission order and the one-refresh budget stay unchanged. */
+    static VECTOR hh_pos[MAX_SIMS]; static int hh_dist[MAX_SIMS], hh_scores[MAX_SIMS];
+    static u8 hh_retry[MAX_SIMS];
+    static int hh_fr, hh_used, hh_skip, hh_next;
+    unsigned hh_visible = 0, hh_far = 0;
+    int hh_vehicle = -1;
     for (int i = 0; i < nsims; i++) {
         Sim *s = &sims[i];
         { Gait *g_ = &s->gait; int tg_ = g_->sleep ? 4096 : 0; g_->lie += CLAMP(tg_ - g_->lie, -170, 170); }   // lying down and getting up take about a second: lie follows where sleep is heading (voxel.c works the pose out from it)
@@ -512,7 +521,7 @@ static void draw_sims(void) {
         if (!gfx_visible(s->x, -110 - s->lvl * WALL_FULL - (s->lvl ? 0 : world_gh(s->x, s->z)), s->z, 150)) {
             /* A car's body can still be on screen when its driver's tiny
              * culling sphere is outside. The model has its own full bounds. */
-            if(i==player&&veh_on){extern int items_veh_open;items_veh_open=1;items_draw_vehicle(s->x,s->z,s->yaw,-s->lvl*WALL_FULL,veh_on-1,veh_colour(veh_on-1),veh_wph);items_veh_open=0;}
+            if (i == player && veh_on) hh_vehicle = i;
             continue;
         }
         VECTOR p; setVector(&p, s->x, 0, s->z);
@@ -545,21 +554,48 @@ static void draw_sims(void) {
         default:break;
         }
         p.vy -= s->lvl * WALL_FULL + (s->lvl ? 0 : world_gh(s->x, s->z));
+        hh_pos[i] = p; hh_visible |= 1u << i;
+        int edx = s->x - cam.eye.vx, edy = -110 - s->lvl * WALL_FULL - cam.eye.vy, edz = s->z - cam.eye.vz;
+        hh_dist[i] = edx * edx + edy * edy + edz * edz;
+        int fdx = s->x - cam.at.vx, fdz = s->z - cam.at.vz;
+        if (i != player && (fdx * fdx + fdz * fdz > 2 * TILE * 2 * TILE || hh_dist[i] > 800 * 800)) {
+            hh_far |= 1u << i;
+            hh_scores[i] = crowd_sprite_score_of(CROWD_MAX + i, &p, s->yaw, &s->gait);
+        }
+    }
+    int hh_tick = hh_visible && hh_fr != frame;
+    if (hh_tick) { hh_fr = frame; hh_used = 0; hh_skip++; }
+    int hh_room = gfx_last_cpu + crowd_render_hb + 30 < 522 || (gfx_last_cpu > 540 && gfx_last_cpu + crowd_render_hb + 30 < 785);
+    int hh_best = -1, hh_score = 5;
+    if (!hh_used && (hh_room || hh_skip >= 6)) {
+        /* An image that cannot be rendered keeps its visible model fallback.
+         * Back off for one household round of opportunities so its missing-
+         * image score cannot indefinitely outrank everyone else's turns. */
+        if (hh_tick) for (int i = 0; i < MAX_SIMS; i++) if (hh_retry[i]) hh_retry[i]--;
+        for (int k = 0; k < MAX_SIMS; k++) {
+            int i = (hh_next + k) % MAX_SIMS;
+            if ((hh_far & (1u << i)) && !hh_retry[i] && hh_scores[i] > hh_score) {
+                hh_best = i; hh_score = hh_scores[i];
+            }
+        }
+    }
+    for (int i = 0; i < nsims; i++) {
+        if (!(hh_visible & (1u << i))) {
+            if (i == hh_vehicle) { Sim *s = &sims[i]; extern int items_veh_open; items_veh_open = 1; items_draw_vehicle(s->x,s->z,s->yaw,-s->lvl*WALL_FULL,veh_on-1,veh_colour(veh_on-1),veh_wph); items_veh_open = 0; }
+            continue;
+        }
+        Sim *s = &sims[i]; VECTOR p = hh_pos[i];
         {   // far from where you are looking: the same person at half the voxel resolution (the crowd model); close up, the full model
-            int fdx = s->x - cam.at.vx, fdz = s->z - cam.at.vz;
             PROF_BEGIN();
-            int edx = s->x - cam.eye.vx, edy = -110 - s->lvl * WALL_FULL - cam.eye.vy, edz = s->z - cam.eye.vz;
             // further off: the same full model as a sprite, rendered again when it has changed enough (one a frame for the household)
             // (the household, not you: a sprite unless it would stand over 90 px tall, where a sprite cell would be too big)
-            int far = i != player && (fdx * fdx + fdz * fdz > 2 * TILE * 2 * TILE || edx * edx + edy * edy + edz * edz > 800 * 800);
+            int far = (hh_far >> i) & 1;
             // (a render is a whole model drawn: only when the last frame left the time for one, or every 6th frame anyway)
-            static int hh_fr, hh_used, hh_skip; if (hh_fr != frame) { hh_fr = frame; hh_used = 0; hh_skip++; }
             int drawn = 0;
-            if (far) { int id = CROWD_MAX + i, room = gfx_last_cpu + crowd_render_hb + 30 < 522 || (gfx_last_cpu > 540 && gfx_last_cpu + crowd_render_hb + 30 < 785);
-                       int want = !hh_used && crowd_sprite_score_of(id, &p, s->yaw, &s->gait) > 5 && (room || hh_skip >= 6);
+            if (far) { int id = CROWD_MAX + i, want = i == hh_best, rendered = crowd_renders;
                        drawn = crowd_sprite_of(id, &s->bore, &p, s->yaw, &s->gait, want);
-                       if (want) { hh_used = 1; hh_skip = 0; } }
-            if (!drawn && cam_view != 2 && i < MAX_SIMS && (i == player ? cam_dist > 2200 && !veh_on : edx * edx + edy * edy + edz * edz > 800 * 800)) {   // (zoomed out, or a housemate a little way off: the crowd model, a sixth of the quads)
+                       if (want) { hh_used = 1; hh_skip = 0; hh_next = (i + 1) % MAX_SIMS; hh_retry[i] = crowd_renders == rendered ? MAX_SIMS : 0; } }
+            if (!drawn && cam_view != 2 && i < MAX_SIMS && (i == player ? cam_dist > 2200 && !veh_on : hh_dist[i] > 800 * 800)) {   // (zoomed out, or a housemate a little way off: the crowd model, a sixth of the quads)
                 static LodBore hl[MAX_SIMS]; static int hl_fr[MAX_SIMS];
                 if (!hl_fr[i] || frame - hl_fr[i] > 120 || frame < hl_fr[i]) { voxel_lod_build(&s->bore, &hl[i]); hl_fr[i] = frame ? frame : 1; }
                 voxel_draw_lod(&hl[i], &p, i == player && on_board && !skate_bailing() ? skate_body_yaw(s->yaw) : s->yaw, &s->gait); drawn = 2; }

@@ -4,20 +4,26 @@
 
 **Rendering continuity repairs (2026-12-06):** [Seven reproduced fixes across PS1/Dreamcast, DS/DSi and Android, including a PS1 startup memory collision, with native captures and regression results](docs/RENDER_CONTINUITY_2026-12-06.md).
 
+**Sprite refresh recovery (2026-12-07):** [Household turn priority, complete sprite-image updates, recovered verification records and measured PS1 limits](docs/SPRITE_REFRESH_RECOVERY_2026-12-07.md).
+
 **PS1 recursive-stack reduction (2026-12-06):** Near-renderer recursive frames shrink from 424 to 128 bytes while preserving depth-eight detail and 576 exact GPU packet streams. Native taxi and normal boot pass with the packed roof cache and strengthened 16 KiB memory gate. The subsequent combined-source CI replay measured 12.60 emulated FPS; this is a memory-safety repair, not a frame-rate improvement. [Original validation record](docs/evidence/ps1-stack-lifetime-2026-12-06.json) · [Combined-source traversal](docs/rendering/2026-12-06/ps1-combined-stream-results.json).
 
 
 The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by the GBA game's own buildLook), the items
-(the GBA's textured boxes), the 40x40 lots, 103 wallpapers and all 33 jukebox songs are on the disc.
+(the GBA's textured boxes), the 40x40 lots, 103 wallpapers and the default 126-track soundtrack are included in normal builds.
 
 ## Play it
-**[disc/BORE2.chd](disc/BORE2.chd)**: the whole game in one file (about 4 MB, every song included). Download it and open it in
+**Current PS1 download:** open [the PS1 build workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build.yml),
+choose the latest successful run on `main`, and download **BORE2_chd** under Artifacts. Unzip it and open `BORE2.chd` in
 DuckStation (File > Start File). Turn on *Settings > Console > Enable 8MB RAM* for the bigger world: the game finds the extra RAM
 by itself, and still runs on a normal 2 MB PlayStation.
 
 For a real PlayStation or PCSX-ReARMed, burn or open `bore2.cue` + `bore2.bin` from `cmake --build build --target iso`.
-Every push to GitHub builds both: open Actions, the newest green run, and download **BORE2_chd** or **bore2_disc** under Artifacts.
+The same successful workflow publishes **bore2_disc** for that CUE/BIN set. Check the run's commit against the change you want to play.
 The run also uploads **BORE2-base** (no packs), **BORE2-full** (every pack) and **BORE2-packs** (one .ppf for each pack; they go on in any order). The EXPANSIONS shelf has a page for every pack, with five goals each.
+
+The checked-in [disc/BORE2.chd](disc/BORE2.chd) is a historical snapshot last rebuilt in `ccdc33d` on October 27, 2026.
+Source changes do not replace that file automatically; use the successful workflow artifacts for subsequent fixes and content.
 
 STORY MODE opens PICK A WORLD: RANDOM WORLD (fresh dice), three set worlds (MAPLE SHORES, SUNNY HOLLOW, PINE BAY: the same map every
 time, the capital named for the world), CREATE A WORLD (its own screen: pick the LIFE (SAN BOREAS, CASTAWAY or RAGS TO RICHES), the LAND (MAINLAND, ISLANDS, ONE BIG ISLAND, CONTINENT, LAKES), SEA level, CLIMATE (desert to jungle), HILLS (flat to mountains), the CAPITAL SIZE (tiny to giant), how many CITIES (0-8), TOWNS (0-20) and VILLAGES (0-32), up to 61 places, PEOPLE (few to PACKED: up to 1,748 households, twice the usual 874), HOUSEHOLDS (small to huge families), how built up, the capital's name and the map number; for a castaway, the island's SIZE, COAST, JUNGLE and HILLS too. The map redraws as you turn each dial; SQUARE is SURPRISE ME, START plays. Saves keep the dials: version 9), CASTAWAY ISLAND (the family begins

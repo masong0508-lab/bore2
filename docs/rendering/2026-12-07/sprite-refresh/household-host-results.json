@@ -1,0 +1,92 @@
+{
+  "baseline": "f31388f32dccb4426a564de6cf6aef98b851dece",
+  "source_before_sha256": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f",
+  "source_after_sha256": "490efe27484d0ff8b4b95b9c3c2ee5a5d9e6667b130377b19232531a7bd64210",
+  "fixture_sha256": "f0c061b93bfa68582513aec4a2ae0216e032cd28ad9313fb3362d0ff8718f858",
+  "runs": {
+    "before": {
+      "turn": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: small low-index error beat a badly turned later housemate\nhousehold refresh FAIL: not every far housemate was scored exactly once\n"
+      },
+      "equal": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\nhousehold refresh FAIL: equal-priority housemate starved behind a lower slot\n"
+      },
+      "forced": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: forced refresh ignored staleness priority\n"
+      },
+      "failed": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: failed first image monopolized the next equal-priority opportunity\nhousehold refresh FAIL: failed refresh removed the ordinary visible model fallback\n"
+      },
+      "blocked": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: repeatedly failed first images starved a valid turning sprite\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\n"
+      },
+      "blocked_slow": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: repeatedly failed first images starved a valid turning sprite\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\n"
+      },
+      "blocked_cached": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: a failed refresh returning its old cached image was mistaken for a successful refresh\n"
+      },
+      "eligibility": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: player, near, away, upstairs or culled Sim took a refresh\nhousehold refresh FAIL: eligibility and scoring differ\n"
+      },
+      "pose": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\nhousehold refresh FAIL: score and submission use different prepared anchors\nhousehold refresh FAIL: pose changed between score and submission\nhousehold refresh FAIL: score and submission use different prepared anchors\nhousehold refresh FAIL: pose changed between score and submission\nhousehold refresh FAIL: seat/swim priority used the wrong ground height\n"
+      },
+      "vehicle": {
+        "exit_code": 1,
+        "output": "household refresh FAIL: refresh started before every visible household image was pinned\n"
+      }
+    },
+    "after": {
+      "turn": {
+        "exit_code": 0,
+        "output": "Household turn: 1 refresh attempts across 1 scene calls PASS\n"
+      },
+      "equal": {
+        "exit_code": 0,
+        "output": "Household equal: 14 refresh attempts across 14 scene calls PASS\n"
+      },
+      "forced": {
+        "exit_code": 0,
+        "output": "Household forced: 2 refresh attempts across 24 scene calls PASS\n"
+      },
+      "failed": {
+        "exit_code": 0,
+        "output": "Household failed: 2 refresh attempts across 2 scene calls PASS\n"
+      },
+      "blocked": {
+        "exit_code": 0,
+        "output": "Household blocked: 13 refresh attempts across 23 scene calls PASS\n"
+      },
+      "blocked_slow": {
+        "exit_code": 0,
+        "output": "Household blocked_slow: 13 refresh attempts across 138 scene calls PASS\n"
+      },
+      "blocked_cached": {
+        "exit_code": 0,
+        "output": "Household blocked_cached: 2 refresh attempts across 2 scene calls PASS\n"
+      },
+      "eligibility": {
+        "exit_code": 0,
+        "output": "Household eligibility: 2 refresh attempts across 3 scene calls PASS\n"
+      },
+      "pose": {
+        "exit_code": 0,
+        "output": "Household pose: 1 refresh attempts across 1 scene calls PASS\n"
+      },
+      "vehicle": {
+        "exit_code": 0,
+        "output": "Household vehicle: 1 refresh attempts across 1 scene calls PASS\n"
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+turn: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: small low-index error beat a badly turned later housemate
+household refresh FAIL: not every far housemate was scored exactly once
+
+equal: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+household refresh FAIL: equal-priority housemate starved behind a lower slot
+
+forced: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: forced refresh ignored staleness priority
+
+failed: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: failed first image monopolized the next equal-priority opportunity
+household refresh FAIL: failed refresh removed the ordinary visible model fallback
+
+blocked: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: repeatedly failed first images starved a valid turning sprite
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+
+blocked_slow: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: repeatedly failed first images starved a valid turning sprite
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+
+blocked_cached: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: a failed refresh returning its old cached image was mistaken for a successful refresh
+
+eligibility: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: player, near, away, upstairs or culled Sim took a refresh
+household refresh FAIL: eligibility and scoring differ
+
+pose: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned
+household refresh FAIL: score and submission use different prepared anchors
+household refresh FAIL: pose changed between score and submission
+household refresh FAIL: score and submission use different prepared anchors
+household refresh FAIL: pose changed between score and submission
+household refresh FAIL: seat/swim priority used the wrong ground height
+
+vehicle: exit 1
+household refresh FAIL: refresh started before every visible household image was pinned

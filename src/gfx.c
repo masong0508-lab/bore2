@@ -834,6 +834,8 @@ void gfx_text_box_raw(int style, int x, int y, int w, int h, int flags, const ch
 // redrawn. Each render is a small display list of its own, queued to the GPU at once: it runs before this frame's scene
 // (the scene is queued at the flip), so the scene's sprite quads always find the fresh pixels.
 static u32 *imp_ot, *imp_keep_ot; static int imp_keep_max, imp_keep_base, imp_scaled;
+static char *imp_keep_pk;
+static int imp_keep_prims, imp_keep_prim_count, imp_keep_overflow;
 #define IMP_OT 128
 #ifndef IMP_MASK
 #define IMP_MASK 1
@@ -842,9 +844,11 @@ static u32 *imp_ot, *imp_keep_ot; static int imp_keep_max, imp_keep_base, imp_sc
 #define IMP_FILL 0
 #endif
 int gfx_imp_begin(int cx, int cy, int cw, int ch, int ox, int oy, int zmid, int hscale) {
+    imp_keep_pk = gfx_pk_next; imp_keep_prims = gfx_frame_prims;
+    imp_keep_prim_count = gfx_prim_count; imp_keep_overflow = gfx_overflow;
     u32 *ot = (u32 *)gfx_alloc(IMP_OT * 4); if (!ot) return 0;
     u32 *hd = (u32 *)gfx_alloc(10 * 4); u32 *tl = (u32 *)gfx_alloc(3 * 4);
-    if (!hd || !tl) return 0;
+    if (!hd || !tl) { gfx_pk_next = imp_keep_pk; return 0; }
     ClearOTagR(ot, IMP_OT);
     // the head (drawn first): draw mode, the cell as the drawing area, the offset that puts the person into it; the cell
     // cleared to 0 (see-through) by a plain rectangle (a FILL would round its x to 16 and wipe a neighbour cell); then set-mask
@@ -866,10 +870,19 @@ int gfx_imp_begin(int cx, int cy, int cw, int ch, int ox, int oy, int zmid, int 
     if (imp_scaled) gte_SetGeomScreen((gfx_focal * hscale) >> 12);
     return 1;
 }
-void gfx_imp_end(void) {
+int gfx_imp_end(void) {
     if (imp_scaled) gte_SetGeomScreen(gfx_focal);
     gfx_ot_cur = imp_keep_ot; gfx_ot_max = imp_keep_max; gfx_zbase = imp_keep_base;
+    /* A partial model must not clear/replace the cached image. The GPU
+     * has not seen this list yet, so reclaim its packets for the ordinary
+     * scene fallback and retain the allocation-failure diagnostics. */
+    if (gfx_overflow != imp_keep_overflow) {
+        gfx_pk_next = imp_keep_pk; gfx_frame_prims = imp_keep_prims;
+        gfx_prim_count = imp_keep_prim_count;
+        return 0;
+    }
     DrawOTag(imp_ot + IMP_OT - 1);
+    return 1;
 }
 // the sprite: cell (cx,cy) texels (tw x th) shown at screen (x,y) w x h, at depth otz; dx = a shear of the top edge (a sway)
 void gfx_imp_sprite(int cx, int cy, int tw, int th, int x, int y, int w, int h, int otz, int dx) {

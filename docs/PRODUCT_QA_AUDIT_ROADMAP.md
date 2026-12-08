@@ -4,6 +4,14 @@ Established 2026-11-21. Companion to [OPEN_WORLD_LIFE_SIM_ROADMAP.md](OPEN_WORLD
 
 **Important:** this initial register comes from repository documentation and a general audit methodology. It is **not a fresh emulator playthrough**, static analyzer result, measured benchmark, or source-level proof. Older notes sometimes describe bugs that newer notes mark fixed. Every claimed present-day bug needs a reproduction on a named commit.
 
+## Sprite scheduling and incomplete-image recovery — 2026-12-07
+
+The [sprite refresh recovery pass](SPRITE_REFRESH_RECOVERY_2026-12-07.md) reproduces and repairs household turn starvation, late household cache pins, repeatedly failing missing images monopolizing refresh, unrendered relocated cells remaining valid, and partial body images being submitted after packet exhaustion. The shared PS1/Dreamcast renderer retains its existing geometry and refresh budgets. Ten household and nine image-cache scenarios pass alongside the prior production renderer suite; original-source failures are archived.
+
+The production PS1 ISO/CHD, ordinary city replay and all six controller taxi cases pass. The city route reports **12.79 versus 13.00 mean emulated FPS**, with four versus three map-window crossings, so no general frame-rate improvement is claimed. A separate fixed scene matches camera, world, options and world geometry at four endpoints: complete CPU cost changes **1,693.2035 to 1,682.2616 hblanks per draw** (−0.646%), and the inclusive household stage **117.7151 to 106.6686** (−9.384%). Household refresh work differs intentionally. All native configurations pass the 16 KiB static heap/stack guard. QA-001 remains **OPEN** and QA-009 **PARTIALLY ADDRESSED**. DS/DSi and Android use separate actor renderers; DS simplified town-resident facing remains a follow-up.
+
+The previous December 7 final Android/PS1/Dreamcast reports and native reproduction helpers are now preserved in the [completed handoff](RENDER_CONTINUITY_2026-12-07.md#completed-ci-handoff). The README now points downloads to successful current build artifacts; its old primary link was an October 27 checked-in disc snapshot.
+
 ## Resident and ground continuity checkpoint — 2026-12-07
 
 The [next continuity pass](RENDER_CONTINUITY_2026-12-07.md) repairs Android's first-frame resident omission during neighborhood swaps, shared PS1/Dreamcast sprite-shelf ownership and household invalidation, scene cache-epoch ordering, failed citizen-refresh fallback, and ground-lighting changes at the near-render threshold. Production-path regressions reproduce each defect and retain the existing 576 near-render packet streams. Floor checks inspect 80 actual emitted corner colors; sprite gaps match 10,496 independent occupancy cases.
@@ -91,7 +99,7 @@ The DS pass fixes the roof over the Man Base's intentionally open upstairs stair
 
 | ID | Priority | Candidate issue | Evidence / proper current status | Required verification |
 |---|---|---|---|---|
-| QA-001 | P1 | PS1 city can run below target frame rate | OPEN: [2026-12-06 combined-source replay](RENDER_CONTINUITY_2026-12-06.md) measured 12.60 mean emulated FPS on 2 MiB over four window crossings; pre-fix route 12.89. Historical profiles describe different scenes. | Matched before/after 2 MB/8 MB runs, p95/p99 frame times, geometry/packet/RAM logs and hardware validation. |
+| QA-001 | P1 | PS1 city can run below target frame rate | OPEN: [2026-12-07 sprite-refresh replay](SPRITE_REFRESH_RECOVERY_2026-12-07.md) measured 12.79 mean emulated FPS on 2 MiB over four window crossings; fresh baseline 13.00 over three. Fixed-scene cost is reported separately; 30 FPS is not established. | Matched before/after 2 MB/8 MB runs, p95/p99 frame times, geometry/packet/RAM logs and hardware validation. |
 | QA-002 | P2 | PS1 close-floor and wall texture warping | Open in ROADMAP.md but later PS1_PERFORMANCE.md records better near-camera texture cutting. FIXED-REVERIFY; may be residual. | Fixed-camera strict/normal/helper shots, moving tile-by-tile. |
 | QA-003 | P1 | Inaccessible fixtures, cramped flats, upper-floor reachability blind spots | ROADMAP.md records remaining narrow flats, inaccessible upper-floor audit counts and some venue items; recent housing rounds fix much earlier overlap. HISTORICAL. | Test all lot archetypes, facings and advertised floors using room reachability and interactive object use. |
 | QA-004 | P1 | DS missing room furniture, green floor bleed, wall seams | DSI_ROADMAP.md D86 reports polygon-budget/item fallback and floor z-fight fixes with 30 fps capture. FIXED-REVERIFY, not a newly confirmed bug. | Repeat same D86+ native scenes; add explicit save/flow regressions marked unrun in those notes. |

@@ -140,6 +140,11 @@ static int cell_alloc(int id, int w, int h) {
         else spr[id].shelf = -1;
         return 0;
     }
+    /* Allocation does not render pixels. If refresh setup later fails,
+     * only an image still contained at its original position is usable.
+     * A relocated or smaller cell becomes ready after render() commits. */
+    if (old < 0 || spr[id].cx != ox || spr[id].cy != oy ||
+        spr[id].tw > spr[id].cw || spr[id].th > spr[id].ch) spr[id].ok = 0;
     return 1;
 }
 int crowd_cells_used(void) { int a = 0; for (int i = 0; i < SPR_MAX; i++) if (spr[i].shelf >= 0) a += spr[i].cw * spr[i].ch; return a; }
@@ -397,7 +402,7 @@ static int render(int id, const VECTOR *pos, int yaw, const Gait *g) {
     gfx_bb[0] = gfx_bb[1] = 32767; gfx_bb[2] = gfx_bb[3] = -32768; gfx_bb_on = 1;
     voxel_draw(mb, pos, yaw, g);
     gfx_bb_on = 0;
-    gfx_imp_end();
+    if (!gfx_imp_end()) return 0;
     s->rx = (s16)b[0]; s->ry = (s16)b[1]; s->rw = (s16)bw; s->rh = (s16)bh; s->tw = (u8)tw; s->th = (u8)th;
     s->z = z; s->focal = (u16)gfx_focal; s->ang = (u16)view_angle(pos, yaw); s->frame = fr; s->ok = 1; s->pose = (u8)pose_of(g);
     // what the person really covered (unscaled, from the anchor): the next render's box, and whether this one cut a bit off

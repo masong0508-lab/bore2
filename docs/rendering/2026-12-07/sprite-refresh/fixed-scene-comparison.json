@@ -1,0 +1,532 @@
+{
+  "purpose": "Focused fixed-world/camera comparison after stock traversal workloads diverged. Frozen diagnostic timing is not production gameplay FPS.",
+  "base_revision": "f31388f32dccb4426a564de6cf6aef98b851dece",
+  "source_acquisition": {
+    "matched-baseline": {
+      "source": "/workspace/scratch/f8f1cbd3b883/bore2",
+      "git_head": "f31388f32dccb4426a564de6cf6aef98b851dece",
+      "source_sha256": {
+        "src/main.c": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f",
+        "src/crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+        "src/gfx.c": "5ab4131ae14f1037b6e1f3d5939d4709699b2de587c67d97a6c6ceb97d8cd1e8",
+        "src/gfx.h": "bc6fa4371adf94569b43f970dc55bb100e83383eb80bd11a9a113fa8a81075c5",
+        "CMakeLists.txt": "fe35c3748dd4067a6c59a18c77c9df4b3261071690f38446683bc5deab2fc3b5",
+        "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+      },
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/workspace/scratch/f8f1cbd3b883/bore2",
+          "-B",
+          "/workspace/scratch/4b6401816633/verification/matched-baseline/build",
+          "-G",
+          "Ninja",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_TOOLCHAIN_FILE=/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake",
+          "-DPSN00BSDK_TC=/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux",
+          "-DCMAKE_C_FLAGS=-DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/workspace/scratch/4b6401816633/verification/matched-baseline/build",
+          "--target",
+          "iso",
+          "-j",
+          "4"
+        ],
+        [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/workspace/scratch/4b6401816633/verification/matched-baseline/matched_probe.py",
+          "/workspace/scratch/4b6401816633/verification/matched-baseline",
+          "/workspace/scratch/f8f1cbd3b883/bore2"
+        ]
+      ],
+      "probe_sha256": "7bf94970bd35fedbc9f9e8d715b7046878864d4077ef526b437af16b55fd6df9",
+      "environment": {
+        "PS1_SDK": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux",
+        "PS1_REGTEST": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+        "PSN00BSDK_LIBS": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b"
+      },
+      "tools_sha256": {
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227",
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake": "bdcd7731a2ef2754cfb6686971b80d59258f4cfc8206fccf43b5d4bf490e4439",
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087",
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/bios/openbios.bin": "92c2f6d5e6ff056bf2ba177f37246e5468b6164337935297cf7b22266af20cc8"
+      },
+      "exit_codes": {
+        "configure": 0,
+        "build": 0,
+        "probe": 0
+      },
+      "source_still_matches": true,
+      "runtime_endpoints": [
+        {
+          "vblanks": 3600,
+          "command": [
+            "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+            "-log",
+            "info",
+            "-frames",
+            "3600",
+            "-dumpdir",
+            "/workspace/scratch/4b6401816633/verification/matched-baseline/3600/shots",
+            "-dumpinterval",
+            "100000",
+            "/workspace/scratch/4b6401816633/verification/matched-baseline/build/bore2.cue"
+          ],
+          "cwd": "/workspace/scratch/4b6401816633/verification/matched-baseline/build",
+          "env_overrides": {
+            "DSCROP": "None",
+            "DSRAW": "1",
+            "DSSCRIPT": "/workspace/scratch/4b6401816633/verification/matched-baseline/3600/route.txt",
+            "DSRAM": "/workspace/scratch/4b6401816633/verification/matched-baseline/3600/ram.bin"
+          },
+          "removed_env": [
+            "DS8MB",
+            "DSPROF",
+            "DSPROFFROM"
+          ],
+          "ram_bytes": 2097152
+        },
+        {
+          "vblanks": 4800,
+          "command": [
+            "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+            "-log",
+            "info",
+            "-frames",
+            "4800",
+            "-dumpdir",
+            "/workspace/scratch/4b6401816633/verification/matched-baseline/4800/shots",
+            "-dumpinterval",
+            "100000",
+            "/workspace/scratch/4b6401816633/verification/matched-baseline/build/bore2.cue"
+          ],
+          "cwd": "/workspace/scratch/4b6401816633/verification/matched-baseline/build",
+          "env_overrides": {
+            "DSCROP": "None",
+            "DSRAW": "1",
+            "DSSCRIPT": "/workspace/scratch/4b6401816633/verification/matched-baseline/4800/route.txt",
+            "DSRAM": "/workspace/scratch/4b6401816633/verification/matched-baseline/4800/ram.bin"
+          },
+          "removed_env": [
+            "DS8MB",
+            "DSPROF",
+            "DSPROFFROM"
+          ],
+          "ram_bytes": 2097152
+        }
+      ],
+      "artifact_sha256": {
+        "bore2.elf": "78a4922f407cece9bdcf9d577bb01406df98ec8c492bccebeca3b261ca0c61c4",
+        "bore2.bin": "d0669d028e748ea61c18d98da1b7c1c110dac9a64b1312a0dca1989bddd49588",
+        "bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+        "content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e"
+      },
+      "memory_guard": {
+        "static_heap_stack_space_bytes": 21788,
+        "required_bytes": 16384,
+        "margin_bytes": 5404,
+        "passed": true
+      }
+    },
+    "matched-candidate": {
+      "source": "/workspace/scratch/4b6401816633/bore2",
+      "git_head": "e07990c5ee9c47b9ccfdf3a4c5c752e56f0521fc",
+      "source_sha256": {
+        "src/main.c": "490efe27484d0ff8b4b95b9c3c2ee5a5d9e6667b130377b19232531a7bd64210",
+        "src/crowd.c": "40f1c87111c417535afde88a30dd041bd07767fbf6ff447569f1977c6f486e6a",
+        "src/gfx.c": "d23c23455ca6f7254e87bb5b80989bc7144acdf24dc105e794f0fa41b3eeb206",
+        "src/gfx.h": "dbd4668cb269032510297067b96ae318155b94012c0a0787b5b2b7f18f69cf08",
+        "CMakeLists.txt": "fe35c3748dd4067a6c59a18c77c9df4b3261071690f38446683bc5deab2fc3b5",
+        "test/ps1_stack_headroom.py": "87ea9facbee5543223fc96bd8b44ce68366204c0fab930aa8d90b7142f2d7d9d"
+      },
+      "commands": [
+        [
+          "cmake",
+          "-S",
+          "/workspace/scratch/4b6401816633/bore2",
+          "-B",
+          "/workspace/scratch/4b6401816633/verification/matched-candidate/build",
+          "-G",
+          "Ninja",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+          "-DCMAKE_TOOLCHAIN_FILE=/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake",
+          "-DPSN00BSDK_TC=/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux",
+          "-DCMAKE_C_FLAGS=-DAUTO_CITY=1 -DAUTO_LOTS=0 -DAUTO_LOTS_K=6 -DAUTO_CAMTEST=2 -DAB_LOCK4=1 -DAB_FREEZE=150 -DAB_NOSHED=1"
+        ],
+        [
+          "cmake",
+          "--build",
+          "/workspace/scratch/4b6401816633/verification/matched-candidate/build",
+          "--target",
+          "iso",
+          "-j",
+          "4"
+        ],
+        [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "/workspace/scratch/4b6401816633/verification/matched-candidate/matched_probe.py",
+          "/workspace/scratch/4b6401816633/verification/matched-candidate",
+          "/workspace/scratch/4b6401816633/bore2"
+        ]
+      ],
+      "probe_sha256": "7bf94970bd35fedbc9f9e8d715b7046878864d4077ef526b437af16b55fd6df9",
+      "environment": {
+        "PS1_SDK": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux",
+        "PS1_REGTEST": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+        "PSN00BSDK_LIBS": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b"
+      },
+      "tools_sha256": {
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227",
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake": "bdcd7731a2ef2754cfb6686971b80d59258f4cfc8206fccf43b5d4bf490e4439",
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087",
+        "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/bios/openbios.bin": "92c2f6d5e6ff056bf2ba177f37246e5468b6164337935297cf7b22266af20cc8"
+      },
+      "exit_codes": {
+        "configure": 0,
+        "build": 0,
+        "probe": 0
+      },
+      "source_still_matches": true,
+      "runtime_endpoints": [
+        {
+          "vblanks": 3600,
+          "command": [
+            "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+            "-log",
+            "info",
+            "-frames",
+            "3600",
+            "-dumpdir",
+            "/workspace/scratch/4b6401816633/verification/matched-candidate/3600/shots",
+            "-dumpinterval",
+            "100000",
+            "/workspace/scratch/4b6401816633/verification/matched-candidate/build/bore2.cue"
+          ],
+          "cwd": "/workspace/scratch/4b6401816633/verification/matched-candidate/build",
+          "env_overrides": {
+            "DSCROP": "None",
+            "DSRAW": "1",
+            "DSSCRIPT": "/workspace/scratch/4b6401816633/verification/matched-candidate/3600/route.txt",
+            "DSRAM": "/workspace/scratch/4b6401816633/verification/matched-candidate/3600/ram.bin"
+          },
+          "removed_env": [
+            "DS8MB",
+            "DSPROF",
+            "DSPROFFROM"
+          ],
+          "ram_bytes": 2097152
+        },
+        {
+          "vblanks": 4800,
+          "command": [
+            "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+            "-log",
+            "info",
+            "-frames",
+            "4800",
+            "-dumpdir",
+            "/workspace/scratch/4b6401816633/verification/matched-candidate/4800/shots",
+            "-dumpinterval",
+            "100000",
+            "/workspace/scratch/4b6401816633/verification/matched-candidate/build/bore2.cue"
+          ],
+          "cwd": "/workspace/scratch/4b6401816633/verification/matched-candidate/build",
+          "env_overrides": {
+            "DSCROP": "None",
+            "DSRAW": "1",
+            "DSSCRIPT": "/workspace/scratch/4b6401816633/verification/matched-candidate/4800/route.txt",
+            "DSRAM": "/workspace/scratch/4b6401816633/verification/matched-candidate/4800/ram.bin"
+          },
+          "removed_env": [
+            "DS8MB",
+            "DSPROF",
+            "DSPROFFROM"
+          ],
+          "ram_bytes": 2097152
+        }
+      ],
+      "artifact_sha256": {
+        "bore2.elf": "6c663e2e6d974114352b6db3d28c3ed5836f0245ae58e60c4e0ebe4d90f58a04",
+        "bore2.bin": "5ea4ede9ffc1d845c17579e85df85d651920cfa602dfc1276434a077ad92f1d1",
+        "bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+        "content/SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+        "content/songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e"
+      },
+      "memory_guard": {
+        "static_heap_stack_space_bytes": 20796,
+        "required_bytes": 16384,
+        "margin_bytes": 4412,
+        "passed": true
+      }
+    }
+  },
+  "state_checks": {
+    "all_four_endpoints_same_scalars": true,
+    "all_four_endpoints_same_raw_state": true,
+    "scalar_equal": {
+      "bm_gen": true,
+      "cam_dist": true,
+      "cam_fx": true,
+      "cam_fy": true,
+      "cam_fz": true,
+      "cam_pitch": true,
+      "cam_view": true,
+      "cam_yaw": true,
+      "clock_day": true,
+      "clock_min": true,
+      "far_detail": true,
+      "far_lite": true,
+      "far_trees": true,
+      "far_view": true,
+      "gfx_focal": true,
+      "nc_loose": true,
+      "nsims": true,
+      "player": true,
+      "state": true,
+      "world_detail_r": true,
+      "world_item_r": true,
+      "world_view_lvl": true,
+      "world_wbx": true,
+      "world_wby": true,
+      "world_zone": true,
+      "wsalt": true,
+      "wseed": true
+    },
+    "raw_equal": {
+      "cam": true,
+      "floorMap": true,
+      "lifeMap": true,
+      "opt": true,
+      "roofH": true,
+      "wallMap": true
+    },
+    "differences": {
+      "scalars": {},
+      "raw": {}
+    }
+  },
+  "metrics": {
+    "total_cpu": {
+      "baseline_hblanks_per_draw": 1693.203488372093,
+      "candidate_hblanks_per_draw": 1682.2616279069769,
+      "change_percent": -0.6462224145094384
+    },
+    "world": {
+      "baseline_hblanks_per_draw": 1336.6511627906978,
+      "candidate_hblanks_per_draw": 1336.4186046511627,
+      "change_percent": -0.017398566358145143
+    },
+    "all_people_scene": {
+      "baseline_hblanks_per_draw": 237.80232558139534,
+      "candidate_hblanks_per_draw": 227.00581395348837,
+      "change_percent": -4.5401202875164985
+    },
+    "household_including_preparation": {
+      "baseline_hblanks_per_draw": 117.71511627906976,
+      "candidate_hblanks_per_draw": 106.6686046511628,
+      "change_percent": -9.384106287351203
+    },
+    "citizens": {
+      "baseline_hblanks_per_draw": 102.1453488372093,
+      "candidate_hblanks_per_draw": 102.28488372093024,
+      "change_percent": 0.13660424611532743
+    },
+    "citizen_spare_work": {
+      "baseline_hblanks_per_draw": 0.0,
+      "candidate_hblanks_per_draw": 0.0,
+      "change_percent": null
+    },
+    "traffic": {
+      "baseline_hblanks_per_draw": 16.0,
+      "candidate_hblanks_per_draw": 15.883720930232558,
+      "change_percent": -0.7267441860465129
+    },
+    "updates": {
+      "baseline_hblanks_per_draw": 73.0,
+      "candidate_hblanks_per_draw": 73.0,
+      "change_percent": 0.0
+    },
+    "logic": {
+      "baseline_hblanks_per_draw": 71.0,
+      "candidate_hblanks_per_draw": 71.0,
+      "change_percent": 0.0
+    },
+    "bubbles": {
+      "baseline_hblanks_per_draw": 21.91860465116279,
+      "candidate_hblanks_per_draw": 21.290697674418606,
+      "change_percent": -2.8647214854111374
+    },
+    "hud": {
+      "baseline_hblanks_per_draw": 85.38372093023256,
+      "candidate_hblanks_per_draw": 86.08720930232558,
+      "change_percent": 0.823913931635567
+    }
+  },
+  "intervals": {
+    "matched-baseline": {
+      "completed_draws": 172,
+      "per_draw": {
+        "dbg_sum_cpu": 1693.203488372093,
+        "dbg_sum_part": [
+          73.0,
+          71.0,
+          1336.6511627906978,
+          237.80232558139534,
+          21.91860465116279,
+          85.38372093023256
+        ],
+        "dbg_sum_w": [
+          603.9127906976744,
+          17.46511627906977,
+          22.063953488372093,
+          17.017441860465116,
+          29.627906976744185,
+          85.66279069767442,
+          1.8313953488372092,
+          0.0
+        ],
+        "dbg_sum_prof": [
+          332.0813953488372,
+          163.3081395348837,
+          0.0,
+          515.8720930232558,
+          111.50581395348837,
+          97.46511627906976,
+          0.0,
+          33.56976744186046
+        ],
+        "dbg_sum_pn": [
+          258.0,
+          99.0,
+          0.0,
+          232.0,
+          108.95930232558139,
+          73.0,
+          0.0,
+          23.53488372093023
+        ],
+        "dbg_sum_far": [
+          40.0,
+          24.0,
+          538.0,
+          53.0,
+          67.0,
+          0.0
+        ],
+        "dbg_sum_shed": 0.0,
+        "dbg_sum_r": 10.0,
+        "dbg_sum_ppl": [
+          102.1453488372093,
+          0.0,
+          117.71511627906976,
+          16.0
+        ]
+      },
+      "endpoint_counters": [
+        {
+          "dbg_life_n": 249,
+          "gfx_peak_bytes": 57500,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0
+        },
+        {
+          "dbg_life_n": 421,
+          "gfx_peak_bytes": 57500,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0
+        }
+      ],
+      "memory_guard_output": "PS1 resident end: 0x1faae4; free for SDK heap and CPU stack: 21788 bytes"
+    },
+    "matched-candidate": {
+      "completed_draws": 172,
+      "per_draw": {
+        "dbg_sum_cpu": 1682.2616279069769,
+        "dbg_sum_part": [
+          73.0,
+          71.0,
+          1336.4186046511627,
+          227.00581395348837,
+          21.290697674418606,
+          86.08720930232558
+        ],
+        "dbg_sum_w": [
+          604.3197674418604,
+          17.546511627906977,
+          22.197674418604652,
+          16.802325581395348,
+          29.75,
+          85.67441860465117,
+          1.808139534883721,
+          0.0
+        ],
+        "dbg_sum_prof": [
+          333.44767441860466,
+          162.05232558139534,
+          0.0,
+          515.9244186046511,
+          99.46511627906976,
+          97.55232558139535,
+          0.0,
+          33.58720930232558
+        ],
+        "dbg_sum_pn": [
+          258.0,
+          99.0,
+          0.0,
+          232.0,
+          98.27906976744185,
+          73.0,
+          0.0,
+          23.308139534883722
+        ],
+        "dbg_sum_far": [
+          40.0,
+          24.0,
+          538.0,
+          53.0,
+          67.0,
+          0.0
+        ],
+        "dbg_sum_shed": 0.0,
+        "dbg_sum_r": 10.0,
+        "dbg_sum_ppl": [
+          102.28488372093024,
+          0.0,
+          106.6686046511628,
+          15.883720930232558
+        ]
+      },
+      "endpoint_counters": [
+        {
+          "dbg_life_n": 249,
+          "gfx_peak_bytes": 57164,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0
+        },
+        {
+          "dbg_life_n": 421,
+          "gfx_peak_bytes": 57164,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0
+        }
+      ],
+      "memory_guard_output": "PS1 resident end: 0x1faec4; free for SDK heap and CPU stack: 20796 bytes"
+    }
+  },
+  "helper_sha256": "7bf94970bd35fedbc9f9e8d715b7046878864d4077ef526b437af16b55fd6df9",
+  "comparison_script_sha256": "2ca9a2d6c4545abba746e4e4689bc8c6a601182c001d99dfb846275e7dbef9fb",
+  "limits": [
+    "DuckStation/OpenBIOS emulation with stock 2 MiB RAM; not physical-console measurements.",
+    "Frozen AUTO_CITY diagnostic with fixed camera and full detail; does not establish general gameplay FPS.",
+    "Crowd and household refresh work may differ because the repair intentionally changes refresh choice.",
+    "Household-inclusive and whole-scene counters are used; old profile bucket4 moved relative to preparation and must not be compared as equivalent work."
+  ]
+}

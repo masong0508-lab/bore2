@@ -1,0 +1,108 @@
+{
+  "result": "PASS",
+  "baseline_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+  "source_sha256": {
+    "src/main.c": "490efe27484d0ff8b4b95b9c3c2ee5a5d9e6667b130377b19232531a7bd64210",
+    "src/crowd.c": "40f1c87111c417535afde88a30dd041bd07767fbf6ff447569f1977c6f486e6a",
+    "src/gfx.c": "d23c23455ca6f7254e87bb5b80989bc7144acdf24dc105e794f0fa41b3eeb206",
+    "src/gfx.h": "dbd4668cb269032510297067b96ae318155b94012c0a0787b5b2b7f18f69cf08",
+    "test/household_refresh_test.c": "f0c061b93bfa68582513aec4a2ae0216e032cd28ad9313fb3362d0ff8718f858",
+    "test/crowd_image_test.c": "6a8185ba43abfff938c596acf77a9e8482622578838786741979760590f562f8",
+    "test/crowd_draw_regression.sh": "c7545261ef9a2960ab4dd0b05847a44d5b0ea727fbd364e1c6389f8f8a60b956",
+    "test/projection_regression.sh": "8f479c4e2e67545ca99f82d8b888ef9bb8d9a6b8e8a8dc2eb2ced4d88cf3dda2"
+  },
+  "toolchain": {
+    "compiler": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/bin/mipsel-none-elf-gcc",
+      "sha256": "4c9932c8ab72684001d4573bd0b3d775042e207eaa08d9f5920c1697e4440227"
+    },
+    "sdk_cmake": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/PSn00bSDK-0.24-Linux/lib/libpsn00b/cmake/sdk.cmake",
+      "sha256": "bdcd7731a2ef2754cfb6686971b80d59258f4cfc8206fccf43b5d4bf490e4439"
+    },
+    "runner": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/duckstation-regtest",
+      "sha256": "6407f9d879cf8df35ac093dd0c137703dab86cb473cfe742fce86e0a6f2d9087"
+    },
+    "openbios": {
+      "path": "/workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/home/claude/tools/ds/b/bin/bios/openbios.bin",
+      "sha256": "92c2f6d5e6ff056bf2ba177f37246e5468b6164337935297cf7b22266af20cc8"
+    }
+  },
+  "builds": {
+    "production": {
+      "source_path": "/workspace/scratch/4b6401816633/verification/production",
+      "elf_sha256": "e434e271bdc8d4c8906d53fa4eba37d47f9f46fe3f74f4e80a5434c2babb2184",
+      "exe_sha256": "bd3ba527250469c30cfd6b132703305ed7da2d36e76dfea28c09a15e1d15e35d",
+      "disc_sha256": "b530581f3d0722012e5a5bc594738e6f5a73449ea9eebb07da38129c2b3ae34b",
+      "iso_payload_count": 38,
+      "resident_end": "0x1facf4",
+      "static_heap_stack_free_bytes": 21260,
+      "margin_above_guard_bytes": 4876,
+      "runtime_disc_soundtrack_matches": true,
+      "chd_sha256": "91d19276627b0ba202c50cffc6c1e011af904fff6646fffa6042ae2c33ac7c24",
+      "chd_raw_hash_verified": true
+    },
+    "baseline_stock": {
+      "source_path": "/workspace/scratch/4b6401816633/verification/baseline-stock/build",
+      "elf_sha256": "ee66bf213dc806ffad1dac8cb0c52a4d6666cd024ec6f5613ab06c50e8514889",
+      "exe_sha256": "01bc2b135675e17f1a60cf22bf581cfa3e2508b30fb1f3d4002d91bc9200cad6",
+      "disc_sha256": "684a67678409393b7d1892c2ab36d39c90adc999bb1cfe8452ef6c7f27769b52",
+      "iso_payload_count": 38,
+      "resident_end": "0x1fb33c",
+      "static_heap_stack_free_bytes": 19652,
+      "margin_above_guard_bytes": 3268,
+      "runtime_disc_soundtrack_matches": true
+    },
+    "candidate_stock": {
+      "source_path": "/workspace/scratch/4b6401816633/verification/candidate-stock/build",
+      "elf_sha256": "4de4cb5ebdfec8b5050c15ef5b3f9e40eb9202d8a435ec720dd0d456ee685497",
+      "exe_sha256": "c525b32ba901e1876d05e1c46b2d15b5033a98e0a9a9621dc34c007c2cbda9a1",
+      "disc_sha256": "6f3f22d98020c02bb1d42aca4e97297a6bd2654c8ff63d2f267b531c2fb4811a",
+      "iso_payload_count": 38,
+      "resident_end": "0x1fb71c",
+      "static_heap_stack_free_bytes": 18660,
+      "margin_above_guard_bytes": 2276,
+      "runtime_disc_soundtrack_matches": true
+    },
+    "candidate_taxi": {
+      "source_path": "/workspace/scratch/4b6401816633/verification/candidate-taxi/rom",
+      "elf_sha256": "7c7a69e01359bc83e9b108503ce0a095eeaa47c94fd14a3e7ee73dd4cd1e7a05",
+      "exe_sha256": "31bbda81133d6b670de9b590fab86d6549fe0bb0ad554d0e485a2d32aacdca72",
+      "disc_sha256": "35e6f9fc1544d074f869fccada18786149cbf88de14ee14889a91a19b184625e",
+      "iso_payload_count": 38,
+      "resident_end": "0x1fba34",
+      "static_heap_stack_free_bytes": 17868,
+      "margin_above_guard_bytes": 1484,
+      "runtime_disc_soundtrack_matches": true
+    }
+  },
+  "default_track_count": 126,
+  "soundtrack_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+  "draw_sims_native_stack_frame_bytes": {
+    "baseline": 224,
+    "candidate": 232
+  },
+  "host_regression": "PASS",
+  "stock_replay": "PASS",
+  "taxi_controller_cases": 6,
+  "native_captures_reviewed": [
+    "frame_102634.png",
+    "frame_104634.png",
+    "frame_106634.png"
+  ],
+  "commands": {
+    "environment": "source /workspace/scratch/f8f1cbd3b883/bore2-toolchains/ps1/env.sh",
+    "stock": "bash test/ps1_stream_motion.sh OUTPUT",
+    "taxi": "bash test/native_taxi_smoke.sh ps1 OUTPUT",
+    "production": "cmake -S . -B OUTPUT -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=\"$PS1_SDK/lib/libpsn00b/cmake/sdk.cmake\" -DPSN00BSDK_TC=\"$PS1_SDK\" && cmake --build OUTPUT --target iso chd -j4",
+    "host": "bash test/projection_regression.sh"
+  },
+  "limits": [
+    "Static guard is not a whole-game runtime stack maximum.",
+    "Stock paths differ: baseline three map-window crossings, candidate four; reported route FPS is not an identical-work speedup.",
+    "Native evidence uses DuckStation/OpenBIOS with 2 MiB RAM, not physical hardware.",
+    "Finite capture bursts cannot establish all-frame continuity.",
+    "DS/DSi and Android use separate actor renderers and do not receive these shared console changes."
+  ]
+}

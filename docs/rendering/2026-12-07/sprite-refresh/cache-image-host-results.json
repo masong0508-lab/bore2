@@ -1,0 +1,68 @@
+{
+  "baseline_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+  "baseline_final_fixture_exit": 1,
+  "baseline_final_fixture_failures": 25,
+  "corrected_suite_command": "bash test/projection_regression.sh",
+  "corrected_suite_exit": 0,
+  "source_sha256": {
+    "src/crowd.c": "40f1c87111c417535afde88a30dd041bd07767fbf6ff447569f1977c6f486e6a",
+    "src/gfx.c": "d23c23455ca6f7254e87bb5b80989bc7144acdf24dc105e794f0fa41b3eeb206",
+    "src/gfx.h": "dbd4668cb269032510297067b96ae318155b94012c0a0787b5b2b7f18f69cf08",
+    "test/crowd_image_test.c": "6a8185ba43abfff938c596acf77a9e8482622578838786741979760590f562f8",
+    "test/projection_regression.sh": "8f479c4e2e67545ca99f82d8b888ef9bb8d9a6b8e8a8dc2eb2ced4d88cf3dda2"
+  },
+  "baseline_source_sha256": {
+    "crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+    "gfx.c": "5ab4131ae14f1037b6e1f3d5939d4709699b2de587c67d97a6c6ceb97d8cd1e8",
+    "gfx.h": "bc6fa4371adf94569b43f970dc55bb100e83383eb80bd11a9a113fa8a81075c5"
+  },
+  "logs": {
+    "original_resize_red": "/workspace/scratch/4b6401816633/audit-relocation/red.log",
+    "partial_body_red": "/workspace/scratch/4b6401816633/audit-relocation/transaction-red.log",
+    "final_fixture_baseline_red": "/workspace/scratch/4b6401816633/audit-relocation/final-fixture-baseline-red.log",
+    "corrected_combined_green": "/workspace/scratch/4b6401816633/audit-relocation/transaction-green.log"
+  },
+  "scope": "Actual production crowd allocator/refresh and gfx packet paths with Dreamcast C GTE on host; body is fixed production-emitted quad; hardware DrawOTag boundary observed, not executed. Native PS1/Dreamcast builds and performance are separate.",
+  "commands": {
+    "working_directory": "/workspace/scratch/4b6401816633/bore2",
+    "baseline_source_extract": [
+      "git show f31388f:src/crowd.c > /workspace/scratch/4b6401816633/audit-relocation/baseline/crowd.c",
+      "git show f31388f:src/gfx.c > /workspace/scratch/4b6401816633/audit-relocation/baseline/gfx.c",
+      "git show f31388f:src/gfx.h > /workspace/scratch/4b6401816633/audit-relocation/baseline/gfx.h"
+    ],
+    "baseline_compile": "cc -std=gnu99 -O2 -DBORE_DC -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Wno-attributes -I/workspace/scratch/4b6401816633/bore2/ports/dreamcast/psx -I/workspace/scratch/4b6401816633/audit-relocation -I/workspace/scratch/4b6401816633/bore2/src -ffunction-sections -fdata-sections /workspace/scratch/4b6401816633/audit-relocation/baseline/crowd_image_test.c /workspace/scratch/4b6401816633/audit-relocation/baseline/gfx.c /workspace/scratch/4b6401816633/bore2/ports/dreamcast/dc_psx.c -Wl,--gc-sections -lm -o /workspace/scratch/4b6401816633/audit-relocation/baseline/crowd_image_test",
+    "baseline_run": "/workspace/scratch/4b6401816633/audit-relocation/baseline/crowd_image_test",
+    "corrected_suite": "bash test/projection_regression.sh > /workspace/scratch/4b6401816633/audit-relocation/transaction-green.log 2>&1",
+    "diff_check": "git diff --check"
+  },
+  "baseline_fixture_preparation": "Final test/crowd_image_test.c copied with its ../src/crowd.c include redirected to the extracted baseline crowd.c. Other game headers and C GTE are unchanged from baseline.",
+  "fixture_scenarios": 9,
+  "red_failures": {
+    "initial_relocation": 7,
+    "partial_transaction_after_relocation_fix": 12,
+    "final_fixture_on_baseline": 25
+  },
+  "green_failures": 0,
+  "fixed_behavior": {
+    "failed_setup_room_bytes": [
+      400,
+      520,
+      552
+    ],
+    "partial_relocated_cell": {
+      "ready": 0,
+      "drawn": 0,
+      "gpu_image_lists": 0,
+      "retained_packet_bytes": 40
+    },
+    "partial_same_cell": {
+      "ready": 1,
+      "drawn": 1,
+      "gpu_image_lists": 0,
+      "retained_packet_bytes": 80
+    },
+    "preserved_previous_scene_packet_bytes": 40,
+    "same_cell_fallback_sprite_bytes": 40,
+    "new_static_state_bytes_on_32bit": 16
+  }
+}

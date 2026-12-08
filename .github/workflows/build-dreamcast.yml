@@ -4,7 +4,7 @@ name: build-dreamcast
 on:
   workflow_dispatch:
   push:
-    paths: ["ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", ".github/workflows/build-dreamcast.yml"]
+    paths: ["ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", ".github/workflows/build-dreamcast.yml"]
 jobs:
   disc:
     runs-on: ubuntu-24.04

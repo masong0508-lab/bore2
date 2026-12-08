@@ -1,0 +1,169 @@
+{
+  "result": "PASS",
+  "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+  "live_frames": 1185,
+  "live_vblanks": 5465,
+  "mean_emulated_fps": 13.0,
+  "frame_period_histogram": [
+    0,
+    0,
+    0,
+    0,
+    589,
+    595
+  ],
+  "mean_cpu_hblanks": 1103.9,
+  "mean_frame_parts_hblanks": {
+    "update": 94.22,
+    "logic": 89.76,
+    "world": 797.79,
+    "people": 102.36,
+    "bubbles": 7.76,
+    "HUD": 55.98
+  },
+  "mean_world_parts_hblanks": {
+    "ground_storey": 229.78,
+    "upper_storeys": 35.34,
+    "roofs": 103.6,
+    "skyline": 25.21,
+    "far_land": 36.45,
+    "far_buildings": 23.89,
+    "far_trees": 0.04,
+    "unused": 0.0
+  },
+  "mean_primitive_counts": {
+    "floor": 86.21,
+    "wall": 67.03,
+    "prop": 0.0,
+    "roof_far": 227.9,
+    "household": 42.25,
+    "crowd_live": 0.0,
+    "crowd_lod": 7.7,
+    "misc": 3.66
+  },
+  "mean_shed_level": 4.97,
+  "mean_detail_radius_tiles": 5.05,
+  "speed_helper_counters": [
+    12,
+    0,
+    0,
+    14076,
+    2330,
+    1085
+  ],
+  "window_crossings": 3,
+  "worst_window_shift_hblanks": 315,
+  "packet_overflow_frames_all_game_states": 0,
+  "packet_allocations_denied_all_game_states": 0,
+  "peak_packet_bytes": 53156,
+  "anchor_distinct_colors": {
+    "2600": 797,
+    "3600": 853,
+    "4600": 1348,
+    "5600": 1402,
+    "6600": 1368
+  },
+  "temporal_audit": [
+    {
+      "start": 2600,
+      "end": 2624,
+      "samples": 25,
+      "max_isolated_jump": 23.42,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 18
+    },
+    {
+      "start": 3100,
+      "end": 3124,
+      "samples": 25,
+      "max_isolated_jump": 19.36,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 3600,
+      "end": 3624,
+      "samples": 25,
+      "max_isolated_jump": 8.09,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 20
+    },
+    {
+      "start": 4100,
+      "end": 4124,
+      "samples": 25,
+      "max_isolated_jump": 20.32,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 18
+    },
+    {
+      "start": 4600,
+      "end": 4624,
+      "samples": 25,
+      "max_isolated_jump": 18.76,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 5100,
+      "end": 5124,
+      "samples": 25,
+      "max_isolated_jump": 25.52,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 5600,
+      "end": 5624,
+      "samples": 25,
+      "max_isolated_jump": 24.58,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 19
+    },
+    {
+      "start": 6100,
+      "end": 6124,
+      "samples": 25,
+      "max_isolated_jump": 0.0,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 20
+    },
+    {
+      "start": 6600,
+      "end": 6624,
+      "samples": 25,
+      "max_isolated_jump": 23.43,
+      "flash_candidates": [],
+      "local_switch_candidates": [],
+      "identical_adjacent_frames": 20
+    }
+  ],
+  "local_switch_candidates": 0,
+  "identical_adjacent_frames": 172,
+  "final_ram_counters": {
+    "state": 3,
+    "world_zone": 3,
+    "wsalt": 1592594996,
+    "bm_gen": 9,
+    "world_wbx": 414,
+    "world_wby": 474,
+    "dbg_life_n": 1185,
+    "dbg_life_vb": 5465,
+    "dbg_shifts": 3,
+    "dbg_shift_hb": 315,
+    "dbg_pk_frames": 1239,
+    "dbg_pk_ovf": 0,
+    "dbg_pk_ovf_n": 0,
+    "gfx_peak_bytes": 53156
+  },
+  "issues": [],
+  "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware."
+}

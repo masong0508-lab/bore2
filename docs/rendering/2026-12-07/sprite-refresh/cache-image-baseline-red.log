@@ -1,0 +1,31 @@
+crowd image: rejected setup room=400 old=(0,256) new=(0,272) ready=1 drawn=1 renders=0
+crowd image: rejected setup room=520 old=(0,256) new=(0,272) ready=1 drawn=1 renders=0
+crowd image: rejected setup room=552 old=(0,256) new=(0,272) ready=1 drawn=1 renders=0
+crowd image: missing model room=16384 old=(0,256) new=(0,272) ready=1 drawn=1 renders=0
+crowd image: partial body keep_old=0 ready=1 drawn=1 image_lists=1 retained_packet_bytes=628
+crowd image: partial body keep_old=1 ready=1 drawn=1 image_lists=1 retained_packet_bytes=628
+crowd image FAIL: failed relocation submitted an unrendered cell as a valid image
+crowd image FAIL: failed relocation emitted a scene sprite packet
+crowd image FAIL: failed relocation submitted an unrendered cell as a valid image
+crowd image FAIL: failed relocation emitted a scene sprite packet
+crowd image FAIL: failed relocation submitted an unrendered cell as a valid image
+crowd image FAIL: failed relocation emitted a scene sprite packet
+crowd image FAIL: failed relocation submitted an unrendered cell as a valid image
+crowd image FAIL: failed relocation emitted a scene sprite packet
+crowd image FAIL: same-cell failure did not submit exactly the previous scene sprite
+crowd image FAIL: new image marked ready before its body is rendered
+crowd image FAIL: new image marked ready before GPU submission
+crowd image FAIL: new image marked ready before its body is rendered
+crowd image FAIL: new image marked ready before GPU submission
+crowd image FAIL: incomplete body image was submitted to the GPU
+crowd image FAIL: incomplete refresh did not preserve only the previous valid image
+crowd image FAIL: cancelled image retained packet allocations
+crowd image FAIL: cancelled image retained primitive counts
+crowd image FAIL: new image marked ready before its body is rendered
+crowd image FAIL: new image marked ready before GPU submission
+crowd image FAIL: recovered image did not complete normally
+crowd image FAIL: incomplete body image was submitted to the GPU
+crowd image FAIL: cancelled image retained packet allocations
+crowd image FAIL: cancelled image retained primitive counts
+crowd image FAIL: recovered image did not complete normally
+crowd image FAIL: smaller allocation retained an image extending beyond its owned pixels

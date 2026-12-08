@@ -1,0 +1,32 @@
+near attributes: 524288 byte-endpoint/interpolation/rounding cases
+near ratio: 3279180 production decisions, all 255 configured divisors and default
+near projection: 4860 shared-corner checks passed
+near subdivision: 576 packet streams, 848 full-detail depth limits
+tile row spans: 1248800 rows, 29530880 individual tile/plane comparisons
+far near-plane intersection: positive depth and shared-edge agreement passed
+scaled proxy projection: 4860 near/far corners and ground packets agree
+far projection: clipped packets, billboard size and view reach passed
+crowd projection: cached lens changes and unchanged sprite storage passed
+crowd cache: household ownership, invalidation, narrow cells, frame pins and 10496 exact gap cases passed
+projection_test: PASS (real near/far/crowd paths, lens changes, impostor restore)
+floor shading: 80 emitted corner checks, 0 failures
+crowd image: rejected setup room=400 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: rejected setup room=520 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: rejected setup room=552 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: missing model room=16384 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: partial body keep_old=0 ready=0 drawn=0 image_lists=0 retained_packet_bytes=40
+crowd image: partial body keep_old=1 ready=1 drawn=1 image_lists=0 retained_packet_bytes=80
+crowd image: failed setup/body rollback, retained old image and completed refresh PASS
+Scene cache frame begins before household, traffic and citizen submission, including empty scenes PASS
+Citizen refresh failure: attempts=1 sprites=0 lod=1 epoch_changes=0 visible=1
+Citizen refresh success: attempts=1 sprites=1 lod=0 epoch_changes=0 visible=1
+Household turn: 1 refresh attempts across 1 scene calls PASS
+Household equal: 14 refresh attempts across 14 scene calls PASS
+Household forced: 2 refresh attempts across 24 scene calls PASS
+Household failed: 2 refresh attempts across 2 scene calls PASS
+Household blocked: 13 refresh attempts across 23 scene calls PASS
+Household blocked_slow: 13 refresh attempts across 138 scene calls PASS
+Household blocked_cached: 2 refresh attempts across 2 scene calls PASS
+Household eligibility: 2 refresh attempts across 3 scene calls PASS
+Household pose: 1 refresh attempts across 1 scene calls PASS
+Household vehicle: 1 refresh attempts across 1 scene calls PASS
