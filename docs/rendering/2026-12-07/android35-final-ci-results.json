@@ -1,0 +1,601 @@
+{
+  "result": "PASS",
+  "source_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+  "source_tree": "a5ddc8cd081aaf98e792633689feb073f64b72bd",
+  "source_files_sha256": {
+    "ports/android/app/build.gradle": "6aa5e82020939f9433c7a531e80306997b4a02bce5e7022b4c9b651cbaeb4cf3",
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "8393e3b78720e85b1ab5335bc440ca827540a8c15afd46d20a2956add99bc29f",
+    "ports/android/app/src/main/java/com/bore2/game/WorldView3D.java": "f07f4d1acdea78fb348febcd4e72d25e735c2fde0e399d8a798f590bf63c962a",
+    "ports/android/test/scene_population_test.py": "ece3ae7387d5f636d7f8ec89144a96cd62877d5da10d43dcfa3cabdaedc035bc",
+    "ports/android/test/emulator_compat.py": "b177b1b38a86d298731307b2e3cdab6485782e13976bd2f1b400f6107d7f8d52",
+    "ports/android/test/emulator_music.py": "1e5855d10d98374997139037d959e7093afac54daffe49046a4efc54f24046c3",
+    "ports/android/test/test_emulator_compat.py": "e6435c8b7af0e1d3b633c68ee8db1e7dec7bbf7dc543e8030ba3219c567e3809",
+    ".github/workflows/build-android.yml": "e4184e1a2328aaffafbc3401eddbb0b7fcecf42576eb37df5c28e8f71bcee19e"
+  },
+  "workflow": {
+    "run": {
+      "id": 47952520158,
+      "name": "build-android",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 87,
+      "jobs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/47952520158/jobs",
+      "logs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/47952520158/logs",
+      "workflow_id": 430975742,
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158",
+      "attempt": 1
+    },
+    "jobs": [
+      {
+        "id": 147094006265,
+        "name": "bootstrap",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/job/147094006265"
+      },
+      {
+        "id": 147095268600,
+        "name": "render-qa",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/job/147095268600"
+      },
+      {
+        "id": 147095268736,
+        "name": "API 35 / 16384-byte pages",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/job/147095268736"
+      },
+      {
+        "id": 147095268849,
+        "name": "API 24 / 4096-byte pages",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/job/147095268849"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16121345061,
+        "name": "BORE2-android-render-evidence",
+        "bytes": 1665088,
+        "sha256": "aeec8299928a046fcea1102334c2a440b9d5ec67a79678c98040c3cb87838505",
+        "source_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/artifacts/16121345061"
+      },
+      {
+        "id": 16120470110,
+        "name": "BORE2-Android-candidate",
+        "bytes": 12787527,
+        "sha256": "ab6952a1ae050b614e4c13c143f5e99db094bd9a0351d3621abe7f5332fc5754",
+        "source_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/artifacts/16120470110"
+      },
+      {
+        "id": 16120411611,
+        "name": "BORE2-android-api24-page4096-evidence",
+        "bytes": 381028,
+        "sha256": "36e7d528217de71cd9b36edb9e97b82574052943f9596b0a241efdb73273a961",
+        "source_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/artifacts/16120411611"
+      },
+      {
+        "id": 16120226376,
+        "name": "BORE2-android-api35-page16384-evidence",
+        "bytes": 1467967,
+        "sha256": "92deac8f8f780e20155bf3cc884cf8d02c819c936a2ef6e78acd9d4974df77cd",
+        "source_commit": "f31388f32dccb4426a564de6cf6aef98b851dece",
+        "url": "https://github.com/masong0508-lab/bore2/actions/runs/47952520158/artifacts/16120226376"
+      }
+    ]
+  },
+  "all_required_jobs_passed": true,
+  "reruns": 0,
+  "apk": {
+    "path": "/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-android35-final-ci/BORE2-Android.apk",
+    "bytes": 21847113,
+    "sha256": "529da452faad6e53436cb7ce26fe2362010d88154040279039a36aa46faa3303",
+    "version_code": 35,
+    "version_name": "0.35-resident-continuity",
+    "package": "com.bore2.game",
+    "min_sdk": 24,
+    "target_sdk": 35,
+    "signing": {
+      "block_ids": [
+        "0x7109871a",
+        "0x42726577"
+      ],
+      "certificates": [
+        {
+          "scheme_id": "0x7109871a",
+          "certificate_sha256": "bab099fd9e1a2f8010081c7639025a539424a60c863c077be701f8bf7e36fc11",
+          "subject": "C=US,O=Android,CN=Android Debug"
+        }
+      ]
+    },
+    "soundtrack": {
+      "count": 126,
+      "archive_count": 74,
+      "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+      "format": "BDM2",
+      "source": "full baseline"
+    },
+    "abi_alignment": {
+      "apk": "BORE2-Android.apk",
+      "page_alignment": 16384,
+      "libraries": [
+        {
+          "path": "lib/arm64-v8a/libbore2_world.so",
+          "bytes": 118928,
+          "zip_data_offset": 180224,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 109024,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 109024,
+              "address": 125408,
+              "size": 22048,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 116800,
+              "address": 149568,
+              "size": 14880,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        },
+        {
+          "path": "lib/armeabi-v7a/libbore2_world.so",
+          "bytes": 88512,
+          "zip_data_offset": 311296,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 81792,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 81792,
+              "address": 98176,
+              "size": 16512,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 86884,
+              "address": 119652,
+              "size": 14892,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            114688
+          ]
+        },
+        {
+          "path": "lib/x86_64/libbore2_world.so",
+          "bytes": 125544,
+          "zip_data_offset": 409600,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 115568,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 115568,
+              "address": 131952,
+              "size": 15504,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 123416,
+              "address": 156184,
+              "size": 14988,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        }
+      ],
+      "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+    }
+  },
+  "game_build_comparison": {
+    "original_apk_sha256": "49aa974cee73344f301f5e982ff929c9c4aa3f07d32aec978c992e10ee0874e0",
+    "final_apk_sha256": "529da452faad6e53436cb7ce26fe2362010d88154040279039a36aa46faa3303",
+    "original_certificate_sha256": "03bc21f17cfd243d0d9e3a1768e2c1e2e99515de2c5a45006856534acaf61714",
+    "final_certificate_sha256": "bab099fd9e1a2f8010081c7639025a539424a60c863c077be701f8bf7e36fc11",
+    "same_certificate": false,
+    "zip_entries": 11,
+    "changed_uncompressed_entries": {},
+    "game_source_directory_diff": [],
+    "version34_certificate_sha256": "fffe27190289d7bf5b609cf784b82627dde8709323cdc614ede2e4effd695f91"
+  },
+  "native_runtime": {
+    "api24": {
+      "result": "PASS",
+      "job_id": 147095268849,
+      "native_runtime": {
+        "result": "PASS",
+        "phase": "complete",
+        "scope": "native scene, sequenced AudioTrack, background/foreground",
+        "device": {
+          "expected_api": "24",
+          "expected_page_size": "4096",
+          "api_raw": "24",
+          "abi": "x86_64",
+          "fingerprint": "Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys",
+          "page_size_raw": "4096",
+          "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+          "auxv_hex": "21000000000000000000b56bff7f00001000000000000000fdfb8a17000000000600000000000000001000000000000011000000000000006400000000000000030000000000000040607fa69b7b000004000000000000003800000000000000050000000000000009000000000000000700000000000000003071a69b7b0000080000000000000000000000000000000900000000000000f0a87fa69b7b00000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d00700000000000017000000000000000000000000000000190000000000000049ddb26bff7f00001f00000000000000e9efb26bff7f00000f0000000000000059ddb26bff7f000000000000000000000000000000000000",
+          "getconf_error": "Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.",
+          "api_level": 24,
+          "page_size_bytes": 4096,
+          "runtime_16kb_pages": false,
+          "audio_focus_api": "legacy"
+        },
+        "pid": 3144,
+        "viewport_read_errors": [],
+        "baseline_viewport": [
+          0,
+          24,
+          320,
+          393
+        ],
+        "orbit_viewport": [
+          0,
+          24,
+          320,
+          393
+        ],
+        "orbit_changed_fraction": 0.7106,
+        "initial_progress": [
+          [
+            445440,
+            441352,
+            3195,
+            0
+          ],
+          [
+            534528,
+            532375,
+            2499,
+            0
+          ]
+        ],
+        "bank_count": 126,
+        "archive_count": 74,
+        "background_paused": true,
+        "resumed_progress": [
+          [
+            623616,
+            67737,
+            1652,
+            0
+          ],
+          [
+            712704,
+            158760,
+            1930,
+            0
+          ]
+        ]
+      },
+      "visual_review": {
+        "files": [
+          "api24/compat-world.png",
+          "api24/compat-orbit.png",
+          "api24/compat-resumed-world.png"
+        ],
+        "findings": "Neighborhood, roads, buildings, park and residents visible in baseline, changed orbit view, and foreground-resumed view. No blank scene in these captured states.",
+        "limit": "Sampled native emulator frames; no all-frame or physical-device performance claim."
+      },
+      "evidence_sha256": {
+        "api24/compat-world.png": "3cc25b9c6bdfe4872ea959b7c2f6f9b344f188c65a71cd6989652f18fe391b19",
+        "api24/compat-orbit.png": "552632bb2e1b93942b8e2ec58f2316bb55bf6bda57c2ae2d3416ca74e4317ff2",
+        "api24/compat-resumed-world.png": "a87b4e46be3bcc09b4df60065ade63ceb31e8cb47a17ece08a12bdbf8cc37db2",
+        "api24/compat-results.json": "877994b59061063316ff4b85cf414eac60b5f7e214cff38b5add2c9c54971181"
+      }
+    },
+    "api30": {
+      "result": "PASS",
+      "job_id": 147095268600,
+      "artifact_id": 16121345061,
+      "orbit_changed_fraction": 0.711,
+      "backup": {
+        "cancel_export_picker": true,
+        "export": {
+          "bytes": 272,
+          "sha256": "e8672b0fa8b8301402f6da2dfbb9b021f32268220ce4535100ada43c12ea01ab"
+        },
+        "cancel_restore_picker": true,
+        "cancel_restore_preview": true,
+        "reject_corrupt": true,
+        "replace_life": true,
+        "cold_relaunch": {
+          "seed": 1234,
+          "minute": 1055,
+          "funds": 317,
+          "home": [
+            498,
+            414
+          ],
+          "avatar": "Harbor Sage",
+          "style": 1048714,
+          "cooking_skill": 181,
+          "unrelated_preserved": true,
+          "music_preserved": true
+        },
+        "status": "pass"
+      },
+      "music": {
+        "bank_count": 126,
+        "archive_count": 74,
+        "first": [
+          89088,
+          85888,
+          1328,
+          0
+        ],
+        "archive_first": [
+          89088,
+          85888,
+          1027,
+          0
+        ],
+        "archive_last": [
+          89088,
+          85888,
+          895,
+          0
+        ],
+        "public_last_id": 51,
+        "public_last": [
+          89088,
+          87840,
+          386,
+          0
+        ],
+        "resumed": [
+          178176,
+          5856,
+          726,
+          0
+        ],
+        "rotated": [
+          445440,
+          275232,
+          648,
+          0
+        ],
+        "restored": [
+          89088,
+          85888,
+          218,
+          0
+        ],
+        "volume": 31,
+        "background_paused": true,
+        "life_save_unchanged": true
+      },
+      "gl_failure": [
+        {
+          "mode": "shader",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        },
+        {
+          "mode": "link",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        },
+        {
+          "mode": "egl",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        },
+        {
+          "mode": "surface",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        }
+      ],
+      "additional_assertions_passed": [
+        "Nonblank native portrait, orbit, landscape and portrait return.",
+        "Workplace/activity waits, cancellation, calendars, arrival preview, wages and paid join.",
+        "Character/furnishing persistence, walking/relaunch, venue service, stairs/upper floor, food/rest/cleaning, career limits and midnight/rent."
+      ],
+      "visual_review": {
+        "files": [
+          "api30/portrait.png",
+          "api30/portrait-orbit.png",
+          "api30/landscape.png",
+          "api30/portrait-return.png",
+          "api30/life-outdoor-walk.png",
+          "api30/gl-surface-retry.png"
+        ],
+        "findings": "Native neighborhood and residents render through orbit/rotation; walking avatar visible; native rendering restored after injected surface failure.",
+        "limit": "Sampled frames establish these states, not every transition frame."
+      }
+    },
+    "api35": {
+      "result": "PASS",
+      "job_id": 147095268736,
+      "native_runtime": {
+        "result": "PASS",
+        "phase": "complete",
+        "scope": "native scene, sequenced AudioTrack, background/foreground",
+        "device": {
+          "expected_api": "35",
+          "expected_page_size": "16384",
+          "api_raw": "35",
+          "abi": "x86_64",
+          "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+          "page_size_raw": "16384",
+          "page_size_source": "getconf PAGE_SIZE",
+          "api_level": 35,
+          "page_size_bytes": 16384,
+          "runtime_16kb_pages": true,
+          "audio_focus_api": "AudioFocusRequest"
+        },
+        "pid": 2105,
+        "viewport_read_errors": [],
+        "baseline_viewport": [
+          0,
+          24,
+          320,
+          379
+        ],
+        "orbit_viewport": [
+          0,
+          24,
+          320,
+          379
+        ],
+        "orbit_changed_fraction": 0.7163,
+        "initial_progress": [
+          [
+            801792,
+            800517,
+            3032,
+            0
+          ],
+          [
+            890880,
+            887483,
+            2412,
+            0
+          ]
+        ],
+        "bank_count": 126,
+        "archive_count": 74,
+        "background_paused": true,
+        "resumed_progress": [
+          [
+            979968,
+            74970,
+            2867,
+            0
+          ],
+          [
+            1069056,
+            162386,
+            2788,
+            0
+          ]
+        ]
+      },
+      "visual_review": {
+        "files": [
+          "api35/compat-world.png",
+          "api35/compat-orbit.png",
+          "api35/compat-resumed-world.png"
+        ],
+        "findings": "Neighborhood, roads, buildings, park and residents visible in baseline, changed orbit view, and foreground-resumed view. No blank scene in these captured states.",
+        "limit": "Sampled native emulator frames; no all-frame or physical-device performance claim."
+      },
+      "evidence_sha256": {
+        "api35/compat-world.png": "a39bc2a024932731fa9293bcea8eda7778c4b9665546fabd4094e0098612697e",
+        "api35/compat-orbit.png": "fe01e24eed690a16dee56e1f00f5de7347449ee9a8fc0186876a5c2b413ba5ec",
+        "api35/compat-resumed-world.png": "2eba95ac1d7c188b1fb68c353d851754b4eb5ca392245959d429beac11479415",
+        "api35/compat-results.json": "50f794aaa5579c3c066fcbf58bd62f8aa8963db6661ede7f51f325796fd326af"
+      }
+    }
+  },
+  "host_and_package_gates": {
+    "jdk": 17,
+    "resident_handoff": "First rebase frame resident draw count=1; queued ready callbacks=1. Production renderer extraction also exercises upload failure, supersession, context recreation, empty and invalid populations.",
+    "python_suites": [
+      2,
+      5,
+      25,
+      16
+    ],
+    "package_scores_non_silent": 126,
+    "package_scores_total": 126,
+    "audio_render_allocation": "256000 frames, zero allocated bytes (host sequencer fixture).",
+    "build": "Android Java and all three native ABIs compiled successfully."
+  },
+  "preserved_initial_failure": {
+    "run_id": 47949252867,
+    "source_commit": "929fa1e47b51bd30a17cda680e29e024cb5d90d1",
+    "api24_job_id": 147083865115,
+    "result": "API24 UIAutomator shell connection failure; other three jobs passed.",
+    "manifest_path": "/workspace/scratch/f8f1cbd3b883/bore2-verification/20261207-android35-ci/ci_android35_attempt1.json",
+    "manifest_sha256": "2db6774ff76311d3f9773dde24235826fc40296ad5b31b2cc7f9091d47f90e0e",
+    "harness_fix": "Exact failed UI-dump command and fresh connection-error evidence only; reset unchanged-viewport timer within original observation deadline. App/render/audio assertions unchanged.",
+    "new_native_recovery_count": {
+      "api24": 0,
+      "api35": 0
+    },
+    "scope": "New native runs did not encounter the UIAutomator failure; the recovery branch is covered by the real-helper regression and replay of the captured failure log."
+  },
+  "upgrade": {
+    "same_certificate_as_version34": false,
+    "same_certificate_as_initial_version35": false,
+    "guidance": "Export life from the currently installed game and verify the export before replacing an installation signed with a different certificate; restore life afterwards. Separate music preferences are not in the life export."
+  },
+  "visual_follow_up": {
+    "observed": "Speckled turquoise location outline along building faces in both initial and final version35 surface-recovery screenshots.",
+    "files": [
+      "../20261207-android35-ci/api30/gl-surface-retry.png",
+      "api30/gl-surface-retry.png"
+    ],
+    "scope": "Present in both payload-identical APK builds; no new regression established. Boundary precision in the mediump hard-step location overlay is a hypothesis, not proven cause."
+  },
+  "limitations": [
+    "Native execution was on x86_64 emulators at APIs24,30,35, including measured16KiB pages on35; ARM ABIs were compiled and statically aligned.",
+    "The production renderer submission test proves the first new revision frame contains residents. Native screenshots show sampled states; they do not measure every frame or physical-device FPS.",
+    "All validation concerns the normal126-track candidate; full-content127 candidate has separate artifacts."
+  ],
+  "local_files_sha256": {
+    "source.json": "762a52f9877c4a55434354023d6d9df9fe21e3781e1277e080ba7329db0b9d7a",
+    "package-verified.json": "439d529f5d5140b4243ec42fe679bb23b61b4e5e6f8e6a2b83ad2d9469b82d60",
+    "android35-build-comparison.json": "45b797fadba451380f1d5eb9a16ce3a39acc6e2251e3db04addc31c90be76009",
+    "api24-reviewed.json": "854f0ae95be5c14dc25fe36696f6ae310adc23235277cc9df7e20f6a51030e33",
+    "api30-reviewed.json": "c07015bf679b0c972f082dd2254d8309b1b57ad2d780f2053fc92c51556feaca",
+    "api35-reviewed.json": "fbd6e2181bfc34d011b32bcea62311d74349df93af93cc313fbe3887e2a3a7c0",
+    "bootstrap-job147094006265.log": "4fd1a0de6b2b874c5627855c5898b0639b58990f73b3603ad8e406f7b2b69e20",
+    "api24-job147095268849.log": "6c21d6c4e4a336e344aa3876154b93e9665220fbe4cf1f2f0234dd6248ebb17d",
+    "api30-job147095268600.log": "bd371de5cbffabf8bd30cbedfc3453d73e482e9ab5bbf33925eb1229b7641950",
+    "api35-job147095268736.log": "46db57236da7aff33344ff5bd37f4b12e52bc5fb67d66e0afa2efee2c352ea56"
+  }
+}

@@ -103,7 +103,7 @@ All occupied rectangles are disjoint and within their shelf/VRAM bounds. These s
 
 The [normal PS1 build workflow](https://github.com/masong0508-lab/bore2/actions/runs/47951321670) passes on published console source `4e6ab2e`. The production executable and all 36 named ISO payloads are byte-identical to the isolated verified build. Directory-record timestamps differ; whole ELF and raw-disc byte identity are not claimed. The downloaded full-disc CHD's raw hash matches the audited disc, and its actual soundtrack matches the normal 126-track bank. The host job passes all 18 world-coherence checks and the integrated renderer regressions. [Package and source-provenance proof](rendering/2026-12-07/ps1-package-results.json).
 
-QA-001 remains open: the ordinary city route is still well below 30 FPS. QA-009 remains partially addressed; this pass does not establish every scene or camera transition, complete port parity, or physical-console performance. Remaining normal console workflow results are recorded separately as they complete.
+QA-001 remains open: the ordinary city route is still well below 30 FPS. QA-009 remains partially addressed; this pass does not establish every scene or camera transition, complete port parity, or physical-console performance. The completed normal workflow results are recorded in the handoff below.
 
 ## Reproduction
 
@@ -113,3 +113,28 @@ python3 ports/android/test/scene_population_test.py
 ```
 
 Native PS1 checks use the pinned SDK/runner described in `tools/perf/README.md`, the normal soundtrack bank, 2 MiB RAM and the existing 16,384-byte static heap/stack guard. The ordinary stream replay and six taxi cases retain their normal timing. Fixed-scene diagnostic timing is reported separately from ordinary gameplay. Native Dreamcast and Android coverage comes from their normal build workflows.
+
+## Completed CI handoff
+
+The previous session's final reports and native reproduction helpers have been recovered unchanged. The recorded runs were checked against live GitHub results during recovery. This section closes the evidence handoff for the December 7 changes; it does not report new gameplay changes or new native replays.
+
+The console source is `4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119`. The final Android verification source is `f31388f32dccb4426a564de6cf6aef98b851dece`; that later commit changed the Android observation harness and documentation, while retaining the console sources and Android version 35 gameplay payload.
+
+| Coverage | Completed run | Result |
+|---|---|---|
+| PS1 normal disc build and host checks | [47951321670](https://github.com/masong0508-lab/bore2/actions/runs/47951321670) | Pass |
+| PS1 stock city and six controller-driven taxi cases | [47951321600](https://github.com/masong0508-lab/bore2/actions/runs/47951321600) | Pass |
+| PS1 title, film, camera and moving-house captures | [47951321850](https://github.com/masong0508-lab/bore2/actions/runs/47951321850) | Pass |
+| PS1 historical memory-card saves | [47951321577](https://github.com/masong0508-lab/bore2/actions/runs/47951321577) | Pass |
+| Dreamcast normal disc, title, film, build mode and taxi | [47951321501](https://github.com/masong0508-lab/bore2/actions/runs/47951321501) | Pass |
+| Android bootstrap, API 30 render QA, API 24 and API 35 compatibility | [47952520158](https://github.com/masong0508-lab/bore2/actions/runs/47952520158) | Pass, first attempt |
+
+The [original Android API 24 failure](rendering/2026-12-07/android35-original-ci-results.json) remains preserved alongside the [final Android evidence](rendering/2026-12-07/android35-final-ci-results.json). The final native run completed all required observations after the narrowly scoped UIAutomator connection-handling correction described above; the original failed run has not been relabeled as successful.
+
+The [final PS1 evidence](rendering/2026-12-07/ps1-final-ci-results.json) records matching local/CI stock and taxi reports, symbols, routes, memory records and captured PNG bytes. Compact CI artifacts omit full RAM and executables, so their agreement does not establish identity of those omitted files. The [final Dreamcast evidence](rendering/2026-12-07/dreamcast-final-ci-results.json) records the normal 126-track package and its native emulator checks. The separate 127-track candidate is outside these reports.
+
+The [historical native reproduction archive](rendering/2026-12-07/native-reproduction/README.md) preserves the actual fixed-scene probe, sprite-layout inspector and heap/stack inspector, with SHA256 hashes, pinned source revisions, toolchain requirements and replay instructions. All three helpers match their original verification copies byte for byte. Their historical source/layout assumptions are explicit; they must not be used to label later source changes as already measured.
+
+These results remain emulator evidence. Android executed on x86_64 emulators at APIs 24, 30 and 35, including measured 16 KiB pages on API 35; the ARM ABIs were compiled and checked for alignment. PS1's ordinary stock route remains at 13.00 mean emulated FPS. Finite captures and scripted routes do not establish every-frame continuity or physical-device performance, and household refresh fairness remains outside this historical pass.
+
+The Android report also preserves two delivery follow-ups: the sampled turquoise location-outline speckling was present in both version 35 builds, with no cause established, and the downloaded APK signing certificates differ from the earlier version 34 and initial version 35 artifacts. Those APKs cannot be assumed to upgrade one another in place. Before replacing an installation with a differently signed build, export and verify its life save; separate music preferences are not included in that export.

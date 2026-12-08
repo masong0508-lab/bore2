@@ -1,0 +1,1139 @@
+{
+  "result": "PASS",
+  "source_commit": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119",
+  "source_tree": "aaf5c5ff2ebfc31cf59bf28cb9e71ec25757560f",
+  "repository": "masong0508-lab/bore2",
+  "event": "push",
+  "compiled_console_files_match_isolated_native_snapshot": true,
+  "source_files_sha256": {
+    "src/world.c": "ef9ab12f9d21a3ac8c61d0c6a7a74154a748821880d68014b6516fc82e1e688e",
+    "src/crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+    "src/crowd.h": "ec1061aabb367cf1b23783ecc369f6d7e81204b56d699cde07ff19871e1a2399",
+    "src/citizens.c": "7b3cdd4456f90996b77a68ccd24f0f91be1925ff85821d7f968a9ece4bfe9dbc",
+    "src/main.c": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f"
+  },
+  "workflows_sha256": {
+    "ps1-stream-motion-qa.yml": "cf2622601d436f83c16a8f6efe3df082d55b5c920cdb0e636a407cbbbc63bda5",
+    "ps1-camera-visual-qa.yml": "2eaca54a922c65925c9d3968a2a8a6b9d7ac263f237a9d20b028b0ec5295773a",
+    "ps1-save-compat-qa.yml": "af4ad1b90d51b7b2985141f6d98abd1650f0e916edcdcdf3ac5d3acb72debde5"
+  },
+  "runs": {
+    "stock": {
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47951321600",
+      "job": {
+        "id": 147089849980,
+        "name": "stock-city",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47951321600,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Verify the PS1 SDK heap and render-stack memory gate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify lossless roof cache packing and streaming shifts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify actual fare traits against the console map purchase handler",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Restore PS1 compiler and OpenBIOS emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Measure default-timing continuous city replay and temporal flashes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve compact traversal evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Verify controller-driven taxi fares on a stock PS1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Preserve PS1 taxi replay evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      "job_log_sha256": "665fe4b88e1443f2b50c789dd10bba537476aa3008b0029bb50c3eefdbce2ee9",
+      "checkout_sha_confirmed_in_log": true
+    },
+    "camera": {
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47951321850",
+      "job": {
+        "id": 147089851031,
+        "name": "ps1-camera",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47951321850,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Host camera tests (old, corrected, Dreamcast)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Restore legal PS1 compiler and headless emulator with OpenBIOS",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Capture native PS1 title and verify it really reaches the title scene",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Preserve native title screenshots and verification",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Capture actual PS1 story-film cuts and native subtitles",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve story-film visual QA evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Capture native PS1 close-home lens comparison",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Preserve lens comparison screenshots and emulator evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Capture real PS1 house geometry through moving orbit and dolly",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Upload native moving-house screenshots and results",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          }
+        ]
+      },
+      "job_log_sha256": "141fc069fecb23526ee4b012a7692c6faf1244e66df4499639570f77a1aa10ef",
+      "checkout_sha_confirmed_in_log": true
+    },
+    "save": {
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/47951321577",
+      "job": {
+        "id": 147089850439,
+        "name": "historical-cards",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47951321577,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Restore legal PS1 SDK and headless OpenBIOS emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check real PS1 v40, v41, and v53 memory-card saves",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Upload historical save regression evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      "job_log_sha256": "df9fa569a1d96a8247b880fd693f749ea7cccfcb88f6fadf33be018d04cdb5da",
+      "checkout_sha_confirmed_in_log": true
+    }
+  },
+  "artifacts": {
+    "bore2_ps1_stock_stream_motion": {
+      "id": 16120105269,
+      "name": "bore2_ps1_stock_stream_motion",
+      "size_in_bytes": 10738726,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16120105269",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16120105269/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:12:47Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:12:47Z",
+      "digest": "sha256:dcb10bfe7f714a137bf00314085f8c23f051db836a657f4be6295a7bdb57ef83",
+      "workflow_run": {
+        "id": 47951321600,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    },
+    "bore2_ps1_taxi_native": {
+      "id": 16118831915,
+      "name": "bore2_ps1_taxi_native",
+      "size_in_bytes": 268162,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16118831915",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16118831915/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:13:54Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:13:54Z",
+      "digest": "sha256:ce4a3f77224a16bbdd827d6f43d03b79320b4dd6fb2c4c3150408618e0a2107e",
+      "workflow_run": {
+        "id": 47951321600,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    },
+    "bore2_ps1_house_motion_native": {
+      "id": 16120085457,
+      "name": "bore2_ps1_house_motion_native",
+      "size_in_bytes": 3922882,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16120085457",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16120085457/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:16:28Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:16:28Z",
+      "digest": "sha256:43ec6f8f480f8a2b52eff70e9d1cba7a220e6cafd6137677d6983896b79efb98",
+      "workflow_run": {
+        "id": 47951321850,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    },
+    "bore2_ps1_title_native": {
+      "id": 16119865812,
+      "name": "bore2_ps1_title_native",
+      "size_in_bytes": 98776,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16119865812",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16119865812/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:12:35Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:12:35Z",
+      "digest": "sha256:6d0a8d8b2b872564d5c6df2c875226f499da775cab0b107197697ad1a6c0cfc1",
+      "workflow_run": {
+        "id": 47951321850,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    },
+    "bore2_ps1_camera_native_ab": {
+      "id": 16118432712,
+      "name": "bore2_ps1_camera_native_ab",
+      "size_in_bytes": 2275721,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16118432712",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16118432712/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:15:26Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:15:26Z",
+      "digest": "sha256:33bc58112c0bc88db3c1109bf7aa31148ff3a3799f30f96c221c219d4597e6fc",
+      "workflow_run": {
+        "id": 47951321850,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    },
+    "bore2_ps1_film_native": {
+      "id": 16118192928,
+      "name": "bore2_ps1_film_native",
+      "size_in_bytes": 42058,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16118192928",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16118192928/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:13:32Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:13:32Z",
+      "digest": "sha256:95e1f2e64fa48274116a8d5036d5046d2404df260b556434af6a95402f41b791",
+      "workflow_run": {
+        "id": 47951321850,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    },
+    "bore2_ps1_historical_memory_cards": {
+      "id": 16117604633,
+      "name": "bore2_ps1_historical_memory_cards",
+      "size_in_bytes": 46552,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16117604633",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16117604633/zip",
+      "expired": false,
+      "created_at": "2026-12-08T00:12:34Z",
+      "expires_at": "2027-03-08T00:10:35Z",
+      "updated_at": "2026-12-08T00:12:34Z",
+      "digest": "sha256:d5da109672304e5f9e1161e9ad58137b4eb3d208ade3ed377ed22991e5ed0f67",
+      "workflow_run": {
+        "id": 47951321577,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119"
+      }
+    }
+  },
+  "ci_to_local_comparison": {
+    "stock": {
+      "result": "PASS",
+      "report": {
+        "result": "PASS",
+        "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+        "live_frames": 1185,
+        "live_vblanks": 5465,
+        "mean_emulated_fps": 13.0,
+        "frame_period_histogram": [
+          0,
+          0,
+          0,
+          0,
+          589,
+          595
+        ],
+        "mean_cpu_hblanks": 1103.9,
+        "mean_frame_parts_hblanks": {
+          "update": 94.22,
+          "logic": 89.76,
+          "world": 797.79,
+          "people": 102.36,
+          "bubbles": 7.76,
+          "HUD": 55.98
+        },
+        "mean_world_parts_hblanks": {
+          "ground_storey": 229.78,
+          "upper_storeys": 35.34,
+          "roofs": 103.6,
+          "skyline": 25.21,
+          "far_land": 36.45,
+          "far_buildings": 23.89,
+          "far_trees": 0.04,
+          "unused": 0.0
+        },
+        "mean_primitive_counts": {
+          "floor": 86.21,
+          "wall": 67.03,
+          "prop": 0.0,
+          "roof_far": 227.9,
+          "household": 42.25,
+          "crowd_live": 0.0,
+          "crowd_lod": 7.7,
+          "misc": 3.66
+        },
+        "mean_shed_level": 4.97,
+        "mean_detail_radius_tiles": 5.05,
+        "speed_helper_counters": [
+          12,
+          0,
+          0,
+          14076,
+          2330,
+          1085
+        ],
+        "window_crossings": 3,
+        "worst_window_shift_hblanks": 315,
+        "packet_overflow_frames_all_game_states": 0,
+        "packet_allocations_denied_all_game_states": 0,
+        "peak_packet_bytes": 53156,
+        "anchor_distinct_colors": {
+          "2600": 797,
+          "3600": 853,
+          "4600": 1348,
+          "5600": 1402,
+          "6600": 1368
+        },
+        "temporal_audit": [
+          {
+            "start": 2600,
+            "end": 2624,
+            "samples": 25,
+            "max_isolated_jump": 23.42,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 18
+          },
+          {
+            "start": 3100,
+            "end": 3124,
+            "samples": 25,
+            "max_isolated_jump": 19.36,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 19
+          },
+          {
+            "start": 3600,
+            "end": 3624,
+            "samples": 25,
+            "max_isolated_jump": 8.09,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 20
+          },
+          {
+            "start": 4100,
+            "end": 4124,
+            "samples": 25,
+            "max_isolated_jump": 20.32,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 18
+          },
+          {
+            "start": 4600,
+            "end": 4624,
+            "samples": 25,
+            "max_isolated_jump": 18.76,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 19
+          },
+          {
+            "start": 5100,
+            "end": 5124,
+            "samples": 25,
+            "max_isolated_jump": 25.52,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 19
+          },
+          {
+            "start": 5600,
+            "end": 5624,
+            "samples": 25,
+            "max_isolated_jump": 24.58,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 19
+          },
+          {
+            "start": 6100,
+            "end": 6124,
+            "samples": 25,
+            "max_isolated_jump": 0.0,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 20
+          },
+          {
+            "start": 6600,
+            "end": 6624,
+            "samples": 25,
+            "max_isolated_jump": 23.43,
+            "flash_candidates": [],
+            "local_switch_candidates": [],
+            "identical_adjacent_frames": 20
+          }
+        ],
+        "local_switch_candidates": 0,
+        "identical_adjacent_frames": 172,
+        "final_ram_counters": {
+          "state": 3,
+          "world_zone": 3,
+          "wsalt": 1592594996,
+          "bm_gen": 9,
+          "world_wbx": 414,
+          "world_wby": 474,
+          "dbg_life_n": 1185,
+          "dbg_life_vb": 5465,
+          "dbg_shifts": 3,
+          "dbg_shift_hb": 315,
+          "dbg_pk_frames": 1239,
+          "dbg_pk_ovf": 0,
+          "dbg_pk_ovf_n": 0,
+          "gfx_peak_bytes": 53156
+        },
+        "issues": [],
+        "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware."
+      },
+      "equal_files": {
+        "stream_motion_results.json": {
+          "identical": true,
+          "sha256": "d3ab2f9c47f67153e766fe62f9edb7b1daccb6093b31e461c54e33021dcbe5d0"
+        },
+        "symbols.txt": {
+          "identical": true,
+          "sha256": "b04868532865471315259487efbdf2024c6a0d53d49819a89c15249c94dcb033"
+        },
+        "route.txt": {
+          "identical": true,
+          "sha256": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758"
+        },
+        "memory.txt": {
+          "identical": true,
+          "sha256": "eba9fb7468a2583e9f538f576d33de0493292da8153af2543f0a3559ea283ecf"
+        }
+      },
+      "png_count": 230,
+      "all_png_bytes_identical": true,
+      "all_png_pixels_identical": true,
+      "limits": "CI compact artifacts omit executable and full stock/taxi RAM; this comparison proves the retained results, symbol map, memory report, controller route and captured images match the isolated native run."
+    },
+    "taxi": {
+      "result": "PASS",
+      "report": {
+        "result": "PASS",
+        "port": "ps1",
+        "cases": {
+          "base_exact": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          },
+          "base_short": {
+            "travelled": 0,
+            "balance": 19,
+            "moved": 0,
+            "arrived_near_selected_town": 0
+          },
+          "quiet_bus_hero": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          },
+          "warm_bus_hero_short": {
+            "travelled": 0,
+            "balance": 20,
+            "moved": 0,
+            "arrived_near_selected_town": 0
+          },
+          "warm_bus_hero_exact": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          },
+          "god_ticket": {
+            "travelled": 1,
+            "balance": 0,
+            "moved": 1,
+            "arrived_near_selected_town": 1
+          }
+        }
+      },
+      "equal_files": {
+        "taxi_results.json": {
+          "identical": true,
+          "sha256": "dd7fc6fae40c80328a554ed6376914467443e7b7163fd3f28ceab0c9397a05f7"
+        },
+        "symbols.txt": {
+          "identical": true,
+          "sha256": "a12db548f94c5dd4ff646b96ddfe89041bf10db67108df7a598591ed4011ae70"
+        },
+        "route.txt": {
+          "identical": true,
+          "sha256": "77e0b2c342aa8805d49a3a922faab53ff5f99924a1a7ea3f602697358721d530"
+        },
+        "memory.txt": {
+          "identical": true,
+          "sha256": "2447ebb2b8a8d326089484fc6df9c19568281f5d178d1abdbe69c3d18126a85e"
+        }
+      },
+      "png_count": 6,
+      "all_png_bytes_identical": true,
+      "all_png_pixels_identical": true,
+      "limits": "CI compact artifacts omit executable and full stock/taxi RAM; this comparison proves the retained results, symbol map, memory report, controller route and captured images match the isolated native run."
+    }
+  },
+  "other_native_reports": {
+    "bore2_ps1_camera_native_ab": {
+      "camera_visual_results.json": {
+        "sha256": "8bb35cee70b10dfc63c5921093af3eab823359528fb5cc92ecf8959718d9a1a7",
+        "report": {
+          "result": "PASS",
+          "native_resolution": "320x240",
+          "engine": "DuckStation/OpenBIOS",
+          "legacy_focal_px": 230,
+          "corrected_focal_px": 260,
+          "scene": "One fixed two-storey home, one close angle sampled three times",
+          "flags": "AUTO_CITY AUTO_LOTS=0 AUTO_LOTS_K=6 AUTO_CAMTEST=2 AB_LOCK4 AB_FREEZE=150 AB_NOSHED",
+          "shot_times_from_bios_marker": [
+            3000,
+            3200,
+            3400
+          ],
+          "final_states": {
+            "legacy": {
+              "matched": {
+                "state": 3,
+                "wsalt": 1592594996,
+                "wseed": 1592594996,
+                "bm_gen": 9,
+                "world_zone": 3,
+                "world_wbx": 415,
+                "world_wby": 473,
+                "world_view_lvl": 0,
+                "clock_min": 495,
+                "clock_day": 0,
+                "nsims": 3,
+                "player": 0,
+                "cam_fx": 12672,
+                "cam_fy": -738,
+                "cam_fz": -11904,
+                "cam_yaw": 2600,
+                "cam_pitch": 380,
+                "cam_dist": 700,
+                "cam_view": 0,
+                "world_detail_r": 10,
+                "logic_steps": 450,
+                "map_sha256": {
+                  "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+                  "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+                  "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c"
+                }
+              },
+              "completed_life_draws": 275,
+              "freeze_reached_at_end": true,
+              "note": "Final RAM state only; draw-driven animation and per-shot state are not synchronized."
+            },
+            "corrected": {
+              "matched": {
+                "state": 3,
+                "wsalt": 1592594996,
+                "wseed": 1592594996,
+                "bm_gen": 9,
+                "world_zone": 3,
+                "world_wbx": 415,
+                "world_wby": 473,
+                "world_view_lvl": 0,
+                "clock_min": 495,
+                "clock_day": 0,
+                "nsims": 3,
+                "player": 0,
+                "cam_fx": 12672,
+                "cam_fy": -738,
+                "cam_fz": -11904,
+                "cam_yaw": 2600,
+                "cam_pitch": 380,
+                "cam_dist": 700,
+                "cam_view": 0,
+                "world_detail_r": 10,
+                "logic_steps": 450,
+                "map_sha256": {
+                  "lifeMap": "f799654860c0104a61e8f0a18764530fccc609c9f9d9636de49d59c8d2c0e444",
+                  "floorMap": "f9f1e9098bc53c4ab450d0a178f07aac9e77560d8432585940bd69f1ebe20072",
+                  "wallMap": "2b1a0ee13cb2544fe45662c4422c469913d89605901aa86ae81a18843cf8801c"
+                }
+              },
+              "completed_life_draws": 278,
+              "freeze_reached_at_end": true,
+              "note": "Final RAM state only; draw-driven animation and per-shot state are not synchronized."
+            }
+          },
+          "comparisons": [
+            {
+              "pair": 0,
+              "old": "frame_103034.png",
+              "corrected": "frame_103034.png",
+              "changed_rgb_channels": 49353
+            },
+            {
+              "pair": 1,
+              "old": "frame_103234.png",
+              "corrected": "frame_103234.png",
+              "changed_rgb_channels": 49614
+            },
+            {
+              "pair": 2,
+              "old": "frame_103434.png",
+              "corrected": "frame_103434.png",
+              "changed_rgb_channels": 49725
+            }
+          ],
+          "note": "Final RAM matches world/clock/camera state. Animation is not frame-identical. Changed pixels alone do not certify improved perspective; inspect every capture."
+        }
+      }
+    },
+    "bore2_ps1_film_native": {
+      "film_results.json": {
+        "sha256": "2e88dc39e0bfc8e0f8e9cc789e18433b1f92999b0625939cdd284d3bcd684e2a",
+        "report": {
+          "result": "PASS",
+          "renderer": "DuckStation/OpenBIOS",
+          "resolution": "320x240",
+          "state": 40,
+          "detailed_screenshots": 5,
+          "screenshots": [
+            {
+              "image": "shots/bore2/frame_101834.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 218
+            },
+            {
+              "image": "shots/bore2/frame_102134.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 92
+            },
+            {
+              "image": "shots/bore2/frame_102434.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 104
+            },
+            {
+              "image": "shots/bore2/frame_102734.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 100
+            },
+            {
+              "image": "shots/bore2/frame_103034.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 130
+            }
+          ],
+          "note": "Actual story-film state verified; inspect images for cutscene composition, subtitle readability and restrained transitions. Does not establish FPS gain or physical hardware compatibility."
+        }
+      }
+    },
+    "bore2_ps1_historical_memory_cards": {
+      "compatibility.jsonl": {
+        "sha256": "64f30c15d8f3b75741960104bd47d9930349df562f194635690266807cfb10c9",
+        "report": [
+          {
+            "result": "PASS",
+            "old_version": 53,
+            "old_save_wrote": true,
+            "old_home": [
+              415,
+              479
+            ],
+            "loaded": {
+              "save_ver": 53,
+              "state": 3,
+              "cash": 54321,
+              "home_city": 1,
+              "home_bx": 415,
+              "home_by": 479,
+              "nsims": 3,
+              "job_level": 2
+            },
+            "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+            "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+          },
+          {
+            "result": "PASS",
+            "old_version": 41,
+            "old_save_wrote": true,
+            "old_home": [
+              415,
+              479
+            ],
+            "loaded": {
+              "save_ver": 41,
+              "state": 3,
+              "cash": 54321,
+              "home_city": 1,
+              "home_bx": 415,
+              "home_by": 479,
+              "nsims": 3,
+              "job_level": 2
+            },
+            "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+            "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+          },
+          {
+            "result": "PASS",
+            "old_version": 40,
+            "old_save_wrote": true,
+            "old_home": [
+              415,
+              479
+            ],
+            "loaded": {
+              "save_ver": 40,
+              "state": 3,
+              "cash": 54321,
+              "home_city": 1,
+              "home_bx": 415,
+              "home_by": 479,
+              "nsims": 3,
+              "job_level": 2
+            },
+            "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+            "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+          }
+        ]
+      }
+    },
+    "bore2_ps1_house_motion_native": {
+      "house_motion_results.json": {
+        "sha256": "a40456d230366b6604808943b7867e826a2ebce8177cd20c4cfa770b4271d559",
+        "report": {
+          "result": "PASS",
+          "engine": "DuckStation/OpenBIOS",
+          "resolution": "320x240",
+          "world": "generated version-8 two-storey home, seen from yard; seed 0x5EED1234",
+          "camera": "test-only orbit and continuous dolly",
+          "captures": [
+            {
+              "index": 0,
+              "file": "house_0.png",
+              "scene_sha256": "43fff94a1d28f4890ca9aec8b1d09501f6bcc44ebcef7a923eaf7d4ade89c6a4",
+              "changed_scene_rgb_channels": 0
+            },
+            {
+              "index": 1,
+              "file": "house_1.png",
+              "scene_sha256": "3054f8370c294333377a76a19b38f4e24c6d2163e11bbccf656a371fa1f4c231",
+              "changed_scene_rgb_channels": 107774
+            },
+            {
+              "index": 2,
+              "file": "house_2.png",
+              "scene_sha256": "e75fb3bb182b15517a1e4ddc3af339c96d01c11b3582183d38585e9657c479ab",
+              "changed_scene_rgb_channels": 117392
+            },
+            {
+              "index": 3,
+              "file": "house_3.png",
+              "scene_sha256": "d2d360683fbfc7a07c2d00fff90df3d401331a9fc1b002e15cd72c862437d7b2",
+              "changed_scene_rgb_channels": 119529
+            },
+            {
+              "index": 4,
+              "file": "house_4.png",
+              "scene_sha256": "bb3d3e4f63dbd840650b55c8714d7e373fcd1b9bf41d5dc9542a5d6c6cf75763",
+              "changed_scene_rgb_channels": 111331
+            }
+          ],
+          "final_ram": {
+            "state": 3,
+            "world_zone": 3,
+            "wsalt": 1592594996,
+            "bm_gen": 9,
+            "world_wbx": 415,
+            "world_wby": 473,
+            "cam_yaw": 1840,
+            "cam_dist": 3224,
+            "cam_pitch": 571,
+            "dbg_life_n": 414
+          },
+          "temporal_audit": [
+            {
+              "start": 2800,
+              "end": 2824,
+              "samples": 25,
+              "max_isolated_jump": 9.6,
+              "flash_candidates": []
+            },
+            {
+              "start": 3200,
+              "end": 3224,
+              "samples": 25,
+              "max_isolated_jump": 14.41,
+              "flash_candidates": []
+            }
+          ],
+          "limits": "Five motion anchors and two 25-vblank bursts; large isolated flashes only, not full flicker/performance/hardware proof."
+        }
+      }
+    },
+    "bore2_ps1_title_native": {
+      "title_results.json": {
+        "sha256": "2928c8b67d96ba56df62b45fdd8204127cfb99bcf0a5a8813152792118d488bd",
+        "report": {
+          "result": "PASS",
+          "renderer": "DuckStation/OpenBIOS",
+          "resolution": "320x240",
+          "state": 0,
+          "title_frames": 231,
+          "screenshots": [
+            {
+              "image": "shots/bore2/frame_101834.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 1374
+            },
+            {
+              "image": "shots/bore2/frame_102134.png",
+              "width": 320,
+              "height": 240,
+              "distinct_colors": 1394
+            }
+          ],
+          "note": "Screenshots and final title-state verified. Manual review still needed to check composition, banner absence and clipping; this is not physical hardware validation."
+        }
+      }
+    }
+  },
+  "visual_review": [
+    {
+      "path": "artifacts/bore2_ps1_title_native/shots/bore2/frame_102134.png",
+      "sha256": "71ba52efa33fa1461ca79348762890c4d6550a5ca7244acf20e1e154ce630c0f",
+      "review": "Reviewed native title: BORE2 logo and start prompt are readable over the rendered 3D scene; no new blocking composition defect identified."
+    },
+    {
+      "path": "artifacts/bore2_ps1_film_native/shots/bore2/frame_102134.png",
+      "sha256": "cff8a4e8f12969c9621f32895116ad7f14f7fe1cee2f1184ae1f82359795aa99",
+      "review": "Reviewed representative native film capture: characters and subtitle panel render, text is readable. Static review does not measure transition motion."
+    },
+    {
+      "path": "artifacts/bore2_ps1_film_native/shots/bore2/frame_103034.png",
+      "sha256": "f1cff0a80a655299c77bbb18db17c21c3d1f32518187245c3a600062420a9ad4",
+      "review": "Reviewed representative native film capture: characters and subtitle panel render, text is readable. Static review does not measure transition motion."
+    },
+    {
+      "path": "artifacts/bore2_ps1_camera_native_ab/comparison_0.png",
+      "sha256": "8e425b36f95310c094a53ba4801ce49bafb8d194164ed8caae065f4a7dc54a4f",
+      "review": "Reviewed both legacy230px and corrected260px views of the same close home angle. Floor/wall cutaways and HUD render; final RAM matching is separate from animation synchronization."
+    },
+    {
+      "path": "artifacts/bore2_ps1_camera_native_ab/comparison_1.png",
+      "sha256": "12d06be1343c34d60a981be947d375e44539196c2904115033c2709a1c60a1cb",
+      "review": "Reviewed both legacy230px and corrected260px views of the same close home angle. Floor/wall cutaways and HUD render; final RAM matching is separate from animation synchronization."
+    },
+    {
+      "path": "artifacts/bore2_ps1_camera_native_ab/comparison_2.png",
+      "sha256": "212e4da7799d8648503e7aa80b89c0d15b0f3ea31cf19a7ad27be652a35e0038",
+      "review": "Reviewed both legacy230px and corrected260px views of the same close home angle. Floor/wall cutaways and HUD render; final RAM matching is separate from animation synchronization."
+    },
+    {
+      "path": "artifacts/bore2_ps1_house_motion_native/house_0.png",
+      "sha256": "2d584f801cfb76ed41e79fb450dc46562bfce3d225aa7a3ce06747cf199de287",
+      "review": "Reviewed native orbit/dolly anchor: house facade/roof, garden/road and household remain visible with HUD intact. No new blocking defect identified; finite anchors cannot establish all-frame continuity."
+    },
+    {
+      "path": "artifacts/bore2_ps1_house_motion_native/house_1.png",
+      "sha256": "81da8d0cf2efbdca8b2b2832fd03cb07558a2f9a3d12e6921cce47ecf4594dc4",
+      "review": "Reviewed native orbit/dolly anchor: house facade/roof, garden/road and household remain visible with HUD intact. No new blocking defect identified; finite anchors cannot establish all-frame continuity."
+    },
+    {
+      "path": "artifacts/bore2_ps1_house_motion_native/house_2.png",
+      "sha256": "08d914dcff3b86e74b1972e4494f42270484bde24752798703b9ac55374afc18",
+      "review": "Reviewed native orbit/dolly anchor: house facade/roof, garden/road and household remain visible with HUD intact. No new blocking defect identified; finite anchors cannot establish all-frame continuity."
+    },
+    {
+      "path": "artifacts/bore2_ps1_house_motion_native/house_3.png",
+      "sha256": "2a199ae82eca7bd932b434328f5da049355c2bef1de4b560b61e870f7bb5ecf6",
+      "review": "Reviewed native orbit/dolly anchor: house facade/roof, garden/road and household remain visible with HUD intact. No new blocking defect identified; finite anchors cannot establish all-frame continuity."
+    },
+    {
+      "path": "artifacts/bore2_ps1_house_motion_native/house_4.png",
+      "sha256": "ce7842db833c64ddb5f63e60893f75798738b86a4e277054e34fc3ae9e2fd9a7",
+      "review": "Reviewed native orbit/dolly anchor: house facade/roof, garden/road and household remain visible with HUD intact. No new blocking defect identified; finite anchors cannot establish all-frame continuity."
+    }
+  ],
+  "local_native_memory_supplement": {
+    "source_commit": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119",
+    "snapshot_files_sha256": {
+      "src/world.c": "ef9ab12f9d21a3ac8c61d0c6a7a74154a748821880d68014b6516fc82e1e688e",
+      "src/crowd.c": "b226ea5617bfed432c72f4da5eaa1c1d6a6ac4be6ccfded2acf1a5d03d2691d2",
+      "src/crowd.h": "ec1061aabb367cf1b23783ecc369f6d7e81204b56d699cde07ff19871e1a2399",
+      "src/citizens.c": "7b3cdd4456f90996b77a68ccd24f0f91be1925ff85821d7f968a9ece4bfe9dbc",
+      "src/main.c": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f"
+    },
+    "provenance": "Existing isolated integrated native runs, no replay or production instrumentation added.",
+    "stack_paint_source_sha256": "0387838850138e59cd64baed520bf3e3f1827f39ec69d4d921bc62ebbd85673f",
+    "inspector_sha256": "d79623961460a84130ea795261fc93dd9e6c11d586704e8cd614536b51e02497",
+    "runs": {
+      "stock": {
+        "ram_sha256": "bea62ab300c73d80d08192b1b92fef6ce181efac17a8fc66face465421bdb5c6",
+        "symbols_sha256": "b04868532865471315259487efbdf2024c6a0d53d49819a89c15249c94dcb033",
+        "resident_end": "0x1fb33c",
+        "resident_free_bytes": 19652,
+        "runtime_ram_bytes": 2097152,
+        "sdk_heap_start": "0x801fb340",
+        "sdk_heap_end": "0x801fcb60",
+        "sdk_heap_limit": "0x801ffffc",
+        "sdk_heap_allocation_bytes": 6144,
+        "sdk_heap_peak_allocation_bytes": 6144,
+        "sdk_heap_span_including_headers": 6176,
+        "paint_word": "0x5ac0ffee",
+        "untouched_heap_to_stack_gap_bytes": 9232,
+        "first_modified_word_above_heap": "0x801fef70",
+        "first_modified_word_value": "0x801ffef6",
+        "stack_top_convention": "0x801ffff0",
+        "deepest_modified_stack_extent_bytes": 4224,
+        "limits": "Observed contiguous preserved paint immediately above allocated SDK heap in an existing endpoint RAM dump. This is route-specific high-water evidence, not a bound on all paths or a proof that every stack byte was written. stack_paint runs at main entry and excludes the currently live stack region."
+      },
+      "taxi": {
+        "ram_sha256": "a6b124a8a6f105ed7180b3e2451798d2aadfdd9b5e2dc9ee4a0e7bc1946310e5",
+        "symbols_sha256": "a12db548f94c5dd4ff646b96ddfe89041bf10db67108df7a598591ed4011ae70",
+        "resident_end": "0x1fb644",
+        "resident_free_bytes": 18876,
+        "runtime_ram_bytes": 2097152,
+        "sdk_heap_start": "0x801fb648",
+        "sdk_heap_end": "0x801fce68",
+        "sdk_heap_limit": "0x801ffffc",
+        "sdk_heap_allocation_bytes": 6144,
+        "sdk_heap_peak_allocation_bytes": 6144,
+        "sdk_heap_span_including_headers": 6176,
+        "paint_word": "0x5ac0ffee",
+        "untouched_heap_to_stack_gap_bytes": 8440,
+        "first_modified_word_above_heap": "0x801fef60",
+        "first_modified_word_value": "0x801ffee6",
+        "stack_top_convention": "0x801ffff0",
+        "deepest_modified_stack_extent_bytes": 4240,
+        "limits": "Observed contiguous preserved paint immediately above allocated SDK heap in an existing endpoint RAM dump. This is route-specific high-water evidence, not a bound on all paths or a proof that every stack byte was written. stack_paint runs at main entry and excludes the currently live stack region."
+      }
+    },
+    "baseline_parser_check": {
+      "ram_sha256": "2a460a0ac90297106e5e4d714094ec6cf69389b76f9ca36f6a7e7f8791f0da2a",
+      "symbols_sha256": "5a7f43ca8ebb270c7c8832551b237f000bea689a6041eaf02bd3c32e30c6acac",
+      "resident_end": "0x1fb76c",
+      "resident_free_bytes": 18580,
+      "runtime_ram_bytes": 2097152,
+      "sdk_heap_start": "0x801fb770",
+      "sdk_heap_end": "0x801fcf90",
+      "sdk_heap_limit": "0x801ffffc",
+      "sdk_heap_allocation_bytes": 6144,
+      "sdk_heap_peak_allocation_bytes": 6144,
+      "sdk_heap_span_including_headers": 6176,
+      "paint_word": "0x5ac0ffee",
+      "untouched_heap_to_stack_gap_bytes": 8160,
+      "first_modified_word_above_heap": "0x801fef70",
+      "first_modified_word_value": "0x801ffef6",
+      "stack_top_convention": "0x801ffff0",
+      "deepest_modified_stack_extent_bytes": 4224,
+      "limits": "Observed contiguous preserved paint immediately above allocated SDK heap in an existing endpoint RAM dump. This is route-specific high-water evidence, not a bound on all paths or a proof that every stack byte was written. stack_paint runs at main entry and excludes the currently live stack region."
+    }
+  },
+  "supporting_evidence_sha256": {
+    "github-final-metadata.json": "9472c0842faf577313e007873f0b2ffa6b2958401002b44bae54c843f2a33b9a",
+    "artifact-comparison.json": "ed49bcfdb7b0b915fb560ed92bdcad93d3f762358672670abcfaae6abcfe3491",
+    "native-heap-stack-supplement.json": "b3192a6ca554a3bb4a9962a99cdc4b1481dc0f12ebce72fe8a75a8e02cb77ba6",
+    "visual-review.json": "255da15a4f707174f9249fd7cd0fd0cb8d2f3b505fbd1418d0ab89f959b4eeea"
+  },
+  "verification_scripts_sha256": {
+    "compare_artifacts.py": "b4a0dc37f410102464ccb6c14241ad0435509ebcc72000237c33d8a648c3e269",
+    "inspect_heap_stack.py": "d79623961460a84130ea795261fc93dd9e6c11d586704e8cd614536b51e02497",
+    "finalize_ci.py": "64b167a98d952c5a57d818fc677ec62fb890dca57ddb9bb51cf5e7bc21f042f8"
+  },
+  "limits": [
+    "Native PS1 emulation using DuckStation/OpenBIOS; no physical-console measurements.",
+    "Compact stock/taxi artifacts omit executable bytes and full RAM. The full report, symbols, memory report, route and all captured PNG bytes match the isolated native verification.",
+    "Heap/stack paint evidence is from the already-captured isolated local stock/taxi runs, not a new CI RAM dump, and covers only those paths.",
+    "Static image inspection and finite temporal bursts cannot prove that every possible rendering discontinuity is absent.",
+    "The stock route still averages 13.00 FPS; timing-driven work differs from the earlier 12.64 FPS baseline. The separate local frozen-world measurement is the controlled optimization claim.",
+    "No workflow reruns or source changes were requested by this verification agent."
+  ]
+}

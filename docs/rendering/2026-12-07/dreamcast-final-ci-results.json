@@ -1,0 +1,170 @@
+{
+  "result": "PASS",
+  "commit": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119",
+  "event": "push",
+  "run_id": 47951321501,
+  "job_id": 147089849410,
+  "workflow_url": "https://github.com/masong0508-lab/bore2/actions/runs/47951321501",
+  "every_recorded_job_step_succeeded": true,
+  "artifact_head_matches_commit": true,
+  "native_results": {
+    "title": {
+      "result": "PASS",
+      "report": "title/title_results.json"
+    },
+    "film": {
+      "result": "PASS",
+      "report": "film/film_results.json"
+    },
+    "build_mode": {
+      "result": "PASS",
+      "report": "build_mode/build_ux_results.json"
+    },
+    "taxi": {
+      "result": "PASS",
+      "report": "taxi/taxi_results.json"
+    }
+  },
+  "packaged_soundtrack": {
+    "track_count": 126,
+    "bank_bytes": 22736896,
+    "packaged_bank_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "matches_integrated_production_bank": true,
+    "selection": {
+      "SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+      "songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e"
+    }
+  },
+  "downloaded_artifacts": [
+    {
+      "name": "disc",
+      "bytes": 25425247,
+      "sha256": "03c44dd6f964c398feca0a41861e5e944fa1a51037a9f0497319ef33be30921c",
+      "files": [
+        "bore2_dc.elf",
+        "bore2_dc.gdi",
+        "content/selection.sha256",
+        "track01.bin",
+        "track02.raw",
+        "track03.bin"
+      ]
+    },
+    {
+      "name": "title",
+      "bytes": 336292,
+      "sha256": "009af10cdee53c1703730c4b4c0510354a3c932c169bfb296625a5c272c5614f",
+      "files": [
+        "emulate.log",
+        "symbols.txt",
+        "title_01000.ppm",
+        "title_01300.ppm",
+        "title_01449.ppm",
+        "title_results.json"
+      ]
+    },
+    {
+      "name": "film",
+      "bytes": 295312,
+      "sha256": "6d79f1c2c0d14bfaa7538405a3aafebe3898b8602083b81447f8f76372aad071",
+      "files": [
+        "build.log",
+        "complete.log",
+        "complete.route",
+        "film_complete_01500.ppm",
+        "film_complete_02600.ppm",
+        "film_complete_03400.ppm",
+        "film_complete_04300.ppm",
+        "film_complete_04399.ppm",
+        "film_normal_00500.ppm",
+        "film_normal_00750.ppm",
+        "film_normal_01000.ppm",
+        "film_normal_01250.ppm",
+        "film_normal_01449.ppm",
+        "film_results.json",
+        "film_skip_00500.ppm",
+        "film_skip_00780.ppm",
+        "film_skip_00899.ppm",
+        "normal.log",
+        "normal.route",
+        "skip.log",
+        "skip.route"
+      ]
+    },
+    {
+      "name": "build_mode",
+      "bytes": 426975,
+      "sha256": "4d972db3e8d3be98dd8e419f12067a248a9610cc369bb6b981c1d2b4596e083d",
+      "files": [
+        "actions.log",
+        "actions.route",
+        "baseline.log",
+        "baseline.route",
+        "build.log",
+        "build_actions_00400.ppm",
+        "build_actions_00700.ppm",
+        "build_actions_00799.ppm",
+        "build_baseline_00400.ppm",
+        "build_baseline_00700.ppm",
+        "build_baseline_00799.ppm",
+        "build_exit_00400.ppm",
+        "build_exit_00850.ppm",
+        "build_exit_00899.ppm",
+        "build_ux_results.json",
+        "exit.log",
+        "exit.route"
+      ]
+    },
+    {
+      "name": "taxi",
+      "bytes": 343218,
+      "sha256": "0572725432fd47788a6889d522764e082f48b0fdc4fb789d935475b321389919",
+      "files": [
+        "build.log",
+        "emulate.log",
+        "route.txt",
+        "symbols.txt",
+        "taxi_00970.ppm",
+        "taxi_01270.ppm",
+        "taxi_01570.ppm",
+        "taxi_01870.ppm",
+        "taxi_02170.ppm",
+        "taxi_02470.ppm",
+        "taxi_02799.ppm",
+        "taxi_results.json"
+      ]
+    }
+  ],
+  "representative_images": [
+    "images/build_exit.png",
+    "images/build_mode.png",
+    "images/film.png",
+    "images/film_complete.png",
+    "images/taxi.png",
+    "images/title.png"
+  ],
+  "sha256": {
+    "completed-metadata.json": "63682c3efd4a5f5edf802e066a3563194707f005ebe13daa1ed2cadd9a5101d2",
+    "downloads.json": "8544ae3a81de52b9e8f8a9af9cd2339fd321db0e18b7f34d0cb3214975d3e4be",
+    "packaged-and-native-results.json": "68405b1a4e01f8dfd46a36406de3dbef081d599f0b039084392293ff26c1b25f",
+    "job.log": "d7fac0ad963c69d26a04d1da8dd2b06578e843925444497f4337448212de7946",
+    "job-evidence-excerpt.txt": "98b046fc1f4ba51d05370ca2161bb01217621d5cf269b46c6e7435984e226e54",
+    "disc/bore2_dc.gdi": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+    "disc/bore2_dc.elf": "2dce57a41cedea5e9c0b241d1c4bfab44523db9373a734d8ef468052ae931dca",
+    "disc/track01.bin": "301bc91dc14b117c97f6b9b2fdfc13766626fb8f766dfc59d6356046b3608dfc",
+    "disc/track02.raw": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+    "disc/track03.bin": "ca5dc422264aed374b30cd6d054a27c47dffbc6d265536d29bd60b44e7afb4e5",
+    "disc/content/selection.sha256": "2b0675cdc559d3ac38de16063d2a43dc5ef18e36aeae6c91a5033a40270bda16",
+    "images/build_exit.png": "3d6cd37248f0a5e6a9e9b2d5252ca7423f8b7923149df825206e185545d85665",
+    "images/build_mode.png": "170e6c1b4493a4a535643b5c608102ab3ae843d53ba5c710ef968129e6cfb7a7",
+    "images/film.png": "e8184e5b352da670e8be356fd0c9da645e8fcdbb9ccc84213dcd2f8fdc584b47",
+    "images/film_complete.png": "a598b377a518ec556f19d3ac60ce9ebedc2fc69934fbf4296072ccaad3f7ee7d",
+    "images/taxi.png": "adc2cf1a4e3e81f4e27969c629491cf85a559de18f74a7ad3a483fbb5a71dc41",
+    "images/title.png": "d6c189406da12151bece742e187a84b05bfe9ebc2db3cb69e802fd6de43bd523"
+  },
+  "visual_review": "Title, Build Mode menu, resumed live scene, and film frame reviewed. Native scene content and legible UI/captions are present in those sampled captures. A foreground street object occludes the player in the live exit sample; this still is not a continuous camera or sprite-pressure assertion.",
+  "limits": [
+    "Normal126-track Dreamcast artifact; separate full-content candidate is not used here.",
+    "Flycast native-emulator evidence, not physical-console certification or a gameplay FPS benchmark.",
+    "Sampled screenshots and existing smoke checks do not establish absence of all rendering defects."
+  ]
+}
