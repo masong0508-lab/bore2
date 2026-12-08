@@ -140,7 +140,7 @@ def motion_trace(output, case, adb):
 def events(output, case, member, marker):
     trace = (output / ("continuity-" + case + "-logcat.txt")).read_text()
     trace = trace.split(marker, 1)[1].split(marker + "-complete", 1)[0]
-    expression = rf"^(\d+\.\d+).*?\btransit (\w+) id={member}\b([^\n]*)"
+    expression = rf"^[ \t]*(\d+\.\d+).*?\btransit (\w+) id={member}\b([^\n]*)"
     return [{"device_epoch": float(timestamp), "event": name, "data": payload.strip()}
             for timestamp, name, payload in re.findall(expression, trace, flags=re.M)]
 

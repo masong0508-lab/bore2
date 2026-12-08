@@ -101,6 +101,8 @@ jobs:
         run: python3 ports/android/test/scene_population_test.py
       - name: Verify interrupted indoor movement with the production view
         run: python3 -B ports/android/test/run_indoor_continuity.py
+      - name: Verify native continuity trace parsing
+        run: python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_continuity.py -v
       - name: Test score playback, audio focus, library IDs and safe renderer failure
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
@@ -179,6 +181,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: >-
             adb install -r /tmp/bore-apk/BORE2-Android.apk
+            && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_backup.py
             && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
             && /usr/bin/python3 ports/android/test/emulator_visual.py
@@ -186,7 +189,6 @@ jobs:
             && /usr/bin/python3 ports/android/test/emulator_music.py
             && /usr/bin/python3 ports/android/test/emulator_ai.py
             && /usr/bin/python3 ports/android/test/emulator_ai_planning.py
-            && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
       - uses: actions/upload-artifact@v4
         if: always()
