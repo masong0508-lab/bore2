@@ -1129,10 +1129,20 @@ public final class MainActivity extends Activity {
             }).setNegativeButton("Back",(d,i)->showContactList()).show();
     }
     private static String clock(int t){return String.format(java.util.Locale.US,"%02d:%02d",t/60,t%60);}
+    private int meetupConversationMinute(MeetupPlan plan){
+        return plan.firstConversationMinute(lifeDay,minute,(day,m)->contacts.nextConversationMinute(plan.contact,day,m));
+    }
+    private int meetupWaitMinutes(){
+        MeetupPlan plan=meetup;
+        return plan==null?0:plan.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute,
+            (day,m)->contacts.nextConversationMinute(plan.contact,day,m));
+    }
     private String meetupDescription(MeetupPlan p){
         String place=NativeWorld.describe(LifeRules.x(p.place),LifeRules.y(p.place),weekday).split("\\n",2)[0];
         String date=p.day==lifeDay?"Today":p.day==lifeDay+1?"Tomorrow":"Day "+(p.day+1);
-        return resident(p.contact).name+" · "+place+"\n"+date+", "+clock(p.start)+"–"+clock(p.start+MeetupPlan.ARRIVAL)+"\nBlock "+LifeRules.x(p.place)+", "+LifeRules.y(p.place);
+        int ready=meetupConversationMinute(p);
+        return resident(p.contact).name+" · "+place+"\n"+date+", "+clock(p.start)+"–"+clock(p.start+MeetupPlan.ARRIVAL)+"\nBlock "+LifeRules.x(p.place)+", "+LifeRules.y(p.place)+
+            (ready>p.start?"\nNext chance to chat: "+clock(ready):"");
     }
     private void arrangeMeetup(MobileContacts.Resident r){
         if(r.key==rentedKey()||r.key==household.member()){notice("Talk to your roommate at home");return;}
@@ -1147,12 +1157,13 @@ public final class MainActivity extends Activity {
                 int x=LifeRules.x(key),y=LifeRules.y(key);
                 int[] route=NativeWorld.route(lifeX,lifeY,x,y);
                 return LifeRules.validRoute(lifeX,lifeY,x,y,route)?LifeRules.travelMinutes(route.length):-1;
-            });
-        if(offer==null){notice("No reachable free meetup window today or tomorrow. Try another time.");return;}
+            },(day,m)->contacts.nextConversationMinute(r.key,day,m));
+        if(offer==null){notice("No reachable conversation time today or tomorrow. Try another time.");return;}
         new AlertDialog.Builder(this).setTitle("Arrange a meetup").setMessage(meetupDescription(offer)+"\n\nTravel to this public lot and talk to your contact within the arrival window.")
             .setPositiveButton("Confirm meetup",(d,i)->{
                 if(seed!=world||lifeDay!=today||minute!=now||contacts.affinity(r.key)<MeetupPlan.MIN_AFFINITY||
                     (meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED))return;
+                if(meetupConversationMinute(offer)<0){notice("That conversation window is no longer available");return;}
                 meetup=offer;updateDetails();saveLife();notice("Meetup arranged");
             }).setNegativeButton("Cancel",null).show();
     }
@@ -1160,6 +1171,9 @@ public final class MainActivity extends Activity {
         MeetupPlan p=meetup;if(p==null){notice("No meetup planned");return;}
         int state=p.state(lifeDay,minute);
         String status=state==MeetupPlan.MISSED?"Missed — arrange another meetup.":state==MeetupPlan.READY?"Meeting window is open. Talk to your contact at the venue.":"Upcoming — plan your travel.";
+        int ready=meetupConversationMinute(p);
+        if(state!=MeetupPlan.MISSED&&ready<0)status="They cannot chat during the remaining arrival window. Cancel this plan to arrange another meetup.";
+        else if(state==MeetupPlan.READY&&ready>minute)status="They can chat at "+clock(ready)+". Use Wait at the venue to reach that time.";
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Meetup plan")
             .setMessage(meetupDescription(p)+"\n\n"+status)
             .setNegativeButton("Close",null).setNeutralButton("Cancel meetup",(d,i)->{
@@ -1223,7 +1237,7 @@ public final class MainActivity extends Activity {
         notice("Waited "+elapsed+" minutes");
     }
     private void showWait(){
-        int until=meetup==null?0:meetup.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute);
+        int until=meetupWaitMinutes();
         int[] durations=until>0?new int[]{15,30,60,until}:new int[]{15,30,60};
         String[] labels=new String[durations.length];
         for(int i=0;i<durations.length;i++){
@@ -1236,7 +1250,7 @@ public final class MainActivity extends Activity {
                 if(travelRoute!=null||outdoorRoute!=null||inInterior)return;
                 int elapsed=durations[chosen[0]];
                 if(chosen[0]==3){
-                    elapsed=meetup==null?0:meetup.waitMinutesAt(LifeRules.pack(lifeX,lifeY),lifeDay,minute);
+                    elapsed=meetupWaitMinutes();
                     if(elapsed==0){notice("The meetup wait is no longer available");return;}
                 }
                 commitWait(elapsed);
@@ -1520,7 +1534,11 @@ public final class MainActivity extends Activity {
             day,minute/60,minute%60,funds,energy,food,fun,social,
             atSelected()?playerName+" · Here":playerName+": "+lifeX+", "+lifeY,SKILL_NAMES[best],skills[best],
             !hasHome()?"Find a home":(atHome()?"At home":"Home "+homeX+", "+homeY)+(rentDebt>0?" · Rent due $"+rentDebt:""),careerShifts,trips));
-        if(meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED)lifeStatus.append("\nMeetup: "+resident(meetup.contact).name+" · "+(meetup.day==lifeDay?"Today ":"Tomorrow ")+clock(meetup.start));
+        if(meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED){
+            int ready=meetupConversationMinute(meetup);
+            lifeStatus.append("\nMeetup: "+resident(meetup.contact).name+" · "+(meetup.day==lifeDay?"Today ":"Tomorrow ")+clock(meetup.start)+
+                (ready<0?" · Chat unavailable this window":ready>meetup.start?" · Chat at "+clock(ready):""));
+        }
         if(career.employed())lifeStatus.append("\nCareer: "+career.rank()+" · "+career.shifts()+" shifts");
         if(supplies.stock()>0||supplies.upgrades()>0)lifeStatus.append("\nGroceries: "+supplies.stock()+" · Home upgrades: "+Integer.bitCount(supplies.upgrades())+"/3");
         if(household.member()>=0)lifeStatus.append("\nRoommate: "+resident(household.member()).name+" · Rent $"+household.dailyRent(rentedKey())+"/day");

@@ -27,14 +27,29 @@ final class MobileContacts {
     int affinity(int key){Entry e=entries.get(key);return e==null?0:e.affinity;}
     int lastTopic(int key){Entry e=entries.get(key);return e==null?-1:e.lastTopic;}
     int[] keys(){int[] a=new int[entries.size()];int i=0;for(int key:entries.keySet())a[i++]=key;return a;}
+    private static boolean validConversationTime(int key,int day,int minute){
+        return Household.validKey(key)&&day>=0&&minute>=0&&minute<1440;
+    }
+    private int nextConversationMinute(Entry e,int day,int minute){
+        if(e==null)return entries.size()<64?minute:-1;
+        if(e.day>day)return -1;
+        if(e.day<day)return minute;
+        if(e.count>=3)return -1;
+        int ready=Math.max(minute,e.minute+30);
+        return ready<1440?ready:-1;
+    }
+    /** Earliest in-person conversation that day, without recording an interaction. */
+    int nextConversationMinute(int key,int day,int minute){
+        return validConversationTime(key,day,minute)?nextConversationMinute(entries.get(key),day,minute):-1;
+    }
     // Positive = affinity gain. -1 cooldown, -2 unknown call, -3 book full/invalid.
     int talk(Resident r,int topic,int day,int minute,boolean phone){return converse(r,topic,day,minute,phone,-1);}
     int converse(Resident r,int topic,int day,int minute,boolean phone,int reaction){
-        if(r==null||!LifeRules.inside(LifeRules.x(r.key),LifeRules.y(r.key))||topic<0||topic>=TOPICS.length||day<0||minute<0||minute>=1440)return -3;
+        if(r==null||topic<0||topic>=TOPICS.length||!validConversationTime(r.key,day,minute))return -3;
         Entry e=entries.get(r.key);
         if(phone&&(e==null||e.affinity<3))return -2;
-        if(e==null){if(entries.size()>=64)return -3;e=new Entry();entries.put(r.key,e);}
-        if(e.day>day||(e.day==day&&(e.count>=3||minute-e.minute<30)))return -1;
+        if(nextConversationMinute(e,day,minute)!=minute)return e==null?-3:-1;
+        if(e==null){e=new Entry();entries.put(r.key,e);}
         int gain=ResidentDialogue.adjustGain(phone?4:topic==0||topic==6?3:topic==r.favorite?8:2,reaction);
         if(e.day!=day)e.count=0;
         e.day=day;e.minute=minute;e.count++;e.lastTopic=topic;e.affinity=Math.min(100,e.affinity+gain);
@@ -44,8 +59,7 @@ final class MobileContacts {
     private boolean activityEligible(int key,int day,int minute){
         if(!Household.validKey(key))return false;
         Entry e=entries.get(key);
-        if(e==null)return entries.size()<64;
-        return e.affinity<100&&e.day<=day&&(e.day!=day||(e.count<3&&minute-e.minute>=30));
+        return (e==null||e.affinity<100)&&nextConversationMinute(e,day,minute)==minute;
     }
     /** Award once to a real local resident who was free at both endpoints.
      * The ordinary contact budget is shared; do not invent a conversation topic. */

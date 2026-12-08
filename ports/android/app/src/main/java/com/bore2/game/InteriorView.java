@@ -64,6 +64,7 @@ final class InteriorView extends View {
     private int motionCounter;
     private IndoorCrowd.Step moving;
     private long motionStart;
+    private final boolean debugMovement;
     private static final long NPC_STEP_MS=320;
     private final Runnable motionTick=this::moveResident;
     private boolean canAnimate(){
@@ -77,18 +78,29 @@ final class InteriorView extends View {
         if(motionEnabled!=enabled){motionEnabled=enabled;if(!enabled){npcPoseUntil=0;wakePose();}restartMotion();if(enabled)animateArrivals();}
     }
     private float motionProgress(){
-        return Math.min(1f,Math.max(0f,(SystemClock.uptimeMillis()-motionStart)/(float)NPC_STEP_MS));
+        return Math.min(1f,Math.max(0f,(SystemClock.uptimeMillis()-motionStart)/(float)(NPC_STEP_MS*moving.hops())));
     }
     private void moveResident(){
         if(!canAnimate()){stopMotion();return;}
         if(moving!=null){
             if(motionProgress()<1f){invalidate();postDelayed(motionTick,80);return;}
-            int arrived=moving.index;moving=null;invalidate();
-            if(IndoorPose.atGoal(crowd.cell(arrived),crowdGoals[arrived]))animateArrivals();
+            int arrived=moving.index;
+            if(debugMovement&&moving.hops()>1)android.util.Log.d("Bore2AI","transit arrived id="+crowd.id(arrived)+" to="+moving.to);
+            moving=null;invalidate();
+            if(IndoorPose.atGoal(crowd.cell(arrived),crowdGoals[arrived])){
+                if(debugMovement)android.util.Log.d("Bore2AI","resident goal id="+crowd.id(arrived)+" cell="+crowd.cell(arrived)+" service="+plan.actionAt(crowdSlots[arrived]));
+                animateArrivals();
+            }
             postDelayed(motionTick,550);return;
         }
-        moving=crowd.advanceToward(at,plan.entry,landing,crowdStations,crowdGoals,motionCounter++);
-        if(moving!=null){motionStart=SystemClock.uptimeMillis();invalidate();postDelayed(motionTick,80);}
+        moving=crowd.advanceTowardWithTransit(at,plan.entry,landing,crowdStations,crowdGoals,motionCounter++);
+        if(moving!=null){
+            if(debugMovement&&moving.hops()>1){
+                StringBuilder path=new StringBuilder().append(moving.from);
+                for(int k=1;k<=moving.hops();k++)path.append(',').append(moving.cellAt(k));
+                android.util.Log.d("Bore2AI","transit start id="+crowd.id(moving.index)+" from="+moving.from+" to="+moving.to+" hops="+moving.hops()+" path="+path);
+            }
+            motionStart=SystemClock.uptimeMillis();invalidate();postDelayed(motionTick,80);}
         // Everyone arrived or is blocked. Wake only for new goals, player
         // movement, window focus or a new population snapshot.
     }
@@ -136,7 +148,7 @@ final class InteriorView extends View {
             for(int k=0;k<crowdKeys.length;k++)if(crowdKeys[k]==crowd.id(i)){slot=plan.slotFor(crowdRoles[k]);crowdTasks[i]=crowdIntentions[k];break;}
             if(slot<0)slot=plan.slotFor(plan.commercial?VenueRules.MEET:InteriorPlan.SOFA);
             if(slot<0)slot=plan.slotFor(plan.commercial?VenueRules.WAIT:InteriorPlan.HOBBY);
-            crowdSlots[i]=slot;crowdGoals[i]=slot>=0?stationGoals(slot):new int[0];
+            crowdSlots[i]=slot;crowdGoals[i]=slot>=0?crowdStations[slot]:new int[0];
         }
     }
     boolean nearResident(int id){return !decorating&&!busy()&&crowd!=null&&crowd.adjacent(at,id);}
@@ -160,7 +172,9 @@ final class InteriorView extends View {
     private static final long STEP_MS=145;
     private final Runnable tick=this::step;
     InteriorView(Context context,Listener listener){
-        super(context);this.listener=listener;setClickable(true);setFocusable(true);
+        super(context);
+        debugMovement=(context.getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0;
+        this.listener=listener;setClickable(true);setFocusable(true);
         setContentDescription("Home cutaway. Tap a floor tile to walk or furniture to interact.");
     }
     void open(InteriorPlan p,int saved,int stair){
@@ -309,10 +323,10 @@ final class InteriorView extends View {
             int cell=crowd.cell(i),mode=IndoorPose.IDLE,face=1;
             float x=cell%18+.5f,y=cell/18+.5f,wave=0f;
             if(moving!=null&&moving.index==i){
-                float t=motionProgress();int from=moving.from;
-                x=from%18+.5f+(cell%18-from%18)*t;y=from/18+.5f+(cell/18-from/18)*t;
-                mode=IndoorPose.WALK;face=Integer.signum(cell%18-from%18);
-                wave=(float)Math.sin(t*Math.PI)*(((cell+from)&2)==0?1f:-1f);
+                float t=motionProgress();
+                x=moving.x(t)+.5f;y=moving.y(t)+.5f;
+                mode=IndoorPose.WALK;face=moving.facing(t);
+                wave=(float)Math.sin(t*moving.hops()*Math.PI)*(((cell+moving.from)&2)==0?1f:-1f);
             }else if(crowdGoals!=null&&IndoorPose.atGoal(cell,crowdGoals[i])){
                 mode=residentPose(i);face=facingStation(cell,crowdSlots[i]);
                 if(motionEnabled&&npcPoseUntil>now)wave=(float)Math.sin((now+(crowd.id(i)&255))*Math.PI/320);
@@ -387,7 +401,10 @@ final class InteriorView extends View {
             return true;
         }
         int person=crowd==null?-1:crowd.personAt(cell);
-        if(person<0&&moving!=null&&cell==moving.from&&motionProgress()<.5f)person=crowd.id(moving.index);
+        if(moving!=null){
+            if(cell==moving.to)person=-1;
+            if(cell==moving.visibleCell(motionProgress()))person=crowd.id(moving.index);
+        }
         if(person>=0){begin(crowd.routeToPerson(at,person),TALK,person);return true;}
         if(plan.occupied[cell]>=0)use(plan.occupied[cell]);else begin(route(cell),WALK);
         return true;

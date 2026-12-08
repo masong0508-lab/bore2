@@ -47,18 +47,22 @@ public final class HomeRoutineViewTest {
         check(HomeRoutineView.pose(HomeRoutine.CLEAN)==IndoorPose.CLEAN,"tidying beside sofa must not appear as resting");
         check(HomeRoutineView.pose(HomeRoutine.READ)==IndoorPose.READ,"reading at hobby desk has reading pose");
         check(HomeRoutineView.pose(HomeRoutine.COMPANY)==IndoorPose.IDLE&&HomeRoutineView.service(HomeRoutine.COMPANY)!=InteriorPlan.PHONE,"seeking company cannot invent a phone call");
-        // A generated one-tile passage can be an articulation point. Retain
-        // safe waiting instead of forcing an NPC to block the player's rooms.
         InteriorPlan narrow=InteriorPlan.create(InteriorPlanTest.shape(3,3,14,14,false),0);
         boolean[] narrowFloor=new boolean[324];for(int i=0;i<324;i++)narrowFloor[i]=narrow.walkable(i);
         int[][] stations=new int[narrow.actionCount()][];for(int i=0;i<stations.length;i++)stations[i]=goals(narrow,i);
         IndoorCrowd waiting=IndoorCrowd.create(narrowFloor,narrow.walls,stations,narrow.entry,-1,narrow.entry,new int[]{member},narrow.objects[narrow.slotFor(InteriorPlan.SOFA)]);
         int[][] mealGoal={stations[narrow.slotFor(InteriorPlan.KITCHEN)]};
-        for(int tick=0;tick<96;tick++)waiting.advanceToward(narrow.entry,narrow.entry,-1,stations,mealGoal,tick);
-        check(!IndoorPose.atGoal(waiting.cell(0),mealGoal[0]),"blocked roommate does not falsely arrive or start the meal pose");
-        check(waiting.advanceToward(narrow.entry,narrow.entry,-1,stations,mealGoal,97)==null,"blocked route sleeps instead of busy retrying");
-        for(int[] station:stations)check(waiting.routeToAny(narrow.entry,station)!=null,"safe waiting protects every player service");
-        check(waiting.routeToPerson(narrow.entry,member)!=null,"waiting roommate remains approachable");
-        System.out.println("HomeRoutineView: identity/need guards, "+arrived+" actual safe furnishing arrivals and narrow-passage waiting PASS");
+        boolean crossed=false;
+        for(int tick=0;tick<96;tick++){
+            IndoorCrowd.Step step=waiting.advanceTowardWithTransit(narrow.entry,narrow.entry,-1,stations,mealGoal,tick);
+            if(step==null)break;
+            crossed|=step.hops()>1;
+            for(int k=1;k<=step.hops();k++)check(narrow.canStep(step.cellAt(k-1),step.cellAt(k))&&step.cellAt(k)!=narrow.entry,"legal generated doorway edge");
+            for(int cell=0;cell<324;cell++)if(waiting.clear(cell))check(waiting.route(narrow.entry,cell)!=null,"all floor reachable after each commit");
+            for(int[] station:stations)check(waiting.routeToAny(narrow.entry,station)!=null,"all services accessible after each commit");
+            check(waiting.routeToPerson(narrow.entry,member)!=null,"roommate remains approachable");
+        }
+        check(crossed&&IndoorPose.atGoal(waiting.cell(0),mealGoal[0]),"generated partition crossing reaches kitchen");
+        System.out.println("HomeRoutineView: "+arrived+" furnishing arrivals and partitioned-home kitchen arrival PASS");
     }
 }

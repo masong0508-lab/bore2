@@ -1,0 +1,3 @@
+Exception in thread "main" java.lang.AssertionError: seed 0 stalled at 242 goals [-1, -1, 265, 248]
+	at com.bore2.game.HomeRoutineViewTest.check(HomeRoutineViewTest.java:5)
+	at com.bore2.game.HomeRoutineViewTest.main(HomeRoutineViewTest.java:58)

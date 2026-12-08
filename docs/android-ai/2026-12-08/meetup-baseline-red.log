@@ -1,0 +1,3 @@
+offer day=0 start=600 affinity=24 converse=-1
+Exception in thread "main" java.lang.AssertionError: Expected a completable offer tomorrow; offer day=0 start=600 affinity=24 converse=-1
+	at com.bore2.game.MeetupBaselineProbe.main(MeetupBaselineProbe.java:20)

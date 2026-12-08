@@ -5,6 +5,11 @@ Only the debug emulator's initial save is seeded. Every measured effect is
 committed by the installed application's ordinary Wait action. No result fields
 or test-only decision APIs are added to the game.
 """
+import sys
+
+if sys.flags.optimize:
+    raise RuntimeError("AI fixtures require assertions; run Python without -O/-OO and unset PYTHONOPTIMIZE")
+
 import argparse
 import hashlib
 import json
@@ -75,8 +80,10 @@ def run_native(selected, output, results):
     from emulator_visual import adb, set_rotation
 
     package = "com.bore2.game"
-    assert adb("shell", "getprop", "ro.kernel.qemu").strip() == b"1", "AI fixture is restricted to an Android emulator"
+    if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
+        raise RuntimeError("AI fixture is restricted to an Android emulator")
     set_rotation(0)
+    results["native_runtime_executed"] = True
 
     def wait_for(read, accept, description, timeout=30):
         until = time.monotonic() + timeout
@@ -246,7 +253,6 @@ def main():
         if args.fixture_only:
             print("Generated household fixture validated with real C/Java production rules:", selected, flush=True)
             return
-        results["native_runtime_executed"] = True
         run_native(selected, output, results)
         results["passed"] = True
     except Exception as error:

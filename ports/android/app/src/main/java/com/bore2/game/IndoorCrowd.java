@@ -10,6 +10,9 @@ final class IndoorCrowd {
     // Per-room scratch is never returned to callers. A rejected candidate's
     // safety search must not overwrite the goal distances used by the next.
     private final int[] distances=new int[N],parents=new int[N],queue=new int[N];
+    private static final int MAX_HOPS=4;
+    // At most 1+4+8+12+16 distinct cells within four cardinal edges.
+    private final int[] transitQueue=new int[41],transitParent=new int[N];
     private int size;
     private IndoorCrowd(boolean[] floor,int[] walls){this.floor=floor.clone();this.walls=walls.clone();}
     static IndoorCrowd create(boolean[] floor,int[] walls,int[][] stations,int entry,int stairs,int player,int[] people,int preferred){
@@ -39,7 +42,31 @@ final class IndoorCrowd {
     }
     static final class Step {
         final int index,from,to;
-        Step(int index,int from,int to){this.index=index;this.from=from;this.to=to;}
+        private final int[] path;
+        Step(int index,int from,int to){this(index,from,to,null);}
+        private Step(int index,int from,int to,int[] path){
+            this.index=index;this.from=from;this.to=to;this.path=path;
+        }
+        int hops(){return path==null?1:path.length-1;}
+        int cellAt(int waypoint){
+            if(path!=null)return path[waypoint];
+            if(waypoint==0)return from;
+            if(waypoint==1)return to;
+            throw new IndexOutOfBoundsException();
+        }
+        private float distance(float progress){return Math.max(0f,Math.min(1f,progress))*hops();}
+        private int segment(float distance){return Math.min((int)distance,hops()-1);}
+        private float coordinate(float progress,boolean horizontal){
+            float d=distance(progress);int segment=segment(d),a=cellAt(segment),b=cellAt(segment+1);
+            int start=horizontal?a%SIDE:a/SIDE,end=horizontal?b%SIDE:b/SIDE;
+            return start+(end-start)*(d-segment);
+        }
+        float x(float progress){return coordinate(progress,true);}
+        float y(float progress){return coordinate(progress,false);}
+        int facing(float progress){
+            int s=segment(distance(progress));return Integer.signum(cellAt(s+1)%SIDE-cellAt(s)%SIDE);
+        }
+        int visibleCell(float progress){return cellAt(Math.round(distance(progress)));}
     }
     // Only one resident moves per tick. Validate the entire post-step room
     // before committing occupancy; failed candidates leave everything intact.
@@ -65,9 +92,9 @@ final class IndoorCrowd {
         if(size==0||!clear(player)||!clear(entry)||stations==null||goals==null||goals.length!=size)return null;
         int first=Math.floorMod(tick,size);
         for(int n=0;n<size;n++){
-            int i=(first+n)%size,from=cells[i];if(goals[i]==null||goals[i].length==0)continue;
+            int i=(first+n)%size,from=cells[i];if(!needsMove(from,goals[i]))continue;
             blocked[from]=false;
-            int[] dist=goalDistances(goals[i],player,entry,stairs);
+            int[] dist=goalDistances(goals[i],player,entry,stairs,false);
             int direction=(ids[i]^(tick*31))&3;
             if(dist[from]>0)for(int d=0;d<4;d++){
                 int to=neighbor(from,(direction+d)&3);
@@ -80,15 +107,66 @@ final class IndoorCrowd {
         }
         return null;
     }
+    private boolean needsMove(int from,int[] goals){
+        if(goals==null||goals.length==0)return false;
+        for(int goal:goals)if(goal==from)return false;
+        return true;
+    }
+    Step advanceTowardWithTransit(int player,int entry,int stairs,int[][] stations,int[][] goals,int tick){
+        Step ordinary=advanceToward(player,entry,stairs,stations,goals,tick);
+        if(ordinary!=null||size==0||!clear(player)||!clear(entry)||stations==null||goals==null||goals.length!=size)return ordinary;
+        int first=Math.floorMod(tick,size);
+        for(int n=0;n<size;n++){
+            int i=(first+n)%size,from=cells[i];
+            if(!needsMove(from,goals[i]))continue;
+            blocked[from]=false;
+            goalDistances(goals[i],player,entry,stairs,true);
+            if(distances[from]>0){
+                Step step=transit(i,player,entry,stairs,stations,(ids[i]^(tick*31))&3);
+                if(step!=null)return step;
+            }
+            blocked[from]=true;
+        }
+        return null;
+    }
+    // Breadth-first search returns the nearest safe landing. Goal distances
+    // exclude reserved cells and occupied tiles. Only strictly descending
+    // edges are eligible, so depth is the distance lost since the origin.
+    private Step transit(int index,int player,int entry,int stairs,int[][] stations,int direction){
+        int from=cells[index],head=0,tail=1;
+        Arrays.fill(transitParent,-1);transitParent[from]=from;transitQueue[0]=from;
+        while(head<tail){
+            int at=transitQueue[head++];
+            for(int d=0;d<4;d++){
+                int next=neighbor(at,(direction+d)&3);
+                if(next<0||distances[next]!=distances[at]-1||distances[next]<0||transitParent[next]>=0||!edge(at,next))continue;
+                int hops=distances[from]-distances[next];transitParent[next]=at;
+                // Entry can connect a new route even before it is within four hops.
+                if(next!=entry){
+                    blocked[next]=true;
+                    if(safe(player,entry,stairs,stations)){
+                        cells[index]=next;
+                        if(hops==1)return new Step(index,from,next);
+                        int[] path=new int[hops+1];int cell=next;
+                        for(int k=hops;k>=0;k--){path[k]=cell;cell=transitParent[cell];}
+                        return new Step(index,from,next,path);
+                    }
+                    blocked[next]=false;
+                }
+                if(hops<MAX_HOPS)transitQueue[tail++]=next;
+            }
+        }
+        return null;
+    }
     private boolean npcClear(int at,int player,int entry,int stairs){
         return at!=player&&at!=entry&&at!=stairs&&clear(at);
     }
-    private int[] goalDistances(int[] goals,int player,int entry,int stairs){
+    private int[] goalDistances(int[] goals,int player,int entry,int stairs,boolean throughEntry){
         int[] dist=distances;Arrays.fill(dist,-1);int head=0,tail=0;
         for(int goal:goals)if(npcClear(goal,player,entry,stairs)&&dist[goal]<0){dist[goal]=0;queue[tail++]=goal;}
         while(head<tail){int at=queue[head++];for(int d=0;d<4;d++){
             int next=neighbor(at,d);
-            if(npcClear(next,player,entry,stairs)&&dist[next]<0&&edge(at,next)){dist[next]=dist[at]+1;queue[tail++]=next;}
+            if(npcClear(next,player,throughEntry?-1:entry,stairs)&&dist[next]<0&&edge(at,next)){dist[next]=dist[at]+1;queue[tail++]=next;}
         }}
         return dist;
     }

@@ -1,6 +1,7 @@
 package com.bore2.game;
 
 import java.util.HashMap;
+import java.util.function.IntBinaryOperator;
 import java.util.function.IntUnaryOperator;
 
 /** A bounded arrangement to meet a known resident at their normal public destination. */
@@ -15,12 +16,32 @@ final class MeetupPlan {
     int state(int nowDay,int minute){if(nowDay<day||(nowDay==day&&minute<start))return UPCOMING;return nowDay==day&&minute<=start+ARRIVAL?READY:MISSED;}
     boolean completeAt(int person,int location,int nowDay,int minute){return person==contact&&location==place&&state(nowDay,minute)==READY;}
     int waitMinutesAt(int location,int nowDay,int minute){
+        return waitMinutesAt(location,nowDay,minute,(d,m)->m);
+    }
+    int waitMinutesAt(int location,int nowDay,int minute,IntBinaryOperator nextConversation){
         if(location!=place||nowDay<0||nowDay>1_000_000||minute<0||minute>=1440)return 0;
-        long remaining=((long)day-nowDay)*1440+start-minute;
+        int ready=firstConversationMinute(nowDay,minute,nextConversation);
+        if(ready<0)return 0;
+        long remaining=((long)day-nowDay)*1440+ready-minute;
         return remaining>0&&remaining<=60?(int)remaining:0;
     }
+    /** Earliest conversation during this appointment, using the current contact budget. */
+    int firstConversationMinute(int nowDay,int minute,IntBinaryOperator nextConversation){
+        if(nowDay<0||nowDay>day||minute<0||minute>=1440||nextConversation==null)return -1;
+        int earliest=nowDay==day?Math.max(start,minute):start;
+        return eligibleArrival(day,earliest,start+ARRIVAL,nextConversation);
+    }
+    private static int eligibleArrival(int day,long earliest,int last,IntBinaryOperator nextConversation){
+        if(earliest>last)return -1;
+        int ready=nextConversation.applyAsInt(day,(int)earliest);
+        return ready>=earliest&&ready<=last?ready:-1;
+    }
     static MeetupPlan find(int contact,int affinity,int day,int minute,Schedule schedule,IntUnaryOperator lot,IntUnaryOperator travel){
-        if(!Household.validKey(contact)||affinity<MIN_AFFINITY||day<0||day>=1_000_000||minute<0||minute>=1440||schedule==null||lot==null||travel==null)return null;
+        return find(contact,affinity,day,minute,schedule,lot,travel,(d,m)->m);
+    }
+    static MeetupPlan find(int contact,int affinity,int day,int minute,Schedule schedule,IntUnaryOperator lot,IntUnaryOperator travel,
+                           IntBinaryOperator nextConversation){
+        if(!Household.validKey(contact)||affinity<MIN_AFFINITY||day<0||day>=1_000_000||minute<0||minute>=1440||schedule==null||lot==null||travel==null||nextConversation==null)return null;
         HashMap<Integer,Integer> routes=new HashMap<>();
         for(int delta=0;delta<=1;delta++){
             int candidateDay=day+delta;
@@ -29,7 +50,9 @@ final class MeetupPlan {
                 ResidentSchedule.Entry e=schedule.at(candidateDay,t);
                 if(e==null||!Household.validKey(e.location)||!available(e,contact,e.location)||!publicLot(lot.applyAsInt(e.location)))continue;
                 int cost=routes.computeIfAbsent(e.location,travel::applyAsInt);
-                if(cost<0||cost>delta*1440+t-minute)continue;
+                if(cost<0)continue;
+                long earliest=Math.max(t,(long)minute+cost-delta*1440L);
+                if(eligibleArrival(candidateDay,earliest,t+ARRIVAL,nextConversation)<0)continue;
                 boolean free=true;
                 for(int m=t+1;m<=t+ARRIVAL+DURATION;m++)if(!available(schedule.at(candidateDay,m),contact,e.location)){free=false;break;}
                 if(free)return new MeetupPlan(contact,e.location,candidateDay,t);
@@ -43,7 +66,7 @@ final class MeetupPlan {
         String[] v=data.split(",",-1);if(v.length!=6||!v[0].equals("1"))return null;
         try{
             int contact=Integer.parseInt(v[2]),place=Integer.parseInt(v[3]),d=Integer.parseInt(v[4]),t=Integer.parseInt(v[5]);
-            if(Integer.parseInt(v[1])!=seed||!Household.validKey(contact)||!Household.validKey(place)||d<day||d>day+1||t<420||t+ARRIVAL+DURATION>=1440||t%15!=0||affinity.applyAsInt(contact)<MIN_AFFINITY||!publicLot(lot.applyAsInt(place)))return null;
+            if(Integer.parseInt(v[1])!=seed||!Household.validKey(contact)||!Household.validKey(place)||d<day||d>day+1||t<420||t>=1440-ARRIVAL-DURATION||t%15!=0||affinity.applyAsInt(contact)<MIN_AFFINITY||!publicLot(lot.applyAsInt(place)))return null;
             MeetupPlan p=new MeetupPlan(contact,place,d,t);return p.state(day,minute)==MISSED?null:p;
         }catch(NumberFormatException ignored){return null;}
     }

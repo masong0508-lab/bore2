@@ -1,4 +1,12 @@
-# BORE 2 Android — resident AI (0.36)
+# BORE 2 Android — resident planning (0.37)
+
+Residents can traverse narrow passages between safe stopping cells. The normal adjacent-step policy runs first; if everyone is blocked, the planner can cross up to four real cardinal edges to a landing that preserves every player route. Animation follows each edge at the existing walking speed, and tapping follows the visible position. The entry may be crossed when the player is elsewhere, but residents never stop on the entry or stairs. Player movement, decoration and view changes settle resident motion before other movement begins. Residents already at their goal skip the repeated distance search.
+
+Meetup offers now account for the same conversation cooldown and daily interaction limit used by actual conversations, including interactions earned through shared activities. Offers use a reachable eligible arrival within the existing window and search tomorrow when today's interactions are used up. Existing plans recheck availability, and **Until meetup** can wait precisely for the contact to become available at the venue. Contact and meetup saves, conversation rewards and the normal 126-track soundtrack are preserved.
+
+The normal [Android workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build-android.yml) retains the APK, gameplay/music/AI regressions and API24/4 KiB plus API35/16 KiB compatibility checks. Select a successful run for this version and download **BORE2-Android-candidate**, then extract `BORE2-Android.apk`. Exact results and scope are recorded in the [resident planning report](../../docs/ANDROID_AI_2026-12-08.md).
+
+## Previous update: resident AI (0.36)
 
 Roommate intentions now use the same food, energy, cleanliness and personality decisions as the hourly household simulation. Urgent hunger and exhaustion take priority; Foodie and Lazy residents tend to eat or recover earlier, while Neat and Messy residents have different cleaning thresholds. Satisfied residents prefer reading, hobbies, stretching, company or relaxation according to their traits. Home care and Household show **Next** and **Why**, and the roommate's day conversation uses the actual current plan. A follow-up after a conversation checks the newly advanced clock.
 
