@@ -1,4 +1,7 @@
 package com.bore2.game;
+
+import com.bore2.game.MobileContacts.BudgetStatus;
+
 public final class MobileContactsTest {
     static void check(boolean b,String m){if(!b)throw new AssertionError(m);}
     public static void main(String[] args){
@@ -20,7 +23,7 @@ public final class MobileContactsTest {
         check(loaded.talk(r,0,1,600,true)==4&&loaded.affinity(key)==19,"next day reset");
         check(loaded.talk(r,0,0,600,false)==-1,"clock cannot go backward");
         check(MobileContacts.isSocialLot(16)&&MobileContacts.isSocialLot(1)&&!MobileContacts.isSocialLot(32),"real lot categories");
-        check(loaded.lastTopic(key)==0,"last conversation topic saved");
+        check(loaded.lastTopic(key)==r.favorite,"greetings keep the last interest topic");
         MobileContacts legacy=new MobileContacts();legacy.load(key+",20,0,1,600");
         check(legacy.affinity(key)==20&&legacy.lastTopic(key)==-1,"legacy contacts preserved");
         check(legacy.converse(r,r.favorite,1,600,false,0)==10,"supportive response affects actual affinity");
@@ -44,16 +47,119 @@ public final class MobileContactsTest {
         check(outings.talk(r,0,0,630,false)==3,"ordinary conversation after cooldown");
         check(outings.awardActivity(java.util.List.of(free),java.util.List.of(free),place,0,660,3).gain()==3,
             "ordinary social activity gains");
-        check(outings.lastTopic(key)==0&&outings.awardActivity(java.util.List.of(free),java.util.List.of(free),place,0,700,6)==null,
-            "topic preserved and daily cap shared");
+        check(outings.lastTopic(key)==-1&&outings.awardActivity(java.util.List.of(free),java.util.List.of(free),place,0,700,6)==null,
+            "no invented interest and daily cap shared");
         MobileContacts restored=new MobileContacts();restored.load(outings.save());
-        check(restored.affinity(key)==12&&restored.lastTopic(key)==0&&
+        check(restored.affinity(key)==12&&restored.lastTopic(key)==-1&&
             restored.awardActivity(java.util.List.of(free),java.util.List.of(free),place,0,720,6)==null,
             "activity contact and cooldown restored without new save fields");
         check(restored.awardActivity(java.util.List.of(free),java.util.List.of(free),place,1,600,6).gain()==6,
             "new day refreshes shared contact budget");
         check(restored.awardActivity(java.util.List.of(free),java.util.List.of(free),place,1,700,99)==null,
             "invalid reward cannot alter affinity");
-        System.out.println("Android stable contacts, relationship progression and shared activity rewards PASS");
+        rememberedInterests(r);
+        cookingRewards();
+        budgetReasons(r);
+        System.out.println("Android contact budgets, remembered interests and shared activity rewards PASS");
+    }
+
+    private static void rememberedInterests(MobileContacts.Resident reader){
+        MobileContacts contacts=new MobileContacts();
+        check(reader.favorite==5,"fixture favorite is Books");
+        check(contacts.converse(reader,5,0,600,false,0)==10,"Books conversation earns the original gain");
+        check(contacts.sharedMeal(reader,0,630)==2,"meal with non-Cooking favorite keeps the original gain");
+        MobileContacts restored=new MobileContacts();
+        restored.load(contacts.save());
+        check(restored.affinity(reader.key)==12&&restored.lastTopic(reader.key)==5,"Books survives shared cooking and cold load");
+        check(restored.talk(reader,0,0,660,false)==3&&restored.lastTopic(reader.key)==5,"greeting retains Books");
+        String previous=restored.save();
+        check(restored.converse(reader,6,0,700,false,1)==-1&&restored.save().equals(previous),"daily cap leaves save untouched");
+        check(restored.converse(reader,6,1,600,false,1)==3&&restored.lastTopic(reader.key)==5,"day check-in retains Books");
+        check(restored.converse(reader,4,1,630,true,0)==6&&restored.lastTopic(reader.key)==4,"a later phone interest replaces Books");
+        MobileContacts legacy=new MobileContacts();
+        for(int topic:new int[]{0,6}){
+            legacy.load(reader.key+",30,1,1,600,"+topic);
+            check(legacy.lastTopic(reader.key)==topic,"legacy greeting and check-in fields still load");
+            check(legacy.sharedMeal(reader,1,630)==2&&legacy.lastTopic(reader.key)==topic,"meal preserves legacy optional topic");
+        }
+    }
+
+    private static void cookingRewards(){
+        MobileContacts.Resident cook=new MobileContacts.Resident(1234,LifeRules.pack(27,30));
+        check(cook.favorite==3,"fixture favorite is Cooking");
+        MobileContacts contacts=new MobileContacts();
+        check(contacts.sharedMeal(cook,0,600)==8&&contacts.affinity(cook.key)==8,"favorite meal gains the original affinity");
+        check(contacts.lastTopic(cook.key)==-1,"first shared meal does not invent an interest conversation");
+        String before=contacts.save();
+        check(contacts.sharedMeal(cook,0,629)==-1&&contacts.save().equals(before),"meal follows ordinary cooldown without mutating contacts");
+        check(contacts.talk(cook,3,0,630,false)==8&&contacts.lastTopic(cook.key)==3,"ordinary Cooking interest still gets remembered");
+        check(contacts.sharedMeal(cook,0,660)==8&&contacts.lastTopic(cook.key)==3,"second favorite meal keeps original gain and interest");
+        before=contacts.save();
+        check(contacts.sharedMeal(cook,0,700)==-1&&contacts.save().equals(before),"meal follows ordinary daily cap");
+        contacts.load(cook.key+",99,0,1,600,5");
+        check(contacts.sharedMeal(cook,0,630)==8&&contacts.affinity(cook.key)==100&&contacts.lastTopic(cook.key)==5,
+            "favorite meal keeps the full returned gain at the affinity ceiling");
+        check(contacts.sharedMeal(cook,0,660)==8&&contacts.affinity(cook.key)==100,
+            "max affinity still gives the same player gain and spends the contact budget");
+        budget(contacts,cook.key,0,700,false,BudgetStatus.DAILY_LIMIT,-1);
+    }
+
+    private static void budget(MobileContacts contacts,int key,int day,int minute,boolean phone,BudgetStatus status,int expected){
+        String before=contacts.save();
+        MobileContacts.ConversationBudget budget=contacts.conversationBudget(key,day,minute,phone);
+        check(budget.status()==status&&budget.minute()==expected&&budget.ready()==(status==BudgetStatus.READY),
+            "budget reason and minute: expected "+status+"/"+expected+", got "+budget);
+        if(!phone)check(contacts.nextConversationMinute(key,day,minute)==expected,"meetup adapter returns the same budget time");
+        check(contacts.save().equals(before),"status reads never mutate contacts");
+    }
+
+    private static void budgetReasons(MobileContacts.Resident resident){
+        int key=resident.key;
+        MobileContacts contacts=new MobileContacts();
+        budget(contacts,key,0,600,false,BudgetStatus.READY,600);
+        budget(contacts,key,0,600,true,BudgetStatus.UNKNOWN_PHONE_CONTACT,-1);
+        budget(contacts,-1,0,600,true,BudgetStatus.INVALID_INPUT,-1);
+        budget(contacts,key,-1,600,false,BudgetStatus.INVALID_INPUT,-1);
+        budget(contacts,key,0,1440,false,BudgetStatus.INVALID_INPUT,-1);
+        check(contacts.converse(resident,7,0,600,false,0)==-3&&contacts.keys().length==0,"invalid topic does not add contact");
+        check(contacts.talk(resident,5,0,600,true)==-2&&contacts.keys().length==0,"unknown phone refusal does not add contact");
+
+        contacts.load(key+",2,0,1,600,5");
+        budget(contacts,key,0,650,true,BudgetStatus.UNKNOWN_PHONE_CONTACT,-1);
+        String before=contacts.save();
+        check(contacts.talk(resident,5,0,650,true)==-2&&contacts.save().equals(before),"affinity two cannot call or affect save");
+        contacts.load(key+",3,0,1,600,5");
+        budget(contacts,key,0,599,false,BudgetStatus.COOLDOWN,630);
+        budget(contacts,key,0,629,true,BudgetStatus.COOLDOWN,630);
+        budget(contacts,key,0,629,false,BudgetStatus.COOLDOWN,630);
+        budget(contacts,key,0,630,true,BudgetStatus.READY,630);
+        budget(contacts,key,0,630,false,BudgetStatus.READY,630);
+        contacts.load(key+",30,2,3,600,5");
+        budget(contacts,key,2,601,false,BudgetStatus.DAILY_LIMIT,-1);
+        budget(contacts,key,1,601,false,BudgetStatus.INVALID_CLOCK,-1);
+        before=contacts.save();
+        check(contacts.sharedMeal(resident,1,601)==-1&&contacts.save().equals(before),"a record from a future day blocks meal affinity");
+        budget(contacts,key,3,0,true,BudgetStatus.READY,0);
+        contacts.load(key+",30,2,1,1430,5");
+        budget(contacts,key,2,1435,false,BudgetStatus.COOLDOWN,-1);
+        budget(contacts,key,3,0,false,BudgetStatus.READY,0);
+        contacts.load(key+",30,2,1,1410,5");
+        budget(contacts,key,2,1439,true,BudgetStatus.COOLDOWN,-1);
+        contacts.load(key+",30,2,1,1409,5");
+        budget(contacts,key,2,1438,true,BudgetStatus.COOLDOWN,1439);
+        budget(contacts,key,2,1439,true,BudgetStatus.READY,1439);
+
+        StringBuilder full=new StringBuilder();
+        for(int x=1;x<=64;x++){
+            if(x>1)full.append(';');
+            full.append(LifeRules.pack(x,31)).append(",3,0,1,600,5");
+        }
+        contacts.load(full.toString());
+        check(contacts.keys().length==64,"fixture fills contact book");
+        budget(contacts,key,0,630,false,BudgetStatus.BOOK_FULL,-1);
+        budget(contacts,key,0,630,true,BudgetStatus.UNKNOWN_PHONE_CONTACT,-1);
+        budget(contacts,LifeRules.pack(1,31),0,630,true,BudgetStatus.READY,630);
+        check(contacts.converse(resident,5,0,630,false,0)==-3&&contacts.save().equals(full.toString()),"full book refuses local conversation without writing");
+        check(contacts.sharedMeal(resident,0,630)==-3&&contacts.save().equals(full.toString()),"full book refuses new contact without writing");
     }
 }

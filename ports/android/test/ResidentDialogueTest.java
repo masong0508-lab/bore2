@@ -1,9 +1,14 @@
 package com.bore2.game;
+
+import com.bore2.game.ContactReadiness.Block;
+import com.bore2.game.ContactReadiness.LocalAccess;
+
 public final class ResidentDialogueTest {
     static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);}
     public static void main(String[] args){
         ResidentDialogue atWork=new ResidentDialogue(3,2,35,1,"the office",2,false);
-        check(atWork.greeting().contains("exercise")&&atWork.greeting().contains("work"),"remember previous topic and actual activity");
+        check(atWork.greeting().contains("I remember talking about exercise with you.")&&atWork.greeting().contains("work"),
+            "recall an interest without implying it was the latest interaction");
         check(atWork.reply(6).contains("the office"),"day question uses actual workplace");
         check(atWork.reply(2).contains("walking"),"active resident answers relevant favorite topic");
         check(atWork.followUps(2)[0].contains("walk"),"exercise follow-up is contextual");
@@ -21,6 +26,10 @@ public final class ResidentDialogueTest {
         check(!working.reply(6).contains(plan)&&!working.close(6,1).contains(plan),"stale home intention cannot override workplace context");
         ResidentDialogue blank=new ResidentDialogue(0,1,0,ResidentSchedule.HOME,"home",-1,false,"  ");
         check(!blank.greeting().contains("null")&&blank.reply(6).equals("I'm at home."),"empty plans preserve legacy dialogue");
+        for(int pastTopic:new int[]{-1,0,6}){
+            ResidentDialogue legacy=new ResidentDialogue(3,2,35,ResidentSchedule.HOME,"home",pastTopic,false);
+            check(!legacy.greeting().contains("I remember talking about"),"legacy topic does not invent an interest");
+        }
         for(int t=0;t<16;t++)for(int topic=0;topic<7;topic++){
             ResidentDialogue d=new ResidentDialogue(t,1,20,3,"the park",-1,false);
             check(!d.reply(topic).isEmpty()&&d.followUps(topic).length==3,"complete topic coverage");
@@ -28,6 +37,47 @@ public final class ResidentDialogueTest {
         }
         check(ResidentDialogue.adjustGain(8,0)==10&&ResidentDialogue.adjustGain(8,1)==8&&ResidentDialogue.adjustGain(8,2)==6,"reaction affects relationship gain");
         check(ResidentDialogue.adjustGain(2,2)==1&&ResidentDialogue.adjustGain(-1,0)==-1,"respectful disagreement and cooldown bounds");
-        System.out.println("ResidentDialogue: remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS");
+        readiness();
+        System.out.println("ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS");
+    }
+
+    private static void readiness(){
+        int key=LifeRules.pack(20,30),place=LifeRules.pack(21,30);
+        MobileContacts contacts=new MobileContacts();
+        contacts.load(key+",3,0,1,600,5");
+        String before=contacts.save();
+        MobileContacts.ConversationBudget ready=contacts.conversationBudget(key,0,630,true);
+        ResidentSchedule.Entry working=new ResidentSchedule.Entry(key,place,ResidentSchedule.WORK);
+        check(ContactReadiness.evaluate(false,false,LocalAccess.PRESENT,working,ready,2).ready(),"local workers stay eligible");
+        check(ContactReadiness.evaluate(false,true,LocalAccess.PRESENT,null,ready,2).ready(),"local contact is eligible at home");
+        check(ContactReadiness.evaluate(false,false,LocalAccess.ABSENT,null,ready,2).block()==Block.ABSENT,"away local contact is absent");
+        check(ContactReadiness.evaluate(false,false,LocalAccess.APPROACH_RESIDENT,working,ready,2).block()==Block.APPROACH_RESIDENT,
+            "local contact requires actual interior access");
+        check(ContactReadiness.evaluate(false,false,LocalAccess.PRESENT,working,ready,1).block()==Block.LOW_ENERGY,
+            "local energy threshold is two");
+        check(ContactReadiness.evaluate(true,false,LocalAccess.PRESENT,null,ready,2).block()==Block.PHONE_FROM_HOME,
+            "phone calls require home even for reachable locals");
+        check(ContactReadiness.evaluate(true,true,LocalAccess.ABSENT,null,ready,2).ready(),"phone preserves unknown schedule eligibility");
+        check(ContactReadiness.evaluate(true,true,LocalAccess.ABSENT,null,ready,1).block()==Block.LOW_ENERGY,
+            "phone energy threshold is two");
+
+        int[] phases={ResidentSchedule.HOME,ResidentSchedule.WORK,ResidentSchedule.LUNCH,ResidentSchedule.LEISURE,
+            ResidentSchedule.SLEEP,ResidentSchedule.COMMUTE};
+        Block[] outcomes={Block.READY,Block.WORKING,Block.READY,Block.READY,Block.SLEEPING,Block.COMMUTING};
+        for(int i=0;i<phases.length;i++){
+            ResidentSchedule.Entry schedule=new ResidentSchedule.Entry(key,place,phases[i]);
+            ContactReadiness status=ContactReadiness.evaluate(true,true,LocalAccess.ABSENT,schedule,ready,2);
+            check(status.block()==outcomes[i],"phone readiness uses actual phase "+phases[i]);
+        }
+        MobileContacts.ConversationBudget cooldown=contacts.conversationBudget(key,0,629,true);
+        ContactReadiness waiting=ContactReadiness.evaluate(true,true,LocalAccess.ABSENT,null,cooldown,2);
+        check(waiting.block()==Block.CONTACT_BUDGET&&waiting.budget().minute()==630,"readiness keeps only the budget time");
+        ContactReadiness occupied=ContactReadiness.evaluate(true,true,LocalAccess.ABSENT,working,cooldown,2);
+        check(occupied.block()==Block.WORKING&&!occupied.ready(),"a budget minute does not imply a phone availability window");
+        MobileContacts.ConversationBudget unfamiliar=contacts.conversationBudget(place,0,630,true);
+        ContactReadiness unknown=ContactReadiness.evaluate(true,true,LocalAccess.ABSENT,null,unfamiliar,2);
+        check(unknown.block()==Block.CONTACT_BUDGET&&unknown.budget().status()==MobileContacts.BudgetStatus.UNKNOWN_PHONE_CONTACT,
+            "readiness reports unknown phone contact instead of offering a topic");
+        check(contacts.save().equals(before),"readiness checks do not write contacts");
     }
 }

@@ -1,4 +1,12 @@
-# BORE 2 Android — resident planning (0.37)
+# BORE 2 Android — resident continuity (0.38)
+
+An indoor resident keeps the same visible walk when a dialog takes focus or the app goes into the background. The walk resumes from its paused position. Tapping a moving resident, a floor tile or a service queues one action until the resident lands, then computes a fresh player route. A newer tap replaces the queued action; Back and backgrounding cancel it. Turning Crowds off prevents new steps and lets the current step finish while the room is active.
+
+Contact details explain whether a local conversation or phone call is available before opening the topic picker. Schedule, location/access, conversation cooldown, daily limit and energy are checked again when the conversation commits. Shared meals and brief check-ins preserve the last real interest discussed, so a remembered Books chat is not replaced by an invented Cooking conversation. Existing relationship rewards, contact saves and meetup rules remain compatible.
+
+The normal [Android workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build-android.yml) retains the APK, native gameplay/music/AI evidence and API24/4 KiB plus API35/16 KiB compatibility checks. Select a successful run for this version and download **BORE2-Android-candidate**, then extract `BORE2-Android.apk`. The [0.38 report](../../docs/ANDROID_AI_2026-12-08_038.md) records the tested source, actual results and remaining scope.
+
+## Previous update: resident planning (0.37)
 
 Residents can traverse narrow passages between safe stopping cells. The normal adjacent-step policy runs first; if everyone is blocked, the planner can cross up to four real cardinal edges to a landing that preserves every player route. Animation follows each edge at the existing walking speed, and tapping follows the visible position. The entry may be crossed when the player is elsewhere, but residents never stop on the entry or stairs. Player movement, decoration and view changes settle resident motion before other movement begins. Residents already at their goal skip the repeated distance search.
 

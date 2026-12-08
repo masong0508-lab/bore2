@@ -298,11 +298,12 @@ public final class MainActivity extends Activity {
     private int sceneCenterY(){return NeighborhoodWindow.sceneCenter(cy,lifeY,walkMode);}
     private boolean currentScene(){return meshRevision==serial&&meshSeed==seed&&meshX==sceneCenterX()&&meshY==sceneCenterY();}
     private void updateTitle(){title.setText("BORE 2  /  SAN BOREAS   "+(walkMode?lifeX:cx)+", "+(walkMode?lifeY:cy));}
-    private void toggleCrowds(){crowdMotion=!crowdMotion;crowdButton.setText(crowdMotion?"Crowds: moving":"Crowds: still");world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);interiorView.setMotionEnabled(resumed&&inInterior&&crowdMotion);saveLife();}
+    private void toggleCrowds(){crowdMotion=!crowdMotion;crowdButton.setText(crowdMotion?"Crowds: moving":"Crowds: still");world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);interiorView.setMotionEnabled(crowdMotion);saveLife();}
     private void showMode(){
         updateTitle();
         world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);
-        interiorView.setMotionEnabled(resumed&&inInterior&&crowdMotion);
+        interiorView.setActive(resumed&&inInterior);
+        interiorView.setMotionEnabled(crowdMotion);
         walkButton.setVisibility(in3d&&!inInterior?View.VISIBLE:View.GONE);
         walkControls.setVisibility(walkMode&&!inInterior?View.VISIBLE:View.GONE);
         if(inInterior){world3d.setVisibility(View.GONE);map.setVisibility(View.GONE);homePane.setVisibility(View.VISIBLE);hint.setText(interiorPlan.commercial?"Venue · walk to a service station":"Home · tap a floor tile or use furniture");return;}
@@ -1069,14 +1070,47 @@ public final class MainActivity extends Activity {
         ResidentSchedule.Grid grid=residentGridAt(LifeRules.x(home),LifeRules.y(home),3);
         return grid==null?null:grid.locatedAt(seed,r.key,home,weekday,minute);
     }
-    private boolean canSpeak(MobileContacts.Resident r,boolean phone){
-        if(phone){
-            if(!atHome()||contacts.affinity(r.key)<3)return false;
-            ResidentSchedule.Entry e=currentResident(r);
-            return e==null||(e.phase!=ResidentSchedule.SLEEP&&e.phase!=ResidentSchedule.COMMUTE&&e.phase!=ResidentSchedule.WORK);
+    private ContactReadiness.LocalAccess localConversationAccess(int key){
+        for(ResidentSchedule.Entry e:localEntries()){
+            if(e.home!=key)continue;
+            if(inInterior&&interiorPlan.commercial&&!atService(VenueRules.MEET)&&!interiorView.nearResident(key)){
+                return ContactReadiness.LocalAccess.APPROACH_RESIDENT;
+            }
+            return ContactReadiness.LocalAccess.PRESENT;
         }
-        if(inInterior&&interiorPlan.commercial&&!atService(VenueRules.MEET)&&!interiorView.nearResident(r.key))return false;
-        for(MobileContacts.Resident p:localResidents())if(p.key==r.key)return true;
+        return ContactReadiness.LocalAccess.ABSENT;
+    }
+    private ContactReadiness conversationReadiness(MobileContacts.Resident r,boolean phone){
+        boolean home=atHome();
+        ResidentSchedule.Entry schedule=phone&&home?currentResident(r):null;
+        ContactReadiness.LocalAccess local=phone?ContactReadiness.LocalAccess.ABSENT:localConversationAccess(r.key);
+        return ContactReadiness.evaluate(phone,home,local,schedule,contacts.conversationBudget(r.key,lifeDay,minute,phone),energy);
+    }
+    private String conversationStatus(ContactReadiness readiness){
+        return switch(readiness.block()){
+            case READY -> "Ready to talk.";
+            case PHONE_FROM_HOME -> "Return home to call a contact.";
+            case ABSENT -> "They aren't here right now.";
+            case APPROACH_RESIDENT -> "Approach them or use the Meet locals station.";
+            case SLEEPING -> "They're sleeping right now.";
+            case COMMUTING -> "They're on their way somewhere.";
+            case WORKING -> "They're at work right now.";
+            case LOW_ENERGY -> "Rest before talking.";
+            case CONTACT_BUDGET -> switch(readiness.budget().status()){
+                case COOLDOWN -> readiness.budget().minute()<0?"Conversation cooldown for the rest of today.":
+                    "Conversation cooldown until "+clock(readiness.budget().minute())+".";
+                case DAILY_LIMIT -> "Daily conversation limit reached.";
+                case INVALID_CLOCK -> "The last conversation is dated after today.";
+                case UNKNOWN_PHONE_CONTACT -> "Meet them in person before calling.";
+                case BOOK_FULL -> "Contact book is full.";
+                case READY, INVALID_INPUT -> "Conversation unavailable.";
+            };
+        };
+    }
+    private boolean checkConversationReady(MobileContacts.Resident r,boolean phone){
+        ContactReadiness readiness=conversationReadiness(r,phone);
+        if(readiness.ready())return true;
+        notice(conversationStatus(readiness));
         return false;
     }
     private void showConversation(MobileContacts.Resident r){openConversation(r,false);}
@@ -1086,14 +1120,15 @@ public final class MainActivity extends Activity {
             HomeRoutineView.dialogue(roommateIntention(e)));
     }
     private void openConversation(MobileContacts.Resident r,boolean phone){
-        if(!canSpeak(r,phone)){notice(phone?"They are busy or unavailable right now":"They have left");return;}
+        if(!checkConversationReady(r,phone))return;
         ResidentDialogue flow=residentDialogue(r,currentResident(r),phone);
         final int startedDay=lifeDay,startedMinute=minute;
         String title=r.name+" · "+MobileContacts.TRAITS[r.trait];
         new AlertDialog.Builder(this).setTitle(title).setItems(ResidentDialogue.TOPICS,(d,topic)->{
-            if(!canSpeak(r,phone)||lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
+            if(lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
+            if(!checkConversationReady(r,phone))return;
             new AlertDialog.Builder(this).setTitle(r.name+": "+flow.reply(topic)).setItems(flow.followUps(topic),(q,reaction)->{
-                if(lifeDay!=startedDay||minute!=startedMinute||!canSpeak(r,phone)){notice("The conversation has ended");return;}
+                if(lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
                 finishDialogue(r,topic,reaction,phone,flow);
             }).setNegativeButton("Change topic",(q,k)->openConversation(r,phone)).show();
         }).setCustomTitle(conversationHeader(title,flow.greeting())).setNegativeButton("Goodbye",null).show();
@@ -1120,13 +1155,14 @@ public final class MainActivity extends Activity {
         return grid==null?-1:grid.lot(x,y);
     }
     private void showContactActions(MobileContacts.Resident r){
-        new AlertDialog.Builder(this).setTitle(r.name+" · "+contacts.affinity(r.key)+"/100")
-            .setItems(new String[]{"Talk now","Arrange a meetup"},(d,i)->{
-                if(i==1){arrangeMeetup(r);return;}
-                if(atHome()&&r.key!=household.member())openConversation(r,true);
-                else if(canSpeak(r,false))openConversation(r,false);
-                else notice("Phone contacts from home, or meet them locally");
-            }).setNegativeButton("Back",(d,i)->showContactList()).show();
+        boolean phone=atHome()&&r.key!=household.member();
+        ContactReadiness readiness=conversationReadiness(r,phone);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(r.name+" · "+contacts.affinity(r.key)+"/100")
+            .setMessage((phone?"Phone call":"Local conversation")+"\n"+conversationStatus(readiness))
+            .setPositiveButton(phone?"Call now":"Talk here",(d,i)->openConversation(r,phone))
+            .setNeutralButton("Arrange a meetup",(d,i)->arrangeMeetup(r))
+            .setNegativeButton("Back",(d,i)->showContactList()).show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(readiness.ready());
     }
     private static String clock(int t){return String.format(java.util.Locale.US,"%02d:%02d",t/60,t%60);}
     private int meetupConversationMinute(MeetupPlan plan){
@@ -1194,11 +1230,10 @@ public final class MainActivity extends Activity {
         showContactList();
     }
     private void finishDialogue(MobileContacts.Resident r,int topic,int reaction,boolean phone,ResidentDialogue flow){
-        if(!canSpeak(r,phone))return;
-        if(energy<2){notice("Rest before talking");return;}
+        if(!checkConversationReady(r,phone))return;
         int gain=contacts.converse(r,topic,lifeDay,minute,phone,reaction);
-        if(gain<=0){notice(gain==-1?"Give them some time before chatting again":gain==-2?"Meet them in person first":"Contact book is full");return;}
-        social=clamp100(social+8+gain);fun=clamp100(fun+(gain>=8?5:1));energy-=2;
+        if(gain<=0){notice("Conversation unavailable.");return;}
+        social=clamp100(social+8+gain);fun=clamp100(fun+(gain>=8?5:1));energy-=ContactReadiness.ENERGY_COST;
         int place=LifeRules.pack(lifeX,lifeY);
         boolean completed=!phone&&meetup!=null&&meetup.completeAt(r.key,place,lifeDay,minute)&&
             MeetupPlan.available(currentResident(r),r.key,place)&&(!VenueRules.supported(selectedLot())||atService(VenueRules.MEET)||(inInterior&&interiorView.nearResident(r.key)));
@@ -1401,7 +1436,7 @@ public final class MainActivity extends Activity {
         if(shared){
             care.sharedMeal();
             // Use the same relationship cooldown and daily cap as conversations.
-            int gain=contacts.talk(resident(household.member()),3,lifeDay,minute,false);
+            int gain=contacts.sharedMeal(resident(household.member()),lifeDay,minute);
             if(gain>0){social=clamp100(social+8+gain);skills[6]=Math.min(4400,skills[6]+gain);}
             fun=clamp100(fun+5);
         }
@@ -1550,7 +1585,7 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();resumed=true;
         if(soundtrack!=null)soundtrack.resume();
-        if(interiorView!=null)interiorView.setMotionEnabled(inInterior&&crowdMotion);
+        if(interiorView!=null){interiorView.setMotionEnabled(crowdMotion);interiorView.setActive(inInterior);}
         if(world3d!=null){world3d.onResume();world3d.setCrowdActive(in3d&&!inInterior&&crowdMotion);if(in3d){requestScene();world3d.requestRender();}}
     }
     @Override public void onTopResumedActivityChanged(boolean isTopResumedActivity){
@@ -1564,7 +1599,7 @@ public final class MainActivity extends Activity {
     @Override protected void onPause(){
         if(soundtrack!=null)soundtrack.pause();
         resumed=false;if(world3d!=null)world3d.setCrowdActive(false);
-        if(interiorView!=null)interiorView.setMotionEnabled(false);
+        if(interiorView!=null)interiorView.setActive(false);
         cancelTravel(false);if(walkMode)endWalkMode(false);if(inInterior)interiorView.cancel();saveLife();
         saveView();
         if(world3d!=null)world3d.onPause();super.onPause();

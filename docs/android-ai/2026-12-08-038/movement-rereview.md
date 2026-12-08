@@ -1,0 +1,5 @@
+**Original finding — ADDRESSED. Task quality — Approved.** At `98165d5`, the draw loop records the moving resident's painted center using the same screen-to-cell conversion as ACTION_UP. The touch handler reads that recorded cell and captures the moving resident's identity. The step starts with its origin as the visible cell and releases the cached cell on arrival or replacement. See `InteriorView.java:81–83,124–126,137–140,393–397,459–478`.
+
+`IndoorContinuityViewTest.java:118–140` paints at 479 ms, taps the same center at 481 ms without a draw, requires TALK to queue against resident 27329001 in cell 173, and requires exactly one delivered conversation. It also covers a tap before the first moving frame and reuse of an old tap after roster replacement. The implementer reports the focused host suite and whitespace check passed.
+
+**New breakage — None identified in this fix.** The shared screen-to-cell helper returns -1 for outside touches, and the unchanged bounds check at `InteriorPlan.java:88` safely rejects it. The fix adds one primitive cell field and no per-frame allocations.

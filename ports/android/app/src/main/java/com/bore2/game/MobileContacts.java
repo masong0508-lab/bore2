@@ -30,36 +30,75 @@ final class MobileContacts {
     private static boolean validConversationTime(int key,int day,int minute){
         return Household.validKey(key)&&day>=0&&minute>=0&&minute<1440;
     }
-    private int nextConversationMinute(Entry e,int day,int minute){
-        if(e==null)return entries.size()<64?minute:-1;
-        if(e.day>day)return -1;
-        if(e.day<day)return minute;
-        if(e.count>=3)return -1;
-        int ready=Math.max(minute,e.minute+30);
-        return ready<1440?ready:-1;
+
+    enum BudgetStatus { READY, COOLDOWN, DAILY_LIMIT, INVALID_CLOCK, UNKNOWN_PHONE_CONTACT, BOOK_FULL, INVALID_INPUT }
+
+    /** The first legal budget minute today, or -1 when the budget will not open today. */
+    record ConversationBudget(BudgetStatus status,int minute) {
+        boolean ready(){return status==BudgetStatus.READY;}
+        int refusal(){
+            return switch(status){
+                case COOLDOWN, DAILY_LIMIT, INVALID_CLOCK -> -1;
+                case UNKNOWN_PHONE_CONTACT -> -2;
+                case BOOK_FULL, INVALID_INPUT -> -3;
+                case READY -> throw new IllegalStateException("Conversation is ready");
+            };
+        }
     }
+
+    ConversationBudget conversationBudget(int key,int day,int minute,boolean phone){
+        if(!validConversationTime(key,day,minute))return new ConversationBudget(BudgetStatus.INVALID_INPUT,-1);
+        Entry e=entries.get(key);
+        if(phone&&(e==null||e.affinity<3))return new ConversationBudget(BudgetStatus.UNKNOWN_PHONE_CONTACT,-1);
+        if(e==null&&entries.size()>=64)return new ConversationBudget(BudgetStatus.BOOK_FULL,-1);
+        if(e==null||e.day<day)return new ConversationBudget(BudgetStatus.READY,minute);
+        if(e.day>day)return new ConversationBudget(BudgetStatus.INVALID_CLOCK,-1);
+        if(e.count>=3)return new ConversationBudget(BudgetStatus.DAILY_LIMIT,-1);
+        int ready=e.minute+30;
+        if(minute<ready)return new ConversationBudget(BudgetStatus.COOLDOWN,ready<1440?ready:-1);
+        return new ConversationBudget(BudgetStatus.READY,minute);
+    }
+
     /** Earliest in-person conversation that day, without recording an interaction. */
     int nextConversationMinute(int key,int day,int minute){
-        return validConversationTime(key,day,minute)?nextConversationMinute(entries.get(key),day,minute):-1;
+        return conversationBudget(key,day,minute,false).minute();
     }
-    // Positive = affinity gain. -1 cooldown, -2 unknown call, -3 book full/invalid.
+
+    // Positive = affinity gain. -1 budget unavailable, -2 unknown call, -3 book full/invalid.
     int talk(Resident r,int topic,int day,int minute,boolean phone){return converse(r,topic,day,minute,phone,-1);}
     int converse(Resident r,int topic,int day,int minute,boolean phone,int reaction){
-        if(r==null||topic<0||topic>=TOPICS.length||!validConversationTime(r.key,day,minute))return -3;
-        Entry e=entries.get(r.key);
-        if(phone&&(e==null||e.affinity<3))return -2;
-        if(nextConversationMinute(e,day,minute)!=minute)return e==null?-3:-1;
-        if(e==null){e=new Entry();entries.put(r.key,e);}
-        int gain=ResidentDialogue.adjustGain(phone?4:topic==0||topic==6?3:topic==r.favorite?8:2,reaction);
+        if(r==null||topic<0||topic>=TOPICS.length)return -3;
+        int gain=ResidentDialogue.adjustGain(baseConversationGain(r,topic,phone),reaction);
+        return recordInteraction(r.key,day,minute,phone,gain,topic);
+    }
+
+    /** Share the conversation budget and Cooking gain while preserving the remembered topic. */
+    int sharedMeal(Resident r,int day,int minute){
+        if(r==null)return -3;
+        return recordInteraction(r.key,day,minute,false,baseConversationGain(r,3,false),-1);
+    }
+
+    private static int baseConversationGain(Resident r,int topic,boolean phone){
+        if(phone)return 4;
+        if(topic==0||topic==6)return 3;
+        return topic==r.favorite?8:2;
+    }
+
+    private int recordInteraction(int key,int day,int minute,boolean phone,int gain,int topic){
+        ConversationBudget budget=conversationBudget(key,day,minute,phone);
+        if(!budget.ready())return budget.refusal();
+        Entry e=entries.computeIfAbsent(key,k->new Entry());
         if(e.day!=day)e.count=0;
-        e.day=day;e.minute=minute;e.count++;e.lastTopic=topic;e.affinity=Math.min(100,e.affinity+gain);
+        e.day=day;
+        e.minute=minute;
+        e.count++;
+        if(topic>=1&&topic<=5)e.lastTopic=topic;
+        e.affinity=Math.min(100,e.affinity+gain);
         return gain;
     }
     record ActivityReward(int key,int gain){}
     private boolean activityEligible(int key,int day,int minute){
-        if(!Household.validKey(key))return false;
-        Entry e=entries.get(key);
-        return (e==null||e.affinity<100)&&nextConversationMinute(e,day,minute)==minute;
+        return affinity(key)<100&&conversationBudget(key,day,minute,false).ready();
     }
     /** Award once to a real local resident who was free at both endpoints.
      * The ordinary contact budget is shared; do not invent a conversation topic. */
