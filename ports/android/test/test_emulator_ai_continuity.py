@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from emulator_ai_continuity import events
+from emulator_ai_continuity import events, queue_tap_plan
 
 
 CAPTURE = Path(__file__).parent / "fixtures/api30-continuity-pause-logcat.txt"
@@ -38,6 +38,33 @@ class ContinuityLogTest(unittest.TestCase):
         extra = "\n".join([arrival.replace("id=27329001", "id=273290010"), "invalid: " + arrival])
         trace = arrival + "\n" + trace.replace(arrival, extra + "\n" + arrival) + arrival + "\n"
         self.assertEqual(self.parse(trace), EXPECTED)
+
+
+class QueueTapPlanTest(unittest.TestCase):
+    def test_actual_touch_and_dialog_have_different_latency(self):
+        # Run 48120371692. Using the 458 ms dialog focus time gave an early
+        # injection at 182 ms. The queued floor touch actually arrived at 297 ms.
+        path = [172, 173, 174, 175]
+        previous_send = 640 - 458
+        self.assertEqual(previous_send, 182)
+        plan = queue_tap_plan(path, previous_send, 297, observed_ms=315)
+        self.assertEqual(plan["input_offset_ms"], 115)
+        self.assertEqual(plan["tapped_cell"], 174)
+        self.assertEqual(plan["expected_painted_window_ms"], [560, 800])
+        self.assertEqual(plan["planned_send_ms"], 565)
+        self.assertEqual(plan["planned_send_ms"] + plan["input_offset_ms"], 680)
+
+    def test_earlier_calibration_and_different_start(self):
+        plan = queue_tap_plan([191, 173, 174, 175], 4, 119, observed_ms=140)
+        self.assertEqual((plan["tapped_cell"], plan["planned_send_ms"]), (174, 565))
+        shorter = queue_tap_plan([10, 11, 12], 5, 115, observed_ms=130)
+        self.assertEqual((shorter["tapped_cell"], shorter["planned_send_ms"]), (11, 250))
+
+    def test_action_cannot_fit_or_calibration_is_inconsistent(self):
+        with self.assertRaisesRegex(AssertionError, "no time"):
+            queue_tap_plan([172, 173, 174, 175], 4, 119, observed_ms=600)
+        with self.assertRaisesRegex(AssertionError, "calibration"):
+            queue_tap_plan([172, 173, 174, 175], 250, 119, observed_ms=260)
 
 
 if __name__ == "__main__":

@@ -149,6 +149,22 @@ def visible(path, elapsed):
     return path[min(len(path) - 1, (elapsed + 160) // 320)]
 
 
+def queue_tap_plan(path, sent_ms, queued_elapsed_ms, observed_ms):
+    # All host times are offsets from observing this step's start. Subtracting
+    # the first tap's actual send time from its device elapsed time accounts for
+    # both log observation and input delivery, without comparing clock origins.
+    offset = queued_elapsed_ms - sent_ms
+    assert 0 <= sent_ms <= observed_ms and offset >= 0, ("invalid touch calibration", sent_ms, queued_elapsed_ms, observed_ms)
+    # Use the last interior waypoint. Its nearest-cell interval spans +/-160 ms.
+    # Allow one 80 ms drawing callback for the new waypoint to have been painted.
+    center = (len(path) - 2) * 320
+    window = [center - 160 + 80, center + 160]
+    send = sum(window) // 2 - offset
+    assert observed_ms <= send, ("no time to aim second tap on this transit", observed_ms, send, window, offset)
+    return {"tapped_cell": path[-2], "input_offset_ms": offset, "expected_painted_window_ms": window,
+            "planned_send_ms": send}
+
+
 def check_active_time(start, end, expected_ms):
     actual_ms = round((end["device_epoch"] - start["device_epoch"]) * 1000)
     # Log emission can straddle the uptime sample. Allow 10 ms early and 250 ms
@@ -235,7 +251,7 @@ def native(f, output, results, apk):
         adb("shell", "input", "keyevent", "KEYCODE_HOME")
         return until(world, lambda s: s.get("weekend") is True, "onPause save")
 
-    def motion(case, input_latency=0):
+    def motion(case):
         initial = install()
         home = nodes()
         care_point = center(bounds(button(home, "Home care")))
@@ -273,20 +289,40 @@ def native(f, output, results, apk):
                 shot("resumed-arrival")
                 record.update(paused_elapsed_ms=elapsed, paused_cell=cell)
             else:
-                # Hit the center of a full interior edge window. The first case measures
-                # real adb tap/focus latency on this device; the game clock is untouched.
-                index = min(len(path) - 2, max(1, round(input_latency / 320) + 1))
-                target = path[index]
+                # Queue a walk to the player's own tile. It remains pending
+                # while we measure its real touch delivery and replace it with TALK.
+                def host_ms():
+                    return round((time.monotonic() - observed) * 1000)
+
+                queue_event = rf"transit queued id={member} elapsed=(\d+) cell=(-?\d+) action=(-?\d+) target=(-?\d+)\b"
+                player = initial["roomCell"]
+                walk_point = cell_center(f, box, density, player)
+                calibration = record["calibration_walk"] = {"target": player, "tap_coordinates": walk_point}
+                calibration["host_send_ms"] = host_ms()
+                at(walk_point)
+                calibration["host_return_ms"] = host_ms()
+                walk = wait(queue_event, after=start.end())
+                walk_elapsed, walk_cell, action, target = map(int, walk.groups())
+                calibration.update(host_observed_ms=host_ms(), device_elapsed_ms=walk_elapsed, painted_cell=walk_cell,
+                                   queued_action=action, queued_target=target)
+                assert 0 <= walk_elapsed < duration and walk_cell in path and (action, target) == (-1, player), walk.group()
+                plan = queue_tap_plan(path, calibration["host_send_ms"], walk_elapsed, calibration["host_observed_ms"])
+                record.update(plan)
+                target = plan["tapped_cell"]
                 point = cell_center(f, box, density, target)
-                record.update(tapped_cell=target, tap_coordinates=point, measured_input_ms=input_latency)
-                send_at = observed + (320 * index - input_latency) / 1000
+                record["tap_coordinates"] = point
+                send_at = observed + plan["planned_send_ms"] / 1000
                 time.sleep(max(0, send_at - time.monotonic()))
+                record["talk_host_send_ms"] = host_ms()
+                predicted = record["talk_host_send_ms"] + plan["input_offset_ms"]
+                assert predicted < plan["expected_painted_window_ms"][1], ("missed second tap deadline", record)
                 at(point)
-                queued = wait(rf"transit queued id={member} elapsed=(\d+) cell=(\d+) action=-5 target={member}\b")
-                elapsed, cell = map(int, queued.groups())
-                # Queued hit-testing uses the last painted frame. A new frame can
-                # be due between the touch and the current active-time sample.
-                assert 0 <= elapsed < duration and cell == target, (path, queued.group())
+                record["talk_host_return_ms"] = host_ms()
+                queued = wait(queue_event, after=walk.end())
+                elapsed, cell, action, resident = map(int, queued.groups())
+                record.update(queued_elapsed_ms=elapsed, painted_cell=cell, queued_action=action, queued_target=resident)
+                # The actual painted cell and queued identity prove the hit.
+                assert walk_elapsed <= elapsed < duration and cell == target and (action, resident) == (-5, member), queued.group()
                 wait(arrival)
                 wait(rf"transit dispatch id={member} elapsed={duration} cell={path[-1]} action=-5 target={member}\b")
                 panel("queued-conversation", name + " · Neat", memory, "Books and stories", "Goodbye")
@@ -295,24 +331,23 @@ def native(f, output, results, apk):
                 text_tap("Goodbye")
                 panel("queue-cancelled", "Home care", "Exit home")
                 equal_except(before_cancel, world())
-                record["queued_elapsed_ms"] = elapsed
             after = checkpoint()
             assert after.pop("weekend") is True
             check_clean(initial, after, f, case == "queue")
             record["after"] = {**after, "weekend": True}
         ordered = events(output, case, member, marker)
         record["events"] = ordered
-        wanted = ["start", "paused", "resumed", "arrived"] if case == "pause" else ["start", "queued", "arrived", "dispatch"]
+        wanted = ["start", "paused", "resumed", "arrived"] if case == "pause" else ["start", "queued", "queued", "arrived", "dispatch"]
         assert [e["event"] for e in ordered] == wanted, ordered
         if case == "pause":
             assert 1000 * (ordered[2]["device_epoch"] - ordered[1]["device_epoch"]) > duration, ordered
             record["start_to_pause_ms"] = check_active_time(ordered[0], ordered[1], record["paused_elapsed_ms"])
             record["resume_to_arrival_ms"] = check_active_time(ordered[2], ordered[3], duration - record["paused_elapsed_ms"])
-            return record["paused_elapsed_ms"]
-        record["start_to_arrival_ms"] = check_active_time(ordered[0], ordered[2], duration)
+        else:
+            record["start_to_arrival_ms"] = check_active_time(ordered[0], ordered[3], duration)
 
-    latency = motion("pause")
-    motion("queue", latency)
+    motion("pause")
+    motion("queue")
 
     def contact_detail(label, who, affinity, local, reason, enabled, greeting=None):
         approach = world()
