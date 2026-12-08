@@ -12,6 +12,14 @@ The regression executes the actual production `SceneRenderer`, ground/index help
 
 This host fixture proves ordering and submission behavior. APK/emulator evidence and package provenance are recorded separately; it does not measure physical-phone frame pacing or establish every animation's visual continuity.
 
+### Preserve the first native failure and repair its observation path
+
+The [first version 35 workflow](https://github.com/masong0508-lab/bore2/actions/runs/47949252867), on `929fa1e`, passed bootstrap, API 30 gameplay/render/save/music/failure-recovery checks, and API 35 compatibility on measured 16,384-byte pages. Its API 24 compatibility job failed while settling the initial viewport: UIAutomator PID 3824 timed out connecting `UiAutomation`, logged its own exception and killed itself with exit 137. Game PID 3123 remained foreground/resumed, the captured frame contained the neighborhood and residents, and music continued advancing. The original failed job and artifact are retained.
+
+The compatibility helper now treats that specifically identified inspection failure as a missing observation. Recognition requires the exact UI dump command and exit 137, plus the connection exception in subprocess output or fresh same-PID AndroidRuntime rows containing the connection exception and both UIAutomator stack frames. Generic kills, stale logs, mismatched PIDs and unrelated errors still fail. The raw diagnostic is recorded in the result.
+
+After a recognized failure, the viewport must establish a fresh three-second unchanged interval. The existing 20-second observation deadline remains, late successful observations are rejected, and persistent failures or resizing still fail. An already-running adb operation retains its existing 45-second timeout, so this is not a strict 20-second wall-clock bound. Process-scoped app health, actual AudioTrack progress and process continuity remain required. [The reproduced failure, exact helper hashes and 41 compatibility/log regression checks](rendering/2026-12-07/android35-ui-connection-host-results.json). This correction changes the verification harness only; Android game sources and version 35 are unchanged.
+
 ## PS1 and Dreamcast: preserve every live sprite owner
 
 The shared sprite cache has 128 citizen slots and eight household slots. Its shelf accounting included all 136, but its gap finder only considered citizens and stopped after 64 occupants. A direct production-code reproduction gave household slot 129 and citizen slot 0 the same `(0, 256, 32, 64)` rectangle. A separate fixture reproduced overlaps after 64 narrow occupants.
@@ -78,6 +86,8 @@ There are zero packet overflows, denied allocations, detected flash candidates o
 
 Each configuration retains 1,072 more bytes than its previous counterpart. These figures are static headroom, not runtime stack watermarks.
 
+Inspection of the existing endpoint RAM adds route-specific runtime evidence. Both stock and taxi runs have a 6,176-byte SDK heap span including headers. The untouched gap from that allocated heap to the deepest modified stack area is **9,232 bytes for stock** and **8,440 bytes for taxi**; modified stack extents are 4,224 and 4,240 bytes. The same inspector reproduces the previous stock gap of 8,160 bytes. No replay or extra production instrumentation was added. These paint observations do not bound every game path or prove that every stack byte was written. [Native heap/stack evidence](rendering/2026-12-07/ps1-runtime-memory-results.json).
+
 ### Actual sprite ownership in native RAM
 
 The inspector derives `Spr` members, addresses, widths and signedness from the actual native ELF's DWARF. It checks every one of the 136 owner slots, using allocated `cw/ch` dimensions for bounds and overlap and checking ready texture dimensions separately.
@@ -91,7 +101,9 @@ The inspector derives `Spr` members, addresses, widths and signedness from the a
 
 All occupied rectangles are disjoint and within their shelf/VRAM bounds. These states establish real household participation, not simultaneous use of all 136 slots or continuous full-cache pressure. The targeted host fixture separately verifies that an already submitted owner survives competing allocation. Representative stock, fixed-home and taxi captures were reviewed without an additional blocking finding.
 
-QA-001 remains open: the ordinary city route is still well below 30 FPS. QA-009 remains partially addressed; this pass does not establish every scene or camera transition, complete port parity, or physical-console performance. Normal PS1 and Dreamcast workflow verification follows publication of this exact source.
+The [normal PS1 build workflow](https://github.com/masong0508-lab/bore2/actions/runs/47951321670) passes on published console source `4e6ab2e`. The production executable and all 36 named ISO payloads are byte-identical to the isolated verified build. Directory-record timestamps differ; whole ELF and raw-disc byte identity are not claimed. The downloaded full-disc CHD's raw hash matches the audited disc, and its actual soundtrack matches the normal 126-track bank. The host job passes all 18 world-coherence checks and the integrated renderer regressions. [Package and source-provenance proof](rendering/2026-12-07/ps1-package-results.json).
+
+QA-001 remains open: the ordinary city route is still well below 30 FPS. QA-009 remains partially addressed; this pass does not establish every scene or camera transition, complete port parity, or physical-console performance. Remaining normal console workflow results are recorded separately as they complete.
 
 ## Reproduction
 

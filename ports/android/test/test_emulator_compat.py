@@ -11,7 +11,119 @@ from emulator_compat import platform_info, pid_from_ps, require_advance, require
 import emulator_compat
 
 
+UI_DUMP = ["adb", "shell", "uiautomator", "dump", "/sdcard/bore-ui.xml"]
+UI_CONNECTION_ERROR = b"java.lang.RuntimeException: Error while connecting UiAutomation\n"
+# API 24 emits this block to the existing raw logcat capture, while adb can
+# receive only "Killed". These rows reproduce job 147083865115's failure.
+UI_CONNECTION_LOG = "".join(
+    "12-08 00:01:55.467  3824  3824 E AndroidRuntime: " + message + "\n"
+    for message in (
+        UI_CONNECTION_ERROR.decode().strip(),
+        "\tat com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:74)",
+        "\tat com.android.commands.uiautomator.Launcher.main(Launcher.java:83)",
+    ))
+
+
 class CompatibilityEvidenceTest(unittest.TestCase):
+    def test_ui_connection_failure_restarts_the_whole_stability_interval(self):
+        clock = [0.0]
+        failed = [False]
+        box = (0, 24, 320, 379)
+        def read_view():
+            if clock[0] >= 2 and not failed[0]:
+                failed[0] = True
+                clock[0] += 5  # The observed API 24 UiAutomation connection wait.
+                raise subprocess.CalledProcessError(137, UI_DUMP, stderr=UI_CONNECTION_ERROR)
+            return box, b"current tree"
+        def pause(seconds):
+            clock[0] += seconds
+        self.assertEqual(emulator_compat.stable_view(
+            read_view, now=lambda: clock[0], pause=pause), (box, b"current tree"))
+        self.assertTrue(failed[0])
+        self.assertGreaterEqual(clock[0], 10.25)
+        self.assertLess(clock[0], 20)
+
+    def test_fresh_ui_connection_log_records_the_failed_observation(self):
+        clock, raw, failures = [0.0], ["older diagnostic\n"], []
+        box = (0, 24, 320, 379)
+        def read_view():
+            if clock[0] >= 2 and not failures:
+                clock[0] += 5
+                raw[0] += UI_CONNECTION_LOG
+                raise subprocess.CalledProcessError(137, UI_DUMP,
+                                                    output=b"", stderr=b"Killed\n")
+            return box, b"current tree"
+        def pause(seconds):
+            clock[0] += seconds
+        self.assertEqual(emulator_compat.stable_view(
+            read_view, now=lambda: clock[0], pause=pause,
+            read_log=lambda: raw[0], on_error=failures.append), (box, b"current tree"))
+        self.assertEqual(len(failures), 1)
+        self.assertEqual(failures[0]["ui_automation_log"], UI_CONNECTION_LOG)
+        self.assertEqual(failures[0]["stderr"], "Killed\n")
+        self.assertGreaterEqual(clock[0], 10.25)
+
+    def test_only_exact_ui_dump_connection_failure_is_recoverable(self):
+        for code, command, output, stderr, before, after in (
+            (137, UI_DUMP, b"", b"Killed\n", "", ""),
+            (137, UI_DUMP, b"", b"Killed\n", UI_CONNECTION_LOG, UI_CONNECTION_LOG),
+            (137, UI_DUMP, b"", b"Killed\n", "lost prefix\n", UI_CONNECTION_LOG),
+            (137, UI_DUMP, b"", b"Killed\n", "", UI_CONNECTION_LOG.replace(
+                "3824  3824 E AndroidRuntime: \tat", "4567  4567 E AndroidRuntime: \tat")),
+            (137, UI_DUMP, b"", b"Killed\n", "", UI_CONNECTION_LOG.replace(
+                "com.android.commands.uiautomator.Launcher", "com.bore2.game.MainActivity")),
+            (137, ["adb", "shell", "input", "tap", "10", "20"],
+             b"", UI_CONNECTION_ERROR, "", UI_CONNECTION_LOG),
+            (1, UI_DUMP, b"", UI_CONNECTION_ERROR, "", UI_CONNECTION_LOG),
+            (137, UI_DUMP, b"", b"java.lang.OutOfMemoryError\n", "", ""),
+        ):
+            with self.subTest(command=command, code=code, log=after):
+                error = subprocess.CalledProcessError(code, command, output=output, stderr=stderr)
+                self.assertIsNone(emulator_compat.ui_dump_connection_failure(error, before, after))
+                def read_view():
+                    raise error
+                with self.assertRaises(subprocess.CalledProcessError) as raised:
+                    emulator_compat.stable_view(read_view)
+                self.assertIs(raised.exception, error)
+        # The same diagnostic can be delivered by either adb stream.
+        self.assertIsNotNone(emulator_compat.ui_dump_connection_failure(
+            subprocess.CalledProcessError(137, UI_DUMP, output=UI_CONNECTION_ERROR)))
+
+    def test_persistent_ui_connection_failure_still_exhausts_the_deadline(self):
+        clock, failures = [0.0], []
+        def read_view():
+            clock[0] += 5
+            raise subprocess.CalledProcessError(137, UI_DUMP, stderr=UI_CONNECTION_ERROR)
+        def pause(seconds):
+            clock[0] += seconds
+        with self.assertRaisesRegex(AssertionError, "viewport did not settle"):
+            emulator_compat.stable_view(read_view, now=lambda: clock[0], pause=pause,
+                                       on_error=failures.append)
+        self.assertEqual(len(failures), 4)
+        self.assertEqual(clock[0], 20.75)
+
+    def test_late_successful_ui_read_cannot_satisfy_stability(self):
+        clock = [0.0]
+        def read_view():
+            if clock[0] >= 2:
+                clock[0] = 20.0
+            return (0, 24, 320, 379), b"late tree"
+        def pause(seconds):
+            clock[0] += seconds
+        with self.assertRaisesRegex(AssertionError, "viewport did not settle"):
+            emulator_compat.stable_view(read_view, now=lambda: clock[0], pause=pause)
+        self.assertEqual(clock[0], 20.0)
+
+    def test_unrelated_view_error_is_not_retried(self):
+        for error in (AssertionError("game renderer unavailable"),
+                      subprocess.TimeoutExpired(UI_DUMP, 45), OSError("adb missing")):
+            with self.subTest(error=error):
+                def read_view():
+                    raise error
+                with self.assertRaises(type(error)) as raised:
+                    emulator_compat.stable_view(read_view)
+                self.assertIs(raised.exception, error)
+
     def test_initial_orbit_baseline_waits_for_navigation_insets(self):
         clock = [0.0]
         initial, settled = (0, 24, 320, 393), (0, 24, 320, 379)

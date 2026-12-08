@@ -1,0 +1,20 @@
+{
+  "result": "PASS",
+  "input": "api24/music-raw-1.log",
+  "fresh_connection_failure": {
+    "command": [
+      "adb",
+      "shell",
+      "uiautomator",
+      "dump",
+      "/sdcard/bore-ui.xml"
+    ],
+    "returncode": 137,
+    "stdout": "",
+    "stderr": "Killed\n",
+    "ui_automation_log": "12-08 00:01:55.467  3824  3824 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: main\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: java.lang.RuntimeException: Error while connecting UiAutomation\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat android.app.UiAutomation.connect(UiAutomation.java:239)\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat android.app.UiAutomation.connect(UiAutomation.java:202)\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat com.android.uiautomator.core.UiAutomationShellWrapper.connect(UiAutomationShellWrapper.java:32)\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat com.android.commands.uiautomator.DumpCommand.run(DumpCommand.java:74)\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat com.android.commands.uiautomator.Launcher.main(Launcher.java:83)\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)\n12-08 00:01:55.467  3824  3824 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit.main(RuntimeInit.java:262)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: Error reporting crash\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: java.lang.RuntimeException: Bad file descriptor\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.os.BinderProxy.transactNative(Native Method)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.os.BinderProxy.transact(Binder.java:615)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:123)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.os.ServiceManager.getService(ServiceManager.java:55)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.app.ActivityManagerNative$1.create(ActivityManagerNative.java:3019)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.app.ActivityManagerNative$1.create(ActivityManagerNative.java:3018)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.util.Singleton.get(Singleton.java:34)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat android.app.ActivityManagerNative.getDefault(ActivityManagerNative.java:86)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat com.android.internal.os.RuntimeInit$UncaughtHandler.uncaughtException(RuntimeInit.java:97)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1068)\n12-08 00:01:55.468  3824  3824 E AndroidRuntime: \tat java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1063)\n"
+  },
+  "same_failure_already_in_prior_log_rejected": true,
+  "exit137_without_connection_evidence_rejected": true,
+  "stderr_fixture": "Synthetic Killed\\n; attempt1 did not retain subprocess stderr. Recognition is driven by the actual captured log rows."
+}

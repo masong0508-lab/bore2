@@ -1,0 +1,110 @@
+{
+  "result": "PASS",
+  "source_commit": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119",
+  "source_tree": "aaf5c5ff2ebfc31cf59bf28cb9e71ec25757560f",
+  "run_id": 47951321670,
+  "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/47951321670",
+  "jobs": [
+    {
+      "id": 147089850195,
+      "name": "Generated-world map/lot coherence",
+      "conclusion": "success",
+      "world_coherence_checks": 18,
+      "projection_packet_streams": 576,
+      "floor_emitted_corner_checks": 80,
+      "sprite_gap_oracle_cases": 10496
+    },
+    {
+      "id": 147089850480,
+      "name": "disc",
+      "conclusion": "success",
+      "static_heap_stack_free_bytes": 22324
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16119222423,
+      "name": "bore2_disc",
+      "zip_sha256": "46a06bb8c512833f987a301f3a7a689dc5f838d96f7b2676a7163ed30baf0cec"
+    },
+    {
+      "id": 16118853795,
+      "name": "BORE2-full",
+      "zip_sha256": "450a0cdea8b564007d7998f529d3e45bb50690e591f2344b17befabfbf3753c7"
+    }
+  ],
+  "local_native_comparison": {
+    "production_exe_byte_identical": true,
+    "all_36_named_disc_payloads_byte_identical": true,
+    "directory_metadata_timestamp_differences_only": true,
+    "whole_elf_byte_identical": false,
+    "whole_raw_disc_byte_identical": false,
+    "scope": "Executable and all named ISO payloads match the isolated production build. Whole ELF and raw CD bytes are not claimed identical."
+  },
+  "packaged_soundtrack": {
+    "tracks": 126,
+    "sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "bytes": 22736896,
+    "actual_iso_payload_matches_generated_bank": true,
+    "chd_header_raw_hash_matches_audited_disc": true,
+    "verification_command": "python3 tools/verify_packaged_music.py ps1 <normal126bank> <downloaded-bore2.bin> <downloaded-BORE2-full.chd>"
+  },
+  "files": {
+    "bore2-console-4e6ab2e.zip": {
+      "sha256": "46a06bb8c512833f987a301f3a7a689dc5f838d96f7b2676a7163ed30baf0cec",
+      "bytes": 27563018
+    },
+    "BORE2-PS1-full-4e6ab2e.zip": {
+      "sha256": "450a0cdea8b564007d7998f529d3e45bb50690e591f2344b17befabfbf3753c7",
+      "bytes": 25092142
+    },
+    "BORE2-full.chd": {
+      "sha256": "f44d487fa183362b258be048ba5789a3c21d3c02e26654a187d534ea23df415c",
+      "bytes": 25091042
+    },
+    "disc/bore2.exe": {
+      "sha256": "513545ebfb859e2c7fe26fcba7f2205f3b4900fa16ce42abb325af996ca2446e",
+      "bytes": 1169408
+    },
+    "disc/bore2.elf": {
+      "sha256": "c1ba270ab7d42dd49a06e29fa9c1c4a4755e31a0d974bbc97f879cce08af9aaa",
+      "bytes": 4281864
+    },
+    "disc/bore2.bin": {
+      "sha256": "9bd4b80bee8147102f4e96ba453bac41bbf9e1ee98a308e2ff5fc93ba2f5d193",
+      "bytes": 33508944
+    },
+    "disc/bore2.cue": {
+      "sha256": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+      "bytes": 68
+    },
+    "host-job.log": {
+      "sha256": "b75299651cf7ae948b428462f470ac357cb5e3056e756ff6976e2f561223d063",
+      "bytes": 171065
+    },
+    "disc-job.log": {
+      "sha256": "ec632818b128c16819fef256310370dff92271a3726951bfae0e25696dbc82a3",
+      "bytes": 89642
+    },
+    "iso-payload-comparison.json": {
+      "sha256": "9493789ad5879161fca26569a2caab31bcbc633b311336c05e192eecdb27d6bb",
+      "bytes": 5977
+    }
+  },
+  "limits": [
+    "This record verifies the normal production package and host jobs; stock, taxi, camera and historical saves are recorded separately.",
+    "The actual default bank has126 tracks. The separate127-track candidate is not included in this handoff."
+  ],
+  "workflow": {
+    "id": 47951321670,
+    "head_sha": "4e6ab2e29ae15e123fbd50e9b5ef8a09c73bb119",
+    "head_branch": "main",
+    "event": "push",
+    "conclusion": "success",
+    "status": "completed",
+    "run_attempt": 1,
+    "created_at": "2026-12-08T00:10:34Z",
+    "updated_at": "2026-12-08T00:12:45Z",
+    "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/47951321670"
+  }
+}

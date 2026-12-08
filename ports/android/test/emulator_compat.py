@@ -12,14 +12,47 @@ import subprocess
 import time
 
 from emulator_evidence import PACKAGE
-from emulator_log import require_healthy_app
+from emulator_log import ROW, require_healthy_app
 
 os.environ.setdefault("BORE_VISUAL_DIR", "android-compat-evidence")
 ROWS = re.compile(r"progress track=(\d+) rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)")
 
 
+def ui_dump_connection_failure(error, before_log="", after_log=""):
+    command = ["adb", "shell", "uiautomator", "dump", "/sdcard/bore-ui.xml"]
+    if error.cmd != command or error.returncode != 137:
+        return None
+    def decoded(value):
+        return value.decode(errors="replace") if isinstance(value, bytes) else value or ""
+    output, stderr = decoded(error.output), decoded(error.stderr)
+    marker = "java.lang.RuntimeException: Error while connecting UiAutomation"
+    evidence = ""
+    if marker not in output + stderr:
+        # AndroidRuntime can write the exception only to logcat while the
+        # shell reports "Killed". Accept only new rows from this observation,
+        # with the connection error and UIAutomator stack owned by one PID.
+        if not after_log.startswith(before_log):
+            return None
+        rows = {}
+        for line in after_log[len(before_log):].splitlines(keepends=True):
+            match = ROW.match(line.rstrip("\r\n")) if line.endswith("\n") else None
+            if match and match[2].strip() == "AndroidRuntime":
+                rows.setdefault(match[1], []).append(line)
+        for lines in rows.values():
+            block = "".join(lines)
+            if (marker in block and
+                    "at com.android.commands.uiautomator.DumpCommand.run(" in block and
+                    "at com.android.commands.uiautomator.Launcher.main(" in block):
+                evidence = block
+                break
+        if not evidence:
+            return None
+    return {"command": command, "returncode": error.returncode,
+            "stdout": output, "stderr": stderr, "ui_automation_log": evidence}
+
+
 def stable_view(read_view, now=time.monotonic, pause=time.sleep,
-                stable_seconds=3, timeout_seconds=20):
+                stable_seconds=3, timeout_seconds=20, read_log=None, on_error=None):
     # SystemUI can publish navigation-bar insets after the first app frame.
     # Measure an unchanged viewport before taking the orbit baseline; a view
     # that keeps resizing must still fail instead of normalizing its images.
@@ -27,7 +60,17 @@ def stable_view(read_view, now=time.monotonic, pause=time.sleep,
     previous = None
     since = None
     while now() < deadline:
-        current = read_view()
+        before_log = read_log() if read_log else ""
+        try:
+            current = read_view()
+        except subprocess.CalledProcessError as error:
+            diagnostic = ui_dump_connection_failure(
+                error, before_log, read_log() if read_log else "")
+            if diagnostic is None:
+                raise
+            if on_error:
+                on_error(diagnostic)
+            current = None  # A failed observation cannot count toward stability.
         observed = now()
         if observed >= deadline:
             break
@@ -148,7 +191,7 @@ def main():
     # install Pillow before entering the real screenshot/device path.
     from PIL import ImageChops
     from emulator_visual import adb, OUT, bounds, capture, set_rotation, wait_view
-    from emulator_music import music_log, progress, start_music_log, bind_music_process, stop_music_log
+    from emulator_music import music_log, raw_music_log, progress, start_music_log, bind_music_process, stop_music_log
     result = {"result": "FAIL", "phase": "device", "scope": "native scene, sequenced AudioTrack, background/foreground"}
     try:
         # Write raw device facts first so a failed measurement or wrong image
@@ -180,7 +223,8 @@ def main():
         bind_music_process(result["pid"])
         wait_view(False)
         result["phase"] = "settle viewport"
-        box, xml = stable_view(bounds)
+        box, xml = stable_view(bounds, read_log=raw_music_log,
+                               on_error=result.setdefault("viewport_read_errors", []).append)
         result["phase"] = "render"
         result["baseline_viewport"] = box
         first_image = capture("compat-world", box, xml)

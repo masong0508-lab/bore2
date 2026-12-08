@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "files": {
+    "ports/android/test/emulator_compat.py": "b177b1b38a86d298731307b2e3cdab6485782e13976bd2f1b400f6107d7f8d52",
+    "ports/android/test/emulator_music.py": "1e5855d10d98374997139037d959e7093afac54daffe49046a4efc54f24046c3",
+    "ports/android/test/test_emulator_compat.py": "e6435c8b7af0e1d3b633c68ee8db1e7dec7bbf7dc543e8030ba3219c567e3809"
+  },
+  "host_tests": 41,
+  "baseline": "The real stable_view helper fails the new observed five-second connection case with CalledProcessError before the fix.",
+  "regression_scope": [
+    "Connection error restarts the three-second stable interval.",
+    "Fresh same-PID UiAutomation DumpCommand/Launcher error rows classify the actual failure.",
+    "Stale log, different PID, unrelated command, wrong exit, generic137 and non-connection errors are rejected.",
+    "All unrelated errors and assertions propagate.",
+    "Persistent connection failures and resizing still fail.",
+    "A successful observation at the deadline is rejected."
+  ],
+  "timing_limit": "The observation loop retains its existing 20-second deadline. An in-flight adb read still has the existing 45-second subprocess timeout; no strict 20-second wall-clock claim.",
+  "actual_incident_replay": "ui-connection-actual-log-replay.json",
+  "unchanged": "No game sources, version, sound bank, signing, assertions, screenshot thresholds, or workflow edits.",
+  "command": "python3 -m unittest discover -s ports/android/test -p 'test_*.py'",
+  "working_directory": "/workspace/scratch/f8f1cbd3b883/bore2",
+  "test_files": [
+    "ports/android/test/test_emulator_compat.py",
+    "ports/android/test/test_emulator_log.py"
+  ],
+  "host_log": "ui-connection-green.log",
+  "host_log_sha256": "2091dbe3daa7b8fa73367b39bfd65726fce0a969a99cfbd7b7c3a68dee2f84b9"
+}

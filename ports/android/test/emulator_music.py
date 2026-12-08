@@ -35,6 +35,12 @@ def prefs(name):
 def music_log():return _music_capture.text() if _music_capture is not None else ''
 
 
+def raw_music_log():
+    # The compatibility viewport check uses fresh shell-runtime diagnostics.
+    # App health and audio assertions continue to use the process-scoped log.
+    return _music_capture.path.read_text(errors="replace") if _music_capture is not None else ''
+
+
 def progress_rows(track, log):
     pattern = rf'progress track={track} rendered=(\d+) played=(\d+) peak=(\d+) loops=(\d+)'
     return [tuple(map(int, match)) for match in re.findall(pattern, log)]
