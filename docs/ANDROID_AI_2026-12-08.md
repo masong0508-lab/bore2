@@ -37,12 +37,22 @@ It uses default generated furniture, with no decoration override. All four
 direction-order variants stall under ordinary movement and reach the desk
 with the new transit policy.
 
-The native test requires the installed APK to perform this actual UI action,
-emit matching ordered start/arrival/goal events, and end beside the desk.
-It independently checks the recorded path's geometry, unsafe intermediate
-stops and safe endpoints, along with the expected cleaning cost and stable
-player state during animation. Runtime evidence remains distinct from the
-host fixture calculation.
+The installed APK passed the actual UI scenario. Its observed approach was
+**172 → 173 (entry) → 174 → 175**, followed by arrival at hobby approach cell
+**176**, service 2. This is a different valid approach from the host replay,
+so the host path is not presented as a runtime observation. The native test
+independently checked the recorded path's real walls, cardinal edges,
+unsafe intermediate stops and safe endpoints. Ordered debug events record
+the transit start, arrival at 175, and hobby goal at 176.
+
+The actual Clean action moved time from 08:00 to 08:30, player energy from
+100 to 94 and dirt from 6 to 0. The player remained at cell 170. Animation
+changed no player resources, contacts or rewards; the subsequent onPause
+checkpoint added only the derived weekend flag. The
+[runtime path log](android-ai/2026-12-08/planning-navigation-logcat.txt),
+[geometry inspection](android-ai/2026-12-08/planning-path-inspection.json)
+and [raw state results](android-ai/2026-12-08/planning-results.json)
+retain these observations.
 
 ## Meetups account for when a contact can actually talk
 
@@ -71,12 +81,22 @@ time or explains that no conversation remains in the window. **Until meetup**
 can wait to the precise conversation opening at the actual venue, including
 a cooldown ending after the arrival window has begun. The existing maximum
 60-minute wait, confirmation recheck, player costs and reward rules remain.
+The main life-status summary also displays the later chat time or an
+unavailable window, so the player need not open the detailed plan to see it.
 
 The actual-world meetup fixture uses Juno Moss. An otherwise identical
 uncapped contact offers **Saturday 10:15**; after three Saturday interactions
 the offer becomes **Sunday 10:15** at the same public destination. The native
 test checks both UI offers, confirmation, the saved six-field plan, cold
 reload, cancellation, and cancellation persisting across another restart.
+All of those checks passed in the installed APK. The actual offers were at
+the pond and picnic grove in block **(492, 415)**, with a **10:15–10:45**
+arrival window. Confirmation changed only the saved meetup; cancellation
+returned the complete saved state to the pre-confirmation state. See the
+[today control](android-ai/2026-12-08/planning-offer-today.txt),
+[tomorrow offer](android-ai/2026-12-08/planning-offer-tomorrow.txt),
+[reloaded plan](android-ai/2026-12-08/planning-reloaded-plan.txt) and
+[reloaded cancellation](android-ai/2026-12-08/planning-reloaded-cancellation.txt).
 
 Review also found an overflow in the existing saved-start bound. A malformed
 v1 value of `2147483595` could pass the old addition-based check. A direct
@@ -128,6 +148,19 @@ Other retained evidence: [original doorway failure](android-ai/2026-12-08/transi
 [meetup implementation and fix report](android-ai/2026-12-08/meetup-host-report.md),
 and [native fixture construction](android-ai/2026-12-08/native-fixture-report.md).
 
+Independent task and final source reviews are complete. The final review
+found that Python optimization could remove the fixture scripts' assertion
+guards. Both scripts now reject optimized execution at startup and use an
+unconditional emulator check before rotation, app clearing or save seeding.
+The predecessor also delays its runtime marker until after that check, so
+refusal skips device diagnostics. All 22 focused refusal cases passed, and
+both ordinary host fixtures retained their generated controls. The
+[fix report](android-ai/2026-12-08/final-fix-report.md),
+[replayable guard checks](android-ai/2026-12-08/check-fixture-guards.py) and
+[published-source replay log](android-ai/2026-12-08/fixture-guards.log)
+retain the scope and evidence. The scoped follow-up review found both final
+review findings addressed, with no new breakage.
+
 No new save keys are added. The 60-key portable backup, HomeCare v1,
 contact records and six-field MeetupPlan v1 remain compatible. Normal audio
 remains the 126-track bank, with the 127-track integration candidate built
@@ -136,10 +169,71 @@ renderer work remain in place.
 
 ### Runtime status
 
-Task reviews and combined host checks are complete. Final integration review
-and the exact published APK/API30/API24/API35 results are pending at this
-checkpoint. This report will record the source commit, run and artifacts
-after those checks complete.
+The reviewed source was published to main as
+[`bd210a2029a739e557e4f17b8aeaca921f99d5a9`](https://github.com/masong0508-lab/bore2/commit/bd210a2029a739e557e4f17b8aeaca921f99d5a9).
+Its tree `6d61b2bab2f835e334179972a9b5420d68bee406` exactly matches the reviewed
+local source. The expected-parent update was a fast-forward from `08780eab`.
+
+Normal Android [run 48064996676](https://github.com/masong0508-lab/bore2/actions/runs/48064996676)
+completed successfully on attempt 1, with all four jobs green. The bootstrap
+built the APK with Temurin 17 and
+passed the new and existing host tests, three-ABI/16-KiB alignment checks,
+and actual rendering of all 126 soundtrack tracks.
+
+| Gate | Observed result |
+|---|---|
+| APK assembly and Java 17 regressions | PASS, job `147472596156` |
+| API 24 / 4 KiB pages | PASS, job `147474095516`; actual native world and audio lifecycle |
+| API 35 / 16 KiB pages | PASS, job `147474095529`; actual native world and audio lifecycle |
+| API 30 gameplay/render sequence | PASS, job `147474095629`; installed-APK planning, existing AI, save/life/music/render recovery |
+
+The API 30 log includes the actual planning PASS and all four existing
+household cases: Neat cleaning, urgent food, urgent rest and working away.
+It also records real document-picker export/restore and cold relaunch,
+activity/calendar/life controls, 126-track AudioTrack/lifecycle checks and
+all four shader/link/EGL/surface failure recovery cases. These observed
+results are retained in the [focused runtime log](android-ai/2026-12-08/render-focused.log).
+
+The downloaded native evidence records `native_runtime_executed=true`,
+`fixture_validated=true`, `passed=true` and API 30. Its installed APK hash
+matches the downloaded candidate. All **50** recorded planning-source hashes
+and **22** existing-AI source hashes match both the published git objects and
+the unchanged production checkout; `tested_sources_modified=false`.
+See [native identity](android-ai/2026-12-08/native-identity.json) and the
+[original planning fixture](android-ai/2026-12-08/planning-fixture.json).
+Complete screenshots, UI dumps and runtime logs are in
+[render artifact 16170393265](https://github.com/masong0508-lab/bore2/actions/runs/48064996676/artifacts/16170393265).
+Its downloaded archive hash matches the Actions digest
+`4e141df4a55dd568eea1a29995f360a59781d0602ec1029997e7cad012a97c06`.
+
+Both compatibility devices are x86_64 emulators. API 24 measured its
+4,096-byte pages through `AT_PAGESZ`; API 35 measured 16,384-byte pages with
+`getconf PAGE_SIZE`. Both confirmed advancing AudioTrack output, background
+pause and foreground resume. Focused [API 24](android-ai/2026-12-08/api24-focused.log)
+and [API 35](android-ai/2026-12-08/api35-focused.log) logs and the concise
+[API 24](android-ai/2026-12-08/api24-summary.json) and
+[API 35](android-ai/2026-12-08/api35-summary.json) result records are retained.
+
+The downloaded normal APK's packaged source manifest matches `bd210a2`.
+Its measured SHA-256 matches the packaged manifest:
+`dbc069f652f461596304a6259ef07e2a78975689400498120eb482d071d5b31b`.
+Candidate artifact: [`16168997303`](https://github.com/masong0508-lab/bore2/actions/runs/48064996676/artifacts/16168997303),
+containing `BORE2-Android.apk` and source, soundtrack and alignment metadata.
+The archive's measured SHA-256 matches the Actions digest:
+`7c735e60d9be3d299cdfcaf434b6bd48e2a43dbc4c3836849d926e747bebffb8`.
+
+The normal PS1 [build 48064996629](https://github.com/masong0508-lab/bore2/actions/runs/48064996629)
+also passed on this source. The separate 127-track integration candidate
+[run 48064996602](https://github.com/masong0508-lab/bore2/actions/runs/48064996602)
+also passed all nine jobs: native bank preparation, DS disc, Dreamcast disc,
+PS1 runtime/disc, and all four Android jobs. Its 127-track artifacts remain
+separate from this normal 126-track APK.
+
+The final evidence update changes only documentation and retained evidence.
+The APK and all runtime conclusions refer to the exact source commit above.
+The [implementation decisions](android-ai/2026-12-08/implementation-decisions.md)
+record the choices and their practical limits, and the
+[CI result index](android-ai/2026-12-08/ci-results.json) records exact jobs and artifacts.
 
 ### Remaining movement bounds
 

@@ -1,0 +1,143 @@
+{
+  "source_commit": "bd210a2029a739e557e4f17b8aeaca921f99d5a9",
+  "source_tree": "6d61b2bab2f835e334179972a9b5420d68bee406",
+  "normal_android": {
+    "run_id": 48064996676,
+    "jobs": [
+      {
+        "id": 147472596156,
+        "name": "bootstrap",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147474095516,
+        "name": "API 24 / 4096-byte pages",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147474095529,
+        "name": "API 35 / 16384-byte pages",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147474095629,
+        "name": "render-qa",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "normal_ps1": {
+    "run_id": 48064996629,
+    "jobs": [
+      {
+        "id": 147472595726,
+        "name": "Generated-world map/lot coherence",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147472596458,
+        "name": "disc",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "separate_127_track_candidate": {
+    "run_id": 48064996602,
+    "jobs": [
+      {
+        "id": 147472595491,
+        "name": "native-banks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147473653039,
+        "name": "ds-disc",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147473653086,
+        "name": "dreamcast-disc",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147473653123,
+        "name": "ps1-runtime",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147473653270,
+        "name": "ps1-disc",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147473653594,
+        "name": "android / bootstrap",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147475347567,
+        "name": "android / render-qa",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147475347754,
+        "name": "android / API 35 / 16384-byte pages",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 147475348342,
+        "name": "android / API 24 / 4096-byte pages",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "normal_android_artifacts": [
+    {
+      "id": 16170745299,
+      "name": "BORE2-android-api24-page4096-evidence",
+      "digest": "sha256:a301da4b638e3fe856ba99f54315326ba72f906471811377041d0ec0ba411956",
+      "size_in_bytes": 377903,
+      "expired": false,
+      "source_commit": "bd210a2029a739e557e4f17b8aeaca921f99d5a9"
+    },
+    {
+      "id": 16170393265,
+      "name": "BORE2-android-render-evidence",
+      "digest": "sha256:4e141df4a55dd568eea1a29995f360a59781d0602ec1029997e7cad012a97c06",
+      "size_in_bytes": 2317561,
+      "expired": false,
+      "source_commit": "bd210a2029a739e557e4f17b8aeaca921f99d5a9"
+    },
+    {
+      "id": 16168997303,
+      "name": "BORE2-Android-candidate",
+      "digest": "sha256:7c735e60d9be3d299cdfcaf434b6bd48e2a43dbc4c3836849d926e747bebffb8",
+      "size_in_bytes": 12797937,
+      "expired": false,
+      "source_commit": "bd210a2029a739e557e4f17b8aeaca921f99d5a9"
+    },
+    {
+      "id": 16168249323,
+      "name": "BORE2-android-api35-page16384-evidence",
+      "digest": "sha256:5eb39f797db2fa4de3748572c189f111926a257c61b000ed5cb8b49a9c6cb76a",
+      "size_in_bytes": 1421913,
+      "expired": false,
+      "source_commit": "bd210a2029a739e557e4f17b8aeaca921f99d5a9"
+    }
+  ]
+}

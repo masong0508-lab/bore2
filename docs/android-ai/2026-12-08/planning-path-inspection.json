@@ -1,0 +1,43 @@
+{
+  "runtime_path": [
+    172,
+    173,
+    174,
+    175
+  ],
+  "coordinates": [
+    [
+      10,
+      9
+    ],
+    [
+      11,
+      9
+    ],
+    [
+      12,
+      9
+    ],
+    [
+      13,
+      9
+    ]
+  ],
+  "entry": 173,
+  "player": 170,
+  "stairs": 171,
+  "split": 11,
+  "hop_count": 3,
+  "all_adjacent_and_wall_clear": true,
+  "all_walkable": true,
+  "reserved_player_stairs_avoided": true,
+  "opposite_sides": true,
+  "safe_stopping_cells": {
+    "172": true,
+    "173": false,
+    "174": false,
+    "175": true
+  },
+  "goal": 176,
+  "goal_is_hobby_station": true
+}

@@ -1,0 +1,23 @@
+emulator_ai.py python -O host PASS {"optimization": 1, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py python -O native PASS {"optimization": 1, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py python -OO host PASS {"optimization": 2, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py python -OO native PASS {"optimization": 2, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py PYTHONOPTIMIZE=1 host PASS {"optimization": 1, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py PYTHONOPTIMIZE=1 native PASS {"optimization": 1, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py PYTHONOPTIMIZE=2 host PASS {"optimization": 2, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py PYTHONOPTIMIZE=2 native PASS {"optimization": 2, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py python -O host PASS {"optimization": 1, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py python -O native PASS {"optimization": 1, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py python -OO host PASS {"optimization": 2, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py python -OO native PASS {"optimization": 2, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py PYTHONOPTIMIZE=1 host PASS {"optimization": 1, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py PYTHONOPTIMIZE=1 native PASS {"optimization": 1, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py PYTHONOPTIMIZE=2 host PASS {"optimization": 2, "mode": "host", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai_planning.py PYTHONOPTIMIZE=2 native PASS {"optimization": 2, "mode": "native", "fixture_or_device_events": [], "evidence_created": false, "refused": true}
+emulator_ai.py direct native response=b'0\n' PASS one read-only qemu query; no mutation; native_runtime_executed=false
+emulator_ai.py direct native response=b'' PASS one read-only qemu query; no mutation; native_runtime_executed=false
+emulator_ai.py main nonemulator PASS one read-only qemu query; no mutation/diagnostics; passed=false; native_runtime_executed=false
+emulator_ai_planning.py direct native response=b'0\n' PASS one read-only qemu query; no mutation; native_runtime_executed=false
+emulator_ai_planning.py direct native response=b'' PASS one read-only qemu query; no mutation; native_runtime_executed=false
+emulator_ai_planning.py main nonemulator PASS one read-only qemu query; no mutation/diagnostics; passed=false; native_runtime_executed=false
+Fixture guard matrix PASS: 16 optimized startup refusals; 4 direct nonemulator refusals; 2 main nonemulator refusals; no real device calls

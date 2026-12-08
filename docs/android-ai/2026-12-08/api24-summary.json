@@ -1,0 +1,46 @@
+{
+  "archive_count": 74,
+  "background_paused": true,
+  "bank_count": 126,
+  "device": {
+    "abi": "x86_64",
+    "api_level": 24,
+    "audio_focus_api": "legacy",
+    "fingerprint": "Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys",
+    "page_size_bytes": 4096,
+    "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+    "runtime_16kb_pages": false
+  },
+  "initial_progress": [
+    [
+      356352,
+      353505,
+      815,
+      0
+    ],
+    [
+      445440,
+      441352,
+      3195,
+      0
+    ]
+  ],
+  "orbit_changed_fraction": 0.7094,
+  "pid": 3294,
+  "result": "PASS",
+  "resumed_progress": [
+    [
+      534528,
+      78321,
+      2499,
+      0
+    ],
+    [
+      623616,
+      167227,
+      1652,
+      0
+    ]
+  ],
+  "scope": "native scene, sequenced AudioTrack, background/foreground"
+}

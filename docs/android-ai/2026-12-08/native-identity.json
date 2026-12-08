@@ -1,0 +1,16 @@
+{
+  "all_recorded_sources_match_checkout_and_published_commit": true,
+  "android_sdk": "30",
+  "candidate_apk_hash_match": true,
+  "installed_apk_sha256": "dbc069f652f461596304a6259ef07e2a78975689400498120eb482d071d5b31b",
+  "job_id": 147474095629,
+  "native_runtime_executed": true,
+  "old_ai_source_hash_count": 22,
+  "planning_source_hash_count": 50,
+  "render_archive_sha256": "4e141df4a55dd568eea1a29995f360a59781d0602ec1029997e7cad012a97c06",
+  "render_artifact_id": 16170393265,
+  "run_id": 48064996676,
+  "source_commit": "bd210a2029a739e557e4f17b8aeaca921f99d5a9",
+  "source_tree": "6d61b2bab2f835e334179972a9b5420d68bee406",
+  "tested_sources_modified": false
+}

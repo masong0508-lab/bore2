@@ -1,0 +1,100 @@
+{
+  "apk": "app-debug.apk",
+  "page_alignment": 16384,
+  "libraries": [
+    {
+      "path": "lib/arm64-v8a/libbore2_world.so",
+      "bytes": 118928,
+      "zip_data_offset": 196608,
+      "load_segments": [
+        {
+          "offset": 0,
+          "address": 0,
+          "size": 109024,
+          "alignment": 16384,
+          "writable": false
+        },
+        {
+          "offset": 109024,
+          "address": 125408,
+          "size": 22048,
+          "alignment": 16384,
+          "writable": true
+        },
+        {
+          "offset": 116800,
+          "address": 149568,
+          "size": 14880,
+          "alignment": 16384,
+          "writable": true
+        }
+      ],
+      "relro_ends": [
+        147456
+      ]
+    },
+    {
+      "path": "lib/armeabi-v7a/libbore2_world.so",
+      "bytes": 88512,
+      "zip_data_offset": 327680,
+      "load_segments": [
+        {
+          "offset": 0,
+          "address": 0,
+          "size": 81792,
+          "alignment": 16384,
+          "writable": false
+        },
+        {
+          "offset": 81792,
+          "address": 98176,
+          "size": 16512,
+          "alignment": 16384,
+          "writable": true
+        },
+        {
+          "offset": 86884,
+          "address": 119652,
+          "size": 14892,
+          "alignment": 16384,
+          "writable": true
+        }
+      ],
+      "relro_ends": [
+        114688
+      ]
+    },
+    {
+      "path": "lib/x86_64/libbore2_world.so",
+      "bytes": 125544,
+      "zip_data_offset": 425984,
+      "load_segments": [
+        {
+          "offset": 0,
+          "address": 0,
+          "size": 115568,
+          "alignment": 16384,
+          "writable": false
+        },
+        {
+          "offset": 115568,
+          "address": 131952,
+          "size": 15504,
+          "alignment": 16384,
+          "writable": true
+        },
+        {
+          "offset": 123416,
+          "address": 156184,
+          "size": 14988,
+          "alignment": 16384,
+          "writable": true
+        }
+      ],
+      "relro_ends": [
+        147456
+      ]
+    }
+  ],
+  "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+}

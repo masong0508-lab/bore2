@@ -1,0 +1,4 @@
+
+D/Bore2AI (18292): transit start id=27329001 from=172 to=175 hops=3 path=172,173,174,175
+D/Bore2AI (18292): transit arrived id=27329001 to=175
+D/Bore2AI (18292): resident goal id=27329001 cell=176 service=2

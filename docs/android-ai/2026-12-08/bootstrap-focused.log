@@ -1,0 +1,92 @@
+2026-12-08T12:57:47.3611789Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bd210a2029a739e557e4f17b8aeaca921f99d5a9:refs/remotes/origin/main
+2026-12-08T12:57:50.5330086Z  * [new ref]         bd210a2029a739e557e4f17b8aeaca921f99d5a9 -> origin/main
+2026-12-08T12:57:51.2339168Z bd210a2029a739e557e4f17b8aeaca921f99d5a9
+2026-12-08T12:57:54.3609909Z trail plan: 16384 connected layouts and matching shared boundaries PASS
+2026-12-08T12:57:55.2842520Z landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS
+2026-12-08T12:57:55.5536829Z Android map bounds, capacities and tile protocol passed
+2026-12-08T12:57:56.7285171Z Android native storey count: 171 multi-storey lots PASS
+2026-12-08T12:57:56.7286125Z Android commercial footprint/door alignment: 336 venues PASS\nAndroid outdoor collision mask: native buildings, water and bounded window PASS
+2026-12-08T12:57:56.7288310Z Generated terrain foundations, shared seams and reversible sculpt: PASS
+2026-12-08T12:57:56.7647382Z Footprint union, shared edges and roof corner heights passed
+2026-12-08T12:57:56.8096249Z Shared landscape plans, orientation, recognizable venues and resident preferences PASS
+2026-12-08T12:58:00.2312560Z Native scene boundary coordinates, mask/ground agreement and ocean padding PASS
+2026-12-08T12:58:00.2395536Z   distribution: temurin
+2026-12-08T12:58:00.2395749Z   java-version: 17
+2026-12-08T12:58:00.3962137Z ##[group]Installed distributions
+2026-12-08T12:58:00.4765731Z Resolved Java 17.0.21+2 from tool-cache
+2026-12-08T12:58:00.4766097Z Setting Java 17.0.21+2 as the default
+2026-12-08T12:58:00.4841097Z   Version: 17.0.21+2
+2026-12-08T12:58:00.4841410Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:00.5036066Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:00.5036672Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:06.0336685Z Android life rules and calendar venue search PASS
+2026-12-08T12:58:06.1035734Z Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS
+2026-12-08T12:58:06.1522608Z LifeBackupTest passed
+2026-12-08T12:58:06.1876925Z LifeRestoreTest PASS 10 transaction checks
+2026-12-08T12:58:06.2132095Z Android actor footing and geometry PASS
+2026-12-08T12:58:06.2456166Z Avatar style: stable appearance, validated persistence, name handling PASS
+2026-12-08T12:58:06.2934635Z Avatar mesh: detailed and low-LOD bodies, four joint groups, outfits and hair PASS
+2026-12-08T12:58:06.3525548Z Android stable contacts, relationship progression and shared activity rewards PASS
+2026-12-08T12:58:06.3985315Z ResidentDialogue: remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS
+2026-12-08T12:58:06.4517517Z MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS
+2026-12-08T12:58:06.5219170Z MeetupAvailability: shared conversation budget, eligible arrival, stale plans and save compatibility PASS
+2026-12-08T12:58:06.5582685Z Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS
+2026-12-08T12:58:06.5864856Z Home supplies: shop eligibility, atomic inventory, meal portions, functional upgrades, save and move-out PASS
+2026-12-08T12:58:06.6333846Z HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+2026-12-08T12:58:06.6637536Z HomeCarePriority: urgent recovery before ordinary hunger PASS
+2026-12-08T12:58:06.7209303Z HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+2026-12-08T12:58:06.8249772Z HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+2026-12-08T12:58:06.8661200Z Career: wage preview, employer identity, promotion, daily limit, shift opening and restore PASS
+2026-12-08T12:58:06.9011300Z Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+2026-12-08T12:58:07.0067948Z Interior plans: 75 deterministic layouts, exact footprints, collision-safe walking and reachable furniture PASS
+2026-12-08T12:58:07.0480584Z IndoorCrowd: distinct residents, blocked tiles, protected routes, safe adjacency and deterministic layout PASS
+2026-12-08T12:58:07.1253189Z IndoorTransit: straight/turn, four-edge bound, blockers, rollback, path geometry and arrival PASS
+2026-12-08T12:58:07.3090922Z IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS
+2026-12-08T12:58:07.3774018Z IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS
+2026-12-08T12:58:07.4239215Z IndoorPose: 1230 bounded poses, action mapping, arrival gating, distinct animations and direction PASS
+2026-12-08T12:58:07.9742648Z BuildingPlan: 756 building layouts, aligned stairs, all stations reachable, restore bounds PASS
+2026-12-08T12:58:08.0309355Z HomeDecor: safe relocation, passage/door/stair protection, room themes, save/reload, reset and corrupt save recovery PASS
+2026-12-08T12:58:08.2215502Z Venue rules and 456 furnished plans PASS
+2026-12-08T12:58:08.2669597Z Outdoor routes: cardinal paths, safe spawn, slope costs and fastest-time detours PASS
+2026-12-08T12:58:08.3295911Z Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS
+2026-12-08T12:58:09.3402199Z ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS
+2026-12-08T12:58:09.3816320Z NeighborhoodMotion: commute, bounded animation, day/night PASS
+2026-12-08T12:58:09.7228867Z PreparedScene: immutable ownership, replacement, cancellation and scan fallback PASS
+2026-12-08T12:58:09.7483710Z CameraCache: 1 calculation for 601 stationary frames; motion, rotation and invalidation PASS
+2026-12-08T12:58:10.3847752Z SceneCoverage: 200000 foreground configurations, physical-eye/fog continuity through +/-18 and +/-36 rebases, fully faded streaming strips and deferred follow activation PASS
+2026-12-08T12:58:10.4719533Z Neighborhood boundaries: 64 native routes / 3392 steps retain world tiles, terrain heights and stable follow coverage PASS
+2026-12-08T12:58:10.4729229Z Map radius, walking origin and overview separation PASS
+2026-12-08T12:58:10.4935553Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:10.4936164Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:11.3694416Z Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS
+2026-12-08T12:58:11.3840744Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:11.3841183Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:12.5467758Z BDM2 render allocation PASS: 256000 frames, zero allocated bytes
+2026-12-08T12:58:12.5468698Z Android sequenced music PASS (99 checks)
+2026-12-08T12:58:12.5847714Z Music library: original IDs, public import, all74 archive tracks and wraparound PASS
+2026-12-08T12:58:12.6409777Z Renderer failure: one UI fallback, completed window draws, current first-frame deadlines and GL-thread isolation PASS
+2026-12-08T12:58:12.7073129Z Audio focus recovery: 79 lifecycle and finite-budget checks PASS
+2026-12-08T12:58:13.3569581Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:13.3569949Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:15.6594046Z Restored cache entry with key gradle-home-v1|Linux-X64|bootstrap[e0818526e623008e0cc38bcdc6037bf1]-bd210a2029a739e557e4f17b8aeaca921f99d5a9 to /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1875ms
+2026-12-08T12:58:27.5124529Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:27.5124925Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:34.1446928Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:34.1447314Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:50.4816623Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:58:50.4817023Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:59:38.5217149Z Android soundtrack: {"count": 126, "archive_count": 74, "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2", "format": "BDM2", "source": "full baseline"}
+2026-12-08T12:59:49.3259803Z BUILD SUCCESSFUL in 58s
+2026-12-08T12:59:49.4427414Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:59:49.4427802Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:59:49.6733102Z BDM2 render allocation PASS: 256000 frames, zero allocated bytes
+2026-12-08T12:59:50.1551727Z BDM2 generated bank PASS: ports/android/app/build/generated/music-assets/dsmusic.bin; audible=126/126; loop track=43; loops=1
+2026-12-08T12:59:50.1553622Z Android sequenced music PASS (227 checks)
+2026-12-08T12:59:50.1920080Z Android native package verified: all three ABIs, 16 KiB ELF/RELRO and ZIP alignment
+2026-12-08T12:59:50.3740314Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:59:50.3740731Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T12:59:53.4044350Z Artifact BORE2-Android-candidate.zip successfully finalized. Artifact ID 16168997303
+2026-12-08T12:59:53.4045083Z Artifact BORE2-Android-candidate has been successfully uploaded! Final size is 12797937 bytes. Artifact ID is 16168997303
+2026-12-08T13:00:01.2392002Z Received JVM installation metadata from '/usr/lib/jvm/temurin-17-jdk-amd64': {JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64, JAVA_VERSION=17.0.21.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.21.1+2, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.21.1+2, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+2026-12-08T13:00:03.2390903Z BUILD SUCCESSFUL in 3s
+2026-12-08T13:00:06.0482811Z Saved cache entry with key gradle-home-v1|Linux-X64|bootstrap[e0818526e623008e0cc38bcdc6037bf1]-bd210a2029a739e557e4f17b8aeaca921f99d5a9 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1296ms
