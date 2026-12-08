@@ -1,0 +1,50 @@
+{
+  "bank_count": 127,
+  "archive_count": 74,
+  "first": [
+    89088,
+    85888,
+    1331,
+    0
+  ],
+  "archive_first": [
+    89088,
+    85888,
+    1027,
+    0
+  ],
+  "archive_last": [
+    89088,
+    85888,
+    895,
+    0
+  ],
+  "public_last_id": 126,
+  "public_last": [
+    89088,
+    85888,
+    1695,
+    0
+  ],
+  "resumed": [
+    267264,
+    26352,
+    2698,
+    0
+  ],
+  "rotated": [
+    534528,
+    292800,
+    2065,
+    0
+  ],
+  "restored": [
+    89088,
+    87840,
+    955,
+    0
+  ],
+  "volume": 31,
+  "background_paused": true,
+  "life_save_unchanged": true
+}

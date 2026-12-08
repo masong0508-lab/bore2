@@ -1,0 +1,13 @@
+2026-12-08T17:32:17.5528653Z Traceback (most recent call last):
+2026-12-08T17:32:17.5529246Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 425, in <module>
+2026-12-08T17:32:17.5529621Z     main()
+2026-12-08T17:32:17.5529915Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 401, in main
+2026-12-08T17:32:17.5530273Z     native(f, output, results, args.apk)
+2026-12-08T17:32:17.5530867Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 314, in native
+2026-12-08T17:32:17.5531250Z     latency = motion("pause")
+2026-12-08T17:32:17.5531433Z               ^^^^^^^^^^^^^^^
+2026-12-08T17:32:17.5531751Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 306, in motion
+2026-12-08T17:32:17.5532144Z     assert [e["event"] for e in ordered] == wanted, ordered
+2026-12-08T17:32:17.5532397Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T17:32:17.5532600Z AssertionError: []
+2026-12-08T17:32:17.5746107Z ##[error]The process '/usr/bin/sh' failed with exit code 1

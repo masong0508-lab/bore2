@@ -1,0 +1,67 @@
+{
+  "source_commit": "b819c882473cc41013aa77761b32aea0df610285",
+  "source_tree": "9e8128013bc3a28d3b312774ab9feddb001a64a4",
+  "android_run_id": 48122890260,
+  "artifact_id": 16195128406,
+  "artifact_archive_sha256": "614eaa03835dc731002c00d8fc351109a39c81a15d0d2cecbe7b6c5f0b695bc1",
+  "apk_sha256": "24b4094e71077d9b15f0946621d8cd724d30283a6e4cf713bfb701b11bcdfaa2",
+  "apk_bytes": 21863501,
+  "soundtrack": {
+    "count": 126,
+    "archive_count": 74,
+    "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+    "format": "BDM2",
+    "source": "full baseline"
+  },
+  "native_runtime_verified": true,
+  "normal_render_artifact_id": 16196109171,
+  "normal_render_archive_sha256": "c2c0587632364dc5e49131402bff9a763f17afc49c9d127d0bbc061cc4c1120b",
+  "verified_source_input_count": 98,
+  "installed_apk_sha256": "24b4094e71077d9b15f0946621d8cd724d30283a6e4cf713bfb701b11bcdfaa2",
+  "android_api30_passed": true,
+  "compatibility": [
+    {
+      "api": 24,
+      "page_size_bytes": 4096,
+      "artifact_id": 16196333077,
+      "archive_sha256": "e754b0a2bb004a3e85ebb74fbbfe5eb8e815ec60ad5b5c9963600c68f127f2c9",
+      "passed": true
+    },
+    {
+      "api": 35,
+      "page_size_bytes": 16384,
+      "artifact_id": 16196321882,
+      "archive_sha256": "a37b3fe2fa7be94d5ab7f1f1b6fa1fd6e6c8ea9b40e77c5c03d4ce0e27072fc8",
+      "passed": true
+    }
+  ],
+  "workflows": [
+    {
+      "run_id": 48122890260,
+      "jobs_passed": 4,
+      "jobs_total": 4,
+      "conclusion": "success"
+    },
+    {
+      "run_id": 48122890804,
+      "jobs_passed": 2,
+      "jobs_total": 2,
+      "conclusion": "success"
+    },
+    {
+      "run_id": 48122890375,
+      "jobs_passed": 9,
+      "jobs_total": 9,
+      "conclusion": "success"
+    }
+  ],
+  "candidate_127": {
+    "run_id": 48122890375,
+    "installed_apk_sha256": "382d5fcef0ece74adf6c6a2dd56ffd3df68f55dcd0a769c71e30d68be6407642",
+    "render_artifact_id": 16198292506,
+    "render_archive_sha256": "ab300358654fcddd174acb26d41954f9ecb0d087e305a0f6fddf58baf522921f",
+    "native_continuity_passed": true,
+    "verified_source_input_count": 98
+  },
+  "physical_phone_performance_measured": false
+}

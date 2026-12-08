@@ -1,0 +1,335 @@
+{
+  "retrieved_utc": "2026-12-08T18:14:12.349Z",
+  "repo": "masong0508-lab/bore2",
+  "source": "b819c882473cc41013aa77761b32aea0df610285",
+  "tree": "9e8128013bc3a28d3b312774ab9feddb001a64a4",
+  "workflows": [
+    {
+      "run_id": 48122890260,
+      "name": "build-android",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 147677999377,
+          "name": "bootstrap",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147677999377.log"
+        },
+        {
+          "id": 147679930546,
+          "name": "API 35 / 16384-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679930546.log"
+        },
+        {
+          "id": 147679930595,
+          "name": "render-qa",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679930595.log",
+          "evidence": [
+            {
+              "line": 514,
+              "text": "2026-12-08T17:57:07.0739020Z Installed Android continuity PASS: b819c882473cc41013aa77761b32aea0df610285 24b4094e71077d9b15f0946621d8cd724d30283a6e4cf713bfb701b11bcdfaa2"
+            }
+          ]
+        },
+        {
+          "id": 147679930633,
+          "name": "API 24 / 4096-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679930633.log"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16196333077,
+          "name": "BORE2-android-api24-page4096-evidence",
+          "digest": "sha256:e754b0a2bb004a3e85ebb74fbbfe5eb8e815ec60ad5b5c9963600c68f127f2c9"
+        },
+        {
+          "id": 16196321882,
+          "name": "BORE2-android-api35-page16384-evidence",
+          "digest": "sha256:a37b3fe2fa7be94d5ab7f1f1b6fa1fd6e6c8ea9b40e77c5c03d4ce0e27072fc8"
+        },
+        {
+          "id": 16196109171,
+          "name": "BORE2-android-render-evidence",
+          "digest": "sha256:c2c0587632364dc5e49131402bff9a763f17afc49c9d127d0bbc061cc4c1120b"
+        },
+        {
+          "id": 16195128406,
+          "name": "BORE2-Android-candidate",
+          "digest": "sha256:614eaa03835dc731002c00d8fc351109a39c81a15d0d2cecbe7b6c5f0b695bc1"
+        }
+      ]
+    },
+    {
+      "run_id": 48122890804,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 147678002623,
+          "name": "Generated-world map/lot coherence",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147678002623.log"
+        },
+        {
+          "id": 147678003206,
+          "name": "disc",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147678003206.log"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16197355582,
+          "name": "BORE2-pack-SKYSEA",
+          "digest": "sha256:81a5acca7a6333fbe8d82fdc3e7310fe3a19e7d1d5e87c4b89b3f2393e132da2"
+        },
+        {
+          "id": 16197105382,
+          "name": "BORE2-pack-KINGDOM",
+          "digest": "sha256:5f344471db310c06babf9e9ddbe9f2c6c830121b1efd18f286e96beba2e2a776"
+        },
+        {
+          "id": 16197021365,
+          "name": "BORE2-pack-PARTY",
+          "digest": "sha256:2a0c8aad7813447d9e9186c13bbae5d81ba63734084f18eb16fdbd7f4d5dab28"
+        },
+        {
+          "id": 16197021348,
+          "name": "BORE2-pack-GOTCHI",
+          "digest": "sha256:22eddb968420de02c3c7fc37ec5d41e567b9af06b3dbb8d1876c85adea77f6ca"
+        },
+        {
+          "id": 16196950603,
+          "name": "BORE2-pack-PRISON",
+          "digest": "sha256:7c0c75882262df9566ae7d86bffc81bbc2ac71a27cc20bc91f93548dd3982b65"
+        },
+        {
+          "id": 16196946392,
+          "name": "BORE2-pack-SPACE",
+          "digest": "sha256:26649d587d2de0f3c574f1df2ad65c18bbc3ed95fc14dd178e3e1c63f3d02d56"
+        },
+        {
+          "id": 16196935747,
+          "name": "BORE2-pack-DOG",
+          "digest": "sha256:9a62abcfc8744578308c4d41550ede9e5d788ee6dbc93332c0515159e858025d"
+        },
+        {
+          "id": 16196661102,
+          "name": "BORE2-pack-ARCADE",
+          "digest": "sha256:deb12faec691f59209dbac5eb818a721f3eb449dcf0aa6479a9268dcab69ed1c"
+        },
+        {
+          "id": 16196376077,
+          "name": "world-coherence-audit",
+          "digest": "sha256:596ac01f967436b41c7d6294739eca0ac4bd0298b4860e53dfb673c034bacada"
+        },
+        {
+          "id": 16196366522,
+          "name": "BORE2-pack-DJ",
+          "digest": "sha256:8db01d3c0b1a82a15570e3bff08bfd5303ed22e8485bfee6d41867c0959d39ac"
+        },
+        {
+          "id": 16196277433,
+          "name": "neighborhood-content-manifest",
+          "digest": "sha256:9b8936ee683af643f025d554506606b54f62a920109299f931b73c00b2aa72b0"
+        },
+        {
+          "id": 16195809062,
+          "name": "BORE2-pack-SUPER",
+          "digest": "sha256:15351bbba3e6bc3e417f61c7e610a2ef3b12530df6677b1f62e7245efd30b053"
+        },
+        {
+          "id": 16195413210,
+          "name": "BORE2-full",
+          "digest": "sha256:688e178643cae93ba60e027bc7a9f9da769fd5790bf2ac3beb6bc95ccc4ae8d4"
+        },
+        {
+          "id": 16195389654,
+          "name": "memreport",
+          "digest": "sha256:98879e00344686775814f98fb764318ba153eb6d651647af51140e1578c88370"
+        },
+        {
+          "id": 16195384741,
+          "name": "BORE2-pack-FARM",
+          "digest": "sha256:e33014d148222ae0d2a898c5f8b987233f59270c15606c5d77ac90b356e92254"
+        },
+        {
+          "id": 16195379741,
+          "name": "BORE2-pack-PARADISE",
+          "digest": "sha256:f83528b9d7016a4644537a01d331822e6034a5e50932bbfc502cfc43d4f4eeba"
+        },
+        {
+          "id": 16195303331,
+          "name": "BORE2-base",
+          "digest": "sha256:0b7cf123e32fb861e1ba8423c7cb6e74002f44354a9cda77bddf2e8d26d41af2"
+        },
+        {
+          "id": 16195223279,
+          "name": "BORE2_release",
+          "digest": "sha256:bf1f0211c48412cd9bb087baa6bc62e39e827f864bbcb948a2245361deab18d6"
+        },
+        {
+          "id": 16194424826,
+          "name": "bore2_disc",
+          "digest": "sha256:e4589e85fcbac1b1d7120d9532470bd50326ea17feb86bca2c715be5b957e72e"
+        }
+      ]
+    },
+    {
+      "run_id": 48122890375,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 147678001759,
+          "name": "native-banks",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147678001759.log"
+        },
+        {
+          "id": 147679183644,
+          "name": "ps1-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679183644.log"
+        },
+        {
+          "id": 147679183700,
+          "name": "dreamcast-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679183700.log"
+        },
+        {
+          "id": 147679183741,
+          "name": "ds-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679183741.log"
+        },
+        {
+          "id": 147679183955,
+          "name": "ps1-runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679183955.log"
+        },
+        {
+          "id": 147679185963,
+          "name": "android / bootstrap",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147679185963.log"
+        },
+        {
+          "id": 147680943147,
+          "name": "android / render-qa",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147680943147.log",
+          "evidence": [
+            {
+              "line": 2038,
+              "text": "2026-12-08T17:58:13.4850959Z Installed Android continuity PASS: b819c882473cc41013aa77761b32aea0df610285 382d5fcef0ece74adf6c6a2dd56ffd3df68f55dcd0a769c71e30d68be6407642"
+            }
+          ]
+        },
+        {
+          "id": 147680943149,
+          "name": "android / API 24 / 4096-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147680943149.log"
+        },
+        {
+          "id": 147680943215,
+          "name": "android / API 35 / 16384-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "failed_steps": [],
+          "log": "job-147680943215.log"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16198292506,
+          "name": "BORE2-android-render-evidence",
+          "digest": "sha256:ab300358654fcddd174acb26d41954f9ecb0d087e305a0f6fddf58baf522921f"
+        },
+        {
+          "id": 16197105935,
+          "name": "BORE2-android-api24-page4096-evidence",
+          "digest": "sha256:8f4a7e583f5b85a12e68838424c905ed458b031e62c233eca3734a1e34f3878b"
+        },
+        {
+          "id": 16197070209,
+          "name": "full-content-127-bank-candidate",
+          "digest": "sha256:2c31bfb3d8268fbbc61ff3babf3a16dffec93816b73b48e52a17bf4f621bb112"
+        },
+        {
+          "id": 16196612832,
+          "name": "BORE2-android-api35-page16384-evidence",
+          "digest": "sha256:75523c1ee061f70cdb1f01974c19c9b442c7ca4becae032861941dd8964b123f"
+        },
+        {
+          "id": 16196591169,
+          "name": "BORE2-Android-candidate",
+          "digest": "sha256:8739208e1b513c966285027733a263a5f98d70091c7b0f8c68f6ba7caa657da6"
+        },
+        {
+          "id": 16196162083,
+          "name": "bore2_ds_full_bank_outing_native",
+          "digest": "sha256:dd3fdb7d27360456e8e7193aca0d0f70fbf3a4289989dc693420dbc4fd11dde1"
+        },
+        {
+          "id": 16195859494,
+          "name": "recovery-ps1-stock-runtime-evidence",
+          "digest": "sha256:8369d03ce4c5f5727d4dfd7b90d1547001cb10824400cd41e4ecbb37d0b8ae4b"
+        },
+        {
+          "id": 16195697377,
+          "name": "BORE2-Dreamcast-full-content-candidate",
+          "digest": "sha256:2e2043d114260ff392e28ecaf3cad81f32a355169a40e61f03413c91db3ca50d"
+        },
+        {
+          "id": 16194444224,
+          "name": "BORE2-PS1-full-content-unverified-candidate",
+          "digest": "sha256:d9c879b3e84bc508fad8095c27146a55303b9a26f251aad556cfc14ea252bd2d"
+        },
+        {
+          "id": 16194349842,
+          "name": "BORE2-DS-full-content-unverified-candidate",
+          "digest": "sha256:f19cce5e9e9159c8a4fb838cf42496cc900799f4d05f0ea480e73adc349170b6"
+        }
+      ]
+    }
+  ]
+}

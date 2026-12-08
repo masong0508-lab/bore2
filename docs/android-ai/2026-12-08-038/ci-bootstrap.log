@@ -1,0 +1,988 @@
+﻿2026-12-08T17:49:38.0968427Z Current runner version: '2.338.2'
+2026-12-08T17:49:38.0984559Z ##[group]Runner Image Provisioner
+2026-12-08T17:49:38.0985520Z Hosted Compute Agent
+2026-12-08T17:49:38.0985970Z Version: 20261111.635
+2026-12-08T17:49:38.0986461Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T17:49:38.0987105Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T17:49:38.0987603Z Worker ID: {6a034d6a-3e30-4814-a42a-e7ce7854b822}
+2026-12-08T17:49:38.0988141Z Region: us-west-2
+2026-12-08T17:49:38.0988548Z Cloud: AWS
+2026-12-08T17:49:38.0988941Z ##[endgroup]
+2026-12-08T17:49:38.0989944Z ##[group]Operating System
+2026-12-08T17:49:38.0990391Z Ubuntu
+2026-12-08T17:49:38.0990744Z 24.04.5
+2026-12-08T17:49:38.0991133Z LTS
+2026-12-08T17:49:38.0991516Z ##[endgroup]
+2026-12-08T17:49:38.0991943Z ##[group]Runner Image
+2026-12-08T17:49:38.0992374Z Image: ubuntu-24.04
+2026-12-08T17:49:38.0992765Z Version: 20261129.29.1
+2026-12-08T17:49:38.0993773Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-08T17:49:38.0995305Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-08T17:49:38.0996079Z ##[endgroup]
+2026-12-08T17:49:38.0997003Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T17:49:38.0998857Z Contents: read
+2026-12-08T17:49:38.0999261Z Metadata: read
+2026-12-08T17:49:38.0999689Z Packages: read
+2026-12-08T17:49:38.1000081Z ##[endgroup]
+2026-12-08T17:49:38.1001581Z Secret source: Actions
+2026-12-08T17:49:38.1002271Z Cache mode: write
+2026-12-08T17:49:38.1002884Z Prepare workflow directory
+2026-12-08T17:49:38.1226670Z Prepare all required actions
+2026-12-08T17:49:38.1276929Z Getting action download info
+2026-12-08T17:49:38.5125818Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T17:49:40.5133705Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-08T17:49:40.9342048Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-08T17:49:41.2890963Z Download action repository 'gradle/actions@v4' (SHA:ed408507eac070d1f99cc633dbcf757c94c7933a)
+2026-12-08T17:49:42.1304354Z Download action repository 'android-actions/setup-android@v3' (SHA:9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407)
+2026-12-08T17:49:42.3962855Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T17:49:42.7033165Z Complete job name: bootstrap
+2026-12-08T17:49:42.7622926Z ##[group]Run actions/checkout@v4
+2026-12-08T17:49:42.7623384Z with:
+2026-12-08T17:49:42.7623642Z   repository: masong0508-lab/bore2
+2026-12-08T17:49:42.7625963Z   token: ***
+2026-12-08T17:49:42.7626258Z   ssh-strict: true
+2026-12-08T17:49:42.7626483Z   ssh-user: git
+2026-12-08T17:49:42.7626721Z   persist-credentials: true
+2026-12-08T17:49:42.7626973Z   clean: true
+2026-12-08T17:49:42.7627206Z   sparse-checkout-cone-mode: true
+2026-12-08T17:49:42.7627503Z   fetch-depth: 1
+2026-12-08T17:49:42.7627768Z   fetch-tags: false
+2026-12-08T17:49:42.7628008Z   show-progress: true
+2026-12-08T17:49:42.7628293Z   lfs: false
+2026-12-08T17:49:42.7628503Z   submodules: false
+2026-12-08T17:49:42.7628755Z   set-safe-directory: true
+2026-12-08T17:49:42.7629008Z   allow-unsafe-pr-checkout: false
+2026-12-08T17:49:42.7629407Z ##[endgroup]
+2026-12-08T17:49:46.8730040Z Syncing repository: masong0508-lab/bore2
+2026-12-08T17:49:46.8731231Z ##[group]Getting Git version info
+2026-12-08T17:49:46.8731704Z Working directory is '/home/runner/work/bore2/bore2'
+2026-12-08T17:49:46.8732185Z [command]/usr/bin/git version
+2026-12-08T17:49:47.1722017Z git version 2.56.1
+2026-12-08T17:49:47.1737067Z ##[endgroup]
+2026-12-08T17:49:47.1749330Z Temporarily overriding HOME='/home/runner/work/_temp/a12382d7-ca1b-4d1c-a24a-bf3214d8e5d5' before making global git config changes
+2026-12-08T17:49:47.1752471Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T17:49:47.1753145Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bore2/bore2
+2026-12-08T17:49:47.1802509Z Deleting the contents of '/home/runner/work/bore2/bore2'
+2026-12-08T17:49:47.1805842Z ##[group]Initializing the repository
+2026-12-08T17:49:47.1809141Z [command]/usr/bin/git init /home/runner/work/bore2/bore2
+2026-12-08T17:49:47.2289187Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T17:49:47.2290102Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T17:49:47.2290663Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T17:49:47.2291750Z hint: call:
+2026-12-08T17:49:47.2292093Z hint:
+2026-12-08T17:49:47.2292440Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T17:49:47.2292783Z hint:
+2026-12-08T17:49:47.2293072Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T17:49:47.2293564Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T17:49:47.2293955Z hint:
+2026-12-08T17:49:47.2294195Z hint: 	git branch -m <name>
+2026-12-08T17:49:47.2294469Z hint:
+2026-12-08T17:49:47.2294773Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T17:49:47.2297974Z Initialized empty Git repository in /home/runner/work/bore2/bore2/.git/
+2026-12-08T17:49:47.2303848Z [command]/usr/bin/git remote add origin https://github.com/masong0508-lab/bore2
+2026-12-08T17:49:47.2361170Z ##[endgroup]
+2026-12-08T17:49:47.2361707Z ##[group]Disabling automatic garbage collection
+2026-12-08T17:49:47.2363705Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T17:49:47.2384872Z ##[endgroup]
+2026-12-08T17:49:47.2385562Z ##[group]Setting up auth
+2026-12-08T17:49:47.2389391Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T17:49:47.2414863Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T17:49:47.6679185Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T17:49:47.6704165Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T17:49:47.6853135Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T17:49:47.6876940Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T17:49:47.7025916Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T17:49:47.7052607Z ##[endgroup]
+2026-12-08T17:49:47.7053005Z ##[group]Fetching the repository
+2026-12-08T17:49:47.7064123Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b819c882473cc41013aa77761b32aea0df610285:refs/remotes/origin/main
+2026-12-08T17:49:50.7505502Z From https://github.com/masong0508-lab/bore2
+2026-12-08T17:49:50.7506369Z  * [new ref]         b819c882473cc41013aa77761b32aea0df610285 -> origin/main
+2026-12-08T17:49:50.7510103Z ##[endgroup]
+2026-12-08T17:49:50.7510651Z ##[group]Determining the checkout info
+2026-12-08T17:49:50.7512304Z ##[endgroup]
+2026-12-08T17:49:50.7517798Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T17:49:50.7579700Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T17:49:50.7600423Z ##[group]Checking out the ref
+2026-12-08T17:49:50.7604059Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T17:49:51.4508323Z Switched to a new branch 'main'
+2026-12-08T17:49:51.4514608Z branch 'main' set up to track 'origin/main'.
+2026-12-08T17:49:51.4557104Z ##[endgroup]
+2026-12-08T17:49:51.4616255Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T17:49:51.4625443Z b819c882473cc41013aa77761b32aea0df610285
+2026-12-08T17:49:51.4812014Z ##[group]Run cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/trail_test.c -o /tmp/trail_test && /tmp/trail_test
+2026-12-08T17:49:51.4812719Z [36;1mcc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/trail_test.c -o /tmp/trail_test && /tmp/trail_test[0m
+2026-12-08T17:49:51.4813379Z [36;1mcc -O2 -std=gnu11 -Iports/host/shim -Isrc test/trail_world_test.c src/bigmap.c -o /tmp/trail_world_test && /tmp/trail_world_test[0m
+2026-12-08T17:49:52.1791187Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:52.1791500Z ##[endgroup]
+2026-12-08T17:49:55.4938875Z trail plan: 16384 connected layouts and matching shared boundaries PASS
+2026-12-08T17:49:56.2634295Z rural farms: 134 consistent barn footprints and gate orientations
+2026-12-08T17:49:56.2635145Z generated trails: 9926 trail blocks, 14703 matching edges, 14 sampled summit lookouts
+2026-12-08T17:49:56.2676681Z ##[group]Run cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/landscape_test.c -o /tmp/landscape_test && /tmp/landscape_test
+2026-12-08T17:49:56.2677383Z [36;1mcc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/landscape_test.c -o /tmp/landscape_test && /tmp/landscape_test[0m
+2026-12-08T17:49:56.2706524Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:56.2706805Z ##[endgroup]
+2026-12-08T17:49:56.4376080Z landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS
+2026-12-08T17:49:56.4400981Z ##[group]Run cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/road_index_test.c -o /tmp/road_index_test && /tmp/road_index_test
+2026-12-08T17:49:56.4401658Z [36;1mcc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/road_index_test.c -o /tmp/road_index_test && /tmp/road_index_test[0m
+2026-12-08T17:49:56.4425449Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:56.4425703Z ##[endgroup]
+2026-12-08T17:49:56.5511491Z Road index: 255126 equivalent queries, 1910965 indexed comparisons vs 31264171 linear comparisons
+2026-12-08T17:49:56.5543738Z ##[group]Run cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test
+2026-12-08T17:49:56.5544605Z [36;1mcc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test[0m
+2026-12-08T17:49:56.5568205Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:56.5568469Z ##[endgroup]
+2026-12-08T17:49:56.6813479Z Settlement index: 248190 exact queries, 2332630 indexed comparisons vs 13701254 linear comparisons
+2026-12-08T17:49:56.6838711Z ##[group]Run cc -std=c99 -Wall -Wextra -Werror ports/android/test/window_math_test.c -o /tmp/window_math && /tmp/window_math
+2026-12-08T17:49:56.6839391Z [36;1mcc -std=c99 -Wall -Wextra -Werror ports/android/test/window_math_test.c -o /tmp/window_math && /tmp/window_math[0m
+2026-12-08T17:49:56.6863209Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:56.6863540Z ##[endgroup]
+2026-12-08T17:49:56.7145800Z Android map bounds, capacities and tile protocol passed
+2026-12-08T17:49:56.7169710Z ##[group]Run cc -std=gnu11 -O2 -Iports/host/shim -Isrc ports/android/test/world_bridge_test.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -o /tmp/android_world
+2026-12-08T17:49:56.7170652Z [36;1mcc -std=gnu11 -O2 -Iports/host/shim -Isrc ports/android/test/world_bridge_test.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -o /tmp/android_world[0m
+2026-12-08T17:49:56.7171226Z [36;1m/tmp/android_world[0m
+2026-12-08T17:49:56.7191539Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:56.7191810Z ##[endgroup]
+2026-12-08T17:49:57.8924373Z Android native storey count: 171 multi-storey lots PASS
+2026-12-08T17:49:57.8925353Z Android commercial footprint/door alignment: 336 venues PASS\nAndroid outdoor collision mask: native buildings, water and bounded window PASS
+2026-12-08T17:49:57.8926385Z Android bridge: 257 generated residential footprints and 610 nonhomes checked\nAndroid bridge: actual v8 map, stable seed and native weekday/weekend venues
+2026-12-08T17:49:57.8927455Z Generated terrain foundations, shared seams and reversible sculpt: PASS
+2026-12-08T17:49:57.8952394Z ##[group]Run cc -std=c99 -Wall -Wextra -Werror -Iports/android/app/src/main/cpp ports/android/test/mesh_footprint_test.c -o /tmp/mesh_footprint && /tmp/mesh_footprint
+2026-12-08T17:49:57.8953297Z [36;1mcc -std=c99 -Wall -Wextra -Werror -Iports/android/app/src/main/cpp ports/android/test/mesh_footprint_test.c -o /tmp/mesh_footprint && /tmp/mesh_footprint[0m
+2026-12-08T17:49:57.8980662Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:57.8980954Z ##[endgroup]
+2026-12-08T17:49:57.9285752Z Footprint union, shared edges and roof corner heights passed
+2026-12-08T17:49:57.9308991Z ##[group]Run cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/neighborhood_life_test.c -o /tmp/neighborhood_life && /tmp/neighborhood_life
+2026-12-08T17:49:57.9309742Z [36;1mcc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/neighborhood_life_test.c -o /tmp/neighborhood_life && /tmp/neighborhood_life[0m
+2026-12-08T17:49:57.9331213Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:57.9331799Z ##[endgroup]
+2026-12-08T17:49:57.9703441Z Shared landscape plans, orientation, recognizable venues and resident preferences PASS
+2026-12-08T17:49:57.9726772Z ##[group]Run cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_surface_test.c -o /tmp/scene_surface && /tmp/scene_surface
+2026-12-08T17:49:57.9727743Z [36;1mcc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_surface_test.c -o /tmp/scene_surface && /tmp/scene_surface[0m
+2026-12-08T17:49:57.9747389Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:57.9747636Z ##[endgroup]
+2026-12-08T17:49:58.0092538Z Android terrain: one owner for road, bridge, pool, path and terrain cells
+2026-12-08T17:49:58.0124562Z ##[group]Run cc -std=gnu11 -O2 -DBORE_MESH_VERIFY_HILL_CACHE -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_mesh_test.c ports/android/app/src/main/cpp/scene_mesh.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -lm -o /tmp/scene_mesh
+2026-12-08T17:49:58.0127115Z [36;1mcc -std=gnu11 -O2 -DBORE_MESH_VERIFY_HILL_CACHE -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_mesh_test.c ports/android/app/src/main/cpp/scene_mesh.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -lm -o /tmp/scene_mesh[0m
+2026-12-08T17:49:58.0128391Z [36;1m/tmp/scene_mesh[0m
+2026-12-08T17:49:58.0156719Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:58.0157090Z ##[endgroup]
+2026-12-08T17:49:59.8023633Z seed 1234: 106050 vertices, 8808 vertical triangles, height 0.39..12.58
+2026-12-08T17:49:59.8024849Z terrain samples 26569; shared boundary hits 2672; reused height lookups 34712; unique roof corners 8722; generator hill reads 144
+2026-12-08T17:49:59.8025926Z seed 9821: 131778 vertices, 10100 vertical triangles, height 0.82..13.61
+2026-12-08T17:49:59.8026624Z terrain samples 26569; shared boundary hits 2672; reused height lookups 39193; unique roof corners 9850; generator hill reads 144
+2026-12-08T17:49:59.8027501Z seed 34567: 117432 vertices, 8480 vertical triangles, height 2.54..14.98
+2026-12-08T17:49:59.8028101Z terrain samples 26569; shared boundary hits 2672; reused height lookups 35070; unique roof corners 8814; generator hill reads 144
+2026-12-08T17:49:59.8028656Z Verified packed skyline shape against 60 actual generated L homes
+2026-12-08T17:49:59.8029112Z Generation 8 block 497,427: 8 physical trees retain identity and ground height after recentering
+2026-12-08T17:49:59.8029674Z Generation 8 block 493,434: 3 physical trees retain identity and ground height after recentering
+2026-12-08T17:49:59.8030166Z Generation 9 block 497,427: 8 physical trees retain identity and ground height after recentering
+2026-12-08T17:49:59.8030659Z Generation 9 block 493,434: 3 physical trees retain identity and ground height after recentering
+2026-12-08T17:49:59.8031220Z Native 3D mesh: deterministic, bounded, finite, volumetric
+2026-12-08T17:49:59.8056887Z ##[group]Run cc -std=gnu11 -O2 -DBORE_MESH_VERIFY_HILL_CACHE -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_boundary_test.c ports/android/app/src/main/cpp/scene_mesh.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -lm -o /tmp/scene_boundary
+2026-12-08T17:49:59.8058355Z [36;1mcc -std=gnu11 -O2 -DBORE_MESH_VERIFY_HILL_CACHE -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_boundary_test.c ports/android/app/src/main/cpp/scene_mesh.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -lm -o /tmp/scene_boundary[0m
+2026-12-08T17:49:59.8059260Z [36;1m/tmp/scene_boundary /tmp/bore-scene-boundary.bin[0m
+2026-12-08T17:49:59.8087159Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:49:59.8087477Z ##[endgroup]
+2026-12-08T17:50:01.4710678Z Generation 8 boundary 0,512: native mesh and walk mask share origin 1,512; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4711662Z Generation 8 boundary 1023,512: native mesh and walk mask share origin 1022,512; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4712436Z Generation 8 boundary 512,0: native mesh and walk mask share origin 512,1; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4713242Z Generation 8 boundary 512,1023: native mesh and walk mask share origin 512,1022; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4713921Z Generation 8 boundary 0,0: native mesh and walk mask share origin 1,1; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4714497Z Generation 8 boundary 1023,0: native mesh and walk mask share origin 1022,1; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4715202Z Generation 8 boundary 0,1023: native mesh and walk mask share origin 1,1022; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4715915Z Generation 8 boundary 1023,1023: native mesh and walk mask share origin 1022,1022; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4716501Z Generation 9 boundary 0,512: native mesh and walk mask share origin 1,512; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4717105Z Generation 9 boundary 1023,512: native mesh and walk mask share origin 1022,512; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4717688Z Generation 9 boundary 512,0: native mesh and walk mask share origin 512,1; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4718257Z Generation 9 boundary 512,1023: native mesh and walk mask share origin 512,1022; 27 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4718819Z Generation 9 boundary 0,0: native mesh and walk mask share origin 1,1; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4719359Z Generation 9 boundary 1023,0: native mesh and walk mask share origin 1022,1; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4719938Z Generation 9 boundary 0,1023: native mesh and walk mask share origin 1,1022; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4720565Z Generation 9 boundary 1023,1023: native mesh and walk mask share origin 1022,1022; 45 ocean blocks pad the bounded scene
+2026-12-08T17:50:01.4721093Z Native scene boundary coordinates, mask/ground agreement and ocean padding PASS
+2026-12-08T17:50:01.4806064Z ##[group]Run actions/setup-java@v4
+2026-12-08T17:50:01.4806306Z with:
+2026-12-08T17:50:01.4806528Z   distribution: temurin
+2026-12-08T17:50:01.4806743Z   java-version: 17
+2026-12-08T17:50:01.4806947Z   java-package: jdk
+2026-12-08T17:50:01.4807173Z   check-latest: false
+2026-12-08T17:50:01.4807379Z   server-id: github
+2026-12-08T17:50:01.4807598Z   server-username: GITHUB_ACTOR
+2026-12-08T17:50:01.4807857Z   server-password: GITHUB_TOKEN
+2026-12-08T17:50:01.4808101Z   overwrite-settings: true
+2026-12-08T17:50:01.4808346Z   job-status: success
+2026-12-08T17:50:01.4810286Z   token: ***
+2026-12-08T17:50:01.4810491Z ##[endgroup]
+2026-12-08T17:50:01.6483817Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-12-08T17:50:01.6489515Z ##[group]Installed distributions
+2026-12-08T17:50:01.6764816Z Resolved Java 17.0.21+2 from tool-cache
+2026-12-08T17:50:01.6765327Z Setting Java 17.0.21+2 as the default
+2026-12-08T17:50:01.6771466Z (node:2258) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T17:50:01.6772028Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T17:50:01.6773306Z Creating toolchains.xml for JDK version 17 from temurin
+2026-12-08T17:50:01.6823258Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-08T17:50:01.6823623Z 
+2026-12-08T17:50:01.6824241Z Java configuration:
+2026-12-08T17:50:01.6825262Z   Distribution: temurin
+2026-12-08T17:50:01.6825636Z   Version: 17.0.21+2
+2026-12-08T17:50:01.6826080Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:01.6826497Z 
+2026-12-08T17:50:01.6826932Z ##[endgroup]
+2026-12-08T17:50:01.6842256Z Creating settings.xml with server-id: github
+2026-12-08T17:50:01.6862523Z Writing to /home/runner/.m2/settings.xml
+2026-12-08T17:50:01.6970882Z ##[group]Run J=ports/android/app/src/main/java/com/bore2/game
+2026-12-08T17:50:01.6971671Z [36;1mJ=ports/android/app/src/main/java/com/bore2/game[0m
+2026-12-08T17:50:01.6981112Z [36;1mjavac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LifePacingTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \[0m
+2026-12-08T17:50:01.6990991Z [36;1m  "$J/ActivityOpening.java" "$J/LifeBackup.java" "$J/LifeRestore.java" "$J/NeighborhoodWindow.java" ports/android/test/NeighborhoodWindowTest.java \[0m
+2026-12-08T17:50:01.6991983Z [36;1m  ports/android/test/LifeBackupTest.java ports/android/test/LifeRestoreTest.java[0m
+2026-12-08T17:50:01.6992655Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.LifeRulesTest[0m
+2026-12-08T17:50:01.6993235Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.LifePacingTest[0m
+2026-12-08T17:50:01.6993914Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.LifeBackupTest[0m
+2026-12-08T17:50:01.6994452Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.LifeRestoreTest[0m
+2026-12-08T17:50:01.6995175Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.ActorMeshTest[0m
+2026-12-08T17:50:01.6995767Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.AvatarStyleTest[0m
+2026-12-08T17:50:01.6996324Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.AvatarMeshTest[0m
+2026-12-08T17:50:01.6996872Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.MobileContactsTest[0m
+2026-12-08T17:50:01.6997572Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.ResidentDialogueTest[0m
+2026-12-08T17:50:01.6998174Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.MeetupPlanTest[0m
+2026-12-08T17:50:01.6998752Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.MeetupAvailabilityTest[0m
+2026-12-08T17:50:01.6999343Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HouseholdTest[0m
+2026-12-08T17:50:01.6999861Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HomeSuppliesTest[0m
+2026-12-08T17:50:01.7000551Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HomeCareTest[0m
+2026-12-08T17:50:01.7001349Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HomeCarePriorityTest[0m
+2026-12-08T17:50:01.7001904Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HomeRoutineTest[0m
+2026-12-08T17:50:01.7002459Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HomeRoutineViewTest[0m
+2026-12-08T17:50:01.7002979Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.CareerTest[0m
+2026-12-08T17:50:01.7003486Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.RoommateScheduleTest[0m
+2026-12-08T17:50:01.7004079Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.InteriorPlanTest[0m
+2026-12-08T17:50:01.7004602Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.IndoorCrowdTest[0m
+2026-12-08T17:50:01.7005457Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.IndoorTransitTest[0m
+2026-12-08T17:50:01.7006006Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.IndoorCrowdTraceTest[0m
+2026-12-08T17:50:01.7006547Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.IndoorMotionTest[0m
+2026-12-08T17:50:01.7007137Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.IndoorRoutineTest[0m
+2026-12-08T17:50:01.7007659Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.IndoorPoseTest[0m
+2026-12-08T17:50:01.7008192Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.BuildingPlanTest[0m
+2026-12-08T17:50:01.7008888Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.HomeDecorTest[0m
+2026-12-08T17:50:01.7009397Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.VenueRulesTest[0m
+2026-12-08T17:50:01.7009945Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.OutdoorPathTest[0m
+2026-12-08T17:50:01.7010478Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.ResidentScheduleTest[0m
+2026-12-08T17:50:01.7011057Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.ResidentScheduleCacheTest[0m
+2026-12-08T17:50:01.7011669Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.NeighborhoodMotionTest[0m
+2026-12-08T17:50:01.7012229Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.GroundIndexTest[0m
+2026-12-08T17:50:01.7012810Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.RayIndexTest[0m
+2026-12-08T17:50:01.7013327Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.PreparedSceneTest[0m
+2026-12-08T17:50:01.7013851Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.CameraCacheTest[0m
+2026-12-08T17:50:01.7014383Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.SceneCoverageTest[0m
+2026-12-08T17:50:01.7015246Z [36;1mjava -cp /tmp/bore-mobile com.bore2.game.NeighborhoodWindowTest /tmp/bore-scene-boundary.bin[0m
+2026-12-08T17:50:01.7060991Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:01.7061768Z env:
+2026-12-08T17:50:01.7062396Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:01.7063018Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:01.7063491Z ##[endgroup]
+2026-12-08T17:50:08.3917352Z Android life rules and calendar venue search PASS
+2026-12-08T17:50:08.4520449Z Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS
+2026-12-08T17:50:08.5259024Z LifeBackupTest passed
+2026-12-08T17:50:08.5615421Z LifeRestoreTest PASS 10 transaction checks
+2026-12-08T17:50:08.5901506Z Android actor footing and geometry PASS
+2026-12-08T17:50:08.6173710Z Avatar style: stable appearance, validated persistence, name handling PASS
+2026-12-08T17:50:08.6614551Z Avatar mesh: detailed and low-LOD bodies, four joint groups, outfits and hair PASS
+2026-12-08T17:50:08.7479466Z Android contact budgets, remembered interests and shared activity rewards PASS
+2026-12-08T17:50:08.7962522Z ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS
+2026-12-08T17:50:08.8558794Z MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS
+2026-12-08T17:50:08.9358474Z MeetupAvailability: shared conversation budget, eligible arrival, stale plans and save compatibility PASS
+2026-12-08T17:50:08.9719858Z Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS
+2026-12-08T17:50:09.0141117Z Home supplies: shop eligibility, atomic inventory, meal portions, functional upgrades, save and move-out PASS
+2026-12-08T17:50:09.0686041Z HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+2026-12-08T17:50:09.1122791Z HomeCarePriority: urgent recovery before ordinary hunger PASS
+2026-12-08T17:50:09.1655618Z HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+2026-12-08T17:50:09.2589714Z HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+2026-12-08T17:50:09.3113148Z Career: wage preview, employer identity, promotion, daily limit, shift opening and restore PASS
+2026-12-08T17:50:09.3496386Z Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+2026-12-08T17:50:09.4495833Z Interior plans: 75 deterministic layouts, exact footprints, collision-safe walking and reachable furniture PASS
+2026-12-08T17:50:09.4914862Z IndoorCrowd: distinct residents, blocked tiles, protected routes, safe adjacency and deterministic layout PASS
+2026-12-08T17:50:09.5727031Z IndoorTransit: straight/turn, four-edge bound, blockers, rollback, path geometry and arrival PASS
+2026-12-08T17:50:09.6815466Z IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209
+2026-12-08T17:50:09.7780719Z IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS
+2026-12-08T17:50:09.8576433Z IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS
+2026-12-08T17:50:09.8948764Z IndoorPose: 1230 bounded poses, action mapping, arrival gating, distinct animations and direction PASS
+2026-12-08T17:50:10.4368067Z BuildingPlan: 756 building layouts, aligned stairs, all stations reachable, restore bounds PASS
+2026-12-08T17:50:10.4945724Z HomeDecor: safe relocation, passage/door/stair protection, room themes, save/reload, reset and corrupt save recovery PASS
+2026-12-08T17:50:10.6872985Z Venue rules and 456 furnished plans PASS
+2026-12-08T17:50:10.7348357Z Outdoor routes: cardinal paths, safe spawn, slope costs and fastest-time detours PASS
+2026-12-08T17:50:10.7864050Z Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS
+2026-12-08T17:50:11.8622119Z ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS
+2026-12-08T17:50:11.9102948Z NeighborhoodMotion: commute, bounded animation, day/night PASS
+2026-12-08T17:50:12.0060055Z GroundIndex: exact heights and fine/coarse fallback; candidates 47357 vs 126399
+2026-12-08T17:50:12.2129028Z RayIndex: exact hit equivalence, roof/wall/edge/fallback; candidate triangles 446688 of 27799200
+2026-12-08T17:50:12.2491009Z PreparedScene: immutable ownership, replacement, cancellation and scan fallback PASS
+2026-12-08T17:50:12.2756473Z CameraCache: 1 calculation for 601 stationary frames; motion, rotation and invalidation PASS
+2026-12-08T17:50:12.9296463Z SceneCoverage: 200000 foreground configurations, physical-eye/fog continuity through +/-18 and +/-36 rebases, fully faded streaming strips and deferred follow activation PASS
+2026-12-08T17:50:13.0156922Z Neighborhood boundaries: 64 native routes / 3392 steps retain world tiles, terrain heights and stable follow coverage PASS
+2026-12-08T17:50:13.0157982Z Map radius, walking origin and overview separation PASS
+2026-12-08T17:50:13.0327294Z ##[group]Run python3 ports/android/test/scene_population_test.py
+2026-12-08T17:50:13.0327975Z [36;1mpython3 ports/android/test/scene_population_test.py[0m
+2026-12-08T17:50:13.0367538Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:13.0367932Z env:
+2026-12-08T17:50:13.0368373Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:13.0369010Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:13.0369549Z ##[endgroup]
+2026-12-08T17:50:13.9136676Z First rebase frame resident draw count=1; queued ready callbacks=1
+2026-12-08T17:50:13.9157007Z Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS
+2026-12-08T17:50:13.9264644Z ##[group]Run python3 -B ports/android/test/run_indoor_continuity.py
+2026-12-08T17:50:13.9266211Z [36;1mpython3 -B ports/android/test/run_indoor_continuity.py[0m
+2026-12-08T17:50:13.9295421Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:13.9295684Z env:
+2026-12-08T17:50:13.9295972Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:13.9296426Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:13.9296789Z ##[endgroup]
+2026-12-08T17:50:19.1042672Z Indoor continuity PASS: actual view pause, resume, visible hits, deferred routes, goals and invalidation on generated doorway 173
+2026-12-08T17:50:19.1176703Z ##[group]Run python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_continuity.py -v
+2026-12-08T17:50:19.1177337Z [36;1mpython3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_continuity.py -v[0m
+2026-12-08T17:50:19.1206420Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:19.1206705Z env:
+2026-12-08T17:50:19.1207055Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:19.1207495Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:19.1207837Z ##[endgroup]
+2026-12-08T17:50:19.2157661Z test_captured_api30_epoch_output (test_emulator_ai_continuity.ContinuityLogTest.test_captured_api30_epoch_output) ... ok
+2026-12-08T17:50:19.2158820Z test_epoch_output_without_padding (test_emulator_ai_continuity.ContinuityLogTest.test_epoch_output_without_padding) ... ok
+2026-12-08T17:50:19.2162868Z test_stale_foreign_and_malformed_lines (test_emulator_ai_continuity.ContinuityLogTest.test_stale_foreign_and_malformed_lines) ... ok
+2026-12-08T17:50:19.2163724Z test_action_cannot_fit_or_calibration_is_inconsistent (test_emulator_ai_continuity.QueueTapPlanTest.test_action_cannot_fit_or_calibration_is_inconsistent) ... ok
+2026-12-08T17:50:19.2164614Z test_actual_touch_and_dialog_have_different_latency (test_emulator_ai_continuity.QueueTapPlanTest.test_actual_touch_and_dialog_have_different_latency) ... ok
+2026-12-08T17:50:19.2165611Z test_earlier_calibration_and_different_start (test_emulator_ai_continuity.QueueTapPlanTest.test_earlier_calibration_and_different_start) ... ok
+2026-12-08T17:50:19.2166045Z 
+2026-12-08T17:50:19.2166221Z ----------------------------------------------------------------------
+2026-12-08T17:50:19.2166574Z Ran 6 tests in 0.001s
+2026-12-08T17:50:19.2166697Z 
+2026-12-08T17:50:19.2166826Z OK
+2026-12-08T17:50:19.2257268Z ##[group]Run J=ports/android/app/src/main/java/com/bore2/game
+2026-12-08T17:50:19.2257709Z [36;1mJ=ports/android/app/src/main/java/com/bore2/game[0m
+2026-12-08T17:50:19.2258727Z [36;1mjavac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/MusicLibrary.java" "$J/RenderFailure.java" "$J/AudioFocusRecovery.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java ports/android/test/AudioFocusRecoveryTest.java[0m
+2026-12-08T17:50:19.2259875Z [36;1mjava -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest[0m
+2026-12-08T17:50:19.2260268Z [36;1mjava -cp /tmp/bore-audio com.bore2.game.MusicLibraryTest[0m
+2026-12-08T17:50:19.2260637Z [36;1mjava -cp /tmp/bore-audio com.bore2.game.RenderFailureTest[0m
+2026-12-08T17:50:19.2261311Z [36;1mjava -cp /tmp/bore-audio com.bore2.game.AudioFocusRecoveryTest[0m
+2026-12-08T17:50:19.2261686Z [36;1mpython3 test/test_packaged_port_music.py[0m
+2026-12-08T17:50:19.2262043Z [36;1mpython3 test/test_android_package.py[0m
+2026-12-08T17:50:19.2262441Z [36;1mpython3 -m unittest discover -s ports/android/test -p 'test_emulator_compat.py' -v[0m
+2026-12-08T17:50:19.2262844Z [36;1mpython3 -S -B ports/android/test/test_emulator_log.py[0m
+2026-12-08T17:50:19.2377985Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:19.2378194Z env:
+2026-12-08T17:50:19.2378435Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:19.2378798Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:19.2379069Z ##[endgroup]
+2026-12-08T17:50:20.3626898Z BDM2 render allocation PASS: 256000 frames, zero allocated bytes
+2026-12-08T17:50:20.3627588Z Android sequenced music PASS (99 checks)
+2026-12-08T17:50:20.4016469Z Music library: original IDs, public import, all74 archive tracks and wraparound PASS
+2026-12-08T17:50:20.4662394Z Renderer failure: one UI fallback, completed window draws, current first-frame deadlines and GL-thread isolation PASS
+2026-12-08T17:50:20.5344268Z Audio focus recovery: 79 lifecycle and finite-budget checks PASS
+2026-12-08T17:50:20.5785961Z /usr/lib/python3.12/zipfile/__init__.py:1620: UserWarning: Duplicate name: 'assets/dsmusic.bin'
+2026-12-08T17:50:20.5786584Z   return self._open_to_write(zinfo, force_zip64=force_zip64)
+2026-12-08T17:50:20.5794062Z ..
+2026-12-08T17:50:20.5794531Z ----------------------------------------------------------------------
+2026-12-08T17:50:20.5795357Z Ran 2 tests in 0.004s
+2026-12-08T17:50:20.5795611Z 
+2026-12-08T17:50:20.5795739Z OK
+2026-12-08T17:50:20.6221559Z .....
+2026-12-08T17:50:20.6222053Z ----------------------------------------------------------------------
+2026-12-08T17:50:20.6222637Z Ran 5 tests in 0.002s
+2026-12-08T17:50:20.6222862Z 
+2026-12-08T17:50:20.6223000Z OK
+2026-12-08T17:50:20.6678495Z test_audio_requires_actual_playback_head_movement (test_emulator_compat.CompatibilityEvidenceTest.test_audio_requires_actual_playback_head_movement) ... ok
+2026-12-08T17:50:20.6679691Z test_auxv_measures_both_process_word_sizes (test_emulator_compat.CompatibilityEvidenceTest.test_auxv_measures_both_process_word_sizes) ... ok
+2026-12-08T17:50:20.6680700Z test_auxv_rejects_incomplete_or_ambiguous_data (test_emulator_compat.CompatibilityEvidenceTest.test_auxv_rejects_incomplete_or_ambiguous_data) ... ok
+2026-12-08T17:50:20.6681494Z test_background_rejects_an_extra_progress_report (test_emulator_compat.CompatibilityEvidenceTest.test_background_rejects_an_extra_progress_report) ... ok
+2026-12-08T17:50:20.6796936Z test_complete_log_keeps_initial_track_load_before_resumed_progress (test_emulator_compat.CompatibilityEvidenceTest.test_complete_log_keeps_initial_track_load_before_resumed_progress) ... ok
+2026-12-08T17:50:20.6802039Z test_fresh_ui_connection_log_records_the_failed_observation (test_emulator_compat.CompatibilityEvidenceTest.test_fresh_ui_connection_log_records_the_failed_observation) ... ok
+2026-12-08T17:50:20.6803572Z test_initial_orbit_baseline_waits_for_navigation_insets (test_emulator_compat.CompatibilityEvidenceTest.test_initial_orbit_baseline_waits_for_navigation_insets) ... ok
+2026-12-08T17:50:20.6804772Z test_late_successful_ui_read_cannot_satisfy_stability (test_emulator_compat.CompatibilityEvidenceTest.test_late_successful_ui_read_cannot_satisfy_stability) ... ok
+2026-12-08T17:50:20.6823767Z test_launcher_anr_is_recoverable_without_hiding_game_anr (test_emulator_compat.CompatibilityEvidenceTest.test_launcher_anr_is_recoverable_without_hiding_game_anr) ... ok
+2026-12-08T17:50:20.6825179Z test_lost_ready_view_resets_the_settling_interval (test_emulator_compat.CompatibilityEvidenceTest.test_lost_ready_view_resets_the_settling_interval) ... ok
+2026-12-08T17:50:20.6826327Z test_measured_platform_must_match_expected (test_emulator_compat.CompatibilityEvidenceTest.test_measured_platform_must_match_expected) ... ok
+2026-12-08T17:50:20.6827550Z test_missing_getconf_never_substitutes_a_page_size (test_emulator_compat.CompatibilityEvidenceTest.test_missing_getconf_never_substitutes_a_page_size) ... ok
+2026-12-08T17:50:20.6828712Z test_missing_getconf_uses_measured_kernel_auxv (test_emulator_compat.CompatibilityEvidenceTest.test_missing_getconf_uses_measured_kernel_auxv) ... ok
+2026-12-08T17:50:20.6829754Z test_old_and_new_focus_platforms (test_emulator_compat.CompatibilityEvidenceTest.test_old_and_new_focus_platforms) ... ok
+2026-12-08T17:50:20.6830871Z test_only_bore_runtime_fatals_fail_audio_or_renderer_checks (test_emulator_compat.CompatibilityEvidenceTest.test_only_bore_runtime_fatals_fail_audio_or_renderer_checks) ... ok
+2026-12-08T17:50:20.6832177Z test_only_exact_ui_dump_connection_failure_is_recoverable (test_emulator_compat.CompatibilityEvidenceTest.test_only_exact_ui_dump_connection_failure_is_recoverable) ... ok
+2026-12-08T17:50:20.6833734Z test_page_measurement_prefers_getconf (test_emulator_compat.CompatibilityEvidenceTest.test_page_measurement_prefers_getconf) ... ok
+2026-12-08T17:50:20.6835268Z test_page_size_is_measured_without_an_assumed_value (test_emulator_compat.CompatibilityEvidenceTest.test_page_size_is_measured_without_an_assumed_value) ... ok
+2026-12-08T17:50:20.6836737Z test_persistent_ui_connection_failure_still_exhausts_the_deadline (test_emulator_compat.CompatibilityEvidenceTest.test_persistent_ui_connection_failure_still_exhausts_the_deadline) ... ok
+2026-12-08T17:50:20.6837952Z test_pid_from_api24_and_current_ps (test_emulator_compat.CompatibilityEvidenceTest.test_pid_from_api24_and_current_ps) ... ok
+2026-12-08T17:50:20.6839034Z test_resumed_head_can_reset_before_new_advancing_pair (test_emulator_compat.CompatibilityEvidenceTest.test_resumed_head_can_reset_before_new_advancing_pair) ... ok
+2026-12-08T17:50:20.6840220Z test_stability_requires_the_whole_viewport_bounds (test_emulator_compat.CompatibilityEvidenceTest.test_stability_requires_the_whole_viewport_bounds) ... ok
+2026-12-08T17:50:20.6841507Z test_ui_connection_failure_restarts_the_whole_stability_interval (test_emulator_compat.CompatibilityEvidenceTest.test_ui_connection_failure_restarts_the_whole_stability_interval) ... ok
+2026-12-08T17:50:20.6842715Z test_unrelated_view_error_is_not_retried (test_emulator_compat.CompatibilityEvidenceTest.test_unrelated_view_error_is_not_retried) ... ok
+2026-12-08T17:50:20.6843802Z test_unstable_viewport_fails_with_a_bounded_wait (test_emulator_compat.CompatibilityEvidenceTest.test_unstable_viewport_fails_with_a_bounded_wait) ... ok
+2026-12-08T17:50:20.6844433Z 
+2026-12-08T17:50:20.6844597Z ----------------------------------------------------------------------
+2026-12-08T17:50:20.6845254Z Ran 25 tests in 0.016s
+2026-12-08T17:50:20.6845500Z 
+2026-12-08T17:50:20.6845617Z OK
+2026-12-08T17:50:20.9229922Z ................
+2026-12-08T17:50:20.9230431Z ----------------------------------------------------------------------
+2026-12-08T17:50:20.9231016Z Ran 16 tests in 0.135s
+2026-12-08T17:50:20.9231240Z 
+2026-12-08T17:50:20.9231373Z OK
+2026-12-08T17:50:20.9471711Z ##[group]Run gradle/actions/setup-gradle@v4
+2026-12-08T17:50:20.9471936Z with:
+2026-12-08T17:50:20.9472093Z   gradle-version: 8.9
+2026-12-08T17:50:20.9472272Z   cache-disabled: false
+2026-12-08T17:50:20.9472459Z   cache-read-only: false
+2026-12-08T17:50:20.9472641Z   cache-write-only: false
+2026-12-08T17:50:20.9472828Z   cache-overwrite-existing: false
+2026-12-08T17:50:20.9473147Z   cache-cleanup: on-success
+2026-12-08T17:50:20.9473368Z   gradle-home-cache-includes: caches
+notifications
+
+2026-12-08T17:50:20.9473616Z   add-job-summary: always
+2026-12-08T17:50:20.9473813Z   add-job-summary-as-pr-comment: never
+2026-12-08T17:50:20.9474027Z   dependency-graph: disabled
+2026-12-08T17:50:20.9474268Z   dependency-graph-report-dir: dependency-graph-reports
+2026-12-08T17:50:20.9474553Z   dependency-graph-continue-on-failure: true
+2026-12-08T17:50:20.9474784Z   build-scan-publish: false
+2026-12-08T17:50:20.9475120Z   validate-wrappers: true
+2026-12-08T17:50:20.9475444Z   allow-snapshot-wrappers: false
+2026-12-08T17:50:20.9475667Z   gradle-home-cache-strict-match: false
+2026-12-08T17:50:20.9475885Z   workflow-job-context: null
+2026-12-08T17:50:20.9477821Z   github-token: ***
+2026-12-08T17:50:20.9477985Z env:
+2026-12-08T17:50:20.9478223Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:20.9478592Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:20.9478876Z ##[endgroup]
+2026-12-08T17:50:21.2546482Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-12-08T17:50:21.2547041Z Preparing cache for cleanup.
+2026-12-08T17:50:21.2571570Z ##[group]Restore Gradle state from cache
+2026-12-08T17:50:21.5776542Z Cache hit for restore-key: gradle-home-v1|Linux-X64|bootstrap[e0818526e623008e0cc38bcdc6037bf1]-ccf949bd756c37023e1e7bc9fea3e2bf641b2fba
+2026-12-08T17:50:22.9213163Z Received 0 of 889581 (0.0%), 0.0 MBs/sec
+2026-12-08T17:50:22.9508266Z Received 889581 of 889581 (100.0%), 0.8 MBs/sec
+2026-12-08T17:50:22.9509241Z Cache Size: ~1 MB (889581 B)
+2026-12-08T17:50:22.9529768Z [command]/usr/bin/tar -xf /home/runner/work/_temp/dac88bd8-fd88-4402-8963-860d898b2f3e/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:50:22.9737079Z Cache restored successfully
+2026-12-08T17:50:22.9740621Z Restored cache entry with key gradle-home-v1|Linux-X64|bootstrap[e0818526e623008e0cc38bcdc6037bf1]-b819c882473cc41013aa77761b32aea0df610285 to /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1718ms
+2026-12-08T17:50:23.2142405Z Cache hit for: gradle-groovy-dsl-v1-7335a8556bd2c6e4e68603e5b4a2812a
+2026-12-08T17:50:23.2329721Z Cache hit for: gradle-instrumented-jars-v1-e7cc3b0badabd5dd41a3f3543d7823bc
+2026-12-08T17:50:23.2420821Z Cache hit for: gradle-dependencies-v1-aa72e648b2278a6625f4c6c041a52dea
+2026-12-08T17:50:23.2567819Z Cache hit for: gradle-transforms-v1-e037e74fb26c35bc36a7d68b0f13edca
+2026-12-08T17:50:24.1573989Z Received 103592 of 103592 (100.0%), 0.2 MBs/sec
+2026-12-08T17:50:24.1574407Z Cache Size: ~0 MB (103592 B)
+2026-12-08T17:50:24.1589100Z [command]/usr/bin/tar -xf /home/runner/work/_temp/42d73958-e84e-43f2-9a66-5e960cdbd231/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:50:24.1673475Z Cache restored successfully
+2026-12-08T17:50:24.1674884Z Restored cache entry with key gradle-instrumented-jars-v1-e7cc3b0badabd5dd41a3f3543d7823bc to /home/runner/.gradle/caches/jars-*/*/ in 1193ms
+2026-12-08T17:50:24.2199457Z Received 229835 of 229835 (100.0%), 0.3 MBs/sec
+2026-12-08T17:50:24.2199827Z Cache Size: ~0 MB (229835 B)
+2026-12-08T17:50:24.2213743Z [command]/usr/bin/tar -xf /home/runner/work/_temp/3c9c41c7-930c-40e5-9f78-803f179d9f7a/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:50:24.2380401Z Cache restored successfully
+2026-12-08T17:50:24.2382167Z Restored cache entry with key gradle-groovy-dsl-v1-7335a8556bd2c6e4e68603e5b4a2812a to /home/runner/.gradle/caches/*/groovy-dsl/*/ in 1264ms
+2026-12-08T17:50:24.5952445Z Received 0 of 53329417 (0.0%), 0.0 MBs/sec
+2026-12-08T17:50:24.9864335Z Received 0 of 90293359 (0.0%), 0.0 MBs/sec
+2026-12-08T17:50:25.5961636Z Received 49135113 of 53329417 (92.1%), 23.4 MBs/sec
+2026-12-08T17:50:25.6311598Z Received 53329417 of 53329417 (100.0%), 25.0 MBs/sec
+2026-12-08T17:50:25.6312295Z Cache Size: ~51 MB (53329417 B)
+2026-12-08T17:50:25.6338021Z [command]/usr/bin/tar -xf /home/runner/work/_temp/09d46bc3-d280-47ba-b644-bc0f3f58c847/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:50:25.9036535Z Cache restored successfully
+2026-12-08T17:50:25.9105610Z Restored cache entry with key gradle-transforms-v1-e037e74fb26c35bc36a7d68b0f13edca to /home/runner/.gradle/caches/transforms-4/*/,/home/runner/.gradle/caches/*/transforms/*/ in 2936ms
+2026-12-08T17:50:25.9858655Z Received 86099055 of 90293359 (95.4%), 38.3 MBs/sec
+2026-12-08T17:50:26.0459067Z Received 90293359 of 90293359 (100.0%), 39.1 MBs/sec
+2026-12-08T17:50:26.0459480Z Cache Size: ~86 MB (90293359 B)
+2026-12-08T17:50:26.0573878Z [command]/usr/bin/tar -xf /home/runner/work/_temp/0f5fb33a-2f1e-488f-8746-eb1601b4b886/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:50:26.1195369Z Cache restored successfully
+2026-12-08T17:50:26.1222950Z Restored cache entry with key gradle-dependencies-v1-aa72e648b2278a6625f4c6c041a52dea to /home/runner/.gradle/caches/modules-*/files-*/*/*/*/* in 3148ms
+2026-12-08T17:50:26.1272448Z ##[endgroup]
+2026-12-08T17:50:26.1383448Z ##[group]All Gradle Wrapper jars are valid
+2026-12-08T17:50:26.1383875Z 
+2026-12-08T17:50:26.1384136Z ##[endgroup]
+2026-12-08T17:50:26.2111390Z ##[group]Provision Gradle 8.9
+2026-12-08T17:50:31.6283879Z Cache hit for: gradle-8.9
+2026-12-08T17:50:32.9669415Z Received 0 of 135826040 (0.0%), 0.0 MBs/sec
+2026-12-08T17:50:33.9672679Z Received 67108864 of 135826040 (49.4%), 32.0 MBs/sec
+2026-12-08T17:50:34.6712909Z Received 135826040 of 135826040 (100.0%), 47.9 MBs/sec
+2026-12-08T17:50:34.6714074Z Cache Size: ~130 MB (135826040 B)
+2026-12-08T17:50:34.6734182Z [command]/usr/bin/tar -xf /home/runner/work/_temp/f23b74c5-d111-455f-868e-9355bb4b4ccc/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:50:34.7569170Z Cache restored successfully
+2026-12-08T17:50:34.7611496Z Restored Gradle distribution gradle-8.9 from cache to /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-8.9-bin.zip
+2026-12-08T17:50:34.7623605Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-8.9-bin.zip
+2026-12-08T17:50:35.6571889Z Extracted Gradle 8.9 to /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.9
+2026-12-08T17:50:35.6574188Z Provisioned Gradle executable /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.9/bin/gradle
+2026-12-08T17:50:35.6575119Z ##[endgroup]
+2026-12-08T17:50:35.6747266Z ##[group]Run android-actions/setup-android@v3
+2026-12-08T17:50:35.6747543Z with:
+2026-12-08T17:50:35.6747757Z   log-accepted-android-sdk-licenses: false
+2026-12-08T17:50:35.6748028Z   cmdline-tools-version: 12266719
+2026-12-08T17:50:35.6748283Z   accept-android-sdk-licenses: true
+2026-12-08T17:50:35.6748513Z env:
+2026-12-08T17:50:35.6748771Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:35.6749189Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:35.6749540Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-08T17:50:35.6749806Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-08T17:50:35.6750062Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-08T17:50:35.6750324Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-08T17:50:35.6750692Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-08T17:50:35.6751149Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-08T17:50:35.6751422Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-08T17:50:35.6751658Z ##[endgroup]
+2026-12-08T17:50:35.8312955Z Found preinstalled sdkmanager in /usr/local/lib/android/sdk/cmdline-tools/latest with following source.properties:
+2026-12-08T17:50:35.8313502Z Pkg.Revision=12.0
+2026-12-08T17:50:35.8313725Z Pkg.Path=cmdline-tools;12.0
+2026-12-08T17:50:35.8314219Z Pkg.Desc=Android SDK Command-line Tools
+2026-12-08T17:50:35.8314383Z 
+2026-12-08T17:50:35.8314482Z Wrong version in preinstalled sdkmanager
+2026-12-08T17:50:35.8314945Z Downloading commandline tools from https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip
+2026-12-08T17:50:36.3517656Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/82a1942f-57ae-467a-8532-685a4b61556e
+2026-12-08T17:50:37.0802513Z Accepting Android SDK licenses
+2026-12-08T17:50:42.9469763Z ##[group]Run sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+2026-12-08T17:50:42.9470292Z [36;1msdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"[0m
+2026-12-08T17:50:42.9499502Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:42.9499749Z env:
+2026-12-08T17:50:42.9500029Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:42.9500434Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:42.9500800Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-08T17:50:42.9501065Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-08T17:50:42.9501317Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-08T17:50:42.9501577Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-08T17:50:42.9501932Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-08T17:50:42.9502353Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-08T17:50:42.9502625Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-08T17:50:42.9502868Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-12-08T17:50:42.9503116Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-12-08T17:50:42.9503356Z ##[endgroup]
+2026-12-08T17:50:43.5011443Z Loading package information...                                                  
+2026-12-08T17:50:43.5703847Z Loading local repository...                                                     
+2026-12-08T17:50:43.5704428Z [                                       ] 3% Loading local repository...        
+2026-12-08T17:50:43.5767966Z [                                       ] 3% Fetch remote repository...         
+2026-12-08T17:50:43.7791504Z [=                                      ] 3% Fetch remote repository...         
+2026-12-08T17:50:43.8266158Z [=                                      ] 4% Fetch remote repository...         
+2026-12-08T17:50:43.8466092Z [=                                      ] 5% Fetch remote repository...         
+2026-12-08T17:50:43.8731159Z [==                                     ] 5% Fetch remote repository...         
+2026-12-08T17:50:43.9229650Z [==                                     ] 6% Fetch remote repository...         
+2026-12-08T17:50:43.9673614Z [==                                     ] 7% Fetch remote repository...         
+2026-12-08T17:50:43.9682405Z [==                                     ] 7% Computing updates...               
+2026-12-08T17:50:43.9760404Z [===                                    ] 8% Computing updates...               
+2026-12-08T17:50:43.9846159Z [===                                    ] 10% Computing updates...              
+2026-12-08T17:50:44.2198926Z [===                                    ] 10% Installing CMake 3.22.1           
+2026-12-08T17:50:44.2678371Z [===                                    ] 10% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3042052Z [====                                   ] 10% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3299985Z [====                                   ] 11% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3434953Z [====                                   ] 12% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3536275Z [=====                                  ] 13% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3652265Z [=====                                  ] 14% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3702820Z [=====                                  ] 15% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3738475Z [======                                 ] 15% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3819347Z [======                                 ] 16% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3897855Z [======                                 ] 17% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.3990895Z [=======                                ] 18% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.4035639Z [=======                                ] 19% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.4052411Z [=======                                ] 20% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.4068835Z [========                               ] 20% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.4183959Z [========                               ] 21% Downloading cmake-3.22.1-linux.zip
+2026-12-08T17:50:44.5054857Z [========                               ] 21% Unzipping...                      
+2026-12-08T17:50:44.5153070Z [========                               ] 21% Unzipping... bin/cmake            
+2026-12-08T17:50:44.5427777Z [========                               ] 22% Unzipping... bin/cmake            
+2026-12-08T17:50:44.5710600Z [=========                              ] 23% Unzipping... bin/cmake            
+2026-12-08T17:50:44.5958054Z [=========                              ] 24% Unzipping... bin/cmake            
+2026-12-08T17:50:44.6005703Z [=========                              ] 24% Unzipping... bin/ctest            
+2026-12-08T17:50:44.6123620Z [=========                              ] 25% Unzipping... bin/ctest            
+2026-12-08T17:50:44.6252274Z [==========                             ] 25% Unzipping... bin/ctest            
+2026-12-08T17:50:44.6518915Z [==========                             ] 26% Unzipping... bin/ctest            
+2026-12-08T17:50:44.6758366Z [==========                             ] 27% Unzipping... bin/ctest            
+2026-12-08T17:50:44.6867682Z [===========                            ] 28% Unzipping... bin/ctest            
+2026-12-08T17:50:44.7048962Z [===========                            ] 28% Unzipping... bin/cpack            
+2026-12-08T17:50:44.7302844Z [===========                            ] 29% Unzipping... bin/cpack            
+2026-12-08T17:50:44.7440569Z [===========                            ] 30% Unzipping... bin/cpack            
+2026-12-08T17:50:44.7540417Z [============                           ] 30% Unzipping... bin/cpack            
+2026-12-08T17:50:44.7692315Z [============                           ] 31% Unzipping... bin/cpack            
+2026-12-08T17:50:44.7701022Z [============                           ] 31% Unzipping... share/vim/vimfiles/in
+2026-12-08T17:50:44.7710953Z [============                           ] 31% Unzipping... share/vim/vimfiles/sy
+2026-12-08T17:50:44.7711689Z [============                           ] 31% Unzipping... share/aclocal/cmake.m
+2026-12-08T17:50:44.7736046Z [============                           ] 31% Unzipping... share/emacs/site-lisp
+2026-12-08T17:50:44.7759111Z [============                           ] 31% Unzipping... share/cmake-3.22/incl
+2026-12-08T17:50:44.9340015Z [============                           ] 31% Unzipping... share/cmake-3.22/Help
+2026-12-08T17:50:44.9398572Z [============                           ] 31% Unzipping... share/cmake-3.22/Temp
+2026-12-08T17:50:44.9399120Z [============                           ] 32% Unzipping... share/cmake-3.22/Temp
+2026-12-08T17:50:45.0287785Z [============                           ] 32% Unzipping... share/cmake-3.22/Modu
+2026-12-08T17:50:45.0291009Z [============                           ] 32% Unzipping... share/bash-completion
+2026-12-08T17:50:45.0293101Z [============                           ] 32% Unzipping... doc/cmake-3.22/Copyri
+2026-12-08T17:50:45.0294298Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmzlib
+2026-12-08T17:50:45.0295725Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmzstd
+2026-12-08T17:50:45.0296816Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmnght
+2026-12-08T17:50:45.0298536Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmsys/
+2026-12-08T17:50:45.0299667Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmcurl
+2026-12-08T17:50:45.0300822Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmlibr
+2026-12-08T17:50:45.0302290Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmliba
+2026-12-08T17:50:45.0303372Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmlibl
+2026-12-08T17:50:45.0304604Z [============                           ] 32% Unzipping... doc/cmake-3.22/cmlibu
+2026-12-08T17:50:45.0306442Z [============                           ] 32% Unzipping... doc/openssl-1.1.1l/LI
+2026-12-08T17:50:45.0307449Z [============                           ] 32% Unzipping... source.properties    
+2026-12-08T17:50:45.0328898Z [============                           ] 32% Unzipping... bin/ninja            
+2026-12-08T17:50:45.0331543Z [============                           ] 32% Unzipping... doc/ninja/LICENSE    
+2026-12-08T17:50:45.0334528Z [============                           ] 32% Unzipping... share/cmake-3.22/Modu
+2026-12-08T17:50:45.0387221Z [=============                          ] 33% Unzipping... share/cmake-3.22/Modu
+2026-12-08T17:50:45.2429166Z [=====================                  ] 55% Unzipping... share/cmake-3.22/Modu
+2026-12-08T17:50:45.2611934Z [=====================                  ] 55% Installing NDK (Side by side) 27.2
+2026-12-08T17:50:45.3136698Z [=====================                  ] 55% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:45.3706632Z [======================                 ] 55% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:45.5552768Z [======================                 ] 56% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:45.7403767Z [======================                 ] 57% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:45.9250680Z [=======================                ] 58% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.0954663Z [=======================                ] 59% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.1890927Z [=======================                ] 60% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.2657532Z [========================               ] 60% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.4375772Z [========================               ] 61% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.6102435Z [========================               ] 62% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.7833655Z [=========================              ] 63% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:46.9566824Z [=========================              ] 64% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:47.0349793Z [=========================              ] 65% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:47.1268011Z [==========================             ] 65% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:47.2423188Z [==========================             ] 66% Downloading android-ndk-r27c-linux
+2026-12-08T17:50:47.3581936Z [==========================             ] 66% Unzipping... share/cmake-3.22/Modu
+2026-12-08T17:50:47.3594645Z [==========================             ] 66% Unzipping... android-ndk-r27c/    
+2026-12-08T17:50:47.3626131Z [==========================             ] 66% Unzipping... android-ndk-r27c/READ
+2026-12-08T17:50:47.3641125Z [==========================             ] 66% Unzipping... android-ndk-r27c/meta
+2026-12-08T17:50:47.4710509Z [==========================             ] 66% Unzipping... android-ndk-r27c/shad
+2026-12-08T17:50:47.4712170Z [==========================             ] 66% Unzipping... android-ndk-r27c/ndk-
+2026-12-08T17:50:47.4727876Z [==========================             ] 66% Unzipping... android-ndk-r27c/wrap
+2026-12-08T17:50:47.4728919Z [==========================             ] 66% Unzipping... android-ndk-r27c/ndk-
+2026-12-08T17:50:47.5755512Z [==========================             ] 66% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:48.4813143Z [==========================             ] 67% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:49.1856836Z [===========================            ] 68% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:50.0032487Z [===========================            ] 69% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:50.3840984Z [===========================            ] 70% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:50.8859146Z [============================           ] 70% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:51.9443399Z [============================           ] 71% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:52.8676918Z [============================           ] 72% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:54.2249176Z [=============================          ] 73% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:56.0533254Z [=============================          ] 74% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:56.4081200Z [=============================          ] 75% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:57.6969684Z [==============================         ] 75% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:58.4274242Z [==============================         ] 76% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:58.8434328Z [==============================         ] 77% Unzipping... android-ndk-r27c/tool
+2026-12-08T17:50:58.8504807Z [==============================         ] 77% Unzipping... android-ndk-r27c/buil
+2026-12-08T17:50:58.9831295Z [==============================         ] 77% Unzipping... android-ndk-r27c/sour
+2026-12-08T17:50:58.9850198Z [==============================         ] 77% Unzipping... android-ndk-r27c/NOTI
+2026-12-08T17:50:58.9851420Z [==============================         ] 77% Unzipping... android-ndk-r27c/ndk-
+2026-12-08T17:50:58.9862473Z [==============================         ] 77% Unzipping... android-ndk-r27c/NOTI
+2026-12-08T17:50:58.9881478Z [==============================         ] 77% Unzipping... android-ndk-r27c/pyth
+2026-12-08T17:50:59.0248698Z [==============================         ] 77% Unzipping... android-ndk-r27c/preb
+2026-12-08T17:50:59.0250081Z [==============================         ] 77% Unzipping... android-ndk-r27c/ndk-
+2026-12-08T17:50:59.0251095Z [==============================         ] 77% Unzipping... android-ndk-r27c/sour
+2026-12-08T17:50:59.2089168Z [==============================         ] 77% Unzipping... android-ndk-r27c/simp
+2026-12-08T17:50:59.2096229Z [==============================         ] 77% Unzipping... android-ndk-r27c/CHAN
+2026-12-08T17:50:59.2604306Z [==============================         ] 78% Unzipping... android-ndk-r27c/CHAN
+2026-12-08T17:50:59.2616032Z [=======================================] 100% Unzipping... android-ndk-r27c/CHA
+2026-12-08T17:50:59.2637335Z 
+2026-12-08T17:50:59.2803354Z ##[group]Run gradle :app:assembleDebug --no-daemon
+2026-12-08T17:50:59.2803686Z [36;1mgradle :app:assembleDebug --no-daemon[0m
+2026-12-08T17:50:59.2831198Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:50:59.2831422Z env:
+2026-12-08T17:50:59.2831695Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:59.2832108Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:50:59.2832465Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-08T17:50:59.2832727Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-08T17:50:59.2832974Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-08T17:50:59.2833229Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-08T17:50:59.2833586Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-08T17:50:59.2833980Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-08T17:50:59.2834254Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-08T17:50:59.2834680Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-12-08T17:50:59.2834931Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-12-08T17:50:59.2835395Z   BORE_TOUKEBOX_DS: 
+2026-12-08T17:50:59.2835604Z ##[endgroup]
+2026-12-08T17:50:59.8027828Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-08T17:51:00.6022341Z Daemon will be stopped at the end of the build 
+2026-12-08T17:51:36.0027384Z > Task :app:prepareMusic
+2026-12-08T17:51:47.2042614Z Android soundtrack: {"count": 126, "archive_count": 74, "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2", "format": "BDM2", "source": "full baseline"}
+2026-12-08T17:51:47.2046138Z 
+2026-12-08T17:51:47.2046784Z > Task :app:preBuild
+2026-12-08T17:51:47.2047441Z > Task :app:preDebugBuild
+2026-12-08T17:51:47.2048081Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+2026-12-08T17:51:47.3049477Z > Task :app:generateDebugResValues
+2026-12-08T17:51:47.3050454Z > Task :app:javaPreCompileDebug
+2026-12-08T17:51:47.3051022Z > Task :app:checkDebugAarMetadata
+2026-12-08T17:51:47.3051506Z > Task :app:mapDebugSourceSetPaths
+2026-12-08T17:51:47.3051989Z > Task :app:generateDebugResources
+2026-12-08T17:51:47.4016506Z > Task :app:mergeDebugResources
+2026-12-08T17:51:47.4018079Z > Task :app:packageDebugResources
+2026-12-08T17:51:49.1049091Z > Task :app:createDebugCompatibleScreenManifests
+2026-12-08T17:51:49.1076470Z > Task :app:extractDeepLinksDebug
+2026-12-08T17:51:49.2017053Z > Task :app:parseDebugLocalResources
+2026-12-08T17:51:49.2076451Z > Task :app:processDebugMainManifest
+2026-12-08T17:51:49.4037045Z > Task :app:processDebugManifest
+2026-12-08T17:51:49.4037807Z > Task :app:mergeDebugShaders
+2026-12-08T17:51:49.4038444Z > Task :app:compileDebugShaders NO-SOURCE
+2026-12-08T17:51:49.4039066Z > Task :app:generateDebugAssets UP-TO-DATE
+2026-12-08T17:51:49.5022998Z > Task :app:mergeDebugAssets
+2026-12-08T17:51:49.5053806Z > Task :app:desugarDebugFileDependencies
+2026-12-08T17:51:49.5065975Z > Task :app:processDebugJavaRes NO-SOURCE
+2026-12-08T17:51:49.6028909Z > Task :app:processDebugManifestForPackage
+2026-12-08T17:51:49.6044498Z > Task :app:compressDebugAssets
+2026-12-08T17:51:49.6046503Z > Task :app:checkDebugDuplicateClasses
+2026-12-08T17:51:49.6046943Z > Task :app:mergeDebugJavaResource
+2026-12-08T17:51:49.8029295Z > Task :app:processDebugResources
+2026-12-08T17:51:50.1018050Z > Task :app:configureCMakeDebug[arm64-v8a]
+2026-12-08T17:51:52.2019555Z 
+2026-12-08T17:51:52.2023187Z > Task :app:compileDebugJavaWithJavac
+2026-12-08T17:51:52.2046585Z Note: /home/runner/work/bore2/bore2/ports/android/app/src/main/java/com/bore2/game/MainActivity.java uses or overrides a deprecated API.
+2026-12-08T17:51:52.2047480Z Note: Recompile with -Xlint:deprecation for details.
+2026-12-08T17:51:55.1036558Z 
+2026-12-08T17:51:55.1104910Z > Task :app:dexBuilderDebug
+2026-12-08T17:51:55.1126190Z > Task :app:mergeLibDexDebug
+2026-12-08T17:51:55.1160322Z > Task :app:mergeExtDexDebug
+2026-12-08T17:51:55.2023029Z > Task :app:mergeDebugGlobalSynthetics
+2026-12-08T17:51:55.5036669Z > Task :app:mergeProjectDexDebug
+2026-12-08T17:51:55.9016352Z 
+2026-12-08T17:51:55.9017651Z > Task :app:buildCMakeDebug[arm64-v8a]
+2026-12-08T17:51:55.9021965Z C/C++: ninja: Entering directory `/home/runner/work/bore2/bore2/ports/android/app/.cxx/Debug/5s3p311x/arm64-v8a'
+2026-12-08T17:51:55.9023001Z C/C++: /home/runner/work/bore2/bore2/src/bigmap.c:865:1: warning: unknown attribute 'optimize' ignored [-Wunknown-attributes]
+2026-12-08T17:51:55.9023594Z C/C++:   865 | COLD int bm_lot_home(int bx, int by, const BInfo *b, LotPlan *p) {
+2026-12-08T17:51:55.9023932Z C/C++:       | ^~~~
+2026-12-08T17:51:55.9024321Z C/C++: /home/runner/work/bore2/bore2/src/common.h:67:29: note: expanded from macro 'COLD'
+2026-12-08T17:51:55.9024962Z C/C++:    67 | #define COLD __attribute__((optimize("Os")))   // (code that runs now and then, not every frame: built small)
+2026-12-08T17:51:55.9025953Z C/C++:       |                             ^~~~~~~~~~~~~~
+2026-12-08T17:51:55.9026538Z C/C++: /home/runner/work/bore2/bore2/src/bigmap.c:888:1: warning: unknown attribute 'optimize' ignored [-Wunknown-attributes]
+2026-12-08T17:51:55.9027112Z C/C++:   888 | COLD int bm_lot_foot(int bx, int by, const BInfo *b, u8 *f, LotPlan *pp) {
+2026-12-08T17:51:55.9027451Z C/C++:       | ^~~~
+2026-12-08T17:51:55.9027820Z C/C++: /home/runner/work/bore2/bore2/src/common.h:67:29: note: expanded from macro 'COLD'
+2026-12-08T17:51:55.9028396Z C/C++:    67 | #define COLD __attribute__((optimize("Os")))   // (code that runs now and then, not every frame: built small)
+2026-12-08T17:51:55.9028850Z C/C++:       |                             ^~~~~~~~~~~~~~
+2026-12-08T17:51:55.9029130Z C/C++: 2 warnings generated.
+2026-12-08T17:51:56.0038922Z 
+2026-12-08T17:51:56.0046648Z > Task :app:configureCMakeDebug[armeabi-v7a]
+2026-12-08T17:51:56.5016066Z 
+2026-12-08T17:51:56.5016789Z > Task :app:buildCMakeDebug[armeabi-v7a]
+2026-12-08T17:51:56.5017483Z C/C++: ninja: Entering directory `/home/runner/work/bore2/bore2/ports/android/app/.cxx/Debug/5s3p311x/armeabi-v7a'
+2026-12-08T17:51:56.5022456Z C/C++: /home/runner/work/bore2/bore2/src/bigmap.c:865:1: warning: unknown attribute 'optimize' ignored [-Wunknown-attributes]
+2026-12-08T17:51:56.5023145Z C/C++:   865 | COLD int bm_lot_home(int bx, int by, const BInfo *b, LotPlan *p) {
+2026-12-08T17:51:56.5023475Z C/C++:       | ^~~~
+2026-12-08T17:51:56.5026716Z C/C++: /home/runner/work/bore2/bore2/src/common.h:67:29: note: expanded from macro 'COLD'
+2026-12-08T17:51:56.5027447Z C/C++:    67 | #define COLD __attribute__((optimize("Os")))   // (code that runs now and then, not every frame: built small)
+2026-12-08T17:51:56.5028025Z C/C++:       |                             ^~~~~~~~~~~~~~
+2026-12-08T17:51:56.5028701Z C/C++: /home/runner/work/bore2/bore2/src/bigmap.c:888:1: warning: unknown attribute 'optimize' ignored [-Wunknown-attributes]
+2026-12-08T17:51:56.5029460Z C/C++:   888 | COLD int bm_lot_foot(int bx, int by, const BInfo *b, u8 *f, LotPlan *pp) {
+2026-12-08T17:51:56.5029889Z C/C++:       | ^~~~
+2026-12-08T17:51:56.5030364Z C/C++: /home/runner/work/bore2/bore2/src/common.h:67:29: note: expanded from macro 'COLD'
+2026-12-08T17:51:56.5030948Z C/C++:    67 | #define COLD __attribute__((optimize("Os")))   // (code that runs now and then, not every frame: built small)
+2026-12-08T17:51:56.5031398Z C/C++:       |                             ^~~~~~~~~~~~~~
+2026-12-08T17:51:56.5031678Z C/C++: 2 warnings generated.
+2026-12-08T17:51:56.6056422Z 
+2026-12-08T17:51:56.6057479Z > Task :app:configureCMakeDebug[x86_64]
+2026-12-08T17:51:57.2015604Z 
+2026-12-08T17:51:57.2016689Z > Task :app:buildCMakeDebug[x86_64]
+2026-12-08T17:51:57.2017698Z C/C++: ninja: Entering directory `/home/runner/work/bore2/bore2/ports/android/app/.cxx/Debug/5s3p311x/x86_64'
+2026-12-08T17:51:57.2019195Z C/C++: /home/runner/work/bore2/bore2/src/bigmap.c:865:1: warning: unknown attribute 'optimize' ignored [-Wunknown-attributes]
+2026-12-08T17:51:57.2020267Z C/C++:   865 | COLD int bm_lot_home(int bx, int by, const BInfo *b, LotPlan *p) {
+2026-12-08T17:51:57.2020858Z C/C++:       | ^~~~
+2026-12-08T17:51:57.2021504Z C/C++: /home/runner/work/bore2/bore2/src/common.h:67:29: note: expanded from macro 'COLD'
+2026-12-08T17:51:57.2022527Z C/C++:    67 | #define COLD __attribute__((optimize("Os")))   // (code that runs now and then, not every frame: built small)
+2026-12-08T17:51:57.2023317Z C/C++:       |                             ^~~~~~~~~~~~~~
+2026-12-08T17:51:57.2024227Z C/C++: /home/runner/work/bore2/bore2/src/bigmap.c:888:1: warning: unknown attribute 'optimize' ignored [-Wunknown-attributes]
+2026-12-08T17:51:57.2025290Z C/C++:   888 | COLD int bm_lot_foot(int bx, int by, const BInfo *b, u8 *f, LotPlan *pp) {
+2026-12-08T17:51:57.2025908Z C/C++:       | ^~~~
+2026-12-08T17:51:57.2026551Z C/C++: /home/runner/work/bore2/bore2/src/common.h:67:29: note: expanded from macro 'COLD'
+2026-12-08T17:51:57.2027579Z C/C++:    67 | #define COLD __attribute__((optimize("Os")))   // (code that runs now and then, not every frame: built small)
+2026-12-08T17:51:57.2028614Z C/C++:       |                             ^~~~~~~~~~~~~~
+2026-12-08T17:51:57.2029168Z C/C++: 2 warnings generated.
+2026-12-08T17:51:57.2029467Z 
+2026-12-08T17:51:57.2031053Z > Task :app:mergeDebugJniLibFolders
+2026-12-08T17:51:57.2036481Z > Task :app:mergeDebugNativeLibs
+2026-12-08T17:51:57.8029062Z > Task :app:validateSigningDebug
+2026-12-08T17:51:57.8056561Z > Task :app:writeDebugAppMetadata
+2026-12-08T17:51:57.9040467Z > Task :app:writeDebugSigningConfigVersions
+2026-12-08T17:51:57.9041069Z > Task :app:stripDebugDebugSymbols
+2026-12-08T17:51:58.0036655Z > Task :app:packageDebug
+2026-12-08T17:51:58.0043830Z > Task :app:createDebugApkListingFileRedirect
+2026-12-08T17:51:58.0044515Z > Task :app:assembleDebug
+2026-12-08T17:51:58.0048584Z gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_18-1796752262212.json
+2026-12-08T17:51:58.0640243Z 
+2026-12-08T17:51:58.0679511Z BUILD SUCCESSFUL in 58s
+2026-12-08T17:51:58.0680124Z 41 actionable tasks: 41 executed
+2026-12-08T17:51:58.1686567Z ##[group]Run BANK=ports/android/app/build/generated/music-assets/dsmusic.bin
+2026-12-08T17:51:58.1687045Z [36;1mBANK=ports/android/app/build/generated/music-assets/dsmusic.bin[0m
+2026-12-08T17:51:58.1687467Z [36;1mif [ -n "" ]; then BANK=candidate-package/port-candidate/ds/dsmusic.bin; fi[0m
+2026-12-08T17:51:58.1687989Z [36;1mpython3 tools/verify_packaged_music.py android "$BANK" ports/android/app/build/outputs/apk/debug/app-debug.apk[0m
+2026-12-08T17:51:58.1688490Z [36;1mjava -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest "$BANK"[0m
+2026-12-08T17:51:58.1688814Z [36;1mmkdir android-package[0m
+2026-12-08T17:51:58.1689315Z [36;1mpython3 tools/verify_android_package.py ports/android/app/build/outputs/apk/debug/app-debug.apk --json android-package/native-alignment.json[0m
+2026-12-08T17:51:58.1690005Z [36;1m"$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 ports/android/app/build/outputs/apk/debug/app-debug.apk[0m
+2026-12-08T17:51:58.1690617Z [36;1mcp ports/android/app/build/outputs/apk/debug/app-debug.apk android-package/BORE2-Android.apk[0m
+2026-12-08T17:51:58.1691132Z [36;1mcp ports/android/app/build/generated/music-assets/soundtrack.json android-package/[0m
+2026-12-08T17:51:58.1691560Z [36;1mgit rev-parse HEAD > android-package/source-commit.txt[0m
+2026-12-08T17:51:58.1691957Z [36;1msha256sum android-package/BORE2-Android.apk > android-package/apk.sha256[0m
+2026-12-08T17:51:58.1721309Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:51:58.1721553Z env:
+2026-12-08T17:51:58.1721829Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:51:58.1722232Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:51:58.1722580Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-08T17:51:58.1722840Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-08T17:51:58.1723105Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-08T17:51:58.1723357Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-08T17:51:58.1723726Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-08T17:51:58.1724116Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-08T17:51:58.1724379Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-08T17:51:58.1724628Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-12-08T17:51:58.1724887Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-12-08T17:51:58.1725299Z ##[endgroup]
+2026-12-08T17:51:58.2478467Z Packaged soundtrack verified: ports/android/app/build/outputs/apk/debug/app-debug.apk c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2
+2026-12-08T17:51:58.3830844Z BDM2 render allocation PASS: 256000 frames, zero allocated bytes
+2026-12-08T17:51:58.8635343Z BDM2 generated bank PASS: ports/android/app/build/generated/music-assets/dsmusic.bin; audible=126/126; loop track=43; loops=1
+2026-12-08T17:51:58.8636639Z Android sequenced music PASS (227 checks)
+2026-12-08T17:51:58.9056776Z Android native package verified: all three ABIs, 16 KiB ELF/RELRO and ZIP alignment
+2026-12-08T17:51:59.0643727Z ##[group]Run actions/upload-artifact@v4
+2026-12-08T17:51:59.0643978Z with:
+2026-12-08T17:51:59.0644189Z   name: BORE2-Android-candidate
+2026-12-08T17:51:59.0644431Z   path: android-package/
+2026-12-08T17:51:59.0644662Z   if-no-files-found: error
+2026-12-08T17:51:59.0644893Z   compression-level: 6
+2026-12-08T17:51:59.0645328Z   overwrite: false
+2026-12-08T17:51:59.0645538Z   include-hidden-files: false
+2026-12-08T17:51:59.0645761Z env:
+2026-12-08T17:51:59.0646030Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:51:59.0646446Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-08T17:51:59.0646801Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-08T17:51:59.0647070Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-08T17:51:59.0647340Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-08T17:51:59.0647597Z   GRADLE_BUILD_ACTION_CACHE_RESTORED: true
+2026-12-08T17:51:59.0647989Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-08T17:51:59.0648384Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-08T17:51:59.0648654Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-08T17:51:59.0648911Z   ANDROID_HOME: /usr/local/lib/android/sdk
+2026-12-08T17:51:59.0649173Z   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+2026-12-08T17:51:59.0649430Z ##[endgroup]
+2026-12-08T17:51:59.1848470Z (node:4035) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T17:51:59.1849085Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T17:51:59.1924948Z With the provided path, there will be 5 files uploaded
+2026-12-08T17:51:59.1937226Z Artifact name is valid!
+2026-12-08T17:51:59.1937763Z Root directory input is valid!
+2026-12-08T17:51:59.6142752Z Beginning upload of artifact content to blob storage
+2026-12-08T17:52:00.1290819Z (node:4035) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T17:52:01.2569382Z Uploaded bytes 8388608
+2026-12-08T17:52:01.5352614Z Uploaded bytes 12803751
+2026-12-08T17:52:01.6351403Z Finished uploading artifact content to blob storage!
+2026-12-08T17:52:01.6352208Z SHA256 digest of uploaded artifact zip is 614eaa03835dc731002c00d8fc351109a39c81a15d0d2cecbe7b6c5f0b695bc1
+2026-12-08T17:52:01.6352850Z Finalizing artifact upload
+2026-12-08T17:52:02.0535529Z Artifact BORE2-Android-candidate.zip successfully finalized. Artifact ID 16195128406
+2026-12-08T17:52:02.0536261Z Artifact BORE2-Android-candidate has been successfully uploaded! Final size is 12803751 bytes. Artifact ID is 16195128406
+2026-12-08T17:52:02.0541586Z Artifact download URL: https://github.com/masong0508-lab/bore2/actions/runs/48122890260/artifacts/16195128406
+2026-12-08T17:52:02.0725699Z Post job cleanup.
+2026-12-08T17:52:02.2501896Z In post-action step
+2026-12-08T17:52:02.2509628Z ##[group]Stopping Gradle daemons
+2026-12-08T17:52:02.2510257Z Stopping Gradle daemons for /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.9
+2026-12-08T17:52:02.2522459Z [command]/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.9/bin/gradle --stop
+2026-12-08T17:52:02.7212476Z No Gradle daemons are running.
+2026-12-08T17:52:02.7385766Z ##[endgroup]
+2026-12-08T17:52:02.7399201Z ##[group]Provision Gradle >= 8.11
+2026-12-08T17:52:03.4920292Z Cache hit for: gradle-8.11
+2026-12-08T17:52:04.8363892Z Received 0 of 136585574 (0.0%), 0.0 MBs/sec
+2026-12-08T17:52:05.8362326Z Received 54525952 of 136585574 (39.9%), 26.0 MBs/sec
+2026-12-08T17:52:06.8369849Z Received 134217728 of 136585574 (98.3%), 42.7 MBs/sec
+2026-12-08T17:52:07.8094788Z Received 136585574 of 136585574 (100.0%), 32.8 MBs/sec
+2026-12-08T17:52:07.8097587Z Cache Size: ~130 MB (136585574 B)
+2026-12-08T17:52:07.8127630Z [command]/usr/bin/tar -xf /home/runner/work/_temp/acf36193-6577-49fd-bc71-cc108bbf51fd/cache.tzst -P -C /home/runner/work/bore2/bore2 --use-compress-program unzstd
+2026-12-08T17:52:07.9015660Z Cache restored successfully
+2026-12-08T17:52:07.9065410Z Restored Gradle distribution gradle-8.11 from cache to /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-8.11-bin.zip
+2026-12-08T17:52:07.9077923Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-8.11-bin.zip
+2026-12-08T17:52:08.7628925Z Extracted Gradle 8.11 to /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11
+2026-12-08T17:52:08.7630893Z Provisioned Gradle executable /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11/bin/gradle
+2026-12-08T17:52:08.7631855Z ##[endgroup]
+2026-12-08T17:52:08.7637399Z ##[group]Executing Gradle to clean up caches
+2026-12-08T17:52:08.7637907Z Cleaning up caches last used before 1796752221254
+2026-12-08T17:52:08.7642429Z [command]/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11/bin/gradle -g /home/runner/.gradle -I init.gradle --info --no-daemon --no-scan --build-cache -DGITHUB_DEPENDENCY_GRAPH_ENABLED=false -DGRADLE_ACTIONS_SKIP_BUILD_RESULT_CAPTURE=true noop
+2026-12-08T17:52:09.0915382Z Initialized native services in: /home/runner/.gradle/native
+2026-12-08T17:52:09.0924092Z Initialized jansi services in: /home/runner/.gradle/native
+2026-12-08T17:52:09.2045983Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-08T17:52:09.3005243Z Starting process 'Gradle build daemon'. Working directory: /home/runner/.gradle/daemon/8.11 Command: /usr/lib/jvm/temurin-17-jdk-amd64/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED -XX:MaxMetaspaceSize=384m -XX:+HeapDumpOnOutOfMemoryError -Xms256m -Xmx512m -Dfile.encoding=UTF-8 -Duser.country -Duser.language=en -Duser.variant -cp /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11/lib/gradle-daemon-main-8.11.jar -javaagent:/home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.11/lib/agents/gradle-instrumentation-agent-8.11.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 8.11
+2026-12-08T17:52:09.3008928Z Successfully started process 'Gradle build daemon'
+2026-12-08T17:52:09.8983766Z An attempt to start the daemon took 0.668 secs.
+2026-12-08T17:52:10.0017179Z The client will now receive all logging from the daemon (pid: 4175). The daemon log file: /home/runner/.gradle/daemon/8.11/daemon-4175.out.log
+2026-12-08T17:52:10.0018363Z Daemon will be stopped at the end of the build 
+2026-12-08T17:52:10.2993766Z Using 4 worker leases.
+2026-12-08T17:52:10.3986112Z Received JVM installation metadata from '/usr/lib/jvm/temurin-17-jdk-amd64': {JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64, JAVA_VERSION=17.0.21.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.21.1+2, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.21.1+2, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+2026-12-08T17:52:10.6985306Z Watching the file system is configured to be enabled if available
+2026-12-08T17:52:10.6988062Z Now considering [/home/runner/work/_temp/dummy-cleanup-project] as hierarchies to watch
+2026-12-08T17:52:10.6988957Z File system watching is active
+2026-12-08T17:52:11.0007171Z Caching disabled for Groovy DSL script compilation (cp_init) because:
+2026-12-08T17:52:11.0025988Z   Build cache is disabled
+2026-12-08T17:52:11.0035452Z   Not worth caching.
+2026-12-08T17:52:11.0996877Z Compiling initialization script '/home/runner/work/_temp/dummy-cleanup-project/init.gradle' using SubsetScriptTransformer.
+2026-12-08T17:52:11.3989509Z Caching disabled for Groovy DSL script compilation (init) because:
+2026-12-08T17:52:11.4045953Z   Build cache is disabled
+2026-12-08T17:52:11.4058789Z   Not worth caching.
+2026-12-08T17:52:11.4087727Z Compiling initialization script '/home/runner/work/_temp/dummy-cleanup-project/init.gradle' using BuildScriptTransformer.
+2026-12-08T17:52:11.7985219Z gradle/actions: Not capturing build results
+2026-12-08T17:52:11.8985187Z Starting Build
+2026-12-08T17:52:11.9006157Z Settings evaluated using settings file '/home/runner/work/_temp/dummy-cleanup-project/settings.gradle'.
+2026-12-08T17:52:11.9987188Z Using local directory build cache for the root build (location = /home/runner/.gradle/caches/build-cache-1, remove unused entries = older than 2026-12-08 17:50:21 UTC).
+2026-12-08T17:52:11.9989176Z Projects loaded. Root project using build file '/home/runner/work/_temp/dummy-cleanup-project/build.gradle'.
+2026-12-08T17:52:11.9990400Z Included projects: [root project 'dummy-cleanup-project']
+2026-12-08T17:52:12.2983130Z 
+2026-12-08T17:52:12.3013401Z > Configure project :
+2026-12-08T17:52:12.3014738Z Evaluating root project 'dummy-cleanup-project' using build file '/home/runner/work/_temp/dummy-cleanup-project/build.gradle'.
+2026-12-08T17:52:12.3016010Z All projects evaluated.
+2026-12-08T17:52:12.3016493Z Task name matched 'noop'
+2026-12-08T17:52:12.3016998Z Selected primary task 'noop' from project :
+2026-12-08T17:52:12.3017556Z Tasks to be executed: [task ':noop']
+2026-12-08T17:52:12.3018127Z Tasks that were excluded: []
+2026-12-08T17:52:12.3018794Z Resolve mutations for :noop (Thread[Execution worker,5,main]) started.
+2026-12-08T17:52:12.3019494Z :noop (Thread[Execution worker,5,main]) started.
+2026-12-08T17:52:12.3982904Z 
+2026-12-08T17:52:12.3983656Z > Task :noop UP-TO-DATE
+2026-12-08T17:52:12.3984125Z Skipping task ':noop' as it has no actions.
+2026-12-08T17:52:12.3984389Z 
+2026-12-08T17:52:12.3984534Z BUILD SUCCESSFUL in 3s
+2026-12-08T17:52:12.3985370Z Build cache (/home/runner/.gradle/caches/build-cache-1) removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.3986197Z Build cache (/home/runner/.gradle/caches/build-cache-1) cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.3986913Z Build cache (/home/runner/.gradle/caches/build-cache-1) cleaned up in 0.001 secs.
+2026-12-08T17:52:12.3987844Z groovy-dsl (/home/runner/.gradle/caches/8.11/groovy-dsl) removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.3988985Z groovy-dsl (/home/runner/.gradle/caches/8.11/groovy-dsl) cleanup deleted 2 files/directories.
+2026-12-08T17:52:12.3989682Z groovy-dsl (/home/runner/.gradle/caches/8.11/groovy-dsl) cleaned up in 0.008 secs.
+2026-12-08T17:52:12.3990329Z jars (/home/runner/.gradle/caches/jars-9) cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.3991093Z jars (/home/runner/.gradle/caches/jars-9) removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.3991827Z jars (/home/runner/.gradle/caches/jars-9) cleanup deleted 1 files/directories.
+2026-12-08T17:52:12.3992422Z jars (/home/runner/.gradle/caches/jars-9) cleaned up in 0.006 secs.
+2026-12-08T17:52:12.3993242Z Artifact transforms cache (/home/runner/.gradle/caches/8.11/transforms) removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.3994156Z Artifact transforms cache (/home/runner/.gradle/caches/8.11/transforms) cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.3994903Z Artifact transforms cache (/home/runner/.gradle/caches/8.11/transforms) cleaned up in 0.0 secs.
+2026-12-08T17:52:12.3996050Z dependencies-accessors (/home/runner/.gradle/caches/8.11/dependencies-accessors) removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.3996846Z dependencies-accessors (/home/runner/.gradle/caches/8.11/dependencies-accessors) cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.3997527Z dependencies-accessors (/home/runner/.gradle/caches/8.11/dependencies-accessors) cleaned up in 0.0 secs.
+2026-12-08T17:52:12.3998121Z artifact cache (/home/runner/.gradle/caches/modules-2) cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.3998873Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/resources-2.1] cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.3999816Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/resources-2.1] removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.4000740Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/resources-2.1] cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.4001572Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/files-2.1] cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.4002481Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/files-2.1] removing files not accessed on or after Tue Dec 08 17:50:21 UTC 2026.
+2026-12-08T17:52:12.4003378Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/files-2.1] cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.4004218Z artifact cache (/home/runner/.gradle/caches/modules-2) [subdir: /home/runner/.gradle/caches/modules-2/metadata-2.107] cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.4004892Z artifact cache (/home/runner/.gradle/caches/modules-2) cleanup deleted 0 files/directories.
+2026-12-08T17:52:12.4005599Z artifact cache (/home/runner/.gradle/caches/modules-2) cleaned up in 0.023 secs.
+2026-12-08T17:52:12.4777903Z ##[endgroup]
+2026-12-08T17:52:12.4778397Z ##[group]Caching Gradle state
+2026-12-08T17:52:12.5639638Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/bore2/bore2 --files-from manifest.txt --use-compress-program zstdmt
+2026-12-08T17:52:12.5970854Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/bore2/bore2 --files-from manifest.txt --use-compress-program zstdmt
+2026-12-08T17:52:13.5848119Z Sent 102901 of 102901 (100.0%), 0.2 MBs/sec
+2026-12-08T17:52:13.6193369Z Sent 229339 of 229339 (100.0%), 0.3 MBs/sec
+2026-12-08T17:52:13.8960685Z Saved cache entry with key gradle-instrumented-jars-v1-1539a565319ac7788b50fd764a4c69e5 from /home/runner/.gradle/caches/jars-*/*/ in 1349ms
+2026-12-08T17:52:13.9181141Z Saved cache entry with key gradle-groovy-dsl-v1-87f9fe6cc7aaff29ecb7987913fdb6c0 from /home/runner/.gradle/caches/*/groovy-dsl/*/ in 1344ms
+2026-12-08T17:52:13.9410220Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/bore2/bore2 --files-from manifest.txt --use-compress-program zstdmt
+2026-12-08T17:52:15.0065497Z Sent 891082 of 891082 (100.0%), 1.1 MBs/sec
+2026-12-08T17:52:15.2924584Z Saved cache entry with key gradle-home-v1|Linux-X64|bootstrap[e0818526e623008e0cc38bcdc6037bf1]-b819c882473cc41013aa77761b32aea0df610285 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 1365ms
+2026-12-08T17:52:15.2926047Z ##[endgroup]
+2026-12-08T17:52:15.2932433Z Generating Job Summary
+2026-12-08T17:52:15.2942402Z Completed post-action step
+2026-12-08T17:52:15.3170874Z Post job cleanup.
+2026-12-08T17:52:15.4196478Z (node:4256) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T17:52:15.4197574Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T17:52:15.4330593Z Post job cleanup.
+2026-12-08T17:52:15.5001534Z [command]/usr/bin/git version
+2026-12-08T17:52:15.5031727Z git version 2.56.1
+2026-12-08T17:52:15.5056888Z Temporarily overriding HOME='/home/runner/work/_temp/0b2cdc73-b226-4d0d-9172-4ccbaf7317e4' before making global git config changes
+2026-12-08T17:52:15.5057902Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T17:52:15.5061153Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bore2/bore2
+2026-12-08T17:52:15.5090211Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T17:52:15.5116449Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T17:52:15.5353324Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T17:52:15.5377587Z http.https://github.com/.extraheader
+2026-12-08T17:52:15.5397962Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T17:52:15.5414146Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T17:52:15.5589967Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T17:52:15.5613237Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T17:52:15.5913093Z Cleaning up orphan processes
+2026-12-08T17:52:15.6147836Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/upload-artifact@v4, android-actions/setup-android@v3, gradle/actions/setup-gradle@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

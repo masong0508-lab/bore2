@@ -1,0 +1,863 @@
+{
+  "retrieved_utc": "2026-12-08T18:14:12.349Z",
+  "repo": "masong0508-lab/bore2",
+  "source": "b819c882473cc41013aa77761b32aea0df610285",
+  "tree": "9e8128013bc3a28d3b312774ab9feddb001a64a4",
+  "run": {
+    "id": 48122890804,
+    "name": "build",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 971,
+    "jobs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48122890804/jobs",
+    "logs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48122890804/logs",
+    "workflow_id": 379897518
+  },
+  "jobs": [
+    {
+      "id": 147678002623,
+      "name": "Generated-world map/lot coherence",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48122890804,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify the PS1 SDK heap and render-stack memory gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify native Build Mode hint bounds and controller glyphs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify trait-adjusted taxi affordability and exact payment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify safe household arrival without duplicate or blocked cells",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify far terrain cache and fine/coarse coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify compact rendering cache equivalence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify mutually exclusive terrain cache ownership",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Verify real traffic parking across world-window rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Verify safe shaped garden borders and access gaps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Verify shared river, causeway and courtyard surfaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Verify regional road continuity, usable farm frontage and actual lot access",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Verify terrain editor capacity, edge coordinates and undo",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Verify contextual resident dialogue and bounded activity poses",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Verify classic music rotation and hidden archive indexing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Verify restored dog goals, mastery rewards and pack-card bounds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Reject malformed and cross-pack patches without changing the image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Verify frame ownership and safe cache replacement",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Check that the audit cannot silently pass on bad output",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Verify whole-house LOD hysteresis and moving camera stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Verify shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Verify shared capped roof profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Verify lossless roof cache packing and streaming shifts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Verify compact L-house skyline geometry cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        },
+        {
+          "name": "Verify near/far house footprint edges match generated inclusive walls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32
+        },
+        {
+          "name": "Verify pending-house proxy and prioritized roof handoff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        },
+        {
+          "name": "Verify bounded audio transfers and stop acknowledgements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34
+        },
+        {
+          "name": "Verify physical venue and transport access policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35
+        },
+        {
+          "name": "Verify local venue consequences and same-block contact selection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36
+        },
+        {
+          "name": "Verify 54 distinct contextual arrangements and exact source notes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37
+        },
+        {
+          "name": "Verify living calendar and older music bank fallback",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 38
+        },
+        {
+          "name": "Verify all 96 local activities and completion gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 39
+        },
+        {
+          "name": "Verify contextual music routing and transition stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40
+        },
+        {
+          "name": "Build and audit 10 MiB-plus new calendar score on each format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42
+        },
+        {
+          "name": "Verify shared social activity costs and eligibility",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43
+        },
+        {
+          "name": "Verify everyday goals and aspiration rewards",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44
+        },
+        {
+          "name": "Verify speed-bounded skate chase camera focus",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45
+        },
+        {
+          "name": "Verify actual PS1 and Dreamcast skate braking and rail direction",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46
+        },
+        {
+          "name": "Verify real near/far projections and cached sprites share the camera lens",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47
+        },
+        {
+          "name": "Compare real lot walls, doors, drives and map/far footprints",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48
+        },
+        {
+          "name": "Keep seed-by-seed evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 98
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 99
+        }
+      ]
+    },
+    {
+      "id": 147678003206,
+      "name": "disc",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 48122890804,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Install the PS1 compiler and PSn00bSDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build the disc",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Require room for the SDK heap and render stack on a stock PS1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Memory report (what the game's RAM goes on)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Name the files for release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Upload the base disc (no packs)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Upload the full disc (every pack)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Upload pack KINGDOM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Upload pack ARCADE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Upload pack GOTCHI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Upload pack SUPER",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Upload pack PRISON",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Upload pack PARTY",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Upload pack SPACE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Upload pack DOG",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Upload pack DJ",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Upload pack PARADISE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Upload pack FARM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Upload pack SKYSEA",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16197355582,
+      "name": "BORE2-pack-SKYSEA",
+      "size_in_bytes": 39919,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197355582",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197355582/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:52:06Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:52:06Z",
+      "digest": "sha256:81a5acca7a6333fbe8d82fdc3e7310fe3a19e7d1d5e87c4b89b3f2393e132da2",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16197105382,
+      "name": "BORE2-pack-KINGDOM",
+      "size_in_bytes": 51545,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197105382",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197105382/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:45Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:45Z",
+      "digest": "sha256:5f344471db310c06babf9e9ddbe9f2c6c830121b1efd18f286e96beba2e2a776",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16197021365,
+      "name": "BORE2-pack-PARTY",
+      "size_in_bytes": 4694,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197021365",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197021365/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:52Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:52Z",
+      "digest": "sha256:2a0c8aad7813447d9e9186c13bbae5d81ba63734084f18eb16fdbd7f4d5dab28",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16197021348,
+      "name": "BORE2-pack-GOTCHI",
+      "size_in_bytes": 153809,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197021348",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16197021348/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:48Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:48Z",
+      "digest": "sha256:22eddb968420de02c3c7fc37ec5d41e567b9af06b3dbb8d1876c85adea77f6ca",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196950603,
+      "name": "BORE2-pack-PRISON",
+      "size_in_bytes": 24061,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196950603",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196950603/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:51Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:51Z",
+      "digest": "sha256:7c0c75882262df9566ae7d86bffc81bbc2ac71a27cc20bc91f93548dd3982b65",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196946392,
+      "name": "BORE2-pack-SPACE",
+      "size_in_bytes": 7313,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196946392",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196946392/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:59Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:59Z",
+      "digest": "sha256:26649d587d2de0f3c574f1df2ad65c18bbc3ed95fc14dd178e3e1c63f3d02d56",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196935747,
+      "name": "BORE2-pack-DOG",
+      "size_in_bytes": 6113,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196935747",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196935747/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:52:00Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:52:00Z",
+      "digest": "sha256:9a62abcfc8744578308c4d41550ede9e5d788ee6dbc93332c0515159e858025d",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196661102,
+      "name": "BORE2-pack-ARCADE",
+      "size_in_bytes": 96682,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196661102",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196661102/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:47Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:47Z",
+      "digest": "sha256:deb12faec691f59209dbac5eb818a721f3eb449dcf0aa6479a9268dcab69ed1c",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196376077,
+      "name": "world-coherence-audit",
+      "size_in_bytes": 446,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196376077",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196376077/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:27Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:27Z",
+      "digest": "sha256:596ac01f967436b41c7d6294739eca0ac4bd0298b4860e53dfb673c034bacada",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196366522,
+      "name": "BORE2-pack-DJ",
+      "size_in_bytes": 12319,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196366522",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196366522/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:52:02Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:52:02Z",
+      "digest": "sha256:8db01d3c0b1a82a15570e3bff08bfd5303ed22e8485bfee6d41867c0959d39ac",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16196277433,
+      "name": "neighborhood-content-manifest",
+      "size_in_bytes": 5098,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196277433",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196277433/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:06Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:06Z",
+      "digest": "sha256:9b8936ee683af643f025d554506606b54f62a920109299f931b73c00b2aa72b0",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195809062,
+      "name": "BORE2-pack-SUPER",
+      "size_in_bytes": 18007,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195809062",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195809062/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:50Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:50Z",
+      "digest": "sha256:15351bbba3e6bc3e417f61c7e610a2ef3b12530df6677b1f62e7245efd30b053",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195413210,
+      "name": "BORE2-full",
+      "size_in_bytes": 25093213,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195413210",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195413210/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:44Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:44Z",
+      "digest": "sha256:688e178643cae93ba60e027bc7a9f9da769fd5790bf2ac3beb6bc95ccc4ae8d4",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195389654,
+      "name": "memreport",
+      "size_in_bytes": 1183,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195389654",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195389654/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:35Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:35Z",
+      "digest": "sha256:98879e00344686775814f98fb764318ba153eb6d651647af51140e1578c88370",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195384741,
+      "name": "BORE2-pack-FARM",
+      "size_in_bytes": 9397,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195384741",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195384741/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:52:04Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:52:04Z",
+      "digest": "sha256:e33014d148222ae0d2a898c5f8b987233f59270c15606c5d77ac90b356e92254",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195379741,
+      "name": "BORE2-pack-PARADISE",
+      "size_in_bytes": 7327,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195379741",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195379741/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:52:03Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:52:03Z",
+      "digest": "sha256:f83528b9d7016a4644537a01d331822e6034a5e50932bbfc502cfc43d4f4eeba",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195303331,
+      "name": "BORE2-base",
+      "size_in_bytes": 24677152,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195303331",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195303331/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:41Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:41Z",
+      "digest": "sha256:0b7cf123e32fb861e1ba8423c7cb6e74002f44354a9cda77bddf2e8d26d41af2",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16195223279,
+      "name": "BORE2_release",
+      "size_in_bytes": 50201409,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195223279",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16195223279/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:52:09Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:52:09Z",
+      "digest": "sha256:bf1f0211c48412cd9bb087baa6bc62e39e827f864bbcb948a2245361deab18d6",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    },
+    {
+      "id": 16194424826,
+      "name": "bore2_disc",
+      "size_in_bytes": 27566435,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16194424826",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16194424826/zip",
+      "expired": false,
+      "created_at": "2026-12-08T17:51:38Z",
+      "expires_at": "2027-03-08T17:49:34Z",
+      "updated_at": "2026-12-08T17:51:38Z",
+      "digest": "sha256:e4589e85fcbac1b1d7120d9532470bd50326ea17feb86bca2c715be5b957e72e",
+      "workflow_run": {
+        "id": 48122890804,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+      }
+    }
+  ]
+}

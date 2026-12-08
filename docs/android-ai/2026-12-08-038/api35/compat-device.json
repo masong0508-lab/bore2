@@ -1,0 +1,13 @@
+{
+  "expected_api": "35",
+  "expected_page_size": "16384",
+  "api_raw": "35",
+  "abi": "x86_64",
+  "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+  "page_size_raw": "16384",
+  "page_size_source": "getconf PAGE_SIZE",
+  "api_level": 35,
+  "page_size_bytes": 16384,
+  "runtime_16kb_pages": true,
+  "audio_focus_api": "AudioFocusRequest"
+}

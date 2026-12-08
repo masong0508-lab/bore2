@@ -1,0 +1,89 @@
+{
+  "run": 48115059628,
+  "head_sha": "2b264a104287789487d90c000fe94aacce860650",
+  "tree": "502a248c0f771969335e92d91273acd69ffd0445",
+  "job_id": 147650111477,
+  "job": "bootstrap",
+  "conclusion": "success",
+  "steps": [
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Run actions/setup-java@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Verify mobile life rules and resident geometry (JDK only)",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "Keep residents visible during native scene swaps",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Verify interrupted indoor movement with the production view",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Install pinned Android SDK and NDK",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Assemble playable Android candidate",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Verify the bank inside the APK and render every score",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24
+    },
+    {
+      "name": "Run actions/upload-artifact@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25
+    }
+  ],
+  "artifact": {
+    "id": 16192942381,
+    "name": "BORE2-Android-candidate",
+    "size_in_bytes": 12803749,
+    "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16192942381",
+    "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16192942381/zip",
+    "expired": false,
+    "created_at": "2026-12-08T17:12:58Z",
+    "expires_at": "2027-03-08T17:10:37Z",
+    "updated_at": "2026-12-08T17:12:58Z",
+    "digest": "sha256:d562cc00093aa0ca0e71f5a9057f193ff23e91b84b02a81b37f2637984b57919",
+    "workflow_run": {
+      "id": 48115059628,
+      "repository_id": 1412268369,
+      "head_repository_id": 1412268369,
+      "head_branch": "main",
+      "head_sha": "2b264a104287789487d90c000fe94aacce860650"
+    }
+  }
+}

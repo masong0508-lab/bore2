@@ -1,0 +1,56 @@
+{
+  "source": "b819c882473cc41013aa77761b32aea0df610285",
+  "tree": "9e8128013bc3a28d3b312774ab9feddb001a64a4",
+  "workflow_run_id": 48122890260,
+  "job_id": 147679930595,
+  "status": "success",
+  "render_artifact": {
+    "id": 16196109171,
+    "name": "BORE2-android-render-evidence",
+    "size_in_bytes": 3222837,
+    "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196109171",
+    "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16196109171/zip",
+    "expired": false,
+    "created_at": "2026-12-08T18:13:01Z",
+    "expires_at": "2027-03-08T17:49:34Z",
+    "updated_at": "2026-12-08T18:13:01Z",
+    "digest": "sha256:c2c0587632364dc5e49131402bff9a763f17afc49c9d127d0bbc061cc4c1120b",
+    "workflow_run": {
+      "id": 48122890260,
+      "repository_id": 1412268369,
+      "head_repository_id": 1412268369,
+      "head_branch": "main",
+      "head_sha": "b819c882473cc41013aa77761b32aea0df610285"
+    }
+  },
+  "verified_passes": [
+    {
+      "log_line": 514,
+      "text": "2026-12-08T17:57:07.0739020Z Installed Android continuity PASS: b819c882473cc41013aa77761b32aea0df610285 24b4094e71077d9b15f0946621d8cd724d30283a6e4cf713bfb701b11bcdfaa2"
+    },
+    {
+      "log_line": 608,
+      "text": "2026-12-08T18:10:58.1165366Z Android installed-APK planning PASS: generated doorway [172, 173, 174, 175] and tomorrow meetup 1,1234,27197933,27197932,6,615"
+    },
+    {
+      "log_line": 629,
+      "text": "2026-12-08T18:11:25.6638825Z Android GL failure fallback PASS shader"
+    },
+    {
+      "log_line": 650,
+      "text": "2026-12-08T18:11:53.0029244Z Android GL failure fallback PASS link"
+    },
+    {
+      "log_line": 671,
+      "text": "2026-12-08T18:12:19.9314739Z Android GL failure fallback PASS egl"
+    },
+    {
+      "log_line": 692,
+      "text": "2026-12-08T18:12:58.4216364Z Android GL failure fallback PASS surface"
+    },
+    {
+      "log_line": 728,
+      "text": "2026-12-08T18:13:02.1230414Z Artifact BORE2-android-render-evidence.zip successfully finalized. Artifact ID 16196109171"
+    }
+  ]
+}

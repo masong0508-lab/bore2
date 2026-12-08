@@ -1,0 +1,17 @@
+{
+  "source_commit": "ccf949bd756c37023e1e7bc9fea3e2bf641b2fba",
+  "source_tree": "cc9f3490699b47e61ef4b34e67f5fa9163a0d7f0",
+  "android_run_id": 48120371692,
+  "artifact_id": 16193468788,
+  "artifact_archive_sha256": "e6e0301fbf66ec0adfc7a3da036828f06e303d51c2ad1a219e9af9db27b7c4a4",
+  "apk_sha256": "326174d0c111ea7a6cc536ac9d008509ae9e06c1ed9dd00350e72baa44c5fd90",
+  "apk_bytes": 21863501,
+  "soundtrack": {
+    "count": 126,
+    "archive_count": 74,
+    "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+    "format": "BDM2",
+    "source": "full baseline"
+  },
+  "native_runtime_verified": false
+}

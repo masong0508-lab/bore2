@@ -1,0 +1,9 @@
+--------- beginning of main
+--------- beginning of system
+--------- beginning of kernel
+         1796751728.738  6336  6336 I Bore2AI : continuity-queue-167258621767
+         1796751733.980  6225  6225 D Bore2AI : transit start id=27329001 from=172 to=175 hops=3 path=172,173,174,175
+         1796751734.278  6225  6225 D Bore2AI : transit queued id=27329001 elapsed=297 cell=173 action=-1 target=174
+         1796751734.941  6225  6225 D Bore2AI : transit arrived id=27329001 to=175
+         1796751734.941  6225  6225 D Bore2AI : transit dispatch id=27329001 elapsed=960 cell=175 action=-1 target=174
+         1796751736.409  6225  6225 D Bore2AI : resident goal id=27329001 cell=176 service=2

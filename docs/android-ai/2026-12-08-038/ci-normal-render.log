@@ -1,0 +1,748 @@
+﻿2026-12-08T17:52:22.0675480Z Current runner version: '2.338.2'
+2026-12-08T17:52:22.0711436Z ##[group]Runner Image Provisioner
+2026-12-08T17:52:22.0712797Z Hosted Compute Agent
+2026-12-08T17:52:22.0714126Z Version: 20261111.635
+2026-12-08T17:52:22.0715223Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T17:52:22.0716401Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T17:52:22.0717696Z Worker ID: {e6ace3ae-b92d-4aeb-a903-c7cd46aa6abf}
+2026-12-08T17:52:22.0718943Z Region: centralus
+2026-12-08T17:52:22.0720122Z Cloud: Azure
+2026-12-08T17:52:22.0721045Z ##[endgroup]
+2026-12-08T17:52:22.0724187Z ##[group]Operating System
+2026-12-08T17:52:22.0725317Z Ubuntu
+2026-12-08T17:52:22.0726287Z 24.04.5
+2026-12-08T17:52:22.0727339Z LTS
+2026-12-08T17:52:22.0728269Z ##[endgroup]
+2026-12-08T17:52:22.0729324Z ##[group]Runner Image
+2026-12-08T17:52:22.0730488Z Image: ubuntu-24.04
+2026-12-08T17:52:22.0731608Z Version: 20261129.29.1
+2026-12-08T17:52:22.0734280Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-08T17:52:22.0737722Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-08T17:52:22.0739576Z ##[endgroup]
+2026-12-08T17:52:22.0741917Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T17:52:22.0745344Z Contents: read
+2026-12-08T17:52:22.0746369Z Metadata: read
+2026-12-08T17:52:22.0747508Z Packages: read
+2026-12-08T17:52:22.0748560Z ##[endgroup]
+2026-12-08T17:52:22.0751848Z Secret source: Actions
+2026-12-08T17:52:22.0753775Z Cache mode: write
+2026-12-08T17:52:22.0754953Z Prepare workflow directory
+2026-12-08T17:52:22.1104461Z Prepare all required actions
+2026-12-08T17:52:22.1173622Z Getting action download info
+2026-12-08T17:52:22.4556114Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T17:52:22.6325607Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-08T17:52:23.0369864Z Download action repository 'reactivecircus/android-emulator-runner@v2' (SHA:a421e43855164a8197daf9d8d40fe71c6996bb0d)
+2026-12-08T17:52:23.4940378Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T17:52:23.7275911Z Complete job name: render-qa
+2026-12-08T17:52:23.8217317Z ##[group]Run actions/checkout@v4
+2026-12-08T17:52:23.8218301Z with:
+2026-12-08T17:52:23.8218796Z   repository: masong0508-lab/bore2
+2026-12-08T17:52:23.8223962Z   token: ***
+2026-12-08T17:52:23.8224465Z   ssh-strict: true
+2026-12-08T17:52:23.8224951Z   ssh-user: git
+2026-12-08T17:52:23.8225436Z   persist-credentials: true
+2026-12-08T17:52:23.8225968Z   clean: true
+2026-12-08T17:52:23.8226440Z   sparse-checkout-cone-mode: true
+2026-12-08T17:52:23.8226998Z   fetch-depth: 1
+2026-12-08T17:52:23.8227468Z   fetch-tags: false
+2026-12-08T17:52:23.8227941Z   show-progress: true
+2026-12-08T17:52:23.8228464Z   lfs: false
+2026-12-08T17:52:23.8228926Z   submodules: false
+2026-12-08T17:52:23.8229406Z   set-safe-directory: true
+2026-12-08T17:52:23.8229970Z   allow-unsafe-pr-checkout: false
+2026-12-08T17:52:23.8230871Z ##[endgroup]
+2026-12-08T17:52:24.1717918Z Syncing repository: masong0508-lab/bore2
+2026-12-08T17:52:24.1721530Z ##[group]Getting Git version info
+2026-12-08T17:52:24.1723262Z Working directory is '/home/runner/work/bore2/bore2'
+2026-12-08T17:52:24.1725461Z [command]/usr/bin/git version
+2026-12-08T17:52:24.1925024Z git version 2.56.1
+2026-12-08T17:52:24.1949340Z ##[endgroup]
+2026-12-08T17:52:24.1960068Z Temporarily overriding HOME='/home/runner/work/_temp/7c506dd3-106a-428f-bd9a-7240a5bcf711' before making global git config changes
+2026-12-08T17:52:24.1963692Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T17:52:24.1966342Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bore2/bore2
+2026-12-08T17:52:24.2036713Z Deleting the contents of '/home/runner/work/bore2/bore2'
+2026-12-08T17:52:24.2044221Z ##[group]Initializing the repository
+2026-12-08T17:52:24.2054913Z [command]/usr/bin/git init /home/runner/work/bore2/bore2
+2026-12-08T17:52:24.2195265Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T17:52:24.2197617Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T17:52:24.2199478Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T17:52:24.2201524Z hint: call:
+2026-12-08T17:52:24.2202657Z hint:
+2026-12-08T17:52:24.2204181Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T17:52:24.2205839Z hint:
+2026-12-08T17:52:24.2207537Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T17:52:24.2211259Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T17:52:24.2213564Z hint:
+2026-12-08T17:52:24.2221421Z hint: 	git branch -m <name>
+2026-12-08T17:52:24.2222920Z hint:
+2026-12-08T17:52:24.2224838Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T17:52:24.2227344Z Initialized empty Git repository in /home/runner/work/bore2/bore2/.git/
+2026-12-08T17:52:24.2231176Z [command]/usr/bin/git remote add origin https://github.com/masong0508-lab/bore2
+2026-12-08T17:52:24.2303303Z ##[endgroup]
+2026-12-08T17:52:24.2305402Z ##[group]Disabling automatic garbage collection
+2026-12-08T17:52:24.2308276Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T17:52:24.2358358Z ##[endgroup]
+2026-12-08T17:52:24.2360456Z ##[group]Setting up auth
+2026-12-08T17:52:24.2368710Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T17:52:24.2461311Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T17:52:24.3101162Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T17:52:24.3151438Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T17:52:24.3502083Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T17:52:24.3559493Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T17:52:24.3837358Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T17:52:24.3893208Z ##[endgroup]
+2026-12-08T17:52:24.3894863Z ##[group]Fetching the repository
+2026-12-08T17:52:24.3909239Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b819c882473cc41013aa77761b32aea0df610285:refs/remotes/origin/main
+2026-12-08T17:52:31.0830080Z From https://github.com/masong0508-lab/bore2
+2026-12-08T17:52:31.0832040Z  * [new ref]         b819c882473cc41013aa77761b32aea0df610285 -> origin/main
+2026-12-08T17:52:31.0836671Z ##[endgroup]
+2026-12-08T17:52:31.0838498Z ##[group]Determining the checkout info
+2026-12-08T17:52:31.0840066Z ##[endgroup]
+2026-12-08T17:52:31.0845010Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T17:52:31.0926461Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T17:52:31.0970062Z ##[group]Checking out the ref
+2026-12-08T17:52:31.0975630Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T17:52:31.9122108Z Switched to a new branch 'main'
+2026-12-08T17:52:31.9223222Z branch 'main' set up to track 'origin/main'.
+2026-12-08T17:52:31.9253797Z ##[endgroup]
+2026-12-08T17:52:31.9311640Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T17:52:31.9347426Z b819c882473cc41013aa77761b32aea0df610285
+2026-12-08T17:52:31.9620431Z ##[group]Run actions/download-artifact@v4
+2026-12-08T17:52:31.9620795Z with:
+2026-12-08T17:52:31.9621008Z   name: BORE2-Android-candidate
+2026-12-08T17:52:31.9621531Z   path: /tmp/bore-apk
+2026-12-08T17:52:31.9621766Z   merge-multiple: false
+2026-12-08T17:52:31.9622024Z   repository: masong0508-lab/bore2
+2026-12-08T17:52:31.9622288Z   run-id: 48122890260
+2026-12-08T17:52:31.9622497Z ##[endgroup]
+2026-12-08T17:52:32.1335450Z Downloading single artifact
+2026-12-08T17:52:32.1554489Z (node:2341) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T17:52:32.3551805Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T17:52:32.3566470Z Preparing to download the following artifacts:
+2026-12-08T17:52:32.3567822Z - BORE2-Android-candidate (ID: 16195128406, Size: 12803751, Expected Digest: sha256:614eaa03835dc731002c00d8fc351109a39c81a15d0d2cecbe7b6c5f0b695bc1)
+2026-12-08T17:52:32.5684956Z Redirecting to blob download url: https://productionresultssa7.blob.core.windows.net/actions-results/c991ddea-57bc-84ba-8fa3-0358a4fe48e2/workflow-job-run-cd8d3d64-32d3-51e6-9e10-8da16af2c6ef/artifacts/1f26cdfd7c387fd346307e1eeb56fdc38d4683a55ef32db8ea8151167abb7f97.zip
+2026-12-08T17:52:32.5686319Z Starting download of artifact to: /tmp/bore-apk
+2026-12-08T17:52:32.7847310Z (node:2341) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-08T17:52:33.5050226Z SHA256 digest of downloaded artifact is 614eaa03835dc731002c00d8fc351109a39c81a15d0d2cecbe7b6c5f0b695bc1
+2026-12-08T17:52:33.5051145Z Artifact download completed successfully.
+2026-12-08T17:52:33.5051578Z Total of 1 artifact(s) downloaded
+2026-12-08T17:52:33.5055818Z Download artifact has finished successfully
+2026-12-08T17:52:33.5252150Z ##[group]Run echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+2026-12-08T17:52:33.5253514Z [36;1mecho 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules[0m
+2026-12-08T17:52:33.5254203Z [36;1msudo udevadm control --reload-rules[0m
+2026-12-08T17:52:33.5254571Z [36;1msudo udevadm trigger --name-match=kvm[0m
+2026-12-08T17:52:33.5254910Z [36;1msudo apt-get update[0m
+2026-12-08T17:52:33.5255240Z [36;1msudo apt-get install -y python3-pil[0m
+2026-12-08T17:52:33.5304867Z shell: /usr/bin/bash -e {0}
+2026-12-08T17:52:33.5305211Z ##[endgroup]
+2026-12-08T17:52:33.5480848Z KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+2026-12-08T17:52:33.6644548Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-08T17:52:33.7999588Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-08T17:52:33.8016031Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-08T17:52:33.8040887Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-08T17:52:33.8061116Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-08T17:52:33.9260455Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+2026-12-08T17:52:33.9397533Z Get:14 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-08T17:52:33.9403733Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+2026-12-08T17:52:33.9422048Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+2026-12-08T17:52:33.9497991Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+2026-12-08T17:52:33.9517694Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+2026-12-08T17:52:33.9607599Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+2026-12-08T17:52:33.9635305Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-08T17:52:33.9644733Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+2026-12-08T17:52:33.9895656Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-08T17:52:34.0474600Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1307 kB]
+2026-12-08T17:52:34.0936704Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [257 kB]
+2026-12-08T17:52:34.0974249Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1287 kB]
+2026-12-08T17:52:34.1044327Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [273 kB]
+2026-12-08T17:52:34.1055460Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+2026-12-08T17:52:34.1184866Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+2026-12-08T17:52:34.1187704Z Get:24 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [911 kB]
+2026-12-08T17:52:34.1189126Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-08T17:52:34.1196845Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-08T17:52:34.1327266Z Get:25 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [833 kB]
+2026-12-08T17:52:39.2779991Z Fetched 14.4 MB in 2s (9584 kB/s)
+2026-12-08T17:52:40.7984956Z Reading package lists...
+2026-12-08T17:52:40.8404218Z Reading package lists...
+2026-12-08T17:52:41.1374961Z Building dependency tree...
+2026-12-08T17:52:41.1382309Z Reading state information...
+2026-12-08T17:52:41.2996222Z The following additional packages will be installed:
+2026-12-08T17:52:41.3000516Z   libimagequant0 libraqm0 python3-olefile
+2026-12-08T17:52:41.3006740Z Suggested packages:
+2026-12-08T17:52:41.3007177Z   python-pil-doc
+2026-12-08T17:52:41.3216620Z The following NEW packages will be installed:
+2026-12-08T17:52:41.3222188Z   libimagequant0 libraqm0 python3-olefile python3-pil
+2026-12-08T17:52:41.3433170Z 0 upgraded, 4 newly installed, 0 to remove and 74 not upgraded.
+2026-12-08T17:52:41.3433975Z Need to get 541 kB of archives.
+2026-12-08T17:52:41.3434626Z After this operation, 2106 kB of additional disk space will be used.
+2026-12-08T17:52:41.3435465Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-08T17:52:41.3623624Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libimagequant0 amd64 2.18.0-1build1 [36.3 kB]
+2026-12-08T17:52:41.3645013Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 libraqm0 amd64 0.10.1-1build1 [15.0 kB]
+2026-12-08T17:52:41.3663932Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 python3-olefile all 0.46-3 [33.8 kB]
+2026-12-08T17:52:41.3684386Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 python3-pil amd64 10.2.0-1ubuntu1.5 [456 kB]
+2026-12-08T17:52:41.6784239Z Fetched 541 kB in 0s (9209 kB/s)
+2026-12-08T17:52:41.7044565Z Selecting previously unselected package libimagequant0:amd64.
+2026-12-08T17:52:41.7328142Z (Reading database ... 
+2026-12-08T17:52:41.7328964Z (Reading database ... 5%
+2026-12-08T17:52:41.7329749Z (Reading database ... 10%
+2026-12-08T17:52:41.7330422Z (Reading database ... 15%
+2026-12-08T17:52:41.7330874Z (Reading database ... 20%
+2026-12-08T17:52:41.7331197Z (Reading database ... 25%
+2026-12-08T17:52:41.7331517Z (Reading database ... 30%
+2026-12-08T17:52:41.7331838Z (Reading database ... 35%
+2026-12-08T17:52:41.7332160Z (Reading database ... 40%
+2026-12-08T17:52:41.7332476Z (Reading database ... 45%
+2026-12-08T17:52:41.7332790Z (Reading database ... 50%
+2026-12-08T17:52:41.7393639Z (Reading database ... 55%
+2026-12-08T17:52:41.8709098Z (Reading database ... 60%
+2026-12-08T17:52:41.9733747Z (Reading database ... 65%
+2026-12-08T17:52:42.1353768Z (Reading database ... 70%
+2026-12-08T17:52:42.3653889Z (Reading database ... 75%
+2026-12-08T17:52:42.4850215Z (Reading database ... 80%
+2026-12-08T17:52:42.6055587Z (Reading database ... 85%
+2026-12-08T17:52:42.7284885Z (Reading database ... 90%
+2026-12-08T17:52:42.9151671Z (Reading database ... 95%
+2026-12-08T17:52:42.9152284Z (Reading database ... 100%
+2026-12-08T17:52:42.9153259Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-08T17:52:42.9200981Z Preparing to unpack .../libimagequant0_2.18.0-1build1_amd64.deb ...
+2026-12-08T17:52:42.9240978Z Unpacking libimagequant0:amd64 (2.18.0-1build1) ...
+2026-12-08T17:52:42.9505247Z Selecting previously unselected package libraqm0:amd64.
+2026-12-08T17:52:42.9648896Z Preparing to unpack .../libraqm0_0.10.1-1build1_amd64.deb ...
+2026-12-08T17:52:42.9658533Z Unpacking libraqm0:amd64 (0.10.1-1build1) ...
+2026-12-08T17:52:42.9901664Z Selecting previously unselected package python3-olefile.
+2026-12-08T17:52:43.0046310Z Preparing to unpack .../python3-olefile_0.46-3_all.deb ...
+2026-12-08T17:52:43.0055078Z Unpacking python3-olefile (0.46-3) ...
+2026-12-08T17:52:43.0327356Z Selecting previously unselected package python3-pil:amd64.
+2026-12-08T17:52:43.0471478Z Preparing to unpack .../python3-pil_10.2.0-1ubuntu1.5_amd64.deb ...
+2026-12-08T17:52:43.0480923Z Unpacking python3-pil:amd64 (10.2.0-1ubuntu1.5) ...
+2026-12-08T17:52:43.1146542Z Setting up python3-olefile (0.46-3) ...
+2026-12-08T17:52:43.2342512Z Setting up libraqm0:amd64 (0.10.1-1build1) ...
+2026-12-08T17:52:43.2365151Z Setting up libimagequant0:amd64 (2.18.0-1build1) ...
+2026-12-08T17:52:43.2387765Z Setting up python3-pil:amd64 (10.2.0-1ubuntu1.5) ...
+2026-12-08T17:52:43.5149758Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-08T17:52:44.2583374Z 
+2026-12-08T17:52:44.2583930Z Running kernel seems to be up-to-date.
+2026-12-08T17:52:44.2584256Z 
+2026-12-08T17:52:44.2584905Z No services need to be restarted.
+2026-12-08T17:52:44.2585181Z 
+2026-12-08T17:52:44.2585328Z No containers need to be restarted.
+2026-12-08T17:52:44.2585586Z 
+2026-12-08T17:52:44.2585763Z No user sessions are running outdated binaries.
+2026-12-08T17:52:44.2586086Z 
+2026-12-08T17:52:44.2586376Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-08T17:52:45.4777532Z ##[group]Run reactivecircus/android-emulator-runner@v2
+2026-12-08T17:52:45.4777904Z with:
+2026-12-08T17:52:45.4778106Z   api-level: 30
+2026-12-08T17:52:45.4778327Z   target: google_apis
+2026-12-08T17:52:45.4778545Z   arch: x86_64
+2026-12-08T17:52:45.4778752Z   disable-animations: true
+2026-12-08T17:52:45.4779183Z   emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+2026-12-08T17:52:45.4781585Z   script: adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_backup.py && /usr/bin/python3 ports/android/test/emulator_activity_wait.py && /usr/bin/python3 ports/android/test/emulator_visual.py && /usr/bin/python3 ports/android/test/emulator_life.py && /usr/bin/python3 ports/android/test/emulator_music.py && /usr/bin/python3 ports/android/test/emulator_ai.py && /usr/bin/python3 ports/android/test/emulator_ai_planning.py && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
+2026-12-08T17:52:45.4783941Z   cores: 2
+2026-12-08T17:52:45.4784137Z   avd-name: test
+2026-12-08T17:52:45.4784350Z   force-avd-creation: true
+2026-12-08T17:52:45.4784598Z   emulator-boot-timeout: 600
+2026-12-08T17:52:45.4784839Z   emulator-port: 5554
+2026-12-08T17:52:45.4785075Z   disable-spellchecker: false
+2026-12-08T17:52:45.4785324Z   disable-linux-hw-accel: auto
+2026-12-08T17:52:45.4785571Z   enable-hw-keyboard: false
+2026-12-08T17:52:45.4785800Z   channel: stable
+2026-12-08T17:52:45.4786006Z ##[endgroup]
+2026-12-08T17:52:45.5375280Z ##[group]Configure emulator
+2026-12-08T17:52:45.5377935Z API level: 30
+2026-12-08T17:52:45.5378389Z System image API level: 30
+2026-12-08T17:52:45.5378863Z target: google_apis
+2026-12-08T17:52:45.5379442Z CPU architecture: x86_64
+2026-12-08T17:52:45.5379972Z Hardware profile: 
+2026-12-08T17:52:45.5380864Z Cores: 2
+2026-12-08T17:52:45.5381234Z RAM size: 
+2026-12-08T17:52:45.5381612Z Heap size: 
+2026-12-08T17:52:45.5382021Z SD card path or size: 
+2026-12-08T17:52:45.5383543Z Disk size: 
+2026-12-08T17:52:45.5393943Z AVD name: test
+2026-12-08T17:52:45.5394450Z force avd creation: true
+2026-12-08T17:52:45.5394994Z Emulator boot timeout: 600
+2026-12-08T17:52:45.5395335Z emulator port: 5554
+2026-12-08T17:52:45.5396288Z emulator options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+2026-12-08T17:52:45.5396962Z disable animations: true
+2026-12-08T17:52:45.5397312Z disable spellchecker: false
+2026-12-08T17:52:45.5397770Z disable Linux hardware acceleration: false
+2026-12-08T17:52:45.5398190Z enable hardware keyboard: false
+2026-12-08T17:52:45.5398532Z Channel: 0 (stable)
+2026-12-08T17:52:45.5398824Z Script:
+2026-12-08T17:52:45.5402029Z adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_backup.py && /usr/bin/python3 ports/android/test/emulator_activity_wait.py && /usr/bin/python3 ports/android/test/emulator_visual.py && /usr/bin/python3 ports/android/test/emulator_life.py && /usr/bin/python3 ports/android/test/emulator_music.py && /usr/bin/python3 ports/android/test/emulator_ai.py && /usr/bin/python3 ports/android/test/emulator_ai_planning.py && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
+2026-12-08T17:52:45.5405531Z Pre emulator launch script:
+2026-12-08T17:52:45.5406101Z ##[endgroup]
+2026-12-08T17:52:45.5406547Z ##[group]Install Android SDK
+2026-12-08T17:52:45.5694759Z [command]/usr/bin/sh -c \yes | sdkmanager --licenses > /dev/null
+2026-12-08T17:52:53.8857892Z Installing latest build tools, platform tools, and platform.
+2026-12-08T17:52:53.8875211Z [command]/usr/bin/sh -c \sdkmanager --install 'build-tools;37.0.0' platform-tools 'platforms;android-30'> /dev/null
+2026-12-08T17:53:00.9600610Z Installing latest emulator.
+2026-12-08T17:53:00.9612701Z [command]/usr/bin/sh -c \sdkmanager --install emulator --channel=0 > /dev/null
+2026-12-08T17:53:08.4952866Z Installing system images.
+2026-12-08T17:53:08.4966517Z [command]/usr/bin/sh -c \sdkmanager --install 'system-images;android-30;google_apis;x86_64' --channel=0 > /dev/null
+2026-12-08T17:53:41.3750427Z ##[endgroup]
+2026-12-08T17:53:41.3750996Z ##[group]Create AVD
+2026-12-08T17:53:41.3751277Z Creating AVD.
+2026-12-08T17:53:41.3766370Z [command]/usr/bin/sh -c \echo no | avdmanager create avd --force -n test --package 'system-images;android-30;google_apis;x86_64'
+2026-12-08T17:53:42.2264458Z Loading local repository...                                                     
+2026-12-08T17:53:42.2277826Z [=========                              ] 25% Loading local repository...       
+2026-12-08T17:53:42.2278405Z [=========                              ] 25% Fetch remote repository...        
+2026-12-08T17:53:42.2279140Z [=======================================] 100% Fetch remote repository...       
+2026-12-08T17:53:42.6041813Z Auto-selecting single ABI x86_64
+2026-12-08T17:53:42.6828993Z Do you wish to create a custom hardware profile? [no] [command]/usr/bin/sh -c \printf 'hw.cpu.ncore=2\n' >> /home/runner/.android/avd/test.avd/config.ini
+2026-12-08T17:53:42.6857018Z ##[endgroup]
+2026-12-08T17:53:42.6859738Z ##[group]Launch Emulator
+2026-12-08T17:53:42.6860197Z Starting emulator.
+2026-12-08T17:53:42.6875111Z [command]/usr/bin/sh -c \/usr/local/lib/android/sdk/emulator/emulator -port 5554 -avd test -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
+2026-12-08T17:53:42.7013174Z INFO         | Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+2026-12-08T17:53:42.7013988Z INFO         | Graphics backend: gfxstream
+2026-12-08T17:53:42.7014677Z INFO         | Found systemPath /usr/local/lib/android/sdk/system-images/android-30/google_apis/x86_64/
+2026-12-08T17:53:42.8809378Z INFO         | Saving last run QEMU version for the AVD to 2
+2026-12-08T17:53:42.8810714Z WARNING      | Please update the emulator to one that supports the feature(s): Vulkan
+2026-12-08T17:53:42.8811378Z INFO         | Increasing RAM size to 2048MB
+2026-12-08T17:53:42.8811857Z ##############################################################################
+2026-12-08T17:53:42.8812422Z ##                        WARNING - ACTION REQUIRED                         ##
+2026-12-08T17:53:42.8813340Z ##  Consider using the '-metrics-collection' flag to help improve the       ##
+2026-12-08T17:53:42.8814123Z ##  emulator by sending anonymized usage data. Or use the '-no-metrics'     ##
+2026-12-08T17:53:42.8814877Z ##  flag to bypass this warning and turn off the metrics collection.        ##
+2026-12-08T17:53:42.8815620Z ##  In a future release this warning will turn into a one-time blocking     ##
+2026-12-08T17:53:42.8816377Z ##  prompt to ask for explicit user input regarding metrics collection.     ##
+2026-12-08T17:53:42.8817013Z ##                                                                          ##
+2026-12-08T17:53:42.8817689Z ##  Please see '-help-metrics-collection' for more details. You can use     ##
+2026-12-08T17:53:42.8818465Z ##  '-metrics-to-file' or '-metrics-to-console' flags to see what type of   ##
+2026-12-08T17:53:42.8819227Z ##  data is being collected by emulator as part of usage statistics.        ##
+2026-12-08T17:53:42.8819879Z ##############################################################################
+2026-12-08T17:53:42.8820401Z INFO         | Guest GLES Driver: Auto (ext controls)
+2026-12-08T17:53:42.8821118Z INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+2026-12-08T17:53:42.8821846Z INFO         | Checking system compatibility:
+2026-12-08T17:53:42.8822349Z INFO         |   Checking: hasSufficientDiskSpace
+2026-12-08T17:53:42.8822918Z INFO         |      Ok: Disk space requirements to run avd: `test` are met
+2026-12-08T17:53:42.8823666Z INFO         |   Checking: hasSufficientHwGpu
+2026-12-08T17:53:42.8824222Z INFO         |      Ok: Hardware GPU compatibility checks are not required
+2026-12-08T17:53:42.8825062Z INFO         |   Checking: hasSufficientSystem
+2026-12-08T17:53:42.8825638Z INFO         |      Ok: System requirements to run avd: `test` are met
+2026-12-08T17:53:42.8826971Z WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
+2026-12-08T17:53:42.8828341Z WARNING      | FeatureControl is requesting a non existing feature.
+2026-12-08T17:53:43.1644472Z ERROR        | Unable to connect to adb daemon on port: 5037
+2026-12-08T17:53:43.1646339Z INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 3169
+2026-12-08T17:53:43.1647819Z INFO         | Initializing gfxstream backend
+2026-12-08T17:53:43.1661999Z INFO         | startOpenglesRendererImpl: gpu info
+2026-12-08T17:53:43.1662543Z INFO         | 
+2026-12-08T17:53:43.1668363Z INFO         | initIcdPaths: ICD set to 'swiftshader', using Swiftshader ICD
+2026-12-08T17:53:43.1670068Z INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/vk_swiftshader_icd.json
+2026-12-08T17:53:43.1678609Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]
+2026-12-08T17:53:43.1680417Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
+2026-12-08T17:53:43.1681839Z INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
+2026-12-08T17:53:43.1683178Z INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
+2026-12-08T17:53:43.1727354Z INFO         | Selecting Vulkan device: SwiftShader Device (Subzero), Version: 1.3.0
+2026-12-08T17:53:43.1728686Z INFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation
+2026-12-08T17:53:43.2433591Z INFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion
+2026-12-08T17:53:43.2466845Z INFO         | SharedLibrary::open for [libX11]
+2026-12-08T17:53:43.2470053Z WARNING      | Could not open libX11.so, try libX11.so.6
+2026-12-08T17:53:43.2470889Z INFO         | SharedLibrary::open for [libX11.so.6]
+2026-12-08T17:53:43.2471486Z INFO         | SharedLibrary::open for [libX11-xcb]
+2026-12-08T17:53:43.2472075Z WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
+2026-12-08T17:53:43.2472627Z INFO         | SharedLibrary::open for [libX11-xcb.so.1]
+2026-12-08T17:53:43.2488076Z INFO         | queryConfigs: Host EGL config 0x10 was not added
+2026-12-08T17:53:43.2489245Z INFO         | queryConfigs: Host EGL config 0x11 was not added
+2026-12-08T17:53:43.2514452Z INFO         | queryConfigs: Host EGL config 0x12 was not added
+2026-12-08T17:53:43.2515424Z INFO         | queryConfigs: Host EGL config 0x13 was not added
+2026-12-08T17:53:43.2516253Z INFO         | queryConfigs: Host EGL config 0x14 was not added
+2026-12-08T17:53:43.2517030Z INFO         | queryConfigs: Host EGL config 0x15 was not added
+2026-12-08T17:53:43.2517740Z INFO         | queryConfigs: Host EGL config 0x17 was not added
+2026-12-08T17:53:43.2518420Z INFO         | queryConfigs: Host EGL config 0x18 was not added
+2026-12-08T17:53:43.2519080Z INFO         | queryConfigs: Host EGL config 0x19 was not added
+2026-12-08T17:53:43.2519707Z INFO         | queryConfigs: Host EGL config 0x1a was not added
+2026-12-08T17:53:43.2520329Z INFO         | queryConfigs: Host EGL config 0x1b was not added
+2026-12-08T17:53:43.2520952Z INFO         | queryConfigs: Host EGL config 0x1c was not added
+2026-12-08T17:53:43.2521568Z INFO         | queryConfigs: Host EGL config 0x1d was not added
+2026-12-08T17:53:43.2522196Z INFO         | queryConfigs: Host EGL config 0x1e was not added
+2026-12-08T17:53:43.2522809Z INFO         | queryConfigs: Host EGL config 0x1f was not added
+2026-12-08T17:53:43.2523718Z INFO         | queryConfigs: Host EGL config 0x21 was not added
+2026-12-08T17:53:43.2524790Z INFO         | queryConfigs: Host EGL config 0x22 was not added
+2026-12-08T17:53:43.2525425Z INFO         | queryConfigs: Host EGL config 0x23 was not added
+2026-12-08T17:53:43.2526075Z INFO         | queryConfigs: Host EGL config 0x24 was not added
+2026-12-08T17:53:43.2526725Z INFO         | queryConfigs: Host EGL config 0x25 was not added
+2026-12-08T17:53:43.2527354Z INFO         | queryConfigs: Host EGL config 0x26 was not added
+2026-12-08T17:53:43.2527953Z INFO         | queryConfigs: Host EGL config 0x27 was not added
+2026-12-08T17:53:43.2528574Z INFO         | queryConfigs: Host EGL config 0x28 was not added
+2026-12-08T17:53:43.2529168Z INFO         | queryConfigs: Host EGL config 0x29 was not added
+2026-12-08T17:53:43.2529782Z INFO         | queryConfigs: Host EGL config 0x2a was not added
+2026-12-08T17:53:43.2530388Z INFO         | queryConfigs: Host EGL config 0x2b was not added
+2026-12-08T17:53:43.2531023Z INFO         | queryConfigs: Host EGL config 0x2c was not added
+2026-12-08T17:53:43.2531646Z INFO         | queryConfigs: Host EGL config 0x2d was not added
+2026-12-08T17:53:43.2532249Z INFO         | queryConfigs: Host EGL config 0x2e was not added
+2026-12-08T17:53:43.2532847Z INFO         | queryConfigs: Host EGL config 0x2f was not added
+2026-12-08T17:53:43.2533684Z INFO         | queryConfigs: Host EGL config 0x30 was not added
+2026-12-08T17:53:43.2534316Z INFO         | queryConfigs: Host EGL config 0x31 was not added
+2026-12-08T17:53:43.2534935Z INFO         | queryConfigs: Host EGL config 0x32 was not added
+2026-12-08T17:53:43.2535563Z INFO         | queryConfigs: Host EGL config 0x33 was not added
+2026-12-08T17:53:43.2536197Z INFO         | queryConfigs: Host EGL config 0x35 was not added
+2026-12-08T17:53:43.2536823Z INFO         | queryConfigs: Host EGL config 0x36 was not added
+2026-12-08T17:53:43.2537442Z INFO         | queryConfigs: Host EGL config 0x37 was not added
+2026-12-08T17:53:43.2538393Z INFO         | queryConfigs: Host EGL config 0x38 was not added
+2026-12-08T17:53:43.2539036Z INFO         | queryConfigs: Host EGL config 0x39 was not added
+2026-12-08T17:53:43.2539665Z INFO         | queryConfigs: Host EGL config 0x3a was not added
+2026-12-08T17:53:43.2540251Z INFO         | queryConfigs: Host EGL config 0x3b was not added
+2026-12-08T17:53:43.2540861Z INFO         | queryConfigs: Host EGL config 0x3c was not added
+2026-12-08T17:53:43.2541458Z INFO         | queryConfigs: Host EGL config 0x3d was not added
+2026-12-08T17:53:43.2542074Z INFO         | queryConfigs: Host EGL config 0x3f was not added
+2026-12-08T17:53:43.2542707Z INFO         | queryConfigs: Host EGL config 0x40 was not added
+2026-12-08T17:53:43.2543583Z INFO         | queryConfigs: Host EGL config 0x41 was not added
+2026-12-08T17:53:43.2544211Z INFO         | queryConfigs: Host EGL config 0x42 was not added
+2026-12-08T17:53:43.2544848Z INFO         | queryConfigs: Host EGL config 0x43 was not added
+2026-12-08T17:53:43.2545492Z INFO         | queryConfigs: Host EGL config 0x44 was not added
+2026-12-08T17:53:43.2546130Z INFO         | queryConfigs: Host EGL config 0x45 was not added
+2026-12-08T17:53:43.2546757Z INFO         | queryConfigs: Host EGL config 0x46 was not added
+2026-12-08T17:53:43.2547382Z INFO         | queryConfigs: Host EGL config 0x47 was not added
+2026-12-08T17:53:43.2548012Z INFO         | queryConfigs: Host EGL config 0x48 was not added
+2026-12-08T17:53:43.2548635Z INFO         | queryConfigs: Host EGL config 0x49 was not added
+2026-12-08T17:53:43.2549256Z INFO         | queryConfigs: Host EGL config 0x4a was not added
+2026-12-08T17:53:43.2549883Z INFO         | queryConfigs: Host EGL config 0x4b was not added
+2026-12-08T17:53:43.2550512Z INFO         | queryConfigs: Host EGL config 0x1 was not added
+2026-12-08T17:53:43.2551291Z INFO         | queryConfigs: Host EGL config 0x2 was not added
+2026-12-08T17:53:43.2551897Z INFO         | queryConfigs: Host EGL config 0x3 was not added
+2026-12-08T17:53:43.2552511Z INFO         | queryConfigs: Host EGL config 0x5 was not added
+2026-12-08T17:53:43.2553593Z INFO         | queryConfigs: Host EGL config 0x6 was not added
+2026-12-08T17:53:43.2554213Z INFO         | queryConfigs: Host EGL config 0x7 was not added
+2026-12-08T17:53:43.2554811Z INFO         | queryConfigs: Host EGL config 0x8 was not added
+2026-12-08T17:53:43.2555409Z INFO         | queryConfigs: Host EGL config 0xa was not added
+2026-12-08T17:53:43.2556022Z INFO         | queryConfigs: Host EGL config 0xb was not added
+2026-12-08T17:53:43.2556625Z INFO         | queryConfigs: Host EGL config 0xc was not added
+2026-12-08T17:53:43.2557219Z INFO         | queryConfigs: Host EGL config 0xd was not added
+2026-12-08T17:53:43.2557816Z INFO         | queryConfigs: Host EGL config 0xe was not added
+2026-12-08T17:53:43.2558423Z INFO         | queryConfigs: Host EGL config 0xf was not added
+2026-12-08T17:53:43.2577094Z INFO         | Initializing VkEmulation features:
+2026-12-08T17:53:43.2577671Z INFO         |     glInteropSupported: false
+2026-12-08T17:53:43.2578233Z INFO         |     useDeferredCommands: true
+2026-12-08T17:53:43.2578791Z INFO         |     createResourceWithRequirements: true
+2026-12-08T17:53:43.2579363Z INFO         |     useVulkanComposition: false
+2026-12-08T17:53:43.2579889Z INFO         |     useVulkanNativeSwapchain: false
+2026-12-08T17:53:43.2580407Z INFO         |     enable guestRenderDoc: false
+2026-12-08T17:53:43.2580922Z INFO         |     enable Ycbcr emulation: false
+2026-12-08T17:53:43.2581425Z INFO         |     guestVulkanOnly: false
+2026-12-08T17:53:43.2581919Z INFO         |     useDedicatedAllocations: false
+2026-12-08T17:53:43.2582462Z INFO         |     guestVulkanMaxApiVersion: 1.3.0
+2026-12-08T17:53:43.2583256Z INFO         |     enableProtectedMemoryEmulation: false
+2026-12-08T17:53:43.2585205Z INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
+2026-12-08T17:53:43.2587405Z INFO         | Graphics Adapter Vendor Google (Google Inc.)
+2026-12-08T17:53:43.2588267Z INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
+2026-12-08T17:53:43.2589041Z INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+2026-12-08T17:53:43.2592086Z INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+2026-12-08T17:53:43.2595779Z INFO         | Graphics Device Extensions N/A
+2026-12-08T17:53:43.2596339Z INFO         | Disabling sparse binding feature support
+2026-12-08T17:53:43.2673623Z INFO         | Userspace boot properties:
+2026-12-08T17:53:43.2674110Z INFO         |   android.bootanim=0
+2026-12-08T17:53:43.2674405Z INFO         |   android.qemud=1
+2026-12-08T17:53:43.2674816Z INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
+2026-12-08T17:53:43.2675287Z INFO         |   androidboot.hardware=ranchu
+2026-12-08T17:53:43.2675628Z INFO         |   androidboot.hardware.vulkan=ranchu
+2026-12-08T17:53:43.2675985Z INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+2026-12-08T17:53:43.2676528Z INFO         |   androidboot.vbmeta.digest=fe75c2a5d8acc56679b9ff248d9bbb4830bcd72c5bca68461d9e9de20914a4e1
+2026-12-08T17:53:43.2677064Z INFO         |   androidboot.vbmeta.hash_alg=sha256
+2026-12-08T17:53:43.2677384Z INFO         |   androidboot.vbmeta.size=6144
+2026-12-08T17:53:43.2677698Z INFO         |   qemu=1
+2026-12-08T17:53:43.2677929Z INFO         |   qemu.avd_name=test
+2026-12-08T17:53:43.2678465Z INFO         |   qemu.camera_hq_edge_processing=0
+2026-12-08T17:53:43.2678800Z INFO         |   qemu.camera_protocol_ver=1
+2026-12-08T17:53:43.2679105Z INFO         |   qemu.dalvik.vm.heapsize=512m
+2026-12-08T17:53:43.2679403Z INFO         |   qemu.encrypt=1
+2026-12-08T17:53:43.2679659Z INFO         |   qemu.gles=1
+2026-12-08T17:53:43.2679921Z INFO         |   qemu.gltransport=pipe
+2026-12-08T17:53:43.2680241Z INFO         |   qemu.gltransport.drawFlushInterval=800
+2026-12-08T17:53:43.2680565Z INFO         |   qemu.hwcodec.avcdec=2
+2026-12-08T17:53:43.2680840Z INFO         |   qemu.hwcodec.hevcdec=2
+2026-12-08T17:53:43.2681145Z INFO         |   qemu.hwcodec.vpxdec=2
+2026-12-08T17:53:43.2681442Z INFO         |   qemu.opengles.version=196608
+2026-12-08T17:53:43.2681799Z INFO         |   qemu.settings.system.screen_off_timeout=2147483647
+2026-12-08T17:53:43.2682160Z INFO         |   qemu.skin=320x640
+2026-12-08T17:53:43.2682430Z INFO         |   qemu.uirenderer=skiagl
+2026-12-08T17:53:43.2682706Z INFO         |   qemu.virtiowifi=1
+2026-12-08T17:53:43.2682954Z INFO         |   qemu.vsync=60
+2026-12-08T17:53:43.2950406Z WARNING: cannnot unmap ptr 0x7f5009601000 as it is in the protected range from 0x7f4f89600000 to 0x7f5009800000
+2026-12-08T17:53:43.3172897Z INFO         | Monitoring duration of emulator setup.
+2026-12-08T17:53:44.3785353Z INFO         | Successfully initialized netsim WiFi
+2026-12-08T17:53:44.3832734Z INFO         | Setting display: 0 configuration to: 320x640, dpi: 160x160 
+2026-12-08T17:53:44.3833633Z INFO         | setDisplayActiveConfig: id:0, 320x640
+2026-12-08T17:53:44.3834450Z INFO         | emulatorSetupEnvironment: Environment scene is not required
+2026-12-08T17:53:44.3904969Z USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+2026-12-08T17:53:44.3906360Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-12-08T17:53:44.5863749Z WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+2026-12-08T17:53:52.6940800Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:53:52.6974237Z * daemon not running; starting now at tcp:5037
+2026-12-08T17:53:52.8207314Z * daemon started successfully
+2026-12-08T17:53:52.8217590Z adb: device offline
+2026-12-08T17:53:52.8225204Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-08T17:53:54.8265034Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:53:54.8299849Z adb: device offline
+2026-12-08T17:53:54.8306108Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-08T17:53:56.8342594Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:53:56.8378958Z adb: device offline
+2026-12-08T17:53:56.8385047Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-08T17:53:58.8422562Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:53:58.8498975Z adb: device offline
+2026-12-08T17:53:58.8506737Z The process '/usr/local/lib/android/sdk/platform-tools/adb' failed with exit code 1
+2026-12-08T17:54:00.8566677Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:54:00.8829579Z 
+2026-12-08T17:54:02.8877706Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:54:02.9070210Z 
+2026-12-08T17:54:04.9135117Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:54:04.9421387Z 
+2026-12-08T17:54:06.9484782Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:54:06.9823814Z 
+2026-12-08T17:54:08.9867170Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:54:09.1576039Z 
+2026-12-08T17:54:11.1685138Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell getprop sys.boot_completed
+2026-12-08T17:54:11.2651723Z 1
+2026-12-08T17:54:11.2716405Z Emulator booted.
+2026-12-08T17:54:11.2764755Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell input keyevent 82
+2026-12-08T17:54:14.8127430Z Disabling animations.
+2026-12-08T17:54:14.8187826Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global window_animation_scale 0.0
+2026-12-08T17:54:15.3964289Z INFO         | Boot completed in 32661 ms
+2026-12-08T17:54:15.3994292Z INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+2026-12-08T17:54:15.4469419Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global transition_animation_scale 0.0
+2026-12-08T17:54:16.2633977Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put global animator_duration_scale 0.0
+2026-12-08T17:54:16.5538946Z ##[endgroup]
+2026-12-08T17:54:16.5623377Z [command]/usr/bin/sh -c adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_backup.py && /usr/bin/python3 ports/android/test/emulator_activity_wait.py && /usr/bin/python3 ports/android/test/emulator_visual.py && /usr/bin/python3 ports/android/test/emulator_life.py && /usr/bin/python3 ports/android/test/emulator_music.py && /usr/bin/python3 ports/android/test/emulator_ai.py && /usr/bin/python3 ports/android/test/emulator_ai_planning.py && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
+2026-12-08T17:54:21.0010492Z Performing Streamed Install
+2026-12-08T17:54:21.0061218Z Success
+2026-12-08T17:57:07.0726725Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T17:57:07.0735929Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T17:57:07.0737132Z requested rotation 0
+2026-12-08T17:57:07.0737965Z display rotation confirmed (320, 640)
+2026-12-08T17:57:07.0739020Z Installed Android continuity PASS: b819c882473cc41013aa77761b32aea0df610285 24b4094e71077d9b15f0946621d8cd724d30283a6e4cf713bfb701b11bcdfaa2
+2026-12-08T17:58:42.6123284Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T17:58:42.6124017Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T17:58:42.6124460Z requested rotation 0
+2026-12-08T17:58:42.6124708Z display rotation confirmed (320, 640)
+2026-12-08T17:58:42.6125082Z Android SAF: keyboard focus verified for the exact Downloads backup
+2026-12-08T17:59:08.0667495Z Android SAF: keyboard focus verified for the exact Downloads backup
+2026-12-08T17:59:31.9940639Z Android SAF: keyboard focus verified for the exact Downloads backup
+2026-12-08T17:59:46.8477242Z Android real document-picker export, cancel, corrupt rejection, restore and cold relaunch PASS
+2026-12-08T18:01:57.3317088Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:01:57.3318099Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:01:57.3318778Z requested rotation 0
+2026-12-08T18:01:57.3319149Z display rotation confirmed (320, 640)
+2026-12-08T18:01:57.3319780Z Android actual workplace opening wait, wage preview and separate single paid shift PASS
+2026-12-08T18:01:57.3320637Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:01:57.3321465Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:01:57.3322093Z requested rotation 0
+2026-12-08T18:01:57.3322880Z display rotation confirmed (320, 640)
+2026-12-08T18:01:57.3324034Z Android Wednesday calendar and actual paid appended activity PASS
+2026-12-08T18:01:57.3326486Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:01:57.3327453Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:01:57.3329967Z requested rotation 0
+2026-12-08T18:01:57.3330538Z display rotation confirmed (320, 640)
+2026-12-08T18:01:57.3331174Z Android Tuesday activity details and free community session PASS
+2026-12-08T18:01:57.3332121Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:01:57.3333374Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:01:57.3333946Z requested rotation 0
+2026-12-08T18:01:57.3334209Z display rotation confirmed (320, 640)
+2026-12-08T18:01:57.3334570Z Android Thursday calendar and paid bread lab PASS
+2026-12-08T18:01:57.3335127Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:01:57.3335818Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:01:57.3336294Z requested rotation 0
+2026-12-08T18:01:57.3336552Z display rotation confirmed (320, 640)
+2026-12-08T18:01:57.3337039Z Android calendar weekday/weekend, actual arrival preview and free venue selection PASS
+2026-12-08T18:01:57.3337714Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:01:57.3338316Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:01:57.3338732Z requested rotation 0
+2026-12-08T18:01:57.3338962Z display rotation confirmed (320, 640)
+2026-12-08T18:01:57.3339386Z Android real UI activity opening wait, cancellation, retained station and paid join PASS
+2026-12-08T18:02:13.5403594Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:02:13.5404562Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:02:13.5405209Z requested rotation 0
+2026-12-08T18:02:13.5405560Z display rotation confirmed (320, 640)
+2026-12-08T18:02:13.5406096Z portrait viewport (320, 369) material bins 108 dominant 0.336
+2026-12-08T18:02:13.5406714Z portrait-orbit viewport (320, 369) material bins 86 dominant 0.349
+2026-12-08T18:02:13.5407248Z orbit changed pixel fraction 0.711
+2026-12-08T18:02:13.5407869Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:02:13.5408719Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '1') 
+2026-12-08T18:02:13.5409318Z requested rotation 1
+2026-12-08T18:02:13.5409650Z display rotation confirmed (640, 320)
+2026-12-08T18:02:13.5410131Z landscape viewport (384, 296) material bins 90 dominant 0.369
+2026-12-08T18:02:13.5410871Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:02:13.5411705Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:02:13.5412302Z requested rotation 0
+2026-12-08T18:02:13.5412629Z display rotation confirmed (320, 640)
+2026-12-08T18:02:13.5413350Z portrait-return viewport (320, 369) material bins 86 dominant 0.35
+2026-12-08T18:02:13.5413987Z Native Android renderer portrait/orbit/landscape/return regression passed
+2026-12-08T18:05:36.1377546Z Android real UI character appearance save and reload PASS
+2026-12-08T18:05:36.1378985Z Android real UI furniture relocation, theme and reload PASS
+2026-12-08T18:05:36.1382277Z Android real UI outdoor step and relaunch PASS {'roomFloor': -1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 170, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 100, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 160, 'food': 100, 'minute': 1122, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 9, 'lifeY': 424, 'fun': 46, 'roomCell': -1, 'tileX': 9003, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:05:36.1387427Z Android real UI venue counter service and reload PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 120, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': 6, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 3, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 160, 'food': 100, 'minute': 1185, 'furnitureUpgrades': 1, 'insideY': 423, 'insideX': 500, 'trips': 2, 'x': 500, 'y': 423, 'homeDirt': 9, 'lifeY': 423, 'fun': 46, 'roomCell': 267, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7616}
+2026-12-08T18:05:36.1392394Z Android real UI aligned stair transition and upper floor reload PASS {'roomFloor': 1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 120, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 98, 'sessions': 0, 'insideLot': 15, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 3, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 160, 'food': 100, 'minute': 1190, 'furnitureUpgrades': 1, 'insideY': 422, 'insideX': 500, 'trips': 3, 'x': 500, 'y': 422, 'homeDirt': 9, 'lifeY': 422, 'fun': 46, 'roomCell': 171, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7598}
+2026-12-08T18:05:36.1400437Z Android real UI shop purchase, pantry cooking and mattress recovery PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 108, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 100, 'sessions': 0, 'insideLot': 5, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 44, 'jobShifts': 0, 'walkRemainder': 160, 'food': 88, 'minute': 208, 'furnitureUpgrades': 1, 'insideY': 424, 'insideX': 500, 'trips': 4, 'x': 500, 'y': 424, 'homeDirt': 18, 'lifeY': 424, 'fun': 42, 'roomCell': 115, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:05:36.1405663Z Android real UI cleaning, time cost and home care reload PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 108, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 94, 'sessions': 0, 'insideLot': 5, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 44, 'jobShifts': 0, 'walkRemainder': 160, 'food': 88, 'minute': 238, 'furnitureUpgrades': 1, 'insideY': 424, 'insideX': 500, 'trips': 4, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 42, 'roomCell': 115, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:05:36.1408449Z Career fixture destination: PLAY PIT | BORE CITY / DOWNTOWN · 1 blocks away expected (500, 423)
+2026-12-08T18:06:30.0078869Z Android real UI hire, paid shift, employer reload and daily limit PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 178, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 75, 'sessions': 0, 'insideLot': 6, 'skill0': 0, 'homeX': 500, 'careerShifts': 1, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': 27722228, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': 1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 40, 'avatarStyle': 1048714, 'social': 41, 'jobShifts': 1, 'walkRemainder': 160, 'food': 58, 'minute': 721, 'furnitureUpgrades': 1, 'insideY': 423, 'insideX': 500, 'trips': 5, 'x': 500, 'y': 423, 'homeDirt': 9, 'lifeY': 423, 'fun': 37, 'roomCell': 115, 'tileX': 9002, 'lifeX': 500, 'jobLot': 6, 'tileY': 7616}
+2026-12-08T18:06:30.0084399Z Android real UI short wait, cancel, costs, no rewards and reload PASS {'roomFloor': -1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 178, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 75, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': 500, 'careerShifts': 1, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': 27722228, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': 1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 40, 'avatarStyle': 1048714, 'social': 41, 'jobShifts': 1, 'walkRemainder': 160, 'food': 58, 'minute': 736, 'furnitureUpgrades': 1, 'insideY': -1, 'insideX': -1, 'trips': 5, 'x': 500, 'y': 423, 'homeDirt': 9, 'lifeY': 423, 'fun': 37, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': 6, 'tileY': 7616}
+2026-12-08T18:06:30.0089442Z Android real UI midnight wait preview matches clamped needs and partial rent payment PASS {'roomFloor': -1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 0, 'lifeDay': 2, 'radius': 8, 'day': 2, 'meetupsDone': 0, 'energy': 59, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': 500, 'careerShifts': 1, 'homeY': 424, 'rentDebt': 7, 'supplyStock': 2, 'seed': 1234, 'jobKey': 27722228, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': 1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 40, 'avatarStyle': 1048714, 'social': 0, 'jobShifts': 1, 'walkRemainder': 160, 'food': 79, 'minute': 5, 'furnitureUpgrades': 1, 'insideY': -1, 'insideX': -1, 'trips': 5, 'x': 500, 'y': 423, 'homeDirt': 12, 'lifeY': 423, 'fun': 34, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': 6, 'tileY': 7616}
+2026-12-08T18:06:30.0094441Z Android real UI rent/travel/sleep/cooking/relaunch PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 170, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 100, 'sessions': 0, 'insideLot': 5, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 1122, 'furnitureUpgrades': 0, 'insideY': 424, 'insideX': 500, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 9, 'lifeY': 424, 'fun': 46, 'roomCell': 286, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:07:27.3608971Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:07:27.3610367Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:07:27.3611341Z requested rotation 0
+2026-12-08T18:07:27.3612043Z display rotation confirmed (320, 640)
+2026-12-08T18:07:27.3614840Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:07:27.3616267Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '1') 
+2026-12-08T18:07:27.3617261Z requested rotation 1
+2026-12-08T18:07:27.3617673Z display rotation confirmed (640, 320)
+2026-12-08T18:07:27.3618415Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:07:27.3619181Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:07:27.3619932Z requested rotation 0
+2026-12-08T18:07:27.3620200Z display rotation confirmed (320, 640)
+2026-12-08T18:07:27.3621850Z Android sequenced music, actual AudioTrack progress, all library ranges and lifecycle PASS {'bank_count': 126, 'archive_count': 74, 'first': (89088, 87840, 1328, 0), 'archive_first': (89088, 85888, 1027, 0), 'archive_last': (89088, 87840, 895, 0), 'public_last_id': 51, 'public_last': (89088, 87840, 386, 0), 'resumed': (267264, 90768, 2298, 0), 'rotated': (534528, 357216, 1409, 0), 'restored': (89088, 85520, 218, 0), 'volume': 31, 'background_paused': True, 'life_save_unchanged': True}
+2026-12-08T18:08:11.8967517Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:08:11.8969666Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:08:11.8970574Z requested rotation 0
+2026-12-08T18:08:11.8972011Z display rotation confirmed (320, 640)
+2026-12-08T18:08:11.8975010Z Android installed-APK AI neat-clean PASS {'dirt': 0, 'energy': 89, 'food': 92, 'chores': 1, 'meals': 0, 'last': 1}
+2026-12-08T18:08:32.2994138Z Android installed-APK AI urgent-meal PASS {'dirt': 33, 'energy': 12, 'food': 52, 'chores': 0, 'meals': 1, 'last': 2}
+2026-12-08T18:08:52.6231702Z Android installed-APK AI urgent-rest PASS {'dirt': 33, 'energy': 37, 'food': 92, 'chores': 0, 'meals': 0, 'last': 3}
+2026-12-08T18:09:18.8928114Z Android installed-APK AI working-away PASS {'dirt': 6, 'energy': 92, 'food': 92, 'chores': 0, 'meals': 0, 'last': 0}
+2026-12-08T18:10:58.1163346Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:10:58.1164100Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:10:58.1164564Z requested rotation 0
+2026-12-08T18:10:58.1164823Z display rotation confirmed (320, 640)
+2026-12-08T18:10:58.1165366Z Android installed-APK planning PASS: generated doorway [172, 173, 174, 175] and tomorrow meetup 1,1234,27197933,27197932,6,615
+2026-12-08T18:10:58.1905994Z Android GL failure case shader prepare healthy fixture
+2026-12-08T18:11:01.9524466Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:01.9525950Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:11:01.9527067Z requested rotation 0
+2026-12-08T18:11:01.9527668Z display rotation confirmed (320, 640)
+2026-12-08T18:11:01.9528086Z Android GL failure case shader launch forced failure
+2026-12-08T18:11:02.8142577Z Android GL failure case shader wait for usable fallback map
+2026-12-08T18:11:12.7767445Z Android GL failure case shader travel on fallback map
+2026-12-08T18:11:16.7345824Z Android GL failure case shader rotate fallback map
+2026-12-08T18:11:18.6624329Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:18.6625389Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '1') 
+2026-12-08T18:11:18.6626393Z requested rotation 1
+2026-12-08T18:11:18.6626809Z display rotation confirmed (640, 320)
+2026-12-08T18:11:18.6627242Z Android GL failure case shader save and relaunch
+2026-12-08T18:11:21.8161153Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:21.8162471Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:11:21.8163407Z requested rotation 0
+2026-12-08T18:11:21.8163907Z display rotation confirmed (320, 640)
+2026-12-08T18:11:21.8164414Z Android GL failure case shader retry healthy 3D
+2026-12-08T18:11:25.6634401Z gl-shader-retry viewport (320, 369) material bins 118 dominant 0.325
+2026-12-08T18:11:25.6638825Z Android GL failure fallback PASS shader {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:11:25.6641890Z Android GL failure case link prepare healthy fixture
+2026-12-08T18:11:29.2144315Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:29.2145458Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:11:29.2146210Z requested rotation 0
+2026-12-08T18:11:29.2146538Z display rotation confirmed (320, 640)
+2026-12-08T18:11:29.2146897Z Android GL failure case link launch forced failure
+2026-12-08T18:11:30.0214771Z Android GL failure case link wait for usable fallback map
+2026-12-08T18:11:40.0557362Z Android GL failure case link travel on fallback map
+2026-12-08T18:11:44.0248708Z Android GL failure case link rotate fallback map
+2026-12-08T18:11:45.9290472Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:45.9291745Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '1') 
+2026-12-08T18:11:45.9292441Z requested rotation 1
+2026-12-08T18:11:45.9292822Z display rotation confirmed (640, 320)
+2026-12-08T18:11:45.9302653Z Android GL failure case link save and relaunch
+2026-12-08T18:11:48.9865592Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:48.9866720Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:11:48.9867680Z requested rotation 0
+2026-12-08T18:11:48.9868155Z display rotation confirmed (320, 640)
+2026-12-08T18:11:48.9868765Z Android GL failure case link retry healthy 3D
+2026-12-08T18:11:53.0024875Z gl-link-retry viewport (320, 369) material bins 118 dominant 0.325
+2026-12-08T18:11:53.0029244Z Android GL failure fallback PASS link {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:11:53.0032417Z Android GL failure case egl prepare healthy fixture
+2026-12-08T18:11:56.5305869Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:11:56.5307726Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:11:56.5323187Z requested rotation 0
+2026-12-08T18:11:56.5327562Z display rotation confirmed (320, 640)
+2026-12-08T18:11:56.5328342Z Android GL failure case egl launch forced failure
+2026-12-08T18:11:57.2835103Z Android GL failure case egl wait for usable fallback map
+2026-12-08T18:12:07.2548961Z Android GL failure case egl travel on fallback map
+2026-12-08T18:12:11.2113323Z Android GL failure case egl rotate fallback map
+2026-12-08T18:12:13.1075561Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:12:13.1076708Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '1') 
+2026-12-08T18:12:13.1077239Z requested rotation 1
+2026-12-08T18:12:13.1077504Z display rotation confirmed (640, 320)
+2026-12-08T18:12:13.1078129Z Android GL failure case egl save and relaunch
+2026-12-08T18:12:16.1175026Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:12:16.1176583Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:12:16.1177496Z requested rotation 0
+2026-12-08T18:12:16.1178164Z display rotation confirmed (320, 640)
+2026-12-08T18:12:16.1178733Z Android GL failure case egl retry healthy 3D
+2026-12-08T18:12:19.9310738Z gl-egl-retry viewport (320, 369) material bins 118 dominant 0.325
+2026-12-08T18:12:19.9314739Z Android GL failure fallback PASS egl {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:12:19.9317820Z Android GL failure case surface prepare healthy fixture
+2026-12-08T18:12:23.5696515Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:12:23.5697479Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:12:23.5697986Z requested rotation 0
+2026-12-08T18:12:23.5698426Z display rotation confirmed (320, 640)
+2026-12-08T18:12:23.5699050Z Android GL failure case surface launch forced failure
+2026-12-08T18:12:24.2648405Z Android GL failure case surface wait for usable fallback map
+2026-12-08T18:12:45.7135687Z Android GL failure case surface travel on fallback map
+2026-12-08T18:12:49.6481492Z Android GL failure case surface rotate fallback map
+2026-12-08T18:12:51.5402734Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:12:51.5404432Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '1') 
+2026-12-08T18:12:51.5405731Z requested rotation 1
+2026-12-08T18:12:51.5406371Z display rotation confirmed (640, 320)
+2026-12-08T18:12:51.5406751Z Android GL failure case surface save and relaunch
+2026-12-08T18:12:54.5857480Z optional rotation command unavailable ('shell', 'wm', 'fixed-to-user-rotation', 'enabled') 
+2026-12-08T18:12:54.5858347Z optional rotation command unavailable ('shell', 'wm', 'user-rotation', 'lock', '0') 
+2026-12-08T18:12:54.5858950Z requested rotation 0
+2026-12-08T18:12:54.5859366Z display rotation confirmed (320, 640)
+2026-12-08T18:12:54.5859867Z Android GL failure case surface retry healthy 3D
+2026-12-08T18:12:58.4212231Z gl-surface-retry viewport (320, 369) material bins 118 dominant 0.325
+2026-12-08T18:12:58.4216364Z Android GL failure fallback PASS surface {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}
+2026-12-08T18:12:58.4220117Z Android GL failure case all complete
+2026-12-08T18:12:58.4334085Z ##[group]Terminate Emulator
+2026-12-08T18:12:58.4351897Z [command]/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 emu kill
+2026-12-08T18:12:58.4391770Z OK: killing emulator, bye bye
+2026-12-08T18:12:58.4392220Z OK
+2026-12-08T18:12:58.4405451Z INFO         | Wait for emulator (pid 3169) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+2026-12-08T18:12:58.4406363Z 
+2026-12-08T18:12:58.4407512Z ##[endgroup]
+2026-12-08T18:12:58.4710330Z USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+2026-12-08T18:12:58.4715206Z INFO         | Saving snapshot 'default_boot' took 1 ms
+2026-12-08T18:12:59.4364937Z WARNING      | Emulator client has not yet been configured.. Call configure me first!
+2026-12-08T18:12:59.4487786Z INFO         | removeAll
+2026-12-08T18:12:59.4844191Z WARNING      | Netsim Wifi dns:///localhost:42441 is gone due to Stream removed (CANCELLED)
+2026-12-08T18:13:00.5666039Z ##[group]Run actions/upload-artifact@v4
+2026-12-08T18:13:00.5666365Z with:
+2026-12-08T18:13:00.5666587Z   name: BORE2-android-render-evidence
+2026-12-08T18:13:00.5666885Z   path: android-render-evidence/
+2026-12-08T18:13:00.5667154Z   if-no-files-found: warn
+2026-12-08T18:13:00.5667398Z   compression-level: 6
+2026-12-08T18:13:00.5667621Z   overwrite: false
+2026-12-08T18:13:00.5667842Z   include-hidden-files: false
+2026-12-08T18:13:00.5668079Z env:
+2026-12-08T18:13:00.5668300Z   ANDROID_AVD_HOME: /home/runner/.android/avd
+2026-12-08T18:13:00.5668592Z ##[endgroup]
+2026-12-08T18:13:00.7500076Z (node:8168) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T18:13:00.7501532Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T18:13:00.7854851Z With the provided path, there will be 146 files uploaded
+2026-12-08T18:13:00.7862769Z Artifact name is valid!
+2026-12-08T18:13:00.7864106Z Root directory input is valid!
+2026-12-08T18:13:01.0784909Z Beginning upload of artifact content to blob storage
+2026-12-08T18:13:01.3148837Z (node:8168) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T18:13:01.7338727Z Uploaded bytes 3222837
+2026-12-08T18:13:01.7760161Z Finished uploading artifact content to blob storage!
+2026-12-08T18:13:01.7761517Z SHA256 digest of uploaded artifact zip is c2c0587632364dc5e49131402bff9a763f17afc49c9d127d0bbc061cc4c1120b
+2026-12-08T18:13:01.7763651Z Finalizing artifact upload
+2026-12-08T18:13:02.1230414Z Artifact BORE2-android-render-evidence.zip successfully finalized. Artifact ID 16196109171
+2026-12-08T18:13:02.1231839Z Artifact BORE2-android-render-evidence has been successfully uploaded! Final size is 3222837 bytes. Artifact ID is 16196109171
+2026-12-08T18:13:02.1237579Z Artifact download URL: https://github.com/masong0508-lab/bore2/actions/runs/48122890260/artifacts/16196109171
+2026-12-08T18:13:02.1480404Z Post job cleanup.
+2026-12-08T18:13:02.2411210Z [command]/usr/bin/git version
+2026-12-08T18:13:02.2460471Z git version 2.56.1
+2026-12-08T18:13:02.2505131Z Temporarily overriding HOME='/home/runner/work/_temp/7a4b36db-0eb0-47ec-a04a-f340797d4e8e' before making global git config changes
+2026-12-08T18:13:02.2506854Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T18:13:02.2511762Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/bore2/bore2
+2026-12-08T18:13:02.2560207Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T18:13:02.2608685Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T18:13:02.2920122Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T18:13:02.2957372Z http.https://github.com/.extraheader
+2026-12-08T18:13:02.2970707Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T18:13:02.3014432Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T18:13:02.3305695Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T18:13:02.3363382Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T18:13:02.3806160Z Cleaning up orphan processes
+2026-12-08T18:13:02.4158366Z Terminate orphan process: pid (3253) (adb)
+2026-12-08T18:13:02.4292712Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+

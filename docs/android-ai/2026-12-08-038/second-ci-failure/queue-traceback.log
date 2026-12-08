@@ -1,0 +1,23 @@
+2026-12-08T17:42:37.2413804Z Traceback (most recent call last):
+2026-12-08T17:42:37.2414631Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 425, in <module>
+2026-12-08T17:42:37.2415481Z     main()
+2026-12-08T17:42:37.2416146Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 401, in main
+2026-12-08T17:42:37.2416995Z     native(f, output, results, args.apk)
+2026-12-08T17:42:37.2417619Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 315, in native
+2026-12-08T17:42:37.2418461Z     motion("queue", latency)
+2026-12-08T17:42:37.2419085Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 285, in motion
+2026-12-08T17:42:37.2420023Z     queued = wait(rf"transit queued id={member} elapsed=(\d+) cell=(\d+) action=-5 target={member}\b")
+2026-12-08T17:42:37.2420525Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08T17:42:37.2421162Z   File "/home/runner/work/bore2/bore2/ports/android/test/emulator_ai_continuity.py", line 123, in wait
+2026-12-08T17:42:37.2421659Z     raise AssertionError(f"Timed out in {case} waiting for {pattern}. Trace: {read()}")
+2026-12-08T17:42:37.2422411Z AssertionError: Timed out in queue waiting for transit queued id=27329001 elapsed=(\d+) cell=(\d+) action=-5 target=27329001\b. Trace: --------- beginning of main
+2026-12-08T17:42:37.2423230Z --------- beginning of system
+2026-12-08T17:42:37.2423621Z --------- beginning of kernel
+2026-12-08T17:42:37.2424040Z          1796751728.738  6336  6336 I Bore2AI : continuity-queue-167258621767
+2026-12-08T17:42:37.2424528Z          1796751733.980  6225  6225 D Bore2AI : transit start id=27329001 from=172 to=175 hops=3 path=172,173,174,175
+2026-12-08T17:42:37.2425312Z          1796751734.278  6225  6225 D Bore2AI : transit queued id=27329001 elapsed=297 cell=173 action=-1 target=174
+2026-12-08T17:42:37.2425814Z          1796751734.941  6225  6225 D Bore2AI : transit arrived id=27329001 to=175
+2026-12-08T17:42:37.2426235Z          1796751734.941  6225  6225 D Bore2AI : transit dispatch id=27329001 elapsed=960 cell=175 action=-1 target=174
+2026-12-08T17:42:37.2426750Z          1796751736.409  6225  6225 D Bore2AI : resident goal id=27329001 cell=176 service=2
+2026-12-08T17:42:37.2426974Z 
+2026-12-08T17:42:37.2615052Z ##[error]The process '/usr/bin/sh' failed with exit code 1
