@@ -14,13 +14,14 @@ The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by t
 
 ## Play it
 **Current PS1 download:** open [the PS1 build workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build.yml),
-choose the latest successful run on `main`, and download **BORE2_chd** under Artifacts. Unzip it and open `BORE2.chd` in
+choose the latest successful run on `main`, and download **BORE2-full** under Artifacts. Unzip it and open `BORE2-full.chd` in
 DuckStation (File > Start File). Turn on *Settings > Console > Enable 8MB RAM* for the bigger world: the game finds the extra RAM
 by itself, and still runs on a normal 2 MB PlayStation.
 
 For a real PlayStation or PCSX-ReARMed, burn or open `bore2.cue` + `bore2.bin` from `cmake --build build --target iso`.
 The same successful workflow publishes **bore2_disc** for that CUE/BIN set. Check the run's commit against the change you want to play.
-The run also uploads **BORE2-base** (no packs), **BORE2-full** (every pack) and **BORE2-packs** (one .ppf for each pack; they go on in any order). The EXPANSIONS shelf has a page for every pack, with five goals each.
+The run also uploads **BORE2-base** (no packs) and individual `BORE2-pack-*` patches (one .ppf for each pack; they go on in any order).
+**BORE2_release** bundles both discs and all the patches. The EXPANSIONS shelf has a page for every pack, with five goals each.
 
 The checked-in [disc/BORE2.chd](disc/BORE2.chd) is a historical snapshot last rebuilt in `ccdc33d` on October 27, 2026.
 Source changes do not replace that file automatically; use the successful workflow artifacts for subsequent fixes and content.
