@@ -1,0 +1,223 @@
+{
+  "apk_sha256": "5833929d905b170928b19863b9bc87141b43d7d4c072f64be1f55d108995427f",
+  "apk_bytes": 22258769,
+  "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+  "source_tree": "1247cb4cdfe84c7554964cb5498700acd112838a",
+  "manifest": {
+    "versionCode": 39,
+    "versionName": "0.39-venue-continuity",
+    "compileSdkVersion": 35,
+    "compileSdkVersionCodename": "15",
+    "package": "com.bore2.game",
+    "platformBuildVersionCode": 35,
+    "platformBuildVersionName": 15
+  },
+  "sdk": {
+    "minSdkVersion": 24,
+    "targetSdkVersion": 35
+  },
+  "soundtrack": {
+    "count": 127,
+    "archive_count": 74,
+    "sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+    "format": "BDM2",
+    "source": "validated recovery"
+  },
+  "alignment": {
+    "apk": "BORE2-Android.apk",
+    "page_alignment": 16384,
+    "libraries": [
+      {
+        "path": "lib/arm64-v8a/libbore2_world.so",
+        "bytes": 118928,
+        "zip_data_offset": 196608,
+        "load_segments": [
+          {
+            "offset": 0,
+            "address": 0,
+            "size": 109024,
+            "alignment": 16384,
+            "writable": false
+          },
+          {
+            "offset": 109024,
+            "address": 125408,
+            "size": 22048,
+            "alignment": 16384,
+            "writable": true
+          },
+          {
+            "offset": 116800,
+            "address": 149568,
+            "size": 14880,
+            "alignment": 16384,
+            "writable": true
+          }
+        ],
+        "relro_ends": [
+          147456
+        ]
+      },
+      {
+        "path": "lib/armeabi-v7a/libbore2_world.so",
+        "bytes": 88512,
+        "zip_data_offset": 327680,
+        "load_segments": [
+          {
+            "offset": 0,
+            "address": 0,
+            "size": 81792,
+            "alignment": 16384,
+            "writable": false
+          },
+          {
+            "offset": 81792,
+            "address": 98176,
+            "size": 16512,
+            "alignment": 16384,
+            "writable": true
+          },
+          {
+            "offset": 86884,
+            "address": 119652,
+            "size": 14892,
+            "alignment": 16384,
+            "writable": true
+          }
+        ],
+        "relro_ends": [
+          114688
+        ]
+      },
+      {
+        "path": "lib/x86_64/libbore2_world.so",
+        "bytes": 125544,
+        "zip_data_offset": 425984,
+        "load_segments": [
+          {
+            "offset": 0,
+            "address": 0,
+            "size": 115568,
+            "alignment": 16384,
+            "writable": false
+          },
+          {
+            "offset": 115568,
+            "address": 131952,
+            "size": 15504,
+            "alignment": 16384,
+            "writable": true
+          },
+          {
+            "offset": 123416,
+            "address": 156184,
+            "size": 14988,
+            "alignment": 16384,
+            "writable": true
+          }
+        ],
+        "relro_ends": [
+          147456
+        ]
+      }
+    ],
+    "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+  },
+  "bank_manifest": {
+    "status": "sequenced audio quality candidate; no streamed songs",
+    "tracks": 127,
+    "refreshed": 28,
+    "legacy_slots": 126,
+    "protected_calendar_slots": [
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125
+    ],
+    "protected_dj_slots": [
+      7,
+      9,
+      11,
+      16,
+      17,
+      19,
+      32,
+      35
+    ],
+    "duck_cover_id": 126,
+    "winner": "native backing and original vocal assets staged; public playback pending",
+    "hidden_original": "retained in staged source bank",
+    "console_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+    "ds_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b"
+  }
+}

@@ -1,0 +1,9 @@
+--------- beginning of main
+--------- beginning of kernel
+--------- beginning of system
+         1796780835.028  9144  9144 D Bore2AI : resident roster people=
+         1796780841.870  9481  9481 I Bore2AI : continuity-venue-cafe-712641304876
+         1796780842.185  9494  9494 D Bore2AI : resident roster people=27394544:267,27460081:249
+         1796780844.545  9551  9551 I Bore2AI : continuity-venue-cafe-712641304876-before-seat
+         1796780846.248  9494  9494 D Bore2AI : resident roster people=27394544:267,27460081:249,27394542:214,27394543:248
+         1796780848.518  9761  9761 I Bore2AI : continuity-venue-cafe-712641304876-complete

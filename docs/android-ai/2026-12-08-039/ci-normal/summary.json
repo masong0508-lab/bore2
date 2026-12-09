@@ -1,0 +1,2301 @@
+{
+  "repo": "masong0508-lab/bore2",
+  "expected_head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+  "observed_at": "2026-12-09T02:03:40.028Z",
+  "all_heads_match": true,
+  "expected_job_count": 6,
+  "observed_job_count": 6,
+  "all_jobs_terminal": true,
+  "all_runs_terminal": true,
+  "all_success": true,
+  "runs": [
+    {
+      "id": 48206587451,
+      "name": "build-android",
+      "path": ".github/workflows/build-android.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T01:38:49Z",
+      "updated_at": "2026-12-09T02:03:36Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587451"
+    },
+    {
+      "id": 48206587271,
+      "name": "build",
+      "path": ".github/workflows/build.yml",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:41:05Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587271"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 147971909418,
+      "name": "bootstrap",
+      "run_id": 48206587451,
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587451/job/147971909418",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify window bounds and tile encoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Exercise actual BORE 2 world generator through Android bridge",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Test roof footprint union and exact geometry edges",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Test shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Test exact street, river and mega-plaza surface routing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Test generated 3D scene geometry and bounds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Test world-edge scene origins and walking masks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Verify mobile life rules and resident geometry (JDK only)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Keep residents visible during native scene swaps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Verify interrupted indoor movement with the production view",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Verify native continuity trace parsing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Verify venue fixtures and native roster evidence parsing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Set up Android SDK command-line tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Install pinned Android SDK and NDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Assemble playable Android candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Verify the bank inside the APK and render every score",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 52
+        },
+        {
+          "name": "Post Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 53
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 54
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 55
+        }
+      ],
+      "failed_steps": [],
+      "log_path": "/tmp/bore39-normal-ci-watch/job-147971909418.log",
+      "log_bytes": 104394,
+      "log_sha256": "c351b34083e29f73276d671fed583f269a7253ea336ed5b02b14348ea882c9e6",
+      "evidence": [
+        {
+          "line": 117,
+          "text": "2026-12-09T01:39:09.5821768Z trail plan: 16384 connected layouts and matching shared boundaries PASS"
+        },
+        {
+          "line": 124,
+          "text": "2026-12-09T01:39:10.5286725Z landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS"
+        },
+        {
+          "line": 145,
+          "text": "2026-12-09T01:39:11.9994635Z Android native storey count: 171 multi-storey lots PASS"
+        },
+        {
+          "line": 146,
+          "text": "2026-12-09T01:39:11.9995514Z Android commercial footprint/door alignment: 336 venues PASS\\nAndroid outdoor collision mask: native buildings, water and bounded window PASS"
+        },
+        {
+          "line": 148,
+          "text": "2026-12-09T01:39:11.9997573Z Generated terrain foundations, shared seams and reversible sculpt: PASS"
+        },
+        {
+          "line": 158,
+          "text": "2026-12-09T01:39:12.0797149Z Shared landscape plans, orientation, recognizable venues and resident preferences PASS"
+        },
+        {
+          "line": 202,
+          "text": "2026-12-09T01:39:15.6177660Z Native scene boundary coordinates, mask/ground agreement and ocean padding PASS"
+        },
+        {
+          "line": 218,
+          "text": "2026-12-09T01:39:15.8599198Z Resolved Java 17.0.21+2 from tool-cache"
+        },
+        {
+          "line": 219,
+          "text": "2026-12-09T01:39:15.8599680Z Setting Java 17.0.21+2 as the default"
+        },
+        {
+          "line": 227,
+          "text": "2026-12-09T01:39:15.8678891Z   Version: 17.0.21+2"
+        },
+        {
+          "line": 283,
+          "text": "2026-12-09T01:39:15.8906368Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 286,
+          "text": "2026-12-09T01:39:22.1672170Z Android life rules and calendar venue search PASS"
+        },
+        {
+          "line": 287,
+          "text": "2026-12-09T01:39:22.2244434Z Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS"
+        },
+        {
+          "line": 289,
+          "text": "2026-12-09T01:39:22.3516369Z LifeRestoreTest PASS 10 transaction checks"
+        },
+        {
+          "line": 290,
+          "text": "2026-12-09T01:39:22.3769814Z Android actor footing and geometry PASS"
+        },
+        {
+          "line": 291,
+          "text": "2026-12-09T01:39:22.4019501Z Avatar style: stable appearance, validated persistence, name handling PASS"
+        },
+        {
+          "line": 292,
+          "text": "2026-12-09T01:39:22.4477379Z Avatar mesh: detailed and low-LOD bodies, four joint groups, outfits and hair PASS"
+        },
+        {
+          "line": 293,
+          "text": "2026-12-09T01:39:22.5358817Z Android contact budgets, remembered interests and shared activity rewards PASS"
+        },
+        {
+          "line": 294,
+          "text": "2026-12-09T01:39:22.5974153Z ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS"
+        },
+        {
+          "line": 295,
+          "text": "2026-12-09T01:39:22.6592600Z MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS"
+        },
+        {
+          "line": 296,
+          "text": "2026-12-09T01:39:22.7390302Z MeetupAvailability: shared conversation budget, eligible arrival, stale plans and save compatibility PASS"
+        },
+        {
+          "line": 297,
+          "text": "2026-12-09T01:39:22.7827794Z Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS"
+        },
+        {
+          "line": 298,
+          "text": "2026-12-09T01:39:22.8224492Z Home supplies: shop eligibility, atomic inventory, meal portions, functional upgrades, save and move-out PASS"
+        },
+        {
+          "line": 299,
+          "text": "2026-12-09T01:39:22.8751337Z HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS"
+        },
+        {
+          "line": 300,
+          "text": "2026-12-09T01:39:22.9069994Z HomeCarePriority: urgent recovery before ordinary hunger PASS"
+        },
+        {
+          "line": 301,
+          "text": "2026-12-09T01:39:22.9647398Z HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS"
+        },
+        {
+          "line": 302,
+          "text": "2026-12-09T01:39:23.0621592Z HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS"
+        },
+        {
+          "line": 303,
+          "text": "2026-12-09T01:39:23.1216343Z Career: wage preview, employer identity, promotion, daily limit, shift opening and restore PASS"
+        },
+        {
+          "line": 304,
+          "text": "2026-12-09T01:39:23.1592901Z Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS"
+        },
+        {
+          "line": 305,
+          "text": "2026-12-09T01:39:23.2644224Z Interior plans: 75 deterministic layouts, exact footprints, collision-safe walking and reachable furniture PASS"
+        },
+        {
+          "line": 306,
+          "text": "2026-12-09T01:39:23.3315912Z IndoorCrowd: stable roster, priority admission and rollback, reserved waypoints, protected routes and adjacency PASS"
+        },
+        {
+          "line": 307,
+          "text": "2026-12-09T01:39:23.4129477Z IndoorTransit: straight/turn, four-edge bound, blockers, rollback, path geometry and arrival PASS"
+        },
+        {
+          "line": 308,
+          "text": "2026-12-09T01:39:23.5146078Z IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209"
+        },
+        {
+          "line": 309,
+          "text": "2026-12-09T01:39:23.5879821Z IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS"
+        },
+        {
+          "line": 310,
+          "text": "2026-12-09T01:39:23.6609579Z IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS"
+        },
+        {
+          "line": 311,
+          "text": "2026-12-09T01:39:23.7018031Z IndoorPose: 1230 bounded poses, action mapping, arrival gating, distinct animations and direction PASS"
+        },
+        {
+          "line": 312,
+          "text": "2026-12-09T01:39:24.2203867Z BuildingPlan: 756 building layouts, aligned stairs, all stations reachable, restore bounds PASS"
+        },
+        {
+          "line": 313,
+          "text": "2026-12-09T01:39:24.2778068Z HomeDecor: safe relocation, passage/door/stair protection, room themes, save/reload, reset and corrupt save recovery PASS"
+        },
+        {
+          "line": 314,
+          "text": "2026-12-09T01:39:24.4734652Z Venue rules and 456 furnished plans PASS"
+        },
+        {
+          "line": 315,
+          "text": "2026-12-09T01:39:24.5351490Z LocalResidents floor, menu, adjacency and priority checks passed"
+        },
+        {
+          "line": 316,
+          "text": "2026-12-09T01:39:24.6209611Z Venue attendance: uncapped admission, meetup reservation and shared activity rewards PASS"
+        },
+        {
+          "line": 317,
+          "text": "2026-12-09T01:39:24.6551296Z Outdoor routes: cardinal paths, safe spawn, slope costs and fastest-time detours PASS"
+        },
+        {
+          "line": 318,
+          "text": "2026-12-09T01:39:24.7172709Z Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS"
+        },
+        {
+          "line": 319,
+          "text": "2026-12-09T01:39:25.8161650Z ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS"
+        },
+        {
+          "line": 320,
+          "text": "2026-12-09T01:39:25.8592791Z NeighborhoodMotion: commute, bounded animation, day/night PASS"
+        },
+        {
+          "line": 323,
+          "text": "2026-12-09T01:39:26.2259961Z PreparedScene: immutable ownership, replacement, cancellation and scan fallback PASS"
+        },
+        {
+          "line": 324,
+          "text": "2026-12-09T01:39:26.2549368Z CameraCache: 1 calculation for 601 stationary frames; motion, rotation and invalidation PASS"
+        },
+        {
+          "line": 325,
+          "text": "2026-12-09T01:39:26.9144135Z SceneCoverage: 200000 foreground configurations, physical-eye/fog continuity through +/-18 and +/-36 rebases, fully faded streaming strips and deferred follow activation PASS"
+        },
+        {
+          "line": 326,
+          "text": "2026-12-09T01:39:27.0070414Z Neighborhood boundaries: 64 native routes / 3392 steps retain world tiles, terrain heights and stable follow coverage PASS"
+        },
+        {
+          "line": 327,
+          "text": "2026-12-09T01:39:27.0082001Z Map radius, walking origin and overview separation PASS"
+        },
+        {
+          "line": 332,
+          "text": "2026-12-09T01:39:27.0299333Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 336,
+          "text": "2026-12-09T01:39:27.9309840Z Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS"
+        },
+        {
+          "line": 341,
+          "text": "2026-12-09T01:39:27.9447642Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 344,
+          "text": "2026-12-09T01:39:33.5052050Z Indoor continuity PASS: identity-bound hits, stable roster, exact pause/resume, landing admission and deferred actions on generated rooms"
+        },
+        {
+          "line": 349,
+          "text": "2026-12-09T01:39:33.5322303Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 368,
+          "text": "2026-12-09T01:39:33.6419188Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 392,
+          "text": "2026-12-09T01:39:35.9502520Z Host venue fixture validated. Installed APK not exercised. /tmp/bore-venue-fixture"
+        },
+        {
+          "line": 406,
+          "text": "2026-12-09T01:39:35.9627016Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 409,
+          "text": "2026-12-09T01:39:37.1041688Z BDM2 render allocation PASS: 256000 frames, zero allocated bytes"
+        },
+        {
+          "line": 410,
+          "text": "2026-12-09T01:39:37.1042870Z Android sequenced music PASS (99 checks)"
+        },
+        {
+          "line": 411,
+          "text": "2026-12-09T01:39:37.1441738Z Music library: original IDs, public import, all74 archive tracks and wraparound PASS"
+        },
+        {
+          "line": 412,
+          "text": "2026-12-09T01:39:37.1985438Z Renderer failure: one UI fallback, completed window draws, current first-frame deadlines and GL-thread isolation PASS"
+        },
+        {
+          "line": 413,
+          "text": "2026-12-09T01:39:37.2623220Z Audio focus recovery: 79 lifecycle and finite-budget checks PASS"
+        },
+        {
+          "line": 484,
+          "text": "2026-12-09T01:39:37.6340659Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 541,
+          "text": "2026-12-09T01:39:45.5128447Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 564,
+          "text": "2026-12-09T01:39:53.0569896Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 704,
+          "text": "2026-12-09T01:40:09.4776982Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 823,
+          "text": "2026-12-09T01:41:09.1977346Z BUILD SUCCESSFUL in 59s"
+        },
+        {
+          "line": 839,
+          "text": "2026-12-09T01:41:09.3547335Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 852,
+          "text": "2026-12-09T01:41:09.5676487Z BDM2 render allocation PASS: 256000 frames, zero allocated bytes"
+        },
+        {
+          "line": 853,
+          "text": "2026-12-09T01:41:10.0424964Z BDM2 generated bank PASS: ports/android/app/build/generated/music-assets/dsmusic.bin; audible=126/126; loop track=43; loops=1"
+        },
+        {
+          "line": 854,
+          "text": "2026-12-09T01:41:10.0425866Z Android sequenced music PASS (227 checks)"
+        },
+        {
+          "line": 865,
+          "text": "2026-12-09T01:41:10.2289238Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        },
+        {
+          "line": 955,
+          "text": "2026-12-09T01:41:18.5867523Z BUILD SUCCESSFUL in 3s"
+        }
+      ],
+      "pass_json": []
+    },
+    {
+      "id": 147973111823,
+      "name": "render-qa",
+      "run_id": 48206587451,
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587451/job/147973111823",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Capture native portrait, orbit and landscape rendering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ],
+      "failed_steps": [],
+      "log_path": "/tmp/bore39-normal-ci-watch/job-147973111823.log",
+      "log_bytes": 78063,
+      "log_sha256": "05708584135f9a3242427481063a18380224ac869d75fd86fe0ebcf1072620f2",
+      "evidence": [
+        {
+          "line": 513,
+          "text": "2026-12-09T01:46:07.4900359Z Installed Android continuity PASS: d80865c0cd60a5d8be1cfadd24d31031a4b53137 2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000"
+        },
+        {
+          "line": 518,
+          "text": "2026-12-09T01:47:51.4302683Z Installed Android venue regression PASS: d80865c0cd60a5d8be1cfadd24d31031a4b53137 2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000"
+        },
+        {
+          "line": 526,
+          "text": "2026-12-09T01:50:30.7135970Z Android real document-picker export, cancel, corrupt rejection, restore and cold relaunch PASS"
+        },
+        {
+          "line": 531,
+          "text": "2026-12-09T01:52:39.6713613Z Android actual workplace opening wait, wage preview and separate single paid shift PASS"
+        },
+        {
+          "line": 536,
+          "text": "2026-12-09T01:52:39.6715867Z Android Wednesday calendar and actual paid appended activity PASS"
+        },
+        {
+          "line": 541,
+          "text": "2026-12-09T01:52:39.6718070Z Android Tuesday activity details and free community session PASS"
+        },
+        {
+          "line": 546,
+          "text": "2026-12-09T01:52:39.6720525Z Android Thursday calendar and paid bread lab PASS"
+        },
+        {
+          "line": 551,
+          "text": "2026-12-09T01:52:39.6722854Z Android calendar weekday/weekend, actual arrival preview and free venue selection PASS"
+        },
+        {
+          "line": 556,
+          "text": "2026-12-09T01:52:39.6725118Z Android real UI activity opening wait, cancellation, retained station and paid join PASS"
+        },
+        {
+          "line": 575,
+          "text": "2026-12-09T01:56:16.7264121Z Android real UI character appearance save and reload PASS"
+        },
+        {
+          "line": 576,
+          "text": "2026-12-09T01:56:16.7264570Z Android real UI furniture relocation, theme and reload PASS"
+        },
+        {
+          "line": 577,
+          "text": "2026-12-09T01:56:16.7266586Z Android real UI outdoor step and relaunch PASS {'roomFloor': -1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 170, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 100, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 160, 'food': 100, 'minute': 1122, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 9, 'lifeY': 424, 'fun': 46, 'roomCell': -1, 'tileX': 9003, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 578,
+          "text": "2026-12-09T01:56:16.7270204Z Android real UI venue counter service and reload PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 120, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': 6, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 3, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 160, 'food': 100, 'minute': 1185, 'furnitureUpgrades': 1, 'insideY': 423, 'insideX': 500, 'trips': 2, 'x': 500, 'y': 423, 'homeDirt': 9, 'lifeY': 423, 'fun': 46, 'roomCell': 267, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7616}"
+        },
+        {
+          "line": 579,
+          "text": "2026-12-09T01:56:16.7274420Z Android real UI aligned stair transition and upper floor reload PASS {'roomFloor': 1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 120, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 98, 'sessions': 0, 'insideLot': 15, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 3, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 160, 'food': 100, 'minute': 1190, 'furnitureUpgrades': 1, 'insideY': 422, 'insideX': 500, 'trips': 3, 'x': 500, 'y': 422, 'homeDirt': 9, 'lifeY': 422, 'fun': 46, 'roomCell': 171, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7598}"
+        },
+        {
+          "line": 580,
+          "text": "2026-12-09T01:56:16.7277853Z Android real UI shop purchase, pantry cooking and mattress recovery PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 108, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 100, 'sessions': 0, 'insideLot': 5, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 44, 'jobShifts': 0, 'walkRemainder': 160, 'food': 88, 'minute': 208, 'furnitureUpgrades': 1, 'insideY': 424, 'insideX': 500, 'trips': 4, 'x': 500, 'y': 424, 'homeDirt': 18, 'lifeY': 424, 'fun': 42, 'roomCell': 115, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 581,
+          "text": "2026-12-09T01:56:16.7281663Z Android real UI cleaning, time cost and home care reload PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 108, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 94, 'sessions': 0, 'insideLot': 5, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 44, 'jobShifts': 0, 'walkRemainder': 160, 'food': 88, 'minute': 238, 'furnitureUpgrades': 1, 'insideY': 424, 'insideX': 500, 'trips': 4, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 42, 'roomCell': 115, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 583,
+          "text": "2026-12-09T01:57:09.4247322Z Android real UI hire, paid shift, employer reload and daily limit PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 178, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 75, 'sessions': 0, 'insideLot': 6, 'skill0': 0, 'homeX': 500, 'careerShifts': 1, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': 27722228, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': 1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 40, 'avatarStyle': 1048714, 'social': 41, 'jobShifts': 1, 'walkRemainder': 160, 'food': 58, 'minute': 721, 'furnitureUpgrades': 1, 'insideY': 423, 'insideX': 500, 'trips': 5, 'x': 500, 'y': 423, 'homeDirt': 9, 'lifeY': 423, 'fun': 37, 'roomCell': 115, 'tileX': 9002, 'lifeX': 500, 'jobLot': 6, 'tileY': 7616}"
+        },
+        {
+          "line": 584,
+          "text": "2026-12-09T01:57:09.4250885Z Android real UI short wait, cancel, costs, no rewards and reload PASS {'roomFloor': -1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 178, 'lifeDay': 1, 'radius': 8, 'day': 1, 'meetupsDone': 0, 'energy': 75, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': 500, 'careerShifts': 1, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 2, 'seed': 1234, 'jobKey': 27722228, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': 1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 40, 'avatarStyle': 1048714, 'social': 41, 'jobShifts': 1, 'walkRemainder': 160, 'food': 58, 'minute': 736, 'furnitureUpgrades': 1, 'insideY': -1, 'insideX': -1, 'trips': 5, 'x': 500, 'y': 423, 'homeDirt': 9, 'lifeY': 423, 'fun': 37, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': 6, 'tileY': 7616}"
+        },
+        {
+          "line": 585,
+          "text": "2026-12-09T01:57:09.4254532Z Android real UI midnight wait preview matches clamped needs and partial rent payment PASS {'roomFloor': -1, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 0, 'lifeDay': 2, 'radius': 8, 'day': 2, 'meetupsDone': 0, 'energy': 59, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': 500, 'careerShifts': 1, 'homeY': 424, 'rentDebt': 7, 'supplyStock': 2, 'seed': 1234, 'jobKey': 27722228, 'skill3': 0, 'skill4': 24, 'skill1': 0, 'lastShiftDay': 1, 'homeNights': 2, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 40, 'avatarStyle': 1048714, 'social': 0, 'jobShifts': 1, 'walkRemainder': 160, 'food': 79, 'minute': 5, 'furnitureUpgrades': 1, 'insideY': -1, 'insideX': -1, 'trips': 5, 'x': 500, 'y': 423, 'homeDirt': 12, 'lifeY': 423, 'fun': 34, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': 6, 'tileY': 7616}"
+        },
+        {
+          "line": 586,
+          "text": "2026-12-09T01:57:09.4257806Z Android real UI rent/travel/sleep/cooking/relaunch PASS {'roomFloor': 0, 'upgradeHome': 27787764, 'worldGeneration': 9, 'funds': 170, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 100, 'sessions': 0, 'insideLot': 5, 'skill0': 0, 'homeX': 500, 'careerShifts': 0, 'homeY': 424, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 12, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 1, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048714, 'social': 47, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 1122, 'furnitureUpgrades': 0, 'insideY': 424, 'insideX': 500, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 9, 'lifeY': 424, 'fun': 46, 'roomCell': 286, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 599,
+          "text": "2026-12-09T01:58:06.6759227Z Android sequenced music, actual AudioTrack progress, all library ranges and lifecycle PASS {'bank_count': 126, 'archive_count': 74, 'first': (89088, 87840, 1328, 0), 'archive_first': (89088, 87840, 1027, 0), 'archive_last': (89088, 85888, 895, 0), 'public_last_id': 51, 'public_last': (89088, 87840, 386, 0), 'resumed': (267264, 90768, 2298, 0), 'rotated': (534528, 357216, 1409, 0), 'restored': (89088, 86864, 218, 0), 'volume': 31, 'background_paused': True, 'life_save_unchanged': True}"
+        },
+        {
+          "line": 604,
+          "text": "2026-12-09T01:58:50.0164121Z Android installed-APK AI neat-clean PASS {'dirt': 0, 'energy': 89, 'food': 92, 'chores': 1, 'meals': 0, 'last': 1}"
+        },
+        {
+          "line": 605,
+          "text": "2026-12-09T01:59:10.3591554Z Android installed-APK AI urgent-meal PASS {'dirt': 33, 'energy': 12, 'food': 52, 'chores': 0, 'meals': 1, 'last': 2}"
+        },
+        {
+          "line": 606,
+          "text": "2026-12-09T01:59:30.6663868Z Android installed-APK AI urgent-rest PASS {'dirt': 33, 'energy': 37, 'food': 92, 'chores': 0, 'meals': 0, 'last': 3}"
+        },
+        {
+          "line": 607,
+          "text": "2026-12-09T01:59:56.8034095Z Android installed-APK AI working-away PASS {'dirt': 6, 'energy': 92, 'food': 92, 'chores': 0, 'meals': 0, 'last': 0}"
+        },
+        {
+          "line": 612,
+          "text": "2026-12-09T02:01:32.9750060Z Android installed-APK planning PASS: generated doorway [172, 173, 174, 175] and tomorrow meetup 1,1234,27197933,27197932,6,615"
+        },
+        {
+          "line": 633,
+          "text": "2026-12-09T02:01:59.3688655Z Android GL failure fallback PASS shader {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 654,
+          "text": "2026-12-09T02:02:25.7323031Z Android GL failure fallback PASS link {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 675,
+          "text": "2026-12-09T02:02:52.0200716Z Android GL failure fallback PASS egl {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        },
+        {
+          "line": 696,
+          "text": "2026-12-09T02:03:30.0066220Z Android GL failure fallback PASS surface {'roomFloor': -1, 'upgradeHome': -1, 'worldGeneration': 9, 'funds': 250, 'lifeDay': 0, 'radius': 8, 'day': 0, 'meetupsDone': 0, 'energy': 99, 'sessions': 0, 'insideLot': -1, 'skill0': 0, 'homeX': -1, 'careerShifts': 0, 'homeY': -1, 'rentDebt': 0, 'supplyStock': 0, 'seed': 1234, 'jobKey': -1, 'skill3': 0, 'skill4': 0, 'skill1': 0, 'lastShiftDay': -1, 'homeNights': 0, 'skill2': 0, 'roommate': -1, 'skill5': 0, 'skill6': 0, 'avatarStyle': 1048586, 'social': 50, 'jobShifts': 0, 'walkRemainder': 0, 'food': 100, 'minute': 612, 'furnitureUpgrades': 0, 'insideY': -1, 'insideX': -1, 'trips': 1, 'x': 500, 'y': 424, 'homeDirt': 0, 'lifeY': 424, 'fun': 50, 'roomCell': -1, 'tileX': 9002, 'lifeX': 500, 'jobLot': -1, 'tileY': 7634}"
+        }
+      ],
+      "pass_json": []
+    },
+    {
+      "id": 147973112022,
+      "name": "API 24 / 4096-byte pages",
+      "run_id": 48206587451,
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587451/job/147973112022",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ],
+      "failed_steps": [],
+      "log_path": "/tmp/bore39-normal-ci-watch/job-147973112022.log",
+      "log_bytes": 46784,
+      "log_sha256": "2907b709032a8b54ca51161ae4ef8ef50c19db7f56f9822b03a11f03d563578b",
+      "evidence": [
+        {
+          "line": 472,
+          "text": "2026-12-09T01:43:28.7584191Z Android compatibility PASS {\"result\": \"PASS\", \"phase\": \"complete\", \"scope\": \"native scene, sequenced AudioTrack, background/foreground\", \"device\": {\"expected_api\": \"24\", \"expected_page_size\": \"4096\", \"api_raw\": \"24\", \"abi\": \"x86_64\", \"fingerprint\": \"Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys\", \"page_size_raw\": \"4096\", \"page_size_source\": \"AT_PAGESZ in /proc/self/auxv\", \"auxv_hex\": \"210000000000000000a07f87ff7f00001000000000000000fdfb8a1700000000060000000000000000100000000000001100000000000000640000000000000003000000000000004080aac3bd7b00000400000000000000380000000000000005000000000000000900000000000000070000000000000000509cc3bd7b0000080000000000000000000000000000000900000000000000f0c8aac3bd7b00000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d00700000000000017000000000000000000000000000000190000000000000029a86887ff7f00001f00000000000000e9af6887ff7f00000f0000000000000039a86887ff7f000000000000000000000000000000000000\", \"getconf_error\": \"Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.\", \"api_level\": 24, \"page_size_bytes\": 4096, \"runtime_16kb_pages\": false, \"audio_focus_api\": \"legacy\"}, \"pid\": 3103, \"viewport_read_errors\": [], \"baseline_viewport\": [0, 24, 320, 393], \"orbit_viewport\": [0, 24, 320, 393], \"orbit_changed_fraction\": 0.7096, \"initial_progress\": [[445440, 442411, 3195, 0], [534528, 531316, 2499, 0]], \"bank_count\": 126, \"archive_count\": 74, \"background_paused\": true, \"resumed_progress\": [[623616, 67737, 1652, 0], [712704, 156643, 1930, 0]]}"
+        }
+      ],
+      "pass_json": [
+        {
+          "line": 472,
+          "label": "2026-12-09T01:43:28.7584191Z Android compatibility PASS",
+          "data": {
+            "result": "PASS",
+            "phase": "complete",
+            "scope": "native scene, sequenced AudioTrack, background/foreground",
+            "device": {
+              "expected_api": "24",
+              "expected_page_size": "4096",
+              "api_raw": "24",
+              "abi": "x86_64",
+              "fingerprint": "Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys",
+              "page_size_raw": "4096",
+              "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+              "auxv_hex": "210000000000000000a07f87ff7f00001000000000000000fdfb8a1700000000060000000000000000100000000000001100000000000000640000000000000003000000000000004080aac3bd7b00000400000000000000380000000000000005000000000000000900000000000000070000000000000000509cc3bd7b0000080000000000000000000000000000000900000000000000f0c8aac3bd7b00000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d00700000000000017000000000000000000000000000000190000000000000029a86887ff7f00001f00000000000000e9af6887ff7f00000f0000000000000039a86887ff7f000000000000000000000000000000000000",
+              "getconf_error": "Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.",
+              "api_level": 24,
+              "page_size_bytes": 4096,
+              "runtime_16kb_pages": false,
+              "audio_focus_api": "legacy"
+            },
+            "pid": 3103,
+            "viewport_read_errors": [],
+            "baseline_viewport": [
+              0,
+              24,
+              320,
+              393
+            ],
+            "orbit_viewport": [
+              0,
+              24,
+              320,
+              393
+            ],
+            "orbit_changed_fraction": 0.7096,
+            "initial_progress": [
+              [
+                445440,
+                442411,
+                3195,
+                0
+              ],
+              [
+                534528,
+                531316,
+                2499,
+                0
+              ]
+            ],
+            "bank_count": 126,
+            "archive_count": 74,
+            "background_paused": true,
+            "resumed_progress": [
+              [
+                623616,
+                67737,
+                1652,
+                0
+              ],
+              [
+                712704,
+                156643,
+                1930,
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 147973112067,
+      "name": "API 35 / 16384-byte pages",
+      "run_id": 48206587451,
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587451/job/147973112067",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ],
+      "failed_steps": [],
+      "log_path": "/tmp/bore39-normal-ci-watch/job-147973112067.log",
+      "log_bytes": 53034,
+      "log_sha256": "b02fb4923c20293ff62e898421223e7110dcf8f7b0e72efa77e4f0b76cc01da9",
+      "evidence": [
+        {
+          "line": 527,
+          "text": "2026-12-09T01:44:07.7786560Z Android compatibility PASS {\"result\": \"PASS\", \"phase\": \"complete\", \"scope\": \"native scene, sequenced AudioTrack, background/foreground\", \"device\": {\"expected_api\": \"35\", \"expected_page_size\": \"16384\", \"api_raw\": \"35\", \"abi\": \"x86_64\", \"fingerprint\": \"google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys\", \"page_size_raw\": \"16384\", \"page_size_source\": \"getconf PAGE_SIZE\", \"api_level\": 35, \"page_size_bytes\": 16384, \"runtime_16kb_pages\": true, \"audio_focus_api\": \"AudioFocusRequest\"}, \"pid\": 2967, \"viewport_read_errors\": [], \"baseline_viewport\": [0, 24, 320, 379], \"orbit_viewport\": [0, 24, 320, 379], \"orbit_changed_fraction\": 0.7098, \"initial_progress\": [[623616, 621751, 1652, 0], [712704, 708716, 1930, 0]], \"bank_count\": 126, \"archive_count\": 74, \"background_paused\": true, \"resumed_progress\": [[801792, 73913, 3032, 0], [890880, 163934, 2412, 0]]}"
+        }
+      ],
+      "pass_json": [
+        {
+          "line": 527,
+          "label": "2026-12-09T01:44:07.7786560Z Android compatibility PASS",
+          "data": {
+            "result": "PASS",
+            "phase": "complete",
+            "scope": "native scene, sequenced AudioTrack, background/foreground",
+            "device": {
+              "expected_api": "35",
+              "expected_page_size": "16384",
+              "api_raw": "35",
+              "abi": "x86_64",
+              "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+              "page_size_raw": "16384",
+              "page_size_source": "getconf PAGE_SIZE",
+              "api_level": 35,
+              "page_size_bytes": 16384,
+              "runtime_16kb_pages": true,
+              "audio_focus_api": "AudioFocusRequest"
+            },
+            "pid": 2967,
+            "viewport_read_errors": [],
+            "baseline_viewport": [
+              0,
+              24,
+              320,
+              379
+            ],
+            "orbit_viewport": [
+              0,
+              24,
+              320,
+              379
+            ],
+            "orbit_changed_fraction": 0.7098,
+            "initial_progress": [
+              [
+                623616,
+                621751,
+                1652,
+                0
+              ],
+              [
+                712704,
+                708716,
+                1930,
+                0
+              ]
+            ],
+            "bank_count": 126,
+            "archive_count": 74,
+            "background_paused": true,
+            "resumed_progress": [
+              [
+                801792,
+                73913,
+                3032,
+                0
+              ],
+              [
+                890880,
+                163934,
+                2412,
+                0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 147971909047,
+      "name": "Generated-world map/lot coherence",
+      "run_id": 48206587271,
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587271/job/147971909047",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Verify the PS1 SDK heap and render-stack memory gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify native Build Mode hint bounds and controller glyphs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Verify trait-adjusted taxi affordability and exact payment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Verify safe household arrival without duplicate or blocked cells",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Verify far terrain cache and fine/coarse coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify compact rendering cache equivalence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Verify mutually exclusive terrain cache ownership",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Verify real traffic parking across world-window rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Verify safe shaped garden borders and access gaps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Verify shared river, causeway and courtyard surfaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Verify regional road continuity, usable farm frontage and actual lot access",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Verify terrain editor capacity, edge coordinates and undo",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Verify contextual resident dialogue and bounded activity poses",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Verify classic music rotation and hidden archive indexing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Verify restored dog goals, mastery rewards and pack-card bounds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Reject malformed and cross-pack patches without changing the image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Verify frame ownership and safe cache replacement",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Check that the audit cannot silently pass on bad output",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Verify whole-house LOD hysteresis and moving camera stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Verify shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Verify shared capped roof profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Verify lossless roof cache packing and streaming shifts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Verify compact L-house skyline geometry cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        },
+        {
+          "name": "Verify near/far house footprint edges match generated inclusive walls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32
+        },
+        {
+          "name": "Verify pending-house proxy and prioritized roof handoff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        },
+        {
+          "name": "Verify bounded audio transfers and stop acknowledgements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34
+        },
+        {
+          "name": "Verify physical venue and transport access policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35
+        },
+        {
+          "name": "Verify local venue consequences and same-block contact selection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36
+        },
+        {
+          "name": "Verify 54 distinct contextual arrangements and exact source notes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37
+        },
+        {
+          "name": "Verify living calendar and older music bank fallback",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 38
+        },
+        {
+          "name": "Verify all 96 local activities and completion gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 39
+        },
+        {
+          "name": "Verify contextual music routing and transition stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40
+        },
+        {
+          "name": "Build and audit 10 MiB-plus new calendar score on each format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42
+        },
+        {
+          "name": "Verify shared social activity costs and eligibility",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43
+        },
+        {
+          "name": "Verify everyday goals and aspiration rewards",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44
+        },
+        {
+          "name": "Verify speed-bounded skate chase camera focus",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45
+        },
+        {
+          "name": "Verify actual PS1 and Dreamcast skate braking and rail direction",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46
+        },
+        {
+          "name": "Verify real near/far projections and cached sprites share the camera lens",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47
+        },
+        {
+          "name": "Compare real lot walls, doors, drives and map/far footprints",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48
+        },
+        {
+          "name": "Keep seed-by-seed evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 98
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 99
+        }
+      ],
+      "failed_steps": [],
+      "log_path": "/tmp/bore39-normal-ci-watch/job-147971909047.log",
+      "log_bytes": 172826,
+      "log_sha256": "b921d7bd796d1392e4e63057ee7e7f4b78e347806206ac0988ae4b40a97fb11f",
+      "evidence": [
+        {
+          "line": 121,
+          "text": "2026-12-09T01:39:05.2220880Z PS1 Build Mode hint layout and key caps PASS"
+        },
+        {
+          "line": 122,
+          "text": "2026-12-09T01:39:07.1420652Z Dreamcast Build Mode hint layout and key caps PASS"
+        },
+        {
+          "line": 132,
+          "text": "2026-12-09T01:39:07.4136506Z Arrival planner: blocked target, four distinct dry cells, exhaustion and bounds PASS"
+        },
+        {
+          "line": 137,
+          "text": "2026-12-09T01:39:07.4658922Z Far terrain: exact cache resolution, LOD ownership and material selection PASS"
+        },
+        {
+          "line": 142,
+          "text": "2026-12-09T01:39:07.5336764Z Compact render cache: exact shade validity and all 128 far-cell encodings PASS"
+        },
+        {
+          "line": 147,
+          "text": "2026-12-09T01:39:07.6556711Z Terrain cache: 4096 exact rectangle comparisons and retained-block rebase checks PASS"
+        },
+        {
+          "line": 152,
+          "text": "2026-12-09T01:39:07.7334063Z vehicle stability: footprints, rebases, junctions and nearest actual render poses PASS"
+        },
+        {
+          "line": 160,
+          "text": "2026-12-09T01:39:08.8115841Z actual traffic parking, rebase and nearest render priority: PASS"
+        },
+        {
+          "line": 165,
+          "text": "2026-12-09T01:39:08.8737227Z Garden borders: safe stepped profiles, door and driveway gaps PASS"
+        },
+        {
+          "line": 170,
+          "text": "2026-12-09T01:39:09.0120587Z Shared water: exact surfaces and 2048 lossless rectangle masks PASS"
+        },
+        {
+          "line": 181,
+          "text": "2026-12-09T01:39:09.9202910Z trail plan: 16384 connected layouts and matching shared boundaries PASS"
+        },
+        {
+          "line": 188,
+          "text": "2026-12-09T01:39:10.8138195Z landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS"
+        },
+        {
+          "line": 203,
+          "text": "2026-12-09T01:39:11.7334072Z terrain editor: corners, undo reuse, collision chains, atomic capacity, reversible brush and visible territory PASS"
+        },
+        {
+          "line": 208,
+          "text": "2026-12-09T01:39:11.7884123Z Native life: 7488 bounded context replies; 24 activity-arm samples; motion and pose gates PASS"
+        },
+        {
+          "line": 213,
+          "text": "2026-12-09T01:39:11.8660430Z Music library: classic autoplay, archive access, old banks and shuffle bounds PASS"
+        },
+        {
+          "line": 221,
+          "text": "2026-12-09T01:39:11.9119113Z Dog-only play count, saturation and worn accessories: PASS"
+        },
+        {
+          "line": 222,
+          "text": "2026-12-09T01:39:11.9429948Z Legacy mastery badge and one-time reward rules: PASS"
+        },
+        {
+          "line": 223,
+          "text": "2026-12-09T01:39:11.9764919Z Base, future and installed pack card bounds: PASS"
+        },
+        {
+          "line": 224,
+          "text": "2026-12-09T01:39:12.1691274Z Real pack goals and legacy reward migration: PASS"
+        },
+        {
+          "line": 284,
+          "text": "2026-12-09T01:39:12.3187220Z Frame ownership, roof cache context, aligned packets, material-exact terrain and stable silhouettes PASS"
+        },
+        {
+          "line": 307,
+          "text": "2026-12-09T01:39:12.4224815Z camera_lens_test: PASS (projection, parallax, focal scale)"
+        },
+        {
+          "line": 308,
+          "text": "2026-12-09T01:39:12.4568158Z camera_lens_test: PASS (projection, parallax, focal scale)"
+        },
+        {
+          "line": 313,
+          "text": "2026-12-09T01:39:12.5046696Z House LOD: hysteresis, rectangular ground, and upper terrace/stairwell safety PASS"
+        },
+        {
+          "line": 318,
+          "text": "2026-12-09T01:39:12.5606335Z Shared landscape plans, orientation, recognizable venues and resident preferences PASS"
+        },
+        {
+          "line": 328,
+          "text": "2026-12-09T01:39:12.9966869Z Roof height cache: all six layers, exact 0..3 values, 6561 shifts, padding and bounds PASS (9,720 bytes recovered)"
+        },
+        {
+          "line": 338,
+          "text": "2026-12-09T01:39:13.0913746Z Generated near/far footprint: inclusive walls and block edges PASS"
+        },
+        {
+          "line": 343,
+          "text": "2026-12-09T01:39:13.1460749Z World streaming: collision-first queue, retained pending blocks and proxy handoff PASS"
+        },
+        {
+          "line": 1939,
+          "text": "2026-12-09T01:40:16.8916195Z skate_camera_test: PASS (speed, clamp, monotonic framing)"
+        },
+        {
+          "line": 1944,
+          "text": "2026-12-09T01:40:17.2438979Z skate controls: reverse-stick braking in all four directions PASS"
+        },
+        {
+          "line": 1945,
+          "text": "2026-12-09T01:40:17.2439685Z skate controls: rail attachment, travel and ollie exit in all four directions PASS"
+        },
+        {
+          "line": 1946,
+          "text": "2026-12-09T01:40:17.5822172Z skate controls: reverse-stick braking in all four directions PASS"
+        },
+        {
+          "line": 1947,
+          "text": "2026-12-09T01:40:17.5822838Z skate controls: rail attachment, travel and ollie exit in all four directions PASS"
+        },
+        {
+          "line": 1962,
+          "text": "2026-12-09T01:40:22.7732717Z projection_test: PASS (real near/far/crowd paths, lens changes, impostor restore)"
+        },
+        {
+          "line": 1970,
+          "text": "2026-12-09T01:40:27.3445297Z crowd image: failed setup/body rollback, retained old image and completed refresh PASS"
+        },
+        {
+          "line": 1971,
+          "text": "2026-12-09T01:40:32.3631009Z Scene cache frame begins before household, traffic and citizen submission, including empty scenes PASS"
+        },
+        {
+          "line": 1974,
+          "text": "2026-12-09T01:40:32.3652289Z Household turn: 1 refresh attempts across 1 scene calls PASS"
+        },
+        {
+          "line": 1975,
+          "text": "2026-12-09T01:40:32.3659948Z Household equal: 14 refresh attempts across 14 scene calls PASS"
+        },
+        {
+          "line": 1976,
+          "text": "2026-12-09T01:40:32.3667139Z Household forced: 2 refresh attempts across 24 scene calls PASS"
+        },
+        {
+          "line": 1977,
+          "text": "2026-12-09T01:40:32.3674677Z Household failed: 2 refresh attempts across 2 scene calls PASS"
+        },
+        {
+          "line": 1978,
+          "text": "2026-12-09T01:40:32.3682246Z Household blocked: 13 refresh attempts across 23 scene calls PASS"
+        },
+        {
+          "line": 1979,
+          "text": "2026-12-09T01:40:32.3689816Z Household blocked_slow: 13 refresh attempts across 138 scene calls PASS"
+        },
+        {
+          "line": 1980,
+          "text": "2026-12-09T01:40:32.3696980Z Household blocked_cached: 2 refresh attempts across 2 scene calls PASS"
+        },
+        {
+          "line": 1981,
+          "text": "2026-12-09T01:40:32.3704382Z Household eligibility: 2 refresh attempts across 3 scene calls PASS"
+        },
+        {
+          "line": 1982,
+          "text": "2026-12-09T01:40:32.3711585Z Household pose: 1 refresh attempts across 1 scene calls PASS"
+        },
+        {
+          "line": 1983,
+          "text": "2026-12-09T01:40:32.3719077Z Household vehicle: 1 refresh attempts across 1 scene calls PASS"
+        },
+        {
+          "line": 1993,
+          "text": "2026-12-09T01:40:34.0664669Z PASS gen=7 seed=1 plan: 953 tested, 0 differ"
+        },
+        {
+          "line": 1994,
+          "text": "2026-12-09T01:40:34.1008579Z PASS gen=7 seed=1 foot: 973 tested, 0 differ"
+        },
+        {
+          "line": 1995,
+          "text": "2026-12-09T01:40:34.1240135Z PASS gen=7 seed=0x5EED1234 plan: 937 tested, 0 differ"
+        },
+        {
+          "line": 1996,
+          "text": "2026-12-09T01:40:34.1583406Z PASS gen=7 seed=0x5EED1234 foot: 970 tested, 0 differ"
+        },
+        {
+          "line": 1997,
+          "text": "2026-12-09T01:40:34.1823224Z PASS gen=7 seed=0xC0FFEE plan: 971 tested, 0 differ"
+        },
+        {
+          "line": 1998,
+          "text": "2026-12-09T01:40:34.2175160Z PASS gen=7 seed=0xC0FFEE foot: 975 tested, 0 differ"
+        },
+        {
+          "line": 1999,
+          "text": "2026-12-09T01:40:34.2430761Z PASS gen=8 seed=1 plan: 921 tested, 0 differ"
+        },
+        {
+          "line": 2000,
+          "text": "2026-12-09T01:40:34.2801152Z PASS gen=8 seed=1 foot: 1008 tested, 0 differ"
+        },
+        {
+          "line": 2001,
+          "text": "2026-12-09T01:40:34.3058037Z PASS gen=8 seed=0x5EED1234 plan: 905 tested, 0 differ"
+        },
+        {
+          "line": 2002,
+          "text": "2026-12-09T01:40:34.3428523Z PASS gen=8 seed=0x5EED1234 foot: 1003 tested, 0 differ"
+        },
+        {
+          "line": 2003,
+          "text": "2026-12-09T01:40:34.3692972Z PASS gen=8 seed=0xC0FFEE plan: 936 tested, 0 differ"
+        },
+        {
+          "line": 2004,
+          "text": "2026-12-09T01:40:34.4070338Z PASS gen=8 seed=0xC0FFEE foot: 1005 tested, 0 differ"
+        },
+        {
+          "line": 2005,
+          "text": "2026-12-09T01:40:34.4363970Z PASS gen=9 seed=1 plan: 955 tested, 0 differ"
+        },
+        {
+          "line": 2006,
+          "text": "2026-12-09T01:40:34.4774342Z PASS gen=9 seed=1 foot: 962 tested, 0 differ"
+        },
+        {
+          "line": 2007,
+          "text": "2026-12-09T01:40:34.5060157Z PASS gen=9 seed=0x5EED1234 plan: 926 tested, 0 differ"
+        },
+        {
+          "line": 2008,
+          "text": "2026-12-09T01:40:34.5467156Z PASS gen=9 seed=0x5EED1234 foot: 971 tested, 0 differ"
+        },
+        {
+          "line": 2009,
+          "text": "2026-12-09T01:40:34.5764844Z PASS gen=9 seed=0xC0FFEE plan: 967 tested, 0 differ"
+        },
+        {
+          "line": 2010,
+          "text": "2026-12-09T01:40:34.6177259Z PASS gen=9 seed=0xC0FFEE foot: 955 tested, 0 differ"
+        },
+        {
+          "line": 2012,
+          "text": "2026-12-09T01:40:34.6181124Z world_coherence: PASS (18/18 checks)"
+        }
+      ],
+      "pass_json": []
+    },
+    {
+      "id": 147971909297,
+      "name": "disc",
+      "run_id": 48206587271,
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587271/job/147971909297",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Install the PS1 compiler and PSn00bSDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Build the disc",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Require room for the SDK heap and render stack on a stock PS1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Memory report (what the game's RAM goes on)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Name the files for release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Upload the base disc (no packs)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Upload the full disc (every pack)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Upload pack KINGDOM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Upload pack ARCADE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Upload pack GOTCHI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Upload pack SUPER",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Upload pack PRISON",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Upload pack PARTY",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Upload pack SPACE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Upload pack DOG",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Upload pack DJ",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Upload pack PARADISE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Upload pack FARM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Upload pack SKYSEA",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49
+        }
+      ],
+      "failed_steps": [],
+      "log_path": "/tmp/bore39-normal-ci-watch/job-147971909297.log",
+      "log_bytes": 89775,
+      "log_sha256": "c5f99488d5221a3c5573b3f2c299a1ad1e06ed119f13884218967bcf41271b96",
+      "evidence": [
+        {
+          "line": 541,
+          "text": "2026-12-09T01:40:37.7012214Z PS1 resident end: 0x1facf4; free for SDK heap and CPU stack: 21260 bytes"
+        }
+      ],
+      "pass_json": []
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16239236778,
+      "name": "BORE2-android-api35-page16384-evidence",
+      "size_in_bytes": 1368314,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239236778",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239236778/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:44:11Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:44:11Z",
+      "digest": "sha256:d369ec129f5d83839a9e68a92795610b07cd57e0dcdd38f26325228973ec7c15",
+      "workflow_run": {
+        "id": 48206587451,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587451
+    },
+    {
+      "id": 16239057676,
+      "name": "BORE2-Android-candidate",
+      "size_in_bytes": 12802537,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239057676",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239057676/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:41:11Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:41:11Z",
+      "digest": "sha256:c9372a692d8f9e33c478e5eaf53a4d45f9fe16edd57eeb9140a2e43788aa3851",
+      "workflow_run": {
+        "id": 48206587451,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587451
+    },
+    {
+      "id": 16238669038,
+      "name": "BORE2-android-render-evidence",
+      "size_in_bytes": 3906105,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238669038",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238669038/zip",
+      "expired": false,
+      "created_at": "2026-12-09T02:03:32Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T02:03:32Z",
+      "digest": "sha256:0d0d9d90ab9ad22ab7ce0ef142e99dfd06a9b5c28036ddb0f26931f324e43ef9",
+      "workflow_run": {
+        "id": 48206587451,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587451
+    },
+    {
+      "id": 16237933158,
+      "name": "BORE2-android-api24-page4096-evidence",
+      "size_in_bytes": 377790,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16237933158",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16237933158/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:43:32Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:43:32Z",
+      "digest": "sha256:5c22c820303c864d4052053632f6d1c9adfc33f703df1a56e517ed6a826bc8bf",
+      "workflow_run": {
+        "id": 48206587451,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587451
+    },
+    {
+      "id": 16239501180,
+      "name": "BORE2-pack-SUPER",
+      "size_in_bytes": 18007,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239501180",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239501180/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:50Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:50Z",
+      "digest": "sha256:91bf787832bcc32f7ddb3fa2d92448451054df42e8f1e61cdd6e1e338c0ac6cb",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239366278,
+      "name": "BORE2-pack-ARCADE",
+      "size_in_bytes": 96682,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239366278",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239366278/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:48Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:48Z",
+      "digest": "sha256:b419801387ff2559c0ec4a6e48c35cb9612d92d6031df7fd125b354b49bf5f1b",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239316211,
+      "name": "bore2_disc",
+      "size_in_bytes": 27566431,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239316211",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239316211/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:41Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:41Z",
+      "digest": "sha256:24568ea9d3c8c13517ab53b0a1b604918845a2d16c93c3f28398be013465814f",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239306067,
+      "name": "neighborhood-content-manifest",
+      "size_in_bytes": 5098,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239306067",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239306067/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:16Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:16Z",
+      "digest": "sha256:869b92db94850e660308cec5d3357636bd356e0735c382eb731693fbf7002517",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239276295,
+      "name": "BORE2-pack-SKYSEA",
+      "size_in_bytes": 39919,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239276295",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239276295/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:59Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:59Z",
+      "digest": "sha256:e8ab88a6cb250c94bdb2e7862f4d1a7897b940723ff5d65e8fe3bb3a6dc3049d",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239266395,
+      "name": "BORE2-pack-FARM",
+      "size_in_bytes": 9397,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239266395",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239266395/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:58Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:58Z",
+      "digest": "sha256:9dbca9977d2099c52ace922783fd6204358430739f1ffeda589f35035a5b193d",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239221388,
+      "name": "BORE2-pack-PARTY",
+      "size_in_bytes": 4694,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239221388",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239221388/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:52Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:52Z",
+      "digest": "sha256:73da7671781336c96e6faaf40ceda44ae8ec2dcf0a0d9b97c83f2ffe78817340",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239156445,
+      "name": "BORE2-full",
+      "size_in_bytes": 25093213,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239156445",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239156445/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:45Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:45Z",
+      "digest": "sha256:6b51f0c380b15c0bf4bcdc161a1ceca528b95827fec73c48c633babb22ce5ad0",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16239026241,
+      "name": "world-coherence-audit",
+      "size_in_bytes": 446,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239026241",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16239026241/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:35Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:35Z",
+      "digest": "sha256:f0caf3868de53d2f648632dff677ed4939ccfb585e2138c6e284c9bda93a11ed",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238827676,
+      "name": "BORE2-pack-DJ",
+      "size_in_bytes": 12319,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238827676",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238827676/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:55Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:55Z",
+      "digest": "sha256:9013020c2dd6b83c7d2be8486eb9958a6e481508ede6f04b2faeee57710fe11d",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238711677,
+      "name": "BORE2_release",
+      "size_in_bytes": 50201408,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238711677",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238711677/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:41:02Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:41:02Z",
+      "digest": "sha256:8df7ddcc4a202d4eaa05ac2e675fe54976e3b983c0d83b3089ef7d335d02f15c",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238653038,
+      "name": "BORE2-pack-DOG",
+      "size_in_bytes": 6113,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238653038",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238653038/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:54Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:54Z",
+      "digest": "sha256:89096ecfa66512bbcf746fa024444b8724d5eac3c9f5b7ce08ec846d5ebc298e",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238583116,
+      "name": "BORE2-pack-SPACE",
+      "size_in_bytes": 7313,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238583116",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238583116/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:53Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:53Z",
+      "digest": "sha256:91c881f536fe435c6429a5c32e6316aa20d06f455f2b2488d0f9a2660fde3dc4",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238493413,
+      "name": "BORE2-pack-PARADISE",
+      "size_in_bytes": 7327,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238493413",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238493413/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:57Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:57Z",
+      "digest": "sha256:6f19bc51add38111d7448f08544b2bb3e292ab4b6f0700754a8fcef3401ac7b3",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238493379,
+      "name": "BORE2-pack-KINGDOM",
+      "size_in_bytes": 51545,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238493379",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238493379/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:46Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:46Z",
+      "digest": "sha256:d585c7346822907805ef07c47a231a0b736b0c1179caa8949b0c02ed5974ec41",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238353358,
+      "name": "memreport",
+      "size_in_bytes": 1183,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238353358",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238353358/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:38Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:38Z",
+      "digest": "sha256:f1164feb6a280a7b8b4aa21b6a400d16f0f4e95d574affd4cc0cdb2ee1cbcbfb",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238268538,
+      "name": "BORE2-pack-PRISON",
+      "size_in_bytes": 24061,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238268538",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238268538/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:51Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:51Z",
+      "digest": "sha256:05ea8edb3e57c36045051e1e5734304fa8fabf068c19c2f8119857a8e3999b0e",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238243673,
+      "name": "BORE2-pack-GOTCHI",
+      "size_in_bytes": 153809,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238243673",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238243673/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:49Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:49Z",
+      "digest": "sha256:db821d90fecfc00f1265235e7341023bd1e2dd96380d128c71d82d77c4dda3e2",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    },
+    {
+      "id": 16238228600,
+      "name": "BORE2-base",
+      "size_in_bytes": 24677151,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238228600",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16238228600/zip",
+      "expired": false,
+      "created_at": "2026-12-09T01:40:43Z",
+      "expires_at": "2027-03-09T01:38:49Z",
+      "updated_at": "2026-12-09T01:40:43Z",
+      "digest": "sha256:de666f5f7985b825dae942c372e237e1a03df83f8f51f4e015ae6704c7117dfa",
+      "workflow_run": {
+        "id": 48206587271,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+      },
+      "run_id": 48206587271
+    }
+  ],
+  "bootstrap_jdk": {
+    "requested_major": 17,
+    "distribution": "temurin",
+    "setup_java_resolved": "17.0.21+2",
+    "java_home": "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+  },
+  "portable_java_tests": {
+    "count": 41,
+    "main_names": [
+      "LifeRulesTest",
+      "LifePacingTest",
+      "LifeBackupTest",
+      "LifeRestoreTest",
+      "ActorMeshTest",
+      "AvatarStyleTest",
+      "AvatarMeshTest",
+      "MobileContactsTest",
+      "ResidentDialogueTest",
+      "MeetupPlanTest",
+      "MeetupAvailabilityTest",
+      "HouseholdTest",
+      "HomeSuppliesTest",
+      "HomeCareTest",
+      "HomeCarePriorityTest",
+      "HomeRoutineTest",
+      "HomeRoutineViewTest",
+      "CareerTest",
+      "RoommateScheduleTest",
+      "InteriorPlanTest",
+      "IndoorCrowdTest",
+      "IndoorTransitTest",
+      "IndoorCrowdTraceTest",
+      "IndoorMotionTest",
+      "IndoorRoutineTest",
+      "IndoorPoseTest",
+      "BuildingPlanTest",
+      "HomeDecorTest",
+      "VenueRulesTest",
+      "LocalResidentsTest",
+      "VenueAttendanceTest",
+      "OutdoorPathTest",
+      "ResidentScheduleTest",
+      "ResidentScheduleCacheTest",
+      "NeighborhoodMotionTest",
+      "GroundIndexTest",
+      "RayIndexTest",
+      "PreparedSceneTest",
+      "CameraCacheTest",
+      "SceneCoverageTest",
+      "NeighborhoodWindowTest"
+    ],
+    "job_id": 147971909418
+  },
+  "native_installed_apk_gates": [
+    {
+      "gate": "continuity",
+      "result": "PASS",
+      "source_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+      "log_line": 513,
+      "job_id": 147973111823
+    },
+    {
+      "gate": "venue regression",
+      "result": "PASS",
+      "source_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+      "log_line": 518,
+      "job_id": 147973111823
+    }
+  ],
+  "evidence_scope_note": "Bootstrap host venue fixtures are not installed-APK evidence. Native claims must be supported by completed emulator job logs or their evidence artifacts."
+}

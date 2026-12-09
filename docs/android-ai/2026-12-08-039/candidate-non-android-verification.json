@@ -1,0 +1,106 @@
+{
+  "ps1-disc": {
+    "job_id": 147972765245,
+    "packaged_bank_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+    "matched_packaged_image_count": 2,
+    "verification_log_lines": [
+      "2026-12-09T01:42:54.9655532Z Packaged soundtrack verified: build/bore2.bin 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+      "2026-12-09T01:42:55.1132619Z Packaged soundtrack verified: build/bore2_base.bin 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+    ],
+    "log_sha256": "80bdc3b2f798f6160f614f37329e41545996651632cb8cb8836c54d19e668a89"
+  },
+  "dreamcast-disc": {
+    "job_id": 147972765163,
+    "packaged_bank_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+    "matched_packaged_image_count": 1,
+    "verification_log_lines": [
+      "2026-12-09T01:43:18.1414931Z Packaged soundtrack verified: obj/bore2_dc.gdi 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+    ],
+    "log_sha256": "3a70c505d12f846831302c395b990163c017b05d65ad12235590031d3f6307fa"
+  },
+  "ds-disc": {
+    "job_id": 147972765260,
+    "packaged_bank_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+    "matched_packaged_image_count": 2,
+    "verification_log_lines": [
+      "2026-12-09T01:42:13.1285066Z Packaged soundtrack verified: out/bore.nds 9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+      "2026-12-09T01:42:48.6276491Z Packaged soundtrack verified: out-full-ds-outing/bore.nds 9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b"
+    ],
+    "log_sha256": "06454ba81f91658178be114506083b07885d66cf69ece8d530609767e1826b7c"
+  },
+  "ps1-runtime": {
+    "job_id": 147972765246,
+    "result": "PASS",
+    "issues": [],
+    "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+    "mean_emulated_fps": 12.89,
+    "live_frames": 1175,
+    "live_vblanks": 5465,
+    "window_crossings": 4,
+    "packet_overflow_frames_all_game_states": 1,
+    "packet_allocations_denied_all_game_states": 19,
+    "peak_packet_bytes": 53504,
+    "local_switch_candidates": 0,
+    "identical_adjacent_frames": 168,
+    "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware.",
+    "memory_report": "PS1 resident end: 0x1fb77c; free for SDK heap and CPU stack: 18564 bytes"
+  },
+  "ds-outing": {
+    "result": "PASS",
+    "emulator": "melonDS",
+    "seed": 1234,
+    "activity": "Baking workshop / Wednesday Pastry lab / Tuesday Recipe swap / Thursday Bread lab",
+    "sides": {
+      "south": {
+        "clear_sidewalk": 1,
+        "queued": 1,
+        "wallet_queued": 100,
+        "entered_plot": 1,
+        "wallet_started": 82,
+        "starting_duration": 540,
+        "wallet_finished": 82,
+        "fun_finished": 62
+      },
+      "north": {
+        "clear_sidewalk": 1,
+        "queued": 1,
+        "wallet_queued": 100,
+        "entered_plot": 1,
+        "wallet_started": 82,
+        "starting_duration": 540,
+        "wallet_finished": 82,
+        "fun_finished": 62
+      },
+      "wednesday": {
+        "clear_sidewalk": 1,
+        "queued": 1,
+        "wallet_queued": 100,
+        "entered_plot": 1,
+        "wallet_started": 86,
+        "starting_duration": 480,
+        "wallet_finished": 86,
+        "fun_finished": 65
+      },
+      "tuesday": {
+        "clear_sidewalk": 1,
+        "queued": 1,
+        "wallet_queued": 100,
+        "entered_plot": 1,
+        "wallet_started": 95,
+        "starting_duration": 420,
+        "wallet_finished": 95,
+        "fun_finished": 68
+      },
+      "thursday": {
+        "clear_sidewalk": 1,
+        "queued": 1,
+        "wallet_queued": 100,
+        "entered_plot": 1,
+        "wallet_started": 88,
+        "starting_duration": 480,
+        "wallet_finished": 88,
+        "fun_finished": 66
+      }
+    }
+  }
+}

@@ -1,0 +1,493 @@
+{
+  "schema_version": 1,
+  "retrieved_utc": "2026-12-09T02:07:52.566794+00:00",
+  "repository": "masong0508-lab/bore2",
+  "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+  "source_tree": "1247cb4cdfe84c7554964cb5498700acd112838a",
+  "run_id": 48206587369,
+  "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587369",
+  "run_attempt": 1,
+  "status": "completed",
+  "conclusion": "success",
+  "jobs_total": 9,
+  "jobs_passed": 9,
+  "jobs": [
+    {
+      "id": 147971909212,
+      "name": "native-banks",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:38:51Z",
+      "completed_at": "2026-12-09T01:40:38Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147972765163,
+      "name": "dreamcast-disc",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:40:44Z",
+      "completed_at": "2026-12-09T01:43:23Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147972765245,
+      "name": "ps1-disc",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:40:41Z",
+      "completed_at": "2026-12-09T01:43:00Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147972765246,
+      "name": "ps1-runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:40:40Z",
+      "completed_at": "2026-12-09T01:42:48Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147972765260,
+      "name": "ds-disc",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:40:40Z",
+      "completed_at": "2026-12-09T01:42:52Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147972765774,
+      "name": "android / bootstrap",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:40:41Z",
+      "completed_at": "2026-12-09T01:43:46Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147974238157,
+      "name": "android / API 35 / 16384-byte pages",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:43:48Z",
+      "completed_at": "2026-12-09T01:46:43Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147974238226,
+      "name": "android / render-qa",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:43:48Z",
+      "completed_at": "2026-12-09T02:05:12Z",
+      "failed_steps": []
+    },
+    {
+      "id": 147974238239,
+      "name": "android / API 24 / 4096-byte pages",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+      "started_at": "2026-12-09T01:43:53Z",
+      "completed_at": "2026-12-09T01:46:12Z",
+      "failed_steps": []
+    }
+  ],
+  "apk": {
+    "sha256": "5833929d905b170928b19863b9bc87141b43d7d4c072f64be1f55d108995427f",
+    "bytes": 22258769,
+    "version_code": 39,
+    "version_name": "0.39-venue-continuity",
+    "min_sdk": 24,
+    "target_sdk": 35,
+    "three_abis_16k_alignment_verified": true,
+    "installed_and_packaged_hash_match": true,
+    "source_sidecar_matches": true
+  },
+  "soundtrack": {
+    "count": 127,
+    "archive_count": 74,
+    "sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+    "format": "BDM2",
+    "source": "validated recovery"
+  },
+  "bank": {
+    "tracks": 127,
+    "legacy_slots": 126,
+    "refreshed": 28,
+    "ds_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+    "console_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+    "apk_payload_equals_candidate_bank": true
+  },
+  "native_venue": {
+    "passed": true,
+    "native_runtime_executed": true,
+    "android_sdk": 30,
+    "verified_source_inputs": 101,
+    "fixture_sha256": "b0d7f5f8ff8d767b23012bc218c8eb160373dc78634f222e20b8fadd34020d6f",
+    "cases": [
+      "cafe",
+      "cafe-overflow",
+      "hotel-locals",
+      "hotel-paid",
+      "hotel-refusal"
+    ],
+    "screenshots_present": 15,
+    "screenshots_visually_reviewed": 15,
+    "rosters": {
+      "cafe": {
+        "before": [
+          [
+            27394544,
+            267
+          ],
+          [
+            27460081,
+            249
+          ]
+        ],
+        "after": [
+          [
+            27394544,
+            267
+          ],
+          [
+            27460081,
+            249
+          ],
+          [
+            27394542,
+            214
+          ],
+          [
+            27394543,
+            248
+          ]
+        ]
+      },
+      "cafe-overflow": {
+        "before": [
+          [
+            28377593,
+            285
+          ],
+          [
+            28443128,
+            284
+          ]
+        ],
+        "after": [
+          [
+            28377593,
+            285
+          ],
+          [
+            28443128,
+            284
+          ],
+          [
+            28246521,
+            250
+          ],
+          [
+            28312056,
+            232
+          ]
+        ]
+      }
+    },
+    "overflow": {
+      "eligible_floor_candidates": 11,
+      "menu_rows": 8,
+      "resident": 28443128,
+      "resident_floor_index_1based": 9,
+      "retained_cell": 284,
+      "tap": [
+        241,
+        272
+      ],
+      "adjacent_player_cell": 266,
+      "dialog_title": "Milo West \u00b7 Active",
+      "completion_minute": 576,
+      "completion_contact": "28443128,5,0,1,546,-1"
+    }
+  },
+  "native_continuity": {
+    "passed": true,
+    "native_runtime_executed": true,
+    "android_sdk": 30,
+    "verified_source_inputs": 100,
+    "fixture_sha256": "0f2fca0f07c9754d1b44bbf102dabdb02a86476bce256c9f6abe8d9feec8a9f1",
+    "raw_pause_queue_traces_match_results": true,
+    "pause_elapsed_ms": 259,
+    "pause_cell": 173,
+    "paused_wall_ms": 3700,
+    "resume_to_arrival_ms": 701,
+    "walk_queued_ms": 93,
+    "talk_replaced_ms": 693,
+    "single_arrival_ms": 960,
+    "only_talk_dispatched": true,
+    "readiness_checks": 5,
+    "shared_meal_and_reloaded_memory_verified": true
+  },
+  "compatibility": [
+    {
+      "api": 24,
+      "page_size_bytes": 4096,
+      "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+      "result": "PASS",
+      "bank_count": 127,
+      "archive_count": 74,
+      "background_paused": true,
+      "audio_progress_resumed": true
+    },
+    {
+      "api": 35,
+      "page_size_bytes": 16384,
+      "page_size_source": "getconf PAGE_SIZE",
+      "result": "PASS",
+      "bank_count": 127,
+      "archive_count": 74,
+      "background_paused": true,
+      "audio_progress_resumed": true
+    }
+  ],
+  "legacy_api30_gates": {
+    "backup": "pass",
+    "activity_wait": "pass",
+    "visual": "pass",
+    "life": "pass",
+    "music": "pass",
+    "household_ai": "pass",
+    "planning": "pass",
+    "gl_fallback_modes": [
+      "shader",
+      "link",
+      "egl",
+      "surface"
+    ]
+  },
+  "non_android": {
+    "ps1-disc": {
+      "job_id": 147972765245,
+      "packaged_bank_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+      "matched_packaged_image_count": 2,
+      "verification_log_lines": [
+        "2026-12-09T01:42:54.9655532Z Packaged soundtrack verified: build/bore2.bin 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+        "2026-12-09T01:42:55.1132619Z Packaged soundtrack verified: build/bore2_base.bin 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+      ],
+      "log_sha256": "80bdc3b2f798f6160f614f37329e41545996651632cb8cb8836c54d19e668a89"
+    },
+    "dreamcast-disc": {
+      "job_id": 147972765163,
+      "packaged_bank_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+      "matched_packaged_image_count": 1,
+      "verification_log_lines": [
+        "2026-12-09T01:43:18.1414931Z Packaged soundtrack verified: obj/bore2_dc.gdi 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+      ],
+      "log_sha256": "3a70c505d12f846831302c395b990163c017b05d65ad12235590031d3f6307fa"
+    },
+    "ds-disc": {
+      "job_id": 147972765260,
+      "packaged_bank_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+      "matched_packaged_image_count": 2,
+      "verification_log_lines": [
+        "2026-12-09T01:42:13.1285066Z Packaged soundtrack verified: out/bore.nds 9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+        "2026-12-09T01:42:48.6276491Z Packaged soundtrack verified: out-full-ds-outing/bore.nds 9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b"
+      ],
+      "log_sha256": "06454ba81f91658178be114506083b07885d66cf69ece8d530609767e1826b7c"
+    },
+    "ps1-runtime": {
+      "job_id": 147972765246,
+      "result": "PASS",
+      "issues": [],
+      "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+      "mean_emulated_fps": 12.89,
+      "live_frames": 1175,
+      "live_vblanks": 5465,
+      "window_crossings": 4,
+      "packet_overflow_frames_all_game_states": 1,
+      "packet_allocations_denied_all_game_states": 19,
+      "peak_packet_bytes": 53504,
+      "local_switch_candidates": 0,
+      "identical_adjacent_frames": 168,
+      "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware.",
+      "memory_report": "PS1 resident end: 0x1fb77c; free for SDK heap and CPU stack: 18564 bytes"
+    },
+    "ds-outing": {
+      "result": "PASS",
+      "emulator": "melonDS",
+      "seed": 1234,
+      "activity": "Baking workshop / Wednesday Pastry lab / Tuesday Recipe swap / Thursday Bread lab",
+      "sides": {
+        "south": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 82,
+          "starting_duration": 540,
+          "wallet_finished": 82,
+          "fun_finished": 62
+        },
+        "north": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 82,
+          "starting_duration": 540,
+          "wallet_finished": 82,
+          "fun_finished": 62
+        },
+        "wednesday": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 86,
+          "starting_duration": 480,
+          "wallet_finished": 86,
+          "fun_finished": 65
+        },
+        "tuesday": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 95,
+          "starting_duration": 420,
+          "wallet_finished": 95,
+          "fun_finished": 68
+        },
+        "thursday": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 88,
+          "starting_duration": 480,
+          "wallet_finished": 88,
+          "fun_finished": 66
+        }
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16240056271,
+      "name": "BORE2-android-render-evidence",
+      "size_in_bytes": 3906682,
+      "digest": "sha256:d1cd814fb8661563118b3a208c51f3913615ac6f12b45fab1a72d02ea3284252",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/render.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/render"
+    },
+    {
+      "id": 16239272072,
+      "name": "BORE2-android-api35-page16384-evidence",
+      "size_in_bytes": 1432952,
+      "digest": "sha256:6d0be4a202474758dbf461f11344bb60649b319d8182b5834ca910772717443b",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api35.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api35"
+    },
+    {
+      "id": 16239068808,
+      "name": "BORE2-android-api24-page4096-evidence",
+      "size_in_bytes": 381435,
+      "digest": "sha256:deea97662da7b2fbd476474115b5a9fb840c48fcae232980fe73c36a16f22a90",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api24.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api24"
+    },
+    {
+      "id": 16239011902,
+      "name": "BORE2-Android-candidate",
+      "size_in_bytes": 13036931,
+      "digest": "sha256:f9faa59d2a571391d534c8bc465b7d33df1d952b2556305cfa399cd01b587d56",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/apk.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/apk"
+    },
+    {
+      "id": 16238986496,
+      "name": "recovery-ps1-stock-runtime-evidence",
+      "size_in_bytes": 10719387,
+      "digest": "sha256:c0355b550078be13dbb02a4b0fc1d9e8877e4bc4e37cdbfcad59ccafa94c80d7",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ps1-runtime.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ps1-runtime"
+    },
+    {
+      "id": 16238666789,
+      "name": "BORE2-DS-full-content-unverified-candidate",
+      "size_in_bytes": 13384761,
+      "digest": "sha256:a67268ac2a5d9c2c1804965581c0d1f70b68a828d03c7fc40147c00f50db5737",
+      "downloaded": false,
+      "archive_sha256_verified": false,
+      "verification": "Metadata retained; completed job packaging logs verified selected bank. Large disc archive download not needed."
+    },
+    {
+      "id": 16238518142,
+      "name": "full-content-127-bank-candidate",
+      "size_in_bytes": 43576609,
+      "digest": "sha256:b29b3e1e84cfa29c13211275ce7593c1041caab2d0de2356ed85da37ad7dbf9d",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/bank.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/bank"
+    },
+    {
+      "id": 16238436955,
+      "name": "bore2_ds_full_bank_outing_native",
+      "size_in_bytes": 45826,
+      "digest": "sha256:aa0ae92abc78c2d9123fbcae117bf5ca7b6b158f38177977d6d6d59b646aa394",
+      "downloaded": true,
+      "archive_sha256_verified": true,
+      "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ds-outing.zip",
+      "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ds-outing"
+    },
+    {
+      "id": 16238363813,
+      "name": "BORE2-PS1-full-content-unverified-candidate",
+      "size_in_bytes": 51015914,
+      "digest": "sha256:59359a4709dddc7d6bbfcb6842af5a3dae0438426460738857766bb94d083758",
+      "downloaded": false,
+      "archive_sha256_verified": false,
+      "verification": "Metadata retained; completed job packaging logs verified selected bank. Large disc archive download not needed."
+    },
+    {
+      "id": 16237903269,
+      "name": "BORE2-Dreamcast-full-content-candidate",
+      "size_in_bytes": 25760066,
+      "digest": "sha256:1f294b14245a63c6a416b625d7cbcb111272dbf24dc88adc15dee1db8e044dbe",
+      "downloaded": false,
+      "archive_sha256_verified": false,
+      "verification": "Metadata retained; completed job packaging logs verified selected bank. Large disc archive download not needed."
+    }
+  ],
+  "evidence_directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127",
+  "limits": [
+    "Android runtime measurements are x86_64 emulators; ARM ABIs were statically inspected. Physical-phone execution, FPS, thermals and battery use were not measured.",
+    "This is the separate 127-track candidate, not the normal 126-track release package.",
+    "PS1 runtime is a scripted 2 MiB/default timing emulator replay, not physical hardware or player-input collision validation. Its observed 12.89 FPS, one packet-overflow frame and 19 denied packet allocations are retained without treating them as absent or as a 30 FPS gate.",
+    "Large PS1/DS/Dreamcast disc archives were not downloaded; their artifact identities were retained and completed packaging verification logs match the selected bank hashes.",
+    "Source sidecars and source-manifest hashes establish the checked CI source/artifact chain, not independent reproducible-build attestation."
+  ]
+}

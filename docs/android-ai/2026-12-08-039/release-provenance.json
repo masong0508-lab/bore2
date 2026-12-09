@@ -1,0 +1,377 @@
+{
+  "repository": "masong0508-lab/bore2",
+  "version_code": 39,
+  "version_name": "0.39-venue-continuity",
+  "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+  "source_tree": "1247cb4cdfe84c7554964cb5498700acd112838a",
+  "reviewed_local_source": "1970119f4595e950ff2238d534c67e30613a5f73",
+  "local_review_publication_head": "b7edfa6021c8ad265746c3586963c7c0a3ec7704",
+  "normal_package": {
+    "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+    "artifact_id": 16239057676,
+    "artifact_archive_sha256": "c9372a692d8f9e33c478e5eaf53a4d45f9fe16edd57eeb9140a2e43788aa3851",
+    "apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+    "apk_bytes": 21863501,
+    "soundtrack": {
+      "count": 126,
+      "archive_count": 74,
+      "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+      "format": "BDM2",
+      "source": "full baseline"
+    },
+    "native_libraries": [
+      "lib/arm64-v8a/libbore2_world.so",
+      "lib/armeabi-v7a/libbore2_world.so",
+      "lib/x86_64/libbore2_world.so"
+    ],
+    "native_alignment_verified": true,
+    "native_runtime_verified": true,
+    "manifest_contains_version_name": "0.39-venue-continuity",
+    "dex_contains_new_classes_and_explanation": true,
+    "manifest": {
+      "versionCode": 39,
+      "versionName": "0.39-venue-continuity",
+      "compileSdkVersion": 35,
+      "compileSdkVersionCodename": "15",
+      "package": "com.bore2.game",
+      "platformBuildVersionCode": 35,
+      "platformBuildVersionName": 15
+    },
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    }
+  },
+  "normal_runtime": {
+    "run_id": 48206587451,
+    "render_artifact_id": 16238669038,
+    "render_archive_sha256": "0d0d9d90ab9ad22ab7ce0ef142e99dfd06a9b5c28036ddb0f26931f324e43ef9",
+    "passed": true,
+    "native_runtime_executed": true,
+    "installed_apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+    "venue_source_inputs": 101,
+    "continuity_source_inputs": 100,
+    "venue_cases": [
+      "cafe",
+      "cafe-overflow",
+      "hotel-locals",
+      "hotel-paid",
+      "hotel-refusal"
+    ],
+    "venue_screenshots": 15
+  },
+  "normal_compatibility": [
+    {
+      "api": 24,
+      "page_size_bytes": 4096,
+      "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+      "artifact_id": 16237933158,
+      "archive_sha256": "5c22c820303c864d4052053632f6d1c9adfc33f703df1a56e517ed6a826bc8bf",
+      "passed": true,
+      "render_change_fraction": 0.7096,
+      "background_paused": true,
+      "audio_progress_verified": true,
+      "abi": "x86_64"
+    },
+    {
+      "api": 35,
+      "page_size_bytes": 16384,
+      "page_size_source": "getconf PAGE_SIZE",
+      "artifact_id": 16239236778,
+      "archive_sha256": "d369ec129f5d83839a9e68a92795610b07cd57e0dcdd38f26325228973ec7c15",
+      "passed": true,
+      "render_change_fraction": 0.7098,
+      "background_paused": true,
+      "audio_progress_verified": true,
+      "abi": "x86_64"
+    }
+  ],
+  "candidate_127": {
+    "run_id": 48206587369,
+    "jobs_passed": 9,
+    "apk": {
+      "sha256": "5833929d905b170928b19863b9bc87141b43d7d4c072f64be1f55d108995427f",
+      "bytes": 22258769,
+      "version_code": 39,
+      "version_name": "0.39-venue-continuity",
+      "min_sdk": 24,
+      "target_sdk": 35,
+      "three_abis_16k_alignment_verified": true,
+      "installed_and_packaged_hash_match": true,
+      "source_sidecar_matches": true
+    },
+    "soundtrack": {
+      "count": 127,
+      "archive_count": 74,
+      "sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+      "format": "BDM2",
+      "source": "validated recovery"
+    },
+    "native_venue": {
+      "passed": true,
+      "native_runtime_executed": true,
+      "android_sdk": 30,
+      "verified_source_inputs": 101,
+      "fixture_sha256": "b0d7f5f8ff8d767b23012bc218c8eb160373dc78634f222e20b8fadd34020d6f",
+      "cases": [
+        "cafe",
+        "cafe-overflow",
+        "hotel-locals",
+        "hotel-paid",
+        "hotel-refusal"
+      ],
+      "screenshots_present": 15,
+      "screenshots_visually_reviewed": 15,
+      "rosters": {
+        "cafe": {
+          "before": [
+            [
+              27394544,
+              267
+            ],
+            [
+              27460081,
+              249
+            ]
+          ],
+          "after": [
+            [
+              27394544,
+              267
+            ],
+            [
+              27460081,
+              249
+            ],
+            [
+              27394542,
+              214
+            ],
+            [
+              27394543,
+              248
+            ]
+          ]
+        },
+        "cafe-overflow": {
+          "before": [
+            [
+              28377593,
+              285
+            ],
+            [
+              28443128,
+              284
+            ]
+          ],
+          "after": [
+            [
+              28377593,
+              285
+            ],
+            [
+              28443128,
+              284
+            ],
+            [
+              28246521,
+              250
+            ],
+            [
+              28312056,
+              232
+            ]
+          ]
+        }
+      },
+      "overflow": {
+        "eligible_floor_candidates": 11,
+        "menu_rows": 8,
+        "resident": 28443128,
+        "resident_floor_index_1based": 9,
+        "retained_cell": 284,
+        "tap": [
+          241,
+          272
+        ],
+        "adjacent_player_cell": 266,
+        "dialog_title": "Milo West \u00b7 Active",
+        "completion_minute": 576,
+        "completion_contact": "28443128,5,0,1,546,-1"
+      }
+    },
+    "native_continuity": {
+      "passed": true,
+      "native_runtime_executed": true,
+      "android_sdk": 30,
+      "verified_source_inputs": 100,
+      "fixture_sha256": "0f2fca0f07c9754d1b44bbf102dabdb02a86476bce256c9f6abe8d9feec8a9f1",
+      "raw_pause_queue_traces_match_results": true,
+      "pause_elapsed_ms": 259,
+      "pause_cell": 173,
+      "paused_wall_ms": 3700,
+      "resume_to_arrival_ms": 701,
+      "walk_queued_ms": 93,
+      "talk_replaced_ms": 693,
+      "single_arrival_ms": 960,
+      "only_talk_dispatched": true,
+      "readiness_checks": 5,
+      "shared_meal_and_reloaded_memory_verified": true
+    },
+    "compatibility": [
+      {
+        "api": 24,
+        "page_size_bytes": 4096,
+        "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+        "result": "PASS",
+        "bank_count": 127,
+        "archive_count": 74,
+        "background_paused": true,
+        "audio_progress_resumed": true
+      },
+      {
+        "api": 35,
+        "page_size_bytes": 16384,
+        "page_size_source": "getconf PAGE_SIZE",
+        "result": "PASS",
+        "bank_count": 127,
+        "archive_count": 74,
+        "background_paused": true,
+        "audio_progress_resumed": true
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 16240056271,
+        "name": "BORE2-android-render-evidence",
+        "size_in_bytes": 3906682,
+        "digest": "sha256:d1cd814fb8661563118b3a208c51f3913615ac6f12b45fab1a72d02ea3284252",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/render.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/render"
+      },
+      {
+        "id": 16239272072,
+        "name": "BORE2-android-api35-page16384-evidence",
+        "size_in_bytes": 1432952,
+        "digest": "sha256:6d0be4a202474758dbf461f11344bb60649b319d8182b5834ca910772717443b",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api35.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api35"
+      },
+      {
+        "id": 16239068808,
+        "name": "BORE2-android-api24-page4096-evidence",
+        "size_in_bytes": 381435,
+        "digest": "sha256:deea97662da7b2fbd476474115b5a9fb840c48fcae232980fe73c36a16f22a90",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api24.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/api24"
+      },
+      {
+        "id": 16239011902,
+        "name": "BORE2-Android-candidate",
+        "size_in_bytes": 13036931,
+        "digest": "sha256:f9faa59d2a571391d534c8bc465b7d33df1d952b2556305cfa399cd01b587d56",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/apk.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/apk"
+      },
+      {
+        "id": 16238986496,
+        "name": "recovery-ps1-stock-runtime-evidence",
+        "size_in_bytes": 10719387,
+        "digest": "sha256:c0355b550078be13dbb02a4b0fc1d9e8877e4bc4e37cdbfcad59ccafa94c80d7",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ps1-runtime.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ps1-runtime"
+      },
+      {
+        "id": 16238666789,
+        "name": "BORE2-DS-full-content-unverified-candidate",
+        "size_in_bytes": 13384761,
+        "digest": "sha256:a67268ac2a5d9c2c1804965581c0d1f70b68a828d03c7fc40147c00f50db5737",
+        "downloaded": false,
+        "archive_sha256_verified": false,
+        "verification": "Metadata retained; completed job packaging logs verified selected bank. Large disc archive download not needed."
+      },
+      {
+        "id": 16238518142,
+        "name": "full-content-127-bank-candidate",
+        "size_in_bytes": 43576609,
+        "digest": "sha256:b29b3e1e84cfa29c13211275ce7593c1041caab2d0de2356ed85da37ad7dbf9d",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/bank.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/bank"
+      },
+      {
+        "id": 16238436955,
+        "name": "bore2_ds_full_bank_outing_native",
+        "size_in_bytes": 45826,
+        "digest": "sha256:aa0ae92abc78c2d9123fbcae117bf5ca7b6b158f38177977d6d6d59b646aa394",
+        "downloaded": true,
+        "archive_sha256_verified": true,
+        "archive": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ds-outing.zip",
+        "directory": "/workspace/scratch/4b6401816633/android39-builds/d80865c/candidate-127/ds-outing"
+      },
+      {
+        "id": 16238363813,
+        "name": "BORE2-PS1-full-content-unverified-candidate",
+        "size_in_bytes": 51015914,
+        "digest": "sha256:59359a4709dddc7d6bbfcb6842af5a3dae0438426460738857766bb94d083758",
+        "downloaded": false,
+        "archive_sha256_verified": false,
+        "verification": "Metadata retained; completed job packaging logs verified selected bank. Large disc archive download not needed."
+      },
+      {
+        "id": 16237903269,
+        "name": "BORE2-Dreamcast-full-content-candidate",
+        "size_in_bytes": 25760066,
+        "digest": "sha256:1f294b14245a63c6a416b625d7cbcb111272dbf24dc88adc15dee1db8e044dbe",
+        "downloaded": false,
+        "archive_sha256_verified": false,
+        "verification": "Metadata retained; completed job packaging logs verified selected bank. Large disc archive download not needed."
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "run_id": 48206587451,
+      "name": "build-android",
+      "jobs_passed": 4,
+      "jobs_total": 4,
+      "run_attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587451"
+    },
+    {
+      "run_id": 48206587271,
+      "name": "build",
+      "jobs_passed": 2,
+      "jobs_total": 2,
+      "run_attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587271"
+    },
+    {
+      "run_id": 48206587369,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "jobs_passed": 9,
+      "jobs_total": 9,
+      "run_attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48206587369"
+    }
+  ],
+  "all_15_jobs_success": true,
+  "normal_and_candidate_fixture_source_maps_equal": true,
+  "physical_phone_performance_measured": false,
+  "android_runtime_abi": "x86_64",
+  "recorded_at_utc": "2026-12-09 02:07:14 UTC"
+}

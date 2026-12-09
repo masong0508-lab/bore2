@@ -1,0 +1,26 @@
+[
+  {
+    "api": 24,
+    "page_size_bytes": 4096,
+    "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+    "artifact_id": 16237933158,
+    "archive_sha256": "5c22c820303c864d4052053632f6d1c9adfc33f703df1a56e517ed6a826bc8bf",
+    "passed": true,
+    "render_change_fraction": 0.7096,
+    "background_paused": true,
+    "audio_progress_verified": true,
+    "abi": "x86_64"
+  },
+  {
+    "api": 35,
+    "page_size_bytes": 16384,
+    "page_size_source": "getconf PAGE_SIZE",
+    "artifact_id": 16239236778,
+    "archive_sha256": "d369ec129f5d83839a9e68a92795610b07cd57e0dcdd38f26325228973ec7c15",
+    "passed": true,
+    "render_change_fraction": 0.7098,
+    "background_paused": true,
+    "audio_progress_verified": true,
+    "abi": "x86_64"
+  }
+]

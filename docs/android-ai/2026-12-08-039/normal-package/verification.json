@@ -1,0 +1,36 @@
+{
+  "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+  "artifact_id": 16239057676,
+  "artifact_archive_sha256": "c9372a692d8f9e33c478e5eaf53a4d45f9fe16edd57eeb9140a2e43788aa3851",
+  "apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+  "apk_bytes": 21863501,
+  "soundtrack": {
+    "count": 126,
+    "archive_count": 74,
+    "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+    "format": "BDM2",
+    "source": "full baseline"
+  },
+  "native_libraries": [
+    "lib/arm64-v8a/libbore2_world.so",
+    "lib/armeabi-v7a/libbore2_world.so",
+    "lib/x86_64/libbore2_world.so"
+  ],
+  "native_alignment_verified": true,
+  "native_runtime_verified": true,
+  "manifest_contains_version_name": "0.39-venue-continuity",
+  "dex_contains_new_classes_and_explanation": true,
+  "manifest": {
+    "versionCode": 39,
+    "versionName": "0.39-venue-continuity",
+    "compileSdkVersion": 35,
+    "compileSdkVersionCodename": "15",
+    "package": "com.bore2.game",
+    "platformBuildVersionCode": 35,
+    "platformBuildVersionName": 15
+  },
+  "sdk": {
+    "minSdkVersion": 24,
+    "targetSdkVersion": 35
+  }
+}

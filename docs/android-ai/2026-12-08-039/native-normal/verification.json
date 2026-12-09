@@ -1,0 +1,321 @@
+{
+  "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137",
+  "source_tree": "1247cb4cdfe84c7554964cb5498700acd112838a",
+  "run_id": 48206587451,
+  "apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+  "passed": true,
+  "native_runtime_verified": true,
+  "venue": {
+    "passed": true,
+    "native_runtime_executed": true,
+    "source_manifest": {
+      "count": 101,
+      "mismatches": [],
+      "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+    },
+    "cases": [
+      "cafe",
+      "cafe-overflow",
+      "hotel-locals",
+      "hotel-paid",
+      "hotel-refusal"
+    ],
+    "screenshots": [
+      "venue-cafe-after.png",
+      "venue-cafe-before.png",
+      "venue-cafe-overflow-after.png",
+      "venue-cafe-overflow-before.png",
+      "venue-cafe-overflow-complete.png",
+      "venue-cafe-overflow-menu.png",
+      "venue-cafe-overflow-talk.png",
+      "venue-hotel-locals-ground.png",
+      "venue-hotel-locals-upper.png",
+      "venue-hotel-paid-cancelled.png",
+      "venue-hotel-paid-complete.png",
+      "venue-hotel-paid-ready.png",
+      "venue-hotel-paid-reloaded.png",
+      "venue-hotel-refusal-complete.png",
+      "venue-hotel-refusal-ready.png"
+    ],
+    "rosters": {
+      "cafe": {
+        "before": [
+          [
+            27394544,
+            267
+          ],
+          [
+            27460081,
+            249
+          ]
+        ],
+        "after": [
+          [
+            27394544,
+            267
+          ],
+          [
+            27460081,
+            249
+          ],
+          [
+            27394542,
+            214
+          ],
+          [
+            27394543,
+            248
+          ]
+        ]
+      },
+      "cafe-overflow": {
+        "before": [
+          [
+            28377593,
+            285
+          ],
+          [
+            28443128,
+            284
+          ]
+        ],
+        "after": [
+          [
+            28377593,
+            285
+          ],
+          [
+            28443128,
+            284
+          ],
+          [
+            28246521,
+            250
+          ],
+          [
+            28312056,
+            232
+          ]
+        ]
+      }
+    },
+    "overflow_menu": [
+      "Finn Vale \u00b7 Messy \u00b7 relationship 0",
+      "Nova Frost \u00b7 Neat \u00b7 relationship 0",
+      "Finn Sage \u00b7 Cheerful \u00b7 relationship 0",
+      "Milo Marsh \u00b7 Goofball \u00b7 relationship 0",
+      "Milo Stone \u00b7 Lazy \u00b7 relationship 0",
+      "Arlo Dale \u00b7 Music lover \u00b7 relationship 0",
+      "Arlo Rowan \u00b7 Cheerful \u00b7 relationship 0",
+      "Pearl Woods \u00b7 Romantic \u00b7 relationship 0"
+    ],
+    "overflow_talk": {
+      "cell": 284,
+      "dialog": [
+        "Milo West \u00b7 Active",
+        "Hi there! I'm at work at PERK UP | BORE CITY / POPPY MEADOWS.",
+        "Say hello",
+        "Arts and music",
+        "Exercise and outdoors",
+        "Food and cooking",
+        "Games and technology",
+        "Books and stories",
+        "How is your day?",
+        "GOODBYE"
+      ],
+      "resident": 28443128,
+      "save": {
+        "avatarName": "Bore",
+        "avatarStyle": 1048586,
+        "career": "",
+        "careerShifts": 0,
+        "contacts": "",
+        "crowdMotion": false,
+        "day": 0,
+        "energy": 92,
+        "food": 47,
+        "fun": 35,
+        "funds": 100,
+        "furnitureUpgrades": 0,
+        "homeCare": "",
+        "homeDecor": "",
+        "homeDirt": 0,
+        "homeNights": 0,
+        "homeX": -1,
+        "homeY": -1,
+        "household": "",
+        "insideHome": false,
+        "insideLot": 21,
+        "insideVenue": true,
+        "insideX": 505,
+        "insideY": 434,
+        "jobKey": -1,
+        "jobLot": -1,
+        "jobShifts": 0,
+        "lastShiftDay": -1,
+        "lifeDay": 0,
+        "lifeX": 505,
+        "lifeY": 434,
+        "meetup": "",
+        "meetupsDone": 0,
+        "minute": 546,
+        "radius": 8,
+        "rentDebt": 0,
+        "roomCell": 266,
+        "roomFloor": 0,
+        "roommate": -1,
+        "seed": 1234,
+        "sessions": 0,
+        "skill0": 0,
+        "skill1": 0,
+        "skill2": 0,
+        "skill3": 0,
+        "skill4": 0,
+        "skill5": 0,
+        "skill6": 0,
+        "social": 19,
+        "supplyStock": 0,
+        "tileX": 9092,
+        "tileY": 7814,
+        "trips": 0,
+        "upgradeHome": -1,
+        "view3d": false,
+        "walkRemainder": 0,
+        "weekend": false,
+        "worldGeneration": 9,
+        "x": 505,
+        "y": 434
+      },
+      "screenshot": "venue-cafe-overflow-talk.png",
+      "tap": [
+        241,
+        272
+      ]
+    },
+    "overflow_complete": {
+      "save": {
+        "avatarName": "Bore",
+        "avatarStyle": 1048586,
+        "career": "",
+        "careerShifts": 0,
+        "contacts": "28443128,5,0,1,546,-1",
+        "crowdMotion": false,
+        "day": 0,
+        "energy": 90,
+        "food": 47,
+        "fun": 36,
+        "funds": 100,
+        "furnitureUpgrades": 0,
+        "homeCare": "",
+        "homeDecor": "",
+        "homeDirt": 0,
+        "homeNights": 0,
+        "homeX": -1,
+        "homeY": -1,
+        "household": "",
+        "insideHome": false,
+        "insideLot": 21,
+        "insideVenue": true,
+        "insideX": 505,
+        "insideY": 434,
+        "jobKey": -1,
+        "jobLot": -1,
+        "jobShifts": 0,
+        "lastShiftDay": -1,
+        "lifeDay": 0,
+        "lifeX": 505,
+        "lifeY": 434,
+        "meetup": "",
+        "meetupsDone": 0,
+        "minute": 576,
+        "radius": 8,
+        "rentDebt": 0,
+        "roomCell": 266,
+        "roomFloor": 0,
+        "roommate": -1,
+        "seed": 1234,
+        "sessions": 0,
+        "skill0": 0,
+        "skill1": 0,
+        "skill2": 0,
+        "skill3": 0,
+        "skill4": 0,
+        "skill5": 0,
+        "skill6": 5,
+        "social": 32,
+        "supplyStock": 0,
+        "tileX": 9092,
+        "tileY": 7814,
+        "trips": 0,
+        "upgradeHome": -1,
+        "view3d": false,
+        "walkRemainder": 0,
+        "weekend": false,
+        "worldGeneration": 9,
+        "x": 505,
+        "y": 434
+      },
+      "screenshot": "venue-cafe-overflow-complete.png"
+    },
+    "fixture_sha256": "b0d7f5f8ff8d767b23012bc218c8eb160373dc78634f222e20b8fadd34020d6f"
+  },
+  "continuity": {
+    "passed": true,
+    "source_manifest": {
+      "count": 100,
+      "mismatches": [],
+      "source_commit": "d80865c0cd60a5d8be1cfadd24d31031a4b53137"
+    }
+  },
+  "music": {
+    "bank_count": 126,
+    "archive_count": 74,
+    "first": [
+      89088,
+      87840,
+      1328,
+      0
+    ],
+    "archive_first": [
+      89088,
+      87840,
+      1027,
+      0
+    ],
+    "archive_last": [
+      89088,
+      85888,
+      895,
+      0
+    ],
+    "public_last_id": 51,
+    "public_last": [
+      89088,
+      87840,
+      386,
+      0
+    ],
+    "resumed": [
+      267264,
+      90768,
+      2298,
+      0
+    ],
+    "rotated": [
+      534528,
+      357216,
+      1409,
+      0
+    ],
+    "restored": [
+      89088,
+      86864,
+      218,
+      0
+    ],
+    "volume": 31,
+    "background_paused": true,
+    "life_save_unchanged": true
+  },
+  "typed_full_activity_saves_verified": true
+}

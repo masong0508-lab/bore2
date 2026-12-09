@@ -1,0 +1,122 @@
+[
+  {
+    "raw_name": "job-147971909047.log",
+    "archive": "ci-logs/job-147971909047.log.gz",
+    "raw_sha256": "b921d7bd796d1392e4e63057ee7e7f4b78e347806206ac0988ae4b40a97fb11f",
+    "archive_sha256": "09df227ec47862dedb49e9a47c316e05e0228b5524da2588515ccdbc0da9e36a",
+    "raw_bytes": 172826,
+    "archive_bytes": 28731
+  },
+  {
+    "raw_name": "job-147971909297.log",
+    "archive": "ci-logs/job-147971909297.log.gz",
+    "raw_sha256": "c5f99488d5221a3c5573b3f2c299a1ad1e06ed119f13884218967bcf41271b96",
+    "archive_sha256": "68a69a48d222eebd019bbe47c9d2e3af5f567ae87c4e02e791c5b36795b7a563",
+    "raw_bytes": 89775,
+    "archive_bytes": 18011
+  },
+  {
+    "raw_name": "job-147971909418.log",
+    "archive": "ci-logs/job-147971909418.log.gz",
+    "raw_sha256": "c351b34083e29f73276d671fed583f269a7253ea336ed5b02b14348ea882c9e6",
+    "archive_sha256": "fd2931ae3a7428961eacf37f110ca4785af4285290cfd0cc1df27ca82013b90f",
+    "raw_bytes": 104394,
+    "archive_bytes": 22722
+  },
+  {
+    "raw_name": "job-147973111823.log",
+    "archive": "ci-logs/job-147973111823.log.gz",
+    "raw_sha256": "05708584135f9a3242427481063a18380224ac869d75fd86fe0ebcf1072620f2",
+    "archive_sha256": "3272038b135557828919a568ac94ab1482664d105cabc8bdba6801259cbf1dca",
+    "raw_bytes": 78063,
+    "archive_bytes": 16466
+  },
+  {
+    "raw_name": "job-147973112022.log",
+    "archive": "ci-logs/job-147973112022.log.gz",
+    "raw_sha256": "2907b709032a8b54ca51161ae4ef8ef50c19db7f56f9822b03a11f03d563578b",
+    "archive_sha256": "821b8d0c01a0f95ef12532d7124712fcd72e69ddb4ca3db88fcbf0c8cbcb8406",
+    "raw_bytes": 46784,
+    "archive_bytes": 12292
+  },
+  {
+    "raw_name": "job-147973112067.log",
+    "archive": "ci-logs/job-147973112067.log.gz",
+    "raw_sha256": "b02fb4923c20293ff62e898421223e7110dcf8f7b0e72efa77e4f0b76cc01da9",
+    "archive_sha256": "b15abda0521662f2991b5f728d395828360aab59d7530a3634feafdc097133c9",
+    "raw_bytes": 53034,
+    "archive_bytes": 14077
+  },
+  {
+    "raw_name": "job-147971909212-native-banks.log",
+    "archive": "ci-logs/job-147971909212-native-banks.log.gz",
+    "raw_sha256": "b8b10a18c3726842ac0cf5a721c9823f99f53b9608810a0e084ff3fe5aaa31d4",
+    "archive_sha256": "e64b382318cf96f9b9fa816799555735fdbdf252e2fbedf7c16da25d1c82a6a1",
+    "raw_bytes": 198300,
+    "archive_bytes": 30180
+  },
+  {
+    "raw_name": "job-147972765163-dreamcast-disc.log",
+    "archive": "ci-logs/job-147972765163-dreamcast-disc.log.gz",
+    "raw_sha256": "3a70c505d12f846831302c395b990163c017b05d65ad12235590031d3f6307fa",
+    "archive_sha256": "097ec939453f06409548dc0140ee7246999307d82bd42a66561cf3dd7ceb84a7",
+    "raw_bytes": 140325,
+    "archive_bytes": 24266
+  },
+  {
+    "raw_name": "job-147972765245-ps1-disc.log",
+    "archive": "ci-logs/job-147972765245-ps1-disc.log.gz",
+    "raw_sha256": "80bdc3b2f798f6160f614f37329e41545996651632cb8cb8836c54d19e668a89",
+    "archive_sha256": "257c2534c288f27fc76cedf56d2b3a610a88c27da11130deedc2600029f33bb4",
+    "raw_bytes": 53996,
+    "archive_bytes": 12929
+  },
+  {
+    "raw_name": "job-147972765246-ps1-runtime.log",
+    "archive": "ci-logs/job-147972765246-ps1-runtime.log.gz",
+    "raw_sha256": "6cef30b65ce6063d8b8a720ec5d7b6cc8d8e5ba7f59aaf96bd06f5e716d88c44",
+    "archive_sha256": "7a74f859988b8e5204599ad0ed20f4ccc873e8ac098fbba67c2fd1d66bd375e8",
+    "raw_bytes": 36144,
+    "archive_bytes": 9204
+  },
+  {
+    "raw_name": "job-147972765260-ds-disc.log",
+    "archive": "ci-logs/job-147972765260-ds-disc.log.gz",
+    "raw_sha256": "06454ba81f91658178be114506083b07885d66cf69ece8d530609767e1826b7c",
+    "archive_sha256": "faf1b42162fe9630128212340c956b4048294318ea9d2d92c80be015b5305c0a",
+    "raw_bytes": 133523,
+    "archive_bytes": 22096
+  },
+  {
+    "raw_name": "job-147972765774-android-bootstrap.log",
+    "archive": "ci-logs/job-147972765774-android-bootstrap.log.gz",
+    "raw_sha256": "ef0a0bc5a7c9372bec32ef67fd602b150f16bad55b961d6c1be6ecaf6491c3ea",
+    "archive_sha256": "8d74e64a78dcb90b6e1834ec01d81b4f038ba2c5cd317159e08290b044224614",
+    "raw_bytes": 107419,
+    "archive_bytes": 23703
+  },
+  {
+    "raw_name": "job-147974238157-android-api35.log",
+    "archive": "ci-logs/job-147974238157-android-api35.log.gz",
+    "raw_sha256": "c3410489db3a50e330b169ab9d21790323d506c386d1c32672d36996dc466a2e",
+    "archive_sha256": "11fcb6807c6046a331feb7e4e17da4f30f020dc710b5d7c2be5dd5f287b5fddf",
+    "raw_bytes": 53319,
+    "archive_bytes": 14145
+  },
+  {
+    "raw_name": "job-147974238226-android-render.log",
+    "archive": "ci-logs/job-147974238226-android-render.log.gz",
+    "raw_sha256": "a67a541983eb1a904c32ea3b14d77be43ddfb2a5095d8ae955e8f0996bf2fc24",
+    "archive_sha256": "9b274607414d784a9ec6e8815c7237e65e64bfa90bfc1a913dc07aaf2f1032f3",
+    "raw_bytes": 77859,
+    "archive_bytes": 16430
+  },
+  {
+    "raw_name": "job-147974238239-android-api24.log",
+    "archive": "ci-logs/job-147974238239-android-api24.log.gz",
+    "raw_sha256": "18c747c296ed3ca0f4a6354c3dee921a8a4601c7ffd1ae56269ebe2f4d286490",
+    "archive_sha256": "4adb259738d12fa226913ffea82ec2297c21601206f37854085957ae1c9d28bc",
+    "raw_bytes": 47067,
+    "archive_bytes": 12384
+  }
+]
