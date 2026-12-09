@@ -428,14 +428,17 @@ public final class MainActivity extends Activity {
     }
     private void advanceTime(int elapsed){
         elapsed=Math.max(0,elapsed);
-        if(hasHome()&&minute%60+elapsed>=60){
-            final int member=household.member(),home=rentedKey();
-            final ResidentSchedule.Grid grid=member>=0?residentGridAt(homeX,homeY,6):null;
-            care.advance(weekday,minute,elapsed,true,member>=0,ResidentSchedule.trait(seed,member),(day,m)->{
-                ResidentSchedule.Entry e=grid==null?null:grid.locatedAt(seed,member,home,day,m);
-                if(e==null)return HomeCare.AWAY;
-                return e.phase==ResidentSchedule.HOME&&e.location!=home?HomeCare.AWAY:e.phase;
-            });
+        if(hasHome()){
+            int member=household.member();
+            boolean roommate=member>=0;
+            int trait=roommate?ResidentSchedule.trait(seed,member):0;
+            boolean crossesHour=elapsed>=60-minute%60;
+            // An hourly debit can create appetite before a later arrival in the same action.
+            if(crossesHour||(roommate&&care.wantsMeal(trait)&&HomeCareSchedule.mayArrive(minute,elapsed))){
+                HomeCareSchedule schedule=roommate
+                    ?new HomeCareSchedule(residentGridAt(homeX,homeY,6),seed,member,rentedKey()):null;
+                care.advance(weekday,minute,elapsed,true,roommate,trait,schedule);
+            }
         }
         int total=minute+elapsed,days=total/1440;
         // Actions already account for their own energy and food costs.

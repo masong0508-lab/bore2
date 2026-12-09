@@ -1,0 +1,21 @@
+test_emulator_ai_care (unittest.loader._FailedTest.test_emulator_ai_care) ... ERROR
+
+======================================================================
+ERROR: test_emulator_ai_care (unittest.loader._FailedTest.test_emulator_ai_care)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_emulator_ai_care
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_care.py", line 8, in <module>
+    import emulator_ai_care as care
+ModuleNotFoundError: No module named 'emulator_ai_care'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

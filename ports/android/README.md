@@ -1,4 +1,12 @@
-# BORE 2 Android — resident agendas (0.40)
+# BORE 2 Android — household arrivals (0.41)
+
+Hungry roommates can now eat when they finish a commute and settle at lunch, at leisure, or at the leased home. This includes arrivals between the game's hourly checks. A roommate uses their own food budget, so personal meals leave your funds and groceries intact.
+
+Roommate needs still decay each hour, and rest and cleaning remain hourly decisions. Household dirt accumulates every three hours. Existing saves load with their recorded household condition and meal counts. An arrival can earn a meal only when a game action crosses it.
+
+Host tests cover the action clock and the household schedule using a generated home and roommate. Installed APK and emulator verification for 0.41 are pending.
+
+## Previous update — resident agendas (0.40)
 
 **Contacts** shows a resident's current routine and the time and place of their next settled routine today or tomorrow. For a commuter, that means their arrival. Contacts outside your household also show the next possible phone call based on the resident's routine and your conversation budget. Calls require being at home with enough energy. Opening or dismissing the contact details leaves the saved game as it was.
 

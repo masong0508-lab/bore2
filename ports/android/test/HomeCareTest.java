@@ -15,7 +15,11 @@ public final class HomeCareTest {
         HomeCare shared=new HomeCare();shared.advance(0,0,360,true,true,(d,m)->HomeCare.WORK);
         check(shared.food()==52,"work uses food reserves");
         shared.sharedMeal();check(shared.food()==92&&shared.meals()==1,"actual shared meal feeds roommate");
-        HomeCare roll=new HomeCare();roll.advance(6,1380,60,true,true,(d,m)->{check(d==0&&m==0,"week rollover");return HomeCare.SLEEP;});
+        HomeCare roll=new HomeCare();roll.advance(6,1380,60,true,true,(d,m)->{
+            check((d==6&&m>=1380&&m<1440)||(d==0&&m==0),"week rollover");
+            return d==0?HomeCare.SLEEP:HomeCare.WORK;
+        });
+        check(roll.food()==97&&roll.energy()==100,"midnight tick uses the new weekday");
         HomeCare sleeping=new HomeCare();sleeping.advance(0,0,480,true,true,(d,m)->HomeCare.WORK);
         int tired=sleeping.energy();sleeping.advance(0,480,480,true,true,(d,m)->HomeCare.SLEEP);
         check(tired<100&&sleeping.energy()>tired,"work drains and sleep restores energy");

@@ -1,0 +1,220 @@
+package com.bore2.game;
+
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Scanner;
+
+/** The extracted Activity methods run unchanged against real generated household data. */
+public final class HomeCareActivityTest {
+    private static final int SEED = 1234, HOME = 27787755, DALE = 27656683, WEDNESDAY = 2;
+    private static final String CONTACT = DALE + ",60,0,1,0,3";
+    private static final int[] SKILLS = {1,2,3,4,5,6,7};
+    private final ResidentSchedule.Grid grid;
+    private final int seed = SEED;
+    private final HomeCare care = new HomeCare();
+    private final Household household = new Household();
+    private final HomeSupplies supplies = new HomeSupplies();
+    private final MobileContacts contacts = new MobileContacts();
+    private final int[] skills = SKILLS.clone();
+    private int homeX, homeY, weekday, minute, lifeDay, gridRequests, saves;
+    private int funds = 317, rentDebt, energy = 100, food = 100, fun = 70, social = 70;
+    private String notice;
+
+    private HomeCareActivityTest(ResidentSchedule.Grid grid, boolean leased, boolean roommate,
+                                 int day, int minute, String suffix) {
+        this.grid = grid;
+        homeX = leased ? LifeRules.x(HOME) : -1;
+        homeY = leased ? LifeRules.y(HOME) : -1;
+        weekday = day;
+        lifeDay = 14 + day;
+        this.minute = minute;
+        if (roommate) {
+            household.load("1," + SEED + "," + HOME + "," + DALE, seed, rentedKey(), 60, true);
+            equal(DALE, household.member(), "loaded roommate identity");
+        }
+        contacts.load(CONTACT);
+        supplies.load(5, 0);
+        care.load(careKey() + suffix, seed, rentedKey(), household.member());
+    }
+
+    private ResidentSchedule.Grid residentGridAt(int x, int y, int margin) {
+        equal(HOME, LifeRules.pack(x, y), "native grid request center");
+        equal(6, margin, "native grid request margin");
+        check(grid.covers(x, y, margin), "generated grid covers request");
+        gridRequests++;
+        return grid;
+    }
+
+    private void updateDetails() {} // Android view refresh
+    private void saveLife() { saves++; }
+    private void notice(String message) { notice = message; }
+
+    // ACTIVITY_METHODS
+
+    private static void check(boolean value, String reason) {
+        if (!value) throw new AssertionError(reason);
+    }
+
+    private static void equal(Object expected, Object actual, String reason) {
+        if (!expected.equals(actual)) throw new AssertionError(reason + ": expected " + expected + " got " + actual);
+    }
+
+    private String careKey() { return "1," + seed + "," + rentedKey() + "," + household.member() + ","; }
+    private String careState() { return care.save(seed, rentedKey(), household.member()); }
+
+    private void expectCare(String suffix, int lookups, String reason) {
+        equal(careKey() + suffix, careState(), reason);
+        equal(lookups, gridRequests, reason + " grid requests");
+    }
+
+    private void expectPlayer(int at, int day, int date, int e, int f, int fun, int social, int cash, int debt) {
+        equal(at, minute, "minute");
+        equal(day, weekday, "weekday");
+        equal(date, lifeDay, "life day");
+        equal(e, energy, "player energy");
+        equal(f, food, "player food");
+        equal(fun, this.fun, "player fun");
+        equal(social, this.social, "player social");
+        equal(cash, funds, "cash");
+        equal(debt, rentDebt, "rent debt");
+        equal(CONTACT, contacts.save(), "contact record");
+        equal(5, supplies.stock(), "groceries");
+        check(Arrays.equals(SKILLS, skills), "unchanged player skills");
+    }
+
+    private static ResidentSchedule.Grid generatedGrid(Path candidates) throws Exception {
+        try (Scanner input = new Scanner(candidates)) {
+            while (input.hasNextInt()) {
+                int seed = input.nextInt(), generation = input.nextInt(), x = input.nextInt(), y = input.nextInt();
+                int member = input.nextInt(), floors = input.nextInt(), length = input.nextInt();
+                check(length > 0 && length <= 1089, "native route dimensions");
+                int[] route = new int[length], cells = new int[441], raw = new int[327];
+                for (int i = 0; i < length; i++) route[i] = (int)input.nextLong();
+                for (int i = 0; i < cells.length; i++) cells[i] = (int)input.nextLong();
+                for (int i = 0; i < raw.length; i++) raw[i] = input.nextInt();
+                if (LifeRules.pack(x, y) != HOME || member != DALE) continue;
+                equal(SEED, seed, "native seed");
+                equal(9, generation, "native generation");
+                ResidentSchedule.Grid grid = ResidentSchedule.Grid.create(x, y, 10, cells);
+                check(grid != null, "generated grid");
+                equal(4, grid.lot(x, y), "leased two-storey home");
+                check(LifeRules.isHome(grid.lot(LifeRules.x(member), LifeRules.y(member))), "Dale's original home lot");
+                check(LifeRules.validRoute(x, y, LifeRules.x(member), LifeRules.y(member), route), "native route to Dale's original home");
+                BuildingPlan home = BuildingPlan.create(raw, seed ^ HOME, floors, false);
+                check(home != null && home.count() == 2, "native two-floor layout");
+                equal(282, home.floor(0).entry, "ground-floor entry");
+                MobileContacts.Resident resident = new MobileContacts.Resident(seed, member);
+                equal("Dale Dale", resident.name, "native resident identity");
+                equal(10, resident.trait, "Neat trait");
+                expectPhase(grid, 719, ResidentSchedule.WORK, LifeRules.pack(488, 424));
+                expectPhase(grid, 741, ResidentSchedule.COMMUTE, HOME);
+                expectPhase(grid, 755, ResidentSchedule.COMMUTE, LifeRules.pack(493, 424));
+                expectPhase(grid, 756, ResidentSchedule.LUNCH, LifeRules.pack(494, 424));
+                expectPhase(grid, 780, ResidentSchedule.COMMUTE, LifeRules.pack(494, 424));
+                expectPhase(grid, 1272, ResidentSchedule.HOME, HOME);
+                return grid;
+            }
+        }
+        throw new AssertionError("Generated candidates omitted the Dale household");
+    }
+
+    private static void expectPhase(ResidentSchedule.Grid grid, int at, int phase, int block) {
+        ResidentSchedule.Entry entry = grid.locatedAt(SEED, DALE, HOME, WEDNESDAY, at);
+        check(entry != null, "generated schedule entry at " + at);
+        equal(DALE, entry.home, "schedule uses Dale's identity");
+        equal(phase, entry.phase, "scheduled phase at " + at);
+        equal(block, entry.location, "scheduled block at " + at);
+    }
+
+    private static void lunch(ResidentSchedule.Grid grid) {
+        String seed = "33,92,10,0,0,0";
+        HomeCareActivityTest exact = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 741, seed);
+        equal("15 minutes · 12:36\nEnergy −0 · Food −1 · Fun −0 · Social −0", exact.waitPreview(15), "Wait preview");
+        exact.commitWait(15);
+        exact.expectCare("33,92,50,0,1,2", 1, "12:21 to 12:36 reaches Dale's lunch within one hour");
+        exact.expectPlayer(756, WEDNESDAY, 16, 100, 99, 70, 70, 317, 0);
+        equal("Had a meal", exact.care.lastTask(), "meal label");
+        equal("Waited 15 minutes", exact.notice, "Wait notice");
+        equal(1, exact.saves, "one save per Wait");
+
+        HomeCareActivityTest split = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 726, seed);
+        split.commitWait(15);
+        split.expectCare(seed, 1, "Dale is still commuting on the rental block at 12:21");
+        split.expectPlayer(741, WEDNESDAY, 16, 100, 100, 70, 70, 317, 0);
+        split.commitWait(15);
+        equal(exact.careState(), split.careState(), "split Wait reaches the same arrival");
+        split.care.load(split.careState(), SEED, HOME, DALE);
+        split.advanceTime(0);
+        split.advanceTime(-4);
+        split.expectCare("33,92,50,0,1,2", 2, "zero and negative elapsed at arrival");
+        split.expectPlayer(756, WEDNESDAY, 16, 100, 99, 70, 70, 317, 0);
+        split.commitWait(30);
+        split.expectCare("33,84,42,0,1,2", 3, "loaded arrival is not replayed in the next Wait");
+        split.expectPlayer(786, WEDNESDAY, 16, 99, 98, 70, 70, 317, 0);
+
+        HomeCareActivityTest whole = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 726, seed);
+        whole.commitWait(60);
+        whole.expectCare("33,84,42,0,1,2", 1, "long Wait");
+        whole.expectPlayer(786, WEDNESDAY, 16, 99, 98, 70, 70, 317, 0);
+
+        HomeCareActivityTest debit = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 719, "30,100,60,0,0,0");
+        debit.advanceTime(37);
+        debit.expectCare("33,92,92,0,1,2", 1, "hourly debit creates appetite before lunch arrival");
+        debit.expectPlayer(756, WEDNESDAY, 16, 100, 100, 69, 69, 317, 0);
+        System.out.println("Activity actual-method lunch, split Wait and reload, hourly appetite, player time and needs PASS");
+    }
+
+    private static void gridGate(ResidentSchedule.Grid grid) {
+        String healthy = "33,100,100,0,0,0", hungry = "33,92,10,0,0,0";
+        HomeCareActivityTest satisfied = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 726, healthy);
+        satisfied.commitWait(15);
+        satisfied.expectCare(healthy, 0, "satisfied sub-hour Wait through the rental block");
+        satisfied.commitWait(15);
+        satisfied.expectCare(healthy, 0, "satisfied sub-hour Wait ending at lunch");
+        satisfied.commitWait(30);
+        satisfied.expectCare("33,92,92,0,0,0", 1, "ordinary hourly commute debit");
+
+        HomeCareActivityTest before = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 754, hungry);
+        before.advanceTime(1);
+        before.expectCare(hungry, 0, "hungry one-minute non-event in the commute window");
+        before.advanceTime(1);
+        before.expectCare("33,92,50,0,1,2", 1, "hungry one-minute actual arrival");
+        before.advanceTime(1);
+        before.expectCare("33,92,50,0,1,2", 1, "one minute starting exactly at arrival");
+
+        HomeCareActivityTest alone = new HomeCareActivityTest(grid, true, false, WEDNESDAY, 719, healthy);
+        alone.advanceTime(1);
+        alone.expectCare("36,100,100,0,0,0", 0, "home without roommate accrues dirt without a grid");
+        alone.advanceTime(36);
+        alone.expectCare("36,100,100,0,0,0", 0, "sub-hour arrival window without roommate");
+
+        HomeCareActivityTest homeless = new HomeCareActivityTest(grid, false, false, WEDNESDAY, 719, healthy);
+        homeless.advanceTime(1);
+        homeless.advanceTime(36);
+        equal("", homeless.careState(), "no lease has no household care save");
+        equal(0, homeless.care.dirt(), "no lease accrues no dirt");
+        equal(0, homeless.gridRequests, "no lease needs no grid for hourly or short actions");
+        System.out.println("Activity native grid requests: healthy short 0, hungry non-event 0, actual arrival 1, no roommate 0, no lease 0 PASS");
+    }
+
+    private static void rollover(ResidentSchedule.Grid grid) {
+        HomeCareActivityTest sunday = new HomeCareActivityTest(grid, true, true, 6, 1439, "30,70,60,0,0,0");
+        sunday.funds = 5;
+        sunday.rentDebt = 2;
+        sunday.advanceTime(2);
+        sunday.expectCare("33,82,57,0,0,0", 1, "week boundary uses the new day's sleep phase");
+        sunday.expectPlayer(1, 0, 21, 100, 100, 69, 69, 0, 5);
+        HomeCareActivityTest saturday = new HomeCareActivityTest(grid, true, false, 5, 1439, "30,100,100,0,0,0");
+        saturday.advanceTime(1);
+        saturday.expectCare("33,100,100,0,0,0", 0, "weekday boundary adds dirt without a grid");
+        saturday.expectPlayer(0, 6, 20, 100, 100, 69, 69, 305, 0);
+        System.out.println("Activity midnight, week wrap, passive buckets and full/shared rent PASS");
+    }
+
+    public static void main(String[] args) throws Exception {
+        ResidentSchedule.Grid grid = generatedGrid(Path.of(args[0]));
+        lunch(grid);
+        gridGate(grid);
+        rollover(grid);
+    }
+}

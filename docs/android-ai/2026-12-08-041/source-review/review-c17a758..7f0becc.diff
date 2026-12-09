@@ -1,0 +1,429 @@
+# Review package: c17a758bd1a5a685512634215d22cab26184142a..7f0beccc768909950082501489fbb97d1df91e5f
+
+## Commits
+7f0becc Run Android household care at actual arrivals
+
+## Files changed
+ .github/workflows/build-android.yml                |   2 +
+ ports/android/README.md                            |  10 +-
+ ports/android/app/build.gradle                     |   4 +-
+ .../src/main/java/com/bore2/game/MainActivity.java |  19 +-
+ ports/android/test/HomeCareActivityTest.java.in    | 220 +++++++++++++++++++++
+ ports/android/test/run_homecare_activity.py        |  58 ++++++
+ 6 files changed, 302 insertions(+), 11 deletions(-)
+
+## Diff
+diff --git a/.github/workflows/build-android.yml b/.github/workflows/build-android.yml
+index 8e432d9..e78cee7 100644
+--- a/.github/workflows/build-android.yml
++++ b/.github/workflows/build-android.yml
+@@ -103,20 +103,22 @@ jobs:
+           java -cp /tmp/bore-mobile com.bore2.game.ResidentAgendaTextTest
+           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodMotionTest
+           java -cp /tmp/bore-mobile com.bore2.game.GroundIndexTest
+           java -cp /tmp/bore-mobile com.bore2.game.RayIndexTest
+           java -cp /tmp/bore-mobile com.bore2.game.PreparedSceneTest
+           java -cp /tmp/bore-mobile com.bore2.game.CameraCacheTest
+           java -cp /tmp/bore-mobile com.bore2.game.SceneCoverageTest
+           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodWindowTest /tmp/bore-scene-boundary.bin
+       - name: Keep residents visible during native scene swaps
+         run: python3 ports/android/test/scene_population_test.py
++      - name: Verify household arrivals through the production action clock
++        run: python3 -B ports/android/test/run_homecare_activity.py
+       - name: Verify interrupted indoor movement with the production view
+         run: python3 -B ports/android/test/run_indoor_continuity.py
+       - name: Verify native continuity trace parsing
+         run: python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_continuity.py -v
+       - name: Verify venue fixtures and native roster evidence parsing
+         run: |
+           python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_venue.py -v
+           python3 -B ports/android/test/emulator_ai_venue.py --fixture-only --output /tmp/bore-venue-fixture
+       - name: Verify generated contact agendas and native evidence checks
+         run: |
+diff --git a/ports/android/README.md b/ports/android/README.md
+index f2b0146..4f0dd38 100644
+--- a/ports/android/README.md
++++ b/ports/android/README.md
+@@ -1,11 +1,19 @@
+-# BORE 2 Android — resident agendas (0.40)
++# BORE 2 Android — household arrivals (0.41)
++
++Hungry roommates can now eat when they finish a commute and settle at lunch, at leisure, or at the leased home. This includes arrivals between the game's hourly checks. A roommate uses their own food budget, so personal meals leave your funds and groceries intact.
++
++Roommate needs still decay each hour, and rest and cleaning remain hourly decisions. Household dirt accumulates every three hours. Existing saves load with their recorded household condition and meal counts. An arrival can earn a meal only when a game action crosses it.
++
++Host tests cover the action clock and the household schedule using a generated home and roommate. Installed APK and emulator verification for 0.41 are pending.
++
++## Previous update — resident agendas (0.40)
+ 
+ **Contacts** shows a resident's current routine and the time and place of their next settled routine today or tomorrow. For a commuter, that means their arrival. Contacts outside your household also show the next possible phone call based on the resident's routine and your conversation budget. Calls require being at home with enough energy. Opening or dismissing the contact details leaves the saved game as it was.
+ 
+ In a conversation, **How is your day? → What are you doing after this?** reflects the resident's plans after the 30-minute conversation. A roommate's current household intention takes priority. Forecasts use existing routines, so they describe the resident's movements only through tomorrow.
+ 
+ For a ready appointment at a venue with a **Meet locals** station, **Contacts → Talk here** takes you to the station and puts the available appointment contact first in **People here**. A resident who is working keeps their usual floor and role. Meetup search checks the same travel, conversation and availability rules and can skip minutes within known schedule intervals.
+ 
+ ## Previous update — venue continuity (0.39)
+ 
+ Free guests can join a shared activity when their schedule places them at the venue at both ends of the session. A hotel guest on the dining floor can join an upstairs activity. **Meet locals** lists up to eight people on the current floor. A successful session can award one eligible guest a relationship gain and preserves the last real conversation topic.
+diff --git a/ports/android/app/build.gradle b/ports/android/app/build.gradle
+index 82bdab1..993a737 100644
+--- a/ports/android/app/build.gradle
++++ b/ports/android/app/build.gradle
+@@ -1,21 +1,21 @@
+ plugins { id 'com.android.application' }
+ android {
+     namespace 'com.bore2.game'
+     compileSdk 35
+     ndkVersion '27.2.12479018'
+     defaultConfig {
+         applicationId 'com.bore2.game'
+         minSdk 24
+         targetSdk 35
+-        versionCode 40
+-        versionName '0.40-resident-agendas'
++        versionCode 41
++        versionName '0.41-household-arrivals'
+         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+     }
+     externalNativeBuild {
+         cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' }
+     }
+     compileOptions {
+         sourceCompatibility JavaVersion.VERSION_17
+         targetCompatibility JavaVersion.VERSION_17
+     }
+     sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/music-assets'))
+diff --git a/ports/android/app/src/main/java/com/bore2/game/MainActivity.java b/ports/android/app/src/main/java/com/bore2/game/MainActivity.java
+index d42cbf1..d4f19e2 100644
+--- a/ports/android/app/src/main/java/com/bore2/game/MainActivity.java
++++ b/ports/android/app/src/main/java/com/bore2/game/MainActivity.java
+@@ -421,28 +421,31 @@ public final class MainActivity extends Activity {
+         boolean archive=soundtrack.archive();int count=MusicLibrary.size(c.count(),archive);
+         String[] names=new String[count];
+         for(int i=0;i<count;i++){int id=MusicLibrary.index(c.count(),archive,i);names[i]=c.name(id)+"\n"+c.artist(id);}
+         new AlertDialog.Builder(this).setTitle(archive?"Music archive":"Toukebox")
+             .setSingleChoiceItems(names,MusicLibrary.position(c.count(),archive,soundtrack.track()),(dialog,which)->{
+                 soundtrack.select(MusicLibrary.index(c.count(),archive,which));dialog.dismiss();
+             }).setNegativeButton("Back",null).show();
+     }
+     private void advanceTime(int elapsed){
+         elapsed=Math.max(0,elapsed);
+-        if(hasHome()&&minute%60+elapsed>=60){
+-            final int member=household.member(),home=rentedKey();
+-            final ResidentSchedule.Grid grid=member>=0?residentGridAt(homeX,homeY,6):null;
+-            care.advance(weekday,minute,elapsed,true,member>=0,ResidentSchedule.trait(seed,member),(day,m)->{
+-                ResidentSchedule.Entry e=grid==null?null:grid.locatedAt(seed,member,home,day,m);
+-                if(e==null)return HomeCare.AWAY;
+-                return e.phase==ResidentSchedule.HOME&&e.location!=home?HomeCare.AWAY:e.phase;
+-            });
++        if(hasHome()){
++            int member=household.member();
++            boolean roommate=member>=0;
++            int trait=roommate?ResidentSchedule.trait(seed,member):0;
++            boolean crossesHour=elapsed>=60-minute%60;
++            // An hourly debit can create appetite before a later arrival in the same action.
++            if(crossesHour||(roommate&&care.wantsMeal(trait)&&HomeCareSchedule.mayArrive(minute,elapsed))){
++                HomeCareSchedule schedule=roommate
++                    ?new HomeCareSchedule(residentGridAt(homeX,homeY,6),seed,member,rentedKey()):null;
++                care.advance(weekday,minute,elapsed,true,roommate,trait,schedule);
++            }
+         }
+         int total=minute+elapsed,days=total/1440;
+         // Actions already account for their own energy and food costs.
+         // Passive social/fun decay uses elapsed clock buckets so short trips
+         // cannot reset the fractional portion of the timer.
+         fun=LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
+         social=LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
+         lifeDay=LifeRules.credit(lifeDay,days);weekday=(weekday+days)%7;minute=total%1440;
+         int[] bill=household.rent(funds,rentDebt,days,rentedKey());funds=bill[0];rentDebt=bill[1];
+     }
+diff --git a/ports/android/test/HomeCareActivityTest.java.in b/ports/android/test/HomeCareActivityTest.java.in
+new file mode 100644
+index 0000000..b2783d3
+--- /dev/null
++++ b/ports/android/test/HomeCareActivityTest.java.in
+@@ -0,0 +1,220 @@
++package com.bore2.game;
++
++import java.nio.file.Path;
++import java.util.Arrays;
++import java.util.Scanner;
++
++/** The extracted Activity methods run unchanged against real generated household data. */
++public final class HomeCareActivityTest {
++    private static final int SEED = 1234, HOME = 27787755, DALE = 27656683, WEDNESDAY = 2;
++    private static final String CONTACT = DALE + ",60,0,1,0,3";
++    private static final int[] SKILLS = {1,2,3,4,5,6,7};
++    private final ResidentSchedule.Grid grid;
++    private final int seed = SEED;
++    private final HomeCare care = new HomeCare();
++    private final Household household = new Household();
++    private final HomeSupplies supplies = new HomeSupplies();
++    private final MobileContacts contacts = new MobileContacts();
++    private final int[] skills = SKILLS.clone();
++    private int homeX, homeY, weekday, minute, lifeDay, gridRequests, saves;
++    private int funds = 317, rentDebt, energy = 100, food = 100, fun = 70, social = 70;
++    private String notice;
++
++    private HomeCareActivityTest(ResidentSchedule.Grid grid, boolean leased, boolean roommate,
++                                 int day, int minute, String suffix) {
++        this.grid = grid;
++        homeX = leased ? LifeRules.x(HOME) : -1;
++        homeY = leased ? LifeRules.y(HOME) : -1;
++        weekday = day;
++        lifeDay = 14 + day;
++        this.minute = minute;
++        if (roommate) {
++            household.load("1," + SEED + "," + HOME + "," + DALE, seed, rentedKey(), 60, true);
++            equal(DALE, household.member(), "loaded roommate identity");
++        }
++        contacts.load(CONTACT);
++        supplies.load(5, 0);
++        care.load(careKey() + suffix, seed, rentedKey(), household.member());
++    }
++
++    private ResidentSchedule.Grid residentGridAt(int x, int y, int margin) {
++        equal(HOME, LifeRules.pack(x, y), "native grid request center");
++        equal(6, margin, "native grid request margin");
++        check(grid.covers(x, y, margin), "generated grid covers request");
++        gridRequests++;
++        return grid;
++    }
++
++    private void updateDetails() {} // Android view refresh
++    private void saveLife() { saves++; }
++    private void notice(String message) { notice = message; }
++
++    // ACTIVITY_METHODS
++
++    private static void check(boolean value, String reason) {
++        if (!value) throw new AssertionError(reason);
++    }
++
++    private static void equal(Object expected, Object actual, String reason) {
++        if (!expected.equals(actual)) throw new AssertionError(reason + ": expected " + expected + " got " + actual);
++    }
++
++    private String careKey() { return "1," + seed + "," + rentedKey() + "," + household.member() + ","; }
++    private String careState() { return care.save(seed, rentedKey(), household.member()); }
++
++    private void expectCare(String suffix, int lookups, String reason) {
++        equal(careKey() + suffix, careState(), reason);
++        equal(lookups, gridRequests, reason + " grid requests");
++    }
++
++    private void expectPlayer(int at, int day, int date, int e, int f, int fun, int social, int cash, int debt) {
++        equal(at, minute, "minute");
++        equal(day, weekday, "weekday");
++        equal(date, lifeDay, "life day");
++        equal(e, energy, "player energy");
++        equal(f, food, "player food");
++        equal(fun, this.fun, "player fun");
++        equal(social, this.social, "player social");
++        equal(cash, funds, "cash");
++        equal(debt, rentDebt, "rent debt");
++        equal(CONTACT, contacts.save(), "contact record");
++        equal(5, supplies.stock(), "groceries");
++        check(Arrays.equals(SKILLS, skills), "unchanged player skills");
++    }
++
++    private static ResidentSchedule.Grid generatedGrid(Path candidates) throws Exception {
++        try (Scanner input = new Scanner(candidates)) {
++            while (input.hasNextInt()) {
++                int seed = input.nextInt(), generation = input.nextInt(), x = input.nextInt(), y = input.nextInt();
++                int member = input.nextInt(), floors = input.nextInt(), length = input.nextInt();
++                check(length > 0 && length <= 1089, "native route dimensions");
++                int[] route = new int[length], cells = new int[441], raw = new int[327];
++                for (int i = 0; i < length; i++) route[i] = (int)input.nextLong();
++                for (int i = 0; i < cells.length; i++) cells[i] = (int)input.nextLong();
++                for (int i = 0; i < raw.length; i++) raw[i] = input.nextInt();
++                if (LifeRules.pack(x, y) != HOME || member != DALE) continue;
++                equal(SEED, seed, "native seed");
++                equal(9, generation, "native generation");
++                ResidentSchedule.Grid grid = ResidentSchedule.Grid.create(x, y, 10, cells);
++                check(grid != null, "generated grid");
++                equal(4, grid.lot(x, y), "leased two-storey home");
++                check(LifeRules.isHome(grid.lot(LifeRules.x(member), LifeRules.y(member))), "Dale's original home lot");
++                check(LifeRules.validRoute(x, y, LifeRules.x(member), LifeRules.y(member), route), "native route to Dale's original home");
++                BuildingPlan home = BuildingPlan.create(raw, seed ^ HOME, floors, false);
++                check(home != null && home.count() == 2, "native two-floor layout");
++                equal(282, home.floor(0).entry, "ground-floor entry");
++                MobileContacts.Resident resident = new MobileContacts.Resident(seed, member);
++                equal("Dale Dale", resident.name, "native resident identity");
++                equal(10, resident.trait, "Neat trait");
++                expectPhase(grid, 719, ResidentSchedule.WORK, LifeRules.pack(488, 424));
++                expectPhase(grid, 741, ResidentSchedule.COMMUTE, HOME);
++                expectPhase(grid, 755, ResidentSchedule.COMMUTE, LifeRules.pack(493, 424));
++                expectPhase(grid, 756, ResidentSchedule.LUNCH, LifeRules.pack(494, 424));
++                expectPhase(grid, 780, ResidentSchedule.COMMUTE, LifeRules.pack(494, 424));
++                expectPhase(grid, 1272, ResidentSchedule.HOME, HOME);
++                return grid;
++            }
++        }
++        throw new AssertionError("Generated candidates omitted the Dale household");
++    }
++
++    private static void expectPhase(ResidentSchedule.Grid grid, int at, int phase, int block) {
++        ResidentSchedule.Entry entry = grid.locatedAt(SEED, DALE, HOME, WEDNESDAY, at);
++        check(entry != null, "generated schedule entry at " + at);
++        equal(DALE, entry.home, "schedule uses Dale's identity");
++        equal(phase, entry.phase, "scheduled phase at " + at);
++        equal(block, entry.location, "scheduled block at " + at);
++    }
++
++    private static void lunch(ResidentSchedule.Grid grid) {
++        String seed = "33,92,10,0,0,0";
++        HomeCareActivityTest exact = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 741, seed);
++        equal("15 minutes · 12:36\nEnergy −0 · Food −1 · Fun −0 · Social −0", exact.waitPreview(15), "Wait preview");
++        exact.commitWait(15);
++        exact.expectCare("33,92,50,0,1,2", 1, "12:21 to 12:36 reaches Dale's lunch within one hour");
++        exact.expectPlayer(756, WEDNESDAY, 16, 100, 99, 70, 70, 317, 0);
++        equal("Had a meal", exact.care.lastTask(), "meal label");
++        equal("Waited 15 minutes", exact.notice, "Wait notice");
++        equal(1, exact.saves, "one save per Wait");
++
++        HomeCareActivityTest split = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 726, seed);
++        split.commitWait(15);
++        split.expectCare(seed, 1, "Dale is still commuting on the rental block at 12:21");
++        split.expectPlayer(741, WEDNESDAY, 16, 100, 100, 70, 70, 317, 0);
++        split.commitWait(15);
++        equal(exact.careState(), split.careState(), "split Wait reaches the same arrival");
++        split.care.load(split.careState(), SEED, HOME, DALE);
++        split.advanceTime(0);
++        split.advanceTime(-4);
++        split.expectCare("33,92,50,0,1,2", 2, "zero and negative elapsed at arrival");
++        split.expectPlayer(756, WEDNESDAY, 16, 100, 99, 70, 70, 317, 0);
++        split.commitWait(30);
++        split.expectCare("33,84,42,0,1,2", 3, "loaded arrival is not replayed in the next Wait");
++        split.expectPlayer(786, WEDNESDAY, 16, 99, 98, 70, 70, 317, 0);
++
++        HomeCareActivityTest whole = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 726, seed);
++        whole.commitWait(60);
++        whole.expectCare("33,84,42,0,1,2", 1, "long Wait");
++        whole.expectPlayer(786, WEDNESDAY, 16, 99, 98, 70, 70, 317, 0);
++
++        HomeCareActivityTest debit = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 719, "30,100,60,0,0,0");
++        debit.advanceTime(37);
++        debit.expectCare("33,92,92,0,1,2", 1, "hourly debit creates appetite before lunch arrival");
++        debit.expectPlayer(756, WEDNESDAY, 16, 100, 100, 69, 69, 317, 0);
++        System.out.println("Activity actual-method lunch, split Wait and reload, hourly appetite, player time and needs PASS");
++    }
++
++    private static void gridGate(ResidentSchedule.Grid grid) {
++        String healthy = "33,100,100,0,0,0", hungry = "33,92,10,0,0,0";
++        HomeCareActivityTest satisfied = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 726, healthy);
++        satisfied.commitWait(15);
++        satisfied.expectCare(healthy, 0, "satisfied sub-hour Wait through the rental block");
++        satisfied.commitWait(15);
++        satisfied.expectCare(healthy, 0, "satisfied sub-hour Wait ending at lunch");
++        satisfied.commitWait(30);
++        satisfied.expectCare("33,92,92,0,0,0", 1, "ordinary hourly commute debit");
++
++        HomeCareActivityTest before = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 754, hungry);
++        before.advanceTime(1);
++        before.expectCare(hungry, 0, "hungry one-minute non-event in the commute window");
++        before.advanceTime(1);
++        before.expectCare("33,92,50,0,1,2", 1, "hungry one-minute actual arrival");
++        before.advanceTime(1);
++        before.expectCare("33,92,50,0,1,2", 1, "one minute starting exactly at arrival");
++
++        HomeCareActivityTest alone = new HomeCareActivityTest(grid, true, false, WEDNESDAY, 719, healthy);
++        alone.advanceTime(1);
++        alone.expectCare("36,100,100,0,0,0", 0, "home without roommate accrues dirt without a grid");
++        alone.advanceTime(36);
++        alone.expectCare("36,100,100,0,0,0", 0, "sub-hour arrival window without roommate");
++
++        HomeCareActivityTest homeless = new HomeCareActivityTest(grid, false, false, WEDNESDAY, 719, healthy);
++        homeless.advanceTime(1);
++        homeless.advanceTime(36);
++        equal("", homeless.careState(), "no lease has no household care save");
++        equal(0, homeless.care.dirt(), "no lease accrues no dirt");
++        equal(0, homeless.gridRequests, "no lease needs no grid for hourly or short actions");
++        System.out.println("Activity native grid requests: healthy short 0, hungry non-event 0, actual arrival 1, no roommate 0, no lease 0 PASS");
++    }
++
++    private static void rollover(ResidentSchedule.Grid grid) {
++        HomeCareActivityTest sunday = new HomeCareActivityTest(grid, true, true, 6, 1439, "30,70,60,0,0,0");
++        sunday.funds = 5;
++        sunday.rentDebt = 2;
++        sunday.advanceTime(2);
++        sunday.expectCare("33,82,57,0,0,0", 1, "week boundary uses the new day's sleep phase");
++        sunday.expectPlayer(1, 0, 21, 100, 100, 69, 69, 0, 5);
++        HomeCareActivityTest saturday = new HomeCareActivityTest(grid, true, false, 5, 1439, "30,100,100,0,0,0");
++        saturday.advanceTime(1);
++        saturday.expectCare("33,100,100,0,0,0", 0, "weekday boundary adds dirt without a grid");
++        saturday.expectPlayer(0, 6, 20, 100, 100, 69, 69, 305, 0);
++        System.out.println("Activity midnight, week wrap, passive buckets and full/shared rent PASS");
++    }
++
++    public static void main(String[] args) throws Exception {
++        ResidentSchedule.Grid grid = generatedGrid(Path.of(args[0]));
++        lunch(grid);
++        gridGate(grid);
++        rollover(grid);
++    }
++}
+diff --git a/ports/android/test/run_homecare_activity.py b/ports/android/test/run_homecare_activity.py
+new file mode 100644
+index 0000000..82b5177
+--- /dev/null
++++ b/ports/android/test/run_homecare_activity.py
+@@ -0,0 +1,58 @@
++#!/usr/bin/env python3
++"""Run the Activity's action clock against a generated household without Android widgets."""
++import hashlib
++import os
++import re
++import shutil
++import subprocess
++import tempfile
++from pathlib import Path
++
++from emulator_ai import CPP, JAVA, ROOT, TEST
++
++
++def activity_methods(source):
++    names = {"advanceTime", "commitWait", "waitPreview", "clock", "hasHome", "rentedKey"}
++    methods = {}
++    lines = source.splitlines(keepends=True)
++    for start, line in enumerate(lines):
++        match = re.match(r"    private [\w ]+ (\w+)\(", line)
++        if match is None or match[1] not in names:
++            continue
++        end = start
++        if not line.rstrip().endswith("}"):
++            end = next(i for i in range(start + 1, len(lines)) if lines[i].rstrip() == "    }")
++        if match[1] in methods:
++            raise ValueError(f"Multiple Activity methods matched {match[1]}")
++        methods[match[1]] = "".join(lines[start:end + 1])
++    if methods.keys() != names:
++        raise ValueError(f"Missing Activity methods: {sorted(names - methods.keys())}")
++    return "\n".join(methods.values())
++
++
++def main():
++    path = JAVA / "com/bore2/game/MainActivity.java"
++    revision = os.environ.get("BORE_ACTIVITY_REVISION")
++    activity = (subprocess.check_output(["git", "show", f"{revision}:{path.relative_to(ROOT)}"],
++                                        cwd=ROOT, text=True) if revision else path.read_text())
++    template = (TEST / "HomeCareActivityTest.java.in").read_text()
++    with tempfile.TemporaryDirectory(prefix="bore-homecare-activity-") as folder:
++        work = Path(folder)
++        generator = work / "ai-fixture"
++        subprocess.run(["cc", "-std=gnu11", "-O2", "-I" + str(ROOT / "ports/host/shim"),
++                        "-I" + str(ROOT / "src"), "-I" + str(CPP), str(TEST / "ai_fixture.c"),
++                        str(CPP / "world_bridge.c"), str(ROOT / "src/bigmap.c"), "-o", str(generator)], check=True)
++        native = subprocess.check_output([str(generator)])
++        candidates = work / "candidates.txt"
++        candidates.write_bytes(native)
++        print(f"Native household candidates SHA-256: {hashlib.sha256(native).hexdigest()}", flush=True)
++        source = work / "HomeCareActivityTest.java"
++        source.write_text(template.replace("    // ACTIVITY_METHODS", activity_methods(activity)))
++        compiler = (["javac", "--release", "17"] if shutil.which("javac") else
++                    ["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "17", "-target", "17"])
++        subprocess.run(compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", folder, str(source)], check=True)
++        return subprocess.run(["java", "-cp", folder, "com.bore2.game.HomeCareActivityTest", str(candidates)]).returncode
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

@@ -1,0 +1,7 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Exception in thread "main" java.lang.AssertionError: Dale eats at 12:36 between commute hours: expected 1,1234,27787755,27656683,33,84,50,0,1,2 got 1,1234,27787755,27656683,33,84,10,0,0,0
+	at com.bore2.game.HomeCareArrivalTest.equal(HomeCareArrivalTest.java:20)
+	at com.bore2.game.HomeCareArrivalTest.expect(HomeCareArrivalTest.java:17)
+	at com.bore2.game.HomeCareArrivalTest.dale(HomeCareArrivalTest.java:28)
+	at com.bore2.game.HomeCareArrivalTest.main(HomeCareArrivalTest.java:71)

@@ -26,9 +26,8 @@ JAVA = ROOT / "ports/android/app/src/main/java"
 CPP = ROOT / "ports/android/app/src/main/cpp"
 
 
-def fixture(output):
-    """Compile the real native generator and validate its output with actual Java rules."""
-    output.mkdir(parents=True, exist_ok=True)
+def generate_household(class_name):
+    """Run a Java household fixture against the real native candidates."""
     with tempfile.TemporaryDirectory(prefix="bore-ai-fixture-") as temporary:
         work = Path(temporary)
         executable = work / "ai-fixture"
@@ -45,17 +44,23 @@ def fixture(output):
             # This workspace has jdk.compiler without a javac executable or
             # ct.sym; CI uses the real JDK17 --release compilation above.
             compiler = ["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "17", "-target", "17"]
-        compile_java = compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", str(work), str(TEST / "AIFixture.java")]
+        compile_java = compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", str(work), str(TEST / (class_name + ".java"))]
         subprocess.run(compile_java, check=True, timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        result = subprocess.run(["java", "-cp", str(work), "com.bore2.game.AIFixture", str(candidates)],
+        result = subprocess.run(["java", "-cp", str(work), "com.bore2.game." + class_name, str(candidates)],
                                 check=True, timeout=30, stdout=subprocess.PIPE).stdout
         selected = json.loads(result)
-    selected["native_candidates_sha256"] = hashlib.sha256(native).hexdigest()
+    return selected, hashlib.sha256(native).hexdigest()
+
+
+def fixture(output):
+    output.mkdir(parents=True, exist_ok=True)
+    selected, digest = generate_household("AIFixture")
+    selected["native_candidates_sha256"] = digest
     selected["source_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     relevant = [TEST / "ai_fixture.c", TEST / "AIFixture.java", Path(__file__).resolve(),
                 CPP / "world_bridge.c", ROOT / "src/bigmap.c", ROOT / "ports/android/app/build.gradle"]
     relevant += [JAVA / "com/bore2/game" / (name + ".java") for name in
-                 ("ResidentSchedule", "NeighborhoodMotion", "Household", "HomeCare", "HomeRoutine", "HomeRoutineView", "IndoorCrowd", "IndoorPose",
+                 ("ResidentSchedule", "NeighborhoodMotion", "Household", "HomeCare", "HomeCareSchedule", "HomeRoutine", "HomeRoutineView", "IndoorCrowd", "IndoorPose",
                   "ResidentAgenda", "ResidentAgendaText", "MobileContacts", "ContactReadiness", "MeetupPlan",
                   "ResidentDialogue", "LifeRules", "BuildingPlan", "InteriorPlan", "VenueRules",
                   "MainActivity", "InteriorView", "LocalResidents")]

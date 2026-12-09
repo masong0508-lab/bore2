@@ -1,0 +1,69 @@
+Generation 8 boundary 0,512: native mesh and walk mask share origin 1,512; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 1023,512: native mesh and walk mask share origin 1022,512; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 512,0: native mesh and walk mask share origin 512,1; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 512,1023: native mesh and walk mask share origin 512,1022; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 0,0: native mesh and walk mask share origin 1,1; 45 ocean blocks pad the bounded scene
+Generation 8 boundary 1023,0: native mesh and walk mask share origin 1022,1; 45 ocean blocks pad the bounded scene
+Generation 8 boundary 0,1023: native mesh and walk mask share origin 1,1022; 45 ocean blocks pad the bounded scene
+Generation 8 boundary 1023,1023: native mesh and walk mask share origin 1022,1022; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 0,512: native mesh and walk mask share origin 1,512; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 1023,512: native mesh and walk mask share origin 1022,512; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 512,0: native mesh and walk mask share origin 512,1; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 512,1023: native mesh and walk mask share origin 512,1022; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 0,0: native mesh and walk mask share origin 1,1; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 1023,0: native mesh and walk mask share origin 1022,1; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 0,1023: native mesh and walk mask share origin 1,1022; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 1023,1023: native mesh and walk mask share origin 1022,1022; 45 ocean blocks pad the bounded scene
+Native scene boundary coordinates, mask/ground agreement and ocean padding PASS
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Android life rules and calendar venue search PASS
+Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS
+LifeBackupTest passed
+LifeRestoreTest PASS 10 transaction checks
+Android actor footing and geometry PASS
+Avatar style: stable appearance, validated persistence, name handling PASS
+Avatar mesh: detailed and low-LOD bodies, four joint groups, outfits and hair PASS
+Android contact budgets, remembered interests and shared activity rewards PASS
+ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS
+MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS
+MeetupAvailability: shared conversation budget, eligible arrival, stale plans and save compatibility PASS
+MeetupInterval schedule reads: 61 -> 1
+MeetupInterval: saved offers, callback order, minute gaps and malformed hints PASS
+Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS
+Home supplies: shop eligibility, atomic inventory, meal portions, functional upgrades, save and move-out PASS
+HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+HomeCareArrival: transition controls and all 62 Dale reloads PASS
+Weekly fixture: 295 actual off-hour arrivals allowed; 16 weeks, interval points 197..229 (3388 total), point-only 161296
+HomeCareSchedule: effective residence, stable bounds, guard and minute oracle PASS
+HomeCarePriority: urgent recovery before ordinary hunger PASS
+HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+Career: wage preview, employer identity, promotion, daily limit, shift opening and restore PASS
+Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+Interior plans: 75 deterministic layouts, exact footprints, collision-safe walking and reachable furniture PASS
+IndoorCrowd: stable roster, priority admission and rollback, reserved waypoints, protected routes and adjacency PASS
+IndoorTransit: straight/turn, four-edge bound, blockers, rollback, path geometry and arrival PASS
+IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209
+IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS
+IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS
+IndoorPose: 1230 bounded poses, action mapping, arrival gating, distinct animations and direction PASS
+BuildingPlan: 756 building layouts, aligned stairs, all stations reachable, restore bounds PASS
+HomeDecor: safe relocation, passage/door/stair protection, room themes, save/reload, reset and corrupt save recovery PASS
+Venue rules and 456 furnished plans PASS
+LocalResidents floor, menu, adjacency and priority checks passed
+Venue attendance: uncapped admission, meetup reservation and shared activity rewards PASS
+Outdoor routes: cardinal paths, safe spawn, slope costs and fastest-time detours PASS
+Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS
+ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS
+ResidentAgenda interval coverage: 241920 minutes
+ResidentAgenda: exact intervals, settled changes, clock bounds, phone budget and grid meetups PASS
+ResidentAgendaText: named routines, phase changes, dates, private locations and unavailable forecasts PASS
+NeighborhoodMotion: commute, bounded animation, day/night PASS
+GroundIndex: exact heights and fine/coarse fallback; candidates 47357 vs 126399
+RayIndex: exact hit equivalence, roof/wall/edge/fallback; candidate triangles 446688 of 27799200
+PreparedScene: immutable ownership, replacement, cancellation and scan fallback PASS
+CameraCache: 1 calculation for 601 stationary frames; motion, rotation and invalidation PASS
+SceneCoverage: 200000 foreground configurations, physical-eye/fog continuity through +/-18 and +/-36 rebases, fully faded streaming strips and deferred follow activation PASS
+Neighborhood boundaries: 64 native routes / 3392 steps retain world tiles, terrain heights and stable follow coverage PASS
+Map radius, walking origin and overview separation PASS

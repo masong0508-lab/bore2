@@ -1,0 +1,7 @@
+- Process integer game minutes in `(start,end]`, chronologically, retaining the existing maximum of 10,080 elapsed minutes per care call.
+- At exact hour boundaries, retain the current order: add three dirt at each three-hour boundary; debit roommate food and energy using the phase at that minute; choose and apply one existing HomeRoutine effect. An hour that also changes phase receives this single hourly decision.
+- At a non-hour transition from COMMUTE to settled HOME, LUNCH or LEISURE, choose HomeRoutine using current needs and trait. Apply only MEAL when selected: food +40 clamped to 100, one bounded meal count, last task Had a meal.
+- HOME qualifies only at the rented home, through the existing effective-roommate-residence schedule. A commute waypoint on the rented block remains COMMUTE and earns no home task.
+- The ten-field HomeCare save and full 60-key life backup schema are unchanged. Arrival care never changes player money, groceries, needs, skills, contacts, rent or rewards.
+- Bump Android to version code 41, name 0.41-household-arrivals, minimum API 24, target/compile API 35. Normal music remains 126 tracks with 74 archive tracks; the separate candidate remains 127 tracks.
+- No dependency, network service, timer or additional save field is introduced. Schedule destinations, path timing and caches are unchanged. Physical ARM, phone FPS and battery remain outside emulator evidence.

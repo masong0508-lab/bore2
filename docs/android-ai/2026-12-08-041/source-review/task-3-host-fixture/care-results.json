@@ -1,0 +1,7 @@
+{
+  "fixture": "care-fixture.json",
+  "fixture_validated": true,
+  "native_runtime_executed": false,
+  "source_commit": "48a3bb43a68e52c8e4126a3ef4ac4c7076832593",
+  "source_manifest_sha256": "439b567b21e63eda3a02cd4ba27819675e10f0769c63e57fb604302b8dea44b6"
+}

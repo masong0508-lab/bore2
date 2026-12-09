@@ -1,0 +1,12 @@
+test_complete_native_summary (test_emulator_ai_care.CareEvidenceTest.test_complete_native_summary) ... ok
+test_corrupt_capture_and_lunch_evidence (test_emulator_ai_care.CareEvidenceTest.test_corrupt_capture_and_lunch_evidence) ... ok
+test_corrupt_generated_identity_and_schedule (test_emulator_ai_care.CareEvidenceTest.test_corrupt_generated_identity_and_schedule) ... ok
+test_corrupt_provenance (test_emulator_ai_care.CareEvidenceTest.test_corrupt_provenance) ... ok
+test_corrupt_saves (test_emulator_ai_care.CareEvidenceTest.test_corrupt_saves) ... ok
+test_fixture_only_cannot_claim_native_success (test_emulator_ai_care.CareEvidenceTest.test_fixture_only_cannot_claim_native_success) ... ok
+test_optimized_python_rejected (test_emulator_ai_care.CareEvidenceTest.test_optimized_python_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.776s
+
+OK

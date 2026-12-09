@@ -1,0 +1,542 @@
+# Review package: ab62c52cf5f7dbe03a74d512332657b2dcd85510..ae9d4357a82ef840a294ec4aa2a39057432f30d7
+
+## Commits
+ae9d435 Feed Android roommates at settled commute arrivals
+
+## Files changed
+ .github/workflows/build-android.yml                |   4 +-
+ .../app/src/main/java/com/bore2/game/HomeCare.java |  59 ++++++---
+ .../main/java/com/bore2/game/HomeCareSchedule.java |  59 +++++++++
+ ports/android/test/HomeCareArrivalTest.java        | 123 ++++++++++++++++++
+ ports/android/test/HomeCareScheduleTest.java       | 144 +++++++++++++++++++++
+ ports/android/test/HomeCareTest.java               |   6 +-
+ 6 files changed, 377 insertions(+), 18 deletions(-)
+
+## Diff
+diff --git a/.github/workflows/build-android.yml b/.github/workflows/build-android.yml
+index 2629af2..8e432d9 100644
+--- a/.github/workflows/build-android.yml
++++ b/.github/workflows/build-android.yml
+@@ -48,21 +48,21 @@ jobs:
+         run: |
+           cc -std=gnu11 -O2 -DBORE_MESH_VERIFY_HILL_CACHE -Iports/host/shim -Isrc -Iports/android/app/src/main/cpp ports/android/test/scene_boundary_test.c ports/android/app/src/main/cpp/scene_mesh.c ports/android/app/src/main/cpp/world_bridge.c src/bigmap.c -lm -o /tmp/scene_boundary
+           /tmp/scene_boundary /tmp/bore-scene-boundary.bin
+       - uses: actions/setup-java@v4
+         with:
+           distribution: temurin
+           java-version: '17'
+       - name: Verify mobile life rules and resident geometry (JDK only)
+         run: |
+           J=ports/android/app/src/main/java/com/bore2/game
+-          javac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LifePacingTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \
++          javac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeCareSchedule.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LifePacingTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCareArrivalTest.java ports/android/test/HomeCareScheduleTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \
+             "$J/ActivityOpening.java" "$J/LifeBackup.java" "$J/LifeRestore.java" "$J/NeighborhoodWindow.java" ports/android/test/NeighborhoodWindowTest.java \
+             ports/android/test/LifeBackupTest.java ports/android/test/LifeRestoreTest.java \
+             "$J/VenueAttendance.java" ports/android/test/VenueAttendanceTest.java \
+             "$J/LocalResidents.java" ports/android/test/LocalResidentsTest.java \
+             "$J/ResidentAgenda.java" "$J/ResidentAgendaText.java" ports/android/test/ResidentAgendaTest.java \
+             ports/android/test/ResidentAgendaTextTest.java ports/android/test/MeetupIntervalTest.java
+           java -cp /tmp/bore-mobile com.bore2.game.LifeRulesTest
+           java -cp /tmp/bore-mobile com.bore2.game.LifePacingTest
+           java -cp /tmp/bore-mobile com.bore2.game.LifeBackupTest
+           java -cp /tmp/bore-mobile com.bore2.game.LifeRestoreTest
+@@ -70,20 +70,22 @@ jobs:
+           java -cp /tmp/bore-mobile com.bore2.game.AvatarStyleTest
+           java -cp /tmp/bore-mobile com.bore2.game.AvatarMeshTest
+           java -cp /tmp/bore-mobile com.bore2.game.MobileContactsTest
+           java -cp /tmp/bore-mobile com.bore2.game.ResidentDialogueTest
+           java -cp /tmp/bore-mobile com.bore2.game.MeetupPlanTest
+           java -cp /tmp/bore-mobile com.bore2.game.MeetupAvailabilityTest
+           java -cp /tmp/bore-mobile com.bore2.game.MeetupIntervalTest
+           java -cp /tmp/bore-mobile com.bore2.game.HouseholdTest
+           java -cp /tmp/bore-mobile com.bore2.game.HomeSuppliesTest
+           java -cp /tmp/bore-mobile com.bore2.game.HomeCareTest
++          java -cp /tmp/bore-mobile com.bore2.game.HomeCareArrivalTest
++          java -cp /tmp/bore-mobile com.bore2.game.HomeCareScheduleTest
+           java -cp /tmp/bore-mobile com.bore2.game.HomeCarePriorityTest
+           java -cp /tmp/bore-mobile com.bore2.game.HomeRoutineTest
+           java -cp /tmp/bore-mobile com.bore2.game.HomeRoutineViewTest
+           java -cp /tmp/bore-mobile com.bore2.game.CareerTest
+           java -cp /tmp/bore-mobile com.bore2.game.RoommateScheduleTest
+           java -cp /tmp/bore-mobile com.bore2.game.InteriorPlanTest
+           java -cp /tmp/bore-mobile com.bore2.game.IndoorCrowdTest
+           java -cp /tmp/bore-mobile com.bore2.game.IndoorTransitTest
+           java -cp /tmp/bore-mobile com.bore2.game.IndoorCrowdTraceTest
+           java -cp /tmp/bore-mobile com.bore2.game.IndoorMotionTest
+diff --git a/ports/android/app/src/main/java/com/bore2/game/HomeCare.java b/ports/android/app/src/main/java/com/bore2/game/HomeCare.java
+index 7309f7e..30e28bc 100644
+--- a/ports/android/app/src/main/java/com/bore2/game/HomeCare.java
++++ b/ports/android/app/src/main/java/com/bore2/game/HomeCare.java
+@@ -1,54 +1,81 @@
+ package com.bore2.game;
+ 
+ /** Clock-driven household condition and one roommate's bounded personal needs. */
+ final class HomeCare {
+     static final int HOME=0,WORK=1,LUNCH=2,LEISURE=3,SLEEP=4,COMMUTE=5,AWAY=-1;
+     private static final int NONE=0,CLEANED=1,ATE=2,RESTED=3;
+     private int dirt,energy=100,food=100,chores,meals,last;
+-    interface Schedule {int phase(int weekday,int minute);}
++    @FunctionalInterface
++    interface Schedule {
++        int phase(int weekday,int minute);
++        /** Exclusive local-minute bound for this phase. Point-only schedules certify one minute. */
++        default int stableUntil(int weekday,int minute,int phase){return minute+1;}
++    }
+     int dirt(){return dirt;}
+     int energy(){return energy;}
+     int food(){return food;}
+     int chores(){return chores;}
+     int meals(){return meals;}
+     int intention(int phase,int minute,int trait){return HomeRoutine.choose(phase,minute,trait,food,energy,dirt);}
++    boolean wantsMeal(int trait){return intention(LUNCH,0,trait)==HomeRoutine.MEAL;}
+     String lastTask(){switch(last){case CLEANED:return "Cleaned the home";case ATE:return "Had a meal";case RESTED:return "Rested";default:return "No recent household task";}}
+     private static int clamp(int x){return Math.max(0,Math.min(100,x));}
+     private static int increment(int n){return Math.min(1_000_000,n+1);}
+     void resetMember(){energy=food=100;chores=meals=last=0;}
+     void clear(){dirt=0;resetMember();}
+     boolean clean(){if(dirt==0)return false;dirt=Math.max(0,dirt-25);return true;}
+     int restPenalty(){return dirt>=70?5:0;}
+     void sharedMeal(){food=clamp(food+40);meals=increment(meals);last=ATE;}
+     void advance(int weekday,int minute,int elapsed,boolean leased,boolean roommate,Schedule schedule){
+         advance(weekday,minute,elapsed,leased,roommate,0,schedule);
+     }
+     void advance(int weekday,int minute,int elapsed,boolean leased,boolean roommate,int trait,Schedule schedule){
+         if(!leased||minute<0||minute>=1440||weekday<0||weekday>=7||elapsed<=0)return;
+-        // Current native trips are bounded to 3,267 minutes; accept up to one
+-        // week per action. Tick absolute hour boundaries, not API calls.
+         int end=minute+Math.min(elapsed,10080);
+-        for(int t=(minute/60+1)*60;t<=end;t+=60){
+-            if(t%180==0)dirt=clamp(dirt+3);
+-            if(!roommate||schedule==null)continue;
+-            int phase=schedule.phase((weekday+t/1440)%7,t%1440);
+-            food=clamp(food-(phase==SLEEP?3:8));
+-            if(phase!=SLEEP)energy=clamp(energy-(phase==WORK||phase==COMMUTE?8:3));
+-            // The roommate pays for their own food. Never touch player cash or groceries.
+-            switch(intention(phase,t%1440,trait)){
+-                case HomeRoutine.SLEEP:energy=clamp(energy+12);break;
+-                case HomeRoutine.MEAL:food=clamp(food+40);meals=increment(meals);last=ATE;break;
+-                case HomeRoutine.REST:energy=clamp(energy+25);last=RESTED;break;
+-                case HomeRoutine.CLEAN:dirt=Math.max(0,dirt-12);energy=clamp(energy-8);chores=increment(chores);last=CLEANED;break;
+-                default:break; // Leisure intentions never award simulation effects from animation.
++        if(!roommate||schedule==null){
++            dirt=clamp(dirt+3*(end/180-minute/180));
++            return;
++        }
++        int nextHour=(minute/60+1)*60;
++        if(end<nextHour&&!wantsMeal(trait))return;
++
++        // Seed the phase at the open endpoint. Only read it again when its
++        // certified interval expires, including when an hour falls at its end.
++        int until=minute,phase=AWAY;
++        for(int t=minute;t<=end;t=Math.min(until,nextHour)){
++            int local=t%1440,previous=phase;
++            if(t==until){
++                int day=(weekday+t/1440)%7;
++                phase=schedule.phase(day,local);
++                int bound=schedule.stableUntil(day,local,phase);
++                until=t+(bound>local&&bound<=1440?bound-local:1);
+             }
++            if(t==nextHour){
++                if(t%180==0)dirt=clamp(dirt+3);
++                hourly(phase,local,trait);
++                nextHour+=60;
++            }else if(t>minute&&previous==COMMUTE&&(phase==HOME||phase==LUNCH||phase==LEISURE)){
++                if(intention(phase,local,trait)==HomeRoutine.MEAL)sharedMeal();
++            }
++        }
++    }
++    private void hourly(int phase,int minute,int trait){
++        food=clamp(food-(phase==SLEEP?3:8));
++        if(phase!=SLEEP)energy=clamp(energy-(phase==WORK||phase==COMMUTE?8:3));
++        // The roommate pays for their own food. Never touch player cash or groceries.
++        switch(intention(phase,minute,trait)){
++            case HomeRoutine.SLEEP:energy=clamp(energy+12);break;
++            case HomeRoutine.MEAL:sharedMeal();break;
++            case HomeRoutine.REST:energy=clamp(energy+25);last=RESTED;break;
++            case HomeRoutine.CLEAN:dirt=Math.max(0,dirt-12);energy=clamp(energy-8);chores=increment(chores);last=CLEANED;break;
++            default:break; // Leisure intentions never award simulation effects from animation.
+         }
+     }
+     String save(int seed,int home,int member){return home<0?"":"1,"+seed+","+home+","+member+","+dirt+","+energy+","+food+","+chores+","+meals+","+last;}
+     void load(String data,int seed,int home,int member){
+         clear();if(home<0||data==null||data.length()>128)return;
+         String[] v=data.split(",",-1);if(v.length!=10||!v[0].equals("1"))return;
+         try{
+             if(Integer.parseInt(v[1])!=seed||Integer.parseInt(v[2])!=home)return;
+             int d=Integer.parseInt(v[4]);if(d<0||d>100)return;dirt=d;
+             if(member<0||Integer.parseInt(v[3])!=member)return;
+diff --git a/ports/android/app/src/main/java/com/bore2/game/HomeCareSchedule.java b/ports/android/app/src/main/java/com/bore2/game/HomeCareSchedule.java
+new file mode 100644
+index 0000000..e6efaf7
+--- /dev/null
++++ b/ports/android/app/src/main/java/com/bore2/game/HomeCareSchedule.java
+@@ -0,0 +1,59 @@
++package com.bore2.game;
++
++/** Point and interval views of the roommate's schedule at the leased address. */
++final class HomeCareSchedule implements HomeCare.Schedule {
++    private final ResidentSchedule.Grid grid;
++    private final int seed,member,rentedHome;
++    private ResidentSchedule.Entry entry;
++    private int lastDay,lastMinute,lastPhase;
++
++    HomeCareSchedule(ResidentSchedule.Grid grid,int seed,int member,int rentedHome){
++        this.grid=Household.validKey(member)&&Household.validKey(rentedHome)?grid:null;
++        this.seed=seed;
++        this.member=member;
++        this.rentedHome=rentedHome;
++    }
++    @Override public int phase(int weekday,int minute){
++        entry=grid!=null&&weekday>=0&&weekday<7&&minute>=0&&minute<1440
++            ?grid.locatedAt(seed,member,rentedHome,weekday,minute):null;
++        lastDay=weekday;
++        lastMinute=minute;
++        lastPhase=entry==null||(entry.phase==ResidentSchedule.HOME&&entry.location!=rentedHome)
++            ?HomeCare.AWAY:entry.phase;
++        return lastPhase;
++    }
++    @Override public int stableUntil(int weekday,int minute,int phase){
++        if(minute<0||minute>=1440)return -1;
++        if(entry!=null&&weekday==lastDay&&minute==lastMinute&&phase==lastPhase){
++            int until=grid.stableUntil(minute,entry);
++            if(until>minute&&until<=1440)return until;
++        }
++        return minute+1;
++    }
++
++    /** Could a commute end off-hour in (minute, minute+elapsed]? No grid lookup. */
++    static boolean mayArrive(int minute,int elapsed){
++        if(minute<0||minute>=1440||elapsed<=0)return false;
++        int remaining=Math.min(elapsed,10080);
++        int step=NeighborhoodMotion.MINUTES_PER_BLOCK;
++        int horizon=2*ResidentSchedule.REACH*step;
++        while(remaining>0){
++            int boundary=NeighborhoodMotion.boundary(minute);
++            int next=NeighborhoodMotion.nextBoundary(minute);
++            int end=Math.min(next,minute+remaining);
++            // locatedAt starts no trip at midnight. Each possible route length
++            // gives one completion time, up to its bounded search diameter.
++            if(boundary!=0){
++                int first=boundary+((minute-boundary)/step+1)*step;
++                for(int t=first;t<=end&&t<=boundary+horizon;t+=step){
++                    if(t%60!=0)return true;
++                }
++                // A new schedule segment can also interrupt an ongoing trip.
++                if(end==next&&next%60!=0&&next<=boundary+horizon)return true;
++            }
++            remaining-=end-minute;
++            minute=end%1440;
++        }
++        return false;
++    }
++}
+diff --git a/ports/android/test/HomeCareArrivalTest.java b/ports/android/test/HomeCareArrivalTest.java
+new file mode 100644
+index 0000000..1758300
+--- /dev/null
++++ b/ports/android/test/HomeCareArrivalTest.java
+@@ -0,0 +1,123 @@
++package com.bore2.game;
++
++import static com.bore2.game.HomeCare.*;
++
++public final class HomeCareArrivalTest {
++    static final int SEED=1234, RENT=27787755, MEMBER=27656683;
++    static final String PREFIX="1,1234,27787755,27656683,";
++    static final String START="30,100,26,0,0,0";
++    static final Schedule DALE_LUNCH=(day,m)->m<720?WORK:m<756?COMMUTE:m<780?LUNCH:COMMUTE;
++
++    static HomeCare seeded(String suffix){
++        HomeCare care=new HomeCare();
++        care.load(PREFIX+suffix,SEED,RENT,MEMBER);
++        return care;
++    }
++    static void expect(HomeCare care,String suffix,String why){
++        equal(PREFIX+suffix,care.save(SEED,RENT,MEMBER),why);
++    }
++    static void equal(String want,String got,String why){
++        if(!want.equals(got))throw new AssertionError(why+": expected "+want+" got "+got);
++    }
++    static void advance(HomeCare care,int day,int start,int elapsed,int trait,Schedule schedule){
++        care.advance(day,start,elapsed,true,true,trait,schedule);
++    }
++    private static void dale(){
++        HomeCare whole=seeded(START);
++        advance(whole,2,719,61,10,DALE_LUNCH);
++        expect(whole,"33,84,50,0,1,2","Dale eats at 12:36 between commute hours");
++        for(int split=719;split<=780;split++){
++            HomeCare first=seeded(START);
++            advance(first,2,719,split-719,10,DALE_LUNCH);
++            HomeCare loaded=new HomeCare();
++            loaded.load(first.save(SEED,RENT,MEMBER),SEED,RENT,MEMBER);
++            advance(loaded,2,split,780-split,10,DALE_LUNCH);
++            expect(loaded,"33,84,50,0,1,2","Dale split/reload at "+split);
++        }
++    }
++    private static void transition(int before,int after,String initial,String expected){
++        HomeCare care=seeded(initial);
++        advance(care,2,735,14,10,(d,m)->m<744?before:after);
++        expect(care,expected,"off-hour phase "+before+" to "+after);
++    }
++    private static void controls(){
++        String hungry="33,100,10,0,0,0",ate="33,100,50,0,1,2";
++        for(int after:new int[]{LUNCH,LEISURE,HOME})transition(COMMUTE,after,hungry,ate);
++        for(int after:new int[]{AWAY,SLEEP,WORK,COMMUTE})transition(COMMUTE,after,hungry,hungry);
++        for(int before:new int[]{WORK,LEISURE,HOME,LUNCH,SLEEP,AWAY})transition(before,LUNCH,hungry,hungry);
++        for(int after:new int[]{HOME,LUNCH,LEISURE})transition(COMMUTE,after,"33,100,90,0,0,0","33,100,90,0,0,0");
++        transition(COMMUTE,HOME,"33,20,26,0,0,0","33,20,26,0,0,0");
++        transition(COMMUTE,HOME,"33,20,25,0,0,0","33,20,65,0,1,2");
++        transition(COMMUTE,LUNCH,"33,20,0,1,1000000,1","33,20,40,1,1000000,2");
++
++        HomeCare one=seeded("30,15,26,0,0,0");
++        advance(one,5,525,15,10,(d,m)->m<540?COMMUTE:HOME);
++        expect(one,"33,12,58,0,1,2","hourly home arrival debits before choosing once");
++
++        HomeCare invalid=seeded(START);
++        Schedule unused=(d,m)->{throw new AssertionError("unnecessary schedule query");};
++        invalid.advance(0,719,61,false,true,unused);
++        invalid.advance(2,720,35,true,false,unused);
++        for(int[] args:new int[][]{{-1,719,61},{7,719,61},{0,-1,61},{0,1440,61},{0,719,0},{0,719,-1}})
++            advance(invalid,args[0],args[1],args[2],10,unused);
++        expect(invalid,START,"invalid and inactive spans preserve legacy save");
++        advance(invalid,2,719,61,10,null);
++        expect(invalid,"33,100,26,0,0,0","null schedule retains property condition only");
++        HomeCare healthy=seeded("30,100,100,0,0,0");
++        advance(healthy,2,725,34,7,unused);
++        expect(healthy,"30,100,100,0,0,0","satisfied sub-hour span");
++    }
++    /** Reference model samples every minute and never consults an interval hint. */
++    static final class MinuteOracle {
++        int dirt=30,energy=100,food=26,chores,meals,last;
++
++        void run(int weekday,int start,int elapsed,int trait,Schedule points){
++            int previous=points.phase(weekday,start);
++            for(int i=1;i<=elapsed;i++){
++                int t=start+i,minute=t%1440,phase=points.phase((weekday+t/1440)%7,minute);
++                if(minute%60==0){
++                    if(minute%180==0)dirt=Math.min(100,dirt+3);
++                    food=Math.max(0,food-(phase==SLEEP?3:8));
++                    if(phase!=SLEEP)energy=Math.max(0,energy-(phase==WORK||phase==COMMUTE?8:3));
++                    int choice=HomeRoutine.choose(phase,minute,trait,food,energy,dirt);
++                    switch(choice){
++                        case HomeRoutine.SLEEP: energy=Math.min(100,energy+12);break;
++                        case HomeRoutine.REST: energy=Math.min(100,energy+25);last=3;break;
++                        case HomeRoutine.CLEAN:
++                            dirt=Math.max(0,dirt-12);energy=Math.max(0,energy-8);chores++;last=1;break;
++                        case HomeRoutine.MEAL: eat();break;
++                        default: break;
++                    }
++                }else if(previous==COMMUTE&&(phase==HOME||phase==LEISURE||phase==LUNCH)){
++                    if(HomeRoutine.choose(phase,minute,trait,food,energy,dirt)==HomeRoutine.MEAL)eat();
++                }
++                previous=phase;
++            }
++        }
++        void eat(){food=Math.min(100,food+40);meals++;last=2;}
++        String suffix(){return dirt+","+energy+","+food+","+chores+","+meals+","+last;}
++    }
++    private static void interruptions(){
++        for(int hint:new int[]{Integer.MIN_VALUE,-1,0,1,1441,Integer.MAX_VALUE}){
++            Schedule interrupted=new Schedule(){
++                public int phase(int day,int m){return DALE_LUNCH.phase(day,m);}
++                public int stableUntil(int day,int m,int phase){
++                    return hint==0?m:hint==1?m+1:hint;
++                }
++            };
++            HomeCare care=seeded(START);
++            advance(care,2,719,61,10,interrupted);
++            expect(care,"33,84,50,0,1,2","conservative or invalid interval hint "+hint);
++        }
++        HomeCare foodie=seeded("33,100,65,0,0,0");
++        if(!foodie.wantsMeal(7)||foodie.wantsMeal(10))throw new AssertionError("trait-specific appetite");
++        advance(foodie,2,744,1,7,(d,m)->m==744?COMMUTE:LEISURE);
++        expect(foodie,"33,100,100,0,1,2","Foodie's earlier appetite and bounded meal");
++    }
++    public static void main(String[] args){
++        dale();
++        controls();
++        interruptions();
++        System.out.println("HomeCareArrival: transition controls and all 62 Dale reloads PASS");
++    }
++}
+diff --git a/ports/android/test/HomeCareScheduleTest.java b/ports/android/test/HomeCareScheduleTest.java
+new file mode 100644
+index 0000000..c697a16
+--- /dev/null
++++ b/ports/android/test/HomeCareScheduleTest.java
+@@ -0,0 +1,144 @@
++package com.bore2.game;
++
++import static com.bore2.game.HomeCare.*;
++import static com.bore2.game.HomeCareArrivalTest.*;
++
++public final class HomeCareScheduleTest {
++    private static void check(boolean value,String reason){if(!value)throw new AssertionError(reason);}
++
++    // Radius-three lots around Dale's lease, from ai_fixture.c, seed 1234 / generation 9.
++    private static ResidentSchedule.Grid daleGrid(){
++        int[] lots={
++            1,1,0,2,20,0,4, 0,2,3,4,3,21,14, 20,0,16,3,16,3,29,
++            20,0,3,4,3,5,15, 2,20,4,3,5,3,21, 1,0,3,16,16,16,14, 16,1,11,8,29,12,6
++        };
++        for(int i=0;i<lots.length;i++)lots[i]=2|(lots[i]<<3);
++        return ResidentSchedule.Grid.create(491,424,3,lots);
++    }
++    private static void fixture(ResidentSchedule.Grid grid){
++        HomeCareSchedule adapter=new HomeCareSchedule(grid,SEED,MEMBER,RENT);
++        for(int[] row:new int[][]{
++            {719,WORK,488,424},{738,COMMUTE,491,424},{755,COMMUTE,493,424},
++            {756,LUNCH,494,424},{779,LUNCH,494,424},{780,COMMUTE,494,424},{1272,HOME,491,424}
++        }){
++            ResidentSchedule.Entry e=grid.locatedAt(SEED,MEMBER,RENT,2,row[0]);
++            check(e.home==MEMBER&&e.location==ResidentSchedule.pack(row[2],row[3]),"Dale identity and waypoint "+row[0]);
++            check(adapter.phase(2,row[0])==row[1],"Dale phase "+row[0]);
++        }
++        HomeCare actual=seeded(START);
++        advance(actual,2,719,61,10,adapter);
++        expect(actual,"33,84,50,0,1,2","real-grid historical Dale lunch");
++        for(int m=719;m<=780;m++){
++            HomeCare first=seeded(START);
++            advance(first,2,719,m-719,10,adapter);
++            HomeCare loaded=new HomeCare();
++            loaded.load(first.save(SEED,RENT,MEMBER),SEED,RENT,MEMBER);
++            advance(loaded,2,m,780-m,10,new HomeCareSchedule(grid,SEED,MEMBER,RENT));
++            expect(loaded,"33,84,50,0,1,2","production interval split/reload "+m);
++        }
++
++        for(String[] control:new String[][]{
++            {"30,100,10,0,0,0","33,92,42,0,1,2"},
++            {"6,100,100,0,0,0","9,92,92,0,0,0"},
++            {"6,15,50,0,0,0","9,7,42,0,0,0"}
++        }){
++            HomeCare home=seeded(control[0]);
++            advance(home,2,1257,15,10,adapter);
++            expect(home,control[1],"21:12 home arrival");
++        }
++        HomeCare installed=seeded("33,92,10,0,0,0");
++        advance(installed,2,726,15,10,adapter);
++        expect(installed,"33,92,10,0,0,0","12:21 rental waypoint");
++        advance(installed,2,741,15,10,adapter);
++        expect(installed,"33,92,50,0,1,2","12:36 actual lunch");
++        advance(installed,2,756,30,10,adapter);
++        expect(installed,"33,84,42,0,1,2","13:06 no replay");
++
++        check(adapter.phase(2,756)==LUNCH&&adapter.stableUntil(2,756,LUNCH)==780,"lunch interval");
++        check(adapter.stableUntil(3,756,LUNCH)==757&&adapter.stableUntil(2,757,LUNCH)==758
++            &&adapter.stableUntil(2,756,HOME)==757,"mismatched interval request");
++        check(adapter.phase(7,756)==AWAY&&adapter.phase(2,1440)==AWAY,"invalid date");
++        for(HomeCareSchedule missing:new HomeCareSchedule[]{
++            new HomeCareSchedule(null,SEED,MEMBER,RENT), new HomeCareSchedule(grid,SEED,-1,RENT),
++            new HomeCareSchedule(grid,SEED,MEMBER,ResidentSchedule.pack(500,500))
++        }){
++            check(missing.phase(2,756)==AWAY&&missing.stableUntil(2,756,AWAY)==757,"missing location");
++        }
++    }
++    private static void guard(){
++        for(int[] row:new int[][]{
++            {754,1,0},{754,2,1},{755,1,1},{756,1,0},{756,23,0},{779,7,1},
++            {1439,426,0},{1439,427,1},{0,425,0},{0,426,1},{-1,3600,0},
++            {1440,1,0},{755,0,0},{755,-1,0},{1439,Integer.MAX_VALUE,1}
++        })check(HomeCareSchedule.mayArrive(row[0],row[1])==(row[2]==1),"arrival clock at "+row[0]+" + "+row[1]);
++    }
++    private static final class Counting implements Schedule {
++        final Schedule source;
++        int calls;
++        Counting(Schedule source){this.source=source;}
++        public int phase(int d,int m){calls++;return source.phase(d,m);}
++        public int stableUntil(int d,int m,int p){return source.stableUntil(d,m,p);}
++    }
++    private static void weekly(ResidentSchedule.Grid grid){
++        int min=Integer.MAX_VALUE,max=0,arrivals=0,total=0,pointTotal=0;
++        for(int trait=0;trait<16;trait++){
++            int seed=0;
++            while(ResidentSchedule.trait(seed,MEMBER)!=trait)seed++;
++            final int world=seed;
++            Schedule point=(d,m)->grid.locatedAt(world,MEMBER,RENT,d,m).phase;
++            int previous=point.phase(6,1439);
++            for(int d=0;d<7;d++)for(int m=0;m<1440;m++){
++                int p=point.phase(d,m);
++                if(m%60!=0&&previous==COMMUTE&&(p==HOME||p==LUNCH||p==LEISURE)){
++                    check(HomeCareSchedule.mayArrive(m-1,1),"pruned actual off-hour arrival");
++                    arrivals++;
++                }
++                previous=p;
++            }
++            Schedule adapter=new HomeCareSchedule(grid,world,MEMBER,RENT);
++            Schedule interrupted=new Schedule(){
++                public int phase(int d,int m){return adapter.phase(d,m);}
++                public int stableUntil(int d,int m,int p){
++                    // Providers may stop early, even after one minute of a long settled span.
++                    return Math.min(adapter.stableUntil(d,m,p),m+1+(d*11+m*3)%17);
++                }
++            };
++            Counting optimized=new Counting(adapter),points=new Counting(point);
++            MinuteOracle oracle=new MinuteOracle();
++            HomeCare whole=seeded(START),baseline=seeded(START),chunked=seeded(START);
++            advance(whole,6,1435,Integer.MAX_VALUE,trait,optimized);
++            advance(baseline,6,1435,10080,trait,points);
++            for(int elapsed=0;elapsed<10080;){
++                int size=Math.min(10080-elapsed,1+(elapsed+31*trait)%89);
++                int t=1435+elapsed,d=(6+t/1440)%7,m=t%1440;
++                oracle.run(d,m,size,trait,point);
++                advance(chunked,d,m,size,trait,interrupted);
++                expect(chunked,oracle.suffix(),"weekly partition trait "+trait+" minute "+t);
++                elapsed+=size;
++            }
++            expect(whole,oracle.suffix(),"capped week with interval hints trait "+trait);
++            expect(baseline,oracle.suffix(),"point-only week trait "+trait);
++            check(optimized.calls<=700&&points.calls==10081,"weekly point lookup budget");
++            min=Math.min(min,optimized.calls);max=Math.max(max,optimized.calls);
++            total+=optimized.calls;pointTotal+=points.calls;
++        }
++        check(arrivals>0,"weekly matrix covers arrivals");
++        System.out.println("Weekly fixture: "+arrivals+" actual off-hour arrivals allowed; 16 weeks, interval points "
++            +min+".."+max+" ("+total+" total), point-only "+pointTotal);
++    }
++    private static void settled(){
++        int[] cells=new int[49];
++        cells[24]=2|(4<<3);
++        ResidentSchedule.Grid grid=ResidentSchedule.Grid.create(491,424,3,cells);
++        Counting adapter=new Counting(new HomeCareSchedule(grid,SEED,MEMBER,RENT));
++        HomeCare care=seeded(START);
++        advance(care,0,0,419,10,adapter);
++        expect(care,"36,100,8,0,0,0","settled sleep across six hourly decisions");
++        check(adapter.calls==1,"one settled point covers all hours before 07:00");
++    }
++    public static void main(String[] args){
++        ResidentSchedule.Grid grid=daleGrid();
++        fixture(grid);guard();weekly(grid);settled();
++        System.out.println("HomeCareSchedule: effective residence, stable bounds, guard and minute oracle PASS");
++    }
++}
+diff --git a/ports/android/test/HomeCareTest.java b/ports/android/test/HomeCareTest.java
+index f307b8e..d638d8c 100644
+--- a/ports/android/test/HomeCareTest.java
++++ b/ports/android/test/HomeCareTest.java
+@@ -8,21 +8,25 @@ public final class HomeCareTest {
+         for(int t=0;t<720;t+=15)b.advance(0,t,15,true,false,(d,m)->HomeCare.AWAY);
+         check(a.dirt()==12,"one dirt increment per three-hour boundary");same(a,b);
+         check(a.chores()==0,"no phantom roommate chores");
+         a.advance(0,720,720,true,true,(d,m)->HomeCare.HOME);
+         check(a.chores()>0&&a.dirt()<12,"roommate cleans when home");
+         check(a.food()>=0&&a.food()<=100&&a.energy()>=0&&a.energy()<=100,"needs stay bounded");
+         check(a.meals()>0,"roommate feeds self");
+         HomeCare shared=new HomeCare();shared.advance(0,0,360,true,true,(d,m)->HomeCare.WORK);
+         check(shared.food()==52,"work uses food reserves");
+         shared.sharedMeal();check(shared.food()==92&&shared.meals()==1,"actual shared meal feeds roommate");
+-        HomeCare roll=new HomeCare();roll.advance(6,1380,60,true,true,(d,m)->{check(d==0&&m==0,"week rollover");return HomeCare.SLEEP;});
++        HomeCare roll=new HomeCare();roll.advance(6,1380,60,true,true,(d,m)->{
++            check((d==6&&m>=1380&&m<1440)||(d==0&&m==0),"week rollover");
++            return d==0?HomeCare.SLEEP:HomeCare.WORK;
++        });
++        check(roll.food()==97&&roll.energy()==100,"midnight tick uses the new weekday");
+         HomeCare sleeping=new HomeCare();sleeping.advance(0,0,480,true,true,(d,m)->HomeCare.WORK);
+         int tired=sleeping.energy();sleeping.advance(0,480,480,true,true,(d,m)->HomeCare.SLEEP);
+         check(tired<100&&sleeping.energy()>tired,"work drains and sleep restores energy");
+         check(sleeping.chores()==0,"no chores at work or asleep");
+         HomeCare away=new HomeCare();away.advance(0,0,1440,true,true,(d,m)->HomeCare.AWAY);check(away.chores()==0,"no remote cleaning");
+         HomeCare longRun=new HomeCare(),chunked=new HomeCare();
+         HomeCare.Schedule schedule=(d,m)->m<420||m>=1320?HomeCare.SLEEP:m>=480&&m<1020?HomeCare.WORK:HomeCare.HOME;
+         longRun.advance(2,1175,3000,true,true,schedule);
+         for(int i=0;i<3000;i+=5){int time=1175+i;chunked.advance(2+time/1440,time%1440,5,true,true,schedule);}same(longRun,chunked);
+         HomeCare dirty=new HomeCare();dirty.advance(0,0,10080,true,false,schedule);check(dirty.dirt()==100,"dirt bounded");

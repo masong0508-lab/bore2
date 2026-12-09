@@ -55,7 +55,7 @@ jobs:
       - name: Verify mobile life rules and resident geometry (JDK only)
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
-          javac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LifePacingTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \
+          javac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeCareSchedule.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LifePacingTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCareArrivalTest.java ports/android/test/HomeCareScheduleTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \
             "$J/ActivityOpening.java" "$J/LifeBackup.java" "$J/LifeRestore.java" "$J/NeighborhoodWindow.java" ports/android/test/NeighborhoodWindowTest.java \
             ports/android/test/LifeBackupTest.java ports/android/test/LifeRestoreTest.java \
             "$J/VenueAttendance.java" ports/android/test/VenueAttendanceTest.java \
@@ -77,6 +77,8 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.HouseholdTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeSuppliesTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeCareTest
+          java -cp /tmp/bore-mobile com.bore2.game.HomeCareArrivalTest
+          java -cp /tmp/bore-mobile com.bore2.game.HomeCareScheduleTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeCarePriorityTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeRoutineTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeRoutineViewTest
@@ -108,6 +110,8 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodWindowTest /tmp/bore-scene-boundary.bin
       - name: Keep residents visible during native scene swaps
         run: python3 ports/android/test/scene_population_test.py
+      - name: Verify household arrivals through the production action clock
+        run: python3 -B ports/android/test/run_homecare_activity.py
       - name: Verify interrupted indoor movement with the production view
         run: python3 -B ports/android/test/run_indoor_continuity.py
       - name: Verify native continuity trace parsing
@@ -120,6 +124,10 @@ jobs:
         run: |
           python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_agenda.py -v
           python3 -B ports/android/test/emulator_ai_agenda.py --fixture-only --output /tmp/bore-agenda-fixture
+      - name: Verify generated household arrivals and native evidence checks
+        run: |
+          python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_care.py -v
+          python3 -B ports/android/test/emulator_ai_care.py --fixture-only --output /tmp/bore-care-fixture
       - name: Test score playback, audio focus, library IDs and safe renderer failure
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
@@ -201,6 +209,7 @@ jobs:
             && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_venue.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_agenda.py --apk /tmp/bore-apk/BORE2-Android.apk
+            && /usr/bin/python3 ports/android/test/emulator_ai_care.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_backup.py
             && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
             && /usr/bin/python3 ports/android/test/emulator_visual.py

@@ -1,0 +1,8 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+HomeCarePriority: urgent recovery before ordinary hunger PASS
+HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS

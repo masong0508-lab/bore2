@@ -1,0 +1,15 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+HomeCareArrival: transition controls and all 62 Dale reloads PASS
+Weekly fixture: 295 actual off-hour arrivals allowed; 16 weeks, interval points 197..229 (3388 total), point-only 161296
+HomeCareSchedule: effective residence, stable bounds, guard and minute oracle PASS
+HomeCarePriority: urgent recovery before ordinary hunger PASS
+Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS
+Home supplies: shop eligibility, atomic inventory, meal portions, functional upgrades, save and move-out PASS
+HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+Interior plans: 75 deterministic layouts, exact footprints, collision-safe walking and reachable furniture PASS
+IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS
+Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS

@@ -1,0 +1,58 @@
+warning: [options] system modules path not set in conjunction with -source 17
+ports/android/test/HomeCareScheduleTest.java:19: error: cannot find symbol
+        HomeCareSchedule adapter=new HomeCareSchedule(grid,SEED,MEMBER,RENT);
+        ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:19: error: cannot find symbol
+        HomeCareSchedule adapter=new HomeCareSchedule(grid,SEED,MEMBER,RENT);
+                                     ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:52: error: cannot find symbol
+        for(HomeCareSchedule missing:new HomeCareSchedule[]{
+                                         ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:53: error: cannot find symbol
+            new HomeCareSchedule(null,SEED,MEMBER,RENT), new HomeCareSchedule(grid,SEED,-1,RENT),
+                ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:53: error: cannot find symbol
+            new HomeCareSchedule(null,SEED,MEMBER,RENT), new HomeCareSchedule(grid,SEED,-1,RENT),
+                                                             ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:54: error: cannot find symbol
+            new HomeCareSchedule(grid,SEED,MEMBER,ResidentSchedule.pack(500,500))
+                ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:52: error: cannot find symbol
+        for(HomeCareSchedule missing:new HomeCareSchedule[]{
+            ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:64: error: cannot find symbol
+        })check(HomeCareSchedule.mayArrive(row[0],row[1])==(row[2]==1),"arrival clock at "+row[0]+" + "+row[1]);
+                ^
+  symbol:   variable HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:84: error: cannot find symbol
+                    check(HomeCareSchedule.mayArrive(m-1,1),"pruned actual off-hour arrival");
+                          ^
+  symbol:   variable HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:89: error: cannot find symbol
+            Schedule adapter=new HomeCareSchedule(grid,world,MEMBER,RENT);
+                                 ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+ports/android/test/HomeCareScheduleTest.java:117: error: cannot find symbol
+        Counting adapter=new Counting(new HomeCareSchedule(grid,SEED,MEMBER,RENT));
+                                          ^
+  symbol:   class HomeCareSchedule
+  location: class HomeCareScheduleTest
+11 errors
+1 warning

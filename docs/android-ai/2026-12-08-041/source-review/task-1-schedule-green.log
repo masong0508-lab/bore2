@@ -1,0 +1,4 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Weekly fixture: 295 actual off-hour arrivals allowed; 16 weeks, interval points 197..229 (3388 total), point-only 161296
+HomeCareSchedule: effective residence, stable bounds, guard and minute oracle PASS

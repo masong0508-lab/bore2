@@ -1,0 +1,739 @@
+# Review package: acfd97e8314b15171e7ebb46fe06bd913daf4142..48a3bb43a68e52c8e4126a3ef4ac4c7076832593
+
+## Commits
+48a3bb4 Verify Android household arrivals through installed Wait and reload
+
+## Files changed
+ .github/workflows/build-android.yml         |   5 +
+ ports/android/test/CareFixture.java         | 158 ++++++++++++++
+ ports/android/test/emulator_ai.py           |  19 +-
+ ports/android/test/emulator_ai_care.py      | 311 ++++++++++++++++++++++++++++
+ ports/android/test/test_emulator_ai_care.py | 120 +++++++++++
+ 5 files changed, 606 insertions(+), 7 deletions(-)
+
+## Diff
+diff --git a/.github/workflows/build-android.yml b/.github/workflows/build-android.yml
+index e78cee7..67aacbf 100644
+--- a/.github/workflows/build-android.yml
++++ b/.github/workflows/build-android.yml
+@@ -117,20 +117,24 @@ jobs:
+       - name: Verify native continuity trace parsing
+         run: python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_continuity.py -v
+       - name: Verify venue fixtures and native roster evidence parsing
+         run: |
+           python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_venue.py -v
+           python3 -B ports/android/test/emulator_ai_venue.py --fixture-only --output /tmp/bore-venue-fixture
+       - name: Verify generated contact agendas and native evidence checks
+         run: |
+           python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_agenda.py -v
+           python3 -B ports/android/test/emulator_ai_agenda.py --fixture-only --output /tmp/bore-agenda-fixture
++      - name: Verify generated household arrivals and native evidence checks
++        run: |
++          python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_care.py -v
++          python3 -B ports/android/test/emulator_ai_care.py --fixture-only --output /tmp/bore-care-fixture
+       - name: Test score playback, audio focus, library IDs and safe renderer failure
+         run: |
+           J=ports/android/app/src/main/java/com/bore2/game
+           javac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/MusicLibrary.java" "$J/RenderFailure.java" "$J/AudioFocusRecovery.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java ports/android/test/AudioFocusRecoveryTest.java
+           java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest
+           java -cp /tmp/bore-audio com.bore2.game.MusicLibraryTest
+           java -cp /tmp/bore-audio com.bore2.game.RenderFailureTest
+           java -cp /tmp/bore-audio com.bore2.game.AudioFocusRecoveryTest
+           python3 test/test_packaged_port_music.py
+           python3 test/test_android_package.py
+@@ -198,20 +202,21 @@ jobs:
+           api-level: 30
+           target: google_apis
+           arch: x86_64
+           disable-animations: true
+           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+           script: >-
+             adb install -r /tmp/bore-apk/BORE2-Android.apk
+             && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
+             && /usr/bin/python3 ports/android/test/emulator_ai_venue.py --apk /tmp/bore-apk/BORE2-Android.apk
+             && /usr/bin/python3 ports/android/test/emulator_ai_agenda.py --apk /tmp/bore-apk/BORE2-Android.apk
++            && /usr/bin/python3 ports/android/test/emulator_ai_care.py --apk /tmp/bore-apk/BORE2-Android.apk
+             && /usr/bin/python3 ports/android/test/emulator_backup.py
+             && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
+             && /usr/bin/python3 ports/android/test/emulator_visual.py
+             && /usr/bin/python3 ports/android/test/emulator_life.py
+             && /usr/bin/python3 ports/android/test/emulator_music.py
+             && /usr/bin/python3 ports/android/test/emulator_ai.py
+             && /usr/bin/python3 ports/android/test/emulator_ai_planning.py
+             && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
+       - uses: actions/upload-artifact@v4
+         if: always()
+diff --git a/ports/android/test/CareFixture.java b/ports/android/test/CareFixture.java
+new file mode 100644
+index 0000000..8d92c54
+--- /dev/null
++++ b/ports/android/test/CareFixture.java
+@@ -0,0 +1,158 @@
++package com.bore2.game;
++
++import java.nio.file.Path;
++import java.util.Arrays;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Scanner;
++import java.util.stream.Collectors;
++
++/** Dale's generated household, real schedule and portable saves for the APK Wait regression. */
++public final class CareFixture {
++    private static final int SEED = 1234, HOME = 27787755, MEMBER = 27656683, WED = 2;
++    private static final String PREFIX = "1," + SEED + "," + HOME + "," + MEMBER + ",";
++
++    private static void require(boolean condition, String message) {
++        if (!condition) throw new AssertionError(message);
++    }
++
++    private static String json(Object value) {
++        if (value instanceof Map<?, ?> map)
++            return map.entrySet().stream().map(e -> json(e.getKey()) + ":" + json(e.getValue()))
++                .collect(Collectors.joining(",", "{", "}"));
++        if (value instanceof String s) return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
++        if (value instanceof int[] row) return Arrays.toString(row);
++        if (value instanceof int[][] rows) return Arrays.deepToString(rows);
++        if (value instanceof Number || value instanceof Boolean) return value.toString();
++        throw new IllegalArgumentException("Unsupported fixture value " + value);
++    }
++
++    private static int[] readInts(Scanner in, int count) {
++        int[] row = new int[count];
++        for (int i = 0; i < count; i++) row[i] = (int)in.nextLong();
++        return row;
++    }
++
++    private static Map<String, Object> outside(BuildingPlan building, String household) {
++        Map<String, Object> save = new LinkedHashMap<>();
++        for (String key : LifeBackup.keys()) save.put(key, 0);
++        for (String key : List.of("jobKey", "jobLot", "lastShiftDay", "insideLot", "insideX", "insideY",
++                                  "roomCell", "roomFloor")) save.put(key, -1);
++        for (String key : List.of("insideHome", "insideVenue", "view3d", "weekend", "crowdMotion")) save.put(key, false);
++        for (String key : List.of("lifeX", "homeX", "x")) save.put(key, 491);
++        for (String key : List.of("lifeY", "homeY", "y")) save.put(key, 424);
++        save.put("tileX", 491 * 18 + 2);
++        save.put("tileY", 424 * 18 + 2);
++        save.put("radius", 8);
++        save.put("day", WED);
++        save.put("lifeDay", WED);
++        save.put("seed", SEED);
++        save.put("worldGeneration", 9);
++        save.put("avatarStyle", AvatarStyle.defaults().encode());
++        save.put("avatarName", "Bore");
++        save.put("upgradeHome", HOME);
++        save.put("roommate", MEMBER);
++        save.put("household", household);
++        save.put("contacts", MEMBER + ",60,0,1,0,3");
++        save.put("meetup", "");
++        save.put("career", "");
++        save.put("homeDecor", HomeDecor.create(building, SEED, HOME, "").save());
++        save.put("funds", 317);
++        save.put("supplyStock", 5);
++        save.put("energy", 100);
++        save.put("food", 100);
++        save.put("fun", 70);
++        save.put("social", 70);
++        return save;
++    }
++
++    private static void series(Map<String, Object> states, Map<String, Object> baseline,
++                               HomeCareSchedule schedule, String name, int start, String suffix, int... ends)
++            throws Exception {
++        Map<String, Object> save = new LinkedHashMap<>(baseline);
++        HomeCare care = new HomeCare();
++        care.load(PREFIX + suffix, SEED, HOME, MEMBER);
++        require(care.save(SEED, HOME, MEMBER).equals(PREFIX + suffix), "care load " + name);
++        int minute = start;
++        for (int end : ends) {
++            int elapsed = end - minute;
++            int[] needs = LifeRules.waitNeeds(minute, elapsed, (int)save.get("energy"), (int)save.get("food"));
++            if (elapsed > 0) {
++                save.put("energy", needs[0]);
++                save.put("food", needs[1]);
++                save.put("fun", LifeRules.needAfterTime((int)save.get("fun"), minute, elapsed, LifeRules.FUN_DECAY_MINUTES));
++                save.put("social", LifeRules.needAfterTime((int)save.get("social"), minute, elapsed, LifeRules.SOCIAL_DECAY_MINUTES));
++                care.advance(WED, minute, elapsed, true, true, 10, schedule);
++            }
++            save.put("minute", end);
++            save.put("homeDirt", care.dirt());
++            save.put("homeCare", care.save(SEED, HOME, MEMBER));
++            Map<String, Object> portable = LifeBackup.decode(LifeBackup.encode(save));
++            require(save.size() == 60 && save.equals(portable), "complete typed portable save");
++            states.put(name + "-" + end, portable);
++            minute = end;
++        }
++    }
++
++    private static String effect(HomeCareSchedule schedule, int day, int minute, int elapsed, String suffix) {
++        HomeCare care = new HomeCare();
++        care.load(PREFIX + suffix, SEED, HOME, MEMBER);
++        care.advance(day, minute, elapsed, true, true, 10, schedule);
++        return care.save(SEED, HOME, MEMBER);
++    }
++
++    private static Map<String, Object> fixture(Scanner in) throws Exception {
++        while (in.hasNextInt()) {
++            int seed = in.nextInt(), gen = in.nextInt(), x = in.nextInt(), y = in.nextInt();
++            int member = in.nextInt(), floors = in.nextInt(), steps = in.nextInt();
++            require(steps > 0 && steps <= 1089, "real native route length");
++            int[] route = readInts(in, steps), cells = readInts(in, 441), raw = readInts(in, InteriorPlan.N + 3);
++            int home = LifeRules.pack(x, y);
++            if (home != HOME || member != MEMBER) continue;
++            ResidentSchedule.Grid grid = ResidentSchedule.Grid.create(x, y, 10, cells);
++            BuildingPlan building = BuildingPlan.create(raw, seed ^ home, floors, false);
++            require(grid != null && building != null && seed == SEED && gen == 9, "Dale world and building");
++            require(LifeRules.isHome(grid.lot(x, y)) && LifeRules.isHome(grid.lot(LifeRules.x(member), LifeRules.y(member)))
++                    && LifeRules.validRoute(x, y, LifeRules.x(member), LifeRules.y(member), route), "two real residences and route");
++            Household household = new Household();
++            household.load("1," + seed + "," + home + "," + member, seed, home, 60, true);
++            require(household.member() == member, "leased household accepted");
++            MobileContacts.Resident resident = new MobileContacts.Resident(seed, member);
++            Map<String, Object> f = new LinkedHashMap<>();
++            f.putAll(Map.of("seed", seed, "generation", gen, "home", home, "member", member, "entry", building.floor(0).entry,
++                            "lot", building.floor(0).lot, "floors", building.count(), "route", route, "name", resident.name));
++            f.put("trait", MobileContacts.TRAITS[resident.trait]);
++            f.put("household", household.save(seed));
++            int[] minutes = {719, 738, 741, 755, 756, 779, 780, 786, 1257, 1260, 1271, 1272};
++            int[][] schedule = new int[minutes.length][4];
++            for (int i = 0; i < minutes.length; i++) {
++                int t = minutes[i];
++                ResidentSchedule.Entry e = grid.locatedAt(seed, member, home, WED, t);
++                require(e != null && e.home == MEMBER, "resident identity at " + t);
++                schedule[i] = new int[]{t, e.location, e.phase, grid.stableUntil(t, e)};
++            }
++            f.put("schedule", schedule);
++            HomeCareSchedule adapter = new HomeCareSchedule(grid, seed, member, home);
++            Map<String, Object> states = new LinkedHashMap<>(), baseline = outside(building, household.save(seed));
++            series(states, baseline, adapter, "lunch", 726, "33,92,10,0,0,0", 726, 741, 756, 786);
++            series(states, baseline, adapter, "long", 726, "33,92,10,0,0,0", 786);
++            series(states, baseline, adapter, "dirty", 726, "33,100,100,0,0,0", 726, 741, 756, 786);
++            series(states, baseline, adapter, "home", 1257, "30,100,10,0,0,0", 1257, 1272);
++            series(states, baseline, adapter, "healthy", 1257, "6,100,100,0,0,0", 1257, 1272);
++            f.put("states", states);
++            f.put("effects", Map.of("historical", effect(adapter, WED, 719, 61, "30,100,26,0,0,0"),
++                "critical-meal", effect(adapter, 5, 525, 15, "30,15,26,0,0,0"),
++                "exhausted-rest", effect(adapter, 5, 525, 15, "30,15,40,0,0,0"),
++                "neat-clean", effect(adapter, 5, 525, 15, "6,100,100,0,0,0")));
++            return f;
++        }
++        throw new AssertionError("Dale household missing from real C candidates");
++    }
++
++    public static void main(String[] args) throws Exception {
++        try (Scanner in = new Scanner(Path.of(args[0]))) {
++            System.out.println(json(fixture(in)));
++        }
++    }
++}
+diff --git a/ports/android/test/emulator_ai.py b/ports/android/test/emulator_ai.py
+index c832d10..7209578 100644
+--- a/ports/android/test/emulator_ai.py
++++ b/ports/android/test/emulator_ai.py
+@@ -19,50 +19,55 @@ import tempfile
+ import time
+ import xml.etree.ElementTree as ET
+ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[3]
+ TEST = ROOT / "ports/android/test"
+ JAVA = ROOT / "ports/android/app/src/main/java"
+ CPP = ROOT / "ports/android/app/src/main/cpp"
+ 
+ 
+-def fixture(output):
+-    """Compile the real native generator and validate its output with actual Java rules."""
+-    output.mkdir(parents=True, exist_ok=True)
++def generate_household(class_name):
++    """Run a Java household fixture against the real native candidates."""
+     with tempfile.TemporaryDirectory(prefix="bore-ai-fixture-") as temporary:
+         work = Path(temporary)
+         executable = work / "ai-fixture"
+         command = ["cc", "-std=gnu11", "-O2", "-I" + str(ROOT / "ports/host/shim"),
+                    "-I" + str(ROOT / "src"), "-I" + str(CPP), str(TEST / "ai_fixture.c"),
+                    str(CPP / "world_bridge.c"), str(ROOT / "src/bigmap.c"), "-o", str(executable)]
+         subprocess.run(command, check=True, timeout=120, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+         native = subprocess.run([str(executable)], check=True, timeout=60, stdout=subprocess.PIPE).stdout
+         candidates = work / "candidates.txt"
+         candidates.write_bytes(native)
+         if shutil.which("javac"):
+             compiler = ["javac", "--release", "17"]
+         else:
+             # This workspace has jdk.compiler without a javac executable or
+             # ct.sym; CI uses the real JDK17 --release compilation above.
+             compiler = ["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "17", "-target", "17"]
+-        compile_java = compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", str(work), str(TEST / "AIFixture.java")]
++        compile_java = compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", str(work), str(TEST / (class_name + ".java"))]
+         subprocess.run(compile_java, check=True, timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+-        result = subprocess.run(["java", "-cp", str(work), "com.bore2.game.AIFixture", str(candidates)],
++        result = subprocess.run(["java", "-cp", str(work), "com.bore2.game." + class_name, str(candidates)],
+                                 check=True, timeout=30, stdout=subprocess.PIPE).stdout
+         selected = json.loads(result)
+-    selected["native_candidates_sha256"] = hashlib.sha256(native).hexdigest()
++    return selected, hashlib.sha256(native).hexdigest()
++
++
++def fixture(output):
++    output.mkdir(parents=True, exist_ok=True)
++    selected, digest = generate_household("AIFixture")
++    selected["native_candidates_sha256"] = digest
+     selected["source_commit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+     relevant = [TEST / "ai_fixture.c", TEST / "AIFixture.java", Path(__file__).resolve(),
+                 CPP / "world_bridge.c", ROOT / "src/bigmap.c", ROOT / "ports/android/app/build.gradle"]
+     relevant += [JAVA / "com/bore2/game" / (name + ".java") for name in
+-                 ("ResidentSchedule", "NeighborhoodMotion", "Household", "HomeCare", "HomeRoutine", "HomeRoutineView", "IndoorCrowd", "IndoorPose",
++                 ("ResidentSchedule", "NeighborhoodMotion", "Household", "HomeCare", "HomeCareSchedule", "HomeRoutine", "HomeRoutineView", "IndoorCrowd", "IndoorPose",
+                   "ResidentAgenda", "ResidentAgendaText", "MobileContacts", "ContactReadiness", "MeetupPlan",
+                   "ResidentDialogue", "LifeRules", "BuildingPlan", "InteriorPlan", "VenueRules",
+                   "MainActivity", "InteriorView", "LocalResidents")]
+     selected["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in relevant}
+     selected["tested_sources_modified"] = bool(subprocess.check_output(
+         ["git", "status", "--porcelain", "--", *selected["source_sha256"]], cwd=ROOT, text=True).strip())
+     (output / "ai-fixture.json").write_text(json.dumps(selected, indent=2) + "\n")
+     return selected
+ 
+ 
+diff --git a/ports/android/test/emulator_ai_care.py b/ports/android/test/emulator_ai_care.py
+new file mode 100644
+index 0000000..0d22767
+--- /dev/null
++++ b/ports/android/test/emulator_ai_care.py
+@@ -0,0 +1,311 @@
++#!/usr/bin/env python3
++"""Verify actual household arrivals, Wait partitions and a cold reload in the packaged APK."""
++import sys
++
++if sys.flags.optimize:
++    raise RuntimeError("Care assertions require Python without -O/-OO or PYTHONOPTIMIZE")
++
++import argparse
++import hashlib
++import json
++from pathlib import Path
++import re
++import subprocess
++
++from emulator_ai import generate_household
++from emulator_ai_agenda import lines
++from emulator_ai_planning import until, write_json
++from emulator_ai_venue import assert_save, git, source_manifest, sources_modified, verify_package
++
++EXTRA_INPUTS = ("ai_fixture.c", "AIFixture.java", "CareFixture.java", "emulator_ai_care.py",
++                "test_emulator_ai_care.py", "emulator_ai_agenda.py")
++NATIVE_DIGEST = "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f"
++HOUSEHOLD = "1,1234,27787755,27656683"
++# Literal oracle independent of HomeCare, the schedule adapter and LifeRules.waitNeeds.
++# Each row gives the six care fields, then the player's energy, food, fun and social.
++OUTCOMES = {
++    "lunch-726": ("33,92,10,0,0,0", 100, 100, 70, 70),
++    "lunch-741": ("33,92,10,0,0,0", 100, 100, 70, 70),
++    "lunch-756": ("33,92,50,0,1,2", 100, 99, 70, 70),
++    "lunch-786": ("33,84,42,0,1,2", 99, 98, 70, 70),
++    "long-786": ("33,84,42,0,1,2", 99, 98, 70, 70),
++    "dirty-726": ("33,100,100,0,0,0", 100, 100, 70, 70),
++    "dirty-741": ("33,100,100,0,0,0", 100, 100, 70, 70),
++    "dirty-756": ("33,100,100,0,0,0", 100, 99, 70, 70),
++    "dirty-786": ("33,92,92,0,0,0", 99, 98, 70, 70),
++    "home-1257": ("30,100,10,0,0,0", 100, 100, 70, 70),
++    "home-1272": ("33,92,42,0,1,2", 99, 99, 70, 69),
++    "healthy-1257": ("6,100,100,0,0,0", 100, 100, 70, 70),
++    "healthy-1272": ("9,92,92,0,0,0", 99, 99, 70, 69),
++}
++CAPTURES = {
++    "long-start": "lunch-726", "long-preview": "lunch-726", "long-end": "long-786",
++    "long-normalized": "long-786", "split-start": "lunch-726", "split-waypoint": "lunch-741",
++    "split-preview": "lunch-741", "split-arrived": "lunch-756", "split-reloaded": "lunch-756",
++    "split-household": "lunch-756-inside", "split-care": "lunch-756-inside",
++    "split-normalized": "lunch-756", "split-end": "lunch-786",
++    "dirty-start": "dirty-726", "dirty-waypoint": "dirty-741", "dirty-lunch": "dirty-756",
++    "dirty-end": "dirty-786", "home-start": "home-1257", "home-end": "home-1272",
++    "healthy-start": "healthy-1257", "healthy-end": "healthy-1272",
++}
++PANELS = {
++    "long-preview": ("Wait here", "60 minutes · 13:06", "Energy −1 · Food −2 · Fun −0 · Social −0"),
++    "split-preview": ("Wait here", "15 minutes · 12:36", "Energy −0 · Food −1 · Fun −0 · Social −0"),
++    "split-household": ("Household", "Dale Dale · Neat", "Lunch · Block 494, 424", "Relationship 60/100",
++                        "Rent: $8/day after roommate contribution."),
++    "split-care": ("Home care", "Cleanliness: 67/100", "Home comfort is normal.", "Dale Dale",
++                   "Energy 92/100 · Food 50/100", "Chores completed: 0 · Meals: 1", "Last task: Had a meal",
++                   "Roommates manage their own meals and contribute to cleaning while at home."),
++}
++
++
++def validate_fixture(f):
++    assert (f["seed"], f["generation"], f["home"], f["lot"], f["entry"], f["floors"],
++            f["member"], f["name"], f["trait"], f["household"], f["route"]) == (
++        1234, 9, 27787755, 4, 282, 2, 27656683, "Dale Dale", "Neat", HOUSEHOLD, [27722219, 27656683])
++    assert f["schedule"] == [
++        [719, 27787752, 1, 720], [738, 27787755, 5, 744], [741, 27787755, 5, 744], [755, 27787757, 5, 756],
++        [756, 27787758, 2, 780], [779, 27787758, 2, 780], [780, 27787758, 5, 786], [786, 27787757, 5, 792],
++        [1257, 27722218, 3, 1260], [1260, 27722218, 5, 1266], [1271, 27722219, 5, 1272], [1272, 27787755, 0, 1320]]
++    assert f["effects"] == {k: HOUSEHOLD + "," + suffix for k, suffix in {
++        "historical": "33,84,50,0,1,2", "critical-meal": "33,12,58,0,1,2",
++        "exhausted-rest": "33,37,32,0,0,3", "neat-clean": "0,89,92,1,0,1"}.items()}
++    assert set(f["states"]) == set(OUTCOMES)
++    base = f["states"]["lunch-726"]
++    assert len(base) == 60
++    pins = dict(seed=1234, worldGeneration=9, day=2, lifeDay=2, homeX=491, homeY=424, lifeX=491, lifeY=424,
++                insideHome=False, insideVenue=False, roomCell=-1, roomFloor=-1, funds=317, supplyStock=5,
++                household=HOUSEHOLD, roommate=27656683, contacts="27656683,60,0,1,0,3")
++    assert_save(pins, {k: base[k] for k in pins})
++    for key, (suffix, energy, food, fun, social) in OUTCOMES.items():
++        minute = int(key.split("-")[1])
++        assert_save(dict(base, minute=minute, homeCare=HOUSEHOLD + "," + suffix, homeDirt=int(suffix.split(",")[0]),
++                         energy=energy, food=food, fun=fun, social=social), f["states"][key])
++
++
++def fixture(output):
++    f, digest = generate_household("CareFixture")
++    validate_fixture(f)
++    assert digest == NATIVE_DIGEST, digest
++    hashes = source_manifest(*EXTRA_INPUTS)
++    f.update(source_commit=git("rev-parse", "HEAD").strip(), source_sha256=hashes,
++             native_candidates_sha256=digest, tested_sources_modified=sources_modified(hashes),
++             schedule_columns=["minute", "location", "phase", "exclusive_end"],
++             phases=["HOME", "WORK", "LUNCH", "LEISURE", "SLEEP", "COMMUTE"])
++    write_json(output / "care-fixture.json", f)
++    return f
++
++
++def host_result(f):
++    manifest = json.dumps(f["source_sha256"], sort_keys=True, separators=(",", ":")).encode()
++    return dict(fixture="care-fixture.json", fixture_validated=True, native_runtime_executed=False,
++                source_commit=f["source_commit"], source_manifest_sha256=hashlib.sha256(manifest).hexdigest())
++
++
++def expected_save(f, state):
++    base = f["states"][state.removesuffix("-inside")]
++    if state.endswith("-inside"):
++        return dict(base, insideHome=True, insideX=491, insideY=424, insideLot=f["lot"], roomFloor=0, roomCell=f["entry"])
++    return base.copy()
++
++
++def assert_result(f, results, *, fixture_only):
++    validate_fixture(f)
++    expected = host_result(f)
++    expected["native_runtime_executed"] = not fixture_only
++    assert_save(expected, {k: results[k] for k in expected})
++    assert re.fullmatch(r"[0-9a-f]{40}", f["source_commit"])
++    assert f["native_candidates_sha256"] == NATIVE_DIGEST
++    assert f["source_sha256"] and all(re.fullmatch(r"[0-9a-f]{64}", d) for d in f["source_sha256"].values())
++    if fixture_only:
++        assert set(results) == set(expected), "fixture-only results cannot carry native evidence"
++        return
++    assert results.get("passed") is True and results.get("qemu") is True and results.get("android_sdk") == "30"
++    assert f["tested_sources_modified"] is False and results["verified_packaged_commit"] == f["source_commit"]
++    apk = results["packaged_apk_sha256"]
++    assert re.fullmatch(r"[0-9a-f]{64}", apk) and results["installed_apk_sha256"] == apk
++    assert results["reloads"].keys() == {"long", "split"}
++    for pair in results["reloads"].values():
++        assert len(pair) == 2 and all(type(pid) is int and pid > 0 for pid in pair) and pair[0] != pair[1]
++    captures = results["captures"]
++    assert captures.keys() == CAPTURES.keys(), (captures.keys() ^ CAPTURES.keys())
++    for label, state in CAPTURES.items():
++        c = captures[label]
++        assert_save(expected_save(f, state), c["save"])
++        assert c["screenshot"] == "care-" + label + ".png" and c["text"] == "care-" + label + ".txt"
++        assert isinstance(c["ui"], list) and c["ui"] and all(isinstance(line, str) and line for line in c["ui"])
++        assert set(PANELS.get(label, ())) <= set(c["ui"]), (label, c["ui"])
++        if label in ("split-household", "split-care"):
++            assert not any(line.startswith(("Next:", "Why:")) for line in c["ui"]), c["ui"]
++    assert_save(captures["long-normalized"]["save"], captures["split-end"]["save"])
++    assert_save(captures["split-arrived"]["save"], captures["split-normalized"]["save"])
++
++
++def verify_device(f, results, apk, adb, package):
++    hashes = source_manifest(*EXTRA_INPUTS)
++    assert_save(f["source_sha256"], hashes)
++    sdk = adb("shell", "getprop", "ro.build.version.sdk").decode().strip()
++    assert sdk == "30", ("API 30 care fixture required", sdk)
++    verify_package(f, results, apk, adb, package)
++    assert results["android_sdk"] == sdk
++    results["qemu"] = True
++
++
++def native(f, output, results, apk):
++    from emulator_backup import click, is_game_title, read_preferences, start_game, ui_node, write_preferences
++    from emulator_life import nodes, scroll_tap, text_tap
++    from emulator_visual import PACKAGE, adb, set_rotation
++
++    verify_device(f, results, apk, adb, PACKAGE)
++    set_rotation(0)
++    captures = results["captures"] = {}
++
++    def world():
++        return read_preferences("world_preview", allowed_tags={"int", "boolean", "string"})
++
++    def saved(state):
++        expected = expected_save(f, state)
++        actual = until(world, lambda s: (s.get("minute"), s.get("insideHome")) ==
++                       (expected["minute"], expected["insideHome"]), state)
++        assert_save(expected, actual)
++        return actual
++
++    def capture(label, ui=None):
++        state = saved(CAPTURES[label])
++        if ui is None:
++            ui = until(nodes, lambda ns: any(is_game_title(n) for n in ns), label)
++        text = lines(ui)
++        assert set(PANELS.get(label, ())) <= set(text), (label, text)
++        stem = "care-" + label
++        png = adb("exec-out", "screencap", "-p")
++        assert png.startswith(b"\x89PNG\r\n\x1a\n"), label
++        (output / (stem + ".png")).write_bytes(png)
++        (output / (stem + ".txt")).write_text("\n".join(text) + "\n")
++        captures[label] = dict(save=state, ui=text, screenshot=stem + ".png", text=stem + ".txt")
++
++    def pause(state):
++        adb("shell", "input", "keyevent", "KEYCODE_HOME")
++        until(nodes, lambda ns: ns and all(n.get("package") != PACKAGE for n in ns), "ordinary activity pause")
++        return saved(state)
++
++    def install(label):
++        state = CAPTURES[label]
++        adb("shell", "am", "force-stop", PACKAGE)
++        assert adb("shell", "pm", "clear", PACKAGE).strip() == b"Success"
++        adb("shell", "run-as", PACKAGE, "mkdir", "-p", "shared_prefs")
++        write_preferences("world_preview", expected_save(f, state))
++        start_game()
++        results["native_runtime_executed"] = True
++        pause(state)
++        start_game()
++        capture(label)
++
++    def wait(minutes, end_label, preview=None):
++        state = CAPTURES[end_label]
++        end = expected_save(f, state)["minute"]
++        row = f"{minutes} minutes · {end // 60:02}:{end % 60:02}"
++        scroll_tap("Wait")
++        until(nodes, lambda ns: "Wait here" in lines(ns), "Wait dialog")
++        def is_choice(node):
++            return node.get("class") == "android.widget.CheckedTextView" and node.get("text", "").split("\n")[0] == row
++        click(ui_node(is_choice, "duration row " + row))
++        chosen = until(nodes, lambda ns: any(is_choice(n) and n.get("checked") == "true" for n in ns),
++                       "selected duration " + row)
++        if preview:
++            capture(preview, chosen)
++        # Match the positive dialog button specifically, including its parent-window ID.
++        click(ui_node(lambda n: n.get("resource-id") == "android:id/button1" and n.get("text", "").casefold() == "wait",
++                      "confirm selected Wait"))
++        saved(state)
++        capture(end_label)
++
++    def reload_and_visit(state, split):
++        paused = pause(state)
++        old_pid = adb("shell", "pidof", PACKAGE).decode().strip()
++        adb("shell", "am", "force-stop", PACKAGE)
++        start_game()
++        new_pid = adb("shell", "pidof", PACKAGE).decode().strip()
++        assert old_pid.isdigit() and new_pid.isdigit() and new_pid != old_pid, (old_pid, new_pid)
++        results.setdefault("reloads", {})["split" if split else "long"] = [int(old_pid), int(new_pid)]
++        if split:
++            capture("split-reloaded")
++        scroll_tap("Sleep")  # The normal outdoor home-entry shortcut, with no clock advance.
++        inside = saved(state + "-inside")
++        if split:
++            for button, label, dismiss in (("Household", "split-household", "Cancel"), ("Home care", "split-care", "Close")):
++                text_tap(button)
++                ui = until(nodes, lambda ns: set(PANELS[label]) <= set(lines(ns)), button)
++                capture(label, ui)
++                text_tap(dismiss)
++                until(nodes, lambda ns: any(n.get("text") == "Exit home" for n in ns), "closed " + button)
++                assert_save(inside, saved(state + "-inside"))
++        text_tap("Exit home")
++        assert_save(paused, saved(state))
++        capture("split-normalized" if split else "long-normalized")
++
++    install("long-start")
++    wait(60, "long-end", "long-preview")
++    reload_and_visit("long-786", False)
++    install("split-start")
++    wait(15, "split-waypoint")
++    wait(15, "split-arrived", "split-preview")
++    reload_and_visit("lunch-756", True)
++    wait(30, "split-end")
++    assert_save(captures["long-normalized"]["save"], pause("lunch-786"))
++
++    install("dirty-start")
++    wait(15, "dirty-waypoint")
++    wait(15, "dirty-lunch")
++    wait(30, "dirty-end")
++    for name in ("home", "healthy"):
++        install(name + "-start")
++        wait(15, name + "-end")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    mode = parser.add_mutually_exclusive_group(required=True)
++    mode.add_argument("--fixture-only", action="store_true")
++    mode.add_argument("--apk", type=Path, help="Packaged APK with adjacent source-commit.txt")
++    parser.add_argument("--output", type=Path)
++    args = parser.parse_args()
++    if args.apk and not (args.apk.is_file() and args.apk.with_name("source-commit.txt").is_file()):
++        parser.error("--apk and adjacent source-commit.txt must both exist")
++    if args.output:
++        output = args.output
++    else:
++        # Keep host fixture mode independent of adb and Pillow.
++        import os
++        output = Path(os.environ.get("BORE_VISUAL_DIR", "android-render-evidence"))
++    output.mkdir(parents=True, exist_ok=True)
++    results = {"native_runtime_executed": False}
++    try:
++        f = fixture(output)
++        results = host_result(f)
++        if args.apk:
++            native(f, output, results, args.apk)
++            assert_result(f, dict(results, passed=True), fixture_only=False)
++            results["passed"] = True
++            print("Installed household Wait, lunch reload and home-arrival controls PASS", output)
++        else:
++            assert_result(f, results, fixture_only=True)
++            print("Generated household, 13 complete typed saves and hourly priorities PASS. Installed APK untested.", output)
++    except Exception as error:
++        results["failure"] = repr(error)
++        # UIAutomator writes a dump to the device. Only collect this after all identity gates.
++        if args.apk and results.get("qemu") is True:
++            from emulator_backup import dump_ui
++            from emulator_visual import adb
++            for suffix, read in (("png", lambda: adb("exec-out", "screencap", "-p")), ("xml", dump_ui),
++                                 ("logcat.txt", lambda: adb("logcat", "-d", "-t", "1800"))):
++                try:
++                    (output / ("care-failure." + suffix)).write_bytes(read())
++                except (OSError, subprocess.SubprocessError):
++                    pass
++        raise
++    finally:
++        write_json(output / "care-results.json", results)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/ports/android/test/test_emulator_ai_care.py b/ports/android/test/test_emulator_ai_care.py
+new file mode 100644
+index 0000000..d2cea5f
+--- /dev/null
++++ b/ports/android/test/test_emulator_ai_care.py
+@@ -0,0 +1,120 @@
++import copy
++import subprocess
++import sys
++import tempfile
++import unittest
++from unittest.mock import Mock, patch
++from pathlib import Path
++
++import emulator_ai_care as care
++
++
++class CareEvidenceTest(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        with tempfile.TemporaryDirectory() as directory:
++            cls.fixture = care.fixture(Path(directory))
++        # Model the clean checkout and packaged APK of an installed run. These
++        # synthetic evidence controls never call adb or publish a native result.
++        cls.fixture["tested_sources_modified"] = False
++
++    def setUp(self):
++        self.f = copy.deepcopy(self.fixture)
++        self.r = care.host_result(self.f)
++        self.r.update(native_runtime_executed=True, passed=True, verified_packaged_commit=self.f["source_commit"],
++                      packaged_apk_sha256="a"*64, installed_apk_sha256="a"*64, android_sdk="30", qemu=True,
++                      reloads={"long": [321, 322], "split": [325, 326]})
++        self.r["captures"] = {}
++        for label, state in care.CAPTURES.items():
++            ui = list(care.PANELS.get(label, ["BORE 2"]))
++            self.r["captures"][label] = dict(save=care.expected_save(self.f, state),
++                                             screenshot=f"care-{label}.png", text=f"care-{label}.txt", ui=ui)
++
++    def verify(self):
++        care.assert_result(self.f, self.r, fixture_only=False)
++
++    def test_complete_native_summary(self):
++        self.verify()
++
++    def test_corrupt_generated_identity_and_schedule(self):
++        for key, value in (("household", "1,1234,27787755,0"), ("member", 3), ("entry", 99)):
++            with self.subTest(key=key), self.assertRaises(AssertionError):
++                care.validate_fixture(dict(self.f, **{key: value}))
++        for column in (0, 1, 2, 3):
++            changed = copy.deepcopy(self.f)
++            changed["schedule"][4][column] += 1
++            with self.subTest(column=column), self.assertRaises(AssertionError):
++                care.validate_fixture(changed)
++
++    def test_corrupt_saves(self):
++        capture = self.r["captures"]["split-arrived"]
++        original = capture["save"]
++        for key, value in (("homeCare", original["homeCare"].replace(",50,", ",90,")), ("minute", 755),
++                           ("funds", 316), ("supplyStock", 4), ("contacts", ""), ("energy", 98),
++                           ("skill2", True), ("insideHome", 0)):
++            capture["save"] = dict(original, **{key: value})
++            with self.subTest(key=key), self.assertRaises(AssertionError):
++                self.verify()
++        capture["save"] = original.copy()
++        del capture["save"]["avatarName"]
++        with self.assertRaises(AssertionError):
++            self.verify()
++
++    def test_corrupt_provenance(self):
++        for key, value in (("verified_packaged_commit", "f"*40), ("source_commit", "f"*40),
++                           ("source_manifest_sha256", "f"*64), ("installed_apk_sha256", "e"*64),
++                           ("android_sdk", "35"), ("qemu", False)):
++            with self.subTest(key=key), self.assertRaises(AssertionError):
++                care.assert_result(self.f, dict(self.r, **{key: value}), fixture_only=False)
++        self.f["tested_sources_modified"] = True
++        with self.assertRaises(AssertionError):
++            self.verify()
++
++    def test_corrupt_capture_and_lunch_evidence(self):
++        panel = self.r["captures"]["split-care"]
++        panel["ui"].remove("Last task: Had a meal")
++        with self.assertRaises(AssertionError):
++            self.verify()
++        panel["ui"].append("Last task: Had a meal")
++        panel["screenshot"] = "care-wrong.png"
++        with self.assertRaises(AssertionError):
++            self.verify()
++        panel["screenshot"] = "care-split-care.png"
++        del self.r["captures"]["split-reloaded"]
++        with self.assertRaises(AssertionError):
++            self.verify()
++
++    def test_fixture_only_cannot_claim_native_success(self):
++        host = care.host_result(self.f)
++        care.assert_result(self.f, host, fixture_only=True)
++        for key, value in (("passed", True), ("native_runtime_executed", True),
++                           ("verified_packaged_commit", self.f["source_commit"]), ("captures", {})):
++            with self.subTest(key=key), self.assertRaises(AssertionError):
++                care.assert_result(self.f, dict(host, **{key: value}), fixture_only=True)
++        with self.assertRaises(AssertionError):
++            care.assert_result(self.f, host, fixture_only=False)
++
++    def test_wrong_sdk_and_physical_device_before_writes(self):
++        for sdk, qemu, error in ((b"35", b"1", AssertionError), (b"30", b"0", RuntimeError)):
++            with self.subTest(sdk=sdk, qemu=qemu), patch.object(care, "source_manifest", return_value=self.f["source_sha256"]):
++                reads = {("shell", "getprop", "ro.build.version.sdk"): sdk,
++                         ("shell", "getprop", "ro.kernel.qemu"): qemu}
++                adb = Mock(side_effect=lambda *args: reads[args])
++                result = {}
++                with self.assertRaises(error):
++                    care.verify_device(self.f, result, Path("unused.apk"), adb, "com.bore2.game")
++                self.assertNotIn("qemu", result)
++
++    def test_relaunch_requires_new_process(self):
++        self.r["reloads"]["split"] = [421, 421]
++        with self.assertRaises(AssertionError):
++            self.verify()
++
++    def test_optimized_python_rejected(self):
++        process = subprocess.run([sys.executable, "-O", str(Path(care.__file__)), "--help"], capture_output=True)
++        self.assertNotEqual(process.returncode, 0)
++        self.assertIn(b"without -O", process.stderr)
++
++
++if __name__ == "__main__":
++    unittest.main()
