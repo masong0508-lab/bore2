@@ -8,8 +8,10 @@ clears them when a new world is initialized.
 The generated action regression compares every street actor's identity and
 position and the complete household-care result while reducing native resident
 map loads from seven to two in its split-wait sequence. This is a workload
-measurement; physical-phone frame rate has not been measured. Exact-source APK
-and emulator verification for 0.42 is pending.
+measurement; physical-phone frame rate has not been measured. Both APK variants
+passed the installed gameplay and API 24/35 compatibility checks; all fifteen
+source-matched CI jobs succeeded on their first attempts. See the
+[verified 0.42 release record](../../docs/ANDROID_AI_2026-12-09_042.md).
 
 ## Previous update — household arrivals (0.41)
 

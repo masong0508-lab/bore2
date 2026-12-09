@@ -1,0 +1,27 @@
+{
+  "artifact_id": 16330565029,
+  "job_id": 148620814632,
+  "package": "com.bore2.game",
+  "pid": 1883,
+  "background_source_file": "compat-background-logcat.txt",
+  "background_source_sha256": "db33522f2669e3b97a739f7732003ac3a3e93effa876723aacc47b8209616303",
+  "background_transform": "emulator_log.process_log(raw, package, pid)",
+  "files": {
+    "background-music-scoped.txt": {
+      "bytes": 1452,
+      "sha256": "e092de6c47afa0b4b49e6e5bf4e67feca186853cf4a149d70e66bd1b6aa8b997"
+    },
+    "compat-music-logcat.txt": {
+      "bytes": 1750,
+      "sha256": "73de0d1be69aa30e7c169a1812aa9327636508329c113dffd54a9d87abdb1cc5"
+    },
+    "compat-results.json": {
+      "bytes": 1123,
+      "sha256": "899de17fcf601897b99c636cd49ad4875714dcaa6053ee4406ffb8d7c485c66a"
+    },
+    "music-raw-1.log": {
+      "bytes": 1778,
+      "sha256": "1c6231cb6ef864829cc31c870869863862e3301a0ecaa4d8614d2765a86e8b6f"
+    }
+  }
+}

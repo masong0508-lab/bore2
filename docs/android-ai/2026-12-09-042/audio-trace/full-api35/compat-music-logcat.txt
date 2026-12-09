@@ -1,0 +1,18 @@
+12-09 20:03:39.425  1883  1997 I BoreMusic: catalog count=127 archive=74
+12-09 20:03:39.540  1883  1883 I BoreMusic: focus request source=resume result=0
+12-09 20:03:39.632  1883  1883 I BoreMusic: focus request source=top-resumed result=0
+12-09 20:03:40.375  1883  1883 I BoreMusic: focus request source=window-focus result=0
+12-09 20:03:40.881  1883  1883 I BoreMusic: focus request source=foreground-delay result=0
+12-09 20:03:41.894  1883  1883 I BoreMusic: focus request source=foreground-delay result=0
+12-09 20:03:43.897  1883  1883 I BoreMusic: focus request source=foreground-delay result=1
+12-09 20:03:43.930  1883  1997 I BoreMusic: loaded track=1 name=EARTH AND THE SPACE CITIZENS
+12-09 20:03:45.903  1883  1997 I BoreMusic: progress track=1 rendered=89088 played=87964 peak=1331 loops=0
+12-09 20:03:47.873  1883  1997 I BoreMusic: progress track=1 rendered=178176 played=174930 peak=111 loops=0
+12-09 20:03:49.913  1883  1997 I BoreMusic: progress track=1 rendered=267264 played=264894 peak=1891 loops=0
+12-09 20:03:51.952  1883  1997 I BoreMusic: progress track=1 rendered=356352 played=354858 peak=808 loops=0
+12-09 20:03:53.948  1883  1997 I BoreMusic: progress track=1 rendered=445440 played=442822 peak=3157 loops=0
+12-09 20:03:55.989  1883  1997 I BoreMusic: progress track=1 rendered=534528 played=532786 peak=2350 loops=0
+12-09 20:03:57.967  1883  1997 I BoreMusic: progress track=1 rendered=623616 played=619752 peak=1630 loops=0
+12-09 20:04:03.467  1883  1883 I BoreMusic: focus request source=resume result=1
+12-09 20:04:05.281  1883  1997 I BoreMusic: progress track=1 rendered=712704 played=80967 peak=1905 loops=0
+12-09 20:04:07.296  1883  1997 I BoreMusic: progress track=1 rendered=801792 played=169874 peak=2980 loops=0

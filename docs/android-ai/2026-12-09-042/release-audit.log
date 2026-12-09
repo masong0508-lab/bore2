@@ -1,0 +1,15 @@
+Auditing normal APK, source manifests and native evidence
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Auditing full APK, source manifests and native evidence
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+PASS: 15 CI jobs; both APKs; 42 care captures; four compatibility runs.

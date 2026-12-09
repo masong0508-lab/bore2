@@ -1,0 +1,14 @@
+test_altered_recorded_progress_rejected (__main__.DelayedFocusTrace.test_altered_recorded_progress_rejected) ... ok
+test_duplicate_score_load_rejected (__main__.DelayedFocusTrace.test_duplicate_score_load_rejected) ... ok
+test_fourth_retry_rejected (__main__.DelayedFocusTrace.test_fourth_retry_rejected) ... ok
+test_missing_resume_grant_rejected (__main__.DelayedFocusTrace.test_missing_resume_grant_rejected) ... ok
+test_missing_startup_grant_rejected (__main__.DelayedFocusTrace.test_missing_startup_grant_rejected) ... ok
+test_retained_real_trace (__main__.DelayedFocusTrace.test_retained_real_trace) ... ok
+test_short_background_window_rejected (__main__.DelayedFocusTrace.test_short_background_window_rejected) ... ok
+test_ungranted_audio_progress_rejected (__main__.DelayedFocusTrace.test_ungranted_audio_progress_rejected) ... ok
+test_unknown_grant_source_rejected (__main__.DelayedFocusTrace.test_unknown_grant_source_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.008s
+
+OK

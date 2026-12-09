@@ -1,0 +1,46 @@
+{
+  "care-fixture.json": {
+    "bytes": 34303,
+    "sha256": "15a6cef43e97db5d16728418fe46485eb217f85dcc7c42be19067b6732026c3c"
+  },
+  "full/care-results.json": {
+    "bytes": 50706,
+    "sha256": "bbfa0fdacf86c64587296f7ecccc981d1b6a6616120ffe437b59f8121eb9bafd"
+  },
+  "full/care-split-care.png": {
+    "bytes": 38634,
+    "sha256": "dd59a2a03fcbfb3d4b71a7beaf13d9ae7bc129e2c4472439d92a9febab8ebfe6"
+  },
+  "full/care-split-care.txt": {
+    "bytes": 239,
+    "sha256": "a9d8ef1b6b8bab5f60cf5356f197a011467de045e280cadb29555ffe772e1bd9"
+  },
+  "full/care-split-household.png": {
+    "bytes": 38825,
+    "sha256": "3e3329635fa58f67e352563387cb5e6930047a2111e2575c4d8e31ab1adb2544"
+  },
+  "full/care-split-household.txt": {
+    "bytes": 136,
+    "sha256": "d829443b7ead9bc23606e1646e407420dbe8f8f44d463e6af7b1bafe13160f5d"
+  },
+  "normal/care-results.json": {
+    "bytes": 50706,
+    "sha256": "92d87df863cc93c62a736bfbf8815b255478359c15aa735fc4edf7e81d6b5dbb"
+  },
+  "normal/care-split-care.png": {
+    "bytes": 38992,
+    "sha256": "83f749506d4d52b990a4a5fde67c55f92519ee9631f62611cdbc7932b168dba2"
+  },
+  "normal/care-split-care.txt": {
+    "bytes": 239,
+    "sha256": "a9d8ef1b6b8bab5f60cf5356f197a011467de045e280cadb29555ffe772e1bd9"
+  },
+  "normal/care-split-household.png": {
+    "bytes": 39177,
+    "sha256": "d9b7db2eca68fd2f0e40d2c965babe01238baeb6cab26a8def0de40aafce5147"
+  },
+  "normal/care-split-household.txt": {
+    "bytes": 136,
+    "sha256": "d829443b7ead9bc23606e1646e407420dbe8f8f44d463e6af7b1bafe13160f5d"
+  }
+}

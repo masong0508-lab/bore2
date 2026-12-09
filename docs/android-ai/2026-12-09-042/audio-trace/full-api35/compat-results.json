@@ -1,0 +1,64 @@
+{
+  "result": "PASS",
+  "phase": "complete",
+  "scope": "native scene, sequenced AudioTrack, background/foreground",
+  "device": {
+    "expected_api": "35",
+    "expected_page_size": "16384",
+    "api_raw": "35",
+    "abi": "x86_64",
+    "fingerprint": "google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+    "page_size_raw": "16384",
+    "page_size_source": "getconf PAGE_SIZE",
+    "api_level": 35,
+    "page_size_bytes": 16384,
+    "runtime_16kb_pages": true,
+    "audio_focus_api": "AudioFocusRequest"
+  },
+  "pid": 1883,
+  "viewport_read_errors": [],
+  "baseline_viewport": [
+    0,
+    24,
+    320,
+    379
+  ],
+  "orbit_viewport": [
+    0,
+    24,
+    320,
+    379
+  ],
+  "orbit_changed_fraction": 0.7151,
+  "initial_progress": [
+    [
+      534528,
+      532786,
+      2350,
+      0
+    ],
+    [
+      623616,
+      619752,
+      1630,
+      0
+    ]
+  ],
+  "bank_count": 127,
+  "archive_count": 74,
+  "background_paused": true,
+  "resumed_progress": [
+    [
+      712704,
+      80967,
+      1905,
+      0
+    ],
+    [
+      801792,
+      169874,
+      2980,
+      0
+    ]
+  ]
+}
