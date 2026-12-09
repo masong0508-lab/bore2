@@ -1,0 +1,156 @@
+package com.bore2.game;
+
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+/** Execute the actual Activity cache, native-reset and action-clock methods. */
+public final class ResidentGridActivityTest {
+    private static final int HOME=27787755, DALE=27656683;
+    private static int assertions;
+    private int seed=1234,generation=9,capitalX,capitalY,homeX=491,homeY=424;
+    private int weekday=2,minute=726,lifeDay=16,funds=317,rentDebt,fun=70,social=70;
+    private OutdoorPath cachedOutdoorMap;
+    private int cachedOutdoorX=-1,cachedOutdoorY=-1;
+    private ResidentSchedule.Grid residentGrid,residentGridPrevious;
+    private int residentGridSeed,residentGridGeneration;
+    private final HomeCare care=new HomeCare();
+    private final Household household=new Household();
+
+    // ACTIVITY_METHODS
+
+    private static void check(boolean value,String message){assertions++;if(!value)throw new AssertionError(message);}
+    private static void equal(int expected,int actual,String message){check(expected==actual,message+": expected "+expected+" got "+actual);}
+    private static void equal(String expected,String actual,String message){check(expected.equals(actual),message+": expected "+expected+" got "+actual);}
+    private ResidentGridActivityTest(){resetNative();NativeWorld.loads=0;}
+    private static ResidentSchedule.Grid fresh(int seed,int generation,int x,int y){
+        int X=Math.max(10,Math.min(1013,x)),Y=Math.max(10,Math.min(1013,y));
+        return ResidentSchedule.Grid.create(X,Y,10,NativeWorld.window(seed,generation,X,Y));
+    }
+    private void checkStreet(int x,int y){
+        int[] expected=fresh(seed,generation,x,y).streetActors(seed,x,y,2,weekday,minute,rentedKey(),household.member(),16);
+        int[] actual=streetResidents(x,y);
+        check(expected.length>0,"generated street is populated at "+minute);
+        check(Arrays.equals(expected,actual),"all actual street identities, positions and order at "+minute);
+    }
+    private static void waitAndStreet(){
+        ResidentGridActivityTest game=new ResidentGridActivityTest();
+        game.household.load("1,1234,"+HOME+","+DALE,1234,HOME,60,true);
+        equal(DALE,game.household.member(),"generated roommate identity");
+        game.care.load("1,1234,"+HOME+","+DALE+",33,92,10,0,0,0",1234,HOME,DALE);
+        game.checkStreet(506,424);
+        int[] elapsed={15,15,30},minutes={741,756,786};
+        String[] states={"33,92,10,0,0,0","33,92,50,0,1,2","33,84,42,0,1,2"};
+        for(int i=0;i<elapsed.length;i++){
+            game.advanceTime(elapsed[i]);game.checkStreet(506,424);
+            equal(minutes[i],game.minute,"action clock");
+            equal("1,1234,"+HOME+","+DALE+","+states[i],game.care.save(1234,HOME,DALE),"literal care state at "+game.minute);
+            equal(317,game.funds,"unchanged player money");equal(0,game.rentDebt,"unchanged rent debt");
+            equal(70,game.fun,"normal passive fun");equal(70,game.social,"normal passive social");
+        }
+        equal(2,NativeWorld.loads,"home and populated street load once each across split waits");
+    }
+    private static void nearbyAndEviction(){
+        ResidentGridActivityTest game=new ResidentGridActivityTest();
+        ResidentSchedule.Grid a=game.residentGridAt(491,424,6);
+        check(game.residentGridAt(493,424,6)==a,"nearby care query reuses covering window");
+        ResidentSchedule.Grid b=game.residentGridAt(506,424,8);
+        check(game.residentGridAt(508,424,8)==b,"nearby street query reuses covering window");
+        check(game.residentGridAt(491,424,6)==a,"second slot returns exact prior grid");
+        equal(2,NativeWorld.loads,"two native loads before eviction");
+        ResidentSchedule.Grid c=game.residentGridAt(521,424,6);
+        check(c!=null&&c!=a&&c!=b,"third region uses a new grid");
+        equal(3,NativeWorld.loads,"third region loads once");
+        check(game.residentGridAt(491,424,6)==a,"most recently used previous region survives eviction");
+        check(game.residentGridAt(506,424,8)!=b,"least recently used region was evicted");
+        equal(4,NativeWorld.loads,"evicted region reloads once");
+    }
+    private static void edges(){
+        ResidentGridActivityTest game=new ResidentGridActivityTest();
+        ResidentSchedule.Grid low=game.residentGridAt(0,0,8);
+        check(low.covers(0,0,8),"clipped low-world coverage");
+        check(game.residentGridAt(2,2,8)==low,"nearby low-world coverage");
+        ResidentSchedule.Grid high=game.residentGridAt(1023,1023,8);
+        check(high.covers(1023,1023,8),"clipped high-world coverage");
+        check(game.residentGridAt(1021,1021,8)==high,"nearby high-world coverage");
+        check(game.residentGridAt(0,0,8)==low,"low edge survives high-edge request");
+        check(game.residentGridAt(1023,1023,8)==high,"high edge survives low-edge request");
+        equal(2,NativeWorld.loads,"one window per world edge");
+    }
+    private static void worldIdentityAndReset(){
+        ResidentGridActivityTest game=new ResidentGridActivityTest();
+        ResidentSchedule.Grid oldHome=game.residentGridAt(491,424,6),oldStreet=game.residentGridAt(506,424,8);
+        check(!Arrays.equals(NativeWorld.window(1234,9,491,424),NativeWorld.window(5678,9,491,424)),"real seed fixture changes terrain");
+        game.seed=5678;NativeWorld.initGeneration(game.seed,game.generation);
+        ResidentSchedule.Grid nextHome=game.residentGridAt(491,424,6);
+        check(nextHome!=oldHome,"seed invalidates home");
+        check(game.residentGridAt(506,424,8)!=oldStreet,"seed invalidates previous street");
+        equal(4,NativeWorld.loads,"both windows rebuilt for another seed");
+        game.seed=1234;NativeWorld.initGeneration(game.seed,game.generation);
+        oldHome=game.residentGridAt(491,424,6);oldStreet=game.residentGridAt(506,424,8);
+        check(!Arrays.equals(NativeWorld.window(1234,9,491,424),NativeWorld.window(1234,8,491,424)),"real generation fixture changes terrain");
+        game.generation=8;NativeWorld.initGeneration(game.seed,game.generation);
+        nextHome=game.residentGridAt(491,424,6);
+        check(nextHome!=oldHome,"generation invalidates home at the same seed");
+        check(game.residentGridAt(506,424,8)!=oldStreet,"generation invalidates previous street at the same seed");
+        equal(8,NativeWorld.loads,"both windows rebuilt for another generation");
+        oldHome=nextHome;oldStreet=game.residentGridAt(506,424,8);
+        game.cachedOutdoorX=game.cachedOutdoorY=77;game.resetNative();
+        check(game.residentGridAt(491,424,6)!=oldHome,"native world reset invalidates home");
+        check(game.residentGridAt(506,424,8)!=oldStreet,"native world reset invalidates previous street");
+        equal(10,NativeWorld.loads,"native reset rebuilds both windows");
+        equal(-1,game.cachedOutdoorX,"existing outdoor reset preserved");equal(-1,game.cachedOutdoorY,"existing outdoor reset preserved");
+    }
+    private static void failedNativeWindow(){
+        ResidentGridActivityTest game=new ResidentGridActivityTest();
+        ResidentSchedule.Grid a=game.residentGridAt(491,424,6),b=game.residentGridAt(506,424,8);
+        NativeWorld.failNext=true;
+        check(game.residentGridAt(521,424,6)==null,"invalid native grid returns unavailable");
+        check(game.residentGridAt(491,424,6)==a,"failed native grid preserves previous valid window");
+        check(game.residentGridAt(506,424,8)==b,"failed native grid preserves current valid window");
+        equal(3,NativeWorld.loads,"failed native grid does not evict valid windows");
+    }
+    public static void main(String[] args)throws Exception{
+        NativeWorld.load(Path.of(args[0]));
+        waitAndStreet();nearbyAndEviction();edges();worldIdentityAndReset();failedNativeWindow();
+        System.out.println("Resident Activity grid: "+assertions+" checks; populated split-wait loads 7 -> 2; care, coverage, eviction, world reset and failure controls PASS");
+    }
+}
+
+/** Exact native window bytes; no replacement schedule or care implementation. */
+final class NativeWorld {
+    private record World(int seed,int generation){}
+    private record Window(int seed,int generation,int x,int y){}
+    private static final Map<Window,int[]> grids=new HashMap<>();
+    private static final Map<World,Integer> capitals=new HashMap<>();
+    private static int seed,generation;
+    static int loads;
+    static boolean failNext;
+    static void load(Path file)throws Exception{
+        try(Scanner input=new Scanner(file)){
+            while(input.hasNextInt()){
+                int s=input.nextInt(),g=input.nextInt(),capital=(int)input.nextLong(),x=input.nextInt(),y=input.nextInt();
+                int[] cells=new int[441];for(int i=0;i<cells.length;i++)cells[i]=(int)input.nextLong();
+                grids.put(new Window(s,g,x,y),cells);capitals.put(new World(s,g),capital);
+            }
+        }
+    }
+    static int initGeneration(int nextSeed,int nextGeneration){
+        seed=nextSeed;generation=nextGeneration;
+        Integer capital=capitals.get(new World(seed,generation));
+        if(capital==null)throw new AssertionError("missing native world");
+        return capital;
+    }
+    static int[] window(int s,int g,int x,int y){
+        int[] cells=grids.get(new Window(s,g,x,y));
+        if(cells==null)throw new AssertionError("unexpected native window "+s+"/"+g+" @ "+x+","+y);
+        return cells.clone();
+    }
+    static int[] tiles(int x,int y,int radius){
+        if(radius!=10)throw new AssertionError("native grid radius changed");loads++;
+        if(failNext){failNext=false;return null;}
+        return window(seed,generation,x,y);
+    }
+}

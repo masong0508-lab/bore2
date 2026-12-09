@@ -93,8 +93,8 @@ public final class MainActivity extends Activity {
     private int meetupsDone;
     private final HomeSupplies supplies=new HomeSupplies();
     private final HomeCare care=new HomeCare();
-    private ResidentSchedule.Grid residentGrid;
-    private int residentGridSeed, residentRevision=-1,residentDay=-1,residentTime=-1,residentHome=-2,residentRoommate=-2;
+    private ResidentSchedule.Grid residentGrid,residentGridPrevious;
+    private int residentGridSeed,residentGridGeneration, residentRevision=-1,residentDay=-1,residentTime=-1,residentHome=-2,residentRoommate=-2;
     private int rentedKey(){return hasHome()?LifeRules.pack(homeX,homeY):-1;}
     private boolean hasHome(){return LifeRules.inside(homeX,homeY);}
     private boolean atHome(){return hasHome()&&lifeX==homeX&&lifeY==homeY;}
@@ -289,6 +289,7 @@ public final class MainActivity extends Activity {
     }
     private void resetNative(){
         cachedOutdoorMap=null;cachedOutdoorX=cachedOutdoorY=-1;
+        residentGrid=residentGridPrevious=null;
         int center=NativeWorld.initGeneration(seed,generation);capitalX=center&65535;capitalY=center>>>16;
     }
     private int clampCenter(int x){return NeighborhoodWindow.mapCenter(x,radius);}
@@ -986,10 +987,22 @@ public final class MainActivity extends Activity {
     }
     private MobileContacts.Resident resident(int key){return new MobileContacts.Resident(seed,key);}
     private ResidentSchedule.Grid residentGridAt(int x,int y,int margin){
-        if(residentGrid!=null&&residentGridSeed==seed&&residentGrid.covers(x,y,margin))return residentGrid;
+        if(residentGridSeed!=seed||residentGridGeneration!=generation){
+            residentGrid=residentGridPrevious=null;
+            residentGridSeed=seed;residentGridGeneration=generation;
+        }
+        if(residentGrid!=null&&residentGrid.covers(x,y,margin))return residentGrid;
+        // Care and street refreshes can alternate between distant neighborhoods.
+        // Keep two UI-thread-owned grids and their lazy resident plans.
+        if(residentGridPrevious!=null&&residentGridPrevious.covers(x,y,margin)){
+            ResidentSchedule.Grid previous=residentGrid;
+            residentGrid=residentGridPrevious;residentGridPrevious=previous;
+            return residentGrid;
+        }
         final int r=10,X=Math.max(r,Math.min(1023-r,x)),Y=Math.max(r,Math.min(1023-r,y));
-        residentGrid=ResidentSchedule.Grid.create(X,Y,r,NativeWorld.tiles(X,Y,r));residentGridSeed=seed;
-        return residentGrid;
+        ResidentSchedule.Grid next=ResidentSchedule.Grid.create(X,Y,r,NativeWorld.tiles(X,Y,r));
+        if(next!=null){residentGridPrevious=residentGrid;residentGrid=next;}
+        return next;
     }
     private int[] streetResidents(int x,int y){
         ResidentSchedule.Grid grid=residentGridAt(x,y,8);

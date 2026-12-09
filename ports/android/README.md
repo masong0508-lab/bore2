@@ -1,10 +1,23 @@
-# BORE 2 Android — household arrivals (0.41)
+# BORE 2 Android — resident map reuse (0.42)
+
+Household care and the displayed neighborhood can reuse their resident maps when
+the player is away from home. This reduces repeated terrain loading and resident
+planning during waits and other actions. The cache retains at most two areas and
+clears them when a new world is initialized.
+
+The generated action regression compares every street actor's identity and
+position and the complete household-care result while reducing native resident
+map loads from seven to two in its split-wait sequence. This is a workload
+measurement; physical-phone frame rate has not been measured. Exact-source APK
+and emulator verification for 0.42 is pending.
+
+## Previous update — household arrivals (0.41)
 
 Hungry roommates can now eat when they finish a commute and settle at lunch, at leisure, or at the leased home. This includes arrivals between the game's hourly checks. A roommate uses their own food budget, so personal meals leave your funds and groceries intact.
 
 Roommate needs still decay each hour, and rest and cleaning remain hourly decisions. Household dirt accumulates every three hours. Existing saves load with their recorded household condition and meal counts. An arrival can earn a meal only when a game action crosses it.
 
-Host tests cover the action clock and the household schedule using a generated home and roommate. Installed APK and emulator verification for 0.41 are pending.
+The generated action-clock tests and both installed APK variants passed the household arrival, reload, and Android compatibility checks. See the [verified 0.41 release record](../../docs/ANDROID_AI_2026-12-09_041.md).
 
 ## Previous update — resident agendas (0.40)
 

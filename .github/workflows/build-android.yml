@@ -112,6 +112,8 @@ jobs:
         run: python3 ports/android/test/scene_population_test.py
       - name: Verify household arrivals through the production action clock
         run: python3 -B ports/android/test/run_homecare_activity.py
+      - name: Verify bounded resident map reuse through the production Activity
+        run: python3 -B ports/android/test/run_resident_grid_activity.py
       - name: Verify interrupted indoor movement with the production view
         run: python3 -B ports/android/test/run_indoor_continuity.py
       - name: Verify native continuity trace parsing
