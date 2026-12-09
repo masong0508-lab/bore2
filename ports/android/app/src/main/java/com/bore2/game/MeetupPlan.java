@@ -9,7 +9,12 @@ final class MeetupPlan {
     static final int UPCOMING=0,READY=1,MISSED=2;
     static final int MIN_AFFINITY=10,ARRIVAL=30,DURATION=30;
     final int contact,place,day,start;
-    interface Schedule {ResidentSchedule.Entry at(int day,int minute);}
+    @FunctionalInterface
+    interface Schedule {
+        ResidentSchedule.Entry at(int day,int minute);
+        /** Exclusive end of the interval certified for the paired at result. */
+        default int stableUntil(int day,int minute,ResidentSchedule.Entry entry){return minute+1;}
+    }
     private MeetupPlan(int contact,int place,int day,int start){this.contact=contact;this.place=place;this.day=day;this.start=start;}
     static boolean publicLot(int lot){switch(lot){case 7:case 8:case 10:case 11:case 13:case 15:case 16:case 17:case 18:case 21:case 22:case 23:case 25:case 27:case 28:case 29:case 33:case 34:return true;default:return false;}}
     static boolean available(ResidentSchedule.Entry e,int contact,int place){return e!=null&&e.home==contact&&e.location==place&&(e.phase==ResidentSchedule.LEISURE||e.phase==ResidentSchedule.LUNCH);}
@@ -36,6 +41,17 @@ final class MeetupPlan {
         int ready=nextConversation.applyAsInt(day,(int)earliest);
         return ready>=earliest&&ready<=last?ready:-1;
     }
+    private static boolean availableThrough(Schedule schedule,int day,int minute,int end,ResidentSchedule.Entry entry){
+        int contact=entry.home,place=entry.location;
+        while(minute<end){
+            int until=schedule.stableUntil(day,minute,entry);
+            minute=until>minute&&until<=1440?until:minute+1;
+            if(minute>end)return true;
+            entry=schedule.at(day,minute);
+            if(!available(entry,contact,place))return false;
+        }
+        return true;
+    }
     static MeetupPlan find(int contact,int affinity,int day,int minute,Schedule schedule,IntUnaryOperator lot,IntUnaryOperator travel){
         return find(contact,affinity,day,minute,schedule,lot,travel,(d,m)->m);
     }
@@ -53,9 +69,8 @@ final class MeetupPlan {
                 if(cost<0)continue;
                 long earliest=Math.max(t,(long)minute+cost-delta*1440L);
                 if(eligibleArrival(candidateDay,earliest,t+ARRIVAL,nextConversation)<0)continue;
-                boolean free=true;
-                for(int m=t+1;m<=t+ARRIVAL+DURATION;m++)if(!available(schedule.at(candidateDay,m),contact,e.location)){free=false;break;}
-                if(free)return new MeetupPlan(contact,e.location,candidateDay,t);
+                if(availableThrough(schedule,candidateDay,t,t+ARRIVAL+DURATION,e))
+                    return new MeetupPlan(contact,e.location,candidateDay,t);
             }
         }
         return null;

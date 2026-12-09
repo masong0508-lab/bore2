@@ -1,0 +1,6 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Exception in thread "main" java.lang.AssertionError: roommate call policy follows shared residence at 726; expected READY, original address gives COMMUTING
+	at com.bore2.game.FinalFixActivity.check(FinalFixActivity.java:221)
+	at com.bore2.game.FinalFixActivity.roommate(FinalFixActivity.java:300)
+	at com.bore2.game.FinalFixActivity.main(FinalFixActivity.java:310)

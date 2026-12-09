@@ -1,0 +1,156 @@
+package com.bore2.game;
+
+import java.io.File;
+import java.util.Scanner;
+
+final class FinalFixActivity {
+    static final int WES=28377585, MILO=28443128, RENTAL=LifeRules.pack(497,432);
+    final MobileContacts contacts=new MobileContacts();
+    final Household household=new Household();
+    final int seed=1234;
+    ResidentSchedule.Grid grid;
+    int rental=RENTAL, lifeDay, weekday, minute, lifeX, lifeY, energy=80, social=20, fun=35, meetupsDone, saves, roomFloor;
+    int[] skills=new int[7];
+    boolean inInterior, station, adjacent;
+    Object travelRoute;
+    BuildingPlan buildingPlan;
+    InteriorPlan interiorPlan;
+    MeetupPlan meetup;
+    String notice="";
+    AlertDialog dialog;
+
+    final InteriorView interiorView=new InteriorView();
+    final class InteriorView { boolean nearResident(int key){return adjacent;} }
+    ResidentSchedule.Grid residentGridAt(int x,int y,int margin){check(grid.covers(x,y,margin),"fixture covers grid lookup");return grid;}
+    int rentedKey(){return rental;}
+    boolean atHome(){return LifeRules.pack(lifeX,lifeY)==rental;}
+    boolean atSelected(){return true;}
+    boolean atService(int service){return station&&service==VenueRules.MEET;}
+    int selectedLot(){return grid.lot(lifeX,lifeY);}
+    int roommateIntention(ResidentSchedule.Entry e){return HomeRoutine.IDLE;}
+    String agendaPlace(ResidentSchedule.Entry e,int day){return e==null?null:switch(e.location){
+        case 28312050 -> "THE SLEEPY INN";case 28377587 -> "THE DIPPER DINER";default -> "PERK UP";};}
+    void notice(String text){notice=text;}
+    void advanceTime(int t){minute+=t;}
+    int clamp100(int value){return Math.min(100,value);}
+    void saveLife(){saves++;}
+    void updateDetails(){}
+    Object conversationHeader(String a,String b){return null;}
+    boolean requestVenueService(int s){throw new AssertionError("unexpected exterior navigation");}
+    void arrangeMeetup(MobileContacts.Resident r){throw new AssertionError();}
+    void showContactList(){throw new AssertionError();}
+    interface Click {void click(Object d,int i);}
+    static final class AlertDialog {
+        static final int BUTTON_POSITIVE=1;
+        Click positive,items;
+        String message="";
+        boolean enabled=true;
+        AlertDialog getButton(int button){return this;}
+        void setEnabled(boolean value){enabled=value;}
+        static final class Builder {
+            final FinalFixActivity activity;
+            final AlertDialog value=new AlertDialog();
+            Builder(FinalFixActivity a){activity=a;}
+            Builder setTitle(String t){return this;}
+            Builder setCustomTitle(Object t){return this;}
+            Builder setMessage(String t){value.message=t;return this;}
+            Builder setPositiveButton(String t,Click c){value.positive=c;return this;}
+            Builder setNegativeButton(String t,Click c){return this;}
+            Builder setNeutralButton(String t,Click c){return this;}
+            Builder setItems(String[] t,Click c){value.items=c;return this;}
+            AlertDialog show(){activity.dialog=value;return value;}
+        }
+    }
+    // ACTIVITY_METHODS
+
+    static void check(boolean result,String msg){if(!result)throw new AssertionError(msg);}
+    void move(int key){lifeX=LifeRules.x(key);lifeY=LifeRules.y(key);}
+    MobileContacts.Resident known(int key){contacts.load(key+",40,0,1,0,5");return new MobileContacts.Resident(seed,key);}
+    MeetupPlan loadMilo(int start){
+        var plan=MeetupPlan.load("1,1234,"+MILO+","+LifeRules.pack(lifeX,lifeY)+",0,"+start,seed,lifeDay,minute,k->40,k->selectedLot());
+        check(plan!=null,"load the saved plan");return plan;
+    }
+    void floor(int service){roomFloor=buildingPlan.floorFor(service);interiorPlan=buildingPlan.floor(roomFloor);}
+    void cafe(VenueFixture.Venue cafe){
+        grid=cafe.grid();move(LifeRules.pack(cafe.x(),cafe.y()));buildingPlan=cafe.building();inInterior=true;adjacent=true;
+    }
+    void worker(VenueFixture.Venue cafe){
+        cafe(cafe);minute=719;floor(VenueRules.WORK);var r=known(MILO);var saved=meetup=loadMilo(705);
+        var locals=localEntries();var current=currentResident(r);
+        check(locals.priority()==-1&&locals.entries().stream().anyMatch(e->e.home==MILO)&&
+            locals.venueRole(current,true)==VenueRules.WORK,"worker has ordinary floor, role and priority");
+        check(conversationReadiness(r,false).ready(),"adjacent working contact has ordinary access");
+        showContactActions(r);
+        check(dialog.enabled&&dialog.message.contains("Ready to talk.")&&!dialog.message.contains("unavailable here"),
+              "Contacts enables ordinary Talk here for the stale-plan worker: "+dialog.message);
+        dialog.positive.click(null,0);check(dialog.items!=null,"Contacts opens topics");
+        dialog=null;showConversation(r);check(dialog!=null&&dialog.items!=null,"direct/local-menu entry opens topics");
+        dialog.items.click(null,0);dialog.items.click(null,0);
+        check(saves==1&&minute==749&&energy==78&&contacts.affinity(MILO)>40,"ordinary chat commits once");
+        check(meetup==saved&&meetupsDone==0&&!dialog.message.contains("Meetup completed"),"ordinary chat preserves the stale plan");
+    }
+    void strict(VenueFixture.Venue cafe){
+        cafe(cafe);minute=765;floor(VenueRules.MEET);station=true;var r=known(MILO);var captured=meetup=loadMilo(765);
+        String original=contacts.save();
+        showContactActions(r);var ready=dialog;check(ready.enabled,"valid appointment can open");
+        meetup=loadMilo(765);ready.positive.click(null,0);check(dialog==ready&&notice.contains("unavailable"),"replaced plan stops open");
+        meetup=captured;showConversation(r);var topics=dialog;
+        meetup=loadMilo(765);topics.items.click(null,0);check(dialog==topics,"replaced plan stops topic selection");
+        meetup=captured;topics.items.click(null,0);var follow=dialog;check(follow!=topics,"valid plan reaches follow-up");
+        meetup=loadMilo(765);follow.items.click(null,0);check(dialog==follow&&saves==0,"replaced plan stops commit");
+        meetup=captured;minute=780;station=false;floor(VenueRules.WORK);
+        check(currentResident(r).phase==ResidentSchedule.WORK&&conversationReadiness(r,false).ready(),"formerly ready contact now working, ordinary access still ready");
+        finishDialogue(r,0,0,false,residentDialogue(r,false),captured);
+        check(saves==0&&contacts.save().equals(original)&&meetup==captured&&meetupsDone==0&&energy==80&&minute==780,
+            "unavailable captured plan cannot degrade into ordinary or completed conversation");
+        minute=765;station=true;floor(VenueRules.MEET);
+        follow.items.click(null,0);
+        check(saves==1&&meetup==null&&meetupsDone==1&&energy==78&&minute==795&&dialog.message.contains("Meetup completed!"),
+              "ready captured plan commits exactly once");
+        follow.items.click(null,0);check(saves==1&&meetupsDone==1,"replayed callback cannot charge twice");
+    }
+    boolean inLunchRoster(int key){return grid.snapshot(seed,498,432,0,2,732,rental,household.member()).stream().anyMatch(e->e.home==key);}
+    void lease(VenueFixture.Venue inn){
+        grid=inn.grid();lifeDay=weekday=2;minute=717;move(rental);var r=known(WES);
+        check(LifeRules.isHome(grid.lot(LifeRules.x(WES),LifeRules.y(WES)))&&inLunchRoster(WES),"known Wes is generated at lunch before lease");
+        showContactActions(r);
+        check(!dialog.enabled&&dialog.message.contains("Today, 12:12 — Lunch at THE SLEEPY INN.")&&
+            dialog.message.contains("Next phone opportunity: Today, 12:12"),"11:57 regular contact forecast");
+        minute=732;showContactActions(r);
+        check(dialog.enabled&&dialog.message.contains("Today, 13:12 — Work at THE DIPPER DINER.")&&
+            residentDialogue(r,true).close(6,1).contains("Today at 13:12"),"12:12 regular contact day plan");
+        rental=WES;move(rental);check(!inLunchRoster(WES),"leased resident is absent from generated lunch snapshot");
+        int[] minutes={717,720,60,732};String[] status={"at work right now","on their way somewhere","sleeping right now","Ready to talk."};
+        for(int i=0;i<minutes.length;i++){
+            minute=minutes[i];showContactActions(r);
+            check(dialog.enabled==(minute==732)&&dialog.message.contains(status[i]),"legacy Call now policy at "+minute);
+            check(dialog.message.contains("Current routine unavailable.")&&dialog.message.contains("Next routine unavailable.")&&
+                dialog.message.contains("Next phone opportunity unavailable."),"displaced contact has no public forecasts at "+minute+": "+dialog.message);
+            check(residentDialogue(r,true).close(6,1).equals("I haven't made a definite plan yet."),"displaced contact has no day plan");
+        }
+    }
+    void roommate(VenueFixture.Venue inn){
+        grid=inn.grid();lifeDay=weekday=2;minute=60;move(rental);var r=known(WES);
+        check(household.invite(WES,rental,40,0,true,true),"invite known neighbor");
+        var live=grid.snapshot(seed,lifeX,lifeY,0,weekday,minute,rental,WES).stream().filter(e->e.home==WES).findFirst().orElseThrow();
+        var advertised=residentAgenda(r).at(lifeDay,minute);
+        check(live.location==rental&&advertised.location==live.location&&advertised.phase==live.phase,"roommate forecast follows relocated residence");
+        showContactActions(r);check(dialog.message.contains("Current routine: Resting.")&&dialog.message.contains("Next routine: Today")&&
+            !dialog.message.contains("Next phone opportunity"),"roommate details use real routine and local contact policy");
+        // Even a captured phone callback for a now-roommate must keep the original relocated readiness lookup.
+        minute=726;
+        check(grid.locatedAt(seed,WES,WES,weekday,minute).phase==ResidentSchedule.COMMUTE&&
+              grid.locatedAt(seed,WES,rental,weekday,minute).phase==ResidentSchedule.LUNCH,
+              "12:06 control distinguishes original commute from roommate lunch");
+        check(conversationReadiness(r,true).ready(),"roommate call readiness follows the shared residence at 12:06");
+    }
+    public static void main(String[] args)throws Exception{
+        try(var input=new Scanner(new File(args[0]),"UTF-8")){
+            input.nextLine();var inn=VenueFixture.readVenue(input,1234);VenueFixture.readVenue(input,1234);var cafe=VenueFixture.readVenue(input,1234);
+            var a=new FinalFixActivity();switch(args[1]){
+                case "worker" -> a.worker(cafe);case "strict" -> a.strict(cafe);case "lease" -> a.lease(inn);case "roommate" -> a.roommate(inn);
+                default -> throw new IllegalArgumentException(args[1]);}
+            System.out.println("PASS "+args[1]);
+        }
+    }
+}

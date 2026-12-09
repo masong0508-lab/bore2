@@ -51,10 +51,10 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True, timeout=30)
 
 
-def source_manifest():
+def source_manifest(*extra_tests):
     names = git("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *APK_INPUTS)
     paths = set(names.rstrip("\0").split("\0"))
-    paths.update(str((TEST / name).relative_to(ROOT)) for name in TEST_INPUTS)
+    paths.update(str((TEST / name).relative_to(ROOT)) for name in (*TEST_INPUTS, *extra_tests))
     # The app tree covers JNI sources. Find shared checkout headers used by
     # the production world/mesh and host fixture beyond that source tree.
     deps = subprocess.check_output(
@@ -218,28 +218,35 @@ def assert_overflow_conversation(cafe, texts, state):
     assert state["roomCell"] in cafe_neighbors(cafe["ground"], 284), ("player not adjacent to Milo", state)
 
 
-def fixture(output):
-    commit = git("rev-parse", "HEAD").strip()
+def generate_fixture(class_name, *generator_args):
     with tempfile.TemporaryDirectory(prefix="bore-venue-") as directory:
         work = Path(directory)
         generator = work / "venue_fixture"
         subprocess.run(["cc", "-O2", "-std=gnu11", *CC_INCLUDES, *FIXTURE_UNITS, "-o", str(generator)],
                        cwd=ROOT, check=True, timeout=120)
-        raw = subprocess.check_output([str(generator)], timeout=60)
+        raw = subprocess.check_output([str(generator), *generator_args], timeout=60)
         native = work / "native.txt"
         native.write_bytes(raw)
         compiler = (["javac", "--release", "17"] if shutil.which("javac") else
                     ["java", "-m", "jdk.compiler/com.sun.tools.javac.Main", "-source", "17", "-target", "17"])
-        subprocess.run(compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", str(work),
-                                   str(JAVA / "com/bore2/game/LocalResidents.java"), str(TEST / "VenueFixture.java")],
+        sources = [str(TEST / "VenueFixture.java")]
+        if class_name != "VenueFixture":
+            sources.append(str(TEST / (class_name + ".java")))
+        subprocess.run(compiler + ["-Xlint:all", "-sourcepath", str(JAVA), "-d", str(work), *sources],
                        check=True, timeout=60)
-        data = json.loads(subprocess.check_output(["java", "-cp", str(work), "com.bore2.game.VenueFixture",
+        data = json.loads(subprocess.check_output(["java", "-cp", str(work), "com.bore2.game." + class_name,
                                                    str(native)], timeout=60))
+    return data, hashlib.sha256(raw).hexdigest()
+
+
+def fixture(output):
+    commit = git("rev-parse", "HEAD").strip()
+    data, digest = generate_fixture("VenueFixture")
     validate_fixture(data)
     hashes = source_manifest()
     data.update(schedule_columns=["home", "location", "phase"],
                 schedule_phases=["HOME", "WORK", "LUNCH", "LEISURE", "SLEEP", "COMMUTE"],
-                source_commit=commit, native_fixture_sha256=hashlib.sha256(raw).hexdigest(), source_sha256=hashes,
+                source_commit=commit, native_fixture_sha256=digest, source_sha256=hashes,
                 tested_sources_modified=sources_modified(hashes))
     write_json(output / "venue-fixture.json", data)
     return data

@@ -1,0 +1,8 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+ResidentAgenda interval coverage: 241920 minutes
+ResidentAgenda: exact intervals, settled changes, clock bounds, phone budget and grid meetups PASS
+ResidentAgendaText: named routines, phase changes, dates, private locations and unavailable forecasts PASS
+ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS
+LocalResidents floor, menu, adjacency and priority checks passed
+Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS

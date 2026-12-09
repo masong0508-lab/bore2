@@ -1,0 +1,119 @@
+test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) ... 
+  test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) (key='passed') ... FAIL
+  test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) (key='verified_packaged_commit') ... FAIL
+  test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) (key='installed_apk_sha256') ... FAIL
+test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) ... 
+  test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) (key='roomCell') ... FAIL
+  test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) (key='contacts') ... FAIL
+test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) ... 
+  test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='contacts', value='28377585,44,2,1,760,6') ... FAIL
+  test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='contacts', value='28377585,44,2,1,790,5') ... FAIL
+  test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='crowdMotion', value=0) ... FAIL
+  test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='funds', value=99) ... FAIL
+test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) ... FAIL
+test_requires_named_post_call_arrival_and_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_requires_named_post_call_arrival_and_time) ... ok
+test_work_forecast_rejects_another_resident_transit_and_early_call (test_emulator_ai_agenda.AgendaEvidenceTest.test_work_forecast_rejects_another_resident_transit_and_early_call) ... FAIL
+
+======================================================================
+FAIL: test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) (key='passed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 60, in test_false_native_pass_and_provenance_corruption
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) (key='verified_packaged_commit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 67, in test_false_native_pass_and_provenance_corruption
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) (key='installed_apk_sha256')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 67, in test_false_native_pass_and_provenance_corruption
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) (key='roomCell')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 52, in test_meetup_charge_requires_preserved_topic_and_one_completion
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) (key='contacts')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 52, in test_meetup_charge_requires_preserved_topic_and_one_completion
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='contacts', value='28377585,44,2,1,760,6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 31, in test_phone_requires_full_typed_state_memory_and_start_time
+    with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='contacts', value='28377585,44,2,1,790,5')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 31, in test_phone_requires_full_typed_state_memory_and_start_time
+    with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='crowdMotion', value=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 31, in test_phone_requires_full_typed_state_memory_and_start_time
+    with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) (key='funds', value=99)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 31, in test_phone_requires_full_typed_state_memory_and_start_time
+    with self.subTest(key=key, value=value), self.assertRaises(AssertionError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 34, in test_phone_requires_full_typed_state_memory_and_start_time
+    with self.assertRaises(AssertionError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_work_forecast_rejects_another_resident_transit_and_early_call (test_emulator_ai_agenda.AgendaEvidenceTest.test_work_forecast_rejects_another_resident_transit_and_early_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 20, in test_work_forecast_rejects_another_resident_transit_and_early_call
+    with self.assertRaises(AssertionError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+FAILED (failures=11)

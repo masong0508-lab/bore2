@@ -1,0 +1,5 @@
+ResidentAgendaText: named routines, phase changes, dates, private locations and unavailable forecasts PASS
+ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS
+LocalResidents floor, menu, adjacency and priority checks passed
+HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+Venue attendance: uncapped admission, meetup reservation and shared activity rewards PASS

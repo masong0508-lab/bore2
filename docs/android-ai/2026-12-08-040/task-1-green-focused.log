@@ -1,0 +1,4 @@
+ResidentAgenda interval coverage: 241920 minutes
+ResidentAgenda: exact intervals, settled changes, clock bounds, phone budget and grid meetups PASS
+MeetupInterval schedule reads: 61 -> 1
+MeetupInterval: saved offers, callback order, minute gaps and malformed hints PASS

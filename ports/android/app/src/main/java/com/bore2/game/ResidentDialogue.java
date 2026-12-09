@@ -17,19 +17,33 @@ final class ResidentDialogue {
     private static final String[] DETAIL={"It's been good to catch up.","A memorable melody matters more to me than a flashy production.","Somewhere with trees and room to breathe is ideal.","I like a recipe that uses a few fresh ingredients well.","Something that rewards curiosity without wasting your time.","Characters who feel like real people make the difference."};
     private final int trait,favorite,affinity,phase,last;
     private final boolean phone;
-    private final String place,homePlan;
+    private final String place,homePlan,nextPlan;
     ResidentDialogue(int trait,int favorite,int affinity,int phase,String place,int last,boolean phone){
         this(trait,favorite,affinity,phase,place,last,phone,null);
     }
     ResidentDialogue(int trait,int favorite,int affinity,int phase,String place,int last,boolean phone,String homePlan){
+        this(trait,favorite,affinity,phase,place,last,phone,homePlan,null);
+    }
+    ResidentDialogue(int trait,int favorite,int affinity,int phase,String place,int last,boolean phone,String homePlan,String nextPlan){
         this.trait=trait;this.favorite=favorite;this.affinity=affinity;this.phase=phase;this.last=last;this.phone=phone;
         this.place=place==null||place.trim().isEmpty()?"here":place;
         this.homePlan=phase==ResidentSchedule.HOME&&homePlan!=null?homePlan.trim():"";
+        this.nextPlan=nextPlan==null?"":nextPlan.trim();
     }
     private String activity(){switch(phase){case 0:return "I'm at home."+(homePlan.isEmpty()?"":" "+homePlan);case 1:return "I'm at work at "+place+".";case 2:return "I'm having lunch at "+place+".";case 3:return "I'm enjoying some free time at "+place+".";case 4:return "I'm trying to get some rest.";case 5:return "I'm on my way somewhere.";default:return "I'm glad you checked in.";}}
     String greeting(){String s=phone?"Thanks for calling. It's nice to hear you on the phone.":affinity>=30?"Good to see you again!":trait==1||trait==8?"Hello. What is it?":"Hi there!";if(last>=1&&last<=5&&affinity>=3)s+=" I remember talking about "+SUBJECT[last]+" with you.";return s+" "+activity();}
     String reply(int topic){if(topic==6)return activity();if(topic<0||topic>=6)return "What would you like to discuss?";String line=topic==favorite?INTEREST[topic]:CASUAL[topic];if(trait==1||trait==8)line="To be honest, "+Character.toLowerCase(line.charAt(0))+line.substring(1);return line;}
     String[] followUps(int topic){return FOLLOW[topic>=0&&topic<FOLLOW.length?topic:0].clone();}
-    String close(int topic,int reaction){if(reaction==1){if(topic==6)return !homePlan.isEmpty()?homePlan:phase==1?"I'll finish my work first, then see what the evening brings.":phase==2?"I'll see how I feel after lunch.":phase==5?"I'll be able to talk more when I arrive.":"I haven't made a definite plan yet.";return DETAIL[topic>=0&&topic<DETAIL.length?topic:0];}if(reaction==2)return "Fair enough. We don't have to agree on everything. Take care!";return topic==6?"Thanks. I appreciate you asking.":"I'm glad we could share that. Talk again soon!";}
+    String close(int topic,int reaction){if(reaction==1){if(topic==6)return dayPlan();return DETAIL[topic>=0&&topic<DETAIL.length?topic:0];}if(reaction==2)return "Fair enough. We don't have to agree on everything. Take care!";return topic==6?"Thanks. I appreciate you asking.":"I'm glad we could share that. Talk again soon!";}
+    private String dayPlan(){
+        if(!homePlan.isEmpty())return homePlan;
+        if(!nextPlan.isEmpty())return nextPlan;
+        return switch(phase){
+            case ResidentSchedule.WORK -> "I'll finish my work first, then see what the evening brings.";
+            case ResidentSchedule.LUNCH -> "I'll see how I feel after lunch.";
+            case ResidentSchedule.COMMUTE -> "I'll be able to talk more when I arrive.";
+            default -> "I haven't made a definite plan yet.";
+        };
+    }
     static int adjustGain(int base,int reaction){if(base<=0||reaction<0||reaction>2)return base;return Math.max(1,base+(reaction==0?2:reaction==2?-2:0));}
 }

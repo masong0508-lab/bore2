@@ -56,7 +56,8 @@ def fixture(output):
                 CPP / "world_bridge.c", ROOT / "src/bigmap.c", ROOT / "ports/android/app/build.gradle"]
     relevant += [JAVA / "com/bore2/game" / (name + ".java") for name in
                  ("ResidentSchedule", "NeighborhoodMotion", "Household", "HomeCare", "HomeRoutine", "HomeRoutineView", "IndoorCrowd", "IndoorPose",
-                  "MobileContacts", "ResidentDialogue", "LifeRules", "BuildingPlan", "InteriorPlan", "VenueRules",
+                  "ResidentAgenda", "ResidentAgendaText", "MobileContacts", "ContactReadiness", "MeetupPlan",
+                  "ResidentDialogue", "LifeRules", "BuildingPlan", "InteriorPlan", "VenueRules",
                   "MainActivity", "InteriorView", "LocalResidents")]
     selected["source_sha256"] = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in relevant}
     selected["tested_sources_modified"] = bool(subprocess.check_output(

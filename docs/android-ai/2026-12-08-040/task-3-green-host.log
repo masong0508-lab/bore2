@@ -1,0 +1,223 @@
+Verify connected trail masks and generated world boundaries
+trail plan: 16384 connected layouts and matching shared boundaries PASS
+rural farms: 134 consistent barn footprints and gate orientations
+generated trails: 9926 trail blocks, 14703 matching edges, 14 sampled summit lookouts
+Verify continuous terrain, flat lot pads and sculpt falloff
+landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS
+Verify indexed highway lookup against the original linear scan
+Road index: 255126 equivalent queries, 1910965 indexed comparisons vs 31264171 linear comparisons
+Verify indexed settlement lookup and original ID tie priority
+Settlement index: 248190 exact queries, 2332630 indexed comparisons vs 13701254 linear comparisons
+Verify window bounds and tile encoding
+Android map bounds, capacities and tile protocol passed
+Exercise actual BORE 2 world generator through Android bridge
+Android native storey count: 171 multi-storey lots PASS
+Android commercial footprint/door alignment: 336 venues PASS\nAndroid outdoor collision mask: native buildings, water and bounded window PASS
+Android bridge: 257 generated residential footprints and 610 nonhomes checked\nAndroid bridge: actual v8 map, stable seed and native weekday/weekend venues
+Generated terrain foundations, shared seams and reversible sculpt: PASS
+Test roof footprint union and exact geometry edges
+Footprint union, shared edges and roof corner heights passed
+Test shared landscape plans and local resident preferences
+Shared landscape plans, orientation, recognizable venues and resident preferences PASS
+Test exact street, river and mega-plaza surface routing
+Android terrain: one owner for road, bridge, pool, path and terrain cells
+Test generated 3D scene geometry and bounds
+seed 1234: 106050 vertices, 8808 vertical triangles, height 0.39..12.58
+terrain samples 26569; shared boundary hits 2672; reused height lookups 34712; unique roof corners 8722; generator hill reads 144
+seed 9821: 131778 vertices, 10100 vertical triangles, height 0.82..13.61
+terrain samples 26569; shared boundary hits 2672; reused height lookups 39193; unique roof corners 9850; generator hill reads 144
+seed 34567: 117432 vertices, 8480 vertical triangles, height 2.54..14.98
+terrain samples 26569; shared boundary hits 2672; reused height lookups 35070; unique roof corners 8814; generator hill reads 144
+Verified packed skyline shape against 60 actual generated L homes
+Generation 8 block 497,427: 8 physical trees retain identity and ground height after recentering
+Generation 8 block 493,434: 3 physical trees retain identity and ground height after recentering
+Generation 9 block 497,427: 8 physical trees retain identity and ground height after recentering
+Generation 9 block 493,434: 3 physical trees retain identity and ground height after recentering
+Native 3D mesh: deterministic, bounded, finite, volumetric
+Test world-edge scene origins and walking masks
+Generation 8 boundary 0,512: native mesh and walk mask share origin 1,512; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 1023,512: native mesh and walk mask share origin 1022,512; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 512,0: native mesh and walk mask share origin 512,1; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 512,1023: native mesh and walk mask share origin 512,1022; 27 ocean blocks pad the bounded scene
+Generation 8 boundary 0,0: native mesh and walk mask share origin 1,1; 45 ocean blocks pad the bounded scene
+Generation 8 boundary 1023,0: native mesh and walk mask share origin 1022,1; 45 ocean blocks pad the bounded scene
+Generation 8 boundary 0,1023: native mesh and walk mask share origin 1,1022; 45 ocean blocks pad the bounded scene
+Generation 8 boundary 1023,1023: native mesh and walk mask share origin 1022,1022; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 0,512: native mesh and walk mask share origin 1,512; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 1023,512: native mesh and walk mask share origin 1022,512; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 512,0: native mesh and walk mask share origin 512,1; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 512,1023: native mesh and walk mask share origin 512,1022; 27 ocean blocks pad the bounded scene
+Generation 9 boundary 0,0: native mesh and walk mask share origin 1,1; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 1023,0: native mesh and walk mask share origin 1022,1; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 0,1023: native mesh and walk mask share origin 1,1022; 45 ocean blocks pad the bounded scene
+Generation 9 boundary 1023,1023: native mesh and walk mask share origin 1022,1022; 45 ocean blocks pad the bounded scene
+Native scene boundary coordinates, mask/ground agreement and ocean padding PASS
+Verify mobile life rules and resident geometry (JDK only)
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Android life rules and calendar venue search PASS
+Life pacing: walk fractions, bounded waits, calendar arrival projections and activity confirmation PASS
+LifeBackupTest passed
+LifeRestoreTest PASS 10 transaction checks
+Android actor footing and geometry PASS
+Avatar style: stable appearance, validated persistence, name handling PASS
+Avatar mesh: detailed and low-LOD bodies, four joint groups, outfits and hair PASS
+Android contact budgets, remembered interests and shared activity rewards PASS
+ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS
+MeetupPlan: actual schedule, 60-minute availability, arrival window, travel, save validation PASS
+MeetupAvailability: shared conversation budget, eligible arrival, stale plans and save compatibility PASS
+MeetupInterval schedule reads: 61 -> 1
+MeetupInterval: saved offers, callback order, minute gaps and malformed hints PASS
+Household: eligibility, capacity, identity, bounded rent, saved residence and move-out PASS
+Home supplies: shop eligibility, atomic inventory, meal portions, functional upgrades, save and move-out PASS
+HomeCare: clock chunk invariance, chores only at home, needs, comfort, bounds and save identity PASS
+HomeCarePriority: urgent recovery before ordinary hunger PASS
+HomeRoutine: 1286 urgent choices, trait effects, stable goals, clock and legacy-save checks PASS
+HomeRoutineView: 32 furnishing arrivals and partitioned-home kitchen arrival PASS
+Career: wage preview, employer identity, promotion, daily limit, shift opening and restore PASS
+Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS
+Interior plans: 75 deterministic layouts, exact footprints, collision-safe walking and reachable furniture PASS
+IndoorCrowd: stable roster, priority admission and rollback, reserved waypoints, protected routes and adjacency PASS
+IndoorTransit: straight/turn, four-edge bound, blockers, rollback, path geometry and arrival PASS
+IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209
+IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS
+IndoorRoutine: wall detour, changed destination, stable arrivals, 30 safe multi-resident steps and blocked-goal handling PASS
+IndoorPose: 1230 bounded poses, action mapping, arrival gating, distinct animations and direction PASS
+BuildingPlan: 756 building layouts, aligned stairs, all stations reachable, restore bounds PASS
+HomeDecor: safe relocation, passage/door/stair protection, room themes, save/reload, reset and corrupt save recovery PASS
+Venue rules and 456 furnished plans PASS
+LocalResidents floor, menu, adjacency and priority checks passed
+Venue attendance: uncapped admission, meetup reservation and shared activity rewards PASS
+Outdoor routes: cardinal paths, safe spawn, slope costs and fastest-time detours PASS
+Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS
+ResidentSchedule cache: 4048040 exact checks, digest 4c64968b07f2866d PASS
+ResidentAgenda interval coverage: 241920 minutes
+ResidentAgenda: exact intervals, settled changes, clock bounds, phone budget and grid meetups PASS
+ResidentAgendaText: named routines, phase changes, dates, private locations and unavailable forecasts PASS
+NeighborhoodMotion: commute, bounded animation, day/night PASS
+GroundIndex: exact heights and fine/coarse fallback; candidates 47357 vs 126399
+RayIndex: exact hit equivalence, roof/wall/edge/fallback; candidate triangles 446688 of 27799200
+PreparedScene: immutable ownership, replacement, cancellation and scan fallback PASS
+CameraCache: 1 calculation for 601 stationary frames; motion, rotation and invalidation PASS
+SceneCoverage: 200000 foreground configurations, physical-eye/fog continuity through +/-18 and +/-36 rebases, fully faded streaming strips and deferred follow activation PASS
+Neighborhood boundaries: 64 native routes / 3392 steps retain world tiles, terrain heights and stable follow coverage PASS
+Map radius, walking origin and overview separation PASS
+Keep residents visible during native scene swaps
+First rebase frame resident draw count=1; queued ready callbacks=1
+Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS
+Verify interrupted indoor movement with the production view
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Indoor continuity PASS: identity-bound hits, stable roster, exact pause/resume, landing admission and deferred actions on generated rooms
+Verify native continuity trace parsing
+test_captured_api30_epoch_output (test_emulator_ai_continuity.ContinuityLogTest.test_captured_api30_epoch_output) ... ok
+test_epoch_output_without_padding (test_emulator_ai_continuity.ContinuityLogTest.test_epoch_output_without_padding) ... ok
+test_stale_foreign_and_malformed_lines (test_emulator_ai_continuity.ContinuityLogTest.test_stale_foreign_and_malformed_lines) ... ok
+test_action_cannot_fit_or_calibration_is_inconsistent (test_emulator_ai_continuity.QueueTapPlanTest.test_action_cannot_fit_or_calibration_is_inconsistent) ... ok
+test_actual_touch_and_dialog_have_different_latency (test_emulator_ai_continuity.QueueTapPlanTest.test_actual_touch_and_dialog_have_different_latency) ... ok
+test_earlier_calibration_and_different_start (test_emulator_ai_continuity.QueueTapPlanTest.test_earlier_calibration_and_different_start) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+Verify venue fixtures and native roster evidence parsing
+test_exact_paid_and_refusal_saves (test_emulator_ai_venue.ActivityEvidenceTest.test_exact_paid_and_refusal_saves) ... ok
+test_rejects_baseline_and_partial_attendance (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_baseline_and_partial_attendance) ... ok
+test_rejects_same_block_commuter_and_changed_topic (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_same_block_commuter_and_changed_topic) ... ok
+test_requires_full_typed_save (test_emulator_ai_venue.ActivityEvidenceTest.test_requires_full_typed_save) ... ok
+test_tasting_requires_free_guest_explanation (test_emulator_ai_venue.ActivityEvidenceTest.test_tasting_requires_free_guest_explanation) ... ok
+test_captured_recreation_moves_both_incumbents (test_emulator_ai_venue.CafeEvidenceTest.test_captured_recreation_moves_both_incumbents) ... ok
+test_expected_deltas_keep_incumbents (test_emulator_ai_venue.CafeEvidenceTest.test_expected_deltas_keep_incumbents) ... ok
+test_rejects_wrong_new_admission_and_blocked_cell (test_emulator_ai_venue.CafeEvidenceTest.test_rejects_wrong_new_admission_and_blocked_cell) ... ok
+test_duplicate_outdoor_button_is_ignored (test_emulator_ai_venue.NativeGateTest.test_duplicate_outdoor_button_is_ignored) ... ok
+test_provenance_requires_real_match_and_clean_sources (test_emulator_ai_venue.NativeGateTest.test_provenance_requires_real_match_and_clean_sources) ... ok
+test_overflow_dialog_requires_named_worker_and_walkable_adjacency (test_emulator_ai_venue.OverflowEvidenceTest.test_overflow_dialog_requires_named_worker_and_walkable_adjacency) ... ok
+test_overflow_menu_has_exact_eight_rows (test_emulator_ai_venue.OverflowEvidenceTest.test_overflow_menu_has_exact_eight_rows) ... ok
+test_rejects_actual_capped_reconciliation (test_emulator_ai_venue.OverflowEvidenceTest.test_rejects_actual_capped_reconciliation) ... ok
+test_api30_padded_and_marker_scoped_rows (test_emulator_ai_venue.RosterLogTest.test_api30_padded_and_marker_scoped_rows) ... ok
+test_complete_marker_cannot_double_as_start (test_emulator_ai_venue.RosterLogTest.test_complete_marker_cannot_double_as_start) ... ok
+test_rejects_incomplete_snapshots_and_invented_duplicates (test_emulator_ai_venue.RosterLogTest.test_rejects_incomplete_snapshots_and_invented_duplicates) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.010s
+
+OK
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Host venue fixture validated. Installed APK not exercised. /tmp/bore-android40-task3-gates.pshv5gmw/bore-venue-fixture
+Verify generated contact agendas and native evidence checks
+test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) ... ok
+test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) ... ok
+test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) ... ok
+test_requires_named_post_call_arrival_and_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_requires_named_post_call_arrival_and_time) ... ok
+test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) ... ok
+test_work_forecast_rejects_another_resident_transit_and_early_call (test_emulator_ai_agenda.AgendaEvidenceTest.test_work_forecast_rejects_another_resident_transit_and_early_call) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Host agenda fixture validated. Installed APK not exercised. /tmp/bore-android40-task3-gates.pshv5gmw/bore-agenda-fixture
+Test score playback, audio focus, library IDs and safe renderer failure
+warning: [options] system modules path not set in conjunction with -source 17
+ports/android/test/SequencedMusicTest.java:294: warning: [deprecation] getId() in Thread has been deprecated
+        long thread = Thread.currentThread().getId(), before = bean.getThreadAllocatedBytes(thread);
+                                            ^
+2 warnings
+BDM2 render allocation PASS: 256000 frames, zero allocated bytes
+Android sequenced music PASS (99 checks)
+Music library: original IDs, public import, all74 archive tracks and wraparound PASS
+Renderer failure: one UI fallback, completed window draws, current first-frame deadlines and GL-thread isolation PASS
+Audio focus recovery: 79 lifecycle and finite-budget checks PASS
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/zipfile/__init__.py:1650: UserWarning: Duplicate name: 'assets/dsmusic.bin'
+  return self._open_to_write(zinfo, force_zip64=force_zip64)
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.002s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK
+test_audio_requires_actual_playback_head_movement (test_emulator_compat.CompatibilityEvidenceTest.test_audio_requires_actual_playback_head_movement) ... ok
+test_auxv_measures_both_process_word_sizes (test_emulator_compat.CompatibilityEvidenceTest.test_auxv_measures_both_process_word_sizes) ... ok
+test_auxv_rejects_incomplete_or_ambiguous_data (test_emulator_compat.CompatibilityEvidenceTest.test_auxv_rejects_incomplete_or_ambiguous_data) ... ok
+test_background_rejects_an_extra_progress_report (test_emulator_compat.CompatibilityEvidenceTest.test_background_rejects_an_extra_progress_report) ... ok
+test_complete_log_keeps_initial_track_load_before_resumed_progress (test_emulator_compat.CompatibilityEvidenceTest.test_complete_log_keeps_initial_track_load_before_resumed_progress) ... ok
+test_fresh_ui_connection_log_records_the_failed_observation (test_emulator_compat.CompatibilityEvidenceTest.test_fresh_ui_connection_log_records_the_failed_observation) ... ok
+test_initial_orbit_baseline_waits_for_navigation_insets (test_emulator_compat.CompatibilityEvidenceTest.test_initial_orbit_baseline_waits_for_navigation_insets) ... ok
+test_late_successful_ui_read_cannot_satisfy_stability (test_emulator_compat.CompatibilityEvidenceTest.test_late_successful_ui_read_cannot_satisfy_stability) ... ok
+test_launcher_anr_is_recoverable_without_hiding_game_anr (test_emulator_compat.CompatibilityEvidenceTest.test_launcher_anr_is_recoverable_without_hiding_game_anr) ... ok
+test_lost_ready_view_resets_the_settling_interval (test_emulator_compat.CompatibilityEvidenceTest.test_lost_ready_view_resets_the_settling_interval) ... ok
+test_measured_platform_must_match_expected (test_emulator_compat.CompatibilityEvidenceTest.test_measured_platform_must_match_expected) ... ok
+test_missing_getconf_never_substitutes_a_page_size (test_emulator_compat.CompatibilityEvidenceTest.test_missing_getconf_never_substitutes_a_page_size) ... ok
+test_missing_getconf_uses_measured_kernel_auxv (test_emulator_compat.CompatibilityEvidenceTest.test_missing_getconf_uses_measured_kernel_auxv) ... ok
+test_old_and_new_focus_platforms (test_emulator_compat.CompatibilityEvidenceTest.test_old_and_new_focus_platforms) ... ok
+test_only_bore_runtime_fatals_fail_audio_or_renderer_checks (test_emulator_compat.CompatibilityEvidenceTest.test_only_bore_runtime_fatals_fail_audio_or_renderer_checks) ... ok
+test_only_exact_ui_dump_connection_failure_is_recoverable (test_emulator_compat.CompatibilityEvidenceTest.test_only_exact_ui_dump_connection_failure_is_recoverable) ... ok
+test_page_measurement_prefers_getconf (test_emulator_compat.CompatibilityEvidenceTest.test_page_measurement_prefers_getconf) ... ok
+test_page_size_is_measured_without_an_assumed_value (test_emulator_compat.CompatibilityEvidenceTest.test_page_size_is_measured_without_an_assumed_value) ... ok
+test_persistent_ui_connection_failure_still_exhausts_the_deadline (test_emulator_compat.CompatibilityEvidenceTest.test_persistent_ui_connection_failure_still_exhausts_the_deadline) ... ok
+test_pid_from_api24_and_current_ps (test_emulator_compat.CompatibilityEvidenceTest.test_pid_from_api24_and_current_ps) ... ok
+test_resumed_head_can_reset_before_new_advancing_pair (test_emulator_compat.CompatibilityEvidenceTest.test_resumed_head_can_reset_before_new_advancing_pair) ... ok
+test_stability_requires_the_whole_viewport_bounds (test_emulator_compat.CompatibilityEvidenceTest.test_stability_requires_the_whole_viewport_bounds) ... ok
+test_ui_connection_failure_restarts_the_whole_stability_interval (test_emulator_compat.CompatibilityEvidenceTest.test_ui_connection_failure_restarts_the_whole_stability_interval) ... ok
+test_unrelated_view_error_is_not_retried (test_emulator_compat.CompatibilityEvidenceTest.test_unrelated_view_error_is_not_retried) ... ok
+test_unstable_viewport_fails_with_a_bounded_wait (test_emulator_compat.CompatibilityEvidenceTest.test_unstable_viewport_fails_with_a_bounded_wait) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.018s
+
+OK
+................
+----------------------------------------------------------------------
+Ran 16 tests in 0.151s
+
+OK

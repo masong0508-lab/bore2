@@ -186,11 +186,14 @@ def restore_preview():
         assert value in preview, preview
 
 
-def read_preferences(name):
+def read_preferences(name, *, allowed_tags=None):
     raw = adb("exec-out", "run-as", PACKAGE, "cat", f"shared_prefs/{name}.xml")
+    fields = ET.fromstring(raw)
+    if allowed_tags is not None:
+        assert all(node.tag in allowed_tags for node in fields), [(node.get("name"), node.tag) for node in fields]
     converters = {"boolean": lambda s: s == "true", "int": int, "long": int, "float": float}
     return {node.get("name"): (node.text or "") if node.tag == "string"
-            else converters[node.tag](node.get("value")) for node in ET.fromstring(raw)}
+            else converters[node.tag](node.get("value")) for node in fields}
 
 
 def write_device_file(data, *command):

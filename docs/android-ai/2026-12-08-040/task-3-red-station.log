@@ -1,0 +1,71 @@
+test_false_native_pass_and_provenance_corruption (test_emulator_ai_agenda.AgendaEvidenceTest.test_false_native_pass_and_provenance_corruption) ... ok
+test_meetup_charge_requires_preserved_topic_and_one_completion (test_emulator_ai_agenda.AgendaEvidenceTest.test_meetup_charge_requires_preserved_topic_and_one_completion) ... ok
+test_phone_requires_full_typed_state_memory_and_start_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_phone_requires_full_typed_state_memory_and_start_time) ... ok
+test_requires_named_post_call_arrival_and_time (test_emulator_ai_agenda.AgendaEvidenceTest.test_requires_named_post_call_arrival_and_time) ... ok
+test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) ... 
+  test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='roomCell') ... FAIL
+  test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='minute') ... FAIL
+  test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='roomFloor') ... FAIL
+  test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='contacts') ... FAIL
+  test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='meetupsDone') ... FAIL
+  test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='energy') ... FAIL
+test_work_forecast_rejects_another_resident_transit_and_early_call (test_emulator_ai_agenda.AgendaEvidenceTest.test_work_forecast_rejects_another_resident_transit_and_early_call) ... ok
+
+======================================================================
+FAIL: test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='roomCell')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 54, in test_station_entry_rejects_shortcuts_and_premature_charges
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='minute')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 54, in test_station_entry_rejects_shortcuts_and_premature_charges
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='roomFloor')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 54, in test_station_entry_rejects_shortcuts_and_premature_charges
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='contacts')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 54, in test_station_entry_rejects_shortcuts_and_premature_charges
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='meetupsDone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 54, in test_station_entry_rejects_shortcuts_and_premature_charges
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+======================================================================
+FAIL: test_station_entry_rejects_shortcuts_and_premature_charges (test_emulator_ai_agenda.AgendaEvidenceTest.test_station_entry_rejects_shortcuts_and_premature_charges) (key='energy')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/test_emulator_ai_agenda.py", line 54, in test_station_entry_rejects_shortcuts_and_premature_charges
+    with self.subTest(key=key), self.assertRaises(AssertionError):
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: AssertionError not raised
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+FAILED (failures=6)

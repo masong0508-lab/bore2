@@ -13,8 +13,8 @@ import java.util.stream.IntStream;
 public final class VenueFixture {
     private static final int RADIUS = 10;
 
-    private record Venue(int x, int y, int[] tiles, int[] raw, BuildingPlan building,
-                         ResidentSchedule.Grid grid) {
+    record Venue(int x, int y, int[] tiles, int[] raw, BuildingPlan building,
+                 ResidentSchedule.Grid grid) {
         ArrayList<ResidentSchedule.Entry> present(int seed, int day, int minute) {
             return grid.snapshot(seed, x, y, 0, day, minute, -1, -1);
         }
@@ -26,7 +26,7 @@ public final class VenueFixture {
         return row;
     }
 
-    private static Venue readVenue(Scanner input, int seed) {
+    static Venue readVenue(Scanner input, int seed) {
         int x = input.nextInt(), y = input.nextInt(), levels = input.nextInt();
         int[] tiles = ints(input, (2 * RADIUS + 1) * (2 * RADIUS + 1));
         int[] raw = ints(input, InteriorPlan.N + 3);
@@ -36,7 +36,7 @@ public final class VenueFixture {
         return new Venue(x, y, tiles, raw, building, grid);
     }
 
-    private static int[][] stations(InteriorPlan floor) {
+    static int[][] stations(InteriorPlan floor) {
         int[][] cells = new int[floor.actionCount()][4];
         for (int slot = 0; slot < cells.length; slot++) {
             for (int direction = 0; direction < 4; direction++) {
@@ -57,7 +57,7 @@ public final class VenueFixture {
             Arrays.toString(objects), Arrays.toString(actions), Arrays.deepToString(stations(floor)));
     }
 
-    private static String service(InteriorPlan floor, int slot, int[] route) {
+    static String service(InteriorPlan floor, int slot, int[] route) {
         if (slot < 0 || route == null) throw new IllegalStateException("Missing generated station route");
         return String.format(Locale.ROOT, "{\"object\":%d,\"use_cells\":%s,\"route\":%s}",
             floor.objects[slot], Arrays.toString(stations(floor)[slot]), Arrays.toString(route));
@@ -77,7 +77,7 @@ public final class VenueFixture {
         return entries.stream().mapToInt(entry -> entry.home).toArray();
     }
 
-    private static IndoorCrowd crowd(Venue venue, int player, int[] people) {
+    static IndoorCrowd crowd(Venue venue, int player, int[] people) {
         InteriorPlan floor = venue.building.floor(0);
         int preferred = floor.objects[floor.slotFor(VenueRules.MEET)];
         boolean[] walkable = new boolean[InteriorPlan.N];
@@ -120,8 +120,8 @@ public final class VenueFixture {
         InteriorPlan floor = venue.building.floor(0);
         int seat = floor.slotFor(VenueRules.WAIT);
         int place = LifeRules.pack(venue.x, venue.y);
-        LocalResidents beforeFloor = LocalResidents.select(venue.present(seed, 0, 486), place, -1, venue.building, 0);
-        LocalResidents afterFloor = LocalResidents.select(venue.present(seed, 0, 546), place, -1, venue.building, 0);
+        LocalResidents beforeFloor = LocalResidents.select(venue.present(seed, 0, 486), place, null, 0, 486, venue.building, 0);
+        LocalResidents afterFloor = LocalResidents.select(venue.present(seed, 0, 546), place, null, 0, 546, venue.building, 0);
         int[] before = ids(beforeFloor.entries()), after = ids(afterFloor.entries());
         IndoorCrowd people = crowd(venue, player, before);
         String startingSeats = seats(people);

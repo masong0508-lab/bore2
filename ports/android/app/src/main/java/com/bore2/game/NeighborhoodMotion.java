@@ -13,6 +13,10 @@ final class NeighborhoodMotion {
     static int distance(int a,int b){return Math.abs(x(a)-x(b))+Math.abs(y(a)-y(b));}
     private static boolean inside(int x,int y){return x>=0&&y>=0&&x<1024&&y<1024;}
     static int boundary(int minute){int b=0;for(int t:BOUNDARIES){if(t>minute)break;b=t;}return b;}
+    static int nextBoundary(int minute){
+        for(int boundary:BOUNDARIES)if(boundary>minute)return boundary;
+        return 1440;
+    }
     static int[] route(IntBinaryOperator lot,int home,int from,int to){
         int hx=x(home),hy=y(home);
         if(!inside(hx,hy)||!inside(x(from),y(from))||!inside(x(to),y(to))||distance(home,from)>REACH||distance(home,to)>REACH||lot.applyAsInt(x(from),y(from))<0||lot.applyAsInt(x(to),y(to))<0)return null;

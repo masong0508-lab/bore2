@@ -1,0 +1,2 @@
+require extra capture: expected rejection FAILED (failures=1)
+omit required call-reloaded: expected rejection FAILED (failures=1)

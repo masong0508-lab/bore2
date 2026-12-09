@@ -1,0 +1,176 @@
+warning: [options] system modules path not set in conjunction with -source 17
+ports/android/test/ResidentAgendaTest.java:62: error: package ResidentAgenda does not exist
+    private static void point(ResidentAgenda.Point point,int day,int minute,int phase,int location){
+                                            ^
+ports/android/test/ResidentAgendaTest.java:34: error: cannot find symbol
+                    ResidentAgenda agenda=new ResidentAgenda(grid,seed,identity,residence,DAY,weekday);
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:34: error: cannot find symbol
+                    ResidentAgenda agenda=new ResidentAgenda(grid,seed,identity,residence,DAY,weekday);
+                                              ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:40: error: cannot find symbol
+                        check(until==grid.stableUntil(from,entry),"agenda uses the grid's certification");
+                                         ^
+  symbol:   method stableUntil(int,Entry)
+  location: variable grid of type Grid
+ports/android/test/ResidentAgendaTest.java:54: error: cannot find symbol
+        check(NeighborhoodMotion.nextBoundary(419)==420&&NeighborhoodMotion.nextBoundary(420)==480
+                                ^
+  symbol:   method nextBoundary(int)
+  location: class NeighborhoodMotion
+ports/android/test/ResidentAgendaTest.java:54: error: cannot find symbol
+        check(NeighborhoodMotion.nextBoundary(419)==420&&NeighborhoodMotion.nextBoundary(420)==480
+                                                                           ^
+  symbol:   method nextBoundary(int)
+  location: class NeighborhoodMotion
+ports/android/test/ResidentAgendaTest.java:55: error: cannot find symbol
+                &&NeighborhoodMotion.nextBoundary(1439)==1440,"nominal boundaries strictly advance through day end");
+                                    ^
+  symbol:   method nextBoundary(int)
+  location: class NeighborhoodMotion
+ports/android/test/ResidentAgendaTest.java:56: error: cannot find symbol
+        ResidentAgenda agenda=new ResidentAgenda(cafeGrid(true),SEED,HOME,HOME,DAY,0);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:56: error: cannot find symbol
+        ResidentAgenda agenda=new ResidentAgenda(cafeGrid(true),SEED,HOME,HOME,DAY,0);
+                                  ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:70: error: cannot find symbol
+        ResidentAgenda monday=new ResidentAgenda(grid,SEED,HOME,HOME,DAY,0);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:70: error: cannot find symbol
+        ResidentAgenda monday=new ResidentAgenda(grid,SEED,HOME,HOME,DAY,0);
+                                  ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:77: error: cannot find symbol
+        ResidentAgenda sunday=new ResidentAgenda(grid,SEED,HOME,HOME,DAY,6);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:77: error: cannot find symbol
+        ResidentAgenda sunday=new ResidentAgenda(grid,SEED,HOME,HOME,DAY,6);
+                                  ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:84: error: cannot find symbol
+        ResidentAgenda isolated=new ResidentAgenda(cafeGrid(false),SEED,HOME,HOME,DAY,0);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:84: error: cannot find symbol
+        ResidentAgenda isolated=new ResidentAgenda(cafeGrid(false),SEED,HOME,HOME,DAY,0);
+                                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:90: error: cannot find symbol
+        for(ResidentAgenda unavailable:new ResidentAgenda[]{
+                                           ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:91: error: cannot find symbol
+                new ResidentAgenda(null,SEED,HOME,HOME,DAY,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:92: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,-1,HOME,DAY,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:93: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,ResidentSchedule.pack(1024,0),HOME,DAY,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:94: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,ResidentSchedule.pack(0,1024),DAY,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:95: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,CAFE,DAY,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:96: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,ResidentSchedule.pack(200,200),DAY,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:97: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,HOME,-1,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:98: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,HOME,LAST_DAY+1,0),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:99: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,HOME,DAY,-1),
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:100: error: cannot find symbol
+                new ResidentAgenda(grid,SEED,HOME,HOME,DAY,7)}){
+                    ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:90: error: cannot find symbol
+        for(ResidentAgenda unavailable:new ResidentAgenda[]{
+            ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:106: error: cannot find symbol
+        ResidentAgenda agenda=new ResidentAgenda(grid,SEED,HOME,HOME,DAY,0);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:106: error: cannot find symbol
+        ResidentAgenda agenda=new ResidentAgenda(grid,SEED,HOME,HOME,DAY,0);
+                                  ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:115: error: cannot find symbol
+        ResidentAgenda last=new ResidentAgenda(grid,SEED,HOME,HOME,LAST_DAY,0);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:115: error: cannot find symbol
+        ResidentAgenda last=new ResidentAgenda(grid,SEED,HOME,HOME,LAST_DAY,0);
+                                ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:134: error: cannot find symbol
+        ResidentAgenda agenda=new ResidentAgenda(cafeGrid(true),SEED,HOME,HOME,DAY,0);
+        ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:134: error: cannot find symbol
+        ResidentAgenda agenda=new ResidentAgenda(cafeGrid(true),SEED,HOME,HOME,DAY,0);
+                                  ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:169: error: cannot find symbol
+                ResidentAgenda agenda=new ResidentAgenda(grid,seed,home,fixture.homes[0],DAY,weekday);
+                ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+ports/android/test/ResidentAgendaTest.java:169: error: cannot find symbol
+                ResidentAgenda agenda=new ResidentAgenda(grid,seed,home,fixture.homes[0],DAY,weekday);
+                                          ^
+  symbol:   class ResidentAgenda
+  location: class ResidentAgendaTest
+35 errors
+1 warning

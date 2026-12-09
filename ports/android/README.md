@@ -1,10 +1,18 @@
-# BORE 2 Android — venue continuity (0.39)
+# BORE 2 Android — resident agendas (0.40)
+
+**Contacts** shows a resident's current routine and the time and place of their next settled routine today or tomorrow. For a commuter, that means their arrival. Contacts outside your household also show the next possible phone call based on the resident's routine and your conversation budget. Calls require being at home with enough energy. Opening or dismissing the contact details leaves the saved game as it was.
+
+In a conversation, **How is your day? → What are you doing after this?** reflects the resident's plans after the 30-minute conversation. A roommate's current household intention takes priority. Forecasts use existing routines, so they describe the resident's movements only through tomorrow.
+
+For a ready appointment at a venue with a **Meet locals** station, **Contacts → Talk here** takes you to the station and puts the available appointment contact first in **People here**. A resident who is working keeps their usual floor and role. Meetup search checks the same travel, conversation and availability rules and can skip minutes within known schedule intervals.
+
+## Previous update — venue continuity (0.39)
 
 Free guests can join a shared activity when their schedule places them at the venue at both ends of the session. A hotel guest on the dining floor can join an upstairs activity. **Meet locals** lists up to eight people on the current floor. A successful session can award one eligible guest a relationship gain and preserves the last real conversation topic.
 
 Residents who stay in a room keep their cells when the roster changes, while new residents fill safe spaces. A walk already in progress keeps its position and elapsed time when its resident stays. A ready meetup contact can take an available safe place or replace a stationary resident when the room is full.
 
-Host tests exercise generated hotel attendance, cafe seating and interrupted indoor movement. The installed-APK check will exercise the paid and refused hotel sessions, cold reload, floor-specific locals and cafe seating through the game UI, including a direct conversation with a worker outside the eight-person menu. Android 0.39 installed-APK verification is pending. See the [0.39 report](../../docs/ANDROID_AI_2026-12-08_039.md).
+Host tests covered generated hotel attendance, cafe seating and interrupted indoor movement. The installed-APK checks verified paid and refused hotel sessions, cold reload, floor-specific locals, cafe seating and a direct conversation with a worker outside the eight-person menu. All 15 CI jobs passed, and both the normal and full-content Android artifacts passed their audits. See the [0.39 report](../../docs/ANDROID_AI_2026-12-08_039.md).
 
 ## Previous update — resident continuity (0.38)
 

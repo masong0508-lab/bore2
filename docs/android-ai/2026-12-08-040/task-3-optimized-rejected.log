@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/emulator_ai_agenda.py", line 6, in <module>
+    raise RuntimeError("Agenda assertions require Python without -O/-OO or PYTHONOPTIMIZE")
+RuntimeError: Agenda assertions require Python without -O/-OO or PYTHONOPTIMIZE
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/emulator_ai_agenda.py", line 6, in <module>
+    raise RuntimeError("Agenda assertions require Python without -O/-OO or PYTHONOPTIMIZE")
+RuntimeError: Agenda assertions require Python without -O/-OO or PYTHONOPTIMIZE

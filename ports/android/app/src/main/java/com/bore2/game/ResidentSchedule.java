@@ -161,6 +161,14 @@ final class ResidentSchedule {
             if(p.commute==null||elapsed>=p.commute.length*NeighborhoodMotion.MINUTES_PER_BLOCK)return now;
             return p.commute[elapsed/NeighborhoodMotion.MINUTES_PER_BLOCK];
         }
+        /** Exclusive end for an entry returned by this grid's locatedAt at minute. */
+        int stableUntil(int minute,Entry entry){
+            if(minute<0||minute>=1440||entry==null||entry.phase<HOME||entry.phase>COMMUTE)return -1;
+            int until=NeighborhoodMotion.nextBoundary(minute);
+            if(entry.phase!=COMMUTE)return until;
+            int elapsed=minute-NeighborhoodMotion.boundary(minute),step=NeighborhoodMotion.MINUTES_PER_BLOCK;
+            return Math.min(until,minute+step-elapsed%step);
+        }
         ArrayList<Entry> snapshot(int seed,int X,int Y,int radius,int day,int minute,int excluded){return snapshot(seed,X,Y,radius,day,minute,excluded,-1);}
         ArrayList<Entry> snapshot(int seed,int X,int Y,int radius,int day,int minute,int excluded,int roommate){
             ArrayList<Entry> out=new ArrayList<>();

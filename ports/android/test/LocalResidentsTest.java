@@ -6,12 +6,12 @@ import java.util.List;
 import static com.bore2.game.ContactReadiness.LocalAccess.*;
 
 public final class LocalResidentsTest {
-    private static final int PLACE = 28443129;
+    private static final int PLACE = 28443129, DAY = 2, MINUTE = 750, CAFE = 21;
 
     public static void main(String[] args) {
         List<ResidentSchedule.Entry> schedule = new ArrayList<>();
         for (int id = 1; id <= 11; id++) schedule.add(new ResidentSchedule.Entry(id, PLACE, ResidentSchedule.WORK));
-        LocalResidents locals = LocalResidents.select(schedule, PLACE, -1, null, 0);
+        LocalResidents locals = select(schedule, PLACE, null, null, 0);
         check(locals.entries().size() == 11, "floor lost an eligible resident: " + locals.entries().size());
         check(locals.menu().size() == 8 && locals.menu().get(7).home == 8, "menu cap and order");
         check(locals.access(9, false, true) == PRESENT, "adjacent overflow worker may converse");
@@ -20,36 +20,87 @@ public final class LocalResidentsTest {
         check(locals.access(8, true, false) == PRESENT, "Meet station reaches a listed worker");
 
         schedule.set(8, new ResidentSchedule.Entry(9, PLACE, ResidentSchedule.COMMUTE));
-        check(LocalResidents.select(schedule, PLACE, -1, null, 0).access(9, false, true) == ABSENT,
+        check(select(schedule, PLACE, null, null, 0).access(9, false, true) == ABSENT,
             "adjacency cannot revive a commuter");
         schedule.set(8, new ResidentSchedule.Entry(9, PLACE, ResidentSchedule.SLEEP));
-        check(LocalResidents.select(schedule, PLACE, -1, null, 0).access(9, false, true) == ABSENT,
+        check(select(schedule, PLACE, null, null, 0).access(9, false, true) == ABSENT,
             "adjacency cannot revive a sleeper");
-        check(LocalResidents.select(schedule, PLACE, -1, null, 1).access(1, false, true) == ABSENT,
+        check(select(schedule, PLACE, null, null, 1).access(1, false, true) == ABSENT,
             "adjacency cannot cross home floors");
 
         schedule.set(8, new ResidentSchedule.Entry(9, PLACE, ResidentSchedule.LUNCH));
-        locals = LocalResidents.select(schedule, PLACE, 9, null, 0);
+        MeetupPlan lunch = plan(9);
+        locals = select(schedule, PLACE, lunch, null, 0);
         check(locals.priority() == 9 && locals.menu().get(0).home == 9 && locals.menu().get(1).home == 1
             && locals.entries().size() == 11, "READY lunch guest is first and appears once");
-        check(LocalResidents.select(schedule, PLACE, 11, null, 0).priority() == -1,
+        MeetupPlan working = plan(11);
+        check(select(schedule, PLACE, working, null, 0).priority() == -1,
             "READY priority still requires a free guest");
         BuildingPlan tower = BuildingPlan.create(BuildingPlanTest.raw(21, 7, 8, false), 12, 2, true);
         check(tower.floorFor(VenueRules.WORK) == 1 && tower.floorFor(VenueRules.MEAL) == 0,
             "two distinct cafe service floors");
-        check(LocalResidents.select(schedule, PLACE, -1, tower, 0).access(1, false, true) == ABSENT,
+        check(select(schedule, PLACE, null, tower, 0).access(1, false, true) == ABSENT,
             "a nearby-looking upstairs worker is absent on the dining floor");
-        check(LocalResidents.select(schedule, PLACE, -1, tower, 1).access(1, false, true) == PRESENT,
+        check(select(schedule, PLACE, null, tower, 1).access(1, false, true) == PRESENT,
             "worker on the actual work floor");
-        check(LocalResidents.select(schedule, PLACE, 9, tower, 1).priority() == -1,
+        check(select(schedule, PLACE, lunch, tower, 1).priority() == -1,
             "ground floor meetup does not receive priority upstairs");
-        check(LocalResidents.select(schedule, PLACE, 9, tower, 0).priority() == 9,
+        check(select(schedule, PLACE, lunch, tower, 0).priority() == 9,
             "ground floor meetup receives priority on its floor");
-        check(LocalResidents.select(schedule, PLACE, -1, tower, -1).entries().size() == 11,
+        check(select(schedule, PLACE, null, tower, -1).entries().size() == 11,
             "outside the building floor filtering is disabled");
-        check(LocalResidents.select(schedule, PLACE + 1, -1, tower, 0).access(9, false, true) == ABSENT,
+        check(select(schedule, PLACE + 1, null, tower, 0).access(9, false, true) == ABSENT,
             "an adjacent-looking guest elsewhere is absent");
+        check(select(schedule, PLACE, working, tower, 1).access(11, false, true) == PRESENT,
+            "a ready saved plan cannot move a working contact off the work floor");
+        check(select(schedule, PLACE, working, tower, 0).access(11, false, true) == ABSENT,
+            "a ready saved plan cannot move a working contact to the Meet floor");
+        meetupStation(tower);
         System.out.println("LocalResidents floor, menu, adjacency and priority checks passed");
+    }
+
+    private static LocalResidents select(List<ResidentSchedule.Entry> entries,int place,MeetupPlan plan,BuildingPlan building,int floor){
+        return LocalResidents.select(entries,place,plan,DAY,MINUTE,building,floor);
+    }
+
+    private static MeetupPlan plan(int contact){
+        MeetupPlan plan=MeetupPlan.load("1,1234,"+contact+","+PLACE+",2,750",1234,DAY,MINUTE,k->40,k->CAFE);
+        check(plan!=null,"saved cafe meetup fixture");
+        return plan;
+    }
+
+    private static void meetupStation(BuildingPlan tower){
+        ResidentSchedule.Entry worker=new ResidentSchedule.Entry(11,PLACE,ResidentSchedule.WORK);
+        ResidentSchedule.Entry guest=new ResidentSchedule.Entry(11,PLACE,ResidentSchedule.LUNCH);
+        MeetupPlan plan=plan(11);
+        LocalResidents floor=select(List.of(worker),PLACE,plan,tower,1);
+        check(floor.priority()==-1&&floor.venueRole(worker,true)==VenueRules.WORK,
+            "the on-shift appointment contact keeps their work role and floor");
+        floor=select(List.of(guest),PLACE,plan,tower,0);
+        check(floor.priority()==11&&floor.venueRole(guest,false)==VenueRules.MEET,
+            "an available appointment contact takes the ground-floor Meet role");
+        floor=LocalResidents.select(List.of(guest),PLACE,plan,DAY,MINUTE-1,tower,0);
+        check(floor.priority()==-1&&floor.venueRole(guest,false)==VenueRules.MEAL,
+            "an early arrival keeps the resident's lunch role until the window opens");
+        check(LocalResidents.meetupAccess(plan,guest,PLACE,DAY,MINUTE,CAFE,false,false,false)==LocalResidents.MeetupAccess.ENTER,
+            "a ready appointment outside a supported venue must enter before talking");
+        check(LocalResidents.meetupAccess(plan,guest,PLACE,DAY,MINUTE,CAFE,true,false,false)==LocalResidents.MeetupAccess.APPROACH,
+            "entering the venue alone does not allow an appointment chat");
+        check(LocalResidents.meetupAccess(plan,guest,PLACE,DAY,MINUTE,CAFE,true,true,false)==LocalResidents.MeetupAccess.READY,
+            "a free guest becomes reachable at the Meet station");
+        check(LocalResidents.meetupAccess(plan,guest,PLACE,DAY,MINUTE,CAFE,true,false,true)==LocalResidents.MeetupAccess.READY,
+            "existing direct indoor resident access also allows an appointment chat");
+        check(LocalResidents.meetupAccess(plan,guest,PLACE,DAY,MINUTE,11,false,false,false)==LocalResidents.MeetupAccess.READY,
+            "a public venue without an interior station still allows an outdoor meetup");
+        check(LocalResidents.meetupAccess(plan,worker,PLACE,DAY,MINUTE,CAFE,true,true,false)==LocalResidents.MeetupAccess.UNAVAILABLE,
+            "the station cannot authorize a chat after the contact starts working");
+        check(!LocalResidents.readyAppointment(plan,new ResidentSchedule.Entry(12,PLACE,ResidentSchedule.LUNCH),PLACE,DAY,MINUTE)
+            &&!LocalResidents.readyAppointment(plan,new ResidentSchedule.Entry(11,PLACE+1,ResidentSchedule.LUNCH),PLACE,DAY,MINUTE)
+            &&!LocalResidents.readyAppointment(plan,guest,PLACE+1,DAY,MINUTE)
+            &&!LocalResidents.readyAppointment(plan,guest,PLACE,DAY+1,MINUTE)
+            &&LocalResidents.readyAppointment(plan,guest,PLACE,DAY,780)
+            &&!LocalResidents.readyAppointment(plan,guest,PLACE,DAY,781),
+            "appointment priority requires exact contact, place, day and arrival minute");
     }
 
     private static void check(boolean condition, String message) {

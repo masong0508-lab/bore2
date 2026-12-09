@@ -1,0 +1,21 @@
+test_exact_paid_and_refusal_saves (test_emulator_ai_venue.ActivityEvidenceTest.test_exact_paid_and_refusal_saves) ... ok
+test_rejects_baseline_and_partial_attendance (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_baseline_and_partial_attendance) ... ok
+test_rejects_same_block_commuter_and_changed_topic (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_same_block_commuter_and_changed_topic) ... ok
+test_requires_full_typed_save (test_emulator_ai_venue.ActivityEvidenceTest.test_requires_full_typed_save) ... ok
+test_tasting_requires_free_guest_explanation (test_emulator_ai_venue.ActivityEvidenceTest.test_tasting_requires_free_guest_explanation) ... ok
+test_captured_recreation_moves_both_incumbents (test_emulator_ai_venue.CafeEvidenceTest.test_captured_recreation_moves_both_incumbents) ... ok
+test_expected_deltas_keep_incumbents (test_emulator_ai_venue.CafeEvidenceTest.test_expected_deltas_keep_incumbents) ... ok
+test_rejects_wrong_new_admission_and_blocked_cell (test_emulator_ai_venue.CafeEvidenceTest.test_rejects_wrong_new_admission_and_blocked_cell) ... ok
+test_duplicate_outdoor_button_is_ignored (test_emulator_ai_venue.NativeGateTest.test_duplicate_outdoor_button_is_ignored) ... ok
+test_provenance_requires_real_match_and_clean_sources (test_emulator_ai_venue.NativeGateTest.test_provenance_requires_real_match_and_clean_sources) ... ok
+test_overflow_dialog_requires_named_worker_and_walkable_adjacency (test_emulator_ai_venue.OverflowEvidenceTest.test_overflow_dialog_requires_named_worker_and_walkable_adjacency) ... ok
+test_overflow_menu_has_exact_eight_rows (test_emulator_ai_venue.OverflowEvidenceTest.test_overflow_menu_has_exact_eight_rows) ... ok
+test_rejects_actual_capped_reconciliation (test_emulator_ai_venue.OverflowEvidenceTest.test_rejects_actual_capped_reconciliation) ... ok
+test_api30_padded_and_marker_scoped_rows (test_emulator_ai_venue.RosterLogTest.test_api30_padded_and_marker_scoped_rows) ... ok
+test_complete_marker_cannot_double_as_start (test_emulator_ai_venue.RosterLogTest.test_complete_marker_cannot_double_as_start) ... ok
+test_rejects_incomplete_snapshots_and_invented_duplicates (test_emulator_ai_venue.RosterLogTest.test_rejects_incomplete_snapshots_and_invented_duplicates) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.011s
+
+OK

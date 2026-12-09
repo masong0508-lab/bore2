@@ -1,0 +1,23 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Exception in thread "main" java.lang.AssertionError: Contacts enables ordinary Talk here for the stale-plan worker: Local conversation
+Ready to talk.
+This meetup contact is unavailable here right now.
+
+Current routine: At work at PERK UP.
+Next routine: Today, 12:00 — Lunch at PERK UP.
+Next phone opportunity: Today, 12:00. Calls require being home with enough energy.
+	at com.bore2.game.FinalFixActivity.check(FinalFixActivity.java:215)
+	at com.bore2.game.FinalFixActivity.worker(FinalFixActivity.java:233)
+	at com.bore2.game.FinalFixActivity.main(FinalFixActivity.java:300)
+PASS strict
+Exception in thread "main" java.lang.AssertionError: displaced contact has no public forecasts at 717: Phone call
+They're at work right now.
+
+Current routine: At work at THE DIPPER DINER.
+Next routine: Today, 12:12 — Lunch at THE SLEEPY INN.
+Next phone opportunity: Today, 12:12. Calls require being home with enough energy.
+	at com.bore2.game.FinalFixActivity.check(FinalFixActivity.java:215)
+	at com.bore2.game.FinalFixActivity.lease(FinalFixActivity.java:276)
+	at com.bore2.game.FinalFixActivity.main(FinalFixActivity.java:300)
+PASS roommate

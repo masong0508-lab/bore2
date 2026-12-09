@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: interval should substantially reduce schedule reads: 61 -> 61
+	at com.bore2.game.MeetupIntervalTest.check(MeetupIntervalTest.java:16)
+	at com.bore2.game.MeetupIntervalTest.certifiedFreeSpanReducesScheduleReads(MeetupIntervalTest.java:111)
+	at com.bore2.game.MeetupIntervalTest.main(MeetupIntervalTest.java:120)

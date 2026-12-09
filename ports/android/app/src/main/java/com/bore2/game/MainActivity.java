@@ -1000,18 +1000,11 @@ public final class MainActivity extends Activity {
         world3d.residents(people,meshRevision);
         residentRevision=meshRevision;residentDay=weekday;residentTime=bucket;residentHome=home;residentRoommate=roommate;
     }
-    private int indoorRole(ResidentSchedule.Entry e,int intention){
-        if(!interiorPlan.commercial){
-            // Household members use the same home layout as the player.
-            if(intention!=HomeRoutine.IDLE)return HomeRoutineView.service(intention);
-            if((minute>=420&&minute<480)||(minute>=1020&&minute<1140))return InteriorPlan.KITCHEN;
-            if(minute>=1140||minute<540)return InteriorPlan.SOFA;
-            return InteriorPlan.HOBBY;
-        }
-        if(meetup!=null&&e.home==meetup.contact&&e.location==meetup.place&&meetup.state(lifeDay,minute)==MeetupPlan.READY)return VenueRules.MEET;
-        if(e.phase==ResidentSchedule.WORK)return VenueRules.WORK;
-        if(e.phase==ResidentSchedule.LUNCH)return VenueRules.MEAL;
-        return interiorPlan.slotFor(VenueRules.ACTIVITY)>=0?VenueRules.ACTIVITY:VenueRules.MEET;
+    private int householdRole(int intention){
+        if(intention!=HomeRoutine.IDLE)return HomeRoutineView.service(intention);
+        if((minute>=420&&minute<480)||(minute>=1020&&minute<1140))return InteriorPlan.KITCHEN;
+        if(minute>=1140||minute<540)return InteriorPlan.SOFA;
+        return InteriorPlan.HOBBY;
     }
     private void updateIndoorResidents(){
         if(!inInterior||interiorPlan==null||interiorView==null||!interiorView.canRefreshPeople())return;
@@ -1019,10 +1012,11 @@ public final class MainActivity extends Activity {
         LocalResidents locals=localEntries();
         java.util.List<ResidentSchedule.Entry> people=locals.entries();
         int[] keys=new int[people.size()],roles=new int[people.size()],intentions=new int[people.size()];
+        boolean activity=interiorPlan.slotFor(VenueRules.ACTIVITY)>=0;
         for(int i=0;i<keys.length;i++){
             ResidentSchedule.Entry person=people.get(i);keys[i]=person.home;
             intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
-            roles[i]=indoorRole(person,intentions[i]);
+            roles[i]=interiorPlan.commercial?locals.venueRole(person,activity):householdRole(intentions[i]);
         }
         interiorView.setPeople(seed,keys,roles,intentions,locals.priority());
     }
@@ -1034,8 +1028,7 @@ public final class MainActivity extends Activity {
     }
     private LocalResidents localEntries(){
         int place=LifeRules.pack(lifeX,lifeY);
-        int readyContact=meetup!=null&&meetup.place==place&&meetup.state(lifeDay,minute)==MeetupPlan.READY?meetup.contact:-1;
-        return LocalResidents.select(venueEntries(),place,readyContact,buildingPlan,inInterior?roomFloor:-1);
+        return LocalResidents.select(venueEntries(),place,meetup,lifeDay,minute,buildingPlan,inInterior?roomFloor:-1);
     }
     private java.util.ArrayList<MobileContacts.Resident> localResidents(){
         java.util.ArrayList<MobileContacts.Resident> people=new java.util.ArrayList<>();
@@ -1054,11 +1047,21 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("People here").setItems(labels,(d,i)->showConversation(people.get(i)))
             .setNegativeButton("Close",null).show();
     }
+    private int contactResidence(MobileContacts.Resident r){return r.key==household.member()?rentedKey():r.key;}
+    private ResidentAgenda agendaAtResidence(MobileContacts.Resident r,int home){
+        ResidentSchedule.Grid grid=Household.validKey(home)?residentGridAt(LifeRules.x(home),LifeRules.y(home),3):null;
+        return new ResidentAgenda(grid,seed,r.key,home,lifeDay,weekday);
+    }
+    private ResidentAgenda residentAgenda(MobileContacts.Resident r){
+        // The lease removes the original resident from the live roster. A roommate keeps their own identity.
+        return agendaAtResidence(r,r.key==rentedKey()?-1:contactResidence(r));
+    }
     private ResidentSchedule.Entry currentResident(MobileContacts.Resident r){
-        int home=r.key==household.member()?rentedKey():r.key;
-        if(!Household.validKey(home))return null;
-        ResidentSchedule.Grid grid=residentGridAt(LifeRules.x(home),LifeRules.y(home),3);
-        return grid==null?null:grid.locatedAt(seed,r.key,home,weekday,minute);
+        return residentAgenda(r).at(lifeDay,minute);
+    }
+    private String agendaPlace(ResidentSchedule.Entry entry,int day){
+        if(entry==null||(entry.phase!=ResidentSchedule.WORK&&entry.phase!=ResidentSchedule.LUNCH&&entry.phase!=ResidentSchedule.LEISURE))return null;
+        return NativeWorld.describe(LifeRules.x(entry.location),LifeRules.y(entry.location),(weekday+day-lifeDay)%7).split(" \\| |\\n",2)[0];
     }
     private ContactReadiness.LocalAccess localConversationAccess(int key){
         boolean canUseMenu=!inInterior||!interiorPlan.commercial||atService(VenueRules.MEET);
@@ -1066,7 +1069,8 @@ public final class MainActivity extends Activity {
     }
     private ContactReadiness conversationReadiness(MobileContacts.Resident r,boolean phone){
         boolean home=atHome();
-        ResidentSchedule.Entry schedule=phone&&home?currentResident(r):null;
+        // The phone still checks a known contact's schedule even when a lease hides their public itinerary.
+        ResidentSchedule.Entry schedule=phone&&home?agendaAtResidence(r,contactResidence(r)).at(lifeDay,minute):null;
         ContactReadiness.LocalAccess local=phone?ContactReadiness.LocalAccess.ABSENT:localConversationAccess(r.key);
         return ContactReadiness.evaluate(phone,home,local,schedule,contacts.conversationBudget(r.key,lifeDay,minute,phone),energy);
     }
@@ -1097,24 +1101,51 @@ public final class MainActivity extends Activity {
         notice(conversationStatus(readiness));
         return false;
     }
-    private void showConversation(MobileContacts.Resident r){openConversation(r,false);}
-    private ResidentDialogue residentDialogue(MobileContacts.Resident r,ResidentSchedule.Entry e,boolean phone){
-        String place=e==null?null:NativeWorld.describe(LifeRules.x(e.location),LifeRules.y(e.location),weekday).split("\\n",2)[0];
-        return new ResidentDialogue(r.trait,r.favorite,contacts.affinity(r.key),e==null?-1:e.phase,place,contacts.lastTopic(r.key),phone,
-            HomeRoutineView.dialogue(roommateIntention(e)));
+    private MeetupPlan appointmentHere(MobileContacts.Resident r){
+        if(meetup==null||meetup.contact!=r.key)return null;
+        return LocalResidents.readyAppointment(meetup,currentResident(r),LifeRules.pack(lifeX,lifeY),lifeDay,minute)?meetup:null;
     }
-    private void openConversation(MobileContacts.Resident r,boolean phone){
-        if(!checkConversationReady(r,phone))return;
-        ResidentDialogue flow=residentDialogue(r,currentResident(r),phone);
+    private LocalResidents.MeetupAccess meetupAccess(MobileContacts.Resident r,MeetupPlan appointment){
+        if(appointment!=meetup||!atSelected()||travelRoute!=null)return LocalResidents.MeetupAccess.UNAVAILABLE;
+        return LocalResidents.meetupAccess(appointment,currentResident(r),LifeRules.pack(lifeX,lifeY),lifeDay,minute,selectedLot(),
+            inInterior,atService(VenueRules.MEET),inInterior&&interiorView.nearResident(r.key));
+    }
+    private String meetupAccessStatus(LocalResidents.MeetupAccess access){
+        return switch(access){
+            case ENTER -> "Use the Meet locals station inside for this meetup.";
+            case APPROACH -> "Approach your contact or use the Meet locals station for this meetup.";
+            case UNAVAILABLE -> "This meetup contact is unavailable here right now.";
+            case READY -> null;
+        };
+    }
+    private boolean checkConversationReady(MobileContacts.Resident r,boolean phone,MeetupPlan appointment){
+        if(appointment!=null){
+            String status=meetupAccessStatus(meetupAccess(r,appointment));
+            if(status!=null){notice(status);return false;}
+        }
+        return checkConversationReady(r,phone);
+    }
+    private void showConversation(MobileContacts.Resident r){openConversation(r,false,appointmentHere(r));}
+    private ResidentDialogue residentDialogue(MobileContacts.Resident r,boolean phone){
+        ResidentAgenda agenda=residentAgenda(r);
+        ResidentSchedule.Entry current=agenda.at(lifeDay,minute);
+        ResidentAgenda.Point next=agenda.next(lifeDay,minute);
+        String plan=ResidentAgendaText.followUp(next,lifeDay,next==null?null:agendaPlace(next.entry(),next.day()));
+        return new ResidentDialogue(r.trait,r.favorite,contacts.affinity(r.key),current==null?-1:current.phase,agendaPlace(current,lifeDay),
+            contacts.lastTopic(r.key),phone,HomeRoutineView.dialogue(roommateIntention(current)),plan);
+    }
+    private void openConversation(MobileContacts.Resident r,boolean phone,MeetupPlan appointment){
+        if(!checkConversationReady(r,phone,appointment))return;
+        ResidentDialogue flow=residentDialogue(r,phone);
         final int startedDay=lifeDay,startedMinute=minute;
         String title=r.name+" · "+MobileContacts.TRAITS[r.trait];
         new AlertDialog.Builder(this).setTitle(title).setItems(ResidentDialogue.TOPICS,(d,topic)->{
             if(lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
-            if(!checkConversationReady(r,phone))return;
+            if(!checkConversationReady(r,phone,appointment))return;
             new AlertDialog.Builder(this).setTitle(r.name+": "+flow.reply(topic)).setItems(flow.followUps(topic),(q,reaction)->{
                 if(lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
-                finishDialogue(r,topic,reaction,phone,flow);
-            }).setNegativeButton("Change topic",(q,k)->openConversation(r,phone)).show();
+                finishDialogue(r,topic,reaction,phone,flow,appointment);
+            }).setNegativeButton("Change topic",(q,k)->openConversation(r,phone,appointment)).show();
         }).setCustomTitle(conversationHeader(title,flow.greeting())).setNegativeButton("Goodbye",null).show();
     }
     private View conversationHeader(String title,String message){
@@ -1141,12 +1172,34 @@ public final class MainActivity extends Activity {
     private void showContactActions(MobileContacts.Resident r){
         boolean phone=atHome()&&r.key!=household.member();
         ContactReadiness readiness=conversationReadiness(r,phone);
+        MeetupPlan appointment=phone?null:appointmentHere(r);
+        LocalResidents.MeetupAccess access=appointment==null?LocalResidents.MeetupAccess.READY:meetupAccess(r,appointment);
+        ResidentAgenda agenda=residentAgenda(r);
+        ResidentSchedule.Entry current=agenda.at(lifeDay,minute);
+        ResidentAgenda.Point next=agenda.next(lifeDay,minute);
+        String message=(phone?"Phone call":"Local conversation")+"\n"+conversationStatus(readiness);
+        String meetupStatus=meetupAccessStatus(access);
+        if(meetupStatus!=null)message+="\n"+meetupStatus;
+        message+="\n\n"+ResidentAgendaText.current(current,agendaPlace(current,lifeDay))+"\n"+
+            ResidentAgendaText.next(next,lifeDay,next==null?null:agendaPlace(next.entry(),next.day()));
+        if(r.key!=household.member()){
+            ResidentAgenda.Point call=agenda.nextPhone(lifeDay,minute,(day,m)->contacts.conversationBudget(r.key,day,m,true).minute());
+            message+="\n"+ResidentAgendaText.call(call,lifeDay);
+        }
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(r.name+" · "+contacts.affinity(r.key)+"/100")
-            .setMessage((phone?"Phone call":"Local conversation")+"\n"+conversationStatus(readiness))
-            .setPositiveButton(phone?"Call now":"Talk here",(d,i)->openConversation(r,phone))
+            .setMessage(message)
+            .setPositiveButton(phone?"Call now":"Talk here",(d,i)->talkFromContacts(r,phone,appointment))
             .setNeutralButton("Arrange a meetup",(d,i)->arrangeMeetup(r))
             .setNegativeButton("Back",(d,i)->showContactList()).show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(readiness.ready());
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(readiness.ready()&&
+            (access==LocalResidents.MeetupAccess.READY||access==LocalResidents.MeetupAccess.ENTER));
+    }
+    private void talkFromContacts(MobileContacts.Resident r,boolean phone,MeetupPlan appointment){
+        if(appointment!=null&&meetupAccess(r,appointment)==LocalResidents.MeetupAccess.ENTER){
+            if(checkConversationReady(r,phone)&&!requestVenueService(VenueRules.MEET))notice("This venue has no accessible station yet");
+            return;
+        }
+        openConversation(r,phone,appointment);
     }
     private static String clock(int t){return String.format(java.util.Locale.US,"%02d:%02d",t/60,t%60);}
     private int meetupConversationMinute(MeetupPlan plan){
@@ -1171,8 +1224,8 @@ public final class MainActivity extends Activity {
         int rx=LifeRules.x(r.key),ry=LifeRules.y(r.key),today=lifeDay,now=minute,world=seed,week=weekday;
         ResidentSchedule.Grid grid=residentGridAt(rx,ry,3);
         if(grid==null||!LifeRules.isHome(grid.lot(rx,ry))){notice("This resident's schedule is unavailable");return;}
-        MeetupPlan offer=MeetupPlan.find(r.key,contacts.affinity(r.key),today,now,
-            (day,m)->grid.located(seed,r.key,(week+day-today)%7,m),
+        ResidentAgenda agenda=new ResidentAgenda(grid,world,r.key,r.key,today,week);
+        MeetupPlan offer=MeetupPlan.find(r.key,contacts.affinity(r.key),today,now,agenda,
             key->grid.lot(LifeRules.x(key),LifeRules.y(key)),key->{
                 int x=LifeRules.x(key),y=LifeRules.y(key);
                 int[] route=NativeWorld.route(lifeX,lifeY,x,y);
@@ -1213,19 +1266,17 @@ public final class MainActivity extends Activity {
         if(!atHome()){notice("Return home to call a contact");return;}
         showContactList();
     }
-    private void finishDialogue(MobileContacts.Resident r,int topic,int reaction,boolean phone,ResidentDialogue flow){
-        if(!checkConversationReady(r,phone))return;
+    private void finishDialogue(MobileContacts.Resident r,int topic,int reaction,boolean phone,ResidentDialogue flow,MeetupPlan appointment){
+        if(!checkConversationReady(r,phone,appointment))return;
         int gain=contacts.converse(r,topic,lifeDay,minute,phone,reaction);
         if(gain<=0){notice("Conversation unavailable.");return;}
         social=clamp100(social+8+gain);fun=clamp100(fun+(gain>=8?5:1));energy-=ContactReadiness.ENERGY_COST;
-        int place=LifeRules.pack(lifeX,lifeY);
-        boolean completed=!phone&&meetup!=null&&meetup.completeAt(r.key,place,lifeDay,minute)&&
-            MeetupPlan.available(currentResident(r),r.key,place)&&(!VenueRules.supported(selectedLot())||atService(VenueRules.MEET)||(inInterior&&interiorView.nearResident(r.key)));
+        boolean completed=appointment!=null;
         if(completed){meetup=null;meetupsDone=LifeRules.credit(meetupsDone,1);}
         skills[6]=Math.min(4400,skills[6]+gain);advanceTime(30);updateDetails();saveLife();
         // The conversation advances the game clock. A day-plan follow-up
         // must observe any meal, recovery or departure that just happened.
-        String closing=topic==6&&reaction==1?residentDialogue(r,currentResident(r),phone).close(topic,reaction):flow.close(topic,reaction);
+        String closing=topic==6&&reaction==1?residentDialogue(r,phone).close(topic,reaction):flow.close(topic,reaction);
         new AlertDialog.Builder(this).setTitle(r.name).setMessage(closing+"\n\nRelationship: "+contacts.affinity(r.key)+"/100"+(completed?"\nMeetup completed!":""))
             .setPositiveButton("Goodbye",null).show();
     }

@@ -1,0 +1,5 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Host agenda fixture validated. Installed APK not exercised. .superpowers/sdd/2026-12-08-android-resident-agenda/final-fix-fixture
+Exact match to prior fixture across all fields except source provenance, including raw native SHA-256 028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99
+Tested sources clean for e9d3c182474a9978916ad173a72e3e822bb629f9 with 106 tracked hashes and 60 save keys.

@@ -59,7 +59,9 @@ jobs:
             "$J/ActivityOpening.java" "$J/LifeBackup.java" "$J/LifeRestore.java" "$J/NeighborhoodWindow.java" ports/android/test/NeighborhoodWindowTest.java \
             ports/android/test/LifeBackupTest.java ports/android/test/LifeRestoreTest.java \
             "$J/VenueAttendance.java" ports/android/test/VenueAttendanceTest.java \
-            "$J/LocalResidents.java" ports/android/test/LocalResidentsTest.java
+            "$J/LocalResidents.java" ports/android/test/LocalResidentsTest.java \
+            "$J/ResidentAgenda.java" "$J/ResidentAgendaText.java" ports/android/test/ResidentAgendaTest.java \
+            ports/android/test/ResidentAgendaTextTest.java ports/android/test/MeetupIntervalTest.java
           java -cp /tmp/bore-mobile com.bore2.game.LifeRulesTest
           java -cp /tmp/bore-mobile com.bore2.game.LifePacingTest
           java -cp /tmp/bore-mobile com.bore2.game.LifeBackupTest
@@ -71,6 +73,7 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.ResidentDialogueTest
           java -cp /tmp/bore-mobile com.bore2.game.MeetupPlanTest
           java -cp /tmp/bore-mobile com.bore2.game.MeetupAvailabilityTest
+          java -cp /tmp/bore-mobile com.bore2.game.MeetupIntervalTest
           java -cp /tmp/bore-mobile com.bore2.game.HouseholdTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeSuppliesTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeCareTest
@@ -94,6 +97,8 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.OutdoorPathTest
           java -cp /tmp/bore-mobile com.bore2.game.ResidentScheduleTest
           java -cp /tmp/bore-mobile com.bore2.game.ResidentScheduleCacheTest
+          java -cp /tmp/bore-mobile com.bore2.game.ResidentAgendaTest
+          java -cp /tmp/bore-mobile com.bore2.game.ResidentAgendaTextTest
           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodMotionTest
           java -cp /tmp/bore-mobile com.bore2.game.GroundIndexTest
           java -cp /tmp/bore-mobile com.bore2.game.RayIndexTest
@@ -111,6 +116,10 @@ jobs:
         run: |
           python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_venue.py -v
           python3 -B ports/android/test/emulator_ai_venue.py --fixture-only --output /tmp/bore-venue-fixture
+      - name: Verify generated contact agendas and native evidence checks
+        run: |
+          python3 -B -m unittest discover -s ports/android/test -p test_emulator_ai_agenda.py -v
+          python3 -B ports/android/test/emulator_ai_agenda.py --fixture-only --output /tmp/bore-agenda-fixture
       - name: Test score playback, audio focus, library IDs and safe renderer failure
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
@@ -191,6 +200,7 @@ jobs:
             adb install -r /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_venue.py --apk /tmp/bore-apk/BORE2-Android.apk
+            && /usr/bin/python3 ports/android/test/emulator_ai_agenda.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_backup.py
             && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
             && /usr/bin/python3 ports/android/test/emulator_visual.py

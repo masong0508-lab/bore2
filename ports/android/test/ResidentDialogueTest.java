@@ -37,8 +37,25 @@ public final class ResidentDialogueTest {
         }
         check(ResidentDialogue.adjustGain(8,0)==10&&ResidentDialogue.adjustGain(8,1)==8&&ResidentDialogue.adjustGain(8,2)==6,"reaction affects relationship gain");
         check(ResidentDialogue.adjustGain(2,2)==1&&ResidentDialogue.adjustGain(-1,0)==-1,"respectful disagreement and cooldown bounds");
+        futurePlans();
         readiness();
         System.out.println("ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS");
+    }
+
+    private static void futurePlans(){
+        String home="I'm going to get something to eat.";
+        String next="Today at 13:12, I'll be at work at Dipper Diner.";
+        ResidentDialogue roommate=new ResidentDialogue(7,3,30,ResidentSchedule.HOME,null,3,false,home,next);
+        check(roommate.close(6,1).equals(home),"current household intention takes priority over the next routine");
+        ResidentDialogue commuter=new ResidentDialogue(7,3,30,ResidentSchedule.COMMUTE,null,3,true,home,next);
+        check(commuter.close(6,1).equals(next),"a real arrival takes priority over a stale household intention");
+        check(commuter.close(6,0).equals("Thanks. I appreciate you asking."),"the plan applies only to the day-plan follow-up");
+        ResidentDialogue withoutIntention=new ResidentDialogue(7,3,30,ResidentSchedule.HOME,null,3,false,"  ",next);
+        check(withoutIntention.close(6,1).equals(next),"at-home contact can describe a next routine without a household intention");
+        check(new ResidentDialogue(7,3,30,ResidentSchedule.COMMUTE,null,3,true).close(6,1).equals(
+            "I'll be able to talk more when I arrive."),"legacy constructor keeps its commute fallback");
+        check(new ResidentDialogue(7,3,30,-1,null,3,true,null,"  ").close(6,1).equals(
+            "I haven't made a definite plan yet."),"unavailable next plan keeps the honest fallback");
     }
 
     private static void readiness(){
