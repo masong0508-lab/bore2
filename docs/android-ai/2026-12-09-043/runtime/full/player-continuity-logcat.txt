@@ -1,0 +1,10 @@
+--------- beginning of main
+         1796853448.888  8301  8301 D Bore2AI : resident roster people=
+--------- beginning of kernel
+--------- beginning of system
+         1796853457.976  8439  8439 I Bore2AI : player-continuity-346235801279
+         1796853458.249  8301  8301 D Bore2AI : player start action=2 cell=170 segment=0 steps=6 elapsed=0
+         1796853459.021  8301  8301 D Bore2AI : player paused action=2 cell=175 segment=5 steps=6 elapsed=47
+         1796853462.260  8301  8301 D Bore2AI : player resumed action=2 cell=175 segment=5 steps=6 elapsed=47
+         1796853462.374  8301  8301 D Bore2AI : player arrived action=2 cell=176 segment=6 steps=6 elapsed=0
+         1796853464.292  8543  8543 I Bore2AI : player-continuity-346235801279-complete

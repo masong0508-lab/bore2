@@ -15,8 +15,12 @@ The new production-view regression covers focus, visibility, stale callbacks,
 repeated pauses, and exactly-once arrival. An installed-game check opens Music
 during a walk to the desk, verifies the complete save remains unchanged while
 the dialog is open, then verifies one completed activity after dismissal.
-The 0.43 installed checks and release audit are pending the source-matched CI
-build; see the [implementation plan](../../docs/superpowers/plans/2026-12-09-android-resident-query-and-player-pause.md).
+Both APK variants passed the installed checks and complete release audit. All
+15 required CI jobs are successful, with one same-source gameplay-job retry for
+an existing input-calibration deadline. The complete care saves still match
+0.42; both builds' player-dialog saves agree. See the
+[verified 0.43 release record](../../docs/ANDROID_AI_2026-12-09_043.md), including
+export/restore guidance for the fresh signing certificates.
 
 ## Previous update — resident map reuse (0.42)
 

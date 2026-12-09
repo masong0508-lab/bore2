@@ -2,6 +2,8 @@
 
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).
 
+**Android 0.43 (2026-12-09):** [Player walks pause behind dialogs, resident queries skip unreachable homes, and both APK variants pass installed gameplay and compatibility verification](docs/ANDROID_AI_2026-12-09_043.md). Export the current life before replacing an APK; the release record explains the new signing certificates and restore steps.
+
 **Rendering continuity repairs (2026-12-06):** [Seven reproduced fixes across PS1/Dreamcast, DS/DSi and Android, including a PS1 startup memory collision, with native captures and regression results](docs/RENDER_CONTINUITY_2026-12-06.md).
 
 **Sprite refresh recovery (2026-12-07):** [Household turn priority, complete sprite-image updates, recovered verification records and measured PS1 limits](docs/SPRITE_REFRESH_RECOVERY_2026-12-07.md).

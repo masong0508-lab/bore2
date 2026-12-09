@@ -1,0 +1,39 @@
+{
+  "status": "failed-inconclusive-test-input-calibration",
+  "source_commit": "79b1d05024033401e5df18a3e7fd9b5cd0723aae",
+  "run_id": 48411930696,
+  "run_attempt": 1,
+  "job_id": 148693112927,
+  "apk_sha256": "db7eebfe2a76e62c8a6538598b7d4687fa5a30a66cfa84af6e7dc6d81a441608",
+  "archive_sha256": "d69d70bd0fcf06e3eda48363af765ce6847dbe0908916ca76d6bb566f295042e",
+  "archive_bytes": 277779,
+  "failed_guard": "no time to aim second tap on this transit",
+  "observed_host_ms": 573,
+  "planned_send_ms": 520,
+  "second_tap_sent": false,
+  "new_player_driver_executed": false,
+  "rerun_job_id": 148696938883,
+  "rerun_attempt": 2,
+  "files": {
+    "continuity-results.json": {
+      "bytes": 6453,
+      "sha256": "d2f99d2f23ceceeb50367c6b47ccd5d43569db9ad4b4818fbfb4174328976611"
+    },
+    "continuity-queue-logcat.txt": {
+      "bytes": 401,
+      "sha256": "d7942e9531a35c3c4a750fb28b915a7e72dadb8889c0eaf2501389e708d3f593"
+    },
+    "continuity-pause-logcat.txt": {
+      "bytes": 740,
+      "sha256": "a7c483b8ba9380f5f7f4888d7e310cd8fefd85472c2cb75bf72b5c1b59f5c33f"
+    },
+    "continuity-failure.png": {
+      "bytes": 45177,
+      "sha256": "4b96f195b21a28ac3f7c4c07ae2782d144c0b484b30c647e33f9331a0bb9f47e"
+    },
+    "continuity-failure-ui.xml": {
+      "bytes": 14082,
+      "sha256": "1cfa7ce404818e2c3c5f08853bdff69ce8c7567122d4497573d02b4a61e4e42f"
+    }
+  }
+}

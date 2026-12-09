@@ -1,0 +1,16 @@
+{
+  "source_commit": "79b1d05024033401e5df18a3e7fd9b5cd0723aae",
+  "source_tree": "bf03a71f4a13204aa66dd19f3cf910571eb01a95",
+  "version_code": 43,
+  "version_name": "0.43-resident-focus",
+  "runs": {
+    "normal": 48411930776,
+    "build": 48411930838,
+    "full": 48411930696
+  },
+  "run_attempts": {
+    "normal": 1,
+    "build": 1,
+    "full": 2
+  }
+}

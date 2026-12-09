@@ -53,9 +53,9 @@
 
 - [x] Wire new host and installed gates into the existing shared Android workflow; regenerate the portable gate from that workflow.
 - [x] Run the complete portable gate and preserve raw logs plus exact source hashes. Include all new test inputs in the manifest committed with the application.
-- [ ] Obtain a fresh independent whole-branch review, resolve material findings with reproducing tests, then commit and publish reviewed source to main.
-- [ ] Require all normal/default/full-content jobs to pass. Audit eight Android artifacts, both package identities, old and new installed results, and all compatibility traces against the application SHA.
-- [ ] Publish the final evidence and deliver both exact verified APKs. Include export/restore instructions if the signing identity changes.
+- [x] Obtain a fresh independent whole-branch review, resolve material findings with reproducing tests, then commit and publish reviewed source to main.
+- [x] Require all normal/default/full-content jobs to pass. Audit eight Android artifacts, both package identities, old and new installed results, and all compatibility traces against the application SHA.
+- [x] Publish the final evidence and deliver both exact verified APKs. Include export/restore instructions if the signing identity changes.
 
 ## Progress and decisions
 

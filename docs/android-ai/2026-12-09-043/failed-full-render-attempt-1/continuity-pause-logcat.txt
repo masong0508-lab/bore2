@@ -1,0 +1,10 @@
+--------- beginning of main
+--------- beginning of kernel
+--------- beginning of system
+         1796852952.061  4960  4960 I Bore2AI : continuity-pause-306740662545
+         1796852957.804  3986  3986 D Bore2AI : transit start id=27329001 from=172 to=175 hops=3 path=172,173,174,175
+         1796852958.197  3986  3986 D Bore2AI : transit paused id=27329001 elapsed=391 cell=173
+         1796852963.381  3986  3986 D Bore2AI : transit resumed id=27329001 elapsed=391 cell=173
+         1796852963.956  3986  3986 D Bore2AI : transit arrived id=27329001 to=175
+         1796852964.827  3986  3986 D Bore2AI : resident goal id=27329001 cell=176 service=2
+         1796852965.786  5802  5802 I Bore2AI : continuity-pause-306740662545-complete

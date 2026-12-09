@@ -1,0 +1,36 @@
+{
+  "run_id": 48411930696,
+  "source_commit": "79b1d05024033401e5df18a3e7fd9b5cd0723aae",
+  "rerun_scope": "Only failed Android render job; successful jobs cloned by GitHub into new attempt metadata",
+  "first_attempt": 1,
+  "latest_attempt": 2,
+  "failed_render_job_id": 148693112927,
+  "rerun_render_job_id": 148696938883,
+  "successful_android_log_mapping": [
+    {
+      "attempt_1_job_id": 148690855113,
+      "attempt_2_job_id": 148697024094,
+      "decoded_log_bytes": 119972,
+      "decoded_log_sha256": "1126e4c30c2ef5fe5a6e5a19dd0bb95a9c5e8013205871cc3778d1e5586594c2",
+      "exact_original_log_bytes_reused_by_github": true
+    },
+    {
+      "attempt_1_job_id": 148693113045,
+      "attempt_2_job_id": 148696941612,
+      "decoded_log_bytes": 48507,
+      "decoded_log_sha256": "ac38e5c9f5d33af5778da61bd8d66b6a0da6953b3a4f38e9642830559a50d50b",
+      "exact_original_log_bytes_reused_by_github": true
+    },
+    {
+      "attempt_1_job_id": 148693113088,
+      "attempt_2_job_id": 148696942829,
+      "decoded_log_bytes": 52990,
+      "decoded_log_sha256": "038a1d1710d83a28dcf1c97d1af7db9ec344ce861a7860593367afeeefb0ca52",
+      "exact_original_log_bytes_reused_by_github": true
+    }
+  ],
+  "rerun_render_conclusion": "success",
+  "selected_render_artifact_id": 16340423959,
+  "selected_render_archive_bytes": 5092048,
+  "selected_render_archive_sha256": "89de5676e1e5e233aceda64a7551968a8daeafd1536db498d16257cb41ed2410"
+}

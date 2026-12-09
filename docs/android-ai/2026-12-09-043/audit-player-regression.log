@@ -1,0 +1,28 @@
+test_all_five_saves_may_have_unwritten_legacy_weekend (__main__.PlayerEvidence.test_all_five_saves_may_have_unwritten_legacy_weekend) ... ok
+test_any_saved_effect_during_modal_rejected (__main__.PlayerEvidence.test_any_saved_effect_during_modal_rejected) ... ok
+test_arbitrary_extra_save_key_rejected (__main__.PlayerEvidence.test_arbitrary_extra_save_key_rejected) ... ok
+test_boolean_cannot_replace_numeric_save_field (__main__.PlayerEvidence.test_boolean_cannot_replace_numeric_save_field) ... ok
+test_changed_suspended_route_rejected (__main__.PlayerEvidence.test_changed_suspended_route_rejected) ... ok
+test_complete_synthetic_evidence (__main__.PlayerEvidence.test_complete_synthetic_evidence) ... ok
+test_duplicate_action_after_first_arrival_rejected (__main__.PlayerEvidence.test_duplicate_action_after_first_arrival_rejected) ... ok
+test_duplicate_trace_arrival_rejected (__main__.PlayerEvidence.test_duplicate_trace_arrival_rejected) ... ok
+test_early_completion_rejected (__main__.PlayerEvidence.test_early_completion_rejected) ... ok
+test_false_summary_flag_rejected (__main__.PlayerEvidence.test_false_summary_flag_rejected) ... ok
+test_fixture_only_or_wrong_apk_source_rejected (__main__.PlayerEvidence.test_fixture_only_or_wrong_apk_source_rejected) ... ok
+test_missing_music_dialog_or_capture_rejected (__main__.PlayerEvidence.test_missing_music_dialog_or_capture_rejected) ... ok
+test_missing_or_extra_save_key_rejected (__main__.PlayerEvidence.test_missing_or_extra_save_key_rejected) ... ok
+test_missing_trace_completion_rejected (__main__.PlayerEvidence.test_missing_trace_completion_rejected) ... ok
+test_other_process_player_event_rejected (__main__.PlayerEvidence.test_other_process_player_event_rejected) ... ok
+test_raw_trace_and_saved_events_must_match (__main__.PlayerEvidence.test_raw_trace_and_saved_events_must_match) ... ok
+test_saved_tap_must_come_from_captured_ui (__main__.PlayerEvidence.test_saved_tap_must_come_from_captured_ui) ... ok
+test_weekend_presence_cannot_change_during_or_after_modal (__main__.PlayerEvidence.test_weekend_presence_cannot_change_during_or_after_modal) ... ok
+test_artifact_selection_requires_all_eight_unique_ids (__main__.ReleasePins.test_artifact_selection_requires_all_eight_unique_ids) ... ok
+test_attempts_require_complete_positive_integer_pins (__main__.ReleasePins.test_attempts_require_complete_positive_integer_pins) ... ok
+test_distinct_integer_workflow_ids_required (__main__.ReleasePins.test_distinct_integer_workflow_ids_required) ... ok
+test_observed_attempt_must_match_the_explicit_pin (__main__.ReleasePins.test_observed_attempt_must_match_the_explicit_pin) ... ok
+test_pending_published_source_is_rejected (__main__.ReleasePins.test_pending_published_source_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.195s
+
+OK

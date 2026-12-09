@@ -1,0 +1,7 @@
+seed=1234 contact=27787755 weekday=0 minute=450 policy=0 saved=1,1234,27787755,27722218,40,1050 reads=42 -> 20 callback_count=6 routes=2
+seed=1234 contact=27787755 weekday=0 minute=450 policy=1 saved=1,1234,27787755,27722218,41,1050 reads=106 -> 55 callback_count=36 routes=2
+seed=1234 contact=27787755 weekday=0 minute=450 policy=3 saved=null reads=126 -> 70 callback_count=32 routes=2
+seed=1234 contact=27656683 weekday=0 minute=450 policy=0 saved=1,1234,27656683,27722218,40,1050 reads=45 -> 19 callback_count=12 routes=2
+seed=1234 contact=27656683 weekday=0 minute=450 policy=1 saved=1,1234,27656683,27722218,41,1050 reads=109 -> 50 callback_count=48 routes=2
+seed=1234 contact=27656683 weekday=0 minute=450 policy=3 saved=null reads=126 -> 62 callback_count=38 routes=2
+Native schedule matrix: 5382 identical saved offers and full external callback traces; schedule queries 308702 -> 166286

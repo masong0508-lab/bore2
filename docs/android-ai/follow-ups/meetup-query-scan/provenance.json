@@ -1,0 +1,128 @@
+{
+  "scope": "Exploratory follow-up evidence only. Candidate is unimplemented in production and is not a 0.43 release gate.",
+  "baseline_commit": "d92ac3d8aba3317c6ef6af338d0c77583bdfb93a",
+  "baseline_tree": "7460dce1e56d4a66b7d32b154d4c0ab724c4b61c",
+  "baseline_source_sha256": {
+    "ports/android/app/src/main/java/com/bore2/game/MeetupPlan.java": "79ec036f5ad4ba9ab310c36210c5f239eac72f6a448a6d804ac68037f12e497f",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentAgenda.java": "1dbd2f79b0e228f72d4ddc6033d661e1f9fad494c5e3ff60fbe064e4a4973687",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": "77524b874d9b1142deeff6c9cb4c3070b47847919a3c356fd6e061f762dbe42a",
+    "ports/android/app/src/main/java/com/bore2/game/MobileContacts.java": "127fe6c116679694c24d28390bf42e6cd2867d55d40f2b7d621f3631d58c7883"
+  },
+  "candidate": {
+    "diff": "candidate.diff",
+    "meetup_plan_sha256": "a1ec5fb404a82247235a4a403479a2606a1e373d3ac2ae3f3bd59d8a5d76c748",
+    "probe_class_substitution": "Replace MeetupPlan with MeetupPlanCandidate in the patched source to load it beside the baseline.",
+    "generated_probe_candidate_sha256": "4580e415266effc9462418861448d749491242e93560d80aa35463367b1d1322"
+  },
+  "fixture": {
+    "tracked_archive": "docs/android-ai/2026-12-09-043/source-review/scratch/native-windows.txt.gz",
+    "archive_commit": "d92ac3d8aba3317c6ef6af338d0c77583bdfb93a",
+    "compressed_sha256": "478de88ebdd84602423d8e6aceed1ebba48c7c42f54fa8a67d76ce12a8fedb73",
+    "compressed_bytes": 2517,
+    "decoded_sha256": "c77607533c90370496089b6f6d061808d769bc1534cedeae831e3c281c8cd7f0",
+    "decoded_bytes": 62961,
+    "native_generation_inputs_sha256": {
+      "ports/android/test/resident_grid_fixture.c": "f7c1c6d3194547063b91924c631e0e08842b9e5bc278c8921c57ba546e528641",
+      "ports/android/app/src/main/cpp/world_bridge.c": "d240aa9bfd88b2f519e7532fc47af519c726e8b30cfa2ce27ecf2bb7fee856cd",
+      "ports/android/app/src/main/cpp/world_bridge.h": "ccaf022a495b22d2dc5c075f18c97e55534f0cca6b8039e7d13269c7e5768e02",
+      "src/bigmap.c": "6932958caa9a48706440226937eaf04c13fe57e93ba3dd61bffae055347b23e9"
+    },
+    "replay_archive_commit": "79b1d05024033401e5df18a3e7fd9b5cd0723aae"
+  },
+  "probe": {
+    "source": "MeetupScanProbe.java",
+    "raw_log": "meetup-scan-probe.log",
+    "original_exit_code": 0,
+    "cases": 5382,
+    "exact_comparisons": [
+      "Serialized meetup offer including null results",
+      "Complete ordered lot, route, and budget callback trace",
+      "Contact ledger serialization remains unchanged"
+    ],
+    "schedule_reads_before": 308702,
+    "schedule_reads_after": 166286,
+    "travel_policy": "Deterministic six minutes per Manhattan block from the native window center, or route rejection. This is a test policy, not native route execution or the production travel-speed rule.",
+    "jvm_heap_option": "-Xmx512m",
+    "runtime": "OpenJDK 21.0.13.1+2-1-deb13u1-Debian; compiler module with -source 17 -target 17",
+    "measurement_limits": "Schedule-query counts only. No elapsed-time, native-BFS, handset-FPS, energy or battery claim."
+  },
+  "next_regression_cases": [
+    "First eligible 15-minute candidate at boundaries 599, 600 and 601",
+    "Malformed, non-forward and out-of-day stableUntil hints",
+    "Day-end bound at 1440 and the final legal meetup start",
+    "Generic point-only schedule fallback and minute-sized availability gaps"
+  ],
+  "artifact_sha256": {
+    "MeetupScanProbe.java": "5314b5b661cfa057226208a58a70983489b5969e68a99d0d9e67bb9fa92d3b45",
+    "README.md": "9c5c6d2b4af9e0bc8989725407d72c6ea439fb743889c640980b994b4e5f611b",
+    "candidate.diff": "75be1b93ec469eb772b21b185d783ba903c5fdcfa324fcc49dbda3a4c277fc62",
+    "meetup-scan-probe.log": "95502bd123e7cd1da29867077609a3fe0c7be9727baa5462a9c6ff46280da8ae"
+  },
+  "baseline_role": "Historical local measurement commit only; not required for replay. Use public_replay_commit.",
+  "public_replay_commit": "79b1d05024033401e5df18a3e7fd9b5cd0723aae",
+  "public_replay_tree": "bf03a71f4a13204aa66dd19f3cf910571eb01a95",
+  "public_replay_equivalence": {
+    "method": "Read Git blobs/archive entries from both commits and compare exact bytes and SHA-256. Apply the unchanged candidate diff to the public source and verify both generated candidate hashes.",
+    "production_java_file_count": 8,
+    "production_java": {
+      "ports/android/app/src/main/java/com/bore2/game/Household.java": {
+        "historical_sha256": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c",
+        "public_sha256": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/LifeRules.java": {
+        "historical_sha256": "e2abd87ad13595f19ba620929511c7ef1ad1fe3f671f64a4b5780f3d9da5b995",
+        "public_sha256": "e2abd87ad13595f19ba620929511c7ef1ad1fe3f671f64a4b5780f3d9da5b995",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/MeetupPlan.java": {
+        "historical_sha256": "79ec036f5ad4ba9ab310c36210c5f239eac72f6a448a6d804ac68037f12e497f",
+        "public_sha256": "79ec036f5ad4ba9ab310c36210c5f239eac72f6a448a6d804ac68037f12e497f",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/MobileContacts.java": {
+        "historical_sha256": "127fe6c116679694c24d28390bf42e6cd2867d55d40f2b7d621f3631d58c7883",
+        "public_sha256": "127fe6c116679694c24d28390bf42e6cd2867d55d40f2b7d621f3631d58c7883",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/NeighborhoodMotion.java": {
+        "historical_sha256": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+        "public_sha256": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/ResidentAgenda.java": {
+        "historical_sha256": "1dbd2f79b0e228f72d4ddc6033d661e1f9fad494c5e3ff60fbe064e4a4973687",
+        "public_sha256": "1dbd2f79b0e228f72d4ddc6033d661e1f9fad494c5e3ff60fbe064e4a4973687",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/ResidentDialogue.java": {
+        "historical_sha256": "21c29f40939fd44ac0a60b1ed1ad7362d53263a0b4f775d997bbb79679ddeb83",
+        "public_sha256": "21c29f40939fd44ac0a60b1ed1ad7362d53263a0b4f775d997bbb79679ddeb83",
+        "byte_equal": true
+      },
+      "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": {
+        "historical_sha256": "77524b874d9b1142deeff6c9cb4c3070b47847919a3c356fd6e061f762dbe42a",
+        "public_sha256": "77524b874d9b1142deeff6c9cb4c3070b47847919a3c356fd6e061f762dbe42a",
+        "byte_equal": true
+      }
+    },
+    "native_export_paths": [
+      "src",
+      "ports/host/shim",
+      "ports/android/app/src/main/cpp",
+      "ports/android/test/resident_grid_fixture.c"
+    ],
+    "native_export_entry_count": 207,
+    "native_export_all_entries_byte_equal": true,
+    "native_export_manifest_format": "Sorted UTF-8 rows: SHA-256, space, file-or-symlink, space, repository path, newline. Symlinks hash the target bytes.",
+    "historical_native_export_manifest_sha256": "24ed2d03a1a55410579940a552c6ca21c503541e8b9849e397d4f1d22a970e7c",
+    "public_native_export_manifest_sha256": "24ed2d03a1a55410579940a552c6ca21c503541e8b9849e397d4f1d22a970e7c",
+    "fixture_archive_byte_equal": true,
+    "fixture_archive_sha256": "478de88ebdd84602423d8e6aceed1ebba48c7c42f54fa8a67d76ce12a8fedb73",
+    "candidate_diff_applies_to_public_source": true,
+    "patched_and_renamed_candidate_hashes_unchanged": true,
+    "public_replay_compile_exit_code": 0,
+    "probe_executed_during_equivalence_check": false,
+    "unrelated_java_change": "InteriorView.java differs between commits and is outside the eight-file replay export; it is not a dependency of this probe."
+  }
+}

@@ -1,0 +1,9 @@
+--------- beginning of main
+--------- beginning of kernel
+--------- beginning of system
+         1796852952.319  8480  8480 I Bore2AI : player-continuity-308155287031
+         1796852952.572  8340  8340 D Bore2AI : player start action=2 cell=170 segment=0 steps=6 elapsed=0
+         1796852953.335  8340  8340 D Bore2AI : player paused action=2 cell=175 segment=5 steps=6 elapsed=39
+         1796852956.505  8340  8340 D Bore2AI : player resumed action=2 cell=175 segment=5 steps=6 elapsed=39
+         1796852956.619  8340  8340 D Bore2AI : player arrived action=2 cell=176 segment=6 steps=6 elapsed=0
+         1796852958.492  8587  8587 I Bore2AI : player-continuity-308155287031-complete
