@@ -1,0 +1,6 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Exception in thread "main" java.lang.AssertionError: reserve Wes alone when the meetup overlaps 720–750
+	at com.bore2.game.VenueAttendanceTest.check(VenueAttendanceTest.java:189)
+	at com.bore2.game.VenueAttendanceTest.reservesOnlyThePlannedContactDuringOverlap(VenueAttendanceTest.java:29)
+	at com.bore2.game.VenueAttendanceTest.main(VenueAttendanceTest.java:11)

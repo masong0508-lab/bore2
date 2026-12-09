@@ -1,0 +1,20 @@
+Rejected mutation: drop API 30 timestamp padding
+FAIL: test_api30_padded_and_marker_scoped_rows (test_emulator_ai_venue.RosterLogTest.test_api30_padded_and_marker_scoped_rows)
+AssertionError: ('missing, repeated or unordered markers', 'continuity-pause-998345252165')
+Rejected mutation: silently collapse duplicate identity and cell
+FAIL: test_rejects_incomplete_snapshots_and_invented_duplicates (test_emulator_ai_venue.RosterLogTest.test_rejects_incomplete_snapshots_and_invented_duplicates) (row='27394544:267,27394544:249')
+AssertionError: AssertionError not raised
+FAIL: test_rejects_incomplete_snapshots_and_invented_duplicates (test_emulator_ai_venue.RosterLogTest.test_rejects_incomplete_snapshots_and_invented_duplicates) (row='27394544:267,27460081:267')
+AssertionError: AssertionError not raised
+Rejected mutation: permit the recreated cafe roster
+FAIL: test_captured_recreation_moves_both_incumbents (test_emulator_ai_venue.CafeEvidenceTest.test_captured_recreation_moves_both_incumbents)
+AssertionError: AssertionError not raised
+Rejected mutation: accept observed contact records as the expectation
+FAIL: test_rejects_baseline_and_partial_attendance (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_baseline_and_partial_attendance) (contacts='28377585,40,1,2,730,5')
+AssertionError: AssertionError not raised
+FAIL: test_rejects_baseline_and_partial_attendance (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_baseline_and_partial_attendance) (contacts='28312047,3,2,1,777,-1;28377585,40,1,2,730,5')
+AssertionError: AssertionError not raised
+FAIL: test_rejects_baseline_and_partial_attendance (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_baseline_and_partial_attendance) (contacts='28377585,43,2,1,777,5;28312047,3,2,1,777,-1')
+AssertionError: AssertionError not raised
+FAIL: test_rejects_same_block_commuter_and_changed_topic (test_emulator_ai_venue.ActivityEvidenceTest.test_rejects_same_block_commuter_and_changed_topic)
+AssertionError: AssertionError not raised

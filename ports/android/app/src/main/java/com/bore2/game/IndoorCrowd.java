@@ -4,7 +4,8 @@ import java.util.Arrays;
 
 /** Bounded indoor residents. Placement never sacrifices access to the room. */
 final class IndoorCrowd {
-    private static final int SIDE=18,N=SIDE*SIDE,MAX=4;
+    private static final int SIDE=18,N=SIDE*SIDE;
+    static final int MAX=4;
     private final boolean[] floor,blocked=new boolean[N];
     private final int[] walls,ids=new int[MAX],cells=new int[MAX];
     // Per-room scratch is never returned to callers. A rejected candidate's
@@ -18,27 +19,69 @@ final class IndoorCrowd {
     static IndoorCrowd create(boolean[] floor,int[] walls,int[][] stations,int entry,int stairs,int player,int[] people,int preferred){
         if(floor==null||walls==null||floor.length!=N||walls.length!=N)throw new IllegalArgumentException("room dimensions");
         IndoorCrowd room=new IndoorCrowd(floor,walls);
-        if(people==null||stations==null||!room.clear(player)||!room.clear(entry))return room;
-        for(int id:people){
-            if(room.size==MAX)break;
-            if(id<0||room.index(id)>=0)continue;
-            boolean[] tried=new boolean[N];
-            for(int attempt=0;attempt<N;attempt++){
-                int best=-1,score=Integer.MAX_VALUE;
-                for(int at=0;at<N;at++)if(!tried[at]&&room.clear(at)&&at!=entry&&at!=stairs&&at!=player){
-                    int distance=preferred>=0&&preferred<N?Math.abs(at%SIDE-preferred%SIDE)+Math.abs(at/SIDE-preferred/SIDE):0;
-                    int s=distance*16+((at*31^id*17)&15);
-                    if(s<score){score=s;best=at;}
+        room.reconcile(player,entry,stairs,stations,people,preferred,-1,null);
+        return room;
+    }
+    private static boolean contains(int[] people,int id){
+        if(people!=null)for(int person:people)if(person==id)return true;
+        return false;
+    }
+    // Survivors keep their order and blockers, including the mover's committed endpoint.
+    Step reconcile(int player,int entry,int stairs,int[][] stations,int[] people,int preferred,int priorityId,Step transit){
+        int mover=transit==null?-1:id(transit.index);
+        int kept=0;
+        for(int i=0;i<size;i++){
+            if(contains(people,ids[i])){ids[kept]=ids[i];cells[kept++]=cells[i];}
+            else blocked[cells[i]]=false;
+        }
+        size=kept;
+        if(index(mover)<0)transit=null;
+        if(people!=null&&stations!=null&&clear(player)&&clear(entry)){
+            if(priorityId>=0&&contains(people,priorityId)&&index(priorityId)<0){
+                if(size<MAX)admit(priorityId,preferred,player,entry,stairs,stations,transit);
+                else for(int i=size-1;i>=0;i--){
+                    if(ids[i]==mover)continue;
+                    int former=cells[i];
+                    blocked[former]=false;
+                    int seat=place(priorityId,preferred,player,entry,stairs,stations,transit);
+                    if(seat>=0){
+                        System.arraycopy(ids,i+1,ids,i,size-i-1);
+                        System.arraycopy(cells,i+1,cells,i,size-i-1);
+                        ids[size-1]=priorityId;cells[size-1]=seat;
+                        break;
+                    }
+                    blocked[former]=true;
                 }
-                if(best<0)break;
-                tried[best]=true;room.blocked[best]=true;
-                if(room.safe(player,entry,stairs,stations)){
-                    room.ids[room.size]=id;room.cells[room.size++]=best;break;
-                }
-                room.blocked[best]=false;
+            }
+            for(int id:people){
+                if(size==MAX)break;
+                if(id>=0&&id!=priorityId&&index(id)<0)admit(id,preferred,player,entry,stairs,stations,transit);
             }
         }
-        return room;
+        if(transit==null||id(transit.index)==mover)return transit;
+        return new Step(index(mover),transit.from,transit.to,transit.path);
+    }
+    private void admit(int id,int preferred,int player,int entry,int stairs,int[][] stations,Step transit){
+        int seat=place(id,preferred,player,entry,stairs,stations,transit);
+        if(seat>=0){ids[size]=id;cells[size++]=seat;}
+    }
+    // Reserve waypoints only for placement. They remain open to reachability searches.
+    private int place(int id,int preferred,int player,int entry,int stairs,int[][] stations,Step transit){
+        boolean[] tried=new boolean[N];
+        if(transit!=null)for(int i=0;i<=transit.hops();i++)tried[transit.cellAt(i)]=true;
+        for(int attempt=0;attempt<N;attempt++){
+            int best=-1,score=Integer.MAX_VALUE;
+            for(int at=0;at<N;at++)if(!tried[at]&&clear(at)&&at!=entry&&at!=stairs&&at!=player){
+                int distance=preferred>=0&&preferred<N?Math.abs(at%SIDE-preferred%SIDE)+Math.abs(at/SIDE-preferred/SIDE):0;
+                int s=distance*16+((at*31^id*17)&15);
+                if(s<score){score=s;best=at;}
+            }
+            if(best<0)break;
+            tried[best]=true;blocked[best]=true;
+            if(safe(player,entry,stairs,stations))return best;
+            blocked[best]=false;
+        }
+        return -1;
     }
     static final class Step {
         final int index,from,to;
@@ -173,7 +216,7 @@ final class IndoorCrowd {
     int size(){return size;}
     int id(int i){return i>=0&&i<size?ids[i]:-1;}
     int cell(int i){return i>=0&&i<size?cells[i]:-1;}
-    private int index(int id){for(int i=0;i<size;i++)if(ids[i]==id)return i;return -1;}
+    int index(int id){for(int i=0;i<size;i++)if(ids[i]==id)return i;return -1;}
     int personAt(int at){for(int i=0;i<size;i++)if(cells[i]==at)return ids[i];return -1;}
     boolean clear(int at){return at>=0&&at<N&&floor[at]&&!blocked[at];}
     private static int neighbor(int at,int d){

@@ -1,4 +1,12 @@
-# BORE 2 Android — resident continuity (0.38)
+# BORE 2 Android — venue continuity (0.39)
+
+Free guests can join a shared activity when their schedule places them at the venue at both ends of the session. A hotel guest on the dining floor can join an upstairs activity. **Meet locals** lists up to eight people on the current floor. A successful session can award one eligible guest a relationship gain and preserves the last real conversation topic.
+
+Residents who stay in a room keep their cells when the roster changes, while new residents fill safe spaces. A walk already in progress keeps its position and elapsed time when its resident stays. A ready meetup contact can take an available safe place or replace a stationary resident when the room is full.
+
+Host tests exercise generated hotel attendance, cafe seating and interrupted indoor movement. The installed-APK check will exercise the paid and refused hotel sessions, cold reload, floor-specific locals and cafe seating through the game UI, including a direct conversation with a worker outside the eight-person menu. Android 0.39 installed-APK verification is pending. See the [0.39 report](../../docs/ANDROID_AI_2026-12-08_039.md).
+
+## Previous update — resident continuity (0.38)
 
 An indoor resident keeps the same visible walk when a dialog takes focus or the app goes into the background. The walk resumes from its paused position. Tapping a moving resident, a floor tile or a service queues one action until the resident lands, then computes a fresh player route. A newer tap replaces the queued action; Back and backgrounding cancel it. Turning Crowds off prevents new steps and lets the current step finish while the room is active.
 

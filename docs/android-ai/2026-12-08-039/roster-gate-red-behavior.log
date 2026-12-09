@@ -1,0 +1,16 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Exception in thread "main" java.lang.AssertionError: refresh guard kept a pending TALK for a departed target; movement=[resident roster people=100:228,27329001:245, transit start id=100 from=192 to=191 hops=3 path=192,174,173,191, transit arrived id=100 to=191, resident goal id=100 cell=187 service=0, transit start id=27329001 from=191 to=192 hops=3 path=191,173,174,192, transit queued id=27329001 elapsed=357 cell=173 action=-5 target=100]
+	at com.bore2.game.IndoorContinuityViewTest.check(IndoorContinuityViewTest.java:26)
+	at com.bore2.game.IndoorContinuityViewTest.departingTarget(IndoorContinuityViewTest.java:141)
+	at com.bore2.game.IndoorContinuityViewTest.main(IndoorContinuityViewTest.java:388)
+Traceback (most recent call last):
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/run_indoor_continuity.py", line 28, in <module>
+    main()
+  File "/workspace/scratch/4b6401816633/bore2/ports/android/test/run_indoor_continuity.py", line 23, in main
+    subprocess.run(["java", "-cp", folder, "com.bore2.game.IndoorContinuityViewTest",
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/bore-indoor-continuity-gw1ifk0j', 'com.bore2.game.IndoorContinuityViewTest', '4', '11', '9', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']' returned non-zero exit status 1.

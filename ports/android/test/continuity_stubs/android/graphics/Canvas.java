@@ -1,8 +1,8 @@
 package android.graphics;
 
 public class Canvas {
-    // The doorway fixture has one resident and one player, drawn in that order.
-    public final float[] actorX=new float[2],actorY=new float[2];
+    // The room paints up to four residents, followed by the player.
+    public final float[] actorX=new float[5],actorY=new float[5];
     public int actors;
     public float tile;
     public void translate(float x,float y){actorX[actors]=x;actorY[actors++]=y;}

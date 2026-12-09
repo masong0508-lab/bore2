@@ -6,6 +6,7 @@ import android.graphics.Paint;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
+import java.util.Arrays;
 
 /** Interactive cutaway home. Only walkable routes can trigger furniture actions. */
 final class InteriorView extends View {
@@ -17,8 +18,9 @@ final class InteriorView extends View {
     private IndoorCrowd crowd;
     private AvatarStyle[] peopleStyles=new AvatarStyle[0];
     private int targetPerson=-1;
-    private int crowdSeed;
-    private int[] crowdKeys=new int[0],crowdRoles=new int[0],crowdIntentions=new int[0];
+    private int crowdSeed,priorityResident=-1,preferredSeat;
+    private boolean retryAdmission;
+    private int[] crowdKeys,crowdRoles=new int[0],crowdIntentions=new int[0];
     private int[][] crowdStations,crowdGoals;
     private int[] crowdSlots=new int[0],crowdTasks=new int[0];
     private final float[] poseBuffer=new float[IndoorPose.SIZE];
@@ -69,8 +71,7 @@ final class InteriorView extends View {
     private PendingAction pending;
     private int motionCounter;
     private IndoorCrowd.Step moving;
-    // Last frame's cells, indexed by the roster that was drawn. A replacement invalidates the count.
-    private int[] paintedResidentCells=new int[0];
+    private final int[] paintedResidentIds=new int[IndoorCrowd.MAX],paintedResidentCells=new int[IndoorCrowd.MAX];
     private int paintedResidentCount;
     private long motionStart,pausedElapsed=-1;
     private final boolean debugMovement;
@@ -81,28 +82,28 @@ final class InteriorView extends View {
         return (motionEnabled||moving!=null)&&!decorating&&plan!=null&&crowd!=null&&crowd.size()>0&&path==null&&available();
     }
     private void clearMotion(){
-        removeCallbacks(motionTick);moving=null;paintedResidentCount=0;pausedElapsed=-1;pending=null;
+        removeCallbacks(motionTick);moving=null;retryAdmission=false;paintedResidentCount=0;pausedElapsed=-1;pending=null;
         npcPoseUntil=0;wakePose();invalidate();
     }
     private long duration(){return NPC_STEP_MS*moving.hops();}
     private long elapsed(){return pausedElapsed>=0?pausedElapsed:Math.min(duration(),SystemClock.uptimeMillis()-motionStart);}
     private float motionProgress(){return elapsed()/(float)duration();}
-    private void logTransit(String event,IndoorCrowd.Step step,long ms,int cell,PendingAction input){
+    private void logTransit(String event,int id,long ms,int cell,PendingAction input){
         String detail=input==null?"":" action="+input.action+" target="+input.target;
-        android.util.Log.d("Bore2AI","transit "+event+" id="+crowd.id(step.index)+" elapsed="+ms+" cell="+cell+detail);
+        android.util.Log.d("Bore2AI","transit "+event+" id="+id+" elapsed="+ms+" cell="+cell+detail);
     }
     private void updateMotion(){
         if(!canAnimate()){
             removeCallbacks(motionTick);
             if(moving!=null&&pausedElapsed<0){
                 pausedElapsed=elapsed();
-                if(debugMovement&&moving.hops()>1)logTransit("paused",moving,pausedElapsed,moving.visibleCell(motionProgress()),null);
+                if(debugMovement&&moving.hops()>1)logTransit("paused",crowd.id(moving.index),pausedElapsed,moving.visibleCell(motionProgress()),null);
                 invalidate();
             }
         }else if(moving==null){
             removeCallbacks(motionTick);postDelayed(motionTick,550);
         }else if(pausedElapsed>=0){
-            if(debugMovement&&moving.hops()>1)logTransit("resumed",moving,pausedElapsed,moving.visibleCell(motionProgress()),null);
+            if(debugMovement&&moving.hops()>1)logTransit("resumed",crowd.id(moving.index),pausedElapsed,moving.visibleCell(motionProgress()),null);
             motionStart=SystemClock.uptimeMillis()-pausedElapsed;pausedElapsed=-1;
             invalidate();postDelayed(motionTick,Math.min(80,duration()-elapsed()));
         }
@@ -121,17 +122,20 @@ final class InteriorView extends View {
         if(moving!=null){
             long remaining=duration()-elapsed();
             if(remaining>0){invalidate();postDelayed(motionTick,Math.min(80,remaining));return;}
-            int arrived=moving.index;
+            int arrived=moving.index,arrivedId=crowd.id(arrived);
             IndoorCrowd.Step landed=moving;
-            if(debugMovement&&landed.hops()>1)android.util.Log.d("Bore2AI","transit arrived id="+crowd.id(arrived)+" to="+landed.to);
+            if(debugMovement&&landed.hops()>1)android.util.Log.d("Bore2AI","transit arrived id="+arrivedId+" to="+landed.to);
             moving=null;invalidate();
             if(IndoorPose.atGoal(crowd.cell(arrived),crowdGoals[arrived])){
-                if(debugMovement)android.util.Log.d("Bore2AI","resident goal id="+crowd.id(arrived)+" cell="+crowd.cell(arrived)+" service="+plan.actionAt(crowdSlots[arrived]));
+                if(debugMovement)android.util.Log.d("Bore2AI","resident goal id="+arrivedId+" cell="+crowd.cell(arrived)+" service="+plan.actionAt(crowdSlots[arrived]));
                 animateArrivals();
+            }
+            if(retryAdmission){
+                reconcilePeople();refreshResidents();
             }
             if(pending!=null){
                 PendingAction input=pending;pending=null;
-                if(debugMovement&&landed.hops()>1)logTransit("dispatch",landed,NPC_STEP_MS*landed.hops(),landed.to,input);
+                if(debugMovement&&landed.hops()>1)logTransit("dispatch",arrivedId,NPC_STEP_MS*landed.hops(),landed.to,input);
                 dispatch(input.action,input.target);
             }
             updateMotion();return;
@@ -169,28 +173,69 @@ final class InteriorView extends View {
         setPeople(seed,ids,roles,null);
     }
     void setPeople(int seed,int[] ids,int[] roles,int[] intentions){
-        if(plan==null||path!=null)return;
+        setPeople(seed,ids,roles,intentions,-1);
+    }
+    void setPeople(int seed,int[] ids,int[] roles,int[] intentions,int priorityId){
+        if(!canRefreshPeople())return;
         if(decorating||ids==null||ids.length==0||roles==null||roles.length!=ids.length){
-            clearMotion();crowd=null;crowdKeys=new int[0];crowdRoles=new int[0];crowdIntentions=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];invalidate();return;
-        }
-        if(intentions==null||intentions.length!=ids.length)intentions=new int[ids.length];
-        if(crowd!=null&&crowdSeed==seed&&java.util.Arrays.equals(ids,crowdKeys)){
-            if(!java.util.Arrays.equals(roles,crowdRoles)||!java.util.Arrays.equals(intentions,crowdIntentions)){
-                crowdRoles=roles.clone();crowdIntentions=intentions.clone();refreshGoals();updateMotion();animateArrivals();
+            if(crowd!=null||crowdKeys==null||crowdSeed!=seed){
+                clearMotion();crowd=null;crowdSeed=seed;crowdKeys=crowdRoles=crowdIntentions=new int[0];
+                crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];logRoster();
             }
             return;
         }
-        clearMotion();crowdSeed=seed;crowdKeys=ids.clone();crowdRoles=roles.clone();crowdIntentions=intentions.clone();
-        boolean[] floor=new boolean[InteriorPlan.N];for(int i=0;i<floor.length;i++)floor[i]=plan.walkable(i);
-        int[][] stations=new int[plan.actionCount()][];for(int k=0;k<stations.length;k++)stations[k]=stationGoals(k);
-        int preferredService=plan.commercial?VenueRules.MEET:InteriorPlan.SOFA;
-        if(!plan.commercial&&crowdIntentions[0]!=HomeRoutine.IDLE)preferredService=crowdRoles[0];
-        int slot=plan.slotFor(preferredService);
-        int preferred=slot>=0?plan.objects[slot]:plan.entry;
-        crowdStations=stations;crowd=IndoorCrowd.create(floor,plan.walls,stations,plan.entry,landing,at,ids,preferred);
-        paintedResidentCells=new int[crowd.size()];
-        peopleStyles=new AvatarStyle[crowd.size()];for(int i=0;i<peopleStyles.length;i++)peopleStyles[i]=AvatarStyle.resident(seed,crowd.id(i));
-        refreshGoals();updateMotion();animateArrivals();
+        if(intentions==null||intentions.length!=ids.length)intentions=new int[ids.length];
+        boolean newRoom=crowd==null||crowdSeed!=seed;
+        boolean newRoster=newRoom||priorityId!=priorityResident||!Arrays.equals(ids,crowdKeys);
+        if(!newRoster&&Arrays.equals(roles,crowdRoles)&&Arrays.equals(intentions,crowdIntentions))return;
+        crowdSeed=seed;crowdKeys=ids.clone();crowdRoles=roles.clone();crowdIntentions=intentions.clone();
+        priorityResident=priorityId;
+        int service=plan.commercial?VenueRules.MEET:InteriorPlan.SOFA;
+        if(!plan.commercial&&intentions[0]!=HomeRoutine.IDLE)service=roles[0];
+        int slot=plan.slotFor(service);
+        preferredSeat=slot>=0?plan.objects[slot]:plan.entry;
+        if(newRoom){
+            clearMotion();
+            boolean[] floor=new boolean[InteriorPlan.N];for(int i=0;i<floor.length;i++)floor[i]=plan.walkable(i);
+            crowdStations=new int[plan.actionCount()][];
+            for(int k=0;k<crowdStations.length;k++)crowdStations[k]=stationGoals(k);
+            crowd=IndoorCrowd.create(floor,plan.walls,crowdStations,plan.entry,landing,at,ids,preferredSeat);
+        }else if(newRoster)reconcilePeople();
+        if(newRoster)refreshResidents();else refreshGoals();
+        updateMotion();animateArrivals();
+    }
+    private void reconcilePeople(){
+        IndoorCrowd.Step previous=moving;
+        moving=crowd.reconcile(at,plan.entry,landing,crowdStations,crowdKeys,preferredSeat,priorityResident,moving);
+        if(previous!=null&&moving==null){
+            removeCallbacks(motionTick);pausedElapsed=-1;pending=null;
+        }
+        if(pending!=null&&pending.action==TALK&&crowd.index(pending.target)<0)pending=null;
+        int kept=0;
+        for(int i=0;i<paintedResidentCount;i++)if(crowd.index(paintedResidentIds[i])>=0){
+            paintedResidentIds[kept]=paintedResidentIds[i];paintedResidentCells[kept++]=paintedResidentCells[i];
+        }
+        paintedResidentCount=kept;
+        retryAdmission=false;
+        if(moving!=null)for(int id:crowdKeys){
+            if(id>=0&&crowd.index(id)<0&&(crowd.size()<IndoorCrowd.MAX||id==priorityResident)){
+                retryAdmission=true;break;
+            }
+        }
+    }
+    private void refreshResidents(){
+        peopleStyles=new AvatarStyle[crowd.size()];
+        for(int i=0;i<peopleStyles.length;i++)peopleStyles[i]=AvatarStyle.resident(crowdSeed,crowd.id(i));
+        refreshGoals();logRoster();invalidate();
+    }
+    private void logRoster(){
+        if(!debugMovement)return;
+        StringBuilder row=new StringBuilder("resident roster people=");
+        if(crowd!=null)for(int i=0;i<crowd.size();i++){
+            if(i>0)row.append(',');
+            row.append(crowd.id(i)).append(':').append(crowd.cell(i));
+        }
+        android.util.Log.d("Bore2AI",row.toString());
     }
     private void refreshGoals(){
         if(crowd==null)return;
@@ -230,19 +275,20 @@ final class InteriorView extends View {
         setContentDescription("Home cutaway. Tap a floor tile to walk or furniture to interact.");
     }
     void open(InteriorPlan p,int saved,int stair){
-        clearPlayerAction();clearMotion();plan=p;crowd=null;crowdKeys=new int[0];crowdRoles=new int[0];crowdStations=crowdGoals=null;motionCounter=0;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;landing=stair;at=p.walkable(saved)?saved:p.entry;
+        clearPlayerAction();clearMotion();plan=p;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;motionCounter=0;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;landing=stair;at=p.walkable(saved)?saved:p.entry;
         setContentDescription(p.commercial?"Venue cutaway. Tap a floor tile or service station.":"Home cutaway. Tap a floor tile to walk or furniture to interact.");
         lo=18;hi=-1;top=18;bottom=-1;
         for(int i=0;i<InteriorPlan.N;i++)if(p.floor(i)){lo=Math.min(lo,i%18);hi=Math.max(hi,i%18);top=Math.min(top,i/18);bottom=Math.max(bottom,i/18);}
         invalidate();
     }
     int cell(){return at;}
+    boolean canRefreshPeople(){return plan!=null&&path==null;}
     boolean busy(){return path!=null||pending!=null;}
     private void clearPlayerAction(){
         removeCallbacks(tick);pending=null;path=null;index=0;action=WALK;targetPerson=-1;stopPose();
     }
     void cancel(){clearPlayerAction();updateMotion();}
-    void close(){clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=new int[0];crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
+    void close(){clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
     void use(int kind){
         if(plan==null||kind<0||kind>=plan.actionCount())return;
         if(decorating){selected=kind;listener.message(plan.labelAt(kind)+" selected");invalidate();return;}
@@ -255,8 +301,9 @@ final class InteriorView extends View {
         if(moving!=null){
             pending=new PendingAction(what,target);
             if(debugMovement&&moving.hops()>1){
-                int cell=moving.index<paintedResidentCount?paintedResidentCells[moving.index]:-1;
-                logTransit("queued",moving,elapsed(),cell,pending);
+                int id=crowd.id(moving.index),cell=-1;
+                for(int i=0;i<paintedResidentCount;i++)if(paintedResidentIds[i]==id){cell=paintedResidentCells[i];break;}
+                logTransit("queued",id,elapsed(),cell,pending);
             }
         }else dispatch(what,target);
     }
@@ -405,7 +452,7 @@ final class InteriorView extends View {
                 if(motionEnabled&&npcPoseUntil>now)wave=(float)Math.sin((now+(crowd.id(i)&255))*Math.PI/320);
             }
             drawPerson(c,x,y,mode,face,wave,peopleStyles[i],false);
-            paintedResidentCells[i]=screenCell(X(x),Y(y));
+            paintedResidentIds[i]=crowd.id(i);paintedResidentCells[i]=screenCell(X(x),Y(y));
             paintedResidentCount++;
         }
         int mode=path!=null?IndoorPose.WALK:playerPoseUntil>now?playerPose:IndoorPose.IDLE;
@@ -478,7 +525,7 @@ final class InteriorView extends View {
             return true;
         }
         for(int i=0;i<paintedResidentCount;i++){
-            if(cell==paintedResidentCells[i]){requestAction(TALK,crowd.id(i));return true;}
+            if(cell==paintedResidentCells[i]&&crowd.index(paintedResidentIds[i])>=0){requestAction(TALK,paintedResidentIds[i]);return true;}
         }
         if(plan.occupied[cell]>=0)use(plan.occupied[cell]);
         else if(crowd!=null&&!crowd.clear(cell))listener.message("No clear path");

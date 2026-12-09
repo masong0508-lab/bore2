@@ -1,0 +1,11 @@
+test_captured_api30_epoch_output (test_emulator_ai_continuity.ContinuityLogTest.test_captured_api30_epoch_output) ... ok
+test_epoch_output_without_padding (test_emulator_ai_continuity.ContinuityLogTest.test_epoch_output_without_padding) ... ok
+test_stale_foreign_and_malformed_lines (test_emulator_ai_continuity.ContinuityLogTest.test_stale_foreign_and_malformed_lines) ... ok
+test_action_cannot_fit_or_calibration_is_inconsistent (test_emulator_ai_continuity.QueueTapPlanTest.test_action_cannot_fit_or_calibration_is_inconsistent) ... ok
+test_actual_touch_and_dialog_have_different_latency (test_emulator_ai_continuity.QueueTapPlanTest.test_actual_touch_and_dialog_have_different_latency) ... ok
+test_earlier_calibration_and_different_start (test_emulator_ai_continuity.QueueTapPlanTest.test_earlier_calibration_and_different_start) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK

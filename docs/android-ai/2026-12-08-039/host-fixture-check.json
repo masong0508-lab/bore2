@@ -1,0 +1,12 @@
+{
+  "checked_commit": "9bfa5747c44a5a10f3e312e4c91bb8b5da54d5f9",
+  "manifest_inputs": 100,
+  "mismatches": [],
+  "fixture_only_results": {
+    "fixture": "venue-fixture.json",
+    "fixture_validated": true,
+    "native_runtime_executed": false,
+    "source_commit": "9bfa5747c44a5a10f3e312e4c91bb8b5da54d5f9"
+  },
+  "fixture_sha256": "845b9494f8e6a6709acd68af22d8f9ab9be6f16029c2e19cc9dbbbc7db5422e5"
+}

@@ -1,0 +1,12 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+floor-cap REJECTED: ('cafe incumbent moved or departed', 28443128, 284, {28377593: 285, 28246521: 267, 28312056: 232, 28312058: 266})
+talk-cap REJECTED: overflow conversation access
+uncapped-menu REJECTED: overflow floor/menu
+remote-talk REJECTED: overflow conversation access

@@ -1000,13 +1000,6 @@ public final class MainActivity extends Activity {
         world3d.residents(people,meshRevision);
         residentRevision=meshRevision;residentDay=weekday;residentTime=bucket;residentHome=home;residentRoommate=roommate;
     }
-    private int residentFloor(ResidentSchedule.Entry e){
-        if(!inInterior||buildingPlan==null||interiorPlan==null)return 0;
-        if(!interiorPlan.commercial)return 0;
-        if(meetup!=null&&e.home==meetup.contact&&e.location==meetup.place&&meetup.state(lifeDay,minute)==MeetupPlan.READY){int floor=buildingPlan.floorFor(VenueRules.MEET);return Math.max(0,floor);}
-        int service=e.phase==ResidentSchedule.WORK?VenueRules.WORK:e.phase==ResidentSchedule.LUNCH?VenueRules.MEAL:VenueRules.MEET;
-        int floor=buildingPlan.floorFor(service);return floor>=0?floor:Math.max(0,buildingPlan.floorFor(VenueRules.MEET));
-    }
     private int indoorRole(ResidentSchedule.Entry e,int intention){
         if(!interiorPlan.commercial){
             // Household members use the same home layout as the player.
@@ -1021,35 +1014,32 @@ public final class MainActivity extends Activity {
         return interiorPlan.slotFor(VenueRules.ACTIVITY)>=0?VenueRules.ACTIVITY:VenueRules.MEET;
     }
     private void updateIndoorResidents(){
-        if(!inInterior||interiorPlan==null||interiorView==null||interiorView.busy())return;
+        if(!inInterior||interiorPlan==null||interiorView==null||!interiorView.canRefreshPeople())return;
         if(decorating){interiorView.setPeople(seed,new int[0],new int[0]);return;}
-        java.util.ArrayList<ResidentSchedule.Entry> people=localEntries();
+        LocalResidents locals=localEntries();
+        java.util.List<ResidentSchedule.Entry> people=locals.entries();
         int[] keys=new int[people.size()],roles=new int[people.size()],intentions=new int[people.size()];
         for(int i=0;i<keys.length;i++){
             ResidentSchedule.Entry person=people.get(i);keys[i]=person.home;
             intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
             roles[i]=indoorRole(person,intentions[i]);
         }
-        interiorView.setPeople(seed,keys,roles,intentions);
+        interiorView.setPeople(seed,keys,roles,intentions,locals.priority());
     }
-    private java.util.ArrayList<ResidentSchedule.Entry> localEntries(){
-        java.util.ArrayList<ResidentSchedule.Entry> people=new java.util.ArrayList<>();
+    private java.util.ArrayList<ResidentSchedule.Entry> venueEntries(){
         int lot=selectedLot();
-        if(!atSelected()||!(MobileContacts.isSocialLot(lot)||LifeRules.isWork(lot)))return people;
-        ResidentSchedule.Grid grid=residentGridAt(lifeX,lifeY,6);if(grid==null)return people;
-        java.util.ArrayList<ResidentSchedule.Entry> present=grid.snapshot(seed,lifeX,lifeY,0,weekday,minute,rentedKey(),household.member());
-        int place=LifeRules.pack(lifeX,lifeY),priority=-1;
-        if(meetup!=null&&meetup.place==place&&meetup.state(lifeDay,minute)==MeetupPlan.READY){
-            for(ResidentSchedule.Entry e:present)if(MeetupPlan.available(e,meetup.contact,place)&&(!inInterior||residentFloor(e)==roomFloor)){priority=e.home;people.add(e);break;}
-        }
-        for(ResidentSchedule.Entry e:present){
-            if(e.home!=priority&&e.phase!=ResidentSchedule.SLEEP&&e.phase!=ResidentSchedule.COMMUTE&&(!inInterior||residentFloor(e)==roomFloor)&&people.size()<8)people.add(e);
-        }
-        return people;
+        if(!atSelected()||!(MobileContacts.isSocialLot(lot)||LifeRules.isWork(lot)))return new java.util.ArrayList<>();
+        ResidentSchedule.Grid grid=residentGridAt(lifeX,lifeY,6);
+        return grid==null?new java.util.ArrayList<>():grid.snapshot(seed,lifeX,lifeY,0,weekday,minute,rentedKey(),household.member());
+    }
+    private LocalResidents localEntries(){
+        int place=LifeRules.pack(lifeX,lifeY);
+        int readyContact=meetup!=null&&meetup.place==place&&meetup.state(lifeDay,minute)==MeetupPlan.READY?meetup.contact:-1;
+        return LocalResidents.select(venueEntries(),place,readyContact,buildingPlan,inInterior?roomFloor:-1);
     }
     private java.util.ArrayList<MobileContacts.Resident> localResidents(){
         java.util.ArrayList<MobileContacts.Resident> people=new java.util.ArrayList<>();
-        for(ResidentSchedule.Entry e:localEntries())people.add(resident(e.home));
+        for(ResidentSchedule.Entry e:localEntries().menu())people.add(resident(e.home));
         return people;
     }
     private void showLocals(){
@@ -1071,14 +1061,8 @@ public final class MainActivity extends Activity {
         return grid==null?null:grid.locatedAt(seed,r.key,home,weekday,minute);
     }
     private ContactReadiness.LocalAccess localConversationAccess(int key){
-        for(ResidentSchedule.Entry e:localEntries()){
-            if(e.home!=key)continue;
-            if(inInterior&&interiorPlan.commercial&&!atService(VenueRules.MEET)&&!interiorView.nearResident(key)){
-                return ContactReadiness.LocalAccess.APPROACH_RESIDENT;
-            }
-            return ContactReadiness.LocalAccess.PRESENT;
-        }
-        return ContactReadiness.LocalAccess.ABSENT;
+        boolean canUseMenu=!inInterior||!interiorPlan.commercial||atService(VenueRules.MEET);
+        return localEntries().access(key,canUseMenu,inInterior&&interiorView.nearResident(key));
     }
     private ContactReadiness conversationReadiness(MobileContacts.Resident r,boolean phone){
         boolean home=atHome();
@@ -1494,6 +1478,7 @@ public final class MainActivity extends Activity {
             if(offered!=null)waits[i]=ActivityOpening.waitMinutes(minute,v);
             labels[i]=NativeWorld.activityText(v[ActivityOpening.ID],0)+" ($"+v[2]+", "+v[10]+" min)\n"+
                 clock(v[ActivityOpening.OPENS])+"–"+clock(v[ActivityOpening.CLOSES])+" · "+NativeWorld.activityText(v[0],2)+
+                (ActivityOpening.contactGain(v)>0?"\nFree guests in this venue may join.":"")+
                 (waits[i]>0?"\nWait until opening · "+waits[i]+" min":"");
         }
         new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
@@ -1529,16 +1514,18 @@ public final class MainActivity extends Activity {
         int[] v=NativeWorld.activity(lifeX,lifeY,weekday,slot,minute,funds,energy);
         if(!ActivityOpening.validEntry(v)||v[1]!=expected){notice("The venue schedule changed");return;}
         if(v[0]!=0){notice(NativeWorld.activityText(v[0],2));return;}
-        int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay;
-        java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?localEntries():null;
+        int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay,startMinute=minute,startPlace=LifeRules.pack(lifeX,lifeY);
+        MeetupPlan startMeetup=meetup;
+        java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?
+            VenueAttendance.admit(venueEntries(),startPlace,startDay,startMinute,startMinute+v[10],startMeetup):null;
         funds-=v[2];energy=clamp100(energy-v[3]+v[7]);fun=clamp100(fun+v[4]);
         social=clamp100(social+v[5]);food=clamp100(food+v[6]);
         if(v[8]>=0&&v[8]<skills.length)skills[v[8]]=Math.min(4400,skills[v[8]]+v[9]);
         advanceTime(v[10]);sessions=LifeRules.credit(sessions,1);
-        MobileContacts.ActivityReward connection=before!=null&&startDay==lifeDay?
-            contacts.awardActivity(before,localEntries(),LifeRules.pack(lifeX,lifeY),lifeDay,minute,contactGain):null;
+        MobileContacts.ActivityReward connection=before!=null&&!before.isEmpty()&&startDay==lifeDay?
+            contacts.awardActivity(before,venueEntries(),startPlace,startDay,minute,contactGain):null;
         updateDetails();saveLife();actionPose(selectedLot()==8?IndoorPose.EXERCISE:selectedLot()==27?IndoorPose.READ:IndoorPose.WORK,VenueRules.ACTIVITY);
-        notice(NativeWorld.activityText(v[1],1)+(connection==null?"":" · "+resident(connection.key()).name+" +"+connection.gain()+" relationship"));
+        notice(NativeWorld.activityText(v[1],1)+(connection==null?"":" · "+resident(connection.key()).name+" joined · +"+connection.gain()+" relationship"));
     }
     private void saveLife(){
         if(replacingLife)return;

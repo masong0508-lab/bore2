@@ -1,0 +1,11 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+IndoorCrowd: stable roster, priority admission and rollback, reserved waypoints, protected routes and adjacency PASS
+IndoorTransit: straight/turn, four-edge bound, blockers, rollback, path geometry and arrival PASS
+IndoorMotion: 1200 safe moves in 1200 ticks, all residents, walls, player, stairs and stations PASS
+IndoorCrowdTrace: moves=171 checks=32166 checksum=94d26858ac9d5209
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Indoor continuity PASS: identity-bound hits, stable roster, exact pause/resume, landing admission and deferred actions on generated rooms

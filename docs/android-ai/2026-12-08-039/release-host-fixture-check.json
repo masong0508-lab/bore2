@@ -1,0 +1,22 @@
+{
+  "source_commit": "1970119f4595e950ff2238d534c67e30613a5f73",
+  "fixture_validated": true,
+  "native_runtime_executed": false,
+  "verified_input_count": 101,
+  "mismatches": [],
+  "fixture_sha256": "c71bb17fc51f3f4d74054d2a056963875da142f4c8fdda863ddaa36970d36c19",
+  "fixture_keys": [
+    "cafe",
+    "capital",
+    "generation",
+    "hotel",
+    "native_fixture_sha256",
+    "overflow",
+    "schedule_columns",
+    "schedule_phases",
+    "seed",
+    "source_commit",
+    "source_sha256",
+    "tested_sources_modified"
+  ]
+}
