@@ -1,0 +1,2122 @@
+{
+  "repository": "masong0508-lab/bore2",
+  "source_commit": "9786fba94363f83f208318045e0ed64de75c496e",
+  "source_tree": "ab2e35b49d67ac892d922706b886437e9b3edf99",
+  "runs": [
+    {
+      "id": 48240178722,
+      "name": "build",
+      "head_sha": "9786fba94363f83f208318045e0ed64de75c496e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48240178722",
+      "run_attempt": 1,
+      "created_at": "2026-12-09T05:59:22Z",
+      "updated_at": "2026-12-09T06:01:19Z",
+      "jobs": [
+        {
+          "id": 148085048364,
+          "name": "Generated-world map/lot coherence",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178722,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Verify the PS1 SDK heap and render-stack memory gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify native Build Mode hint bounds and controller glyphs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify trait-adjusted taxi affordability and exact payment",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Verify safe household arrival without duplicate or blocked cells",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify far terrain cache and fine/coarse coverage",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Verify compact rendering cache equivalence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Verify mutually exclusive terrain cache ownership",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Verify real traffic parking across world-window rebases",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Verify safe shaped garden borders and access gaps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Verify shared river, causeway and courtyard surfaces",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Verify regional road continuity, usable farm frontage and actual lot access",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Verify connected trail masks and generated world boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Verify indexed highway lookup against the original linear scan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Verify indexed settlement lookup and original ID tie priority",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Verify terrain editor capacity, edge coordinates and undo",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Verify contextual resident dialogue and bounded activity poses",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Verify classic music rotation and hidden archive indexing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Verify restored dog goals, mastery rewards and pack-card bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Reject malformed and cross-pack patches without changing the image",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Verify frame ownership and safe cache replacement",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Check that the audit cannot silently pass on bad output",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            },
+            {
+              "name": "Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Verify whole-house LOD hysteresis and moving camera stability",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Verify shared landscape plans and local resident preferences",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Verify shared capped roof profiles",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            },
+            {
+              "name": "Verify lossless roof cache packing and streaming shifts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Verify compact L-house skyline geometry cache",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Verify near/far house footprint edges match generated inclusive walls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Verify pending-house proxy and prioritized roof handoff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Verify bounded audio transfers and stop acknowledgements",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Verify physical venue and transport access policy",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            },
+            {
+              "name": "Verify local venue consequences and same-block contact selection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36
+            },
+            {
+              "name": "Verify 54 distinct contextual arrangements and exact source notes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37
+            },
+            {
+              "name": "Verify living calendar and older music bank fallback",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 38
+            },
+            {
+              "name": "Verify all 96 local activities and completion gates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 39
+            },
+            {
+              "name": "Verify contextual music routing and transition stability",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 40
+            },
+            {
+              "name": "Build and audit 10 MiB-plus new calendar score on each format",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 41
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42
+            },
+            {
+              "name": "Verify shared social activity costs and eligibility",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43
+            },
+            {
+              "name": "Verify everyday goals and aspiration rewards",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44
+            },
+            {
+              "name": "Verify speed-bounded skate chase camera focus",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45
+            },
+            {
+              "name": "Verify actual PS1 and Dreamcast skate braking and rail direction",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 46
+            },
+            {
+              "name": "Verify real near/far projections and cached sprites share the camera lens",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47
+            },
+            {
+              "name": "Compare real lot walls, doors, drives and map/far footprints",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48
+            },
+            {
+              "name": "Keep seed-by-seed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 98
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 99
+            }
+          ]
+        },
+        {
+          "id": 148085048771,
+          "name": "disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178722,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install the PS1 compiler and PSn00bSDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Build the disc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Require room for the SDK heap and render stack on a stock PS1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Memory report (what the game's RAM goes on)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Name the files for release",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Upload the base disc (no packs)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Upload the full disc (every pack)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Upload pack KINGDOM",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Upload pack ARCADE",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Upload pack GOTCHI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Upload pack SUPER",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Upload pack PRISON",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Upload pack PARTY",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Upload pack SPACE",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Upload pack DOG",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Upload pack DJ",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Upload pack PARADISE",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Upload pack FARM",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Upload pack SKYSEA",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16254611339,
+          "name": "BORE2-pack-PARADISE",
+          "size_in_bytes": 7327,
+          "digest": "sha256:db84fc5928ab55f66e2929968f7e3d522b9aad316988d7b6f0e9a50932127935",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254611279,
+          "name": "bore2_disc",
+          "size_in_bytes": 27566429,
+          "digest": "sha256:f5697399537ee454c7b4a1b37f993e506f8f6acecdefcc1c903df9c1d63f2b88",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254606332,
+          "name": "BORE2-pack-DJ",
+          "size_in_bytes": 12319,
+          "digest": "sha256:9f5db9dd843d30354102f72f8e94f8c3b9fac81b848b514c4c1871cab50faa05",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254591405,
+          "name": "BORE2-pack-SUPER",
+          "size_in_bytes": 18007,
+          "digest": "sha256:51f56f036a7b350e8633a6d30c5014f95cb40d8d8228c8cf6605b8a050cf5a14",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254591351,
+          "name": "memreport",
+          "size_in_bytes": 1183,
+          "digest": "sha256:1ca0d3e09a6cabdaf9b720090b6d95541762baba40b49edb4148bb13a0a190ac",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254546610,
+          "name": "BORE2-pack-PRISON",
+          "size_in_bytes": 24061,
+          "digest": "sha256:271a99f8d105048621626e14bdedd17bd8d2dd7d97f847451dbb62a8d6dac245",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254541592,
+          "name": "BORE2-pack-GOTCHI",
+          "size_in_bytes": 153809,
+          "digest": "sha256:353385efa54658e050d04a2c4d03e08bb60a7db82c2c11e46fbcae9730e42559",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254516808,
+          "name": "BORE2-pack-SKYSEA",
+          "size_in_bytes": 39919,
+          "digest": "sha256:8b57d18654257ed94f6ba6d4c53c620c9fff56a9ca63f983d6a4f2d15f3d4e0d",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254511698,
+          "name": "BORE2-pack-SPACE",
+          "size_in_bytes": 7313,
+          "digest": "sha256:d3aebc166990ba7f28ce6d73c8cb5792dceb31b760cf981f1d1c36e47592fd86",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254426953,
+          "name": "BORE2-base",
+          "size_in_bytes": 24677150,
+          "digest": "sha256:6fc0b05be4ad90902a841ffa42f1ec70f1950dc9def2a74c37638b3b329dc17c",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254287920,
+          "name": "BORE2-pack-FARM",
+          "size_in_bytes": 9397,
+          "digest": "sha256:14902f774e3b120307b42efff3fff9d47322787704289d9bb2e055e99678b9d7",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254287863,
+          "name": "BORE2-full",
+          "size_in_bytes": 25093209,
+          "digest": "sha256:bef145657812e9ea7e9038a72c15c9b1b966557685a3180d9f440fe6aa6bbe3c",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253568876,
+          "name": "BORE2-pack-PARTY",
+          "size_in_bytes": 4694,
+          "digest": "sha256:788db79360b73576b14c610bbaf9d6adea1cee449c775310ad2fddf1252cdf8c",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253394157,
+          "name": "BORE2_release",
+          "size_in_bytes": 50201403,
+          "digest": "sha256:835f6e3411c50b02e8dd1a92d46a0341f407a0ce92f51330ea5057699e6e12c3",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253363243,
+          "name": "neighborhood-content-manifest",
+          "size_in_bytes": 5098,
+          "digest": "sha256:9c3106cbbac59ca859af759028ada1caa4b068876882f12b47294c5a8695abe5",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253084303,
+          "name": "BORE2-pack-KINGDOM",
+          "size_in_bytes": 51545,
+          "digest": "sha256:6facedad7e63bef3abdafede99a9f13637782df60fe5dafc6654e49cb864ecfd",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253069349,
+          "name": "BORE2-pack-DOG",
+          "size_in_bytes": 6113,
+          "digest": "sha256:50f3a06eeaa48985bf4a2400ae29b60b0eddeb477978822f5bd526383e2aad3f",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16252974394,
+          "name": "BORE2-pack-ARCADE",
+          "size_in_bytes": 96682,
+          "digest": "sha256:6af78fcd8ae0b50081a8e10e7d25642cf721cfd477d8fa18ca3f793be9fd5ca3",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16252869599,
+          "name": "world-coherence-audit",
+          "size_in_bytes": 446,
+          "digest": "sha256:3f986d6e8901e22781d099b0da59f553e5442650b427a067993df4508aaec14e",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178722,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        }
+      ]
+    },
+    {
+      "id": 48240178718,
+      "name": "build-android",
+      "head_sha": "9786fba94363f83f208318045e0ed64de75c496e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48240178718",
+      "run_attempt": 1,
+      "created_at": "2026-12-09T05:59:22Z",
+      "updated_at": "2026-12-09T06:30:22Z",
+      "jobs": [
+        {
+          "id": 148085048208,
+          "name": "bootstrap",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178718,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Verify connected trail masks and generated world boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify indexed highway lookup against the original linear scan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Verify indexed settlement lookup and original ID tie priority",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify window bounds and tile encoding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Exercise actual BORE 2 world generator through Android bridge",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Test roof footprint union and exact geometry edges",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Test shared landscape plans and local resident preferences",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Test exact street, river and mega-plaza surface routing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Test generated 3D scene geometry and bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Test world-edge scene origins and walking masks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Verify mobile life rules and resident geometry (JDK only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Keep residents visible during native scene swaps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Verify household arrivals through the production action clock",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Verify interrupted indoor movement with the production view",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Verify native continuity trace parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Verify venue fixtures and native roster evidence parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Verify generated contact agendas and native evidence checks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Verify generated household arrivals and native evidence checks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 24
+            },
+            {
+              "name": "Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            },
+            {
+              "name": "Set up Android SDK command-line tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Install pinned Android SDK and NDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Assemble playable Android candidate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Verify the bank inside the APK and render every score",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Post Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58
+            },
+            {
+              "name": "Post Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61
+            }
+          ]
+        },
+        {
+          "id": 148086288981,
+          "name": "API 24 / 4096-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178718,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        },
+        {
+          "id": 148086289014,
+          "name": "render-qa",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178718,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Capture native portrait, orbit and landscape rendering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        },
+        {
+          "id": 148086289033,
+          "name": "API 35 / 16384-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178718,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16254943698,
+          "name": "BORE2-android-render-evidence",
+          "size_in_bytes": 4973802,
+          "digest": "sha256:052b05f2e87f20b5759c55a59821c75b77f4a284c4f981d57050c0f877da315c",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178718,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254093136,
+          "name": "BORE2-android-api24-page4096-evidence",
+          "size_in_bytes": 366679,
+          "digest": "sha256:df330d06f4bbe17d8965b6b1f323d77ca53d38c007627f64f02cf3bcff0d5fe3",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178718,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253278774,
+          "name": "BORE2-android-api35-page16384-evidence",
+          "size_in_bytes": 1516819,
+          "digest": "sha256:394109a19c4844f46072c10a689c01a63e9f684b36ac13cc30dda1da751d3626",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178718,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253059560,
+          "name": "BORE2-Android-candidate",
+          "size_in_bytes": 12813650,
+          "digest": "sha256:5625fa4d489ef909e746d350a44a74f77506608779b899127114ffa0b56ae012",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178718,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        }
+      ]
+    },
+    {
+      "id": 48240178670,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "head_sha": "9786fba94363f83f208318045e0ed64de75c496e",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48240178670",
+      "run_attempt": 1,
+      "created_at": "2026-12-09T05:59:22Z",
+      "updated_at": "2026-12-09T06:33:05Z",
+      "jobs": [
+        {
+          "id": 148085047783,
+          "name": "native-banks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Require complete game ancestry, never audio-only main",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run python -m pip install numpy scipy soundfile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Prepare current GBA music",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Build full baseline and stage source imports",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Refresh compatible tracks without discarding any content",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            }
+          ]
+        },
+        {
+          "id": 148085847867,
+          "name": "ds-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install DS tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run tools/dsbuild/restore.sh",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Compile full DS game with validated 127 slots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Emulate paid café outings with the selected 127-track bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Preserve full-bank DS venue replay evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            }
+          ]
+        },
+        {
+          "id": 148085847964,
+          "name": "dreamcast-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify controller packets and packaged-bank validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Restore Dreamcast tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Compile and verify the full-content Dreamcast disc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
+        },
+        {
+          "id": 148085848017,
+          "name": "ps1-runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Restore PS1 compiler and OpenBIOS emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Replay real stock-RAM PS1 world with integrated 127-track bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Preserve runtime evidence even on failure",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        },
+        {
+          "id": 148085848037,
+          "name": "ps1-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Install PS1 SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Compile full game and verify selected bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        },
+        {
+          "id": 148085848215,
+          "name": "android / bootstrap",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Verify connected trail masks and generated world boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Verify indexed highway lookup against the original linear scan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Verify indexed settlement lookup and original ID tie priority",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Verify window bounds and tile encoding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Exercise actual BORE 2 world generator through Android bridge",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Test roof footprint union and exact geometry edges",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Test shared landscape plans and local resident preferences",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Test exact street, river and mega-plaza surface routing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Test generated 3D scene geometry and bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Test world-edge scene origins and walking masks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Verify mobile life rules and resident geometry (JDK only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Keep residents visible during native scene swaps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Verify household arrivals through the production action clock",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Verify interrupted indoor movement with the production view",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Verify native continuity trace parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "Verify venue fixtures and native roster evidence parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "Verify generated contact agendas and native evidence checks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Verify generated household arrivals and native evidence checks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            },
+            {
+              "name": "Set up Android SDK command-line tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Install pinned Android SDK and NDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Assemble playable Android candidate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Verify the bank inside the APK and render every score",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Post Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58
+            },
+            {
+              "name": "Post Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61
+            }
+          ]
+        },
+        {
+          "id": 148087257528,
+          "name": "android / API 24 / 4096-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        },
+        {
+          "id": 148087257549,
+          "name": "android / API 35 / 16384-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        },
+        {
+          "id": 148087257561,
+          "name": "android / render-qa",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48240178670,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Capture native portrait, orbit and landscape rendering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            }
+          ]
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 16255048203,
+          "name": "BORE2-android-render-evidence",
+          "size_in_bytes": 4971913,
+          "digest": "sha256:c41bcfbb9f3dbf01948afa33fa09b48cf1cbd75c4d960a13c76f994b0a8f6149",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254641755,
+          "name": "BORE2-PS1-full-content-unverified-candidate",
+          "size_in_bytes": 51015934,
+          "digest": "sha256:36b8a6cffae5af7f6006c8a7b40f8624ad894281d66aacd9e8de4fae67e359b2",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254602643,
+          "name": "BORE2-android-api24-page4096-evidence",
+          "size_in_bytes": 374846,
+          "digest": "sha256:b33a845c7405bba5dfa2b03d3977aa9d139f99ed7032dc793f817af874fe1619",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254567832,
+          "name": "BORE2-android-api35-page16384-evidence",
+          "size_in_bytes": 1545025,
+          "digest": "sha256:5f1b45659ac7d59073d5f62e25f73134b398bcb5c1bc151453e797da69ee7193",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16254497583,
+          "name": "BORE2-Android-candidate",
+          "size_in_bytes": 13053210,
+          "digest": "sha256:881c5a60427532e013df47979d487a5841954c5298954c42e376c2b829fd7c02",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253688938,
+          "name": "BORE2-DS-full-content-unverified-candidate",
+          "size_in_bytes": 13384761,
+          "digest": "sha256:15bb63782ff8c580c7900f8c75f04a8e7926bf599a5a049ba953cf90b310a8ec",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253543497,
+          "name": "recovery-ps1-stock-runtime-evidence",
+          "size_in_bytes": 10719521,
+          "digest": "sha256:a5b4460fe3e4a814ef7c5cf60e77b4c514168b5c2629759ea36fc45f6e5db550",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253528888,
+          "name": "full-content-127-bank-candidate",
+          "size_in_bytes": 43576609,
+          "digest": "sha256:2fc8babe57444bcdaec64326cf6897ed66f79843661b18a9d71214a4613393fd",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16253189621,
+          "name": "bore2_ds_full_bank_outing_native",
+          "size_in_bytes": 45826,
+          "digest": "sha256:094f7042e2ee0ff5c6998a008f3fc386ad267e48d940ae5d8f628d282cbc0df0",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        },
+        {
+          "id": 16252559545,
+          "name": "BORE2-Dreamcast-full-content-candidate",
+          "size_in_bytes": 25760065,
+          "digest": "sha256:17628477302caf85381682bf87288f001a30b7a4008ff389c0fcea7c22116c1f",
+          "expired": false,
+          "workflow_run": {
+            "id": 48240178670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "9786fba94363f83f208318045e0ed64de75c496e"
+          }
+        }
+      ]
+    }
+  ]
+}

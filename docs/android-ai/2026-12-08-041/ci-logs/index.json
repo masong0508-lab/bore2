@@ -1,0 +1,50 @@
+{
+  "job-148085048208.log.gz": {
+    "decoded_sha256": "9a2928d8d9d94b5974b29d98e4d4bf48434882b7618aa2ae0c6c6215d90e1ca0",
+    "gzip_sha256": "0bef84d2785c697385d77175a1538f7f33e59778920bb4f3803a124c6e9b1181",
+    "bytes": 112633,
+    "gzip_bytes": 24435
+  },
+  "job-148085848215.log.gz": {
+    "decoded_sha256": "8bed2e2276571cd1688ff28e7fc3df291d70b7192da796e4dedcf8e99ce5a79d",
+    "gzip_sha256": "6ebfbbf6f5075cafdbdd6ef2f22ac84ee5b6b95f6a7f99164f71f61641a5626b",
+    "bytes": 114665,
+    "gzip_bytes": 25233
+  },
+  "job-148086288981.log.gz": {
+    "decoded_sha256": "6095b881b430183ca213b4f8579416a4ca1c72fbe89141b3d1d3141d0eb9d6f6",
+    "gzip_sha256": "4595a3c2b559bc86e432e51a91a50abeba5378746b141877850cea237f2e1ed5",
+    "bytes": 46783,
+    "gzip_bytes": 12258
+  },
+  "job-148086289014.log.gz": {
+    "decoded_sha256": "469769f612a7696ae70eb0db4307dad70e4fad60c12cada31fca7b40b52fbc84",
+    "gzip_sha256": "90ba42bc08d4fbb5b91b39cf40dbbca169b215ca7333abad79c878759b340c87",
+    "bytes": 79646,
+    "gzip_bytes": 16623
+  },
+  "job-148086289033.log.gz": {
+    "decoded_sha256": "eefd3109f61d3873ad971168c565c03021d12566ca8754fd72ef256f9c332b69",
+    "gzip_sha256": "d37bd488ee2b2029a63b436748c229f9c850a8ffee57edadda2c33d9f955ed5a",
+    "bytes": 53036,
+    "gzip_bytes": 14064
+  },
+  "job-148087257528.log.gz": {
+    "decoded_sha256": "c55b000dd6044d80506419b26890835d67088287386e79fc47cdcfdcc100f326",
+    "gzip_sha256": "127e6af5e27d924dea240df51dd0443c0e150f8b234fa7b0e582b9e4c48bd837",
+    "bytes": 48669,
+    "gzip_bytes": 12616
+  },
+  "job-148087257549.log.gz": {
+    "decoded_sha256": "066c1f2fc1f98d754d8bfcb68b08e49c0d1b601c1ea9ae4467bcff5d94daf4b1",
+    "gzip_sha256": "3fee40f1b7d736c51ea820f0bda8eea960cfddc1f5baf145abfce7e8579cc844",
+    "bytes": 53319,
+    "gzip_bytes": 14147
+  },
+  "job-148087257561.log.gz": {
+    "decoded_sha256": "5437fdbf4d9d40a338916c884f0edbb92837dab130ed2beaad9a5852e7d68d4f",
+    "gzip_sha256": "cd9c06aec52127b46bf97218be243ec2ee9ba6876a77545dc40a388f99a059ca",
+    "bytes": 79894,
+    "gzip_bytes": 16769
+  }
+}

@@ -1,0 +1,1027 @@
+{
+  "source_commit": "9786fba94363f83f208318045e0ed64de75c496e",
+  "source_tree": "ab2e35b49d67ac892d922706b886437e9b3edf99",
+  "passed": true,
+  "scope": "Offline audit of CI-installed x86_64 emulator evidence; no local native execution.",
+  "ci_jobs_passed": 15,
+  "packages": {
+    "normal": {
+      "artifacts": {
+        "apk": {
+          "id": 16253059560,
+          "name": "BORE2-Android-candidate",
+          "run_id": 48240178718,
+          "zip_bytes": 12813650,
+          "zip_sha256": "5625fa4d489ef909e746d350a44a74f77506608779b899127114ffa0b56ae012",
+          "verified_extracted_files": 5
+        },
+        "render": {
+          "id": 16254943698,
+          "name": "BORE2-android-render-evidence",
+          "run_id": 48240178718,
+          "zip_bytes": 4973802,
+          "zip_sha256": "052b05f2e87f20b5759c55a59821c75b77f4a284c4f981d57050c0f877da315c",
+          "verified_extracted_files": 233
+        },
+        "api24": {
+          "id": 16254093136,
+          "name": "BORE2-android-api24-page4096-evidence",
+          "run_id": 48240178718,
+          "zip_bytes": 366679,
+          "zip_sha256": "df330d06f4bbe17d8965b6b1f323d77ca53d38c007627f64f02cf3bcff0d5fe3",
+          "verified_extracted_files": 30
+        },
+        "api35": {
+          "id": 16253278774,
+          "name": "BORE2-android-api35-page16384-evidence",
+          "run_id": 48240178718,
+          "zip_bytes": 1516819,
+          "zip_sha256": "394109a19c4844f46072c10a689c01a63e9f684b36ac13cc30dda1da751d3626",
+          "verified_extracted_files": 30
+        }
+      },
+      "package": {
+        "apk_bytes": 21863505,
+        "apk_sha256": "f3facf7b94a50e73b311e3fa2209d332a875f71f8a3f8d03a74be1bda753ca1d",
+        "manifest": {
+          "manifest": {
+            "versionCode": 41,
+            "versionName": "0.41-household-arrivals",
+            "compileSdkVersion": 35,
+            "compileSdkVersionCodename": "15",
+            "package": "com.bore2.game",
+            "platformBuildVersionCode": 35,
+            "platformBuildVersionName": 15
+          },
+          "uses-sdk": {
+            "minSdkVersion": 24,
+            "targetSdkVersion": 35
+          }
+        },
+        "soundtrack": {
+          "count": 126,
+          "archive_count": 74,
+          "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+          "format": "BDM2",
+          "source": "full baseline"
+        },
+        "bank_bytes": 21305856,
+        "native_alignment": {
+          "apk": "BORE2-Android.apk",
+          "page_alignment": 16384,
+          "libraries": [
+            {
+              "path": "lib/arm64-v8a/libbore2_world.so",
+              "bytes": 118928,
+              "zip_data_offset": 196608,
+              "load_segments": [
+                {
+                  "offset": 0,
+                  "address": 0,
+                  "size": 109024,
+                  "alignment": 16384,
+                  "writable": false
+                },
+                {
+                  "offset": 109024,
+                  "address": 125408,
+                  "size": 22048,
+                  "alignment": 16384,
+                  "writable": true
+                },
+                {
+                  "offset": 116800,
+                  "address": 149568,
+                  "size": 14880,
+                  "alignment": 16384,
+                  "writable": true
+                }
+              ],
+              "relro_ends": [
+                147456
+              ]
+            },
+            {
+              "path": "lib/armeabi-v7a/libbore2_world.so",
+              "bytes": 88512,
+              "zip_data_offset": 327680,
+              "load_segments": [
+                {
+                  "offset": 0,
+                  "address": 0,
+                  "size": 81792,
+                  "alignment": 16384,
+                  "writable": false
+                },
+                {
+                  "offset": 81792,
+                  "address": 98176,
+                  "size": 16512,
+                  "alignment": 16384,
+                  "writable": true
+                },
+                {
+                  "offset": 86884,
+                  "address": 119652,
+                  "size": 14892,
+                  "alignment": 16384,
+                  "writable": true
+                }
+              ],
+              "relro_ends": [
+                114688
+              ]
+            },
+            {
+              "path": "lib/x86_64/libbore2_world.so",
+              "bytes": 125544,
+              "zip_data_offset": 425984,
+              "load_segments": [
+                {
+                  "offset": 0,
+                  "address": 0,
+                  "size": 115568,
+                  "alignment": 16384,
+                  "writable": false
+                },
+                {
+                  "offset": 115568,
+                  "address": 131952,
+                  "size": 15504,
+                  "alignment": 16384,
+                  "writable": true
+                },
+                {
+                  "offset": 123416,
+                  "address": 156184,
+                  "size": 14988,
+                  "alignment": 16384,
+                  "writable": true
+                }
+              ],
+              "relro_ends": [
+                147456
+              ]
+            }
+          ],
+          "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+        },
+        "soundtrack_matches_040": true,
+        "public_signer_identity": {
+          "apk_sha256": "f3facf7b94a50e73b311e3fa2209d332a875f71f8a3f8d03a74be1bda753ca1d",
+          "signing_block_ids": [
+            "0x7109871a",
+            "0x42726577"
+          ],
+          "v2_signers": [
+            {
+              "certificate_sha256": "32b8332c9c910633e8c8a243bb21f12ed6b3c414c23d80af913edceb19466635",
+              "public_key_sha256": "7a15a7a9094ee1cacedf5cc62c48572fbee00c980ece22459bfaff2b2f1e8b70",
+              "signed_data_tail_bytes": 4,
+              "signed_data_tail_all_zero": true,
+              "subject": "C=US,O=Android,CN=Android Debug",
+              "issuer": "C=US,O=Android,CN=Android Debug",
+              "valid_from": "2026-12-09T06:01:56+00:00",
+              "valid_until": "2056-12-01T06:01:56+00:00"
+            }
+          ],
+          "scope": "public certificate identity extraction, not cryptographic APK verification"
+        },
+        "previous_040_certificates": [
+          "5d086d5046690392250bbeec5202f3833b4ddb904d21f8add2a2b5ce7611b089"
+        ],
+        "signer_matches_040": false
+      },
+      "api30": {
+        "care": {
+          "source_file_count": 110,
+          "fixture_sha256": "35c3dab8da41f7f71fb094aaf18605e4530bb07ddd7673d965b4ec2b44c9ab79",
+          "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "fixture_save_count": 13,
+          "capture_save_count": 21,
+          "typed_keys": 60,
+          "reload_pids": {
+            "long": [
+              12598,
+              13014
+            ],
+            "split": [
+              13245,
+              13838
+            ]
+          },
+          "captures": {
+            "dirty-end": {
+              "filename": "care-dirty-end.png",
+              "sha256": "e292fe66903d39a555fc5438c220cfe20a884a2227d7f35f912a97a2164e9dfc",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "dirty-lunch": {
+              "filename": "care-dirty-lunch.png",
+              "sha256": "e292fe66903d39a555fc5438c220cfe20a884a2227d7f35f912a97a2164e9dfc",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "dirty-start": {
+              "filename": "care-dirty-start.png",
+              "sha256": "ac279b43c78d49203727e5f69b3657ff477de2fc93cde8088191b26114974d4d",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "dirty-waypoint": {
+              "filename": "care-dirty-waypoint.png",
+              "sha256": "e292fe66903d39a555fc5438c220cfe20a884a2227d7f35f912a97a2164e9dfc",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "healthy-end": {
+              "filename": "care-healthy-end.png",
+              "sha256": "703acc262c7d970df6fe5286e628ac913a039c9bf6f0fc81132739aa8e4cd2f2",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "healthy-start": {
+              "filename": "care-healthy-start.png",
+              "sha256": "3f3c25d6d97058192f6d859881f292ab0f8a25a892dd7092dd26de3c98ae6a1b",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "home-end": {
+              "filename": "care-home-end.png",
+              "sha256": "81305b8eb9c3a0f026f5e6ba7dcdff67415f720021bc139b8e7d50b402b97482",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "home-start": {
+              "filename": "care-home-start.png",
+              "sha256": "3f3c25d6d97058192f6d859881f292ab0f8a25a892dd7092dd26de3c98ae6a1b",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-end": {
+              "filename": "care-long-end.png",
+              "sha256": "35fd1bd093a3bec11bf9d60a63f6707b2a946b8cf02d52baa99057f1cf7f287a",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-normalized": {
+              "filename": "care-long-normalized.png",
+              "sha256": "987693db89b282680bb8e49fee8634fbcf73cbd70688178563fe8a32e1fb7265",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-preview": {
+              "filename": "care-long-preview.png",
+              "sha256": "0911b46811c00978722508461c45d2278241d3447f441f4f21fb06cb42887abd",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-start": {
+              "filename": "care-long-start.png",
+              "sha256": "cf298e4fe099d97b1f062d745c4c9803321554c7d27857568a81f46b883a5b7f",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-arrived": {
+              "filename": "care-split-arrived.png",
+              "sha256": "1bef6f867e910a1a653871fc5d529bd4bb0ad2944f050296824fa8a41dec497d",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-care": {
+              "filename": "care-split-care.png",
+              "sha256": "886b14aa4586c964a3cc1e7c20766eda9551d0192696558e03fad0b7cf44c52a",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-end": {
+              "filename": "care-split-end.png",
+              "sha256": "2b58e07d7c5dcceaeb15508460eb5bc0f4ce2d44ba59765a0ece634a3fba4874",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-household": {
+              "filename": "care-split-household.png",
+              "sha256": "ac186adde0e2a5d4c94b5ca0b1c84bd4034a7a403822be10fa1fc0a6b3cb4726",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-normalized": {
+              "filename": "care-split-normalized.png",
+              "sha256": "5a20c64e6177cfbfc75a7cbb9f53608d3c813e7f68373721571c5a0a3a43c1f7",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-preview": {
+              "filename": "care-split-preview.png",
+              "sha256": "60698f9733cf20bf8e9838e721e7788e5b56460e7cfba6ff3a0912d7c02f9b08",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-reloaded": {
+              "filename": "care-split-reloaded.png",
+              "sha256": "a1620e756ae8970dc63b6186122abdf526c0a5d9e163d657176f2b3eae224861",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-start": {
+              "filename": "care-split-start.png",
+              "sha256": "cf298e4fe099d97b1f062d745c4c9803321554c7d27857568a81f46b883a5b7f",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-waypoint": {
+              "filename": "care-split-waypoint.png",
+              "sha256": "1bef6f867e910a1a653871fc5d529bd4bb0ad2944f050296824fa8a41dec497d",
+              "pixels": [
+                320,
+                640
+              ]
+            }
+          }
+        },
+        "agenda": {
+          "source_file_count": 107,
+          "fixture_sha256": "17d6e8f04c2f1068360f0a9b3857f69e8469fb3916f20ff5aec880944c7ab966",
+          "generated_fixture_sha256": "028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "typed_save_snapshots": 11
+        },
+        "venue": {
+          "source_file_count": 104,
+          "fixture_sha256": "d7fe0a75a075e49234c686947e834410c44399ffdf11a540ee7a4b740ac2b8ea",
+          "generated_fixture_sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "typed_save_snapshots": 19
+        },
+        "continuity": {
+          "source_file_count": 103,
+          "fixture_sha256": "00f4914828d7865067ed36fa243fc1b44d5ff1427699b6f698f955b6d50b5178",
+          "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "typed_save_snapshots": 7
+        }
+      },
+      "installed_gate": {
+        "job_id": 148086289014,
+        "log_sha256": "469769f612a7696ae70eb0db4307dad70e4fad60c12cada31fca7b40b52fbc84",
+        "care_pass_line": "2026-12-09T06:14:43.6342405Z Installed household Wait, lunch reload and home-arrival controls PASS android-render-evidence"
+      },
+      "existing_api30_checks": {
+        "backup": "pass",
+        "music": "pass",
+        "ai": "pass",
+        "planning": "pass",
+        "gl-failure": "pass",
+        "activity_wait": "capture files present; installed command chain passed",
+        "visual": "capture files present; installed command chain passed",
+        "life": "capture files present; installed command chain passed"
+      },
+      "compatibility": {
+        "24": {
+          "passed": true,
+          "api": 24,
+          "page_bytes": 4096,
+          "abi": "x86_64",
+          "orbit_changed_fraction": 0.7056,
+          "audio_quiet_seconds": 4.683,
+          "same_process_audio_trace_verified": true,
+          "screenshots": {
+            "compat-world": {
+              "filename": "compat-world.png",
+              "sha256": "1be801a7346ef27c589b600e18f615813e55245be558f4a365c33cf7a481e7f9",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-orbit": {
+              "filename": "compat-orbit.png",
+              "sha256": "4fb5c39262d9a173f3acfa36db4765ba19f307c74e5da23214231e8f418a5735",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-resumed-world": {
+              "filename": "compat-resumed-world.png",
+              "sha256": "538deeb7fc210eedc08702ed79f17174167fba56100ca7f11fbd671f24e76ac8",
+              "pixels": [
+                320,
+                640
+              ]
+            }
+          },
+          "job_id": 148086288981,
+          "log_sha256": "6095b881b430183ca213b4f8579416a4ca1c72fbe89141b3d1d3141d0eb9d6f6"
+        },
+        "35": {
+          "passed": true,
+          "api": 35,
+          "page_bytes": 16384,
+          "abi": "x86_64",
+          "orbit_changed_fraction": 0.7194,
+          "audio_quiet_seconds": 5.646,
+          "same_process_audio_trace_verified": true,
+          "screenshots": {
+            "compat-world": {
+              "filename": "compat-world.png",
+              "sha256": "2a3288771f98f72314048f1945651f90eca0340d4d866f8e9e44da7d9d7445be",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-orbit": {
+              "filename": "compat-orbit.png",
+              "sha256": "c6fbcd0211cfb9c7b82102833c44ec642a1d80370c6ac5659ef68ce2d2db7361",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-resumed-world": {
+              "filename": "compat-resumed-world.png",
+              "sha256": "ba34530540142de932932b6a3582de480265427532a983a7f24bb989b2ce2a82",
+              "pixels": [
+                320,
+                640
+              ]
+            }
+          },
+          "job_id": 148086289033,
+          "log_sha256": "eefd3109f61d3873ad971168c565c03021d12566ca8754fd72ef256f9c332b69"
+        }
+      },
+      "bootstrap": {
+        "job_id": 148085048208,
+        "log_sha256": "9a2928d8d9d94b5974b29d98e4d4bf48434882b7618aa2ae0c6c6215d90e1ca0",
+        "toolchain_lines": [
+          "2026-12-09T05:59:52.6850774Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        ],
+        "care_test_lines": [
+          "2026-12-09T05:59:59.0247087Z HomeCareArrival: transition controls and all 62 Dale reloads PASS",
+          "2026-12-09T05:59:59.1723178Z Weekly fixture: 295 actual off-hour arrivals allowed; 16 weeks, interval points 197..229 (3388 total), point-only 161296",
+          "2026-12-09T05:59:59.1728075Z HomeCareSchedule: effective residence, stable bounds, guard and minute oracle PASS"
+        ],
+        "compiler_warning_lines": []
+      }
+    },
+    "full": {
+      "artifacts": {
+        "apk": {
+          "id": 16254497583,
+          "name": "BORE2-Android-candidate",
+          "run_id": 48240178670,
+          "zip_bytes": 13053210,
+          "zip_sha256": "881c5a60427532e013df47979d487a5841954c5298954c42e376c2b829fd7c02",
+          "verified_extracted_files": 5
+        },
+        "render": {
+          "id": 16255048203,
+          "name": "BORE2-android-render-evidence",
+          "run_id": 48240178670,
+          "zip_bytes": 4971913,
+          "zip_sha256": "c41bcfbb9f3dbf01948afa33fa09b48cf1cbd75c4d960a13c76f994b0a8f6149",
+          "verified_extracted_files": 233
+        },
+        "api24": {
+          "id": 16254602643,
+          "name": "BORE2-android-api24-page4096-evidence",
+          "run_id": 48240178670,
+          "zip_bytes": 374846,
+          "zip_sha256": "b33a845c7405bba5dfa2b03d3977aa9d139f99ed7032dc793f817af874fe1619",
+          "verified_extracted_files": 30
+        },
+        "api35": {
+          "id": 16254567832,
+          "name": "BORE2-android-api35-page16384-evidence",
+          "run_id": 48240178670,
+          "zip_bytes": 1545025,
+          "zip_sha256": "5f1b45659ac7d59073d5f62e25f73134b398bcb5c1bc151453e797da69ee7193",
+          "verified_extracted_files": 30
+        }
+      },
+      "package": {
+        "apk_bytes": 22258773,
+        "apk_sha256": "d5e11c791bda4a7791c7a6c92a35442b3c3d7d776ef2fd770124591ecfa85074",
+        "manifest": {
+          "manifest": {
+            "versionCode": 41,
+            "versionName": "0.41-household-arrivals",
+            "compileSdkVersion": 35,
+            "compileSdkVersionCodename": "15",
+            "package": "com.bore2.game",
+            "platformBuildVersionCode": 35,
+            "platformBuildVersionName": 15
+          },
+          "uses-sdk": {
+            "minSdkVersion": 24,
+            "targetSdkVersion": 35
+          }
+        },
+        "soundtrack": {
+          "count": 127,
+          "archive_count": 74,
+          "sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+          "format": "BDM2",
+          "source": "validated recovery"
+        },
+        "bank_bytes": 21701120,
+        "native_alignment": {
+          "apk": "BORE2-Android.apk",
+          "page_alignment": 16384,
+          "libraries": [
+            {
+              "path": "lib/arm64-v8a/libbore2_world.so",
+              "bytes": 118928,
+              "zip_data_offset": 196608,
+              "load_segments": [
+                {
+                  "offset": 0,
+                  "address": 0,
+                  "size": 109024,
+                  "alignment": 16384,
+                  "writable": false
+                },
+                {
+                  "offset": 109024,
+                  "address": 125408,
+                  "size": 22048,
+                  "alignment": 16384,
+                  "writable": true
+                },
+                {
+                  "offset": 116800,
+                  "address": 149568,
+                  "size": 14880,
+                  "alignment": 16384,
+                  "writable": true
+                }
+              ],
+              "relro_ends": [
+                147456
+              ]
+            },
+            {
+              "path": "lib/armeabi-v7a/libbore2_world.so",
+              "bytes": 88512,
+              "zip_data_offset": 327680,
+              "load_segments": [
+                {
+                  "offset": 0,
+                  "address": 0,
+                  "size": 81792,
+                  "alignment": 16384,
+                  "writable": false
+                },
+                {
+                  "offset": 81792,
+                  "address": 98176,
+                  "size": 16512,
+                  "alignment": 16384,
+                  "writable": true
+                },
+                {
+                  "offset": 86884,
+                  "address": 119652,
+                  "size": 14892,
+                  "alignment": 16384,
+                  "writable": true
+                }
+              ],
+              "relro_ends": [
+                114688
+              ]
+            },
+            {
+              "path": "lib/x86_64/libbore2_world.so",
+              "bytes": 125544,
+              "zip_data_offset": 425984,
+              "load_segments": [
+                {
+                  "offset": 0,
+                  "address": 0,
+                  "size": 115568,
+                  "alignment": 16384,
+                  "writable": false
+                },
+                {
+                  "offset": 115568,
+                  "address": 131952,
+                  "size": 15504,
+                  "alignment": 16384,
+                  "writable": true
+                },
+                {
+                  "offset": 123416,
+                  "address": 156184,
+                  "size": 14988,
+                  "alignment": 16384,
+                  "writable": true
+                }
+              ],
+              "relro_ends": [
+                147456
+              ]
+            }
+          ],
+          "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+        },
+        "soundtrack_matches_040": true,
+        "public_signer_identity": {
+          "apk_sha256": "d5e11c791bda4a7791c7a6c92a35442b3c3d7d776ef2fd770124591ecfa85074",
+          "signing_block_ids": [
+            "0x7109871a",
+            "0x42726577"
+          ],
+          "v2_signers": [
+            {
+              "certificate_sha256": "e1116b2f4a7baed559f76f7715437a87237fca02d1b538e52aff0b2106b5f5d4",
+              "public_key_sha256": "9bb8e6a8a043d18683a805f9cd1f419d74cb3a733340567bc7cae490a8de8751",
+              "signed_data_tail_bytes": 4,
+              "signed_data_tail_all_zero": true,
+              "subject": "C=US,O=Android,CN=Android Debug",
+              "issuer": "C=US,O=Android,CN=Android Debug",
+              "valid_from": "2026-12-09T06:04:18+00:00",
+              "valid_until": "2056-12-01T06:04:18+00:00"
+            }
+          ],
+          "scope": "public certificate identity extraction, not cryptographic APK verification"
+        },
+        "previous_040_certificates": [
+          "9851ff859c94633ba604174700a56ff44515171b9f3d7834b741ae0c395c9f92"
+        ],
+        "signer_matches_040": false
+      },
+      "api30": {
+        "care": {
+          "source_file_count": 110,
+          "fixture_sha256": "35c3dab8da41f7f71fb094aaf18605e4530bb07ddd7673d965b4ec2b44c9ab79",
+          "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "fixture_save_count": 13,
+          "capture_save_count": 21,
+          "typed_keys": 60,
+          "reload_pids": {
+            "long": [
+              13118,
+              13534
+            ],
+            "split": [
+              13768,
+              14357
+            ]
+          },
+          "captures": {
+            "dirty-end": {
+              "filename": "care-dirty-end.png",
+              "sha256": "649d12106f6bf8cc6068b8d598d85590233dd4a1513dec46aa6dbcad59c1b12b",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "dirty-lunch": {
+              "filename": "care-dirty-lunch.png",
+              "sha256": "869496055cfeb4ba0dc3885baa1d9036d12018983290e41369f0d733facf2676",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "dirty-start": {
+              "filename": "care-dirty-start.png",
+              "sha256": "a3e0ba5c9b5629e167ff993f704886654555e6a43031b4aa4a40ba3ec2f1ae91",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "dirty-waypoint": {
+              "filename": "care-dirty-waypoint.png",
+              "sha256": "869496055cfeb4ba0dc3885baa1d9036d12018983290e41369f0d733facf2676",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "healthy-end": {
+              "filename": "care-healthy-end.png",
+              "sha256": "6cdd0c8315e2df1d438c2ce0907508c629d6228ee8eea23847ec631708717c29",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "healthy-start": {
+              "filename": "care-healthy-start.png",
+              "sha256": "cd056ed6892e4c102bccae42e29d1e5bcc1f1fc02fe06a568a84a0f7fd375c0e",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "home-end": {
+              "filename": "care-home-end.png",
+              "sha256": "c9b955fa584549b946b299d6baf93d336e907cf2cfc65832d93fbcc69dcb887e",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "home-start": {
+              "filename": "care-home-start.png",
+              "sha256": "cd056ed6892e4c102bccae42e29d1e5bcc1f1fc02fe06a568a84a0f7fd375c0e",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-end": {
+              "filename": "care-long-end.png",
+              "sha256": "4bd09b1015ca78b9c8810d0a5feaf61c7a049ad11ed0ab1e0fa79eaa07332613",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-normalized": {
+              "filename": "care-long-normalized.png",
+              "sha256": "4bd09b1015ca78b9c8810d0a5feaf61c7a049ad11ed0ab1e0fa79eaa07332613",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-preview": {
+              "filename": "care-long-preview.png",
+              "sha256": "352d14bb47fa5219c21f1983d721cc01d36bec23ee63a51422fdaff2550e1b03",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "long-start": {
+              "filename": "care-long-start.png",
+              "sha256": "ac279b43c78d49203727e5f69b3657ff477de2fc93cde8088191b26114974d4d",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-arrived": {
+              "filename": "care-split-arrived.png",
+              "sha256": "d0047c4de8124eb4d2a7d1b42b3270375165878d39f4b6494f667e80f2a1cc0a",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-care": {
+              "filename": "care-split-care.png",
+              "sha256": "c9cfbca75f9d379ca79f1a7516ec09fad23b4c36941ec8b662cdd843b20fee1e",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-end": {
+              "filename": "care-split-end.png",
+              "sha256": "0b2b339a7cb124fdb2711c25b87f5a81da273d0867ee8f4803322232769eab19",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-household": {
+              "filename": "care-split-household.png",
+              "sha256": "ce87925df2c26b4b89240482e967b682e4838b8c43104d98d7aaec18a8100c38",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-normalized": {
+              "filename": "care-split-normalized.png",
+              "sha256": "0b2b339a7cb124fdb2711c25b87f5a81da273d0867ee8f4803322232769eab19",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-preview": {
+              "filename": "care-split-preview.png",
+              "sha256": "c517d80c668b970f387aa4941212caf644e909fd420dd07ffa0f610dbacd4bfe",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-reloaded": {
+              "filename": "care-split-reloaded.png",
+              "sha256": "3d865bf990f4e987cd49b5b495b4f5f1efab1c2cc13a54619b5935e9aced23a4",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-start": {
+              "filename": "care-split-start.png",
+              "sha256": "de159e56dee48aa4d519d737b8c774792b1b0af9cf984abaf4072e2969eb6fbc",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "split-waypoint": {
+              "filename": "care-split-waypoint.png",
+              "sha256": "d0047c4de8124eb4d2a7d1b42b3270375165878d39f4b6494f667e80f2a1cc0a",
+              "pixels": [
+                320,
+                640
+              ]
+            }
+          }
+        },
+        "agenda": {
+          "source_file_count": 107,
+          "fixture_sha256": "17d6e8f04c2f1068360f0a9b3857f69e8469fb3916f20ff5aec880944c7ab966",
+          "generated_fixture_sha256": "028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "typed_save_snapshots": 11
+        },
+        "venue": {
+          "source_file_count": 104,
+          "fixture_sha256": "d7fe0a75a075e49234c686947e834410c44399ffdf11a540ee7a4b740ac2b8ea",
+          "generated_fixture_sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "typed_save_snapshots": 19
+        },
+        "continuity": {
+          "source_file_count": 103,
+          "fixture_sha256": "00f4914828d7865067ed36fa243fc1b44d5ff1427699b6f698f955b6d50b5178",
+          "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+          "typed_fixture_values_match": true,
+          "passed": true,
+          "typed_save_snapshots": 7
+        }
+      },
+      "installed_gate": {
+        "job_id": 148087257561,
+        "log_sha256": "5437fdbf4d9d40a338916c884f0edbb92837dab130ed2beaad9a5852e7d68d4f",
+        "care_pass_line": "2026-12-09T06:17:13.2656507Z Installed household Wait, lunch reload and home-arrival controls PASS android-render-evidence"
+      },
+      "existing_api30_checks": {
+        "backup": "pass",
+        "music": "pass",
+        "ai": "pass",
+        "planning": "pass",
+        "gl-failure": "pass",
+        "activity_wait": "capture files present; installed command chain passed",
+        "visual": "capture files present; installed command chain passed",
+        "life": "capture files present; installed command chain passed"
+      },
+      "compatibility": {
+        "24": {
+          "passed": true,
+          "api": 24,
+          "page_bytes": 4096,
+          "abi": "x86_64",
+          "orbit_changed_fraction": 0.7094,
+          "audio_quiet_seconds": 5.923,
+          "same_process_audio_trace_verified": true,
+          "screenshots": {
+            "compat-world": {
+              "filename": "compat-world.png",
+              "sha256": "8cb70e9fdce624e70d515716254bb3dfa63cd75a6a1f02f1b9e1f468643fe4f4",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-orbit": {
+              "filename": "compat-orbit.png",
+              "sha256": "1f091b2f4cb3b218dd718bf4a5382432ae8b7e68c975799bf264ac4d732bb008",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-resumed-world": {
+              "filename": "compat-resumed-world.png",
+              "sha256": "4f73435a332829417786867e1dad2a5025a0ceaebf57421044cd875f967d33d2",
+              "pixels": [
+                320,
+                640
+              ]
+            }
+          },
+          "job_id": 148087257528,
+          "log_sha256": "c55b000dd6044d80506419b26890835d67088287386e79fc47cdcfdcc100f326"
+        },
+        "35": {
+          "passed": true,
+          "api": 35,
+          "page_bytes": 16384,
+          "abi": "x86_64",
+          "orbit_changed_fraction": 0.7102,
+          "audio_quiet_seconds": 5.029,
+          "same_process_audio_trace_verified": true,
+          "screenshots": {
+            "compat-world": {
+              "filename": "compat-world.png",
+              "sha256": "7f4d4f5d6151258d0f392da34703b11042e90f798fa5347dfa22af5485659e73",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-orbit": {
+              "filename": "compat-orbit.png",
+              "sha256": "b387c1269b24060d1fd384b97e15503d6c0b618cb6cad2710eaee47aaaa23d2d",
+              "pixels": [
+                320,
+                640
+              ]
+            },
+            "compat-resumed-world": {
+              "filename": "compat-resumed-world.png",
+              "sha256": "9b732344028d333d5bb01086ee31aedee07e73fc4de1db2f55e5f4c4202b3c34",
+              "pixels": [
+                320,
+                640
+              ]
+            }
+          },
+          "job_id": 148087257549,
+          "log_sha256": "066c1f2fc1f98d754d8bfcb68b08e49c0d1b601c1ea9ae4467bcff5d94daf4b1"
+        }
+      },
+      "bootstrap": {
+        "job_id": 148085848215,
+        "log_sha256": "8bed2e2276571cd1688ff28e7fc3df291d70b7192da796e4dedcf8e99ce5a79d",
+        "toolchain_lines": [
+          "2026-12-09T06:01:37.9898415Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64"
+        ],
+        "care_test_lines": [
+          "2026-12-09T06:01:43.7326939Z HomeCareArrival: transition controls and all 62 Dale reloads PASS",
+          "2026-12-09T06:01:44.0064734Z Weekly fixture: 295 actual off-hour arrivals allowed; 16 weeks, interval points 197..229 (3388 total), point-only 161296",
+          "2026-12-09T06:01:44.0066041Z HomeCareSchedule: effective residence, stable bounds, guard and minute oracle PASS"
+        ],
+        "compiler_warning_lines": []
+      }
+    }
+  },
+  "verified_distinct_source_files": 114,
+  "cross_bank_care_saves_equal": true
+}
