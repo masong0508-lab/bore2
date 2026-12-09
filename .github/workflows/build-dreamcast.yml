@@ -4,7 +4,7 @@ name: build-dreamcast
 on:
   workflow_dispatch:
   push:
-    paths: ["ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", ".github/workflows/build-dreamcast.yml"]
+    paths: ["ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", "test/people_directory*", "test/pop_counts_where*", "test/native_people*", ".github/workflows/build-dreamcast.yml"]
 jobs:
   disc:
     runs-on: ubuntu-24.04
@@ -12,6 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify native Build Mode hint bounds and controller glyphs
         run: bash test/build_ui_hints_test.sh
+      - name: Verify People directory navigation and real-font bounds on both consoles
+        run: bash test/people_directory_test.sh
+      - name: Verify exact one-pass population location totals
+        run: bash test/pop_counts_where_test.sh
       - name: Verify analog axes and existing controller button packets
         run: cc -std=c99 -Wall -Wextra -Werror ports/dreamcast/test/dc_pad_test.c -o /tmp/dc_pad_test && /tmp/dc_pad_test
       - name: Verify continuous terrain, flat lot pads and sculpt falloff
@@ -60,6 +64,29 @@ jobs:
           ports/dreamcast/ps1_check.sh "$PWD" "$RUNNER_TEMP/ps1-after"
           cmp "$RUNNER_TEMP/ps1-before/bore2.bin.chk" "$RUNNER_TEMP/ps1-after/bore2.bin.chk"
           git diff --exit-code -- src assets CMakeLists.txt
+      - name: Verify People pages, detail rows and Back or Start in Flycast
+        timeout-minutes: 15
+        run: |
+          source /tmp/dc/environ.sh
+          bash test/native_people_smoke.sh dreamcast "$PWD/out-dc-people"
+      - name: Preserve source-pinned Dreamcast People directory evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_dc_people_native
+          path: |
+            out-dc-people/people_results.json
+            out-dc-people/source-start.json
+            out-dc-people/source-bank.json
+            out-dc-people/people_*.ppm
+            out-dc-people/people_ram.bin
+            out-dc-people/route.txt
+            out-dc-people/route.json
+            out-dc-people/symbols.txt
+            out-dc-people/config.log
+            out-dc-people/build.log
+            out-dc-people/emulate.log
+          if-no-files-found: warn
       - name: Capture native Dreamcast title in Flycast
         timeout-minutes: 12
         run: |

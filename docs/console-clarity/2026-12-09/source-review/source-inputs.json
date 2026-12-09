@@ -1,0 +1,89 @@
+{
+  "base_commit": "72d67e5657ebb1ac2438ed45625e8bf24f958481",
+  "inputs": {
+    ".github/workflows/build.yml": {
+      "bytes": 17388,
+      "sha256": "c5cc3d405f55b4cd85e7c514dd60b4e703b6aef3ecbba0a75bb72b189ad9f64d"
+    },
+    ".github/workflows/build-ds.yml": {
+      "bytes": 17877,
+      "sha256": "0c480e369c5f8f8acf8f6a52c12c893a358e25607a00ca44c9dda2dec1df8f7f"
+    },
+    ".github/workflows/build-dreamcast.yml": {
+      "bytes": 8835,
+      "sha256": "b36c50cb58eca7c8aeb8494c02973ae6e1fea56c924939103a0de37de9958063"
+    },
+    ".github/workflows/toukebox-integration.yml": {
+      "bytes": 13906,
+      "sha256": "faab74ea082306ff1ffc65e7b27640102563d4beae7604c5685d65e245a44243"
+    },
+    "src/main.c": {
+      "bytes": 508718,
+      "sha256": "902cadd48b231f66fb8438b9e45a58f3f846e04e6945a46ead9e44f9328d0579"
+    },
+    "src/pop.c": {
+      "bytes": 36334,
+      "sha256": "76573d4ef59851fd1977bb2bef946d55fc89ec2e902d39c191894aa980d6d4a6"
+    },
+    "src/pop.h": {
+      "bytes": 6080,
+      "sha256": "25ff27d073bda0469bad1271e3e157639b32c55d65154e2c13302e871bf49c12"
+    },
+    "src/pack_ui.c": {
+      "bytes": 19068,
+      "sha256": "ba8f7f1f2fa9e751192372b53192b8f84087c82a3475cbf0289279349deb8ef3"
+    },
+    "ports/dsi/source/main.c": {
+      "bytes": 612132,
+      "sha256": "bef311ba309873a9a4fbbf4f816eda26bcf00110fb12a9ec8118db82aa238780"
+    },
+    "test/native_people_fixture.h": {
+      "bytes": 1681,
+      "sha256": "3310b8215f8c61eaa288e62c902aba13e1c3fc40166dff8de4892fb7ab02a642"
+    },
+    "test/native_people_smoke.sh": {
+      "bytes": 3853,
+      "sha256": "4a87f497e4fd2054ca8cdb481a932adc0bbc7a60dde39ec9eacd48ec1408608f"
+    },
+    "test/native_people_verify.py": {
+      "bytes": 13979,
+      "sha256": "b1382b8ca4d3b6af1dab607aaf50a962c34ffd90b605565f8a3001c18bb63ef2"
+    },
+    "test/people_directory_test.c": {
+      "bytes": 17490,
+      "sha256": "a8a440fd2f63671c935718b81813709386578f41864da9ad68ad3d95301817e5"
+    },
+    "test/people_directory_test.sh": {
+      "bytes": 1306,
+      "sha256": "715d055eb91c11a0fddd3350445b43a19a6921cbcfe007363267740398715f18"
+    },
+    "test/people_population_support.h": {
+      "bytes": 1158,
+      "sha256": "70481908bd61a3ae3126bd5d821d928ae452aa36f54720f1e6644b92395f1c8b"
+    },
+    "test/pop_counts_where_test.c": {
+      "bytes": 3511,
+      "sha256": "aa8ff206092f4414f8ee5bcdca74fe1db9c69a33c2d47a3789943e70fa7e9cf5"
+    },
+    "test/pop_counts_where_test.sh": {
+      "bytes": 570,
+      "sha256": "26515dd1867032d8e56fa424ae9566d4e5e409c4bc871a64ea019876fcaa8a94"
+    },
+    "ports/dsi/test/ds_modal_input_check.py": {
+      "bytes": 15333,
+      "sha256": "a59057379356a8e831dfbdb12be677bcef5696c4bf96b0ef05e0b8824f4dba90"
+    },
+    "ports/dsi/test/ds_modal_input_smoke.sh": {
+      "bytes": 2051,
+      "sha256": "63f78187e67ca96fe316ad3b87fa6aad9d5ece3eef5df75e5ee3ab263126f9a3"
+    },
+    "ports/dsi/test/ds_modal_input_test.py": {
+      "bytes": 21650,
+      "sha256": "0665e831ce961f3bc4dfa8d066ddaf78920fd4ab22928540e6c1efebbfb6a9f4"
+    },
+    "assets/FONTS.BIN": {
+      "bytes": 49152,
+      "sha256": "9e29a8e4caa07fe862bfbe745c299f7176262298dd050c5dd89a963eaf32ea0e"
+    }
+  }
+}

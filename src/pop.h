@@ -40,6 +40,7 @@ void pop_new(u32 seed, void *scratch, u32 scratch_bytes);   // a new life: every
 int  pop_family_at(int bx, int by, int unit);               // who lives in that home (-1: nobody)
 void pop_family_kinds(int f, u8 *adults, u8 *kids, u8 *teens, u8 *elders, u8 *couple);
 int  pop_where(int p, int *place);                          // AT_*; place: the place index (work, school, out), else -1
+void pop_counts_where(int counts[5]);                      // all AT_* totals in one pass, excluding PF_GONE, like pop_count_where
 int  pop_want(int p);                                       // 0 out, 1 home awake, 2 asleep (what citizens.c's day uses)
 s8   pop_offset(int p);                                     // minutes early or late (no household moves as one)
 const char *pop_first(int p, char *out);                    // their first name

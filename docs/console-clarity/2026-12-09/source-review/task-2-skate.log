@@ -1,0 +1,8 @@
+$ bash test/skate_controls_regression.sh
+skate controls: reverse-stick braking in all four directions PASS
+skate controls: rail attachment, travel and ollie exit in all four directions PASS
+skate controls: reverse-stick braking in all four directions PASS
+skate controls: rail attachment, travel and ollie exit in all four directions PASS
+$ cc -std=c99 -Wall -Wextra -Werror test/skate_camera_test.c -o /tmp/bore2-ds-modal-skate-camera
+$ /tmp/bore2-ds-modal-skate-camera
+skate_camera_test: PASS (speed, clamp, monotonic framing)

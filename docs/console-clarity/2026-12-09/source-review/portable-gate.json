@@ -1,0 +1,810 @@
+{
+  "base": "72d67e5657ebb1ac2438ed45625e8bf24f958481",
+  "steps": [
+    {
+      "command": "python3 test/test_ps1_stack_headroom.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify the PS1 SDK heap and render-stack memory gate"
+        }
+      ]
+    },
+    {
+      "command": "bash test/build_ui_hints_test.sh",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify native Build Mode hint bounds and controller glyphs"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify native Build Mode hint bounds and controller glyphs"
+        }
+      ]
+    },
+    {
+      "command": "bash test/people_directory_test.sh",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify People directory navigation and real-font bounds on both consoles"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify People directory navigation and real-font bounds on both consoles"
+        }
+      ]
+    },
+    {
+      "command": "bash test/pop_counts_where_test.sh",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify exact one-pass population location totals"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify exact one-pass population location totals"
+        }
+      ]
+    },
+    {
+      "command": "python3 test/taxi_fare_test.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify trait-adjusted taxi affordability and exact payment"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/arrival_plan_test.c -o /tmp/arrival_plan && /tmp/arrival_plan",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify safe household arrival without duplicate or blocked cells"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/far_land_cache_test.c -o /tmp/far_land_cache && /tmp/far_land_cache",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify far terrain cache and fine/coarse coverage"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/render_cache_compact_test.c -o /tmp/render_cache_compact && /tmp/render_cache_compact",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify compact rendering cache equivalence"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/terrain_render_cache_test.c -o /tmp/terrain_render_cache && /tmp/terrain_render_cache",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify mutually exclusive terrain cache ownership"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/vehicle_stability_test.c -o /tmp/vehicle_stability && /tmp/vehicle_stability",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify vehicle footprints and non-wrapping traffic rebases"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify vehicle footprints and non-wrapping traffic rebases"
+        }
+      ]
+    },
+    {
+      "command": "make -C ports/host/traffic trafsim && ports/host/traffic/trafsim --parking-test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify real traffic parking across world-window rebases"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/parcel_plan_test.c -o /tmp/parcel_plan && /tmp/parcel_plan",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify safe shaped garden borders and access gaps"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/world_surface_test.c -o /tmp/world_surface && /tmp/world_surface",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify shared river, causeway and courtyard surfaces"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=gnu11 -DBORE_VERIFY_ROAD_INDEX -Iports/host/shim -Isrc test/world_frontage_test.c src/bigmap.c -o /tmp/world_frontage && /tmp/world_frontage",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify regional road continuity, usable farm frontage and actual lot access"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/trail_test.c -o /tmp/trail_test && /tmp/trail_test\ncc -O2 -std=gnu11 -Iports/host/shim -Isrc test/trail_world_test.c src/bigmap.c -o /tmp/trail_world_test && /tmp/trail_world_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify connected trail masks and generated world boundaries"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify connected trail masks and generated world boundaries"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/landscape_test.c -o /tmp/landscape_test && /tmp/landscape_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/road_index_test.c -o /tmp/road_index_test && /tmp/road_index_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify indexed highway lookup against the original linear scan"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify indexed highway lookup against the original linear scan"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify indexed highway lookup against the original linear scan"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify indexed settlement lookup and original ID tie priority"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify indexed settlement lookup and original ID tie priority"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify indexed settlement lookup and original ID tie priority"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=gnu11 -Iports/host/shim -Isrc test/terrain_editor_test.c src/bigmap.c -o /tmp/terrain_editor_test && /tmp/terrain_editor_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify terrain editor capacity, edge coordinates and undo"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify terrain editor capacity, edge coordinates and undo"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify contextual resident dialogue and bounded activity poses"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library && /tmp/music_library",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify classic music rotation and hidden archive indexing"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify classic music rotation and hidden archive indexing"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify classic rotation and preserved archive IDs"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror test/pack_dog_progress_test.c -o /tmp/pack_dog_progress && /tmp/pack_dog_progress\ncc -O2 -std=c99 -Wall -Wextra -Werror test/pack_master_test.c -o /tmp/pack_master && /tmp/pack_master\ncc -O2 -std=c99 -Wall -Wextra -Werror test/pack_card_status_test.c -o /tmp/pack_card_status && /tmp/pack_card_status\ncc -O2 -std=c99 -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-parentheses -Wno-pointer-to-int-cast -fno-strict-aliasing -ffunction-sections -fdata-sections -Iports/host/shim -Isrc test/pack_goals_test.c src/fmt.c -Wl,--gc-sections -o /tmp/pack_goals && /tmp/pack_goals",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify restored dog goals, mastery rewards and pack-card bounds"
+        }
+      ]
+    },
+    {
+      "command": "python3 -m unittest discover -s test -p 'test_packs.py' -v",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Reject malformed and cross-pack patches without changing the image"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/frame_render_policy_test.c -o /tmp/frame_policy && /tmp/frame_policy",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify frame ownership and safe cache replacement"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify frame ownership and safe cache replacement"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify frame ownership and safe cache replacement"
+        }
+      ]
+    },
+    {
+      "command": "python3 -m unittest discover -s test -p 'test_world_coherence.py' -v",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Check that the audit cannot silently pass on bad output"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/camera_lens_test.c -o /tmp/camera_lens_ps1\n/tmp/camera_lens_ps1\ncc -std=c99 -Wall -Wextra -Werror -DBORE_DC test/camera_lens_test.c -o /tmp/camera_lens_dc\n/tmp/camera_lens_dc",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/house_lod_test.c -o /tmp/house_lod && /tmp/house_lod",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify whole-house LOD hysteresis and moving camera stability"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/neighborhood_life_test.c -o /tmp/neighborhood_life && /tmp/neighborhood_life",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify shared landscape plans and local resident preferences"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test shared landscape plans and local resident preferences"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/roof_profile_test.c -o /tmp/roof_profile && /tmp/roof_profile",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify shared capped roof profiles"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test shared capped roof profiles"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c11 -Wall -Wextra -Werror -Isrc test/roof_height_cache_test.c -o /tmp/roof_height_cache && /tmp/roof_height_cache",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify lossless roof cache packing and streaming shifts"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify lossless roof cache packing and streaming shifts"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/house_shape_test.c -o /tmp/house_shape && /tmp/house_shape",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify compact L-house skyline geometry cache"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/house_footprint_test.c -o /tmp/house_footprint && /tmp/house_footprint",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify near/far house footprint edges match generated inclusive walls"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/world_stream_models_test.c -o /tmp/world_stream_models && /tmp/world_stream_models",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify pending-house proxy and prioritized roof handoff"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/audio_slice_test.c -o /tmp/audio_slice_test && /tmp/audio_slice_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify bounded audio transfers and stop acknowledgements"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify bounded audio transfers and stop acknowledgements"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/world_access_test.c -o /tmp/world_access_test && /tmp/world_access_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify physical venue and transport access policy"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify physical venue and transport access policy"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/outing_links_test.c -o /tmp/outing_links_test && /tmp/outing_links_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify local venue consequences and same-block contact selection"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify local venue consequences and same-block contact selection"
+        }
+      ]
+    },
+    {
+      "command": "python3 test/living_score_test.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify 54 distinct contextual arrangements and exact source notes"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify 54 distinct contextual arrangements and exact source notes"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/living_calendar_test.c -o /tmp/living_calendar_test && /tmp/living_calendar_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify living calendar and older music bank fallback"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify living calendar and older music bank fallback"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/outings_test.c -o /tmp/outings_test && /tmp/outings_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify all 96 local activities and completion gates"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify all 96 local activities and completion gates"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/scene_music_test.c -o /tmp/scene_music_test && /tmp/scene_music_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify contextual music routing and transition stability"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify contextual music routing and transition stability"
+        }
+      ]
+    },
+    {
+      "command": "python3 tools/neighborhood_music.py both assets /tmp/bore-content\npython3 tools/preserve_soundtrack.py baseline /tmp/bore-content\npython3 test/test_soundtrack_preservation.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Build and audit 10 MiB-plus new calendar score on each format"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/social_activity_test.c -o /tmp/social_activity_test && /tmp/social_activity_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify shared social activity costs and eligibility"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify shared social activity costs and eligibility"
+        }
+      ]
+    },
+    {
+      "command": "python3 test/wants_regression.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify everyday goals and aspiration rewards"
+        },
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test handheld and console aspiration regressions"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/skate_camera_test.c -o /tmp/skate_camera_test\n/tmp/skate_camera_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify speed-bounded skate chase camera focus"
+        }
+      ]
+    },
+    {
+      "command": "bash test/skate_controls_regression.sh",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify actual PS1 and Dreamcast skate braking and rail direction"
+        }
+      ]
+    },
+    {
+      "command": "bash test/projection_regression.sh",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Verify real near/far projections and cached sprites share the camera lens"
+        },
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify real near/far projection and positive clipped terrain depth"
+        }
+      ]
+    },
+    {
+      "command": "python3 test/world_coherence.py --json-out world_coherence_results.json",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build.yml",
+          "job": "world-coherence",
+          "name": "Compare real lot walls, doors, drives and map/far footprints"
+        }
+      ]
+    },
+    {
+      "command": "python3 ports/dsi/test/ds_modal_input_test.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify exclusive modal input and restored live camera controls"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -DARM9 -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify contextual resident dialogue and bounded activity poses"
+        }
+      ]
+    },
+    {
+      "command": "python3 test/test_soundtrack_preservation.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Reject truncated or reordered soundtrack candidates"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_mapview_test.c -o /tmp/ds_mapview_test && /tmp/ds_mapview_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test DS neighborhood viewport (host C99)"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Wno-misleading-indentation ports/dsi/test/ds_city_budget_test.c -lm -o /tmp/ds_city_budget_test && /tmp/ds_city_budget_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test exact traffic broadphase and conservative camera culling"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc -Iports/dsi/source ports/dsi/test/ds_lot_shell_test.c -o /tmp/ds_lot_shell && /tmp/ds_lot_shell",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test planned DS building shells against playable lot dimensions"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_render_geom_test.c -o /tmp/ds_render_geom_test && /tmp/ds_render_geom_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test DS floor and roof geometry"
+        }
+      ]
+    },
+    {
+      "command": "python3 ports/dsi/test/ds_cutaway_test.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test building-local cutaways across detached upper storeys"
+        }
+      ]
+    },
+    {
+      "command": "python3 ports/dsi/test/ds_pool_deck_test.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test continuous pool deck coordinates across neighborhood previews"
+        }
+      ]
+    },
+    {
+      "command": "python3 ports/dsi/test/ds_temporal_flicker.py --self-test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Unit test temporal screenshot flicker detector"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_contacts_test.c -o /tmp/ds_contacts_test && /tmp/ds_contacts_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify DS persistent contacts and collision handling"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_cit_routine_test.c -o /tmp/ds_cit_routine_test && /tmp/ds_cit_routine_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify stable resident routines and streaming fringe"
+        }
+      ]
+    },
+    {
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/arrival_plan_test.c -o /tmp/arrival_plan && /tmp/arrival_plan\ncc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/world_surface_test.c -o /tmp/world_surface && /tmp/world_surface",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Verify clear arrival cells and shared water rectangles"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_confirm_test.c -o /tmp/ds_confirm_test && /tmp/ds_confirm_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test DS safe deletion confirmation"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_action_spots_test.c -o /tmp/ds_action_spots_test && /tmp/ds_action_spots_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test DS furniture reachability and boundary walls"
+        }
+      ]
+    },
+    {
+      "command": "python3 ports/dsi/test/ds_outing_approach_test.py",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-ds.yml",
+          "job": "rom",
+          "name": "Test DS outing approaches at both venue edges"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dreamcast/test/dc_pad_test.c -o /tmp/dc_pad_test && /tmp/dc_pad_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify analog axes and existing controller button packets"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror -DBORE_DC -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify contextual resident dialogue and bounded activity poses"
+        }
+      ]
+    },
+    {
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/dc_pad_map_test.c -o /tmp/dc_pad_map_test && /tmp/dc_pad_map_test",
+      "sources": [
+        {
+          "workflow": ".github/workflows/build-dreamcast.yml",
+          "job": "disc",
+          "name": "Verify standard-button translation and trigger chords"
+        }
+      ]
+    }
+  ]
+}

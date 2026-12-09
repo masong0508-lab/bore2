@@ -1,0 +1,33 @@
+{
+  "commit": "72d67e5657ebb1ac2438ed45625e8bf24f958481",
+  "tracked_diff_sha256": "a83e9f5d51072e898b9690159e9623d63c7e590e8e12c00153a4776ad93065b9",
+  "reviewed_paths_sha256": "ea2313fd118ad45de495b6816c050c60cfbeaceb53b7ed36c34719175aeb2b5c",
+  "path_sha256": {
+    ".github/workflows/build-dreamcast.yml": "b36c50cb58eca7c8aeb8494c02973ae6e1fea56c924939103a0de37de9958063",
+    ".github/workflows/build-ds.yml": "0c480e369c5f8f8acf8f6a52c12c893a358e25607a00ca44c9dda2dec1df8f7f",
+    ".github/workflows/build.yml": "c5cc3d405f55b4cd85e7c514dd60b4e703b6aef3ecbba0a75bb72b189ad9f64d",
+    ".github/workflows/toukebox-integration.yml": "faab74ea082306ff1ffc65e7b27640102563d4beae7604c5685d65e245a44243",
+    ".gitignore": "7acd92522a2671b70e4850d1e5c2a85a786f6aec86262a7a054132f03413bb7d",
+    "docs/CONSOLE_CLARITY_2026-12-09.md": "c80e98bea37f723af0637ab57a806db709f7bdf684740e50ba0be980d88e924a",
+    "docs/DS_PORT_EARLY_HISTORY.md": "fa5d5bcedf8b95762a39c97c00391c1b5ceb39fc30cc7cb929b7494df78a826c",
+    "docs/superpowers/plans/2026-12-09-console-clarity.md": "0ad355f70d0cf1a793903f868bc48679a158117bcc368d64840a7c3214679fcf",
+    "docs/superpowers/specs/2026-12-09-console-clarity-design.md": "a5a953231f62c446e42f2c4d803d7f3ee1f0b9d2ce0d6beb548ae53d7dee6a01",
+    "ports/dsi/README.md": "c837e24c51bc4bf6b657b9e52c927aba8d4880ba32c73ba40481adabd0735656",
+    "ports/dsi/source/main.c": "bef311ba309873a9a4fbbf4f816eda26bcf00110fb12a9ec8118db82aa238780",
+    "ports/dsi/test/ds_modal_input_check.py": "a59057379356a8e831dfbdb12be677bcef5696c4bf96b0ef05e0b8824f4dba90",
+    "ports/dsi/test/ds_modal_input_smoke.sh": "63f78187e67ca96fe316ad3b87fa6aad9d5ece3eef5df75e5ee3ab263126f9a3",
+    "ports/dsi/test/ds_modal_input_test.py": "0665e831ce961f3bc4dfa8d066ddaf78920fd4ab22928540e6c1efebbfb6a9f4",
+    "src/main.c": "902cadd48b231f66fb8438b9e45a58f3f846e04e6945a46ead9e44f9328d0579",
+    "src/pack_ui.c": "ba8f7f1f2fa9e751192372b53192b8f84087c82a3475cbf0289279349deb8ef3",
+    "src/pop.c": "76573d4ef59851fd1977bb2bef946d55fc89ec2e902d39c191894aa980d6d4a6",
+    "src/pop.h": "25ff27d073bda0469bad1271e3e157639b32c55d65154e2c13302e871bf49c12",
+    "test/native_people_fixture.h": "3310b8215f8c61eaa288e62c902aba13e1c3fc40166dff8de4892fb7ab02a642",
+    "test/native_people_smoke.sh": "4a87f497e4fd2054ca8cdb481a932adc0bbc7a60dde39ec9eacd48ec1408608f",
+    "test/native_people_verify.py": "b1382b8ca4d3b6af1dab607aaf50a962c34ffd90b605565f8a3001c18bb63ef2",
+    "test/people_directory_test.c": "a8a440fd2f63671c935718b81813709386578f41864da9ad68ad3d95301817e5",
+    "test/people_directory_test.sh": "715d055eb91c11a0fddd3350445b43a19a6921cbcfe007363267740398715f18",
+    "test/people_population_support.h": "70481908bd61a3ae3126bd5d821d928ae452aa36f54720f1e6644b92395f1c8b",
+    "test/pop_counts_where_test.c": "aa8ff206092f4414f8ee5bcdca74fe1db9c69a33c2d47a3789943e70fa7e9cf5",
+    "test/pop_counts_where_test.sh": "26515dd1867032d8e56fa424ae9566d4e5e409c4bc871a64ea019876fcaa8a94"
+  }
+}

@@ -1,0 +1,4 @@
+$ python3 ports/dsi/test/ds_outing_approach_test.py
+DS outings: north/south approaches enter the venue, generic sidewalk access retained
+$ python3 ports/dsi/test/ds_cutaway_test.py
+DS cutaway PASS: detached buildings retain floors and exterior walls across all roof modes/storeys

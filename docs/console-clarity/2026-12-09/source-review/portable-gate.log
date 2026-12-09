@@ -1,0 +1,1887 @@
+
+Step 1/66: Verify the PS1 SDK heap and render-stack memory gate
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.194s
+
+OK
+
+Step 2/66: Verify native Build Mode hint bounds and controller glyphs
+PS1 Build Mode hint layout and key caps PASS
+Dreamcast Build Mode hint layout and key caps PASS
+
+Step 3/66: Verify People directory navigation and real-font bounds on both consoles
+PS1 selection clamping PASS
+PS1 13-row pages and 150-row jumps PASS
+PS1 Circle/B and Start at both levels PASS
+PS1 Start from household detail PASS
+PS1 zero households and controls PASS
+PS1 zero-household render PASS
+PS1 production render-after-exit dispatch PASS
+PS1 one-pass opening totals PASS
+PS1 real-font layout: 3480 screens, 3003 list rows, 10164 member rows; three looks and exhaustive u16 surname widths
+PS1 real-font glyph bounds PASS
+PS1 taxi fare and destination PASS
+Dreamcast selection clamping PASS
+Dreamcast 13-row pages and 150-row jumps PASS
+Dreamcast Circle/B and Start at both levels PASS
+Dreamcast Start from household detail PASS
+Dreamcast zero households and controls PASS
+Dreamcast zero-household render PASS
+Dreamcast production render-after-exit dispatch PASS
+Dreamcast one-pass opening totals PASS
+Dreamcast real-font layout: 3480 screens, 3003 list rows, 10164 member rows; three looks and exhaustive u16 surname widths
+Dreamcast real-font glyph bounds PASS
+Dreamcast taxi fare and destination PASS
+
+Step 4/66: Verify exact one-pass population location totals
+Population totals PASS: 1848 generated/time/day/gone cases, all five totals exact; schedules 13898500 -> 2779700 (five -> one per live person); empty population resets all totals
+
+Step 5/66: Verify trait-adjusted taxi affordability and exact payment
+Taxi: base, discounted, surcharged and free fares gate and debit the actual price
+
+Step 6/66: Verify safe household arrival without duplicate or blocked cells
+Arrival planner: blocked target, four distinct dry cells, exhaustion and bounds PASS
+
+Step 7/66: Verify far terrain cache and fine/coarse coverage
+Far terrain: exact cache resolution, LOD ownership and material selection PASS
+
+Step 8/66: Verify compact rendering cache equivalence
+Compact render cache: exact shade validity and all 128 far-cell encodings PASS
+
+Step 9/66: Verify mutually exclusive terrain cache ownership
+Terrain cache: 4096 exact rectangle comparisons and retained-block rebase checks PASS
+
+Step 10/66: Verify vehicle footprints and non-wrapping traffic rebases
+vehicle stability: footprints, rebases, junctions and nearest actual render poses PASS
+
+Step 11/66: Verify real traffic parking across world-window rebases
+make: Entering directory '/workspace/scratch/afa59f52f896/bore2/ports/host/traffic'
+cc -O1 -g -I../shim -I../../../src -w -std=gnu11 -DTRAF_DBG=1 -o trafsim trafsim.c ../../../src/bigmap.c ../../../src/platform/compat_math.c -lm
+In file included from trafsim.c:51:
+../../../src/traffic.c: In function ‘posxy’:
+../../../src/traffic.c:73:22: error: implicit declaration of function ‘isin’; did you mean ‘isinf’? [-Wimplicit-function-declaration]
+   73 |     *ox = X + ((r * (isin(c0) - isin(c1))) >> 12); *oy = Y + ((r * (icos(c0) - icos(c1))) >> 12); *oyaw = a;   // (the circle's centre is a radius to the side, the car a radius off it)
+      |                      ^~~~
+      |                      isinf
+../../../src/traffic.c:73:69: error: implicit declaration of function ‘icos’; did you mean ‘cos’? [-Wimplicit-function-declaration]
+   73 |     *ox = X + ((r * (isin(c0) - isin(c1))) >> 12); *oy = Y + ((r * (icos(c0) - icos(c1))) >> 12); *oyaw = a;   // (the circle's centre is a radius to the side, the car a radius off it)
+      |                                                                     ^~~~
+      |                                                                     cos
+make: *** [Makefile:7: trafsim] Error 1
+make: Leaving directory '/workspace/scratch/afa59f52f896/bore2/ports/host/traffic'
+
+Step 12/66: Verify safe shaped garden borders and access gaps
+Garden borders: safe stepped profiles, door and driveway gaps PASS
+
+Step 13/66: Verify shared river, causeway and courtyard surfaces
+Shared water: exact surfaces and 2048 lossless rectangle masks PASS
+
+Step 14/66: Verify regional road continuity, usable farm frontage and actual lot access
+World v9: 16253 highway edges, 1922 rural farm checks (951 north / 971 south), 4387 accessible building frontages, 52 plaza blocks
+
+Step 15/66: Verify connected trail masks and generated world boundaries
+trail plan: 16384 connected layouts and matching shared boundaries PASS
+rural farms: 134 consistent barn footprints and gate orientations
+generated trails: 9926 trail blocks, 14703 matching edges, 14 sampled summit lookouts
+
+Step 16/66: Verify continuous terrain, flat lot pads and sculpt falloff
+landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS
+
+Step 17/66: Verify indexed highway lookup against the original linear scan
+Road index: 255126 equivalent queries, 1910965 indexed comparisons vs 31264171 linear comparisons
+
+Step 18/66: Verify indexed settlement lookup and original ID tie priority
+Settlement index: 248190 exact queries, 2332630 indexed comparisons vs 13701254 linear comparisons
+
+Step 19/66: Verify terrain editor capacity, edge coordinates and undo
+terrain editor: corners, undo reuse, collision chains, atomic capacity, reversible brush and visible territory PASS
+
+Step 20/66: Verify contextual resident dialogue and bounded activity poses
+Native life: 7488 bounded context replies; 24 activity-arm samples; motion and pose gates PASS
+
+Step 21/66: Verify classic music rotation and hidden archive indexing
+Music library: classic autoplay, archive access, old banks and shuffle bounds PASS
+
+Step 22/66: Verify restored dog goals, mastery rewards and pack-card bounds
+Dog-only play count, saturation and worn accessories: PASS
+Legacy mastery badge and one-time reward rules: PASS
+Base, future and installed pack card bounds: PASS
+Real pack goals and legacy reward migration: PASS
+
+Step 23/66: Reject malformed and cross-pack patches without changing the image
+test_cli_rejects_a_slot_extending_past_the_image (test_packs.ReleasePatchTests.test_cli_rejects_a_slot_extending_past_the_image) ... ok
+test_cli_rejects_an_unreadable_disc_without_overwriting_output (test_packs.ReleasePatchTests.test_cli_rejects_an_unreadable_disc_without_overwriting_output) ... ok
+test_cli_rejects_overlapping_slot_ownership (test_packs.ReleasePatchTests.test_cli_rejects_overlapping_slot_ownership) ... ok
+test_complete_block_check_is_skipped (test_packs.ReleasePatchTests.test_complete_block_check_is_skipped) ... ok
+test_empty_patch_is_noop (test_packs.ReleasePatchTests.test_empty_patch_is_noop) ... ok
+test_huge_offset_is_rejected (test_packs.ReleasePatchTests.test_huge_offset_is_rejected) ... ok
+test_independent_patches_can_be_applied_in_either_order (test_packs.ReleasePatchTests.test_independent_patches_can_be_applied_in_either_order) ... ok
+test_invalid_flags (test_packs.ReleasePatchTests.test_invalid_flags) ... ok
+test_invalid_magic_and_method (test_packs.ReleasePatchTests.test_invalid_magic_and_method) ... ok
+test_one_pack_can_use_its_overlay_and_art_slots (test_packs.ReleasePatchTests.test_one_pack_can_use_its_overlay_and_art_slots) ... ok
+test_one_patch_cannot_modify_different_packs (test_packs.ReleasePatchTests.test_one_patch_cannot_modify_different_packs) ... ok
+test_out_of_bounds_write_does_not_resize_image (test_packs.ReleasePatchTests.test_out_of_bounds_write_does_not_resize_image) ... ok
+test_patch_cannot_write_outside_pack_slots (test_packs.ReleasePatchTests.test_patch_cannot_write_outside_pack_slots) ... ok
+test_record_cannot_cross_a_slot_boundary (test_packs.ReleasePatchTests.test_record_cannot_cross_a_slot_boundary) ... ok
+test_renamed_pack_and_raw_sector_error_codes_are_supported (test_packs.ReleasePatchTests.test_renamed_pack_and_raw_sector_error_codes_are_supported) ... ok
+test_truncated_block_check (test_packs.ReleasePatchTests.test_truncated_block_check) ... ok
+test_truncated_header (test_packs.ReleasePatchTests.test_truncated_header) ... ok
+test_truncated_later_payload_does_not_apply_first_record (test_packs.ReleasePatchTests.test_truncated_later_payload_does_not_apply_first_record) ... ok
+test_truncated_record_header (test_packs.ReleasePatchTests.test_truncated_record_header) ... ok
+test_truncated_undo_does_not_apply_replacement (test_packs.ReleasePatchTests.test_truncated_undo_does_not_apply_replacement) ... ok
+test_undo_bytes_are_skipped (test_packs.ReleasePatchTests.test_undo_bytes_are_skipped) ... ok
+test_valid_records_preserve_image_size (test_packs.ReleasePatchTests.test_valid_records_preserve_image_size) ... ok
+test_zero_length_record (test_packs.ReleasePatchTests.test_zero_length_record) ... ok
+test_cli_rejects_a_slot_extending_past_the_image (test_packs.ToolsPatchTests.test_cli_rejects_a_slot_extending_past_the_image) ... ok
+test_cli_rejects_an_unreadable_disc_without_overwriting_output (test_packs.ToolsPatchTests.test_cli_rejects_an_unreadable_disc_without_overwriting_output) ... ok
+test_cli_rejects_overlapping_slot_ownership (test_packs.ToolsPatchTests.test_cli_rejects_overlapping_slot_ownership) ... ok
+test_complete_block_check_is_skipped (test_packs.ToolsPatchTests.test_complete_block_check_is_skipped) ... ok
+test_empty_patch_is_noop (test_packs.ToolsPatchTests.test_empty_patch_is_noop) ... ok
+test_huge_offset_is_rejected (test_packs.ToolsPatchTests.test_huge_offset_is_rejected) ... ok
+test_independent_patches_can_be_applied_in_either_order (test_packs.ToolsPatchTests.test_independent_patches_can_be_applied_in_either_order) ... ok
+test_invalid_flags (test_packs.ToolsPatchTests.test_invalid_flags) ... ok
+test_invalid_magic_and_method (test_packs.ToolsPatchTests.test_invalid_magic_and_method) ... ok
+test_one_pack_can_use_its_overlay_and_art_slots (test_packs.ToolsPatchTests.test_one_pack_can_use_its_overlay_and_art_slots) ... ok
+test_one_patch_cannot_modify_different_packs (test_packs.ToolsPatchTests.test_one_patch_cannot_modify_different_packs) ... ok
+test_out_of_bounds_write_does_not_resize_image (test_packs.ToolsPatchTests.test_out_of_bounds_write_does_not_resize_image) ... ok
+test_patch_cannot_write_outside_pack_slots (test_packs.ToolsPatchTests.test_patch_cannot_write_outside_pack_slots) ... ok
+test_record_cannot_cross_a_slot_boundary (test_packs.ToolsPatchTests.test_record_cannot_cross_a_slot_boundary) ... ok
+test_renamed_pack_and_raw_sector_error_codes_are_supported (test_packs.ToolsPatchTests.test_renamed_pack_and_raw_sector_error_codes_are_supported) ... ok
+test_truncated_block_check (test_packs.ToolsPatchTests.test_truncated_block_check) ... ok
+test_truncated_header (test_packs.ToolsPatchTests.test_truncated_header) ... ok
+test_truncated_later_payload_does_not_apply_first_record (test_packs.ToolsPatchTests.test_truncated_later_payload_does_not_apply_first_record) ... ok
+test_truncated_record_header (test_packs.ToolsPatchTests.test_truncated_record_header) ... ok
+test_truncated_undo_does_not_apply_replacement (test_packs.ToolsPatchTests.test_truncated_undo_does_not_apply_replacement) ... ok
+test_undo_bytes_are_skipped (test_packs.ToolsPatchTests.test_undo_bytes_are_skipped) ... ok
+test_valid_records_preserve_image_size (test_packs.ToolsPatchTests.test_valid_records_preserve_image_size) ... ok
+test_zero_length_record (test_packs.ToolsPatchTests.test_zero_length_record) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.010s
+
+OK
+
+Step 24/66: Verify frame ownership and safe cache replacement
+Frame ownership, roof cache context, aligned packets, material-exact terrain and stable silhouettes PASS
+
+Step 25/66: Check that the audit cannot silently pass on bad output
+test_footprint_mismatch_is_detected (test_world_coherence.CoherenceParserTests.test_footprint_mismatch_is_detected) ... ok
+test_footprint_missing_or_empty_is_not_a_pass (test_world_coherence.CoherenceParserTests.test_footprint_missing_or_empty_is_not_a_pass) ... ok
+test_plan_mismatch_is_detected (test_world_coherence.CoherenceParserTests.test_plan_mismatch_is_detected) ... ok
+test_plan_missing_or_empty_is_not_a_pass (test_world_coherence.CoherenceParserTests.test_plan_missing_or_empty_is_not_a_pass) ... ok
+test_valid_multi_kind_footprint (test_world_coherence.CoherenceParserTests.test_valid_multi_kind_footprint) ... ok
+test_valid_plan (test_world_coherence.CoherenceParserTests.test_valid_plan) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+
+Step 26/66: Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views
+camera_lens_test: PASS (projection, parallax, focal scale)
+camera_lens_test: PASS (projection, parallax, focal scale)
+
+Step 27/66: Verify whole-house LOD hysteresis and moving camera stability
+House LOD: hysteresis, rectangular ground, and upper terrace/stairwell safety PASS
+
+Step 28/66: Verify shared landscape plans and local resident preferences
+Shared landscape plans, orientation, recognizable venues and resident preferences PASS
+
+Step 29/66: Verify shared capped roof profiles
+Roof profiles and world-space face visibility agree across native units
+
+Step 30/66: Verify lossless roof cache packing and streaming shifts
+Roof height cache: all six layers, exact 0..3 values, 6561 shifts, padding and bounds PASS (9,720 bytes recovered)
+
+Step 31/66: Verify compact L-house skyline geometry cache
+L-shaped skyline cache: all orientations and wing widths passed
+
+Step 32/66: Verify near/far house footprint edges match generated inclusive walls
+Generated near/far footprint: inclusive walls and block edges PASS
+
+Step 33/66: Verify pending-house proxy and prioritized roof handoff
+World streaming: collision-first queue, retained pending blocks and proxy handoff PASS
+
+Step 34/66: Verify bounded audio transfers and stop acknowledgements
+Bounded music reads, cancellation, and stop acknowledgement passed
+
+Step 35/66: Verify physical venue and transport access policy
+World access: venue anchors, transport fares and site-bound game selections passed
+
+Step 36/66: Verify local venue consequences and same-block contact selection
+Outing links: local contact range, social gains and school progress passed
+
+Step 37/66: Verify 54 distinct contextual arrangements and exact source notes
+Living score: 54 distinct arrangements, valid channels, 11 used instruments and exact source motifs
+
+Step 38/66: Verify living calendar and older music bank fallback
+Living calendar: scene schedule, legacy bank fallback and all venue IDs passed
+
+Step 39/66: Verify all 96 local activities and completion gates
+All 120 local outings: venue, age, schedule, fee, energy and completion rules passed
+
+Step 40/66: Verify contextual music routing and transition stability
+Area music roles, precedence and debounce passed
+
+Step 41/66: Build and audit 10 MiB-plus new calendar score on each format
+SUNDAY ON ELM STREET {'name': 'SUNDAY ON ELM STREET', 'seconds': 120, 'notes': 1528, 'instruments': 11, 'source_song': 'WHISTLER MAN', 'source_artist': 'DANNY STEELE', 'source_order': 12, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 96, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59', 'console_payload': 220092, 'console_samples': 211440, 'handheld_payload': 195884, 'handheld_samples': 184996}
+THE LAST BUS {'name': 'THE LAST BUS', 'seconds': 107, 'notes': 1480, 'instruments': 11, 'source_song': 'CLOSER TO THE END', 'source_artist': 'DANNY STEELE', 'source_order': 46, 'source_channel': 13, 'source_instrument': 12, 'source_rows': 96, 'source_onsets': 22, 'quoted_notes': 22, 'riff_sha256': 'dbfa3d1d44fd9fb1f651b3bd400cdb6c758b902577c5b7c2926cf46a3b38e82b', 'console_payload': 220728, 'console_samples': 212240, 'handheld_payload': 196316, 'handheld_samples': 185696}
+PAVEMENT PARADE {'name': 'PAVEMENT PARADE', 'seconds': 93, 'notes': 1560, 'instruments': 11, 'source_song': 'THE CYNICAL SYNDICATION', 'source_artist': 'SK9M', 'source_order': 13, 'source_channel': 12, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 28, 'quoted_notes': 28, 'riff_sha256': '339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb', 'console_payload': 222600, 'console_samples': 213840, 'handheld_payload': 198108, 'handheld_samples': 187096}
+BLUE HOUR AT THE PIER {'name': 'BLUE HOUR AT THE PIER', 'seconds': 140, 'notes': 1480, 'instruments': 11, 'source_song': 'WORTHLESS CLOUDS', 'source_artist': 'THE DIPPER MAN', 'source_order': 28, 'source_channel': 2, 'source_instrument': 0, 'source_rows': 384, 'source_onsets': 26, 'quoted_notes': 26, 'riff_sha256': '3dc761518fc1d751b7fa363e28cb261b64d7a3b22d114e9f437b563c2020faca', 'console_payload': 219544, 'console_samples': 211056, 'handheld_payload': 195232, 'handheld_samples': 184660}
+MARKET DAY {'name': 'MARKET DAY', 'seconds': 99, 'notes': 1504, 'instruments': 11, 'source_song': 'GOTTCHO BARRACHO', 'source_artist': "EL B.D'EES", 'source_order': 22, 'source_channel': 10, 'source_instrument': 8, 'source_rows': 64, 'source_onsets': 25, 'quoted_notes': 25, 'riff_sha256': 'e13580fd51261072180fd9a1780e6701c36c51406e564a2a0f139d100790e56a', 'console_payload': 220504, 'console_samples': 211936, 'handheld_payload': 196216, 'handheld_samples': 185432}
+ROOFTOPS AFTER RAIN {'name': 'ROOFTOPS AFTER RAIN', 'seconds': 128, 'notes': 1312, 'instruments': 11, 'source_song': 'HERE TODAY (FULL VERSION)', 'source_artist': 'MISSY JEANNE', 'source_order': 4, 'source_channel': 15, 'source_instrument': 3, 'source_rows': 512, 'source_onsets': 5, 'quoted_notes': 5, 'riff_sha256': '2334c37312208e0b45d716ed186e9f328b3114103ba5808e82ffc610b7a6d144', 'console_payload': 234272, 'console_samples': 226352, 'handheld_payload': 207472, 'handheld_samples': 198044}
+NEON SKATE NIGHT {'name': 'NEON SKATE NIGHT', 'seconds': 83, 'notes': 1936, 'instruments': 11, 'source_song': 'HOT DAMN', 'source_artist': 'DAYBAR', 'source_order': 8, 'source_channel': 11, 'source_instrument': 16, 'source_rows': 256, 'source_onsets': 34, 'quoted_notes': 27, 'riff_sha256': '99b883ba8cd4ddd64dd002c0b5de49b8da9ade531de27d8063451b35cfabdef5', 'console_payload': 223388, 'console_samples': 213360, 'handheld_payload': 200320, 'handheld_samples': 186676}
+ISLAND MORNING {'name': 'ISLAND MORNING', 'seconds': 113, 'notes': 1560, 'instruments': 11, 'source_song': 'SUNMAN SUNRISE', 'source_artist': 'SK9M', 'source_order': 5, 'source_channel': 7, 'source_instrument': 7, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '14f42c5987f9fd6573ff6ecf481ac00acb0d358b77302779b39cac84b8271f41', 'console_payload': 219496, 'console_samples': 210736, 'handheld_payload': 195528, 'handheld_samples': 184380}
+THE MORNING CUP {'name': 'THE MORNING CUP', 'seconds': 123, 'notes': 1560, 'instruments': 11, 'source_song': 'EXCUSES', 'source_artist': 'BRENO OREIAN', 'source_order': 79, 'source_channel': 13, 'source_instrument': 13, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b', 'console_payload': 220664, 'console_samples': 211904, 'handheld_payload': 196580, 'handheld_samples': 185404}
+BETWEEN THE SHELVES {'name': 'BETWEEN THE SHELVES', 'seconds': 152, 'notes': 1400, 'instruments': 11, 'source_song': 'NURSERY TIME', 'source_artist': 'DANNY STEELE', 'source_order': 7, 'source_channel': 12, 'source_instrument': 1, 'source_rows': 256, 'source_onsets': 52, 'quoted_notes': 44, 'riff_sha256': '16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1', 'console_payload': 220124, 'console_samples': 211904, 'handheld_payload': 195456, 'handheld_samples': 185404}
+ONE MORE LAP {'name': 'ONE MORE LAP', 'seconds': 87, 'notes': 1920, 'instruments': 11, 'source_song': 'AIM AND SHOOT', 'source_artist': 'SINGHS', 'source_order': 8, 'source_channel': 11, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 31, 'quoted_notes': 25, 'riff_sha256': 'ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1', 'console_payload': 222868, 'console_samples': 212896, 'handheld_payload': 199804, 'handheld_samples': 186272}
+POOL REFLECTIONS {'name': 'POOL REFLECTIONS', 'seconds': 115, 'notes': 1560, 'instruments': 11, 'source_song': 'AN ODE TO THE SPANISH FLEXICODE', 'source_artist': 'SINGHS', 'source_order': 19, 'source_channel': 12, 'source_instrument': 9, 'source_rows': 48, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28', 'console_payload': 220216, 'console_samples': 211456, 'handheld_payload': 196136, 'handheld_samples': 185012}
+AFTER THE CREDITS {'name': 'AFTER THE CREDITS', 'seconds': 137, 'notes': 1336, 'instruments': 11, 'source_song': 'STAGED THE FULL PERFORMANCE', 'source_artist': 'DAYBAR', 'source_order': 35, 'source_channel': 5, 'source_instrument': 9, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': 'a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c', 'console_payload': 218948, 'console_samples': 210944, 'handheld_payload': 194220, 'handheld_samples': 184564}
+THE HARVEST TABLE {'name': 'THE HARVEST TABLE', 'seconds': 103, 'notes': 1464, 'instruments': 11, 'source_song': 'TREE-AGE IN ACTION (FAST)', 'source_artist': 'BRENO OREIAN', 'source_order': 113, 'source_channel': 7, 'source_instrument': 12, 'source_rows': 64, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': '7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c', 'console_payload': 222596, 'console_samples': 214160, 'handheld_payload': 197884, 'handheld_samples': 187376}
+GREENWAY AFTERNOON {'name': 'GREENWAY AFTERNOON', 'seconds': 131, 'notes': 1320, 'instruments': 11, 'source_song': 'THE MAGIC ACT', 'source_artist': 'SINGHS', 'source_order': 17, 'source_channel': 7, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 30, 'quoted_notes': 30, 'riff_sha256': 'f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53', 'console_payload': 223484, 'console_samples': 215536, 'handheld_payload': 198100, 'handheld_samples': 188580}
+TOKEN RUSH {'name': 'TOKEN RUSH', 'seconds': 81, 'notes': 2104, 'instruments': 11, 'source_song': 'EMERGENCY ON THE DANCE FLOOR', 'source_artist': 'SK9M', 'source_order': 21, 'source_channel': 8, 'source_instrument': 7, 'source_rows': 96, 'source_onsets': 48, 'quoted_notes': 48, 'riff_sha256': 'b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941', 'console_payload': 225364, 'console_samples': 214768, 'handheld_payload': 202728, 'handheld_samples': 187908}
+GALLERY IN GOLD {'name': 'GALLERY IN GOLD', 'seconds': 144, 'notes': 1096, 'instruments': 11, 'source_song': 'CONDENSED MUSIC', 'source_artist': 'SK9M', 'source_order': 8, 'source_channel': 9, 'source_instrument': 15, 'source_rows': 128, 'source_onsets': 6, 'quoted_notes': 6, 'riff_sha256': '628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119', 'console_payload': 221240, 'console_samples': 214048, 'handheld_payload': 195296, 'handheld_samples': 187280}
+QUIET CHECK IN {'name': 'QUIET CHECK IN', 'seconds': 125, 'notes': 1240, 'instruments': 11, 'source_song': 'MISTER QUICKBULLET', 'source_artist': 'VANINBLACK', 'source_order': 49, 'source_channel': 9, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': 'eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7', 'console_payload': 219104, 'console_samples': 211424, 'handheld_payload': 193896, 'handheld_samples': 184984}
+FIRST BELL {'name': 'FIRST BELL', 'seconds': 98, 'notes': 1400, 'instruments': 11, 'source_song': 'THE TICKING BOMB', 'source_artist': 'VANINBLACK', 'source_order': 8, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 64, 'source_onsets': 8, 'quoted_notes': 8, 'riff_sha256': '0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff', 'console_payload': 219676, 'console_samples': 211456, 'handheld_payload': 195068, 'handheld_samples': 185012}
+VIEW FROM ORBIT {'name': 'VIEW FROM ORBIT', 'seconds': 134, 'notes': 1176, 'instruments': 11, 'source_song': 'MELTDOWN IN MARS', 'source_artist': 'DAYBAR', 'source_order': 5, 'source_channel': 6, 'source_instrument': 8, 'source_rows': 128, 'source_onsets': 12, 'quoted_notes': 12, 'riff_sha256': 'f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6', 'console_payload': 222264, 'console_samples': 214800, 'handheld_payload': 196508, 'handheld_samples': 187936}
+FIRST LIGHT ON ELM {'name': 'FIRST LIGHT ON ELM', 'seconds': 111, 'notes': 1640, 'instruments': 11, 'source_song': 'WHISTLER MAN', 'source_artist': 'DANNY STEELE', 'source_order': 12, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 96, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59', 'console_payload': 236244, 'console_samples': 227216, 'handheld_payload': 210480, 'handheld_samples': 198796}
+COMMUTER EXPRESS {'name': 'COMMUTER EXPRESS', 'seconds': 98, 'notes': 1428, 'instruments': 11, 'source_song': 'CLOSER TO THE END', 'source_artist': 'DANNY STEELE', 'source_order': 46, 'source_channel': 13, 'source_instrument': 12, 'source_rows': 96, 'source_onsets': 22, 'quoted_notes': 22, 'riff_sha256': 'dbfa3d1d44fd9fb1f651b3bd400cdb6c758b902577c5b7c2926cf46a3b38e82b', 'console_payload': 236328, 'console_samples': 228016, 'handheld_payload': 209744, 'handheld_samples': 199496}
+OPEN THE SHOPS {'name': 'OPEN THE SHOPS', 'seconds': 90, 'notes': 1624, 'instruments': 11, 'source_song': 'THE CYNICAL SYNDICATION', 'source_artist': 'SK9M', 'source_order': 13, 'source_channel': 12, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 28, 'quoted_notes': 28, 'riff_sha256': '339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb', 'console_payload': 238592, 'console_samples': 229616, 'handheld_payload': 212360, 'handheld_samples': 200896}
+LOW TIDE SUNRISE {'name': 'LOW TIDE SUNRISE', 'seconds': 134, 'notes': 1548, 'instruments': 11, 'source_song': 'WORTHLESS CLOUDS', 'source_artist': 'THE DIPPER MAN', 'source_order': 28, 'source_channel': 2, 'source_instrument': 0, 'source_rows': 384, 'source_onsets': 26, 'quoted_notes': 26, 'riff_sha256': '3dc761518fc1d751b7fa363e28cb261b64d7a3b22d114e9f437b563c2020faca', 'console_payload': 235552, 'console_samples': 226832, 'handheld_payload': 209488, 'handheld_samples': 198460}
+UNPACKING THE STALLS {'name': 'UNPACKING THE STALLS', 'seconds': 96, 'notes': 1540, 'instruments': 11, 'source_song': 'GOTTCHO BARRACHO', 'source_artist': "EL B.D'EES", 'source_order': 22, 'source_channel': 10, 'source_instrument': 8, 'source_rows': 64, 'source_onsets': 25, 'quoted_notes': 25, 'riff_sha256': 'e13580fd51261072180fd9a1780e6701c36c51406e564a2a0f139d100790e56a', 'console_payload': 236404, 'console_samples': 227712, 'handheld_payload': 210244, 'handheld_samples': 199232}
+TOOLS IN THE SUN {'name': 'TOOLS IN THE SUN', 'seconds': 120, 'notes': 1336, 'instruments': 11, 'source_song': 'HERE TODAY (FULL VERSION)', 'source_artist': 'MISSY JEANNE', 'source_order': 4, 'source_channel': 15, 'source_instrument': 3, 'source_rows': 512, 'source_onsets': 5, 'quoted_notes': 5, 'riff_sha256': '2334c37312208e0b45d716ed186e9f328b3114103ba5808e82ffc610b7a6d144', 'console_payload': 250132, 'console_samples': 242128, 'handheld_payload': 221392, 'handheld_samples': 211844}
+WHEELS BEFORE SCHOOL {'name': 'WHEELS BEFORE SCHOOL', 'seconds': 80, 'notes': 1600, 'instruments': 11, 'source_song': 'HOT DAMN', 'source_artist': 'DAYBAR', 'source_order': 8, 'source_channel': 11, 'source_instrument': 16, 'source_rows': 256, 'source_onsets': 34, 'quoted_notes': 27, 'riff_sha256': '99b883ba8cd4ddd64dd002c0b5de49b8da9ade531de27d8063451b35cfabdef5', 'console_payload': 238028, 'console_samples': 229136, 'handheld_payload': 211772, 'handheld_samples': 200476}
+COCONUT BREAKFAST {'name': 'COCONUT BREAKFAST', 'seconds': 105, 'notes': 1508, 'instruments': 11, 'source_song': 'SUNMAN SUNRISE', 'source_artist': 'SK9M', 'source_order': 5, 'source_channel': 7, 'source_instrument': 7, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '14f42c5987f9fd6573ff6ecf481ac00acb0d358b77302779b39cac84b8271f41', 'console_payload': 235096, 'console_samples': 226512, 'handheld_payload': 208988, 'handheld_samples': 198180}
+ESPRESSO AT DAWN {'name': 'ESPRESSO AT DAWN', 'seconds': 107, 'notes': 1656, 'instruments': 11, 'source_song': 'EXCUSES', 'source_artist': 'BRENO OREIAN', 'source_order': 79, 'source_channel': 13, 'source_instrument': 13, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b', 'console_payload': 236764, 'console_samples': 227680, 'handheld_payload': 211052, 'handheld_samples': 199204}
+THE READING ROOM {'name': 'THE READING ROOM', 'seconds': 140, 'notes': 1692, 'instruments': 11, 'source_song': 'NURSERY TIME', 'source_artist': 'DANNY STEELE', 'source_order': 7, 'source_channel': 12, 'source_instrument': 1, 'source_rows': 256, 'source_onsets': 52, 'quoted_notes': 44, 'riff_sha256': '16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1', 'console_payload': 236884, 'console_samples': 227680, 'handheld_payload': 211224, 'handheld_samples': 199204}
+WARM UP CIRCUIT {'name': 'WARM UP CIRCUIT', 'seconds': 81, 'notes': 1540, 'instruments': 11, 'source_song': 'AIM AND SHOOT', 'source_artist': 'SINGHS', 'source_order': 8, 'source_channel': 11, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 31, 'quoted_notes': 25, 'riff_sha256': 'ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1', 'console_payload': 237364, 'console_samples': 228672, 'handheld_payload': 210952, 'handheld_samples': 200072}
+SUN ON THE LANES {'name': 'SUN ON THE LANES', 'seconds': 103, 'notes': 1552, 'instruments': 11, 'source_song': 'AN ODE TO THE SPANISH FLEXICODE', 'source_artist': 'SINGHS', 'source_order': 19, 'source_channel': 12, 'source_instrument': 9, 'source_rows': 48, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28', 'console_payload': 235964, 'console_samples': 227232, 'handheld_payload': 209856, 'handheld_samples': 198812}
+EARLY SCREENING {'name': 'EARLY SCREENING', 'seconds': 125, 'notes': 1640, 'instruments': 11, 'source_song': 'STAGED THE FULL PERFORMANCE', 'source_artist': 'DAYBAR', 'source_order': 35, 'source_channel': 5, 'source_instrument': 9, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': 'a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c', 'console_payload': 235748, 'console_samples': 226720, 'handheld_payload': 210112, 'handheld_samples': 198364}
+WATER THE SEEDLINGS {'name': 'WATER THE SEEDLINGS', 'seconds': 98, 'notes': 1380, 'instruments': 11, 'source_song': 'TREE-AGE IN ACTION (FAST)', 'source_artist': 'BRENO OREIAN', 'source_order': 113, 'source_channel': 7, 'source_instrument': 12, 'source_rows': 64, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': '7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c', 'console_payload': 238088, 'console_samples': 229936, 'handheld_payload': 211088, 'handheld_samples': 201176}
+MORNING BIRDS {'name': 'MORNING BIRDS', 'seconds': 123, 'notes': 1640, 'instruments': 11, 'source_song': 'THE MAGIC ACT', 'source_artist': 'SINGHS', 'source_order': 17, 'source_channel': 7, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 30, 'quoted_notes': 30, 'riff_sha256': 'f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53', 'console_payload': 240340, 'console_samples': 231312, 'handheld_payload': 214084, 'handheld_samples': 202380}
+FIRST HIGH SCORE {'name': 'FIRST HIGH SCORE', 'seconds': 78, 'notes': 1724, 'instruments': 11, 'source_song': 'EMERGENCY ON THE DANCE FLOOR', 'source_artist': 'SK9M', 'source_order': 21, 'source_channel': 8, 'source_instrument': 7, 'source_rows': 96, 'source_onsets': 48, 'quoted_notes': 48, 'riff_sha256': 'b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941', 'console_payload': 239856, 'console_samples': 230544, 'handheld_payload': 213876, 'handheld_samples': 201708}
+OPEN THE GALLERY {'name': 'OPEN THE GALLERY', 'seconds': 131, 'notes': 1388, 'instruments': 11, 'source_song': 'CONDENSED MUSIC', 'source_artist': 'SK9M', 'source_order': 8, 'source_channel': 9, 'source_instrument': 15, 'source_rows': 128, 'source_onsets': 6, 'quoted_notes': 6, 'riff_sha256': '628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119', 'console_payload': 238004, 'console_samples': 229824, 'handheld_payload': 211032, 'handheld_samples': 201080}
+BREAKFAST RECEPTION {'name': 'BREAKFAST RECEPTION', 'seconds': 113, 'notes': 1424, 'instruments': 11, 'source_song': 'MISTER QUICKBULLET', 'source_artist': 'VANINBLACK', 'source_order': 49, 'source_channel': 9, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': 'eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7', 'console_payload': 235500, 'console_samples': 227200, 'handheld_payload': 208956, 'handheld_samples': 198784}
+WALK TO SCHOOL {'name': 'WALK TO SCHOOL', 'seconds': 91, 'notes': 1448, 'instruments': 11, 'source_song': 'THE TICKING BOMB', 'source_artist': 'VANINBLACK', 'source_order': 8, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 64, 'source_onsets': 8, 'quoted_notes': 8, 'riff_sha256': '0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff', 'console_payload': 235612, 'console_samples': 227232, 'handheld_payload': 209044, 'handheld_samples': 198812}
+FIRST LIGHT TELESCOPE {'name': 'FIRST LIGHT TELESCOPE', 'seconds': 128, 'notes': 1348, 'instruments': 11, 'source_song': 'MELTDOWN IN MARS', 'source_artist': 'DAYBAR', 'source_order': 5, 'source_channel': 6, 'source_instrument': 8, 'source_rows': 128, 'source_onsets': 12, 'quoted_notes': 12, 'riff_sha256': 'f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6', 'console_payload': 238620, 'console_samples': 230576, 'handheld_payload': 211424, 'handheld_samples': 201736}
+PORCH LIGHTS {'name': 'PORCH LIGHTS', 'seconds': 148, 'notes': 1332, 'instruments': 11, 'source_song': 'WHISTLER MAN', 'source_artist': 'DANNY STEELE', 'source_order': 12, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 96, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59', 'console_payload': 235204, 'console_samples': 227216, 'handheld_payload': 208440, 'handheld_samples': 198796}
+THE MIDNIGHT ROUTE {'name': 'THE MIDNIGHT ROUTE', 'seconds': 120, 'notes': 1252, 'instruments': 11, 'source_song': 'CLOSER TO THE END', 'source_artist': 'DANNY STEELE', 'source_order': 46, 'source_channel': 13, 'source_instrument': 12, 'source_rows': 96, 'source_onsets': 22, 'quoted_notes': 22, 'riff_sha256': 'dbfa3d1d44fd9fb1f651b3bd400cdb6c758b902577c5b7c2926cf46a3b38e82b', 'console_payload': 235736, 'console_samples': 228016, 'handheld_payload': 208572, 'handheld_samples': 199496}
+STREET LAMPS {'name': 'STREET LAMPS', 'seconds': 109, 'notes': 1300, 'instruments': 11, 'source_song': 'THE CYNICAL SYNDICATION', 'source_artist': 'SK9M', 'source_order': 13, 'source_channel': 12, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 28, 'quoted_notes': 28, 'riff_sha256': '339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb', 'console_payload': 237496, 'console_samples': 229616, 'handheld_payload': 210196, 'handheld_samples': 200896}
+TIDE AFTER DARK {'name': 'TIDE AFTER DARK', 'seconds': 160, 'notes': 1284, 'instruments': 11, 'source_song': 'WORTHLESS CLOUDS', 'source_artist': 'THE DIPPER MAN', 'source_order': 28, 'source_channel': 2, 'source_instrument': 0, 'source_rows': 384, 'source_onsets': 26, 'quoted_notes': 26, 'riff_sha256': '3dc761518fc1d751b7fa363e28cb261b64d7a3b22d114e9f437b563c2020faca', 'console_payload': 234660, 'console_samples': 226832, 'handheld_payload': 207696, 'handheld_samples': 198460}
+CLOSING THE MARKET {'name': 'CLOSING THE MARKET', 'seconds': 120, 'notes': 1232, 'instruments': 11, 'source_song': 'GOTTCHO BARRACHO', 'source_artist': "EL B.D'EES", 'source_order': 22, 'source_channel': 10, 'source_instrument': 8, 'source_rows': 64, 'source_onsets': 25, 'quoted_notes': 25, 'riff_sha256': 'e13580fd51261072180fd9a1780e6701c36c51406e564a2a0f139d100790e56a', 'console_payload': 235364, 'console_samples': 227712, 'handheld_payload': 208128, 'handheld_samples': 199232}
+WORKSHOP LAMPLIGHT {'name': 'WORKSHOP LAMPLIGHT', 'seconds': 140, 'notes': 1176, 'instruments': 11, 'source_song': 'HERE TODAY (FULL VERSION)', 'source_artist': 'MISSY JEANNE', 'source_order': 4, 'source_channel': 15, 'source_instrument': 3, 'source_rows': 512, 'source_onsets': 5, 'quoted_notes': 5, 'riff_sha256': '2334c37312208e0b45d716ed186e9f328b3114103ba5808e82ffc610b7a6d144', 'console_payload': 249592, 'console_samples': 242128, 'handheld_payload': 220412, 'handheld_samples': 211844}
+AFTER HOURS SKATE {'name': 'AFTER HOURS SKATE', 'seconds': 87, 'notes': 1292, 'instruments': 11, 'source_song': 'HOT DAMN', 'source_artist': 'DAYBAR', 'source_order': 8, 'source_channel': 11, 'source_instrument': 16, 'source_rows': 256, 'source_onsets': 34, 'quoted_notes': 27, 'riff_sha256': '99b883ba8cd4ddd64dd002c0b5de49b8da9ade531de27d8063451b35cfabdef5', 'console_payload': 236992, 'console_samples': 229136, 'handheld_payload': 209636, 'handheld_samples': 200476}
+CAMPFIRE ABOVE THE SEA {'name': 'CAMPFIRE ABOVE THE SEA', 'seconds': 144, 'notes': 1332, 'instruments': 11, 'source_song': 'SUNMAN SUNRISE', 'source_artist': 'SK9M', 'source_order': 5, 'source_channel': 7, 'source_instrument': 7, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '14f42c5987f9fd6573ff6ecf481ac00acb0d358b77302779b39cac84b8271f41', 'console_payload': 234500, 'console_samples': 226512, 'handheld_payload': 207824, 'handheld_samples': 198180}
+LAST CUP {'name': 'LAST CUP', 'seconds': 137, 'notes': 1332, 'instruments': 11, 'source_song': 'EXCUSES', 'source_artist': 'BRENO OREIAN', 'source_order': 79, 'source_channel': 13, 'source_instrument': 13, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b', 'console_payload': 235668, 'console_samples': 227680, 'handheld_payload': 208808, 'handheld_samples': 199204}
+BOOKS AT CLOSING {'name': 'BOOKS AT CLOSING', 'seconds': 165, 'notes': 1428, 'instruments': 11, 'source_song': 'NURSERY TIME', 'source_artist': 'DANNY STEELE', 'source_order': 7, 'source_channel': 12, 'source_instrument': 1, 'source_rows': 256, 'source_onsets': 52, 'quoted_notes': 44, 'riff_sha256': '16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1', 'console_payload': 235992, 'console_samples': 227680, 'handheld_payload': 209424, 'handheld_samples': 199204}
+LAST REP {'name': 'LAST REP', 'seconds': 94, 'notes': 1232, 'instruments': 11, 'source_song': 'AIM AND SHOOT', 'source_artist': 'SINGHS', 'source_order': 8, 'source_channel': 11, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 31, 'quoted_notes': 25, 'riff_sha256': 'ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1', 'console_payload': 236324, 'console_samples': 228672, 'handheld_payload': 208824, 'handheld_samples': 200072}
+THE QUIET POOL {'name': 'THE QUIET POOL', 'seconds': 131, 'notes': 1392, 'instruments': 11, 'source_song': 'AN ODE TO THE SPANISH FLEXICODE', 'source_artist': 'SINGHS', 'source_order': 19, 'source_channel': 12, 'source_instrument': 9, 'source_rows': 48, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28', 'console_payload': 235424, 'console_samples': 227232, 'handheld_payload': 208892, 'handheld_samples': 198812}
+LATE SHOW {'name': 'LATE SHOW', 'seconds': 152, 'notes': 1332, 'instruments': 11, 'source_song': 'STAGED THE FULL PERFORMANCE', 'source_artist': 'DAYBAR', 'source_order': 35, 'source_channel': 5, 'source_instrument': 9, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': 'a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c', 'console_payload': 234708, 'console_samples': 226720, 'handheld_payload': 207936, 'handheld_samples': 198364}
+FARMHOUSE SUPPER {'name': 'FARMHOUSE SUPPER', 'seconds': 123, 'notes': 1204, 'instruments': 11, 'source_song': 'TREE-AGE IN ACTION (FAST)', 'source_artist': 'BRENO OREIAN', 'source_order': 113, 'source_channel': 7, 'source_instrument': 12, 'source_rows': 64, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': '7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c', 'console_payload': 237492, 'console_samples': 229936, 'handheld_payload': 209956, 'handheld_samples': 201176}
+FIREFLIES ON THE PATH {'name': 'FIREFLIES ON THE PATH', 'seconds': 160, 'notes': 1316, 'instruments': 11, 'source_song': 'THE MAGIC ACT', 'source_artist': 'SINGHS', 'source_order': 17, 'source_channel': 7, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 30, 'quoted_notes': 30, 'riff_sha256': 'f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53', 'console_payload': 239248, 'console_samples': 231312, 'handheld_payload': 211864, 'handheld_samples': 202380}
+ARCADE AFTER DARK {'name': 'ARCADE AFTER DARK', 'seconds': 85, 'notes': 1460, 'instruments': 11, 'source_song': 'EMERGENCY ON THE DANCE FLOOR', 'source_artist': 'SK9M', 'source_order': 21, 'source_channel': 8, 'source_instrument': 7, 'source_rows': 96, 'source_onsets': 48, 'quoted_notes': 48, 'riff_sha256': 'b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941', 'console_payload': 238964, 'console_samples': 230544, 'handheld_payload': 212024, 'handheld_samples': 201708}
+AFTER THE EXHIBITION {'name': 'AFTER THE EXHIBITION', 'seconds': 156, 'notes': 1080, 'instruments': 11, 'source_song': 'CONDENSED MUSIC', 'source_artist': 'SK9M', 'source_order': 8, 'source_channel': 9, 'source_instrument': 15, 'source_rows': 128, 'source_onsets': 6, 'quoted_notes': 6, 'riff_sha256': '628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119', 'console_payload': 236964, 'console_samples': 229824, 'handheld_payload': 208996, 'handheld_samples': 201080}
+HOTEL LOBBY AT NIGHT {'name': 'HOTEL LOBBY AT NIGHT', 'seconds': 137, 'notes': 1264, 'instruments': 11, 'source_song': 'MISTER QUICKBULLET', 'source_artist': 'VANINBLACK', 'source_order': 49, 'source_channel': 9, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': 'eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7', 'console_payload': 234960, 'console_samples': 227200, 'handheld_payload': 207904, 'handheld_samples': 198784}
+EMPTY CLASSROOMS {'name': 'EMPTY CLASSROOMS', 'seconds': 128, 'notes': 1140, 'instruments': 11, 'source_song': 'THE TICKING BOMB', 'source_artist': 'VANINBLACK', 'source_order': 8, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 64, 'source_onsets': 8, 'quoted_notes': 8, 'riff_sha256': '0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff', 'console_payload': 234572, 'console_samples': 227232, 'handheld_payload': 207136, 'handheld_samples': 198812}
+CONSTELLATIONS {'name': 'CONSTELLATIONS', 'seconds': 152, 'notes': 1172, 'instruments': 11, 'source_song': 'MELTDOWN IN MARS', 'source_artist': 'DAYBAR', 'source_order': 5, 'source_channel': 6, 'source_instrument': 8, 'source_rows': 128, 'source_onsets': 12, 'quoted_notes': 12, 'riff_sha256': 'f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6', 'console_payload': 238024, 'console_samples': 230576, 'handheld_payload': 210388, 'handheld_samples': 201736}
+SATURDAY ON ELM {'name': 'SATURDAY ON ELM', 'seconds': 103, 'notes': 1640, 'instruments': 11, 'source_song': 'WHISTLER MAN', 'source_artist': 'DANNY STEELE', 'source_order': 12, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 96, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59', 'console_payload': 236244, 'console_samples': 227216, 'handheld_payload': 210480, 'handheld_samples': 198796}
+SUNDAY STREET FAIR {'name': 'SUNDAY STREET FAIR', 'seconds': 93, 'notes': 1624, 'instruments': 11, 'source_song': 'THE CYNICAL SYNDICATION', 'source_artist': 'SK9M', 'source_order': 13, 'source_channel': 12, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 28, 'quoted_notes': 28, 'riff_sha256': '339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb', 'console_payload': 238592, 'console_samples': 229616, 'handheld_payload': 212360, 'handheld_samples': 200896}
+BRUNCH TABLE {'name': 'BRUNCH TABLE', 'seconds': 99, 'notes': 1656, 'instruments': 11, 'source_song': 'EXCUSES', 'source_artist': 'BRENO OREIAN', 'source_order': 79, 'source_channel': 13, 'source_instrument': 13, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b', 'console_payload': 236764, 'console_samples': 227680, 'handheld_payload': 211052, 'handheld_samples': 199204}
+WEEKEND BOOK CLUB {'name': 'WEEKEND BOOK CLUB', 'seconds': 128, 'notes': 1692, 'instruments': 11, 'source_song': 'NURSERY TIME', 'source_artist': 'DANNY STEELE', 'source_order': 7, 'source_channel': 12, 'source_instrument': 1, 'source_rows': 256, 'source_onsets': 52, 'quoted_notes': 44, 'riff_sha256': '16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1', 'console_payload': 236884, 'console_samples': 227680, 'handheld_payload': 211224, 'handheld_samples': 199204}
+THE FITNESS MEET {'name': 'THE FITNESS MEET', 'seconds': 82, 'notes': 1540, 'instruments': 11, 'source_song': 'AIM AND SHOOT', 'source_artist': 'SINGHS', 'source_order': 8, 'source_channel': 11, 'source_instrument': 12, 'source_rows': 256, 'source_onsets': 31, 'quoted_notes': 25, 'riff_sha256': 'ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1', 'console_payload': 237364, 'console_samples': 228672, 'handheld_payload': 210952, 'handheld_samples': 200072}
+FAMILY SWIM {'name': 'FAMILY SWIM', 'seconds': 99, 'notes': 1552, 'instruments': 11, 'source_song': 'AN ODE TO THE SPANISH FLEXICODE', 'source_artist': 'SINGHS', 'source_order': 19, 'source_channel': 12, 'source_instrument': 9, 'source_rows': 48, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': '3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28', 'console_payload': 235964, 'console_samples': 227232, 'handheld_payload': 209856, 'handheld_samples': 198812}
+FESTIVAL MATINEE {'name': 'FESTIVAL MATINEE', 'seconds': 113, 'notes': 1640, 'instruments': 11, 'source_song': 'STAGED THE FULL PERFORMANCE', 'source_artist': 'DAYBAR', 'source_order': 35, 'source_channel': 5, 'source_instrument': 9, 'source_rows': 128, 'source_onsets': 32, 'quoted_notes': 32, 'riff_sha256': 'a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c', 'console_payload': 235748, 'console_samples': 226720, 'handheld_payload': 210112, 'handheld_samples': 198364}
+THE PRODUCE FAIR {'name': 'THE PRODUCE FAIR', 'seconds': 91, 'notes': 1380, 'instruments': 11, 'source_song': 'TREE-AGE IN ACTION (FAST)', 'source_artist': 'BRENO OREIAN', 'source_order': 113, 'source_channel': 7, 'source_instrument': 12, 'source_rows': 64, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': '7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c', 'console_payload': 238088, 'console_samples': 229936, 'handheld_payload': 210932, 'handheld_samples': 201176}
+PICNIC IN THE PARK {'name': 'PICNIC IN THE PARK', 'seconds': 109, 'notes': 1640, 'instruments': 11, 'source_song': 'THE MAGIC ACT', 'source_artist': 'SINGHS', 'source_order': 17, 'source_channel': 7, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 30, 'quoted_notes': 30, 'riff_sha256': 'f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53', 'console_payload': 240340, 'console_samples': 231312, 'handheld_payload': 214084, 'handheld_samples': 202380}
+SCOREBOARD SATURDAY {'name': 'SCOREBOARD SATURDAY', 'seconds': 77, 'notes': 1724, 'instruments': 11, 'source_song': 'EMERGENCY ON THE DANCE FLOOR', 'source_artist': 'SK9M', 'source_order': 21, 'source_channel': 8, 'source_instrument': 7, 'source_rows': 96, 'source_onsets': 48, 'quoted_notes': 48, 'riff_sha256': 'b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941', 'console_payload': 239856, 'console_samples': 230544, 'handheld_payload': 213876, 'handheld_samples': 201708}
+OPEN STUDIO {'name': 'OPEN STUDIO', 'seconds': 115, 'notes': 1388, 'instruments': 11, 'source_song': 'CONDENSED MUSIC', 'source_artist': 'SK9M', 'source_order': 8, 'source_channel': 9, 'source_instrument': 15, 'source_rows': 128, 'source_onsets': 6, 'quoted_notes': 6, 'riff_sha256': '628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119', 'console_payload': 238004, 'console_samples': 229824, 'handheld_payload': 211028, 'handheld_samples': 201080}
+RESORT WEEKEND {'name': 'RESORT WEEKEND', 'seconds': 105, 'notes': 1424, 'instruments': 11, 'source_song': 'MISTER QUICKBULLET', 'source_artist': 'VANINBLACK', 'source_order': 49, 'source_channel': 9, 'source_instrument': 14, 'source_rows': 256, 'source_onsets': 16, 'quoted_notes': 16, 'riff_sha256': 'eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7', 'console_payload': 235500, 'console_samples': 227200, 'handheld_payload': 208956, 'handheld_samples': 198784}
+COMMUNITY SCHOOL DAY {'name': 'COMMUNITY SCHOOL DAY', 'seconds': 98, 'notes': 1448, 'instruments': 11, 'source_song': 'THE TICKING BOMB', 'source_artist': 'VANINBLACK', 'source_order': 8, 'source_channel': 9, 'source_instrument': 10, 'source_rows': 64, 'source_onsets': 8, 'quoted_notes': 8, 'riff_sha256': '0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff', 'console_payload': 235612, 'console_samples': 227232, 'handheld_payload': 209216, 'handheld_samples': 198812}
+SCIENCE OPEN HOUSE {'name': 'SCIENCE OPEN HOUSE', 'seconds': 107, 'notes': 1348, 'instruments': 11, 'source_song': 'MELTDOWN IN MARS', 'source_artist': 'DAYBAR', 'source_order': 5, 'source_channel': 6, 'source_instrument': 8, 'source_rows': 128, 'source_onsets': 12, 'quoted_notes': 12, 'riff_sha256': 'f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6', 'console_payload': 238620, 'console_samples': 230576, 'handheld_payload': 211424, 'handheld_samples': 201736}
+{
+  "key": "19cd81b370e25ef645d40ca3f77f2cf46c3a9a734b251819c63bd9ad2cb78691",
+  "tracks": [
+    {
+      "name": "SUNDAY ON ELM STREET",
+      "seconds": 120,
+      "notes": 1528,
+      "instruments": 11,
+      "source_song": "WHISTLER MAN",
+      "source_artist": "DANNY STEELE",
+      "source_order": 12,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 96,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59",
+      "console_payload": 220092,
+      "console_samples": 211440,
+      "handheld_payload": 195884,
+      "handheld_samples": 184996
+    },
+    {
+      "name": "THE LAST BUS",
+      "seconds": 107,
+      "notes": 1480,
+      "instruments": 11,
+      "source_song": "CLOSER TO THE END",
+      "source_artist": "DANNY STEELE",
+      "source_order": 46,
+      "source_channel": 13,
+      "source_instrument": 12,
+      "source_rows": 96,
+      "source_onsets": 22,
+      "quoted_notes": 22,
+      "riff_sha256": "dbfa3d1d44fd9fb1f651b3bd400cdb6c758b902577c5b7c2926cf46a3b38e82b",
+      "console_payload": 220728,
+      "console_samples": 212240,
+      "handheld_payload": 196316,
+      "handheld_samples": 185696
+    },
+    {
+      "name": "PAVEMENT PARADE",
+      "seconds": 93,
+      "notes": 1560,
+      "instruments": 11,
+      "source_song": "THE CYNICAL SYNDICATION",
+      "source_artist": "SK9M",
+      "source_order": 13,
+      "source_channel": 12,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 28,
+      "quoted_notes": 28,
+      "riff_sha256": "339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb",
+      "console_payload": 222600,
+      "console_samples": 213840,
+      "handheld_payload": 198108,
+      "handheld_samples": 187096
+    },
+    {
+      "name": "BLUE HOUR AT THE PIER",
+      "seconds": 140,
+      "notes": 1480,
+      "instruments": 11,
+      "source_song": "WORTHLESS CLOUDS",
+      "source_artist": "THE DIPPER MAN",
+      "source_order": 28,
+      "source_channel": 2,
+      "source_instrument": 0,
+      "source_rows": 384,
+      "source_onsets": 26,
+      "quoted_notes": 26,
+      "riff_sha256": "3dc761518fc1d751b7fa363e28cb261b64d7a3b22d114e9f437b563c2020faca",
+      "console_payload": 219544,
+      "console_samples": 211056,
+      "handheld_payload": 195232,
+      "handheld_samples": 184660
+    },
+    {
+      "name": "MARKET DAY",
+      "seconds": 99,
+      "notes": 1504,
+      "instruments": 11,
+      "source_song": "GOTTCHO BARRACHO",
+      "source_artist": "EL B.D'EES",
+      "source_order": 22,
+      "source_channel": 10,
+      "source_instrument": 8,
+      "source_rows": 64,
+      "source_onsets": 25,
+      "quoted_notes": 25,
+      "riff_sha256": "e13580fd51261072180fd9a1780e6701c36c51406e564a2a0f139d100790e56a",
+      "console_payload": 220504,
+      "console_samples": 211936,
+      "handheld_payload": 196216,
+      "handheld_samples": 185432
+    },
+    {
+      "name": "ROOFTOPS AFTER RAIN",
+      "seconds": 128,
+      "notes": 1312,
+      "instruments": 11,
+      "source_song": "HERE TODAY (FULL VERSION)",
+      "source_artist": "MISSY JEANNE",
+      "source_order": 4,
+      "source_channel": 15,
+      "source_instrument": 3,
+      "source_rows": 512,
+      "source_onsets": 5,
+      "quoted_notes": 5,
+      "riff_sha256": "2334c37312208e0b45d716ed186e9f328b3114103ba5808e82ffc610b7a6d144",
+      "console_payload": 234272,
+      "console_samples": 226352,
+      "handheld_payload": 207472,
+      "handheld_samples": 198044
+    },
+    {
+      "name": "NEON SKATE NIGHT",
+      "seconds": 83,
+      "notes": 1936,
+      "instruments": 11,
+      "source_song": "HOT DAMN",
+      "source_artist": "DAYBAR",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 16,
+      "source_rows": 256,
+      "source_onsets": 34,
+      "quoted_notes": 27,
+      "riff_sha256": "99b883ba8cd4ddd64dd002c0b5de49b8da9ade531de27d8063451b35cfabdef5",
+      "console_payload": 223388,
+      "console_samples": 213360,
+      "handheld_payload": 200320,
+      "handheld_samples": 186676
+    },
+    {
+      "name": "ISLAND MORNING",
+      "seconds": 113,
+      "notes": 1560,
+      "instruments": 11,
+      "source_song": "SUNMAN SUNRISE",
+      "source_artist": "SK9M",
+      "source_order": 5,
+      "source_channel": 7,
+      "source_instrument": 7,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "14f42c5987f9fd6573ff6ecf481ac00acb0d358b77302779b39cac84b8271f41",
+      "console_payload": 219496,
+      "console_samples": 210736,
+      "handheld_payload": 195528,
+      "handheld_samples": 184380
+    },
+    {
+      "name": "THE MORNING CUP",
+      "seconds": 123,
+      "notes": 1560,
+      "instruments": 11,
+      "source_song": "EXCUSES",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 79,
+      "source_channel": 13,
+      "source_instrument": 13,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b",
+      "console_payload": 220664,
+      "console_samples": 211904,
+      "handheld_payload": 196580,
+      "handheld_samples": 185404
+    },
+    {
+      "name": "BETWEEN THE SHELVES",
+      "seconds": 152,
+      "notes": 1400,
+      "instruments": 11,
+      "source_song": "NURSERY TIME",
+      "source_artist": "DANNY STEELE",
+      "source_order": 7,
+      "source_channel": 12,
+      "source_instrument": 1,
+      "source_rows": 256,
+      "source_onsets": 52,
+      "quoted_notes": 44,
+      "riff_sha256": "16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1",
+      "console_payload": 220124,
+      "console_samples": 211904,
+      "handheld_payload": 195456,
+      "handheld_samples": 185404
+    },
+    {
+      "name": "ONE MORE LAP",
+      "seconds": 87,
+      "notes": 1920,
+      "instruments": 11,
+      "source_song": "AIM AND SHOOT",
+      "source_artist": "SINGHS",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 31,
+      "quoted_notes": 25,
+      "riff_sha256": "ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1",
+      "console_payload": 222868,
+      "console_samples": 212896,
+      "handheld_payload": 199804,
+      "handheld_samples": 186272
+    },
+    {
+      "name": "POOL REFLECTIONS",
+      "seconds": 115,
+      "notes": 1560,
+      "instruments": 11,
+      "source_song": "AN ODE TO THE SPANISH FLEXICODE",
+      "source_artist": "SINGHS",
+      "source_order": 19,
+      "source_channel": 12,
+      "source_instrument": 9,
+      "source_rows": 48,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28",
+      "console_payload": 220216,
+      "console_samples": 211456,
+      "handheld_payload": 196136,
+      "handheld_samples": 185012
+    },
+    {
+      "name": "AFTER THE CREDITS",
+      "seconds": 137,
+      "notes": 1336,
+      "instruments": 11,
+      "source_song": "STAGED THE FULL PERFORMANCE",
+      "source_artist": "DAYBAR",
+      "source_order": 35,
+      "source_channel": 5,
+      "source_instrument": 9,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c",
+      "console_payload": 218948,
+      "console_samples": 210944,
+      "handheld_payload": 194220,
+      "handheld_samples": 184564
+    },
+    {
+      "name": "THE HARVEST TABLE",
+      "seconds": 103,
+      "notes": 1464,
+      "instruments": 11,
+      "source_song": "TREE-AGE IN ACTION (FAST)",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 113,
+      "source_channel": 7,
+      "source_instrument": 12,
+      "source_rows": 64,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c",
+      "console_payload": 222596,
+      "console_samples": 214160,
+      "handheld_payload": 197884,
+      "handheld_samples": 187376
+    },
+    {
+      "name": "GREENWAY AFTERNOON",
+      "seconds": 131,
+      "notes": 1320,
+      "instruments": 11,
+      "source_song": "THE MAGIC ACT",
+      "source_artist": "SINGHS",
+      "source_order": 17,
+      "source_channel": 7,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 30,
+      "quoted_notes": 30,
+      "riff_sha256": "f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53",
+      "console_payload": 223484,
+      "console_samples": 215536,
+      "handheld_payload": 198100,
+      "handheld_samples": 188580
+    },
+    {
+      "name": "TOKEN RUSH",
+      "seconds": 81,
+      "notes": 2104,
+      "instruments": 11,
+      "source_song": "EMERGENCY ON THE DANCE FLOOR",
+      "source_artist": "SK9M",
+      "source_order": 21,
+      "source_channel": 8,
+      "source_instrument": 7,
+      "source_rows": 96,
+      "source_onsets": 48,
+      "quoted_notes": 48,
+      "riff_sha256": "b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941",
+      "console_payload": 225364,
+      "console_samples": 214768,
+      "handheld_payload": 202728,
+      "handheld_samples": 187908
+    },
+    {
+      "name": "GALLERY IN GOLD",
+      "seconds": 144,
+      "notes": 1096,
+      "instruments": 11,
+      "source_song": "CONDENSED MUSIC",
+      "source_artist": "SK9M",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 15,
+      "source_rows": 128,
+      "source_onsets": 6,
+      "quoted_notes": 6,
+      "riff_sha256": "628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119",
+      "console_payload": 221240,
+      "console_samples": 214048,
+      "handheld_payload": 195296,
+      "handheld_samples": 187280
+    },
+    {
+      "name": "QUIET CHECK IN",
+      "seconds": 125,
+      "notes": 1240,
+      "instruments": 11,
+      "source_song": "MISTER QUICKBULLET",
+      "source_artist": "VANINBLACK",
+      "source_order": 49,
+      "source_channel": 9,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7",
+      "console_payload": 219104,
+      "console_samples": 211424,
+      "handheld_payload": 193896,
+      "handheld_samples": 184984
+    },
+    {
+      "name": "FIRST BELL",
+      "seconds": 98,
+      "notes": 1400,
+      "instruments": 11,
+      "source_song": "THE TICKING BOMB",
+      "source_artist": "VANINBLACK",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 64,
+      "source_onsets": 8,
+      "quoted_notes": 8,
+      "riff_sha256": "0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff",
+      "console_payload": 219676,
+      "console_samples": 211456,
+      "handheld_payload": 195068,
+      "handheld_samples": 185012
+    },
+    {
+      "name": "VIEW FROM ORBIT",
+      "seconds": 134,
+      "notes": 1176,
+      "instruments": 11,
+      "source_song": "MELTDOWN IN MARS",
+      "source_artist": "DAYBAR",
+      "source_order": 5,
+      "source_channel": 6,
+      "source_instrument": 8,
+      "source_rows": 128,
+      "source_onsets": 12,
+      "quoted_notes": 12,
+      "riff_sha256": "f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6",
+      "console_payload": 222264,
+      "console_samples": 214800,
+      "handheld_payload": 196508,
+      "handheld_samples": 187936
+    },
+    {
+      "name": "FIRST LIGHT ON ELM",
+      "seconds": 111,
+      "notes": 1640,
+      "instruments": 11,
+      "source_song": "WHISTLER MAN",
+      "source_artist": "DANNY STEELE",
+      "source_order": 12,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 96,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59",
+      "console_payload": 236244,
+      "console_samples": 227216,
+      "handheld_payload": 210480,
+      "handheld_samples": 198796
+    },
+    {
+      "name": "COMMUTER EXPRESS",
+      "seconds": 98,
+      "notes": 1428,
+      "instruments": 11,
+      "source_song": "CLOSER TO THE END",
+      "source_artist": "DANNY STEELE",
+      "source_order": 46,
+      "source_channel": 13,
+      "source_instrument": 12,
+      "source_rows": 96,
+      "source_onsets": 22,
+      "quoted_notes": 22,
+      "riff_sha256": "dbfa3d1d44fd9fb1f651b3bd400cdb6c758b902577c5b7c2926cf46a3b38e82b",
+      "console_payload": 236328,
+      "console_samples": 228016,
+      "handheld_payload": 209744,
+      "handheld_samples": 199496
+    },
+    {
+      "name": "OPEN THE SHOPS",
+      "seconds": 90,
+      "notes": 1624,
+      "instruments": 11,
+      "source_song": "THE CYNICAL SYNDICATION",
+      "source_artist": "SK9M",
+      "source_order": 13,
+      "source_channel": 12,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 28,
+      "quoted_notes": 28,
+      "riff_sha256": "339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb",
+      "console_payload": 238592,
+      "console_samples": 229616,
+      "handheld_payload": 212360,
+      "handheld_samples": 200896
+    },
+    {
+      "name": "LOW TIDE SUNRISE",
+      "seconds": 134,
+      "notes": 1548,
+      "instruments": 11,
+      "source_song": "WORTHLESS CLOUDS",
+      "source_artist": "THE DIPPER MAN",
+      "source_order": 28,
+      "source_channel": 2,
+      "source_instrument": 0,
+      "source_rows": 384,
+      "source_onsets": 26,
+      "quoted_notes": 26,
+      "riff_sha256": "3dc761518fc1d751b7fa363e28cb261b64d7a3b22d114e9f437b563c2020faca",
+      "console_payload": 235552,
+      "console_samples": 226832,
+      "handheld_payload": 209488,
+      "handheld_samples": 198460
+    },
+    {
+      "name": "UNPACKING THE STALLS",
+      "seconds": 96,
+      "notes": 1540,
+      "instruments": 11,
+      "source_song": "GOTTCHO BARRACHO",
+      "source_artist": "EL B.D'EES",
+      "source_order": 22,
+      "source_channel": 10,
+      "source_instrument": 8,
+      "source_rows": 64,
+      "source_onsets": 25,
+      "quoted_notes": 25,
+      "riff_sha256": "e13580fd51261072180fd9a1780e6701c36c51406e564a2a0f139d100790e56a",
+      "console_payload": 236404,
+      "console_samples": 227712,
+      "handheld_payload": 210244,
+      "handheld_samples": 199232
+    },
+    {
+      "name": "TOOLS IN THE SUN",
+      "seconds": 120,
+      "notes": 1336,
+      "instruments": 11,
+      "source_song": "HERE TODAY (FULL VERSION)",
+      "source_artist": "MISSY JEANNE",
+      "source_order": 4,
+      "source_channel": 15,
+      "source_instrument": 3,
+      "source_rows": 512,
+      "source_onsets": 5,
+      "quoted_notes": 5,
+      "riff_sha256": "2334c37312208e0b45d716ed186e9f328b3114103ba5808e82ffc610b7a6d144",
+      "console_payload": 250132,
+      "console_samples": 242128,
+      "handheld_payload": 221392,
+      "handheld_samples": 211844
+    },
+    {
+      "name": "WHEELS BEFORE SCHOOL",
+      "seconds": 80,
+      "notes": 1600,
+      "instruments": 11,
+      "source_song": "HOT DAMN",
+      "source_artist": "DAYBAR",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 16,
+      "source_rows": 256,
+      "source_onsets": 34,
+      "quoted_notes": 27,
+      "riff_sha256": "99b883ba8cd4ddd64dd002c0b5de49b8da9ade531de27d8063451b35cfabdef5",
+      "console_payload": 238028,
+      "console_samples": 229136,
+      "handheld_payload": 211772,
+      "handheld_samples": 200476
+    },
+    {
+      "name": "COCONUT BREAKFAST",
+      "seconds": 105,
+      "notes": 1508,
+      "instruments": 11,
+      "source_song": "SUNMAN SUNRISE",
+      "source_artist": "SK9M",
+      "source_order": 5,
+      "source_channel": 7,
+      "source_instrument": 7,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "14f42c5987f9fd6573ff6ecf481ac00acb0d358b77302779b39cac84b8271f41",
+      "console_payload": 235096,
+      "console_samples": 226512,
+      "handheld_payload": 208988,
+      "handheld_samples": 198180
+    },
+    {
+      "name": "ESPRESSO AT DAWN",
+      "seconds": 107,
+      "notes": 1656,
+      "instruments": 11,
+      "source_song": "EXCUSES",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 79,
+      "source_channel": 13,
+      "source_instrument": 13,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b",
+      "console_payload": 236764,
+      "console_samples": 227680,
+      "handheld_payload": 211052,
+      "handheld_samples": 199204
+    },
+    {
+      "name": "THE READING ROOM",
+      "seconds": 140,
+      "notes": 1692,
+      "instruments": 11,
+      "source_song": "NURSERY TIME",
+      "source_artist": "DANNY STEELE",
+      "source_order": 7,
+      "source_channel": 12,
+      "source_instrument": 1,
+      "source_rows": 256,
+      "source_onsets": 52,
+      "quoted_notes": 44,
+      "riff_sha256": "16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1",
+      "console_payload": 236884,
+      "console_samples": 227680,
+      "handheld_payload": 211224,
+      "handheld_samples": 199204
+    },
+    {
+      "name": "WARM UP CIRCUIT",
+      "seconds": 81,
+      "notes": 1540,
+      "instruments": 11,
+      "source_song": "AIM AND SHOOT",
+      "source_artist": "SINGHS",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 31,
+      "quoted_notes": 25,
+      "riff_sha256": "ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1",
+      "console_payload": 237364,
+      "console_samples": 228672,
+      "handheld_payload": 210952,
+      "handheld_samples": 200072
+    },
+    {
+      "name": "SUN ON THE LANES",
+      "seconds": 103,
+      "notes": 1552,
+      "instruments": 11,
+      "source_song": "AN ODE TO THE SPANISH FLEXICODE",
+      "source_artist": "SINGHS",
+      "source_order": 19,
+      "source_channel": 12,
+      "source_instrument": 9,
+      "source_rows": 48,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28",
+      "console_payload": 235964,
+      "console_samples": 227232,
+      "handheld_payload": 209856,
+      "handheld_samples": 198812
+    },
+    {
+      "name": "EARLY SCREENING",
+      "seconds": 125,
+      "notes": 1640,
+      "instruments": 11,
+      "source_song": "STAGED THE FULL PERFORMANCE",
+      "source_artist": "DAYBAR",
+      "source_order": 35,
+      "source_channel": 5,
+      "source_instrument": 9,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c",
+      "console_payload": 235748,
+      "console_samples": 226720,
+      "handheld_payload": 210112,
+      "handheld_samples": 198364
+    },
+    {
+      "name": "WATER THE SEEDLINGS",
+      "seconds": 98,
+      "notes": 1380,
+      "instruments": 11,
+      "source_song": "TREE-AGE IN ACTION (FAST)",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 113,
+      "source_channel": 7,
+      "source_instrument": 12,
+      "source_rows": 64,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c",
+      "console_payload": 238088,
+      "console_samples": 229936,
+      "handheld_payload": 211088,
+      "handheld_samples": 201176
+    },
+    {
+      "name": "MORNING BIRDS",
+      "seconds": 123,
+      "notes": 1640,
+      "instruments": 11,
+      "source_song": "THE MAGIC ACT",
+      "source_artist": "SINGHS",
+      "source_order": 17,
+      "source_channel": 7,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 30,
+      "quoted_notes": 30,
+      "riff_sha256": "f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53",
+      "console_payload": 240340,
+      "console_samples": 231312,
+      "handheld_payload": 214084,
+      "handheld_samples": 202380
+    },
+    {
+      "name": "FIRST HIGH SCORE",
+      "seconds": 78,
+      "notes": 1724,
+      "instruments": 11,
+      "source_song": "EMERGENCY ON THE DANCE FLOOR",
+      "source_artist": "SK9M",
+      "source_order": 21,
+      "source_channel": 8,
+      "source_instrument": 7,
+      "source_rows": 96,
+      "source_onsets": 48,
+      "quoted_notes": 48,
+      "riff_sha256": "b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941",
+      "console_payload": 239856,
+      "console_samples": 230544,
+      "handheld_payload": 213876,
+      "handheld_samples": 201708
+    },
+    {
+      "name": "OPEN THE GALLERY",
+      "seconds": 131,
+      "notes": 1388,
+      "instruments": 11,
+      "source_song": "CONDENSED MUSIC",
+      "source_artist": "SK9M",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 15,
+      "source_rows": 128,
+      "source_onsets": 6,
+      "quoted_notes": 6,
+      "riff_sha256": "628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119",
+      "console_payload": 238004,
+      "console_samples": 229824,
+      "handheld_payload": 211032,
+      "handheld_samples": 201080
+    },
+    {
+      "name": "BREAKFAST RECEPTION",
+      "seconds": 113,
+      "notes": 1424,
+      "instruments": 11,
+      "source_song": "MISTER QUICKBULLET",
+      "source_artist": "VANINBLACK",
+      "source_order": 49,
+      "source_channel": 9,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7",
+      "console_payload": 235500,
+      "console_samples": 227200,
+      "handheld_payload": 208956,
+      "handheld_samples": 198784
+    },
+    {
+      "name": "WALK TO SCHOOL",
+      "seconds": 91,
+      "notes": 1448,
+      "instruments": 11,
+      "source_song": "THE TICKING BOMB",
+      "source_artist": "VANINBLACK",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 64,
+      "source_onsets": 8,
+      "quoted_notes": 8,
+      "riff_sha256": "0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff",
+      "console_payload": 235612,
+      "console_samples": 227232,
+      "handheld_payload": 209044,
+      "handheld_samples": 198812
+    },
+    {
+      "name": "FIRST LIGHT TELESCOPE",
+      "seconds": 128,
+      "notes": 1348,
+      "instruments": 11,
+      "source_song": "MELTDOWN IN MARS",
+      "source_artist": "DAYBAR",
+      "source_order": 5,
+      "source_channel": 6,
+      "source_instrument": 8,
+      "source_rows": 128,
+      "source_onsets": 12,
+      "quoted_notes": 12,
+      "riff_sha256": "f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6",
+      "console_payload": 238620,
+      "console_samples": 230576,
+      "handheld_payload": 211424,
+      "handheld_samples": 201736
+    },
+    {
+      "name": "PORCH LIGHTS",
+      "seconds": 148,
+      "notes": 1332,
+      "instruments": 11,
+      "source_song": "WHISTLER MAN",
+      "source_artist": "DANNY STEELE",
+      "source_order": 12,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 96,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59",
+      "console_payload": 235204,
+      "console_samples": 227216,
+      "handheld_payload": 208440,
+      "handheld_samples": 198796
+    },
+    {
+      "name": "THE MIDNIGHT ROUTE",
+      "seconds": 120,
+      "notes": 1252,
+      "instruments": 11,
+      "source_song": "CLOSER TO THE END",
+      "source_artist": "DANNY STEELE",
+      "source_order": 46,
+      "source_channel": 13,
+      "source_instrument": 12,
+      "source_rows": 96,
+      "source_onsets": 22,
+      "quoted_notes": 22,
+      "riff_sha256": "dbfa3d1d44fd9fb1f651b3bd400cdb6c758b902577c5b7c2926cf46a3b38e82b",
+      "console_payload": 235736,
+      "console_samples": 228016,
+      "handheld_payload": 208572,
+      "handheld_samples": 199496
+    },
+    {
+      "name": "STREET LAMPS",
+      "seconds": 109,
+      "notes": 1300,
+      "instruments": 11,
+      "source_song": "THE CYNICAL SYNDICATION",
+      "source_artist": "SK9M",
+      "source_order": 13,
+      "source_channel": 12,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 28,
+      "quoted_notes": 28,
+      "riff_sha256": "339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb",
+      "console_payload": 237496,
+      "console_samples": 229616,
+      "handheld_payload": 210196,
+      "handheld_samples": 200896
+    },
+    {
+      "name": "TIDE AFTER DARK",
+      "seconds": 160,
+      "notes": 1284,
+      "instruments": 11,
+      "source_song": "WORTHLESS CLOUDS",
+      "source_artist": "THE DIPPER MAN",
+      "source_order": 28,
+      "source_channel": 2,
+      "source_instrument": 0,
+      "source_rows": 384,
+      "source_onsets": 26,
+      "quoted_notes": 26,
+      "riff_sha256": "3dc761518fc1d751b7fa363e28cb261b64d7a3b22d114e9f437b563c2020faca",
+      "console_payload": 234660,
+      "console_samples": 226832,
+      "handheld_payload": 207696,
+      "handheld_samples": 198460
+    },
+    {
+      "name": "CLOSING THE MARKET",
+      "seconds": 120,
+      "notes": 1232,
+      "instruments": 11,
+      "source_song": "GOTTCHO BARRACHO",
+      "source_artist": "EL B.D'EES",
+      "source_order": 22,
+      "source_channel": 10,
+      "source_instrument": 8,
+      "source_rows": 64,
+      "source_onsets": 25,
+      "quoted_notes": 25,
+      "riff_sha256": "e13580fd51261072180fd9a1780e6701c36c51406e564a2a0f139d100790e56a",
+      "console_payload": 235364,
+      "console_samples": 227712,
+      "handheld_payload": 208128,
+      "handheld_samples": 199232
+    },
+    {
+      "name": "WORKSHOP LAMPLIGHT",
+      "seconds": 140,
+      "notes": 1176,
+      "instruments": 11,
+      "source_song": "HERE TODAY (FULL VERSION)",
+      "source_artist": "MISSY JEANNE",
+      "source_order": 4,
+      "source_channel": 15,
+      "source_instrument": 3,
+      "source_rows": 512,
+      "source_onsets": 5,
+      "quoted_notes": 5,
+      "riff_sha256": "2334c37312208e0b45d716ed186e9f328b3114103ba5808e82ffc610b7a6d144",
+      "console_payload": 249592,
+      "console_samples": 242128,
+      "handheld_payload": 220412,
+      "handheld_samples": 211844
+    },
+    {
+      "name": "AFTER HOURS SKATE",
+      "seconds": 87,
+      "notes": 1292,
+      "instruments": 11,
+      "source_song": "HOT DAMN",
+      "source_artist": "DAYBAR",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 16,
+      "source_rows": 256,
+      "source_onsets": 34,
+      "quoted_notes": 27,
+      "riff_sha256": "99b883ba8cd4ddd64dd002c0b5de49b8da9ade531de27d8063451b35cfabdef5",
+      "console_payload": 236992,
+      "console_samples": 229136,
+      "handheld_payload": 209636,
+      "handheld_samples": 200476
+    },
+    {
+      "name": "CAMPFIRE ABOVE THE SEA",
+      "seconds": 144,
+      "notes": 1332,
+      "instruments": 11,
+      "source_song": "SUNMAN SUNRISE",
+      "source_artist": "SK9M",
+      "source_order": 5,
+      "source_channel": 7,
+      "source_instrument": 7,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "14f42c5987f9fd6573ff6ecf481ac00acb0d358b77302779b39cac84b8271f41",
+      "console_payload": 234500,
+      "console_samples": 226512,
+      "handheld_payload": 207824,
+      "handheld_samples": 198180
+    },
+    {
+      "name": "LAST CUP",
+      "seconds": 137,
+      "notes": 1332,
+      "instruments": 11,
+      "source_song": "EXCUSES",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 79,
+      "source_channel": 13,
+      "source_instrument": 13,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b",
+      "console_payload": 235668,
+      "console_samples": 227680,
+      "handheld_payload": 208808,
+      "handheld_samples": 199204
+    },
+    {
+      "name": "BOOKS AT CLOSING",
+      "seconds": 165,
+      "notes": 1428,
+      "instruments": 11,
+      "source_song": "NURSERY TIME",
+      "source_artist": "DANNY STEELE",
+      "source_order": 7,
+      "source_channel": 12,
+      "source_instrument": 1,
+      "source_rows": 256,
+      "source_onsets": 52,
+      "quoted_notes": 44,
+      "riff_sha256": "16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1",
+      "console_payload": 235992,
+      "console_samples": 227680,
+      "handheld_payload": 209424,
+      "handheld_samples": 199204
+    },
+    {
+      "name": "LAST REP",
+      "seconds": 94,
+      "notes": 1232,
+      "instruments": 11,
+      "source_song": "AIM AND SHOOT",
+      "source_artist": "SINGHS",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 31,
+      "quoted_notes": 25,
+      "riff_sha256": "ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1",
+      "console_payload": 236324,
+      "console_samples": 228672,
+      "handheld_payload": 208824,
+      "handheld_samples": 200072
+    },
+    {
+      "name": "THE QUIET POOL",
+      "seconds": 131,
+      "notes": 1392,
+      "instruments": 11,
+      "source_song": "AN ODE TO THE SPANISH FLEXICODE",
+      "source_artist": "SINGHS",
+      "source_order": 19,
+      "source_channel": 12,
+      "source_instrument": 9,
+      "source_rows": 48,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28",
+      "console_payload": 235424,
+      "console_samples": 227232,
+      "handheld_payload": 208892,
+      "handheld_samples": 198812
+    },
+    {
+      "name": "LATE SHOW",
+      "seconds": 152,
+      "notes": 1332,
+      "instruments": 11,
+      "source_song": "STAGED THE FULL PERFORMANCE",
+      "source_artist": "DAYBAR",
+      "source_order": 35,
+      "source_channel": 5,
+      "source_instrument": 9,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c",
+      "console_payload": 234708,
+      "console_samples": 226720,
+      "handheld_payload": 207936,
+      "handheld_samples": 198364
+    },
+    {
+      "name": "FARMHOUSE SUPPER",
+      "seconds": 123,
+      "notes": 1204,
+      "instruments": 11,
+      "source_song": "TREE-AGE IN ACTION (FAST)",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 113,
+      "source_channel": 7,
+      "source_instrument": 12,
+      "source_rows": 64,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c",
+      "console_payload": 237492,
+      "console_samples": 229936,
+      "handheld_payload": 209956,
+      "handheld_samples": 201176
+    },
+    {
+      "name": "FIREFLIES ON THE PATH",
+      "seconds": 160,
+      "notes": 1316,
+      "instruments": 11,
+      "source_song": "THE MAGIC ACT",
+      "source_artist": "SINGHS",
+      "source_order": 17,
+      "source_channel": 7,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 30,
+      "quoted_notes": 30,
+      "riff_sha256": "f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53",
+      "console_payload": 239248,
+      "console_samples": 231312,
+      "handheld_payload": 211864,
+      "handheld_samples": 202380
+    },
+    {
+      "name": "ARCADE AFTER DARK",
+      "seconds": 85,
+      "notes": 1460,
+      "instruments": 11,
+      "source_song": "EMERGENCY ON THE DANCE FLOOR",
+      "source_artist": "SK9M",
+      "source_order": 21,
+      "source_channel": 8,
+      "source_instrument": 7,
+      "source_rows": 96,
+      "source_onsets": 48,
+      "quoted_notes": 48,
+      "riff_sha256": "b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941",
+      "console_payload": 238964,
+      "console_samples": 230544,
+      "handheld_payload": 212024,
+      "handheld_samples": 201708
+    },
+    {
+      "name": "AFTER THE EXHIBITION",
+      "seconds": 156,
+      "notes": 1080,
+      "instruments": 11,
+      "source_song": "CONDENSED MUSIC",
+      "source_artist": "SK9M",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 15,
+      "source_rows": 128,
+      "source_onsets": 6,
+      "quoted_notes": 6,
+      "riff_sha256": "628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119",
+      "console_payload": 236964,
+      "console_samples": 229824,
+      "handheld_payload": 208996,
+      "handheld_samples": 201080
+    },
+    {
+      "name": "HOTEL LOBBY AT NIGHT",
+      "seconds": 137,
+      "notes": 1264,
+      "instruments": 11,
+      "source_song": "MISTER QUICKBULLET",
+      "source_artist": "VANINBLACK",
+      "source_order": 49,
+      "source_channel": 9,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7",
+      "console_payload": 234960,
+      "console_samples": 227200,
+      "handheld_payload": 207904,
+      "handheld_samples": 198784
+    },
+    {
+      "name": "EMPTY CLASSROOMS",
+      "seconds": 128,
+      "notes": 1140,
+      "instruments": 11,
+      "source_song": "THE TICKING BOMB",
+      "source_artist": "VANINBLACK",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 64,
+      "source_onsets": 8,
+      "quoted_notes": 8,
+      "riff_sha256": "0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff",
+      "console_payload": 234572,
+      "console_samples": 227232,
+      "handheld_payload": 207136,
+      "handheld_samples": 198812
+    },
+    {
+      "name": "CONSTELLATIONS",
+      "seconds": 152,
+      "notes": 1172,
+      "instruments": 11,
+      "source_song": "MELTDOWN IN MARS",
+      "source_artist": "DAYBAR",
+      "source_order": 5,
+      "source_channel": 6,
+      "source_instrument": 8,
+      "source_rows": 128,
+      "source_onsets": 12,
+      "quoted_notes": 12,
+      "riff_sha256": "f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6",
+      "console_payload": 238024,
+      "console_samples": 230576,
+      "handheld_payload": 210388,
+      "handheld_samples": 201736
+    },
+    {
+      "name": "SATURDAY ON ELM",
+      "seconds": 103,
+      "notes": 1640,
+      "instruments": 11,
+      "source_song": "WHISTLER MAN",
+      "source_artist": "DANNY STEELE",
+      "source_order": 12,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 96,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "7bf8d2f96c039d5e8df8438eb8ed6c5a088438e2693537a384a3a6b4e13c3f59",
+      "console_payload": 236244,
+      "console_samples": 227216,
+      "handheld_payload": 210480,
+      "handheld_samples": 198796
+    },
+    {
+      "name": "SUNDAY STREET FAIR",
+      "seconds": 93,
+      "notes": 1624,
+      "instruments": 11,
+      "source_song": "THE CYNICAL SYNDICATION",
+      "source_artist": "SK9M",
+      "source_order": 13,
+      "source_channel": 12,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 28,
+      "quoted_notes": 28,
+      "riff_sha256": "339e06a5e036a37584f073bfd562341c3920445edb7c80d304fb57ee9af11cfb",
+      "console_payload": 238592,
+      "console_samples": 229616,
+      "handheld_payload": 212360,
+      "handheld_samples": 200896
+    },
+    {
+      "name": "BRUNCH TABLE",
+      "seconds": 99,
+      "notes": 1656,
+      "instruments": 11,
+      "source_song": "EXCUSES",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 79,
+      "source_channel": 13,
+      "source_instrument": 13,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "9e547974b1475cbaa7e7851894837ea4b75e1b6472ece8302cec65102f5f173b",
+      "console_payload": 236764,
+      "console_samples": 227680,
+      "handheld_payload": 211052,
+      "handheld_samples": 199204
+    },
+    {
+      "name": "WEEKEND BOOK CLUB",
+      "seconds": 128,
+      "notes": 1692,
+      "instruments": 11,
+      "source_song": "NURSERY TIME",
+      "source_artist": "DANNY STEELE",
+      "source_order": 7,
+      "source_channel": 12,
+      "source_instrument": 1,
+      "source_rows": 256,
+      "source_onsets": 52,
+      "quoted_notes": 44,
+      "riff_sha256": "16d32b700f8b56a777c3475bd0693b588f8daadb9dde6b964f6fe213600abbf1",
+      "console_payload": 236884,
+      "console_samples": 227680,
+      "handheld_payload": 211224,
+      "handheld_samples": 199204
+    },
+    {
+      "name": "THE FITNESS MEET",
+      "seconds": 82,
+      "notes": 1540,
+      "instruments": 11,
+      "source_song": "AIM AND SHOOT",
+      "source_artist": "SINGHS",
+      "source_order": 8,
+      "source_channel": 11,
+      "source_instrument": 12,
+      "source_rows": 256,
+      "source_onsets": 31,
+      "quoted_notes": 25,
+      "riff_sha256": "ed7bcdce77695245331da57de4a883b18c785367f2cd7cc3c5bc059fbc8445b1",
+      "console_payload": 237364,
+      "console_samples": 228672,
+      "handheld_payload": 210952,
+      "handheld_samples": 200072
+    },
+    {
+      "name": "FAMILY SWIM",
+      "seconds": 99,
+      "notes": 1552,
+      "instruments": 11,
+      "source_song": "AN ODE TO THE SPANISH FLEXICODE",
+      "source_artist": "SINGHS",
+      "source_order": 19,
+      "source_channel": 12,
+      "source_instrument": 9,
+      "source_rows": 48,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "3fe25785ed8b906012859aa3e633de5c0456114bac4c2700d6dedb60df7eaf28",
+      "console_payload": 235964,
+      "console_samples": 227232,
+      "handheld_payload": 209856,
+      "handheld_samples": 198812
+    },
+    {
+      "name": "FESTIVAL MATINEE",
+      "seconds": 113,
+      "notes": 1640,
+      "instruments": 11,
+      "source_song": "STAGED THE FULL PERFORMANCE",
+      "source_artist": "DAYBAR",
+      "source_order": 35,
+      "source_channel": 5,
+      "source_instrument": 9,
+      "source_rows": 128,
+      "source_onsets": 32,
+      "quoted_notes": 32,
+      "riff_sha256": "a9e745d4b15b1246da2c7050e0ea96768719d0953ac45fd797456e667fa7d22c",
+      "console_payload": 235748,
+      "console_samples": 226720,
+      "handheld_payload": 210112,
+      "handheld_samples": 198364
+    },
+    {
+      "name": "THE PRODUCE FAIR",
+      "seconds": 91,
+      "notes": 1380,
+      "instruments": 11,
+      "source_song": "TREE-AGE IN ACTION (FAST)",
+      "source_artist": "BRENO OREIAN",
+      "source_order": 113,
+      "source_channel": 7,
+      "source_instrument": 12,
+      "source_rows": 64,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "7f19a0f8e40a9c1a382784f944c8257dcf90a108aeb68cf87a246e2a8d80cd4c",
+      "console_payload": 238088,
+      "console_samples": 229936,
+      "handheld_payload": 210932,
+      "handheld_samples": 201176
+    },
+    {
+      "name": "PICNIC IN THE PARK",
+      "seconds": 109,
+      "notes": 1640,
+      "instruments": 11,
+      "source_song": "THE MAGIC ACT",
+      "source_artist": "SINGHS",
+      "source_order": 17,
+      "source_channel": 7,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 30,
+      "quoted_notes": 30,
+      "riff_sha256": "f126a87371b241fda6f0473338d107d68c248811bc8bda4d6f17045c94cfbf53",
+      "console_payload": 240340,
+      "console_samples": 231312,
+      "handheld_payload": 214084,
+      "handheld_samples": 202380
+    },
+    {
+      "name": "SCOREBOARD SATURDAY",
+      "seconds": 77,
+      "notes": 1724,
+      "instruments": 11,
+      "source_song": "EMERGENCY ON THE DANCE FLOOR",
+      "source_artist": "SK9M",
+      "source_order": 21,
+      "source_channel": 8,
+      "source_instrument": 7,
+      "source_rows": 96,
+      "source_onsets": 48,
+      "quoted_notes": 48,
+      "riff_sha256": "b1e34f20a008e57caa38e5a68ae537291dd2490c260507ade62dc0f369a44941",
+      "console_payload": 239856,
+      "console_samples": 230544,
+      "handheld_payload": 213876,
+      "handheld_samples": 201708
+    },
+    {
+      "name": "OPEN STUDIO",
+      "seconds": 115,
+      "notes": 1388,
+      "instruments": 11,
+      "source_song": "CONDENSED MUSIC",
+      "source_artist": "SK9M",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 15,
+      "source_rows": 128,
+      "source_onsets": 6,
+      "quoted_notes": 6,
+      "riff_sha256": "628aa8d5c2db16b920725c17c5cf8cc71f180302bda8f9f468eea8e15f4bf119",
+      "console_payload": 238004,
+      "console_samples": 229824,
+      "handheld_payload": 211028,
+      "handheld_samples": 201080
+    },
+    {
+      "name": "RESORT WEEKEND",
+      "seconds": 105,
+      "notes": 1424,
+      "instruments": 11,
+      "source_song": "MISTER QUICKBULLET",
+      "source_artist": "VANINBLACK",
+      "source_order": 49,
+      "source_channel": 9,
+      "source_instrument": 14,
+      "source_rows": 256,
+      "source_onsets": 16,
+      "quoted_notes": 16,
+      "riff_sha256": "eaf75617f460e92bc8d95c5a7ebd3195d2a5b10281b77af573b3e88c7ffb95f7",
+      "console_payload": 235500,
+      "console_samples": 227200,
+      "handheld_payload": 208956,
+      "handheld_samples": 198784
+    },
+    {
+      "name": "COMMUNITY SCHOOL DAY",
+      "seconds": 98,
+      "notes": 1448,
+      "instruments": 11,
+      "source_song": "THE TICKING BOMB",
+      "source_artist": "VANINBLACK",
+      "source_order": 8,
+      "source_channel": 9,
+      "source_instrument": 10,
+      "source_rows": 64,
+      "source_onsets": 8,
+      "quoted_notes": 8,
+      "riff_sha256": "0ba5269c01e240c17f16b2f4f0848ae4993f5713c4f69b1f0b8daef7885b65ff",
+      "console_payload": 235612,
+      "console_samples": 227232,
+      "handheld_payload": 209216,
+      "handheld_samples": 198812
+    },
+    {
+      "name": "SCIENCE OPEN HOUSE",
+      "seconds": 107,
+      "notes": 1348,
+      "instruments": 11,
+      "source_song": "MELTDOWN IN MARS",
+      "source_artist": "DAYBAR",
+      "source_order": 5,
+      "source_channel": 6,
+      "source_instrument": 8,
+      "source_rows": 128,
+      "source_onsets": 12,
+      "quoted_notes": 12,
+      "riff_sha256": "f3aed02fb4177f80703deff8fd444c34d0d98383bf66e2009e8dcdd3285a9ee6",
+      "console_payload": 238620,
+      "console_samples": 230576,
+      "handheld_payload": 211424,
+      "handheld_samples": 201736
+    }
+  ],
+  "seconds": 8532,
+  "console": {
+    "new_playable_bytes": 17253756,
+    "venue_expansion_bytes": 15473132,
+    "bank_growth_bytes": 17395712,
+    "tracks": 74,
+    "venue_tracks": 66,
+    "calendar_tracks": 54,
+    "calendar_playable_bytes": 12816584
+  },
+  "handheld": {
+    "new_playable_bytes": 15315981,
+    "venue_expansion_bytes": 13731609,
+    "bank_growth_bytes": 15349248,
+    "tracks": 74,
+    "venue_tracks": 66,
+    "calendar_tracks": 54,
+    "calendar_playable_bytes": 11370989
+  },
+  "output_hashes": {
+    "SONGS.BIN": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "songs.inc": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+    "dsmusic.bin": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2"
+  }
+}
+Full 126-slot baseline verified
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK
+
+Step 42/66: Verify shared social activity costs and eligibility
+Shared social activity cost and eligibility rules passed
+
+Step 43/66: Verify everyday goals and aspiration rewards
+PS1/Dreamcast: fallback, duplicate rewards, fear, skill threshold and baby passed
+DS: fallback, activity gates, duplicate payout, marginal bonus and fear bounds passed
+
+Step 44/66: Verify speed-bounded skate chase camera focus
+skate_camera_test: PASS (speed, clamp, monotonic framing)
+
+Step 45/66: Verify actual PS1 and Dreamcast skate braking and rail direction
+skate controls: reverse-stick braking in all four directions PASS
+skate controls: rail attachment, travel and ollie exit in all four directions PASS
+skate controls: reverse-stick braking in all four directions PASS
+skate controls: rail attachment, travel and ollie exit in all four directions PASS
+
+Step 46/66: Verify real near/far projections and cached sprites share the camera lens
+near attributes: 524288 byte-endpoint/interpolation/rounding cases
+near ratio: 3279180 production decisions, all 255 configured divisors and default
+near projection: 4860 shared-corner checks passed
+near subdivision: 576 packet streams, 848 full-detail depth limits
+tile row spans: 1248800 rows, 29530880 individual tile/plane comparisons
+far near-plane intersection: positive depth and shared-edge agreement passed
+scaled proxy projection: 4860 near/far corners and ground packets agree
+far projection: clipped packets, billboard size and view reach passed
+crowd projection: cached lens changes and unchanged sprite storage passed
+crowd cache: household ownership, invalidation, narrow cells, frame pins and 10496 exact gap cases passed
+projection_test: PASS (real near/far/crowd paths, lens changes, impostor restore)
+floor shading: 80 emitted corner checks, 0 failures
+crowd image: rejected setup room=400 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: rejected setup room=520 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: rejected setup room=552 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: missing model room=16384 old=(0,256) new=(0,272) ready=0 drawn=0 renders=0
+crowd image: partial body keep_old=0 ready=0 drawn=0 image_lists=0 retained_packet_bytes=40
+crowd image: partial body keep_old=1 ready=1 drawn=1 image_lists=0 retained_packet_bytes=80
+crowd image: failed setup/body rollback, retained old image and completed refresh PASS
+Scene cache frame begins before household, traffic and citizen submission, including empty scenes PASS
+Citizen refresh failure: attempts=1 sprites=0 lod=1 epoch_changes=0 visible=1
+Citizen refresh success: attempts=1 sprites=1 lod=0 epoch_changes=0 visible=1
+Household turn: 1 refresh attempts across 1 scene calls PASS
+Household equal: 14 refresh attempts across 14 scene calls PASS
+Household forced: 2 refresh attempts across 24 scene calls PASS
+Household failed: 2 refresh attempts across 2 scene calls PASS
+Household blocked: 13 refresh attempts across 23 scene calls PASS
+Household blocked_slow: 13 refresh attempts across 138 scene calls PASS
+Household blocked_cached: 2 refresh attempts across 2 scene calls PASS
+Household eligibility: 2 refresh attempts across 3 scene calls PASS
+Household pose: 1 refresh attempts across 1 scene calls PASS
+Household vehicle: 1 refresh attempts across 1 scene calls PASS
+
+Step 47/66: Compare real lot walls, doors, drives and map/far footprints
+make: Entering directory '/workspace/scratch/afa59f52f896/bore2/ports/host/lotsim'
+python3 mkitems.py items_tab.h
+210 items
+cc -O1 -g -I../shim -I../../../src -I. -w -std=gnu11 -o lotsim lotsim.c ../../../src/bigmap.c
+make: Leaving directory '/workspace/scratch/afa59f52f896/bore2/ports/host/lotsim'
+PASS gen=7 seed=1 plan: 953 tested, 0 differ
+PASS gen=7 seed=1 foot: 973 tested, 0 differ
+PASS gen=7 seed=0x5EED1234 plan: 937 tested, 0 differ
+PASS gen=7 seed=0x5EED1234 foot: 970 tested, 0 differ
+PASS gen=7 seed=0xC0FFEE plan: 971 tested, 0 differ
+PASS gen=7 seed=0xC0FFEE foot: 975 tested, 0 differ
+PASS gen=8 seed=1 plan: 921 tested, 0 differ
+PASS gen=8 seed=1 foot: 1008 tested, 0 differ
+PASS gen=8 seed=0x5EED1234 plan: 905 tested, 0 differ
+PASS gen=8 seed=0x5EED1234 foot: 1003 tested, 0 differ
+PASS gen=8 seed=0xC0FFEE plan: 936 tested, 0 differ
+PASS gen=8 seed=0xC0FFEE foot: 1005 tested, 0 differ
+PASS gen=9 seed=1 plan: 955 tested, 0 differ
+PASS gen=9 seed=1 foot: 962 tested, 0 differ
+PASS gen=9 seed=0x5EED1234 plan: 926 tested, 0 differ
+PASS gen=9 seed=0x5EED1234 foot: 971 tested, 0 differ
+PASS gen=9 seed=0xC0FFEE plan: 967 tested, 0 differ
+PASS gen=9 seed=0xC0FFEE foot: 955 tested, 0 differ
+Evidence: world_coherence_results.json
+world_coherence: PASS (18/18 checks)
+
+Step 48/66: Verify exclusive modal input and restored live camera controls
+DS modal input: extracting production live_controls
+DS modal input: 500 checks, 0 failures
+DS MODAL INPUT PASS: production dispatcher, touch/menu actions, Contacts, toolbar, transitions, camera, traits, skate and minigame ownership
+
+Step 49/66: Verify contextual resident dialogue and bounded activity poses
+Native life: 7488 bounded context replies; 24 activity-arm samples; motion and pose gates PASS
+
+Step 50/66: Reject truncated or reordered soundtrack candidates
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.016s
+
+OK
+
+Step 51/66: Test DS neighborhood viewport (host C99)
+ds_mapview_test: PASS
+
+Step 52/66: Test exact traffic broadphase and conservative camera culling
+Exact collision parity: 386500 full scans vs 39795 candidates
+Conservative cull: 30076 visible sample points retained; 23849 offscreen actors rejected
+City budget, stable priority, spatial collision and culling passed
+
+Step 53/66: Test planned DS building shells against playable lot dimensions
+DS shell: legacy homes, v9 real public footprints, entry aisles and open pool passed
+
+Step 54/66: Test DS floor and roof geometry
+ds_render_geom_test: PASS
+
+Step 55/66: Test building-local cutaways across detached upper storeys
+DS cutaway PASS: detached buildings retain floors and exterior walls across all roof modes/storeys
+
+Step 56/66: Test continuous pool deck coordinates across neighborhood previews
+DS pool deck PASS: preview and neighborhood agree in all 72 orientation/size/offset cases
+
+Step 57/66: Unit test temporal screenshot flicker detector
+DS temporal synthetic regression: PASS
+
+Step 58/66: Verify DS persistent contacts and collision handling
+DS contacts: identity, lookup, capacity, protection and daily phone calls passed
+
+Step 59/66: Verify stable resident routines and streaming fringe
+DS citizen routines, weekly school/work, activity dialogue and incoming fringe passed
+
+Step 60/66: Verify clear arrival cells and shared water rectangles
+Arrival planner: blocked target, four distinct dry cells, exhaustion and bounds PASS
+Shared water: exact surfaces and 2048 lossless rectangle masks PASS
+
+Step 61/66: Test DS safe deletion confirmation
+ds_confirm_test: PASS
+
+Step 62/66: Test DS furniture reachability and boundary walls
+ds_action_spots_test: PASS
+
+Step 63/66: Test DS outing approaches at both venue edges
+DS outings: north/south approaches enter the venue, generic sidewalk access retained
+
+Step 64/66: Verify analog axes and existing controller button packets
+Dreamcast analog packets: neutral, extremes and all button bits PASS
+
+Step 65/66: Verify contextual resident dialogue and bounded activity poses
+Native life: 7488 bounded context replies; 24 activity-arm samples; motion and pose gates PASS
+
+Step 66/66: Verify standard-button translation and trigger chords
+Dreamcast physical pad translation PASS (21 cases)
+
+PORTABLE CONSOLE GATE PASS

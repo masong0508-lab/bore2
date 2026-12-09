@@ -1,0 +1,22 @@
+PS1 selection clamping PASS
+PS1 13-row pages and 150-row jumps PASS
+PS1 Circle/B and Start at both levels PASS
+PS1 Start from household detail PASS
+PS1 zero households and controls PASS
+PS1 zero-household render PASS
+PS1 production render-after-exit dispatch PASS
+PS1 one-pass opening totals PASS
+PS1 real-font layout: 3480 screens, 3003 list rows, 10164 member rows; three looks and exhaustive u16 surname widths
+PS1 real-font glyph bounds PASS
+PS1 taxi fare and destination PASS
+Dreamcast selection clamping PASS
+Dreamcast 13-row pages and 150-row jumps PASS
+Dreamcast Circle/B and Start at both levels PASS
+Dreamcast Start from household detail PASS
+Dreamcast zero households and controls PASS
+Dreamcast zero-household render PASS
+Dreamcast production render-after-exit dispatch PASS
+Dreamcast one-pass opening totals PASS
+Dreamcast real-font layout: 3480 screens, 3003 list rows, 10164 member rows; three looks and exhaustive u16 surname widths
+Dreamcast real-font glyph bounds PASS
+Dreamcast taxi fare and destination PASS

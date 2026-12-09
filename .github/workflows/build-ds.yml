@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Verify exclusive modal input and restored live camera controls
+        run: python3 ports/dsi/test/ds_modal_input_test.py
       - name: Verify vehicle footprints and non-wrapping traffic rebases
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/vehicle_stability_test.c -o /tmp/vehicle_stability && /tmp/vehicle_stability
       - name: Verify connected trail masks and generated world boundaries
@@ -139,6 +141,16 @@ jobs:
           test -f out/bore.elf
           sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
           DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh "$PWD/out"
+      - name: Verify modal camera ownership using the built DS release ROM
+        timeout-minutes: 8
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_modal_input_smoke.sh "$PWD/out"
+      - name: Preserve source-pinned DS modal input and screen evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_modal_input_native
+          path: out/modal-input/
+          if-no-files-found: warn
       - name: Emulate safe title-screen save deletion
         timeout-minutes: 6
         run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_delete_smoke.sh "$PWD/out"

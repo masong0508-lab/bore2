@@ -1,0 +1,151 @@
+{
+  "checks": 18,
+  "failed": 0,
+  "tested_lots": 17293,
+  "cases": [
+    {
+      "gen": 7,
+      "seed": "1",
+      "check": "plan",
+      "passed": true,
+      "tested": 953,
+      "differences": 0
+    },
+    {
+      "gen": 7,
+      "seed": "1",
+      "check": "foot",
+      "passed": true,
+      "tested": 973,
+      "differences": 0
+    },
+    {
+      "gen": 7,
+      "seed": "0x5EED1234",
+      "check": "plan",
+      "passed": true,
+      "tested": 937,
+      "differences": 0
+    },
+    {
+      "gen": 7,
+      "seed": "0x5EED1234",
+      "check": "foot",
+      "passed": true,
+      "tested": 970,
+      "differences": 0
+    },
+    {
+      "gen": 7,
+      "seed": "0xC0FFEE",
+      "check": "plan",
+      "passed": true,
+      "tested": 971,
+      "differences": 0
+    },
+    {
+      "gen": 7,
+      "seed": "0xC0FFEE",
+      "check": "foot",
+      "passed": true,
+      "tested": 975,
+      "differences": 0
+    },
+    {
+      "gen": 8,
+      "seed": "1",
+      "check": "plan",
+      "passed": true,
+      "tested": 921,
+      "differences": 0
+    },
+    {
+      "gen": 8,
+      "seed": "1",
+      "check": "foot",
+      "passed": true,
+      "tested": 1008,
+      "differences": 0
+    },
+    {
+      "gen": 8,
+      "seed": "0x5EED1234",
+      "check": "plan",
+      "passed": true,
+      "tested": 905,
+      "differences": 0
+    },
+    {
+      "gen": 8,
+      "seed": "0x5EED1234",
+      "check": "foot",
+      "passed": true,
+      "tested": 1003,
+      "differences": 0
+    },
+    {
+      "gen": 8,
+      "seed": "0xC0FFEE",
+      "check": "plan",
+      "passed": true,
+      "tested": 936,
+      "differences": 0
+    },
+    {
+      "gen": 8,
+      "seed": "0xC0FFEE",
+      "check": "foot",
+      "passed": true,
+      "tested": 1005,
+      "differences": 0
+    },
+    {
+      "gen": 9,
+      "seed": "1",
+      "check": "plan",
+      "passed": true,
+      "tested": 955,
+      "differences": 0
+    },
+    {
+      "gen": 9,
+      "seed": "1",
+      "check": "foot",
+      "passed": true,
+      "tested": 962,
+      "differences": 0
+    },
+    {
+      "gen": 9,
+      "seed": "0x5EED1234",
+      "check": "plan",
+      "passed": true,
+      "tested": 926,
+      "differences": 0
+    },
+    {
+      "gen": 9,
+      "seed": "0x5EED1234",
+      "check": "foot",
+      "passed": true,
+      "tested": 971,
+      "differences": 0
+    },
+    {
+      "gen": 9,
+      "seed": "0xC0FFEE",
+      "check": "plan",
+      "passed": true,
+      "tested": 967,
+      "differences": 0
+    },
+    {
+      "gen": 9,
+      "seed": "0xC0FFEE",
+      "check": "foot",
+      "passed": true,
+      "tested": 955,
+      "differences": 0
+    }
+  ]
+}

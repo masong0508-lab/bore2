@@ -1,0 +1,141 @@
+
+Step 1/66: Verify the PS1 SDK heap and render-stack memory gate
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.207s
+
+OK
+
+Step 2/66: Verify native Build Mode hint bounds and controller glyphs
+PS1 Build Mode hint layout and key caps PASS
+Dreamcast Build Mode hint layout and key caps PASS
+
+Step 3/66: Verify People directory navigation and real-font bounds on both consoles
+PS1 selection clamping PASS
+PS1 13-row pages and 150-row jumps PASS
+PS1 Circle/B and Start at both levels PASS
+PS1 Start from household detail PASS
+PS1 zero households and controls PASS
+PS1 zero-household render PASS
+PS1 production render-after-exit dispatch PASS
+PS1 one-pass opening totals PASS
+PS1 real-font layout: 3480 screens, 3003 list rows, 10164 member rows; three looks and exhaustive u16 surname widths
+PS1 real-font glyph bounds PASS
+PS1 taxi fare and destination PASS
+Dreamcast selection clamping PASS
+Dreamcast 13-row pages and 150-row jumps PASS
+Dreamcast Circle/B and Start at both levels PASS
+Dreamcast Start from household detail PASS
+Dreamcast zero households and controls PASS
+Dreamcast zero-household render PASS
+Dreamcast production render-after-exit dispatch PASS
+Dreamcast one-pass opening totals PASS
+Dreamcast real-font layout: 3480 screens, 3003 list rows, 10164 member rows; three looks and exhaustive u16 surname widths
+Dreamcast real-font glyph bounds PASS
+Dreamcast taxi fare and destination PASS
+
+Step 4/66: Verify exact one-pass population location totals
+Population totals PASS: 1848 generated/time/day/gone cases, all five totals exact; schedules 13898500 -> 2779700 (five -> one per live person); empty population resets all totals
+
+Step 5/66: Verify trait-adjusted taxi affordability and exact payment
+Taxi: base, discounted, surcharged and free fares gate and debit the actual price
+
+Step 6/66: Verify safe household arrival without duplicate or blocked cells
+Arrival planner: blocked target, four distinct dry cells, exhaustion and bounds PASS
+
+Step 7/66: Verify far terrain cache and fine/coarse coverage
+Far terrain: exact cache resolution, LOD ownership and material selection PASS
+
+Step 8/66: Verify compact rendering cache equivalence
+Compact render cache: exact shade validity and all 128 far-cell encodings PASS
+
+Step 9/66: Verify mutually exclusive terrain cache ownership
+Terrain cache: 4096 exact rectangle comparisons and retained-block rebase checks PASS
+
+Step 10/66: Verify vehicle footprints and non-wrapping traffic rebases
+vehicle stability: footprints, rebases, junctions and nearest actual render poses PASS
+
+Step 11/66: Verify real traffic parking across world-window rebases
+make: Entering directory '/workspace/scratch/afa59f52f896/bore2/ports/host/traffic'
+cc -O1 -g -I../shim -I../../../src -w -std=gnu11 -DTRAF_DBG=1 -o trafsim trafsim.c ../../../src/bigmap.c ../../../src/platform/compat_math.c -lm
+In file included from trafsim.c:51:
+../../../src/traffic.c: In function ‘posxy’:
+../../../src/traffic.c:73:22: error: implicit declaration of function ‘isin’; did you mean ‘isinf’? [-Wimplicit-function-declaration]
+   73 |     *ox = X + ((r * (isin(c0) - isin(c1))) >> 12); *oy = Y + ((r * (icos(c0) - icos(c1))) >> 12); *oyaw = a;   // (the circle's centre is a radius to the side, the car a radius off it)
+      |                      ^~~~
+      |                      isinf
+../../../src/traffic.c:73:69: error: implicit declaration of function ‘icos’; did you mean ‘cos’? [-Wimplicit-function-declaration]
+   73 |     *ox = X + ((r * (isin(c0) - isin(c1))) >> 12); *oy = Y + ((r * (icos(c0) - icos(c1))) >> 12); *oyaw = a;   // (the circle's centre is a radius to the side, the car a radius off it)
+      |                                                                     ^~~~
+      |                                                                     cos
+make: *** [Makefile:7: trafsim] Error 1
+make: Leaving directory '/workspace/scratch/afa59f52f896/bore2/ports/host/traffic'
+
+Step 12/66: Verify safe shaped garden borders and access gaps
+Garden borders: safe stepped profiles, door and driveway gaps PASS
+
+Step 13/66: Verify shared river, causeway and courtyard surfaces
+Shared water: exact surfaces and 2048 lossless rectangle masks PASS
+
+Step 14/66: Verify regional road continuity, usable farm frontage and actual lot access
+World v9: 16253 highway edges, 1922 rural farm checks (951 north / 971 south), 4387 accessible building frontages, 52 plaza blocks
+
+Step 15/66: Verify connected trail masks and generated world boundaries
+trail plan: 16384 connected layouts and matching shared boundaries PASS
+rural farms: 134 consistent barn footprints and gate orientations
+generated trails: 9926 trail blocks, 14703 matching edges, 14 sampled summit lookouts
+
+Step 16/66: Verify continuous terrain, flat lot pads and sculpt falloff
+landscape: 133200 shared edge samples, 983421 foundation samples, 3696300 bounded surface points; relief and brush PASS
+
+Step 17/66: Verify indexed highway lookup against the original linear scan
+Road index: 255126 equivalent queries, 1910965 indexed comparisons vs 31264171 linear comparisons
+
+Step 18/66: Verify indexed settlement lookup and original ID tie priority
+Settlement index: 248190 exact queries, 2332630 indexed comparisons vs 13701254 linear comparisons
+
+Step 19/66: Verify terrain editor capacity, edge coordinates and undo
+terrain editor: corners, undo reuse, collision chains, atomic capacity, reversible brush and visible territory PASS
+
+Step 20/66: Verify contextual resident dialogue and bounded activity poses
+Native life: 7488 bounded context replies; 24 activity-arm samples; motion and pose gates PASS
+
+Step 21/66: Verify classic music rotation and hidden archive indexing
+Music library: classic autoplay, archive access, old banks and shuffle bounds PASS
+
+Step 22/66: Verify restored dog goals, mastery rewards and pack-card bounds
+Dog-only play count, saturation and worn accessories: PASS
+Legacy mastery badge and one-time reward rules: PASS
+Base, future and installed pack card bounds: PASS
+Real pack goals and legacy reward migration: PASS
+
+Step 23/66: Reject malformed and cross-pack patches without changing the image
+test_packs (unittest.loader._FailedTest.test_packs) ... ERROR
+
+======================================================================
+ERROR: test_packs (unittest.loader._FailedTest.test_packs)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_packs
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/workspace/scratch/afa59f52f896/bore2/test/test_packs.py", line 206, in <module>
+    class ReleasePatchTests(PatchCases, unittest.TestCase):
+  File "/workspace/scratch/afa59f52f896/bore2/test/test_packs.py", line 207, in ReleasePatchTests
+    packs = load_packs("release/packs.py")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/afa59f52f896/bore2/test/test_packs.py", line 15, in load_packs
+    spec.loader.exec_module(module)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/afa59f52f896/bore2/release/packs.py'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

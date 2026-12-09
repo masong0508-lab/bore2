@@ -3688,6 +3688,9 @@ static void outing_done_ds(int i,int id){
     life_ev(i,WN_OUTING,0);if(o->kind==OUT_LEARN)life_ev(i,WN_CLASS,0);if(o->kind==OUT_COMMUNITY)life_ev(i,WN_COMMUNITY,0);
     life_ver++;
 }
+static int live_modal_open(void) {
+    return menu_open || popup || jobui || juke || travel_ui || craft_ui || farm_ui || mg_ui || opt_on;
+}
 static void draw_hud_i(void) {
     scr = offbuf;
     if (mg_ui) { mg_bottom(); return; }
@@ -3697,7 +3700,7 @@ static void draw_hud_i(void) {
     rect(0, 158, 34, 34, PANB); face(2, 160, 30, &sims[ctl]);
     rect(36, 168, 24, 22, PANB); rect(37, 169, 22, 20, PAN); text_box(37, 169, 22, 20, FS_HEAD, TXT, AL_C, speed == 1 ? ">" : speed == 2 ? ">>" : ">>>");
     rect(62, 168, 30, 22, PANB); rect(63, 169, 28, 20, cam_on ? C15(8, 26, 8) : PAN); text_box(63, 169, 28, 20, FS_BODY, TXT, AL_C, "Cam");
-    if (cam_on) { const char *cb[6] = { cam_pan ? "Pan" : "Turn", "In", "Out", cam_free ? "Free" : "Follow", "Reset", "Done" }; for (int k = 0; k < 6; k++) { rect(216, 36 + k * 22, 38, 20, PANB); rect(217, 37 + k * 22, 36, 18, k == 0 && cam_pan ? C15(8, 26, 8) : PANH); text_box(217, 37 + k * 22, 36, 18, FS_BODY, TXT, AL_C, cb[k]); } text_box(30, 34, 180, 14, FS_BODY, TXT, AL_C, "Drag to look round"); }
+    if (cam_on && !live_modal_open()) { const char *cb[6] = { cam_pan ? "Pan" : "Turn", "In", "Out", cam_free ? "Free" : "Follow", "Reset", "Done" }; for (int k = 0; k < 6; k++) { rect(216, 36 + k * 22, 38, 20, PANB); rect(217, 37 + k * 22, 36, 18, k == 0 && cam_pan ? C15(8, 26, 8) : PANH); text_box(217, 37 + k * 22, 36, 18, FS_BODY, TXT, AL_C, cb[k]); } text_box(30, 34, 180, 14, FS_BODY, TXT, AL_C, "Drag to look round"); }
     rect(104, 178, 48, 14, PANB); rect(105, 179, 46, 13, PAN); for (int i = 0; i < 3; i++) rect(118 + i * 8, 184, 4, 4, TXT);
     if(!popup&&!menu_open&&!on_board&&sims[ctl].act==OUT_DS_ACTION&&sims[ctl].act_left>0){const Outing *o=outing_get(sims[ctl].act_amt);if(o){int d=o->duration-sims[ctl].act_left;rect(36,30,184,18,PANB);text_box(38,31,180,12,FS_SMALL,TXT,AL_C,o->title);rect(40,44,176,3,PAN);rect(40,44,176*MAX(0,d)/o->duration,3,C15(9,27,12));}}
     if (on_board) { rect(196, 168, 58, 22, PANB); rect(197, 169, 56, 20, C15(24, 8, 8)); text_box(197, 169, 56, 20, FS_BODY, TXT, AL_C, "Get Off"); }   // (D44)
@@ -5333,7 +5336,7 @@ static void set_mode(int m) {
     if (m == M_LIVE) { lcdMainOnBottom(); } else { lcdMainOnTop(); scr = hud; hud_clear(); bub_hide(); }
 }
 static void menu_do(int k) {   // (D70) the Live menu's choice k (touch or A): one place, so both do the same
-        if (k == 12) { popup = 6; contact_sel = 0; cam_on = 0; return; }
+        if (k == 12) { popup = 6; contact_sel = 0; return; }
         if(k==9||k==10){gm_open();return;} // Games; world services live on physical lots.
         if (k == 0) { set_mode(M_BUY); pick = -1; } else if (k == 1) set_mode(M_BUILD); else if (k == 2) set_mode(M_MAP);
         else if (k == 3) { if (!sav_ok()) say("No save chip found"); else say(sav_write() ? "Game saved" : "Save failed"); }
@@ -5445,6 +5448,72 @@ static void live_touch(int tx, int ty) {
         cur_sim = ctl; sims[ctl].tx = cx * 16; sims[ctl].ty = cy * 16;
         sims[ctl].act = -1; sims[ctl].act_left = 0;
     }
+}
+
+/* One owner for the whole input pass, including the frame a modal closes.
+ * Follow/smoothing and simulation stay in the main loop; only user camera
+ * changes are suspended. A new press is required after a suspended drag. */
+static int live_controls(int held, int down, int steps, int tx, int ty, int *forced) {
+    int modal_at_entry = live_modal_open();
+    if (modal_at_entry) cam_drag = 0;
+    if (mode != M_LIVE || opt_on) { cam_drag = 0; return down; }
+    if ((down & KEY_B) && (menu_open || popup || jobui || juke || travel_ui || craft_ui || farm_ui)) {
+        menu_open = popup = jobui = juke = travel_ui = craft_ui = farm_ui = 0;
+        cam_drag = 0; down &= ~KEY_B; ui_snd(UI_BACK); return down;
+    }
+    if ((down & KEY_START) && !jobui && !juke && !popup && !mg_ui && !travel_ui && !craft_ui && !farm_ui) {
+        menu_open ^= 1; cam_drag = 0; ui_snd(menu_open ? UI_OK : UI_BACK); return down;
+    }
+    if (mg_ui) { mg_frame(held, down, steps, tx, ty); cam_drag = 0; return down; }
+    if ((down & KEY_TOUCH) && (modal_at_entry || !cam_on || hit(104, 178, 48, 14, tx, ty))) {
+        live_touch(tx, ty);
+        if (modal_at_entry || live_modal_open() || mode != M_LIVE) { cam_drag = 0; return down; }
+    } else if (cam_on && !modal_at_entry) {   // stylus camera: orbit/tilt, pan, zoom, follow, reset, done
+        if (down & KEY_TOUCH) {
+            cam_drag = 0;
+            if (hit(216, 36, 38, 20, tx, ty)) { cam_pan ^= 1; *forced = 1; }
+            else if (hit(216, 58, 38, 20, tx, ty)) cam_drag = 1;
+            else if (hit(216, 80, 38, 20, tx, ty)) cam_drag = 2;
+            else if (hit(216, 102, 38, 20, tx, ty)) { cam_free ^= 1; *forced = 1; }
+            else if (hit(216, 124, 38, 20, tx, ty)) { live_yaw = yaw_t = 4096; live_pitch = 4300; live_dist = 12000; cam_free = 0; *forced = 1; }
+            else if (hit(216, 146, 38, 20, tx, ty)) { cam_on = 0; *forced = 1; }
+            else cam_drag = 3;
+            cam_lx = tx; cam_ly = ty;
+        } else if (held & KEY_TOUCH) {
+            int ddx = tx - cam_lx, ddy = ty - cam_ly; cam_lx = tx; cam_ly = ty;
+            if (cam_drag == 1) { if (live_dist > 3500) live_dist -= 70; }
+            else if (cam_drag == 2) { if (live_dist < 16000) live_dist += 70; }
+            else if (cam_drag == 3) {
+                if (cam_pan) { int c = cosLerp(live_yaw), sn = sinLerp(live_yaw); cam_free = 1; camx += (-ddx * c + ddy * sn) * cam_deff / 4096 / 160; camz += (-ddx * sn - ddy * c) * cam_deff / 4096 / 160; }
+                else { live_yaw += ddx * 60; yaw_t = live_yaw; live_pitch += ddy * 30; if (live_pitch < 1800) live_pitch = 1800; if (live_pitch > 7600) live_pitch = 7600; }
+            }
+        }
+    }
+    if (modal_at_entry) {
+        if (juke) { if (down & KEY_SELECT) juke_archive_toggle(); if (down & KEY_DOWN) juke_pg++; if (down & KEY_UP && juke_pg > 0) juke_pg--; if (down & KEY_RIGHT) juke_skip(); }
+        if (popup == 6) { if (down & KEY_UP) contact_sel--; if (down & KEY_DOWN) contact_sel++; if (down & KEY_LEFT) contact_sel -= 5; if (down & KEY_RIGHT) contact_sel += 5; contacts_clamp(); if (down & KEY_A) contacts_call(); }
+        else if (menu_open && !popup) { int r = ui_rep(held, down, vbl_n), ms = menu_sel;   // a 4 x 3 grid, A picks
+            if(ms==12){if(r&(KEY_DOWN|KEY_LEFT|KEY_RIGHT))ms=0;else if(r&KEY_UP)ms=9;}
+            else {if(r&KEY_LEFT)ms=ms%4?ms-1:MIN(ms+3,9);if(r&KEY_RIGHT)ms=(ms%4<3&&ms<9)?ms+1:ms-ms%4;
+                if(r&KEY_UP)ms=ms>=4?ms-4:12;if(r&KEY_DOWN)ms=ms+4<10?ms+4:12;}
+            if (ms != menu_sel) { menu_sel = ms; ui_snd(UI_MOVE); }
+            if (down & KEY_A) { menu_open = 0; ui_snd(UI_OK); menu_do(menu_sel); down &= ~KEY_A; }
+        }
+        return down;
+    }
+    if (on_board) skate_frame(held, down, steps);
+    else {
+        if (down & KEY_L) yaw_t -= 4096; if (down & KEY_R) yaw_t += 4096;
+        if (info_pg >= 2) { int dl = ((down & KEY_RIGHT) ? 1 : 0) - ((down & KEY_LEFT) ? 1 : 0); if (dl) { cur_sim = (cur_sim + dl + nsim) % nsim; life_ver++; ui_ver++; ui_snd(UI_MOVE); } }
+        else { if (held & KEY_LEFT) { yaw_t -= 120; live_yaw = yaw_t; } if (held & KEY_RIGHT) { yaw_t += 120; live_yaw = yaw_t; } }
+        if (held & KEY_UP) { if (live_pitch < 7600) live_pitch += 50; } if (held & KEY_DOWN) { if (live_pitch > 1800) live_pitch -= 50; }
+#ifdef DSTEST
+        if (held & KEY_X) { if (live_dist > 3500) live_dist -= 40; }   // test builds: close-up zoom also belongs to the live camera
+#endif
+        if (held & KEY_X) { if (live_dist > 3500) live_dist -= 80; } if (held & KEY_Y) { if (live_dist < 16000) live_dist += 80; }
+    }
+    if (down & KEY_SELECT) { cam_free ^= 1; if (!cam_free) { live_yaw = yaw_t = 4096; live_pitch = 4300; } }   // riding also retains its follow toggle
+    return down;
 }
 
 void systemMsgHandler(int bytes, void *user_data);
@@ -6052,44 +6121,22 @@ int main(void) {
                 else if (sc == 70) { live_pitch = 2000; live_dist = 1800; yaw_t = live_yaw = 4096 + 600; }   // (70: face height camera)
                 else if ((sc >= 40 && sc < 60) || (sc >= 73 && sc < 80) || (sc >= 80 && sc < 116)) mg_test(sc); }   // (D45 on: the mini-games' test scenes, ds_games.c)   // (30-32: Roofs Cutaway, Always, Hide)   // (20-22: Detail Auto, DS, DSi)
 #endif
-            if (cam_on) {   // stylus camera: drag to orbit/tilt (or pan), buttons for zoom, follow, reset, done
-                if (down & KEY_TOUCH) { cam_drag = 0; if (hit(216, 36, 38, 20, tp.px, tp.py)) { cam_pan ^= 1; forced = 1; } else if (hit(216, 58, 38, 20, tp.px, tp.py)) cam_drag = 1;
-                    else if (hit(216, 80, 38, 20, tp.px, tp.py)) cam_drag = 2; else if (hit(216, 102, 38, 20, tp.px, tp.py)) { cam_free ^= 1; forced = 1; }
-                    else if (hit(216, 124, 38, 20, tp.px, tp.py)) { live_yaw = yaw_t = 4096; live_pitch = 4300; live_dist = 12000; cam_free = 0; forced = 1; }
-                    else if (hit(216, 146, 38, 20, tp.px, tp.py)) { cam_on = 0; forced = 1; } else cam_drag = 3; cam_lx = tp.px; cam_ly = tp.py; }
-                else if (held & KEY_TOUCH) { int ddx = tp.px - cam_lx, ddy = tp.py - cam_ly; cam_lx = tp.px; cam_ly = tp.py;
-                    if (cam_drag == 1) { if (live_dist > 3500) live_dist -= 70; } else if (cam_drag == 2) { if (live_dist < 16000) live_dist += 70; }
-                    else if (cam_drag == 3) { if (cam_pan) { int c = cosLerp(live_yaw), sn = sinLerp(live_yaw); cam_free = 1; camx += (-ddx * c + ddy * sn) * cam_deff / 4096 / 160; camz += (-ddx * sn - ddy * c) * cam_deff / 4096 / 160; }
-                        else { live_yaw += ddx * 60; yaw_t = live_yaw; live_pitch += ddy * 30; if (live_pitch < 1800) live_pitch = 1800; if (live_pitch > 7600) live_pitch = 7600; } } }
-            } else if (down & KEY_TOUCH) live_touch(tp.px, tp.py);
-            if ((down & KEY_B) && (menu_open || popup || jobui || juke || travel_ui || craft_ui || farm_ui)) { menu_open = popup = jobui = juke = travel_ui = craft_ui = farm_ui = 0; down &= ~KEY_B; ui_snd(UI_BACK); }   // (D44: that B is not the board's)
-            else if ((down & KEY_START) && !jobui && !juke && !popup && !mg_ui) { menu_open ^= 1; ui_snd(menu_open ? UI_OK : UI_BACK); }            if (juke) { if (down & KEY_SELECT) juke_archive_toggle(); if (down & KEY_DOWN) juke_pg++; if (down & KEY_UP && juke_pg > 0) juke_pg--; if (down & KEY_RIGHT) juke_skip(); }
-            if (popup == 6 && !mg_ui) { if (down & KEY_UP) contact_sel--; if (down & KEY_DOWN) contact_sel++; if (down & KEY_LEFT) contact_sel -= 5; if (down & KEY_RIGHT) contact_sel += 5; contacts_clamp(); if (down & KEY_A) contacts_call(); }
-            else if (mg_ui) mg_frame(held, down, steps, tp.px, tp.py);   // (D46) a mini-game has the buttons and the stylus
-            else if (on_board) { if (!menu_open && !popup && !jobui && !juke && !travel_ui && !craft_ui && !farm_ui) skate_frame(held, down, steps); }   // (D44) riding: the buttons are the board's
-            else {
-            if (down & KEY_L) yaw_t -= 4096; if (down & KEY_R) yaw_t += 4096;
-            if (menu_open && !popup) { int r = ui_rep(held, down, vbl_n), ms = menu_sel;   // (D70) the menu by the d-pad: a 4 x 3 grid, A picks
-                if(ms==12){if(r&(KEY_DOWN|KEY_LEFT|KEY_RIGHT))ms=0;else if(r&KEY_UP)ms=9;}
-                else {if(r&KEY_LEFT)ms=ms%4?ms-1:MIN(ms+3,9);if(r&KEY_RIGHT)ms=(ms%4<3&&ms<9)?ms+1:ms-ms%4;
-                    if(r&KEY_UP)ms=ms>=4?ms-4:12;if(r&KEY_DOWN)ms=ms+4<10?ms+4:12;}
-                if (ms != menu_sel) { menu_sel = ms; ui_snd(UI_MOVE); } if (down & KEY_A) { menu_open = 0; ui_snd(UI_OK); menu_do(menu_sel); down &= ~KEY_A; } }
-            if (info_pg >= 2 && !juke && !menu_open && !jobui && !popup && !mg_ui) { int dl = ((down & KEY_RIGHT) ? 1 : 0) - ((down & KEY_LEFT) ? 1 : 0); if (dl) { cur_sim = (cur_sim + dl + nsim) % nsim; life_ver++; ui_ver++; ui_snd(UI_MOVE); } }   // (D73) the traits page: the pad changes housemate
-            else { if (!juke && !menu_open && !jobui && !popup && (held & KEY_LEFT)) { yaw_t -= 120; live_yaw = yaw_t; } if (held & KEY_RIGHT) { yaw_t += 120; live_yaw = yaw_t; } }
-            if (held & KEY_UP) { if (live_pitch < 7600) live_pitch += 50; } if (held & KEY_DOWN) { if (live_pitch > 1800) live_pitch -= 50; } }
-            if ((down & KEY_SELECT) && !mg_ui) { cam_free ^= 1; if (!cam_free) { live_yaw = yaw_t = 4096; live_pitch = 4300; } }
 #ifdef DSTEST
-            if (zone == Z_ISLAND && (down & KEY_SELECT) && (held & KEY_L) && (held & KEY_R)) { cam_free ^= 1; isl_wood += 20; isl_stone += 10; isl_leaves += 20; }   // (test builds only: island stock)
-            if (zone != Z_ISLAND && (down & KEY_SELECT) && (held & KEY_L) && (held & KEY_R)) { cam_free ^= 1; int bed = -1; for (int q = 0; q < nobj; q++) if (ID2CH[OBJ_ID(&objs[q])] == 0xDB) bed = q;   // (test builds only: the first press makes this lot a farm, the next ones jump to the next morning)
+            int modal_frame = live_modal_open();
+#endif
+            down = live_controls(held, down, steps, tp.px, tp.py, &forced);
+#ifdef DSTEST
+            modal_frame |= live_modal_open() || mode != M_LIVE;
+            if (zone == Z_ISLAND && (down & KEY_SELECT) && (held & KEY_L) && (held & KEY_R)) { if (!modal_frame) cam_free ^= 1; isl_wood += 20; isl_stone += 10; isl_leaves += 20; }   // (test builds only: island stock)
+            if (zone != Z_ISLAND && (down & KEY_SELECT) && (held & KEY_L) && (held & KEY_R)) { if (!modal_frame) cam_free ^= 1; int bed = -1; for (int q = 0; q < nobj; q++) if (ID2CH[OBJ_ID(&objs[q])] == 0xDB) bed = q;   // (test builds only: the first press makes this lot a farm, the next ones jump to the next morning)
                 if (bed < 0) { memset(flr, 0, sizeof flr); memset(hwl, 0, sizeof hwl); memset(vwl, 0, sizeof vwl); nobj = 0; gen_public(LOT_FARM, 1); funds += 5000; occ_ok = 0; for (int q = 0; q < nsim; q++) { sims[q].x = sims[q].tx = sims[q].wx = (7 + q) * 16; sims[q].y = sims[q].ty = sims[q].wy = 11 * 16; sims[q].act = -1; } }
                 else { minutes += 1440 - minutes % 1440 + 360; day_roll(); } }
             if ((down & KEY_START) && (held & KEY_L) && (held & KEY_R)) { static int fk; int want = 0xDB + (fk++ & 3); menu_open = 0;   // (test builds only: the popup of the next farm thing in turn: crop bed, coop, cow, stand)
                 for (int q = 0; q < nobj; q++) if (ID2CH[OBJ_ID(&objs[q])] == want) { popup = 1; popup_i = q; popup_n = obj_acts(q, popup_lab, popup_code); break; } }
 #endif
 #ifdef DSTEST
-            { if (down & KEY_SELECT) test_ex = test_ex % EX_N + 1; if (down & KEY_START) test_ex = 0; if (held & KEY_X) { if (live_dist > 3500) live_dist -= 40; } }   // (test builds: SELECT steps through the moods, START lets the game decide, X zooms right in on the faces)
+            { if (down & KEY_SELECT) test_ex = test_ex % EX_N + 1; if (down & KEY_START) test_ex = 0; }   // (test builds: SELECT steps through the moods, START lets the game decide)
 #endif
-            if (!on_board && !mg_ui) { if (held & KEY_X) { if (live_dist > 3500) live_dist -= 80; } if (held & KEY_Y) { if (live_dist < 16000) live_dist += 80; } }
             live_yaw += (yaw_t - live_yaw) / 4; if (yaw_t - live_yaw > -4 && yaw_t - live_yaw < 4) live_yaw = yaw_t;
             if (!mg_ui) for (int t = 0; t < steps; t++) { for (int k = 0; k < speed; k++) { sims_step((frames + t) * speed + k); city_step((frames + t) * speed + k); } lot_cross(); } PROF(0);   // (D39: by the vblanks gone by, so the game keeps its speed whatever the frame rate)
             int tx = sims[cur_sim].x * 2 * T / 16 - GN * T + T, tz = sims[cur_sim].y * 2 * T / 16 - GN * T + T; if (!cam_free) { static int cxf, czf, lastv; int tk = (int)(vbl_n - (u32)lastv); lastv = (int)vbl_n; if (tk < 1) tk = 1; if (tk > 6) tk = 6;   // (D81, docs/WOBBLE.md) the follow goes by the ticks that passed, in 8.8: 18/256 of the gap a tick, snap when under 1.5 PS1 units (4 here)

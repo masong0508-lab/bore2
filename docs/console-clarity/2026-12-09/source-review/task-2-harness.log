@@ -1,0 +1,5 @@
+$ python3 ports/dsi/test/ds_modal_input_check.py self-test
+DS modal verifier self-test PASS: valid synthetic state and 10 rejection cases (not a native run)
+$ bash -n ports/dsi/test/ds_modal_input_smoke.sh
+$ python3 -m py_compile ports/dsi/test/ds_modal_input_test.py ports/dsi/test/ds_modal_input_check.py
+$ git diff --check

@@ -37,6 +37,12 @@ jobs:
           /tmp/music_library
           python3 test/test_soundtrack_preservation.py
           python3 test/test_band_score_guard.py
+      - name: Verify People directory navigation and real-font bounds on both consoles
+        run: bash test/people_directory_test.sh
+      - name: Verify exact one-pass population location totals
+        run: bash test/pop_counts_where_test.sh
+      - name: Verify exclusive DS modal input and restored live camera controls
+        run: python3 ports/dsi/test/ds_modal_input_test.py
       - uses: actions/checkout@v4
         with:
           repository: masong0508-lab/bore-gba
@@ -131,6 +137,18 @@ jobs:
           BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds" OUT="$PWD/out" tools/dsbuild/mkp.sh
           python3 tools/verify_packaged_music.py ds candidate-package/port-candidate/ds/dsmusic.bin out/bore.nds
           DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh "$PWD/out"
+      - name: Verify modal camera ownership using the built 127-track DS release ROM
+        timeout-minutes: 8
+        run: |
+          export BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds"
+          DSRUN=/tmp/dsrun bash ports/dsi/test/ds_modal_input_smoke.sh "$PWD/out"
+      - name: Preserve source-pinned full-bank DS modal input evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_modal_input_native
+          path: out/modal-input/
+          if-no-files-found: warn
       - name: Emulate paid café outings with the selected 127-track bank
         timeout-minutes: 8
         run: |
@@ -160,7 +178,7 @@ jobs:
   ps1-runtime:
     needs: native-banks
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -175,6 +193,32 @@ jobs:
           sudo chown -R "${USER}:${USER}" /home/claude/tools /opt/psn00bsdk
           sudo chown "${USER}:${USER}" /opt
           bash tools/perf/restore.sh
+      - name: Verify stock PS1 People controls and layout with the 127-track bank
+        timeout-minutes: 20
+        run: |
+          export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
+          bash test/native_people_smoke.sh ps1 "$PWD/out-full-ps1-people"
+      - name: Preserve source-pinned full-bank PS1 People evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ps1_full_bank_people_native
+          path: |
+            out-full-ps1-people/people_results.json
+            out-full-ps1-people/source-start.json
+            out-full-ps1-people/source-bank.json
+            out-full-ps1-people/shots/**/*.png
+            out-full-ps1-people/people_*.png
+            out-full-ps1-people/people_ram.bin
+            out-full-ps1-people/ram.bin
+            out-full-ps1-people/route.txt
+            out-full-ps1-people/route.json
+            out-full-ps1-people/memory.txt
+            out-full-ps1-people/symbols.txt
+            out-full-ps1-people/config.log
+            out-full-ps1-people/build.log
+            out-full-ps1-people/emulate.log
+          if-no-files-found: warn
       - name: Replay real stock-RAM PS1 world with integrated 127-track bank
         timeout-minutes: 25
         run: |
@@ -206,7 +250,7 @@ jobs:
   dreamcast-disc:
     needs: native-banks
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -220,7 +264,7 @@ jobs:
       - name: Restore Dreamcast tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3 xz-utils make libpng-dev
+          sudo apt-get install -y python3 python3-pil xz-utils make libpng-dev libegl1 libgl1-mesa-dri
           ports/dreamcast/toolchain/restore.sh
       - name: Compile and verify the full-content Dreamcast disc
         run: |
@@ -228,6 +272,30 @@ jobs:
           export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
           make -C ports/dreamcast verify-disc
           cmp "$BORE_TOUKEBOX_PS1/songs.inc" ports/dreamcast/obj/content/songs.inc
+      - name: Verify People controls and layout in Flycast with the 127-track bank
+        timeout-minutes: 15
+        run: |
+          source /tmp/dc/environ.sh
+          export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
+          bash test/native_people_smoke.sh dreamcast "$PWD/out-full-dc-people"
+      - name: Preserve source-pinned full-bank Dreamcast People evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_dc_full_bank_people_native
+          path: |
+            out-full-dc-people/people_results.json
+            out-full-dc-people/source-start.json
+            out-full-dc-people/source-bank.json
+            out-full-dc-people/people_*.ppm
+            out-full-dc-people/people_ram.bin
+            out-full-dc-people/route.txt
+            out-full-dc-people/route.json
+            out-full-dc-people/symbols.txt
+            out-full-dc-people/config.log
+            out-full-dc-people/build.log
+            out-full-dc-people/emulate.log
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: BORE2-Dreamcast-full-content-candidate

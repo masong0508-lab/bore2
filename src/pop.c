@@ -246,6 +246,12 @@ static int where_f(int p, int f, int *place) {   // (f: their household when the
 int pop_where(int p, int *place) { return where_f(p, -1, place); }
 int pop_want(int p) { int pl, w = pop_where(p, &pl); return w == AT_SLEEP ? 2 : w == AT_HOME ? 1 : 0; }
 int pop_count_where(int at) { int n = 0, pl; for (int p = 0; p < pop_nper; p++) if (!(pop_per[p].flags & PF_GONE) && pop_where(p, &pl) == at) n++; return n; }
+void pop_counts_where(int counts[5]) {
+    for (int at = 0; at < 5; at++) counts[at] = 0;
+    for (int p = 0; p < pop_nper; p++) if (!(pop_per[p].flags & PF_GONE)) {
+        int place; counts[pop_where(p, &place)]++;
+    }
+}
 
 static const char *job_title(int lot, int late) {
     switch (lot) {

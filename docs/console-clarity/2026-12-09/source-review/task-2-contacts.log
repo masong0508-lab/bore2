@@ -1,0 +1,3 @@
+$ cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_contacts_test.c -o /tmp/bore2-ds-modal-contacts
+$ /tmp/bore2-ds-modal-contacts
+DS contacts: identity, lookup, capacity, protection and daily phone calls passed

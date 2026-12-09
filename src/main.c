@@ -1764,27 +1764,46 @@ static void map_draw(void) {   // the state on a card: the map on the left (the 
 }
 
 // ---- SAN BOREAS: the people (every household, who they are, where they are right now) ----
-static int dir_sel, dir_fam = -1, dir_msel, dir_t, dir_counts[5];
-static void dir_open(void) { dir_fam = -1; dir_msel = 0; dir_t = 0; for (int i = 0; i < 5; i++) dir_counts[i] = pop_count_where(i); }
+enum { DIR_ROWS = 13 };
+static int dir_sel, dir_fam = -1, dir_msel, dir_t, dir_n, dir_counts[5];
+#ifdef NATIVE_PEOPLE_SMOKE
+static int native_people_rows;   // actual rows emitted by the native renderer this frame
+#endif
+static void dir_open(void) {
+    // The directory is modal: population and clock stay still until it closes.
+    // Snapshot the bounded household prefix and all five location totals once.
+    dir_n = 0; while (dir_n < pop_famcap && pop_fam[dir_n].n) dir_n++;
+    dir_sel = dir_n ? CLAMP(dir_sel, 0, dir_n - 1) : 0;
+    dir_fam = -1; dir_msel = 0; dir_t = 0;
+    pop_counts_where(dir_counts);
+}
 static void dir_update(void) {
     dir_t++;
-    int nf = 0; while (nf < pop_famcap && pop_fam[nf].n) nf++;
-    if (!nf) { if (PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) state = ST_LIFE; return; }
+    if (PRESSED(PAD_START)) { state = ST_LIFE; dir_fam = -1; return; }
+    if (dir_fam >= dir_n) dir_fam = -1;
+    if (PRESSED(PAD_CIRCLE)) {
+        if (dir_fam >= 0) dir_fam = -1; else state = sub_back;
+        return;
+    }
+    int nf = dir_n;
+    if (!nf) return;
+    dir_sel = CLAMP(dir_sel, 0, nf - 1);
     if (dir_fam < 0) {
         if (NAVP(PAD_UP)) dir_sel = (dir_sel + nf - 1) % nf;
         if (NAVP(PAD_DOWN)) dir_sel = (dir_sel + 1) % nf;
-        if (PRESSED(PAD_L1)) dir_sel = MAX(0, dir_sel - 15);
-        if (PRESSED(PAD_R1)) dir_sel = MIN(nf - 1, dir_sel + 15);
+        if (PRESSED(PAD_L1)) dir_sel = MAX(0, dir_sel - DIR_ROWS);
+        if (PRESSED(PAD_R1)) dir_sel = MIN(nf - 1, dir_sel + DIR_ROWS);
         if (PRESSED(PAD_L2)) dir_sel = MAX(0, dir_sel - 150);
         if (PRESSED(PAD_R2)) dir_sel = MIN(nf - 1, dir_sel + 150);
         if (PRESSED(PAD_CROSS)) { dir_fam = dir_sel; dir_msel = 0; }
-        if (PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) state = ST_LIFE;
         return;
     }
     const Fam *f = &pop_fam[dir_fam];
-    if (NAVP(PAD_UP)) dir_msel = (dir_msel + f->n - 1) % f->n;
-    if (NAVP(PAD_DOWN)) dir_msel = (dir_msel + 1) % f->n;
-    if (PRESSED(PAD_CIRCLE)) { dir_fam = -1; return; }
+    int members = MIN(f->n, 6);
+    if (!members) { dir_fam = -1; return; }
+    dir_msel = CLAMP(dir_msel, 0, members - 1);
+    if (NAVP(PAD_UP)) dir_msel = (dir_msel + members - 1) % members;
+    if (NAVP(PAD_DOWN)) dir_msel = (dir_msel + 1) % members;
     if (PRESSED(PAD_CROSS)) {                      // go and knock: a taxi to their front door
         if (!taxi_pay()) return;
         char sur[NAME_LEN], b[40]; pop_surname(dir_fam, sur); snprintf(b, sizeof b, "THE %sS' HOUSE", sur);
@@ -1798,9 +1817,9 @@ static void dir_draw(void) {
     gfx_set_clear(188, 204, 222);
     gfx_camera_update();
     ui_backdrop();
-    char b[64], sur[NAME_LEN], fn[NAME_LEN], addr[32];
-    int nf = 0; while (nf < pop_famcap && pop_fam[nf].n) nf++;
-    if (dir_fam < 0) {
+    char b[80], sur[NAME_LEN], fn[NAME_LEN], addr[32];
+    int nf = dir_n;
+    if (dir_fam < 0 || dir_fam >= nf) {
         int top = ui_window(4, 4, 312, 232, "THE PEOPLE OF SAN BOREAS", IC_PEOPLE);
         sprintf(b, "%d HOUSEHOLDS, %d PEOPLE", nf, dir_counts[0] + dir_counts[1] + dir_counts[2] + dir_counts[3] + dir_counts[4]); ui_text_box(12, top - 3, 296, 12, TX_LEFT | TX_MID, 1, b, UI_SOFT);
         {   // where everyone is now, as little coloured pills
@@ -1814,25 +1833,34 @@ static void dir_draw(void) {
             for (int k = 0; k < 5; k++) { if (words) sprintf(b, "%s %d", nm[k], dir_counts[at[k]]); else sprintf(b, "%d", dir_counts[at[k]]);
                 x += ui_badge_i(x, top + 9, ic[k], b, cc[k], UI_WHITE) + 4; }
         }
-        int ly = top + 25, rows = 13;
-        int first = CLAMP(dir_sel - 6, 0, MAX(0, nf - rows));
-        for (int k = 0; k < rows && first + k < nf; k++) {
+        int ly = top + 25;
+        int first = CLAMP(dir_sel - DIR_ROWS / 2, 0, MAX(0, nf - DIR_ROWS));
+        for (int k = 0; k < DIR_ROWS && first + k < nf; k++) {
+#ifdef NATIVE_PEOPLE_SMOKE
+            native_people_rows++;
+#endif
             int i = first + k, y = ly + k * 12, on = i == dir_sel; const Fam *f = &pop_fam[i];
             pop_surname(i, sur);
             const Settle *st = bm_set(f->set);
             if (on) { ui_round(10, y - 2, 290, 13, 4, UI_RGB(226, 242, 254), UI_HILITE, 0); gfx_rect(10, y, 2, 9, 38, 146, 222, 0); }
             sprintf(b, "THE %sS", sur); ui_fit_box(16, y - 2, 104, 13, TX_LEFT | TX_MID, b, on ? UI_BLUE2 : UI_INK);
-            ui_fit_box(124, y - 2, 92, 13, TX_LEFT | TX_MID, pop_kind_name(f->kind), UI_SOFT);
-            sprintf(b, "%d", pop_alive(i)); ui_text_box(200, y - 2, 28, 13, TX_RIGHT | TX_MID, 1, b, UI_INK);
+            ui_fit_box(124, y - 2, 88, 13, TX_LEFT | TX_MID, pop_kind_name(f->kind), UI_SOFT);
+            sprintf(b, "%d", pop_alive(i)); ui_fit_box(218, y - 2, 14, 13, TX_RIGHT | TX_MID, b, UI_INK);
             ui_fit_box(238, y - 2, 60, 13, TX_LEFT | TX_MID, st ? st->name : "?", UI_SOFT);
         }
-        ui_scrollbar(304, ly - 2, 13 * 12, first, rows, nf);
-        const Fam *f = &pop_fam[dir_sel]; const Settle *st = bm_set(f->set);
-        bm_street(f->set, f->bx, f->by, f->unit, addr);
+        ui_scrollbar(304, ly - 2, DIR_ROWS * 12, first, DIR_ROWS, nf);
         gfx_rect(10, 212, 300, 1, 200, 210, 222, 0);
+        if (!nf) {
+            ui_fit_box(16, ly + 45, 284, 24, TX_CENTER | TX_MID, "NO HOUSEHOLDS IN THIS WORLD", UI_SOFT);
+            ui_hints(302, 215, "O BACK|START CLOSE", 2);
+            return;
+        }
+        const Fam *f = &pop_fam[CLAMP(dir_sel, 0, nf - 1)]; const Settle *st = bm_set(f->set);
+        bm_street(f->set, f->bx, f->by, f->unit, addr);
         ui_icon(12, 215, IC_HOUSE, UI_BLUE);
-        sprintf(b, "%s, %s", addr, st ? st->name : ""); ui_fit_box(28, 214, 160, 14, TX_LEFT | TX_MID, b, UI_BLUE2);
-        ui_hints(302, 215, "X SEE THEM|O BACK", 2);
+        int hints = ui_hints(302, 215, "X SEE THEM|O BACK", 2);
+        snprintf(b, sizeof b, "%s, %s", addr, st ? st->name : "");
+        ui_fit_box(28, 214, 302 - hints - 6 - 28, 14, TX_LEFT | TX_MID, b, UI_BLUE2);
         return;
     }
     const Fam *f = &pop_fam[dir_fam]; const Settle *st = bm_set(f->set);
@@ -1840,26 +1868,31 @@ static void dir_draw(void) {
     sprintf(b, "THE %sS", sur);
     int top = ui_window(4, 4, 312, 232, b, IC_HOUSE);
     bm_street(f->set, f->bx, f->by, f->unit, addr);
-    sprintf(b, "%s - %s, %s", pop_kind_name(f->kind), addr, st ? st->name : ""); ui_fit_box(12, top - 3, 296, 12, TX_LEFT | TX_MID, b, UI_SOFT);
+    snprintf(b, sizeof b, "%s - %s, %s", pop_kind_name(f->kind), addr, st ? st->name : ""); ui_fit_box(12, top - 3, 296, 12, TX_LEFT | TX_MID, b, UI_SOFT);
     for (int k = 0; k < f->n && k < 6; k++) {
+#ifdef NATIVE_PEOPLE_SMOKE
+        native_people_rows++;
+#endif
         int p = f->first + k, y = top + 12 + k * 28, on = k == dir_msel;
         static const char *const ag[5] = { "BABY", "CHILD", "TEEN", "ADULT", "ELDER" };
         if (on) { ui_round(8, y - 3, 304, 27, 6, UI_RGB(226, 242, 254), UI_HILITE, 0); gfx_rect(8, y, 2, 20, 38, 146, 222, 0); }
         ui_icon_disc(22, y + 9, 18, IC_ARROW, on ? UI_BLUE : UI_RGB(150, 166, 186), UI_WHITE);
         pop_first(p, fn);
-        sprintf(b, "%s %s", fn, sur); ui_fit_box(36, y - 1, 150, 11, TX_LEFT | TX_MID, b, on ? UI_BLUE2 : UI_INK);
-        { Persona pe_; persona_of(pop_per[p].seed, pop_per[p].stage, &pe_); sprintf(b, "%s, %s", ag[pop_per[p].stage % 5], look_sign_name(pe_.sign)); } ui_text_box(160, y - 1, 140, 11, TX_RIGHT | TX_MID, 1, b, UI_SOFT);
+        { Persona pe_; persona_of(pop_per[p].seed, pop_per[p].stage, &pe_); sprintf(b, "%s, %s", ag[pop_per[p].stage % 5], look_sign_name(pe_.sign)); }
+        int aw = MIN(140, ui_tw(1, b));
+        ui_fit_box(36, y - 1, 300 - aw - 8 - 36, 11, TX_LEFT | TX_MID, fn, on ? UI_BLUE2 : UI_INK);
+        ui_fit_box(300 - aw, y - 1, aw, 11, TX_RIGHT | TX_MID, b, UI_SOFT);
         char jb[48], db[48]; pop_job_name(p, jb); pop_doing(p, db);
-        int dw = ui_tw(1, db);
-        if (36 + ui_tw(1, jb) + 8 > 300 - dw) { char *c = strchr(jb, ','); if (c) *c = 0; }   // (no room for both: the job without its place)
-        ui_text_box(36, y + 11, 200, 11, TX_LEFT | TX_MID, 1, jb, UI_RGB(26, 96, 160));
-        ui_text_box(160, y + 11, 140, 11, TX_RIGHT | TX_MID, 1, db, UI_RGB(40, 130, 60));
+        int dw = MIN(140, ui_tw(1, db)), jw = 264 - 8 - dw;
+        if (ui_tw(1, jb) > jw) { char *c = strchr(jb, ','); if (c) *c = 0; }   // keep the job title when its workplace will not fit
+        dw = MIN(dw, MAX(96, 264 - 8 - ui_tw(1, jb))); jw = 264 - 8 - dw;
+        ui_fit_box(36, y + 11, jw, 11, TX_LEFT | TX_MID, jb, UI_RGB(26, 96, 160));
+        ui_fit_box(300 - dw, y + 11, dw, 11, TX_RIGHT | TX_MID, db, UI_RGB(40, 130, 60));
     }
     gfx_rect(10, 212, 300, 1, 200, 210, 222, 0);
     ui_icon(12, 215, IC_CAR, UI_BLUE);
-    snprintf(b, sizeof b, "X TAXI TO THEIR HOUSE $%d", taxi_fare());
+    snprintf(b, sizeof b, "X TAXI $%d|O BACK|START CLOSE", taxi_fare());
     ui_hints(28, 215, b, 0);
-    ui_hints(302, 215, "O BACK", 2);
 }
 
 // ---- HOMES: the homes for sale near you (houses, cottages, two-storeys, empty lots) and the one you have ----
@@ -6009,6 +6042,10 @@ static void loading_draw(const char *what, int pct) {   // The Sims 4's way: a b
 }
 void loading(const char *what, int pct) { loading_draw(what, pct); gfx_flip(); DrawSync(0); }
 
+#ifdef NATIVE_PEOPLE_SMOKE
+#include "../test/native_people_fixture.h"
+#endif
+
 // ---- start-up: the loading screen, plus a small trace of the stages (the last one printed is where a hang would be) ----
 extern char _end[];
 #define BOOT_KEEP 32
@@ -6115,6 +6152,9 @@ int main(void) {
 #endif
 #ifdef NATIVE_TAXI_SMOKE
         native_taxi_prepare();
+#endif
+#ifdef NATIVE_PEOPLE_SMOKE
+        native_people_prepare(); native_people_rows = 0;
 #endif
 #ifdef AUTO_ISLE
         isle_tick();
@@ -6232,7 +6272,7 @@ int main(void) {
                 map_update();
 #endif
                 map_draw(); break;
-            case ST_DIR: dir_update(); dir_draw(); break;
+            case ST_DIR: dir_update(); if (state == ST_DIR) dir_draw(); else if (state == ST_PHONE) phone_draw(); else if (state == ST_PAUSE) pause_draw(); else life_draw(); break;
             case ST_OPTS: opts_update(); if (state == ST_RTSET) ovl->draw(); else opts_draw(); break;
             case ST_RTSET: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw();
                              else { ovl = 0; ovl_leave(); if (!sim_rt) { opt[O_REALTIME] = 0; opts_apply(); } state = rts_back; if (state == ST_OPTS) opts_draw(); else life_draw(); } break; }
@@ -6262,6 +6302,9 @@ int main(void) {
             case ST_REALM: case ST_ARCADE: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev, ag_; const char *cf_; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else if (state == ST_ARCADE && (cf_ = arcade_chain(&ag_)) && (ovl = ovl_load(cf_))) ovl->open(ag_); else { ovl = 0; ovl_leave(); state = ST_LIFE; life_draw(); } break; }   // (the arcade: the floor and the games are two files; one ends and asks for the other)
             case ST_WMAKE: wm_update(); if (state == ST_WMAKE) wm_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_NAME) name_draw(); else life_draw(); break;
         }
+#ifdef NATIVE_PEOPLE_SMOKE
+        native_people_capture(st0_);
+#endif
         {   // the menus' sounds, the same everywhere: a tick for a move, a chirp for a page opening, a click for X, a lower one for O
             static const unsigned long long MENUS = (1ull << ST_PAUSE) | (1ull << ST_PHONE) | (1ull << ST_TRAVEL) | (1ull << ST_JUKEBOX) | (1ull << ST_SLOTS) | (1ull << ST_DIR) | (1ull << ST_JOBS) | (1ull << ST_HOMES)
                 | (1ull << ST_HELP) | (1ull << ST_PANEL) | (1ull << ST_CRAFT) | (1ull << ST_MAP) | (1ull << ST_STORY) | (1ull << ST_SWITCH) | (1ull << ST_CONFIRM);

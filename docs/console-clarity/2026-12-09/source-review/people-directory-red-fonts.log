@@ -1,0 +1,32 @@
+PS1 FAIL: remembered selection must clamp after a smaller population is loaded (line 114)
+PS1 selection clamping FAIL
+PS1 FAIL: R1 must move one visible 13-row page (line 121)
+PS1 13-row pages and 150-row jumps FAIL
+PS1 FAIL: Circle/B in list must return to its caller (line 137)
+PS1 Circle/B and Start at both levels FAIL
+PS1 FAIL: empty directory must reset selection (line 147)
+PS1 zero households and controls FAIL
+PS1 zero-household render FAIL (unsafe memory access / signal)
+PS1 FAIL: exit frame must not redraw the stale People card (line 164)
+PS1 production render-after-exit dispatch FAIL
+PS1 FAIL: opening totals must evaluate exactly one schedule per live person (line 177)
+PS1 one-pass opening totals FAIL
+PS1 look=0 detail glyph bounds [160,55)-[350,67) for 'AT WORK: STAR HARBOUR SPACE CENTRE' leave safe card
+PS1 real-font glyph bounds FAIL
+PS1 taxi fare and destination PASS
+Dreamcast FAIL: remembered selection must clamp after a smaller population is loaded (line 114)
+Dreamcast selection clamping FAIL
+Dreamcast FAIL: R1 must move one visible 13-row page (line 121)
+Dreamcast 13-row pages and 150-row jumps FAIL
+Dreamcast FAIL: Circle/B in list must return to its caller (line 137)
+Dreamcast Circle/B and Start at both levels FAIL
+Dreamcast FAIL: empty directory must reset selection (line 147)
+Dreamcast zero households and controls FAIL
+Dreamcast zero-household render FAIL (unsafe memory access / signal)
+Dreamcast FAIL: exit frame must not redraw the stale People card (line 164)
+Dreamcast production render-after-exit dispatch FAIL
+Dreamcast FAIL: opening totals must evaluate exactly one schedule per live person (line 177)
+Dreamcast one-pass opening totals FAIL
+Dreamcast look=0 detail glyph bounds [160,55)-[350,67) for 'AT WORK: STAR HARBOUR SPACE CENTRE' leave safe card
+Dreamcast real-font glyph bounds FAIL
+Dreamcast taxi fare and destination PASS

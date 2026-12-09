@@ -1,7 +1,7 @@
 // pack_ui: THE PACK PAGES, an overlay (PKINFO.OVL, part of the base game: it is not a pack). Two ways in:
 //   X on a card of the EXPANSIONS shelf: that pack's page. A pack on the disc shows what it holds, how to open it in a life and its five GOALS; a pack
-//   that is not on the disc says NOT ADDED and which .ppf puts it on; a pack still to come says COMING SOON, what it will add, and what is already kept for
-//   it (a disc slot, eight bytes of the save, item codes), so that nothing it needs will break a save or another pack when it arrives.
+//   that is not on the disc says NOT ADDED and which .ppf puts it on; a planned pack explains its intended gameplay and that it is not playable yet.
+//   Reserved disc slots and item codes remain developer metadata in the card table; they do not belong in the player-facing page.
 //   R1 on the phone's GOALS screen (in a life): PACK GOALS, a list of the twelve packs with their goals. X on one opens its page, and there X claims
 //   every goal that is done: a cash reward each, and PACK MASTER when all five are claimed. What is claimed is kept in pk_ext (sim.h), so the save has it.
 // The goals read what the packs already keep (sim.h, pk_data, the band, the farm ...), so they tick by themselves as the pack is played.
@@ -156,7 +156,7 @@ static void list_draw(void) {
     ui_hints(160, 220, "X OPEN A PACK|UP DOWN CHOOSE|O BACK", 1);
 }
 static void page_draw(void) {
-    const Card *c = &C[card]; char b[64]; int top = ui_window_s(6, 6, 308, 228, c->kind == K_SOON ? "COMING SOON" : "PACK PAGE");
+    const Card *c = &C[card]; char b[64]; int top = ui_window_s(6, 6, 308, 228, c->kind == K_SOON ? "PLANNED PACK" : "PACK PAGE");
     int pk = c->pk, state = pack_card_status(c->kind, c->pk, have);
     int ok = state == CARD_INSTALLED, soon = state == CARD_COMING, base = state == CARD_BASE;
     u32 dc = ok ? UI_RGB(255, 204, 70) : soon ? UI_RGB(206, 214, 228) : UI_LINE;
@@ -164,7 +164,7 @@ static void page_draw(void) {
     ui_text(62, top + 3, 2, c->nm, UI_INK);
     if (ok) ui_badge_i(62, top + 22, IC_TICK, "ON THIS DISC", UI_GOODT, UI_WHITE);
     else if (base) ui_badge_i(62, top + 22, IC_TICK, "BASE GAME", UI_GOODT, UI_WHITE);
-    else if (soon) ui_badge_i(62, top + 22, IC_LOCK, "COMING SOON", UI_AMBER, UI_INK);
+    else if (soon) ui_badge_i(62, top + 22, IC_LOCK, "PLANNED", UI_AMBER, UI_INK);
     else if (state == CARD_CHECKING) ui_badge_i(62, top + 22, IC_LOCK, "LOOKING AT THE DISC", UI_SOFT, UI_WHITE);
     else ui_badge_i(62, top + 22, IC_LOCK, "NOT ADDED", UI_BADT, UI_WHITE);
     int y = top + 46; y += ui_wrap(14, y, 292, 4, c->what, UI_INK) * 10 + 4;
@@ -173,12 +173,10 @@ static void page_draw(void) {
         ui_wrap(14, y + 20, 292, 4, "THIS IS PART OF THE BASE GAME. THERE IS NO EXTRA PATCH OR SAVE ADD-ON TO INSTALL.", UI_SOFT);
         ui_hints(160, 220, "O BACK", 1); return;
     }
-    if (soon) {   // what is kept for it
-        ui_section(14, y + 2, 292, "KEPT FOR IT");
-        ui_text(14, y + 18, 1, "A SLOT ON THE DISC:", UI_SOFT); ui_text(130, y + 18, 1, c->slot, UI_INK);
-        sprintf(b, "PK%d: 8 BYTES", pk); ui_text(14, y + 30, 1, "ROOM IN YOUR SAVE:", UI_SOFT); ui_text(130, y + 30, 1, b, UI_INK);
-        ui_text(14, y + 42, 1, "ITEM CODES:", UI_SOFT); ui_text(130, y + 42, 1, c->item, UI_INK);
-        ui_wrap(14, y + 58, 292, 3, "OLD SAVES LOAD AS THEY ARE AND NOTHING CHANGES IN THE GAME UNTIL IT COMES. WHEN IT DOES, IT IS A PATCH ON THE BASE DISC LIKE THE OTHER PACKS.", UI_SOFT);
+    if (soon) {
+        ui_section(14, y + 2, 292, "NOT PLAYABLE YET");
+        ui_wrap(14, y + 20, 292, 3, "THIS IS A PREVIEW OF A PLANNED PACK. ITS ACTIVITIES ARE NOT AVAILABLE IN THIS BUILD.", UI_SOFT);
+        ui_wrap(14, y + 58, 292, 3, "BACK RETURNS TO THE EXPANSIONS SHELF. CHOOSE A PACK MARKED ON THIS DISC OR BASE GAME TO SEE WHAT YOU CAN PLAY NOW.", UI_SOFT);
         ui_hints(160, 220, "O BACK", 1); return; }
     if (c->how[0]) { ui_text(14, y, 1, "OPEN IT:", UI_BLUE2); ui_wrap(64, y, 242, 1, c->how, UI_INK); y += 14; }
     if (!ok) { snprintf(b, sizeof b, "PATCH BORE2-%s.PPF ON TO ADD IT", PPPF[pk]); ui_wrap(14, y + 4, 292, 3, state == CARD_CHECKING ? "ONE MOMENT..." : b, UI_BADT);
