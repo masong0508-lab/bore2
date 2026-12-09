@@ -1,0 +1,14 @@
+{
+  "NATIVE_RELEASE_AUDIT.md": "68ce5e9417e4c8e4d3540eb1a8b004fa6e8547ce7ce283d21707ee16daee48f2",
+  "NATIVE_RELEASE_AUDIT.json": "0e32ac901eb45dedd0c37ba3922d70c238944150b2934bc780d95ecf4cb4e204",
+  "reference-integrity.json": "e55d1eaefb8bd8c53944510f50a667a9fba6822bd42cb7f8e91985315cc04eee",
+  "audit_people.py": "9146e19a74dcd4eae491673d43cbb4d611f318d129b1433c7915cdd109570801",
+  "people/16346796927/audit.json": "46cbf4a98697da6aba19f77d6f70a1296729045eb37059db84db8c15187a3f87",
+  "people/16347263013/audit.json": "e0e3fd04e77ca4d75a5b81caf978da27aea75f6a9273e8d93b5527edad013faa",
+  "people/16347528042/audit.json": "dca339767969554e9adebe0e022289abeef848d4d82aecbef9020868fb23bc2b",
+  "people/16347640309/audit.json": "8d7c5bdae0dbe119778b9b8bc961786b1234919192edcc7eb661e7896cc9f827",
+  "ds/DS_NATIVE_AUDIT.md": "d569d709189f02472d587b51800bee1128f5cd12da72bcddaf8d92871907346a",
+  "ds/normal-audit.json": "f8d72ba224f9ec74e06cd179aa6625a830bd65b2f561e2bc832d8fc144e652cd",
+  "ds/candidate-audit.json": "e2e9b64e036f80793d7a09d2d440eb6288a675125aded28e8a3896042dd3155d",
+  "ds/audit-deliverables-sha256.json": "9e65824a8786201c9251c62b848cf78e960da42a27c356c2bae0cc21be2c7ee5"
+}

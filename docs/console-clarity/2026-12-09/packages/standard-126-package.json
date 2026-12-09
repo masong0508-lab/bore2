@@ -1,0 +1,12 @@
+{
+  "variant": "standard-126",
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "file": "BORE2-Console-Ports-2026-12-09-079e77f.zip",
+  "bytes": 58480562,
+  "sha256": "9f2c7e3bdd8974a1f1dad1148832144358c623fe95d37b715a17f960ea91510d",
+  "manifest_sha256": "35609e1ce2815093f541d607ddc8f8d90831a923cf65b935f4358467de4fa40f",
+  "playable_files": 6,
+  "required_workflows": 6,
+  "successful_jobs": 8,
+  "status": "PASS"
+}

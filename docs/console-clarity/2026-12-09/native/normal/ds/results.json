@@ -1,0 +1,379 @@
+{
+  "passed": true,
+  "method": "standard release ROM; native button/stylus script; no POKE or game test hook",
+  "commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "rom_sha256": "748a6bbe307fc43b6e73bbb06c9b834efcd34423ef5995f6e46f6d10db89532c",
+  "bank_tracks": 126,
+  "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+  "checks": [
+    {
+      "check": "exact screenshot telemetry is present",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "entered Live with selected camera tool and fixed free camera",
+      "passed": true
+    },
+    {
+      "check": "selected soundtrack is initialized in the running ROM",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 530",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 530",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 530",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 570",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 570",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 570",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 630",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 630",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 630",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 690",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 690",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 690",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 750",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 750",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 750",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 810",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 810",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 810",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 870",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 870",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 870",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 930",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 930",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 930",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 990",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 990",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 990",
+      "passed": true
+    },
+    {
+      "check": "Menu owns frame 1050",
+      "passed": true
+    },
+    {
+      "check": "camera values/preferences unchanged at Menu frame 1050",
+      "passed": true
+    },
+    {
+      "check": "drag suspended at Menu frame 1050",
+      "passed": true
+    },
+    {
+      "check": "camera-enabled Menu tap opens Job",
+      "passed": true
+    },
+    {
+      "check": "Job keeps camera values and preferences",
+      "passed": true
+    },
+    {
+      "check": "Back closes Job without resuming held touch",
+      "passed": true
+    },
+    {
+      "check": "fresh drag restores live orbit and tilt",
+      "passed": true
+    },
+    {
+      "check": "live X zoom is restored",
+      "passed": true
+    },
+    {
+      "check": "visible Menu touch works with camera tool selected",
+      "passed": true
+    },
+    {
+      "check": "Start closes Menu without resuming held touch",
+      "passed": true
+    },
+    {
+      "check": "fresh drag still works after Start close",
+      "passed": true
+    },
+    {
+      "check": "camera preference and live mode survive the full replay",
+      "passed": true
+    },
+    {
+      "check": "simulation time advances while Menu owns input",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 450",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 530",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 570",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 630",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 690",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 750",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 810",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 870",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 930",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 990",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1050",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1110",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1200",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1290",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1350",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1410",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1500",
+      "passed": true
+    },
+    {
+      "check": "native screenshot 1590",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 450",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1050",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1110",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1200",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1290",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1410",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1500",
+      "passed": true
+    },
+    {
+      "check": "symbol-decoded RAM agrees at 1590",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "ppm": "modal_450.ppm",
+      "png": "modal_450.png",
+      "sha256": "0cbf6655d78a16dc695a07267e5bf054c41b720fab3663fc128408a8d71a7b15"
+    },
+    {
+      "ppm": "modal_530.ppm",
+      "png": "modal_530.png",
+      "sha256": "4c9e06cb4926b4127cfb61da2ddcba22bc2c565754ff4df210ccceb6896b1bc7"
+    },
+    {
+      "ppm": "modal_570.ppm",
+      "png": "modal_570.png",
+      "sha256": "1e43446d060c31aa8cac95e106477d7c00bda01d52eb1c3d98f518718fba1452"
+    },
+    {
+      "ppm": "modal_630.ppm",
+      "png": "modal_630.png",
+      "sha256": "3c04718609450f66e88d236c8aafa5a32b76dd5d5bd88a7fb3c860b77acca554"
+    },
+    {
+      "ppm": "modal_690.ppm",
+      "png": "modal_690.png",
+      "sha256": "3dab4aab925e56cb2bed9b56c57ab13f9e0892f13de1b3165b6c4d54d7c9fac0"
+    },
+    {
+      "ppm": "modal_750.ppm",
+      "png": "modal_750.png",
+      "sha256": "91e55fe2e94bf3f2671a16fa5646f2501dde177ad2c012800bc432472539ba9c"
+    },
+    {
+      "ppm": "modal_810.ppm",
+      "png": "modal_810.png",
+      "sha256": "8b5cb89fcdf584d7b2fa975d6e664dd875548e3f01c78cfe2b8600596f1c7b61"
+    },
+    {
+      "ppm": "modal_870.ppm",
+      "png": "modal_870.png",
+      "sha256": "1f1ce09db3dc95538fb3b0ee8ec6e2aa0010a6fffed9699b19558950becd6387"
+    },
+    {
+      "ppm": "modal_930.ppm",
+      "png": "modal_930.png",
+      "sha256": "821392ccdbd16dc106c45bb1e0e94f0ef480c56bce18cd78b786b7c395b25b31"
+    },
+    {
+      "ppm": "modal_990.ppm",
+      "png": "modal_990.png",
+      "sha256": "4e4f9d775fd91ce6d262565d3a8df97fc6d957b02d5b4cf9ba1dd6ddb6ab0662"
+    },
+    {
+      "ppm": "modal_1050.ppm",
+      "png": "modal_1050.png",
+      "sha256": "38fbe8bb2b7dc3d8f6cf36918a17b6b5d81f87380f6b79ad13892aa1b5c8c0ea"
+    },
+    {
+      "ppm": "modal_1110.ppm",
+      "png": "modal_1110.png",
+      "sha256": "02dc71caded9ae9173a4094650f9b0593ed10ce9d18fb4d8e90c7368413568ca"
+    },
+    {
+      "ppm": "modal_1200.ppm",
+      "png": "modal_1200.png",
+      "sha256": "78f026710d60ad8df71250caa45ebb26edb0651f8d74b5f99948c9bfd39c7f59"
+    },
+    {
+      "ppm": "modal_1290.ppm",
+      "png": "modal_1290.png",
+      "sha256": "55fa9900a8dd8036cbb98c3711b4d7a1ae5a63f3a9f6bfdfe2a76ec74a82ee7d"
+    },
+    {
+      "ppm": "modal_1350.ppm",
+      "png": "modal_1350.png",
+      "sha256": "58863bf8da26775a9eb1d383089debaabacc6e98e73146accc6e1a8427dd256f"
+    },
+    {
+      "ppm": "modal_1410.ppm",
+      "png": "modal_1410.png",
+      "sha256": "8bf14ca457415151ff6879633b57da9f96a614763d2fc9a5ee9c6ed36edaac37"
+    },
+    {
+      "ppm": "modal_1500.ppm",
+      "png": "modal_1500.png",
+      "sha256": "bfe99159a33b6ce908df649b4ee66fc7082e49f6753984cfc5e7ffa1c60ca904"
+    },
+    {
+      "ppm": "modal_1590.ppm",
+      "png": "modal_1590.png",
+      "sha256": "5ea55fa361934de69a8bc47f41fb917be9cb6ccfc00d4412f7f1fd32ec202d52"
+    }
+  ]
+}

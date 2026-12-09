@@ -1,0 +1,107 @@
+{
+  "result": "PASS",
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "source_tree": "b1fa03854023f05784e248503916db9a28669e9f",
+  "artifact_id": 16346796927,
+  "artifact_name": "bore2_ps1_people_native",
+  "workflow_run_id": 48429930463,
+  "port": "ps1",
+  "song_count": 126,
+  "archive_sha256": "d6dc0663f652df24e779cc6c522467b243d1f07ab0e4d3cbce2650ff94ce2894",
+  "receipt_sha256": "4ea3fcb1b45c0c8fb6ad343cc1634a764fb404961ca9d9a68c81d80f452ad6b1",
+  "receipt_and_extraction_members_verified": 22,
+  "originals_unchanged_after_rerun": true,
+  "published_source_hashes_verified": 213,
+  "source_start_bank_hashes_equal": true,
+  "verifier_git_blob_sha256": "b1382b8ca4d3b6af1dab607aaf50a962c34ffd90b605565f8a3001c18bb63ef2",
+  "published_verifier_exit_code": 0,
+  "regenerated_report_byte_identical": true,
+  "report_sha256": "4d5981ce8863e99022615a790f161f36eb66cb7655f76f231963b8d2d96d8733",
+  "route_regeneration_byte_identical": true,
+  "trace_rows": 16,
+  "fixture_entry": [
+    182,
+    874,
+    720,
+    0
+  ],
+  "ram_bytes": 2097152,
+  "ram_sha256": "463b17f8c67d205b5130e2a70787c2e186cab8789fe7da8a663990cecbe81f42",
+  "screenshots_revalidated": 11,
+  "capture_schedule": [
+    {
+      "label": "initial_list",
+      "scheduled": 2940,
+      "emulator_frame": 2974
+    },
+    {
+      "label": "detail_first",
+      "scheduled": 3070,
+      "emulator_frame": 3104
+    },
+    {
+      "label": "detail_sixth",
+      "scheduled": 3210,
+      "emulator_frame": 3244
+    },
+    {
+      "label": "detail_back_to_list",
+      "scheduled": 3490,
+      "emulator_frame": 3524
+    },
+    {
+      "label": "one_page_forward",
+      "scheduled": 3630,
+      "emulator_frame": 3664
+    },
+    {
+      "label": "large_jump_forward",
+      "scheduled": 3910,
+      "emulator_frame": 3944
+    },
+    {
+      "label": "list_back_to_phone",
+      "scheduled": 4190,
+      "emulator_frame": 4224
+    },
+    {
+      "label": "detail_reopened",
+      "scheduled": 4470,
+      "emulator_frame": 4504
+    },
+    {
+      "label": "detail_start_to_life",
+      "scheduled": 4610,
+      "emulator_frame": 4644
+    },
+    {
+      "label": "list_reopened",
+      "scheduled": 4890,
+      "emulator_frame": 4924
+    },
+    {
+      "label": "list_start_to_life",
+      "scheduled": 5030,
+      "emulator_frame": 5064
+    }
+  ],
+  "stock_ps1_free_bytes": 17028,
+  "stock_ps1_required_free_bytes": 16384,
+  "independent_bank_reference": {
+    "source": "ci/extracted/16347497304-bore2_disc/bore2.bin:SONGS.BIN",
+    "raw_disc_sha256": "3e9c1e6bbce8b4ae40da2425ee754b16e71fd8d7d938cc06c3604309a767ac15",
+    "bank_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+    "bank_bytes": 22736896,
+    "catalog_count": null,
+    "note": "Baseline bank independently extracted from the collected normal release raw disc."
+  },
+  "selected_soundtrack_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+  "selected_catalog_sha256": "bb19c23b29601080e4316442cf9b3fff6ef7dc8be6e7e49b296132d2bf24981e",
+  "instrumented_image_hashes_recorded_by_ci": {
+    "rom/bore2.bin": "669893a1a2b184af7c205442bda19ba16d417c383a235b5a75acafb1425b21b8",
+    "rom/bore2.cue": "bdf5e724301fd8b3e379a7b1e103d4ba605f4585079e4a62b24ace8b8d303e85",
+    "rom/bore2.elf": "b94e8b0068e939f8cd5735d4fa00e139dc16c722cad8d3f511c1c2c7c220fa62"
+  },
+  "instrumented_images_exported_in_artifact": false,
+  "scope": "Native RAM/capture evidence independently revalidated with exact published verifier. People runs use test-instrumented images, not delivered release images. Instrumented image binary hashes are CI records; their unexported image files cannot be independently rehashed here. No physical-console or FPS conclusion."
+}

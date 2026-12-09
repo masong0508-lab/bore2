@@ -1,0 +1,150 @@
+{
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "source_tree": "b1fa03854023f05784e248503916db9a28669e9f",
+  "variant": "standard-126",
+  "soundtrack_tracks": 126,
+  "files": [
+    {
+      "path": "PS1/BORE2-full.chd",
+      "bytes": 25090892,
+      "sha256": "57b14e3b8a9fc80ace029f5f85ba37ee7cea5de0f14246fef6797a7d057ec9f7",
+      "source_artifact_id": 16347177882,
+      "source_artifact_name": "BORE2_release",
+      "source_member": "BORE2-full.chd",
+      "workflow_run_id": 48429930463,
+      "source_archive_sha256": "bc451a27c8d5b273e33dfadcf4a4a117db733235470c501bde6743431c40b505"
+    },
+    {
+      "path": "DS/BORE2-DS-079e77f.nds",
+      "bytes": 22542848,
+      "sha256": "748a6bbe307fc43b6e73bbb06c9b834efcd34423ef5995f6e46f6d10db89532c",
+      "source_artifact_id": 16346507444,
+      "source_artifact_name": "bore2_dsi_rom",
+      "source_member": "bore2_dsi_079e77f.nds",
+      "workflow_run_id": 48429930665,
+      "source_archive_sha256": "2fa6592a6928718153a8e7417172145a09018cf30c95bcc586d9027be9ee7f94"
+    },
+    {
+      "path": "Dreamcast/bore2_dc.gdi",
+      "bytes": 83,
+      "sha256": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+      "source_artifact_id": 16348470047,
+      "source_artifact_name": "bore2_dc_disc",
+      "source_member": "bore2_dc.gdi",
+      "workflow_run_id": 48429930532,
+      "source_archive_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f"
+    },
+    {
+      "path": "Dreamcast/track01.bin",
+      "bytes": 614400,
+      "sha256": "5d391b50753a84a3dd4760e885805e2532116eb50afc508d5935224cc837a53a",
+      "source_artifact_id": 16348470047,
+      "source_artifact_name": "bore2_dc_disc",
+      "source_member": "track01.bin",
+      "workflow_run_id": 48429930532,
+      "source_archive_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f"
+    },
+    {
+      "path": "Dreamcast/track02.raw",
+      "bytes": 705600,
+      "sha256": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+      "source_artifact_id": 16348470047,
+      "source_artifact_name": "bore2_dc_disc",
+      "source_member": "track02.raw",
+      "workflow_run_id": 48429930532,
+      "source_archive_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f"
+    },
+    {
+      "path": "Dreamcast/track03.bin",
+      "bytes": 27846656,
+      "sha256": "13668747821f9295fd8f2a22391acb2dd6c52bcd338838b3fe6fbf4885c93d2c",
+      "source_artifact_id": 16348470047,
+      "source_artifact_name": "bore2_dc_disc",
+      "source_member": "track03.bin",
+      "workflow_run_id": 48429930532,
+      "source_archive_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f"
+    }
+  ],
+  "ds_release_rom_matches_native_replay": true,
+  "dreamcast_all_referenced_tracks_present": true,
+  "dreamcast_packaged_soundtrack_verified": true,
+  "normal_ps1_audit": "https://github.com/masong0508-lab/bore2/blob/main/docs/console-clarity/2026-12-09/normal-ps1-audit.json",
+  "release_note": "https://github.com/masong0508-lab/bore2/blob/main/docs/CONSOLE_CLARITY_2026-12-09.md",
+  "full_workflow_acceptance": "PASS: all six required normal workflows and eight jobs",
+  "verification_jobs": [
+    {
+      "run_id": 48429930463,
+      "workflow": ".github/workflows/build.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_id": 148753484755,
+      "job_name": "disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930463,
+      "workflow": ".github/workflows/build.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_id": 148753485174,
+      "job_name": "Generated-world map/lot coherence",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930463,
+      "workflow": ".github/workflows/build.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_id": 148754400272,
+      "job_name": "Stock PS1 People directory controls and layout",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930665,
+      "workflow": ".github/workflows/build-ds.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930665",
+      "job_id": 148753485168,
+      "job_name": "rom",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930532,
+      "workflow": ".github/workflows/build-dreamcast.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930532",
+      "job_id": 148753483831,
+      "job_name": "disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930551,
+      "workflow": ".github/workflows/ps1-camera-visual-qa.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930551",
+      "job_id": 148753485820,
+      "job_name": "ps1-camera",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930614,
+      "workflow": ".github/workflows/ps1-stream-motion-qa.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930614",
+      "job_id": 148753485279,
+      "job_name": "stock-city",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930528,
+      "workflow": ".github/workflows/ps1-save-compat-qa.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930528",
+      "job_id": 148753484847,
+      "job_name": "historical-cards",
+      "conclusion": "success",
+      "attempt": 1
+    }
+  ],
+  "scope": "Normal 126-track console package. The 127-track candidate is a separate download and verification selection.",
+  "readme_sha256": "ee753eb09bc82f13c3c192ce192f8a8bd8c7be0128e4c3b81f79d466475af00f"
+}

@@ -1,0 +1,302 @@
+[
+  {
+    "artifact_id": 16345198849,
+    "artifact_name": "bore2_ps1_historical_memory_cards",
+    "workflow_run_id": 48429930528,
+    "receipt_path": "receipts/16345198849.json",
+    "metadata_path": "artifact-metadata/16345198849.json",
+    "upload_proof": {
+      "job_id": 148753484847,
+      "artifact_name": "bore2_ps1_historical_memory_cards",
+      "artifact_sha256": "b66842c34be918f2a5c97cd271b575f4ace3241aa4ceeaf520eff03c7ed3e25d",
+      "log_path": "logs/148753484847.log",
+      "line": 291,
+      "log_sha256": "9c542c3c441a28658310dc480e729f623a69a88be08c3250bfeb216029ba7af2"
+    }
+  },
+  {
+    "artifact_id": 16345408618,
+    "artifact_name": "bore2_ds_full_bank_outing_native",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16345408618.json",
+    "metadata_path": "artifact-metadata/16345408618.json",
+    "upload_proof": {
+      "job_id": 148754749467,
+      "artifact_name": "bore2_ds_full_bank_outing_native",
+      "artifact_sha256": "1c4776adce598ded36e0bed044a814340d17fcfc1e068046c759071ef518726a",
+      "log_path": "logs/148754749467.log",
+      "line": 1609,
+      "log_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+    }
+  },
+  {
+    "artifact_id": 16345623359,
+    "artifact_name": "bore2_ds_full_bank_modal_input_native",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16345623359.json",
+    "metadata_path": "artifact-metadata/16345623359.json",
+    "upload_proof": {
+      "job_id": 148754749467,
+      "artifact_name": "bore2_ds_full_bank_modal_input_native",
+      "artifact_sha256": "dbea4cd57bce2a0227f428a59ff0dbd7db84cedd035d725089124477eb3ecdcf",
+      "log_path": "logs/148754749467.log",
+      "line": 1571,
+      "log_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+    }
+  },
+  {
+    "artifact_id": 16345973788,
+    "artifact_name": "bore2_ds_modal_input_native",
+    "workflow_run_id": 48429930665,
+    "receipt_path": "receipts/16345973788.json",
+    "metadata_path": "artifact-metadata/16345973788.json",
+    "upload_proof": {
+      "job_id": 148753485168,
+      "artifact_name": "bore2_ds_modal_input_native",
+      "artifact_sha256": "04f42e3f975c8ccfb82148af03ff5be53a6ca60f58bb40f3d133cc85b644c3ef",
+      "log_path": "logs/148753485168.log",
+      "line": 1813,
+      "log_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+    }
+  },
+  {
+    "artifact_id": 16346283376,
+    "artifact_name": "memreport",
+    "workflow_run_id": 48429930463,
+    "receipt_path": "receipts/16346283376.json",
+    "metadata_path": "artifact-metadata/16346283376.json",
+    "upload_proof": {
+      "job_id": 148753484755,
+      "artifact_name": "memreport",
+      "artifact_sha256": "1c8cb4d3abea768cba07940898503ff8fc458a8242fa90e82af1214b306681d9",
+      "log_path": "logs/148753484755.log",
+      "line": 679,
+      "log_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+    }
+  },
+  {
+    "artifact_id": 16346457104,
+    "artifact_name": "world-coherence-audit",
+    "workflow_run_id": 48429930463,
+    "receipt_path": "receipts/16346457104.json",
+    "metadata_path": "artifact-metadata/16346457104.json",
+    "upload_proof": {
+      "job_id": 148753485174,
+      "artifact_name": "world-coherence-audit",
+      "artifact_sha256": "7a8b180494f8b2969cd8aac5f011aac1f643b11fc717f20b15e662527ccac65a",
+      "log_path": "logs/148753485174.log",
+      "line": 2064,
+      "log_sha256": "6f55d5e422f9d3fc39d81befe1ac8e165c0c4cdd545f9cf8d17f991592c978e9"
+    }
+  },
+  {
+    "artifact_id": 16346507444,
+    "artifact_name": "bore2_dsi_rom",
+    "workflow_run_id": 48429930665,
+    "receipt_path": "receipts/16346507444.json",
+    "metadata_path": "artifact-metadata/16346507444.json",
+    "upload_proof": {
+      "job_id": 148753485168,
+      "artifact_name": "bore2_dsi_rom",
+      "artifact_sha256": "2fa6592a6928718153a8e7417172145a09018cf30c95bcc586d9027be9ee7f94",
+      "log_path": "logs/148753485168.log",
+      "line": 4918,
+      "log_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+    }
+  },
+  {
+    "artifact_id": 16346796927,
+    "artifact_name": "bore2_ps1_people_native",
+    "workflow_run_id": 48429930463,
+    "receipt_path": "receipts/16346796927.json",
+    "metadata_path": "artifact-metadata/16346796927.json",
+    "upload_proof": {
+      "job_id": 148754400272,
+      "artifact_name": "bore2_ps1_people_native",
+      "artifact_sha256": "d6dc0663f652df24e779cc6c522467b243d1f07ab0e4d3cbce2650ff94ce2894",
+      "log_path": "logs/148754400272.log",
+      "line": 290,
+      "log_sha256": "03f87caae9cff3810487aae1190690137d6cc3bfa8cea074b1a05a822bcf78d8"
+    }
+  },
+  {
+    "artifact_id": 16346822043,
+    "artifact_name": "BORE2-PS1-full-content-unverified-candidate",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16346822043.json",
+    "metadata_path": "artifact-metadata/16346822043.json",
+    "upload_proof": {
+      "job_id": 148754749606,
+      "artifact_name": "BORE2-PS1-full-content-unverified-candidate",
+      "artifact_sha256": "be331abf331b75bc20856c603317cccb084b79865f245aae9600401ed770db10",
+      "log_path": "logs/148754749606.log",
+      "line": 629,
+      "log_sha256": "63d476b3c6cbac5187c941d33e282beb158c2bee5bbf6136e10ee2bf926dc45c"
+    }
+  },
+  {
+    "artifact_id": 16346992188,
+    "artifact_name": "BORE2-Dreamcast-full-content-candidate",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16346992188.json",
+    "metadata_path": "artifact-metadata/16346992188.json",
+    "upload_proof": {
+      "job_id": 148754749501,
+      "artifact_name": "BORE2-Dreamcast-full-content-candidate",
+      "artifact_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da",
+      "log_path": "logs/148754749501.log",
+      "line": 1784,
+      "log_sha256": "2888cf2aa6914e60a7b06a094d36194fa4531c9aa4fb89004b21f591b2d87624"
+    }
+  },
+  {
+    "artifact_id": 16347073009,
+    "artifact_name": "full-content-127-bank-candidate",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16347073009.json",
+    "metadata_path": "artifact-metadata/16347073009.json",
+    "upload_proof": {
+      "job_id": 148753484008,
+      "artifact_name": "full-content-127-bank-candidate",
+      "artifact_sha256": "ad3be766c6296a4a0ad999501acaa5fc344511777793675ccb356b88708c29ee",
+      "log_path": "logs/148753484008.log",
+      "line": 2083,
+      "log_sha256": "71f9876107c2acee374afafd2978eb6c625ea2a2fa09784071740bc68f726c27"
+    }
+  },
+  {
+    "artifact_id": 16347177882,
+    "artifact_name": "BORE2_release",
+    "workflow_run_id": 48429930463,
+    "receipt_path": "receipts/16347177882.json",
+    "metadata_path": "artifact-metadata/16347177882.json",
+    "upload_proof": {
+      "job_id": 148753484755,
+      "artifact_name": "BORE2_release",
+      "artifact_sha256": "bc451a27c8d5b273e33dfadcf4a4a117db733235470c501bde6743431c40b505",
+      "log_path": "logs/148753484755.log",
+      "line": 1092,
+      "log_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+    }
+  },
+  {
+    "artifact_id": 16347263013,
+    "artifact_name": "bore2_ps1_full_bank_people_native",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16347263013.json",
+    "metadata_path": "artifact-metadata/16347263013.json",
+    "upload_proof": {
+      "job_id": 148754749447,
+      "artifact_name": "bore2_ps1_full_bank_people_native",
+      "artifact_sha256": "e16b1a815f24829377abcd10b55220429300c1b5f9305649f78b420797855cf9",
+      "log_path": "logs/148754749447.log",
+      "line": 311,
+      "log_sha256": "d03212b18d641f05f11bff31ddf31e00d2adb39464773ed3eef1dcfb2ab89f05"
+    }
+  },
+  {
+    "artifact_id": 16347317428,
+    "artifact_name": "bore2_ps1_stock_stream_motion",
+    "workflow_run_id": 48429930614,
+    "receipt_path": "receipts/16347317428.json",
+    "metadata_path": "artifact-metadata/16347317428.json",
+    "upload_proof": {
+      "job_id": 148753485279,
+      "artifact_name": "bore2_ps1_stock_stream_motion",
+      "artifact_sha256": "819135b0cedac101e123bf624b005ff496591a84a8cd9e1978b4a23e73499fc8",
+      "log_path": "logs/148753485279.log",
+      "line": 473,
+      "log_sha256": "0e43896ebb8d6404cf10b8c81b6bff7af0e240e8f7c6575bf1e13fbefd198355"
+    }
+  },
+  {
+    "artifact_id": 16347497304,
+    "artifact_name": "bore2_disc",
+    "workflow_run_id": 48429930463,
+    "receipt_path": "receipts/16347497304.json",
+    "metadata_path": "artifact-metadata/16347497304.json",
+    "upload_proof": {
+      "job_id": 148753484755,
+      "artifact_name": "bore2_disc",
+      "artifact_sha256": "7579f791dde3088da989c7442381eb1c177fd22ca06bb97d5b44b711f27a18f1",
+      "log_path": "logs/148753484755.log",
+      "line": 733,
+      "log_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+    }
+  },
+  {
+    "artifact_id": 16347528042,
+    "artifact_name": "bore2_dc_full_bank_people_native",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16347528042.json",
+    "metadata_path": "artifact-metadata/16347528042.json",
+    "upload_proof": {
+      "job_id": 148754749501,
+      "artifact_name": "bore2_dc_full_bank_people_native",
+      "artifact_sha256": "e37b44ef26e948c33d6f53b42597067a82860ec8f44e11d7a5ef1d8cc22ff7c8",
+      "log_path": "logs/148754749501.log",
+      "line": 1750,
+      "log_sha256": "2888cf2aa6914e60a7b06a094d36194fa4531c9aa4fb89004b21f591b2d87624"
+    }
+  },
+  {
+    "artifact_id": 16347592384,
+    "artifact_name": "BORE2-DS-full-content-unverified-candidate",
+    "workflow_run_id": 48429930678,
+    "receipt_path": "receipts/16347592384.json",
+    "metadata_path": "artifact-metadata/16347592384.json",
+    "upload_proof": {
+      "job_id": 148754749467,
+      "artifact_name": "BORE2-DS-full-content-unverified-candidate",
+      "artifact_sha256": "18312ec58087bb75b1e99da808fbaee2a356272b2e57e7bb50053a72f6bef410",
+      "log_path": "logs/148754749467.log",
+      "line": 1637,
+      "log_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+    }
+  },
+  {
+    "artifact_id": 16347601966,
+    "artifact_name": "bore2_ds_oldsave_compatibility",
+    "workflow_run_id": 48429930665,
+    "receipt_path": "receipts/16347601966.json",
+    "metadata_path": "artifact-metadata/16347601966.json",
+    "upload_proof": {
+      "job_id": 148753485168,
+      "artifact_name": "bore2_ds_oldsave_compatibility",
+      "artifact_sha256": "cad959e14d78de0a1afd4f3950425c1188bb42dc7dbcf0743dbd69ce8f6bc951",
+      "log_path": "logs/148753485168.log",
+      "line": 1772,
+      "log_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+    }
+  },
+  {
+    "artifact_id": 16347640309,
+    "artifact_name": "bore2_dc_people_native",
+    "workflow_run_id": 48429930532,
+    "receipt_path": "receipts/16347640309.json",
+    "metadata_path": "artifact-metadata/16347640309.json",
+    "upload_proof": {
+      "job_id": 148753483831,
+      "artifact_name": "bore2_dc_people_native",
+      "artifact_sha256": "b4cc9af5ca059e59764836ff5dd82e0f836fd749860d6ad4eaee3dfebff6a20f",
+      "log_path": "logs/148753483831.log",
+      "line": 1955,
+      "log_sha256": "b53e8d931a5a110ad63373cb50a98655ed29cb6935894e14799e8590abba248d"
+    }
+  },
+  {
+    "artifact_id": 16348470047,
+    "artifact_name": "bore2_dc_disc",
+    "workflow_run_id": 48429930532,
+    "receipt_path": "receipts/16348470047.json",
+    "metadata_path": "artifact-metadata/16348470047.json",
+    "upload_proof": {
+      "job_id": 148753483831,
+      "artifact_name": "bore2_dc_disc",
+      "artifact_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f",
+      "log_path": "logs/148753483831.log",
+      "line": 2123,
+      "log_sha256": "b53e8d931a5a110ad63373cb50a98655ed29cb6935894e14799e8590abba248d"
+    }
+  }
+]

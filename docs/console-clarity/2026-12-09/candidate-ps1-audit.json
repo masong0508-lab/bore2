@@ -1,0 +1,15 @@
+{
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "run_id": 48429930678,
+  "job_id": 148754749606,
+  "artifact_id": 16346822043,
+  "artifact_archive_sha256": "be331abf331b75bc20856c603317cccb084b79865f245aae9600401ed770db10",
+  "full_chd_sha256": "70d0532a3cc45e6c8a1e2ab9a662c97c96bdaf5831381d9b5c05345a124be205",
+  "soundtrack_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+  "soundtrack_tracks": 127,
+  "production_headroom_bytes": 20596,
+  "required_headroom_bytes": 16384,
+  "packaged_bank_verification": "Exact-source successful CI step verifies raw disc bank and CHD logical-hash header. Raw candidate disc and release ELF are not included in this artifact, so no offline raw-disc or ELF rehash is claimed.",
+  "job_log_sha256": "63d476b3c6cbac5187c941d33e282beb158c2bee5bbf6136e10ee2bf926dc45c",
+  "memory_report_sha256": "35d5c9539b652aadc72dc10356217bf7472cc96595f0449481b0af031876f5f2"
+}

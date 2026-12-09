@@ -1,0 +1,1 @@
+PS1 resident end: 0x1faf8c; free for SDK heap and CPU stack: 20596 bytes

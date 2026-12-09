@@ -2,9 +2,22 @@
 
 ## Status
 
-Implementation is based on verified main `72d67e5657ebb1ac2438ed45625e8bf24f958481`, following Android 0.43. The focused production-source host checks and the full 66-command portable console gate pass. The [independent source review](console-clarity/2026-12-09/source-review/whole-branch-review.md) found no blocking, high or medium finding. Native console builds, runtime replays and delivery verification are pending; this document does not yet certify a release.
+Source is published on main as [`079e77fbd060fd6cafd61f5c647f0455190dd775`](https://github.com/masong0508-lab/bore2/commit/079e77fbd060fd6cafd61f5c647f0455190dd775), tree `b1fa03854023f05784e248503916db9a28669e9f`, following Android 0.43. The full 66-command portable console gate and the final focused host checks pass. The [independent source review](console-clarity/2026-12-09/source-review/whole-branch-review.md) found no blocking, high or medium finding.
+
+All six new native UI replays pass, and the [independent native evidence audit](console-clarity/2026-12-09/native-audit/NATIVE_RELEASE_AUDIT.md) reproduces their results. The standard 126-track console package is verified and delivered: all six normal workflows and eight jobs passed without retries. The candidate console builds and native checks pass; the candidate workflow's existing Android gameplay/render job is still pending.
 
 This pass improves the existing PS1, Dreamcast and DS/DSi ports. It preserves gameplay content, save formats, world generation and music selection. Android application code is unchanged.
+
+## Standard console package
+
+`BORE2-Console-Ports-2026-12-09-079e77f.zip` contains the PS1 full installed-pack CHD, the DS ROM, and a Dreamcast GDI with all three referenced tracks. Every playable file matches its collected artifact hash. Both the DS embedded bank and the Dreamcast packaged bank were checked after staging. The archive passed ZIP CRC and member-hash verification before delivery.
+
+- Size: 58,480,562 bytes.
+- Archive SHA-256: `9f2c7e3bdd8974a1f1dad1148832144358c623fe95d37b715a17f960ea91510d`.
+- [Package record](console-clarity/2026-12-09/packages/standard-126-package.json), [file/job manifest](console-clarity/2026-12-09/packages/standard-126-manifest.json), and [play/save instructions](console-clarity/2026-12-09/packages/standard-126-README.txt).
+- [Exact-source normal workflow records](console-clarity/2026-12-09/ci-normal.json).
+
+The separate 127-track candidate keeps its own identity and package; its final workflow acceptance is still pending.
 
 ## PS1 and Dreamcast: People
 
@@ -53,8 +66,26 @@ DSRUN=/tmp/dsrun bash ports/dsi/test/ds_modal_input_smoke.sh "$PWD/out-ds"
 
 The People replay builds a test-instrumented game and drives real controller navigation. The DS replay uses the built release ROM with its matching ELF and real button/touch input. Their manifests identify source, selected bank and binary bytes; runtime state and affected-screen captures are separate from successful compilation.
 
+## Native results
+
+| Platform | Normal 126-track build | Separate 127-track candidate | Evidence scope |
+| --- | --- | --- | --- |
+| PS1 | PASS | PASS | Real controller replay; 16 input/state samples and 11 captures per bank; stock 2 MiB RAM. |
+| Dreamcast | PASS | PASS | Real controller replay including trigger chords; 16 samples and 12 captures per bank. |
+| DS / DSi | PASS | PASS | Existing release ROM; 69 acceptance checks, 18 captures and eight RAM snapshots per bank. |
+
+The independent audit rechecked 200 native artifact members, 82 captures and 20 RAM dumps totaling 100 MiB. All six regenerated result reports are byte-identical to their archived originals; every recorded source digest matches the published Git blobs. Both delivered DS ROMs match their native-tested ROM hashes exactly. [Native audit](console-clarity/2026-12-09/native-audit/NATIVE_RELEASE_AUDIT.json) · [Artifact and member identities](console-clarity/2026-12-09/native-index.json).
+
+The coordinator visually inspected 17 original captures spanning all six platform/bank sets. The two examples below show the revised household detail and the DS Menu while the camera tool is enabled. Dreamcast source PPM captures are preserved here as lossless PNG copies, with exact RGB equality checked and both file hashes recorded. [Visual review](console-clarity/2026-12-09/visual-review.json).
+
+![Dreamcast six-member household detail with separated fields and controller hints](console-clarity/2026-12-09/native/normal/dreamcast/people_01210.png)
+
+![DS Menu owns input and hides the camera toolbar](console-clarity/2026-12-09/native/normal/ds/modal_530.png)
+
+The normal PS1 production ELF retains **20,708 bytes** for SDK heap and CPU stack. The candidate production build records **20,596 bytes**. The test-instrumented People builds retain **17,028** and **16,932 bytes**, respectively. All exceed the unchanged **16,384-byte** floor; these are static headroom measurements, not runtime stack watermarks. [Normal production audit](console-clarity/2026-12-09/normal-ps1-audit.json) · [Candidate production audit](console-clarity/2026-12-09/candidate-ps1-audit.json) · [Fixture audit](console-clarity/2026-12-09/native-audit/NATIVE_RELEASE_AUDIT.md).
+
 ## Release requirements and limits
 
 Normal PS1, Dreamcast and DS workflows retain the 126-track bank. The existing full-content workflow separately builds and checks the 127-track candidate from the same source. Both selections must pass the new native UI gates; all pre-existing required gates remain enabled. Stock PS1 native builds must retain the 16,384-byte minimum heap/stack headroom.
 
-Native replay results, exact workflow/artifact identities, release hashes and playable downloads will be recorded here after verification. Physical console testing, enhanced DSi testing, a full UI tour and general FPS claims remain outside these scoped checks. The broader QA-011 interface audit is not closed by this pass.
+Native replay results, source/artifact identities and the verified standard archive are recorded above. The final candidate workflow and archive record will be added after that last gate completes. Physical console testing, enhanced DSi testing, a full UI tour and general FPS claims remain outside these scoped checks. The broader QA-011 interface audit is not closed by this pass.

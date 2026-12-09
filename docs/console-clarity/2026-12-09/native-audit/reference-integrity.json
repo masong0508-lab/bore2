@@ -1,0 +1,24 @@
+{
+  "result": "PASS",
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "references": [
+    {
+      "artifact_id": 16347497304,
+      "artifact_name": "bore2_disc",
+      "workflow_run_id": 48429930463,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_sha256": "7579f791dde3088da989c7442381eb1c177fd22ca06bb97d5b44b711f27a18f1",
+      "receipt_sha256": "fe867f285ca9d94c6cf0ae78c2a7fbeb504bd20bff19286bc931e17124cb12f3",
+      "members_verified": 5
+    },
+    {
+      "artifact_id": 16347073009,
+      "artifact_name": "full-content-127-bank-candidate",
+      "workflow_run_id": 48429930678,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_sha256": "ad3be766c6296a4a0ad999501acaa5fc344511777793675ccb356b88708c29ee",
+      "receipt_sha256": "ac54da78a89180b9dc7c0e00153733429c98265fa9003330ba1b089b584162aa",
+      "members_verified": 11
+    }
+  ]
+}

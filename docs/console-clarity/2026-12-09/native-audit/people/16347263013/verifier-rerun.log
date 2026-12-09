@@ -1,0 +1,5 @@
+ps1 PEOPLE PASS: native list/detail, six members, 13/150-row navigation, Back to phone and both Start exits; 11 screenshots
+/workspace/scratch/afa59f52f896/console-clarity-release/native-audit/published-source/test/native_people_verify.py:156: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  colors = len(set(im.getdata()))
+/workspace/scratch/afa59f52f896/console-clarity-release/native-audit/published-source/test/native_people_verify.py:168: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  ink = sum(r < 150 and g < 170 and b < 215 for r, g, b in screen.crop((x0, y, 300, y + 8)).getdata())

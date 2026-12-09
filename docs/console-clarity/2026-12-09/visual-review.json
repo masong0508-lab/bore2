@@ -1,0 +1,143 @@
+{
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "captures": [
+    {
+      "variant": "normal",
+      "port": "ps1",
+      "artifact_directory": "16346796927-bore2_ps1_people_native",
+      "path": "shots/bore2/frame_102974.png",
+      "sha256": "f1cccf8c97915cf0e66958f0ee52062cfd4f85e9a588d6a370d7b4de53492bca",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "ps1",
+      "artifact_directory": "16346796927-bore2_ps1_people_native",
+      "path": "shots/bore2/frame_103104.png",
+      "sha256": "b8bdca1ca23b49b1260d2fbcedc19afd0238addf986145683bd3831a8a55061e",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "ps1",
+      "artifact_directory": "16346796927-bore2_ps1_people_native",
+      "path": "shots/bore2/frame_103244.png",
+      "sha256": "825f119acb448b2617693e8588913194a487e24d6dc8cd4c703cda170804f299",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "ds",
+      "artifact_directory": "16345973788-bore2_ds_modal_input_native",
+      "path": "modal_450.png",
+      "sha256": "61b0de14d83caa97f55f2dcff031e632efd8983d02e213df32ebd29e26ea3144",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "ds",
+      "artifact_directory": "16345973788-bore2_ds_modal_input_native",
+      "path": "modal_530.png",
+      "sha256": "ef76a8385394b7f6f2375a1f0e4b79a4a7228bbd0cd882d174fc76ba1cbdb093",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "ds",
+      "artifact_directory": "16345973788-bore2_ds_modal_input_native",
+      "path": "modal_1110.png",
+      "sha256": "0ab4ac517cfd1234276cf0ebaa4d6c57cb628617f40525c5897426fb79586cf9",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "ds",
+      "artifact_directory": "16345973788-bore2_ds_modal_input_native",
+      "path": "modal_1590.png",
+      "sha256": "859d9df5bdc5161ffe0e286b75fea5f45eac4e5e8559658b71f526e82e15a105",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "candidate127",
+      "port": "ps1",
+      "artifact_directory": "16347263013-bore2_ps1_full_bank_people_native",
+      "path": "shots/bore2/frame_102974.png",
+      "sha256": "f1cccf8c97915cf0e66958f0ee52062cfd4f85e9a588d6a370d7b4de53492bca",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "candidate127",
+      "port": "ps1",
+      "artifact_directory": "16347263013-bore2_ps1_full_bank_people_native",
+      "path": "shots/bore2/frame_103244.png",
+      "sha256": "825f119acb448b2617693e8588913194a487e24d6dc8cd4c703cda170804f299",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "candidate127",
+      "port": "ds",
+      "artifact_directory": "16345623359-bore2_ds_full_bank_modal_input_native",
+      "path": "modal_530.png",
+      "sha256": "ef76a8385394b7f6f2375a1f0e4b79a4a7228bbd0cd882d174fc76ba1cbdb093",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "candidate127",
+      "port": "ds",
+      "artifact_directory": "16345623359-bore2_ds_full_bank_modal_input_native",
+      "path": "modal_1110.png",
+      "sha256": "0ab4ac517cfd1234276cf0ebaa4d6c57cb628617f40525c5897426fb79586cf9",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "candidate127",
+      "port": "ds",
+      "artifact_directory": "16345623359-bore2_ds_full_bank_modal_input_native",
+      "path": "modal_1590.png",
+      "sha256": "859d9df5bdc5161ffe0e286b75fea5f45eac4e5e8559658b71f526e82e15a105",
+      "review": "Inspected original native capture: readable layout and correct panel/toolbar state."
+    },
+    {
+      "variant": "normal",
+      "port": "dreamcast",
+      "artifact_directory": "16347640309-bore2_dc_people_native",
+      "path": "people_00940.ppm",
+      "sha256": "6f785e203bd5624637de13112f26b0f3c7f89e2a1b8ae34f561baeb7d2806add",
+      "review": "Inspected original native capture at640x480: list, six-member layout, selected sixth row and A/B/Start hints are readable and stay within the card."
+    },
+    {
+      "variant": "normal",
+      "port": "dreamcast",
+      "artifact_directory": "16347640309-bore2_dc_people_native",
+      "path": "people_01070.ppm",
+      "sha256": "537e7b5ae56c3352226d6e2f6574fdc614c91e31553df09c7b7c53d73be7931e",
+      "review": "Inspected original native capture at640x480: list, six-member layout, selected sixth row and A/B/Start hints are readable and stay within the card."
+    },
+    {
+      "variant": "normal",
+      "port": "dreamcast",
+      "artifact_directory": "16347640309-bore2_dc_people_native",
+      "path": "people_01210.ppm",
+      "sha256": "69f661c3659332932a48e3d043ff27765e7315f9c0bcb5ac7cf356972509fd5a",
+      "review": "Inspected original native capture at640x480: list, six-member layout, selected sixth row and A/B/Start hints are readable and stay within the card."
+    },
+    {
+      "variant": "candidate127",
+      "port": "dreamcast",
+      "artifact_directory": "16347528042-bore2_dc_full_bank_people_native",
+      "path": "people_00940.ppm",
+      "sha256": "6f785e203bd5624637de13112f26b0f3c7f89e2a1b8ae34f561baeb7d2806add",
+      "review": "Inspected original native capture at640x480: list, six-member layout, selected sixth row and A/B/Start hints are readable and stay within the card."
+    },
+    {
+      "variant": "candidate127",
+      "port": "dreamcast",
+      "artifact_directory": "16347528042-bore2_dc_full_bank_people_native",
+      "path": "people_01210.ppm",
+      "sha256": "69f661c3659332932a48e3d043ff27765e7315f9c0bcb5ac7cf356972509fd5a",
+      "review": "Inspected original native capture at640x480: list, six-member layout, selected sixth row and A/B/Start hints are readable and stay within the card."
+    }
+  ],
+  "complete": true,
+  "scope": "Affected People list/six-member screens on PS1 and Dreamcast and DS Menu/Job/restored-camera screens, normal126 and candidate127. Not a full UI tour."
+}

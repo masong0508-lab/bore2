@@ -1,0 +1,14 @@
+{
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "normal_release_artifact": 16347177882,
+  "normal_raw_artifact": 16347497304,
+  "raw_ps1_sha256": "3e9c1e6bbce8b4ae40da2425ee754b16e71fd8d7d938cc06c3604309a767ac15",
+  "full_chd_sha256": "57b14e3b8a9fc80ace029f5f85ba37ee7cea5de0f14246fef6797a7d057ec9f7",
+  "soundtrack_sha256": "38582515bdd895bb39aa9a3b6326363a53f2e22a7c2a91a50003284488feca8c",
+  "soundtrack_bytes": 22736896,
+  "chd_header_matches_audited_raw_logical_hash": true,
+  "release_elf_resident_end": 2076444,
+  "release_elf_free_bytes": 20708,
+  "required_free_bytes": 16384,
+  "scope": "Exact collected normal raw disc bank and CHD logical-hash header checked. Native replay and full job completion are separate evidence."
+}

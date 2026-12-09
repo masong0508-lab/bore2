@@ -1,0 +1,27 @@
+# Real RetroPad input; DC page/jump/phone use physical trigger chords.
+2940 shot
+3000 b
+3070 shot
+3140 up
+3210 shot
+3280 down
+3420 a
+3490 shot
+3560 r
+3630 shot
+3700 l
+3840 r2
+3910 shot
+3980 l2
+4120 a
+4190 shot
+4260 b
+4400 b
+4470 shot
+4540 start
+4610 shot
+4680 select
+4820 b
+4890 shot
+4960 start
+5030 shot

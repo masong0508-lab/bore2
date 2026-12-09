@@ -1,0 +1,9 @@
+{
+  "DS_NATIVE_AUDIT.md": "d569d709189f02472d587b51800bee1128f5cd12da72bcddaf8d92871907346a",
+  "audit_ds.py": "1c0382ffbf324d665fe837de16c9886cddc7d58c117e1d328336871de4c88034",
+  "candidate-audit.json": "e2e9b64e036f80793d7a09d2d440eb6288a675125aded28e8a3896042dd3155d",
+  "candidate/verifier-rerun.log": "43eb2b1372771be19b90129fa4718435df8b86fa571ef9ea06b8ddf1d735dbc3",
+  "normal-audit.json": "f8d72ba224f9ec74e06cd179aa6625a830bd65b2f561e2bc832d8fc144e652cd",
+  "normal/verifier-rerun.log": "48c24efd54ab1579e4fbd72b08b8b5c1df0911af2f79ed37ca888b4c469cf40d",
+  "published/ports/dsi/test/ds_modal_input_check.py": "a59057379356a8e831dfbdb12be677bcef5696c4bf96b0ef05e0b8824f4dba90"
+}

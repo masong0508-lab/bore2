@@ -1,0 +1,102 @@
+{
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "status": "completed jobs so far; final candidate job pending",
+  "logs": [
+    {
+      "job_id": 148753483831,
+      "path": "ci-logs/148753483831.log.gz",
+      "uncompressed_sha256": "b53e8d931a5a110ad63373cb50a98655ed29cb6935894e14799e8590abba248d",
+      "gzip_sha256": "d1ad481edf664441f0173799842d6d0b9144c846d506f9e7e3a831d407f899ec"
+    },
+    {
+      "job_id": 148753484008,
+      "path": "ci-logs/148753484008.log.gz",
+      "uncompressed_sha256": "71f9876107c2acee374afafd2978eb6c625ea2a2fa09784071740bc68f726c27",
+      "gzip_sha256": "6c8bfa27985376e1bff3a08d1139948eefd22db9725c24143e210a62471e33ba"
+    },
+    {
+      "job_id": 148753484755,
+      "path": "ci-logs/148753484755.log.gz",
+      "uncompressed_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b",
+      "gzip_sha256": "7c3b4d732f2c30156dbb6191bd4ed831909e072e34f3ae2a697a9dd7b2bb4f87"
+    },
+    {
+      "job_id": 148753484847,
+      "path": "ci-logs/148753484847.log.gz",
+      "uncompressed_sha256": "9c542c3c441a28658310dc480e729f623a69a88be08c3250bfeb216029ba7af2",
+      "gzip_sha256": "1f71da20f2202fc58658fb66c7434b678c368bc6d0f50137ac3debb8add1c141"
+    },
+    {
+      "job_id": 148753485168,
+      "path": "ci-logs/148753485168.log.gz",
+      "uncompressed_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73",
+      "gzip_sha256": "a34f2670da6d27be747cca5a03421c845ac5420935d38f9aedeb9aba6d83a35a"
+    },
+    {
+      "job_id": 148753485174,
+      "path": "ci-logs/148753485174.log.gz",
+      "uncompressed_sha256": "6f55d5e422f9d3fc39d81befe1ac8e165c0c4cdd545f9cf8d17f991592c978e9",
+      "gzip_sha256": "8629c9b2d483e4cd50c4ab2c38ab081aef9d4440d98e833a394407bf0f07edb0"
+    },
+    {
+      "job_id": 148753485279,
+      "path": "ci-logs/148753485279.log.gz",
+      "uncompressed_sha256": "0e43896ebb8d6404cf10b8c81b6bff7af0e240e8f7c6575bf1e13fbefd198355",
+      "gzip_sha256": "58cee241669552fe407faa1a2361ace2bc5b5af6f160e1f89c9bd25042c2270d"
+    },
+    {
+      "job_id": 148753485820,
+      "path": "ci-logs/148753485820.log.gz",
+      "uncompressed_sha256": "9e470d7dc6d88d783325ac150ae26bb0a388e27e77255b808449c97373f6df5f",
+      "gzip_sha256": "e7e8f36fceb1f2f66be446a9cbb163bd9814aef1c77c735ec8c06d525e45b5dc"
+    },
+    {
+      "job_id": 148754400272,
+      "path": "ci-logs/148754400272.log.gz",
+      "uncompressed_sha256": "03f87caae9cff3810487aae1190690137d6cc3bfa8cea074b1a05a822bcf78d8",
+      "gzip_sha256": "a4da731ddfe3a0a36cda62a4392531248578c78464443923e6d867afc6539bb8"
+    },
+    {
+      "job_id": 148754749447,
+      "path": "ci-logs/148754749447.log.gz",
+      "uncompressed_sha256": "d03212b18d641f05f11bff31ddf31e00d2adb39464773ed3eef1dcfb2ab89f05",
+      "gzip_sha256": "a8d4cfb06fa12901612ddf27361b41bedece0130cc2eb7bf76cf9970a545dbb1"
+    },
+    {
+      "job_id": 148754749467,
+      "path": "ci-logs/148754749467.log.gz",
+      "uncompressed_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf",
+      "gzip_sha256": "0378b61ba6be4795f9beb55362728c96a84936d4fa255811aeb4bfcc824658f7"
+    },
+    {
+      "job_id": 148754749501,
+      "path": "ci-logs/148754749501.log.gz",
+      "uncompressed_sha256": "2888cf2aa6914e60a7b06a094d36194fa4531c9aa4fb89004b21f591b2d87624",
+      "gzip_sha256": "5c60797ae80f84f3e14d9528779ec53043f77228215e7645cf0d8e116bb54175"
+    },
+    {
+      "job_id": 148754749606,
+      "path": "ci-logs/148754749606.log.gz",
+      "uncompressed_sha256": "63d476b3c6cbac5187c941d33e282beb158c2bee5bbf6136e10ee2bf926dc45c",
+      "gzip_sha256": "e36a7bcfb941bdaf2d6a1f7d89324ec6da5891fd3ae14c08cd8afe83b610bb9d"
+    },
+    {
+      "job_id": 148754750319,
+      "path": "ci-logs/148754750319.log.gz",
+      "uncompressed_sha256": "d0dc6e521426600dfef9ca47c10a18fe92675e245a718c2cc9f9f45d4cf0d0d6",
+      "gzip_sha256": "557a6fb9a3252bff24df45a1ce7ad011b1d0e985dc6f06b8b60362bb2b7dd3e0"
+    },
+    {
+      "job_id": 148756569106,
+      "path": "ci-logs/148756569106.log.gz",
+      "uncompressed_sha256": "6742b2866d6c5863059d2552a04191e78afb9f109168aad40422f3e48b3babea",
+      "gzip_sha256": "7cff9153c052f99729efe640914d8fccf69728e6076424313618af7ebc167ed9"
+    },
+    {
+      "job_id": 148756569170,
+      "path": "ci-logs/148756569170.log.gz",
+      "uncompressed_sha256": "2cc12dd849c2bd8b309602f668181837308674c8c558cab717627fc514513209",
+      "gzip_sha256": "d60bd6001571584edd95dcb7227253174a421e7e9aaa72bb59cde8ab0f7472f3"
+    }
+  ]
+}

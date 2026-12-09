@@ -39,7 +39,7 @@
 - [x] Implement disjoint measured text columns, remove repeated surnames from member rows, and preserve taxi behavior.
 - [x] Implement one-pass population totals and open-time household count. Compare all five totals with the prior API over generated populations, time/day cases and dead members; count schedule evaluations rather than infer an FPS gain.
 - [x] Run `bash test/people_directory_test.sh` and `bash test/build_ui_hints_test.sh`; expected: PASS in PS1 and Dreamcast variants. Run focused population-total tests; expected: exact totals and one schedule evaluation per live person.
-- [ ] Add native test-only directory entry/trace, controller replay and screenshots; verify list/detail navigation and native rows through `bash test/native_people_smoke.sh ps1 OUT` and `bash test/native_people_smoke.sh dreamcast OUT` in CI. Preserve exact bank/source identities.
+- [x] Add native test-only directory entry/trace, controller replay and screenshots; verify list/detail navigation and native rows through `bash test/native_people_smoke.sh ps1 OUT` and `bash test/native_people_smoke.sh dreamcast OUT` in CI. Preserve exact bank/source identities.
 - [x] Submit diff, raw host RED/GREEN logs and review notes; coordinator reviews and commits the task.
 
 ### Task 2: DS modal controls
@@ -53,7 +53,7 @@
 - [x] Extract the existing Live dispatcher with minimal structural change. Handle Back/Start before touch, preserve modal-at-entry, route modal touches to `live_touch`, and gate all live-camera changes by ownership. Preserve camera preferences and clear suspended drag state.
 - [x] Hide the camera toolbar/prompt while a modal owns the screen, and retain all menu controls/actions.
 - [x] Run `python3 ports/dsi/test/ds_modal_input_test.py` and relevant existing contacts/skate checks; expected: PASS with production code.
-- [ ] Add a native DS replay using real input and saved camera/menu state plus screenshots. Run `bash ports/dsi/test/ds_modal_input_smoke.sh OUT` in normal and candidate CI; expected: exclusive modal input, working touch choice, restored live camera controls.
+- [x] Add a native DS replay using real input and saved camera/menu state plus screenshots. Run `bash ports/dsi/test/ds_modal_input_smoke.sh OUT` in normal and candidate CI; expected: exclusive modal input, working touch choice, restored live camera controls.
 - [x] Submit diff, raw host RED/GREEN logs and review notes; coordinator reviews and commits the task.
 
 ### Task 3: Documentation, integration and delivery
@@ -67,6 +67,6 @@
 - [x] Ignore generated Python bytecode caches so local verification does not add release noise.
 - [x] Wire focused host/native gates and upload matching evidence in normal and candidate workflows; keep existing tests and memory checks.
 - [x] Run the applicable portable checks, review both task diffs and then obtain one independent whole-branch review. Resolve blocking findings before publication.
-- [ ] Commit source; fetch main, integrate any intervening verified work, and publish as an authorized fast-forward.
+- [x] Commit source; fetch main, integrate any intervening verified work, and publish as an authorized fast-forward.
 - [ ] Verify exact-source normal PS1/DC/DS and candidate jobs, inspect affected native captures, and retain run/artifact/hash evidence. Diagnose any actual failure before retrying.
 - [ ] Package playable console files with source/verification notes, preserve separate candidate labeling, and deliver only the builds whose identity and checks have been verified.

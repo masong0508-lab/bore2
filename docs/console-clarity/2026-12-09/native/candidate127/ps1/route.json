@@ -1,0 +1,61 @@
+{
+  "port": "ps1",
+  "frames": 5130,
+  "screenshots": [
+    {
+      "frame": 2940,
+      "label": "initial_list",
+      "rows": 13
+    },
+    {
+      "frame": 3070,
+      "label": "detail_first",
+      "rows": 6
+    },
+    {
+      "frame": 3210,
+      "label": "detail_sixth",
+      "rows": 6
+    },
+    {
+      "frame": 3490,
+      "label": "detail_back_to_list",
+      "rows": 13
+    },
+    {
+      "frame": 3630,
+      "label": "one_page_forward",
+      "rows": 13
+    },
+    {
+      "frame": 3910,
+      "label": "large_jump_forward",
+      "rows": 13
+    },
+    {
+      "frame": 4190,
+      "label": "list_back_to_phone",
+      "rows": 0
+    },
+    {
+      "frame": 4470,
+      "label": "detail_reopened",
+      "rows": 6
+    },
+    {
+      "frame": 4610,
+      "label": "detail_start_to_life",
+      "rows": 0
+    },
+    {
+      "frame": 4890,
+      "label": "list_reopened",
+      "rows": 13
+    },
+    {
+      "frame": 5030,
+      "label": "list_start_to_life",
+      "rows": 0
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "archive_sha256": "dbea4cd57bce2a0227f428a59ff0dbd7db84cedd035d725089124477eb3ecdcf",
+  "artifact_id": 16345623359,
+  "artifact_name": "bore2_ds_full_bank_modal_input_native",
+  "bank_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+  "bank_tracks": 127,
+  "camera_checkpoints": {
+    "1050": {
+      "cam_drag": 0,
+      "jobui": 0,
+      "live_dist": 12000,
+      "live_pitch": 4300,
+      "live_yaw": 4096,
+      "menu_open": 1,
+      "yaw_t": 4096
+    },
+    "1110": {
+      "cam_drag": 0,
+      "jobui": 1,
+      "live_dist": 12000,
+      "live_pitch": 4300,
+      "live_yaw": 4096,
+      "menu_open": 0,
+      "yaw_t": 4096
+    },
+    "1200": {
+      "cam_drag": 0,
+      "jobui": 0,
+      "live_dist": 12000,
+      "live_pitch": 4300,
+      "live_yaw": 4096,
+      "menu_open": 0,
+      "yaw_t": 4096
+    },
+    "1290": {
+      "cam_drag": 3,
+      "jobui": 0,
+      "live_dist": 12000,
+      "live_pitch": 4600,
+      "live_yaw": 5296,
+      "menu_open": 0,
+      "yaw_t": 5296
+    },
+    "1350": {
+      "cam_drag": 3,
+      "jobui": 0,
+      "live_dist": 11520,
+      "live_pitch": 4600,
+      "live_yaw": 5296,
+      "menu_open": 0,
+      "yaw_t": 5296
+    },
+    "1410": {
+      "cam_drag": 0,
+      "jobui": 0,
+      "live_dist": 11520,
+      "live_pitch": 4600,
+      "live_yaw": 5296,
+      "menu_open": 1,
+      "yaw_t": 5296
+    },
+    "1500": {
+      "cam_drag": 0,
+      "jobui": 0,
+      "live_dist": 11520,
+      "live_pitch": 4600,
+      "live_yaw": 5296,
+      "menu_open": 0,
+      "yaw_t": 5296
+    },
+    "1590": {
+      "cam_drag": 3,
+      "jobui": 0,
+      "live_dist": 11520,
+      "live_pitch": 4900,
+      "live_yaw": 6496,
+      "menu_open": 0,
+      "yaw_t": 6496
+    },
+    "450": {
+      "cam_drag": 0,
+      "jobui": 0,
+      "live_dist": 12000,
+      "live_pitch": 4300,
+      "live_yaw": 4096,
+      "menu_open": 0,
+      "yaw_t": 4096
+    }
+  },
+  "checked_members": 57,
+  "embedded_music": {
+    "bank_bytes": 21701120,
+    "bank_offset": 1236992,
+    "marker_offset": 1129504
+  },
+  "limitations": [
+    "No new emulator execution: re-verification of native CI state/RAM/screenshots.",
+    "Physical console and enhanced DSi behavior are not established.",
+    "Visual inspection is assigned to the root agent.",
+    "Playable artifact omits ELF; native manifest/symbols identify it, but the published release ROM itself is byte-linked directly."
+  ],
+  "manifest_sha256": "943ffc2ed4a55b074d1b9b8c2a9f8582cbe5d56e33f96719b8c7c1c25dad1573",
+  "native_acceptance_checks": 69,
+  "native_elf_sha256": "ebef1008fd3e4bd0c31d5e008d2073c117506e18a3967816bf34cce001e0c94d",
+  "native_rom_sha256": "4d9b94cd00584ab48c403d1266cd79f927db5413e82a8da5a56403511310c86d",
+  "ram_sha256": {
+    "ram_1050.bin": "5254309798a1485970e8d19afdb46ac4b92c9dd7ff924fec1bfb6b393b88d6f3",
+    "ram_1110.bin": "89f042280474bd0e6a016290aac27e81da8600f1c3a177edd2c00ea7b2ad9665",
+    "ram_1200.bin": "0979ac89317cdab09bf6a2088e9cf7136bd1eb8fb800013bc169453bcef35e7c",
+    "ram_1290.bin": "114a8a610dd6674209371bc001e5982ef88be2f42bad4a057d70f49401c73a00",
+    "ram_1410.bin": "7eeb18e5a4a9539ddee5e883db70136e0996b90fb1a0c9734a757aab073ec522",
+    "ram_1500.bin": "230294246102e1aa993c703a43849a4ffabb2a5846c94ad098c28bb908bb59b3",
+    "ram_1590.bin": "574238fb57a4087a84323ad0fc576886a0222572611b9b3a8c12a76831e06840",
+    "ram_450.bin": "6dfcd950165fd0de3e7a5f01d232a60993d6a3106e940e8150e52a64ab662d51"
+  },
+  "regenerated_png_count": 18,
+  "regenerated_pngs_byte_identical": true,
+  "release_rom_link": {
+    "archive_sha256": "18312ec58087bb75b1e99da808fbaee2a356272b2e57e7bb50053a72f6bef410",
+    "artifact_id": 16347592384,
+    "artifact_name": "BORE2-DS-full-content-unverified-candidate",
+    "candidate_bank_artifact_byte_comparison": "/workspace/scratch/afa59f52f896/console-clarity-release/ci/extracted/16347073009-full-content-127-bank-candidate/port-candidate/ds/dsmusic.bin",
+    "candidate_bank_artifact_receipt": {
+      "archive_sha256": "ad3be766c6296a4a0ad999501acaa5fc344511777793675ccb356b88708c29ee",
+      "artifact_id": 16347073009,
+      "artifact_name": "full-content-127-bank-candidate",
+      "checked_members": 11,
+      "workflow_run_id": 48429930678
+    },
+    "checked_members": 2,
+    "embedded_bank_bytes": 21701120,
+    "embedded_bank_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+    "embedded_bank_tracks": 127,
+    "matching_release_elf_present_and_verified": false,
+    "rom_bytes": 22938112,
+    "rom_path": "/workspace/scratch/afa59f52f896/console-clarity-release/ci/extracted/16347592384-BORE2-DS-full-content-unverified-candidate/out/bore.nds",
+    "rom_sha256": "4d9b94cd00584ab48c403d1266cd79f927db5413e82a8da5a56403511310c86d",
+    "same_bytes_as_native_replay": true,
+    "workflow_run_id": 48429930678
+  },
+  "results_byte_identical": true,
+  "route_sha256": "7278e67176807be74b88ac156fe5a63faf89fa9d3630d0be265f22371ff27d37",
+  "run_attempt": 1,
+  "runner_sha256": "bebde9645d7d98bbe48bed18fd81398ae8c35287c84201a4c49426585a595506",
+  "screenshot_png_sha256": {
+    "modal_1050.png": "c1289aa66f7235d6b8e885b09e4da0e06a7f51f402b6e9b92f639d7ead5a634d",
+    "modal_1110.png": "0ab4ac517cfd1234276cf0ebaa4d6c57cb628617f40525c5897426fb79586cf9",
+    "modal_1200.png": "effdbd32214eba86d798b3d4c2cf757ba86df5900f5a9daeba84b0ff3f7c2cc6",
+    "modal_1290.png": "34c8db1a7dab654ba54dc280f2ca0d1dd2141fb5576667d40e286aa767b6b697",
+    "modal_1350.png": "2841db5d0d3d3fa8d7bc7cb9caea91ec04cf2bf276e1af094e6e7d1537f14700",
+    "modal_1410.png": "813f227d77a291d3447fcc5b5dc09b4d6f4542ede94d8c75e9a180451d20440d",
+    "modal_1500.png": "589e3709a91f9d50890f5fba6b0fb01901ff008a7e538c41ef7b7236a15a5fb9",
+    "modal_1590.png": "859d9df5bdc5161ffe0e286b75fea5f45eac4e5e8559658b71f526e82e15a105",
+    "modal_450.png": "61b0de14d83caa97f55f2dcff031e632efd8983d02e213df32ebd29e26ea3144",
+    "modal_530.png": "ef76a8385394b7f6f2375a1f0e4b79a4a7228bbd0cd882d174fc76ba1cbdb093",
+    "modal_570.png": "4eef6306a96032d7f844faa52383ab2a69a56bf035e2a548d26069e65c485815",
+    "modal_630.png": "8d5e79a777b68d2ed12f7eaeabfb1366789f0b13a92f4e7dabea2288cd8f72bd",
+    "modal_690.png": "43cb943a69ef5608b6808a90736e49a6b0066cb7c0e5e6e93c461b7e3fee8c5c",
+    "modal_750.png": "30bbb62fcbd09f56572b1f67d8ae4eb22ec791919bac09ba6911aeb14331f0d3",
+    "modal_810.png": "343b53270f0835165ed82e207e309a021fe268ec2b119a9de6b6214328ba2fcd",
+    "modal_870.png": "6469c862fb08a7a38ecb3339cc665b1b74fdf33a45cfdfcaa8a4ca880c6c2055",
+    "modal_930.png": "b073871d4d0e7a6a48c63d80f15c34ce78a4636aa98b4ed51dcc013e60ebbf63",
+    "modal_990.png": "496111173b75015bab9b88030db1e41a4fafe367e7494961c4fc88e8cb5078f9"
+  },
+  "screenshot_ppm_sha256": {
+    "modal_1050.ppm": "38fbe8bb2b7dc3d8f6cf36918a17b6b5d81f87380f6b79ad13892aa1b5c8c0ea",
+    "modal_1110.ppm": "02dc71caded9ae9173a4094650f9b0593ed10ce9d18fb4d8e90c7368413568ca",
+    "modal_1200.ppm": "78f026710d60ad8df71250caa45ebb26edb0651f8d74b5f99948c9bfd39c7f59",
+    "modal_1290.ppm": "55fa9900a8dd8036cbb98c3711b4d7a1ae5a63f3a9f6bfdfe2a76ec74a82ee7d",
+    "modal_1350.ppm": "58863bf8da26775a9eb1d383089debaabacc6e98e73146accc6e1a8427dd256f",
+    "modal_1410.ppm": "8bf14ca457415151ff6879633b57da9f96a614763d2fc9a5ee9c6ed36edaac37",
+    "modal_1500.ppm": "bfe99159a33b6ce908df649b4ee66fc7082e49f6753984cfc5e7ffa1c60ca904",
+    "modal_1590.ppm": "5ea55fa361934de69a8bc47f41fb917be9cb6ccfc00d4412f7f1fd32ec202d52",
+    "modal_450.ppm": "0cbf6655d78a16dc695a07267e5bf054c41b720fab3663fc128408a8d71a7b15",
+    "modal_530.ppm": "4c9e06cb4926b4127cfb61da2ddcba22bc2c565754ff4df210ccceb6896b1bc7",
+    "modal_570.ppm": "1e43446d060c31aa8cac95e106477d7c00bda01d52eb1c3d98f518718fba1452",
+    "modal_630.ppm": "3c04718609450f66e88d236c8aafa5a32b76dd5d5bd88a7fb3c860b77acca554",
+    "modal_690.ppm": "3dab4aab925e56cb2bed9b56c57ab13f9e0892f13de1b3165b6c4d54d7c9fac0",
+    "modal_750.ppm": "91e55fe2e94bf3f2671a16fa5646f2501dde177ad2c012800bc432472539ba9c",
+    "modal_810.ppm": "8b5cb89fcdf584d7b2fa975d6e664dd875548e3f01c78cfe2b8600596f1c7b61",
+    "modal_870.ppm": "1f1ce09db3dc95538fb3b0ee8ec6e2aa0010a6fffed9699b19558950becd6387",
+    "modal_930.ppm": "821392ccdbd16dc106c45bb1e0e94f0ef480c56bce18cd78b786b7c395b25b31",
+    "modal_990.ppm": "4e4f9d775fd91ce6d262565d3a8df97fc6d957b02d5b4cf9ba1dd6ddb6ab0662"
+  },
+  "simulation_minutes": {
+    "frame1050": 728,
+    "frame450": 708
+  },
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "source_sha256_verified_against_git_blobs": {
+    "ports/dsi/source/main.c": "bef311ba309873a9a4fbbf4f816eda26bcf00110fb12a9ec8118db82aa238780",
+    "ports/dsi/test/ds_modal_input_check.py": "a59057379356a8e831dfbdb12be677bcef5696c4bf96b0ef05e0b8824f4dba90",
+    "ports/dsi/test/ds_modal_input_smoke.sh": "63f78187e67ca96fe316ad3b87fa6aad9d5ece3eef5df75e5ee3ab263126f9a3",
+    "ports/dsi/test/ds_modal_input_test.py": "0665e831ce961f3bc4dfa8d066ddaf78920fd4ab22928540e6c1efebbfb6a9f4",
+    "tools/dsemu/run.cpp": "9e4bce511fa626c632dfbb8d4dcb8b9c33cc5420d446de07d67fbc90fa0bf1df"
+  },
+  "source_tree": "b1fa03854023f05784e248503916db9a28669e9f",
+  "states_byte_identical": true,
+  "status": "PASS",
+  "variant": "candidate",
+  "verifier_exit_code": 0,
+  "verifier_sha256": "a59057379356a8e831dfbdb12be677bcef5696c4bf96b0ef05e0b8824f4dba90",
+  "workflow_path": ".github/workflows/toukebox-integration.yml",
+  "workflow_run_id": 48429930678,
+  "workflow_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678"
+}
