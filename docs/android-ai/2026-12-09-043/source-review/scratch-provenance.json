@@ -1,0 +1,94 @@
+{
+  "scope": "Scratch investigation before any 0.43 production edit; archived timing and parity are not release/build verification.",
+  "baseline_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+  "baseline_tree": "3d2df197bb4c4b1293b6a079e48b6258a9a6b5cf",
+  "baseline_application_commit": "93a995ec09734a0ef6c5ad434112b86d96bc32c6",
+  "baseline_application_commit_note": "Resolved below from the repository; short application revision supplied in task was 93a995e.",
+  "scratch_candidate_changes": "Rename class to ResidentScheduleCandidate and tighten Grid.snapshot horizontal row bounds only. No repository production source edited for these experiments.",
+  "runtime": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)\n",
+  "runtime_note": "Recorded during evidence archiving in the same session and environment as the scratch executions.",
+  "jvm_flags": [
+    "-Xms128m",
+    "-Xmx512m"
+  ],
+  "original_investigation_directory": "/workspace/scratch/afa59f52f896/android43-investigation",
+  "production_and_fixture_inputs": {
+    "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "cee13c34790eaf48fa94b28e450717cc658cdd48810ede59761e8b9db72b78e5",
+      "archived_path": "scratch/ResidentSchedule.java"
+    },
+    "ports/android/app/src/main/java/com/bore2/game/NeighborhoodMotion.java": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+      "archived_path": "scratch/NeighborhoodMotion.java"
+    },
+    "ports/android/app/src/main/java/com/bore2/game/Household.java": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c",
+      "archived_path": "scratch/Household.java"
+    },
+    "ports/android/test/ResidentScheduleCacheTest.java": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "4f79c6105cbf461277533c17f8544bdfc5923e7c92917b9de962f33b2004e61d",
+      "archived_path": "scratch/ResidentScheduleCacheTest.java"
+    },
+    "ports/android/test/ResidentScheduleBaseline.java": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "ca752ccbde8c8b476a53a15005add1edd154c66b712659d68a00238a7d863c91",
+      "archived_path": "scratch/ResidentScheduleBaseline.java"
+    },
+    "ports/android/test/resident_grid_fixture.c": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "f7c1c6d3194547063b91924c631e0e08842b9e5bc278c8921c57ba546e528641"
+    },
+    "ports/android/app/src/main/cpp/world_bridge.c": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "d240aa9bfd88b2f519e7532fc47af519c726e8b30cfa2ce27ecf2bb7fee856cd"
+    },
+    "ports/android/app/src/main/cpp/world_bridge.h": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "ccaf022a495b22d2dc5c075f18c97e55534f0cca6b8039e7d13269c7e5768e02"
+    },
+    "src/bigmap.c": {
+      "git_commit": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3",
+      "sha256": "6932958caa9a48706440226937eaf04c13fe57e93ba3dd61bffae055347b23e9"
+    }
+  },
+  "archived_sha256": {
+    "scratch/Household.java": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c",
+    "scratch/NeighborhoodMotion.java": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+    "scratch/ResidentSchedule.java": "cee13c34790eaf48fa94b28e450717cc658cdd48810ede59761e8b9db72b78e5",
+    "scratch/ResidentScheduleBaseline.java": "ca752ccbde8c8b476a53a15005add1edd154c66b712659d68a00238a7d863c91",
+    "scratch/ResidentScheduleCacheTest.java": "4f79c6105cbf461277533c17f8544bdfc5923e7c92917b9de962f33b2004e61d",
+    "scratch/ResidentScheduleCandidate.java": "36aba858099ae52ee4e64327d0249b8fe66c9553ef1f30faa7a1ed60b986a858",
+    "scratch/SnapshotExactTest.java": "a78397535f959ef33cbdab241d6812eb00aca959622b525a99651fd1f7bbf5ea",
+    "scratch/SnapshotProbe.java": "f5f9274d23f307f99c99efae2bdebf0f1161485b4c8083d23959b2c63d72a60a",
+    "scratch/native-windows.txt.gz": "478de88ebdd84602423d8e6aceed1ebba48c7c42f54fa8a67d76ce12a8fedb73",
+    "scratch/snapshot-exact.log": "1463345444b779fd67e92a910478e7da563bb5eefef363cf5c9800546bbdf80b",
+    "scratch/snapshot-probe.log": "84ab35ac5e51f79c589d2d98b4dbbbc5a88337046e1aed815645f5b5a9de8104"
+  },
+  "claims": {
+    "exact_snapshot_comparisons": 851240,
+    "exact_street_array_comparisons": 322040,
+    "exact_assertions": 4276964,
+    "exact_digest": "673c7fa3d7b1b65d",
+    "benchmark_operations_per_sample": 100000,
+    "benchmark_samples": 7,
+    "benchmark_scope": "Desktop JVM thread CPU and allocated bytes; not phone FPS, latency or energy."
+  },
+  "native_window_fixture": {
+    "archived_path": "scratch/native-windows.txt.gz",
+    "encoding": "gzip",
+    "gzip_options": {
+      "compression_level": 9,
+      "mtime": 0,
+      "filename": ""
+    },
+    "compressed_sha256": "478de88ebdd84602423d8e6aceed1ebba48c7c42f54fa8a67d76ce12a8fedb73",
+    "compressed_bytes": 2517,
+    "decoded_sha256": "c77607533c90370496089b6f6d061808d769bc1534cedeae831e3c281c8cd7f0",
+    "decoded_bytes": 62961,
+    "note": "Decoded bytes retain the exact original generated fixture, including trailing spaces on native data rows."
+  }
+}

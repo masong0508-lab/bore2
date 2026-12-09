@@ -1,0 +1,4 @@
+Native resident windows SHA-256: c77607533c90370496089b6f6d061808d769bc1534cedeae831e3c281c8cd7f0
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Resident Activity grid: 61 checks; populated split-wait loads 7 -> 2; care, coverage, eviction, world reset and failure controls PASS

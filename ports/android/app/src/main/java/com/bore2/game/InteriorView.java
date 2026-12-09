@@ -162,9 +162,9 @@ final class InteriorView extends View {
         super.onWindowVisibilityChanged(visibility);availabilityChanged();
     }
     private void availabilityChanged(){
-        if(motionTick==null)return; // View may notify during construction.
+        if(motionTick==null||tick==null)return; // View may notify during construction.
         if(available())wakePose();else stopPose();
-        updateMotion();
+        updatePlayerMotion();updateMotion();
     }
     private int[] stationGoals(int slot){
         int[] out=new int[4];for(int d=0;d<4;d++){int cell=InteriorPlan.neighbor(plan.objects[slot],d);out[d]=plan.canUse(cell,slot)?cell:-1;}return out;
@@ -264,10 +264,29 @@ final class InteriorView extends View {
     void appearance(AvatarStyle next){style=next;invalidate();}
     private int at,action=WALK,index,lo,hi,top,bottom,landing=-1;
     private int[] path;
-    private long started;
+    private long started,playerPausedElapsed=-1;
     private float tile,left,upper;
     private static final long STEP_MS=145;
     private final Runnable tick=this::step;
+    private long playerElapsed(){return playerPausedElapsed>=0?playerPausedElapsed:Math.max(0,SystemClock.uptimeMillis()-started);}
+    private void logPlayer(String event,long elapsed){
+        if(debugMovement&&path!=null)android.util.Log.d("Bore2AI","player "+event+" action="+action+" cell="+at+
+            " segment="+index+" steps="+path.length+" elapsed="+elapsed);
+    }
+    private void updatePlayerMotion(){
+        removeCallbacks(tick);
+        if(path==null||plan==null)return;
+        if(!available()){
+            if(playerPausedElapsed<0){playerPausedElapsed=playerElapsed();logPlayer("paused",playerPausedElapsed);}
+        }else{
+            if(playerPausedElapsed>=0){
+                logPlayer("resumed",playerPausedElapsed);
+                started=SystemClock.uptimeMillis()-playerPausedElapsed;playerPausedElapsed=-1;
+            }
+            postOnAnimation(tick);
+        }
+        invalidate();
+    }
     InteriorView(Context context,Listener listener){
         super(context);
         debugMovement=(context.getApplicationInfo().flags&android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0;
@@ -285,7 +304,7 @@ final class InteriorView extends View {
     boolean canRefreshPeople(){return plan!=null&&path==null;}
     boolean busy(){return path!=null||pending!=null;}
     private void clearPlayerAction(){
-        removeCallbacks(tick);pending=null;path=null;index=0;action=WALK;targetPerson=-1;stopPose();
+        removeCallbacks(tick);pending=null;path=null;index=0;action=WALK;targetPerson=-1;playerPausedElapsed=-1;stopPose();
     }
     void cancel(){clearPlayerAction();updateMotion();}
     void close(){clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
@@ -318,10 +337,12 @@ final class InteriorView extends View {
         }
         if(next==null){listener.message("No clear path");return;}
         clearPlayerAction();action=what;targetPerson=what==TALK?target:-1;
-        if(next.length==0){finish();return;}
-        path=next;started=SystemClock.uptimeMillis();updateMotion();postOnAnimation(tick);invalidate();
+        path=next;started=SystemClock.uptimeMillis();logPlayer("start",0);
+        if(next.length==0&&available()){finish();return;}
+        updateMotion();updatePlayerMotion();
     }
     private void finish(){
+        logPlayer("arrived",0);removeCallbacks(tick);playerPausedElapsed=-1;
         int done=action,person=targetPerson;path=null;action=WALK;index=0;targetPerson=-1;
         if(done==TALK){listener.arrived(WALK,at);if(nearResident(person))listener.talkResident(person);updateMotion();return;}
         if(plan!=null&&(done==WALK||(done==EXIT&&at==plan.entry)||((done==UP||done==DOWN)&&at==landing)||(done>=0&&plan.canUse(at,done))))listener.arrived(done,at);
@@ -329,6 +350,8 @@ final class InteriorView extends View {
     }
     private void step(){
         if(path==null||plan==null)return;
+        if(!available()||playerPausedElapsed>=0){updatePlayerMotion();return;}
+        if(index==path.length){finish();return;}
         long now=SystemClock.uptimeMillis();
         while(path!=null&&now-started>=STEP_MS){
             int next=path[index];
@@ -433,8 +456,9 @@ final class InteriorView extends View {
             c.drawRect(X(x)+2,Y(y)+2,X(x+1)-2,Y(y+1)-2,paint);paint.setStyle(Paint.Style.FILL);
         }
         float px=at%18+.5f,py=at/18+.5f,phase=0;
-        if(path!=null){
-            float t=Math.min(1f,(SystemClock.uptimeMillis()-started)/(float)STEP_MS);
+        boolean walking=path!=null&&index<path.length;
+        if(walking){
+            float t=Math.min(1f,playerElapsed()/(float)STEP_MS);
             int next=path[index];px+=(next%18-at%18)*t;py+=(next/18-at/18)*t;
             phase=(float)Math.sin((index+t)*Math.PI);
         }
@@ -455,8 +479,8 @@ final class InteriorView extends View {
             paintedResidentIds[i]=crowd.id(i);paintedResidentCells[i]=screenCell(X(x),Y(y));
             paintedResidentCount++;
         }
-        int mode=path!=null?IndoorPose.WALK:playerPoseUntil>now?playerPose:IndoorPose.IDLE;
-        float wave=path!=null?phase:playerPoseUntil>now?(float)Math.sin(now*Math.PI/300):0;
+        int mode=walking?IndoorPose.WALK:playerPoseUntil>now?playerPose:IndoorPose.IDLE;
+        float wave=walking?phase:playerPoseUntil>now?(float)Math.sin(now*Math.PI/300):0;
         drawPerson(c,px,py,mode,playerFacing,wave,style,true);
         if(tile>=27){
             for(int k=0;k<plan.actionCount();k++){

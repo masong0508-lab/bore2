@@ -1,0 +1,8 @@
+Resident snapshot source: 1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3:ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java
+Resident snapshot source SHA-256: cee13c34790eaf48fa94b28e450717cc658cdd48810ede59761e8b9db72b78e5
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Exception in thread "main" java.lang.AssertionError: schedule evaluations r=0 @ 100,100: expected 25 got 49
+	at com.bore2.game.ResidentSnapshotTest.check(ResidentSnapshotTest.java:13)
+	at com.bore2.game.ResidentSnapshotTest.snapshot(ResidentSnapshotTest.java:41)
+	at com.bore2.game.ResidentSnapshotTest.main(ResidentSnapshotTest.java:54)

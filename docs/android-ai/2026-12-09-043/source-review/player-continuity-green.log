@@ -1,0 +1,8 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Generated player-continuity source: d92ac3d8aba3317c6ef6af338d0c77583bdfb93a
+InteriorView SHA-256: 4823449384ecb26754f34b2da4a6f21ed0221027a070ea7b96c650ea401c1d79
+Player continuity PASS: 151 checks; frozen position/cell/callbacks/actions, frame-bounded resume, dialog requests, cancellation and resident handoff
+Indoor continuity PASS: identity-bound hits, stable roster, exact pause/resume, landing admission and deferred actions on generated rooms

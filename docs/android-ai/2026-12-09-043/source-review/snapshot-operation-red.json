@@ -1,0 +1,21 @@
+{
+  "scope": "Intentional RED operation-bound regression against pinned 0.42 source; no GREEN production claim.",
+  "command": [
+    "python3",
+    "-B",
+    "ports/android/test/run_resident_snapshot.py"
+  ],
+  "environment": {
+    "BORE_SNAPSHOT_REVISION": "1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3"
+  },
+  "exit_code": 1,
+  "expected_failure": "schedule evaluations r=0 @ 100,100: expected 25 got 49",
+  "failure_observed": true,
+  "source_inputs_sha256": {
+    "ports/android/test/ResidentSnapshotTest.java": "8d6a5ba88434230a770f806c8cb976ff96b538cb695b927b4b075b8215de3c9d",
+    "ports/android/test/run_resident_snapshot.py": "afa240743404272cac3dd9ba6a3c8f8d67b1caf5e10db0223b30aab9f8deb31a",
+    "ports/android/app/src/main/java/com/bore2/game/NeighborhoodMotion.java": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+    "ports/android/app/src/main/java/com/bore2/game/Household.java": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c"
+  },
+  "raw_log_sha256": "0634d9b4a6fed162536b5b6772ee7d6a7bfad038bbae76e6e4222742f32a8f77"
+}

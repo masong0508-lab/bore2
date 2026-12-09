@@ -114,6 +114,14 @@ jobs:
         run: python3 -B ports/android/test/run_homecare_activity.py
       - name: Verify bounded resident map reuse through the production Activity
         run: python3 -B ports/android/test/run_resident_grid_activity.py
+      - name: Verify bounded resident snapshot queries
+        run: python3 -B ports/android/test/run_resident_snapshot.py
+      - name: Verify player walk suspension and resident continuity
+        run: python3 -B ports/android/test/run_player_continuity.py
+      - name: Verify player continuity fixtures and native evidence checks
+        run: |
+          python3 -B -m unittest discover -s ports/android/test -p test_emulator_player_continuity.py -v
+          python3 -B ports/android/test/emulator_player_continuity.py --fixture-only --output /tmp/bore-player-continuity-fixture
       - name: Verify interrupted indoor movement with the production view
         run: python3 -B ports/android/test/run_indoor_continuity.py
       - name: Verify native continuity trace parsing
@@ -209,6 +217,7 @@ jobs:
           script: >-
             adb install -r /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
+            && /usr/bin/python3 ports/android/test/emulator_player_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_venue.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_agenda.py --apk /tmp/bore-apk/BORE2-Android.apk
             && /usr/bin/python3 ports/android/test/emulator_ai_care.py --apk /tmp/bore-apk/BORE2-Android.apk

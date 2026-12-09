@@ -1,0 +1,19 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Generated player-continuity source: 1c6e6dafad4a313c6d0dbaf3acd53f7510be4bf3
+InteriorView SHA-256: 0ede848202662101d6ac75aa917af0398f00379ba64432832aaae5da9bbcb8bd
+Exception in thread "main" java.lang.AssertionError: signal 0: unavailable player progressed from 170 to 176, callbacks=53, arrivals=[Arrival[action=2, cell=176]], messages=[]
+	at com.bore2.game.PlayerContinuityViewTest.check(PlayerContinuityViewTest.java:32)
+	at com.bore2.game.PlayerContinuityViewTest.silent(PlayerContinuityViewTest.java:44)
+	at com.bore2.game.PlayerContinuityViewTest.interruptedRoute(PlayerContinuityViewTest.java:74)
+	at com.bore2.game.PlayerContinuityViewTest.main(PlayerContinuityViewTest.java:178)
+Traceback (most recent call last):
+  File "/workspace/scratch/afa59f52f896/bore2/ports/android/test/run_player_continuity.py", line 33, in <module>
+    main()
+  File "/workspace/scratch/afa59f52f896/bore2/ports/android/test/run_player_continuity.py", line 28, in main
+    subprocess.run(["java", "-cp", folder, "com.bore2.game." + test,
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/bore-player-continuity-ljdab1__', 'com.bore2.game.PlayerContinuityViewTest', '4', '11', '9', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']' returned non-zero exit status 1.

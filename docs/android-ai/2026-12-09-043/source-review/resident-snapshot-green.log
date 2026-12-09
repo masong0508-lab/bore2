@@ -1,0 +1,6 @@
+Resident snapshot source: worktree:ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java
+Resident snapshot source SHA-256: 77524b874d9b1142deeff6c9cb4c3070b47847919a3c356fd6e061f762dbe42a
+[0.001s][warning][perf,memops] Cannot use file /tmp/hsperfdata_agent/6 because it is locked by another process (errno = 11)
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+Resident snapshot operation bound: 888 checks PASS (25 venue / 97 street evaluations; literal rosters, leases, roommates and edges)

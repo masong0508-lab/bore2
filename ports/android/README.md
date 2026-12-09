@@ -1,4 +1,24 @@
-# BORE 2 Android — resident map reuse (0.42)
+# BORE 2 Android — resident queries and player focus (0.43)
+
+Indoor player walks now pause while a dialog owns focus or the interior view is
+hidden. The player stays at the same point in the current step, and dismissing
+the dialog resumes the remaining walk before the chosen activity takes effect.
+Leaving the game or replacing the interior still cancels the pending activity.
+
+Resident snapshots skip homes that are beyond the maximum reachable distance.
+A venue query considers 25 ordinary home positions instead of 49; a radius-two
+street query considers 97 instead of 121. Resident identities, ordering, routes,
+and the separate roommate lookup are preserved. These are reductions in
+scheduling work; physical-phone frame rate has not been measured.
+
+The new production-view regression covers focus, visibility, stale callbacks,
+repeated pauses, and exactly-once arrival. An installed-game check opens Music
+during a walk to the desk, verifies the complete save remains unchanged while
+the dialog is open, then verifies one completed activity after dismissal.
+The 0.43 installed checks and release audit are pending the source-matched CI
+build; see the [implementation plan](../../docs/superpowers/plans/2026-12-09-android-resident-query-and-player-pause.md).
+
+## Previous update — resident map reuse (0.42)
 
 Household care and the displayed neighborhood can reuse their resident maps when
 the player is away from home. This reduces repeated terrain loading and resident

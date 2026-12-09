@@ -174,10 +174,15 @@ final class ResidentSchedule {
             ArrayList<Entry> out=new ArrayList<>();
             boolean shared=Household.local(roommate,excluded);
             if(radius<0||radius>4||!covers(X,Y,radius+2*REACH))return out;
-            for(int y=Math.max(0,Y-radius-REACH);y<=Math.min(MAP-1,Y+radius+REACH);y++)for(int x=Math.max(0,X-radius-REACH);x<=Math.min(MAP-1,X+radius+REACH);x++){
-                int key=pack(x,y);if(key==excluded||(shared&&key==roommate)||!homeLot(lot(x,y)))continue;
-                Entry e=located(seed,key,day,minute);
-                if(e!=null&&Math.abs(x(e.location)-X)<=radius&&Math.abs(y(e.location)-Y)<=radius)out.add(e);
+            // Destinations and commute waypoints stay within Manhattan REACH
+            // of home. The square's outer corners cannot contribute residents.
+            for(int y=Math.max(0,Y-radius-REACH);y<=Math.min(MAP-1,Y+radius+REACH);y++){
+                int reach=radius+REACH-Math.max(0,Math.abs(y-Y)-radius);
+                for(int x=Math.max(0,X-reach);x<=Math.min(MAP-1,X+reach);x++){
+                    int key=pack(x,y);if(key==excluded||(shared&&key==roommate)||!homeLot(lot(x,y)))continue;
+                    Entry e=located(seed,key,day,minute);
+                    if(e!=null&&Math.abs(x(e.location)-X)<=radius&&Math.abs(y(e.location)-Y)<=radius)out.add(e);
+                }
             }
             if(shared){
                 Entry e=locatedAt(seed,roommate,excluded,day,minute);
