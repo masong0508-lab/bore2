@@ -1,0 +1,36 @@
+--------- beginning of main
+12-09 04:03:26.793  2693  2762 I BoreMusic: catalog count=127 archive=74
+12-09 04:03:27.039  2693  2693 I BoreMusic: focus request source=resume result=1
+12-09 04:03:27.279  2693  2762 I BoreMusic: loaded track=1 name=EARTH AND THE SPACE CITIZENS
+12-09 04:03:29.249  2693  2762 I BoreMusic: progress track=1 rendered=89088 played=87964 peak=1331 loops=0
+12-09 04:03:31.270  2693  2762 I BoreMusic: progress track=1 rendered=178176 played=176929 peak=111 loops=0
+12-09 04:03:33.240  2693  2762 I BoreMusic: progress track=1 rendered=267264 played=263894 peak=1891 loops=0
+12-09 04:03:35.276  2693  2762 I BoreMusic: progress track=1 rendered=356352 played=353858 peak=808 loops=0
+12-09 04:03:37.316  2693  2762 I BoreMusic: progress track=1 rendered=445440 played=443822 peak=3157 loops=0
+12-09 04:03:39.311  2693  2762 I BoreMusic: progress track=1 rendered=534528 played=531787 peak=2350 loops=0
+12-09 04:03:41.344  2693  2762 I BoreMusic: progress track=1 rendered=623616 played=620751 peak=1630 loops=0
+12-09 04:03:43.363  2693  2762 I BoreMusic: progress track=1 rendered=712704 played=709716 peak=1905 loops=0
+12-09 04:03:45.423  2693  2762 I BoreMusic: progress track=1 rendered=801792 played=800679 peak=2980 loops=0
+--------- beginning of crash
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: Process: com.google.android.gms, PID: 1451
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: java.lang.NoSuchFieldError: No instance field a of type Landroid/content/SharedPreferences; in class Lamhv; or its superclasses (declaration of 'amhv' appears in /product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk!classes3.dex)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at amhv.getLong(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at amhz.getLong(:com.google.android.gms@242335041@24.23.35 (190800-646585959):29)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at amhx.getLong(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at ajdm.d(:com.google.android.gms@242335041@24.23.35 (190800-646585959):16)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at ajcv.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):22)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at ajct.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1973)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at com.google.android.gms.checkin.CheckinIntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):33)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at com.google.android.chimera.IntentOperation.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):2)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at ajom.onHandleIntent(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at pkf.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):70)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at pke.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):152)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-09 04:03:46.739  1451  1844 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+12-09 04:03:47.416  2693  2762 I BoreMusic: progress track=1 rendered=890880 played=888644 peak=2488 loops=0
+12-09 04:03:52.875  2693  2693 I BoreMusic: focus request source=resume result=1
+12-09 04:03:54.659  2693  2762 I BoreMusic: progress track=1 rendered=979968 played=81967 peak=2787 loops=0
+12-09 04:03:56.645  2693  2762 I BoreMusic: progress track=1 rendered=1069056 played=169932 peak=2763 loops=0

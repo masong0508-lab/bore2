@@ -1,0 +1,957 @@
+{
+  "bank": {
+    "artifact": {
+      "github": {
+        "id": 16246927237,
+        "node_id": "MDg6QXJ0aWZhY3QxNjI0NjkyNzIzNw==",
+        "name": "full-content-127-bank-candidate",
+        "size_in_bytes": 43576609,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246927237",
+        "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246927237/zip",
+        "expired": false,
+        "digest": "sha256:28030c81594249b0ec20cd090f0cb44c6480dbd843b4447ec07f91ad430d5a9b",
+        "created_at": "2026-12-09T03:57:42Z",
+        "updated_at": "2026-12-09T03:57:42Z",
+        "expires_at": "2027-03-09T03:55:48Z",
+        "workflow_run": {
+          "id": 48224574671,
+          "repository_id": 1412268369,
+          "head_repository_id": 1412268369,
+          "head_branch": "main",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+        }
+      }
+    },
+    "ds_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+    "console_sha256": "6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+    "files_match_manifest": true
+  },
+  "ds_outings": {
+    "artifact": {
+      "github": {
+        "id": 16247985723,
+        "node_id": "MDg6QXJ0aWZhY3QxNjI0Nzk4NTcyMw==",
+        "name": "bore2_ds_full_bank_outing_native",
+        "size_in_bytes": 45826,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247985723",
+        "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247985723/zip",
+        "expired": false,
+        "digest": "sha256:7746eb2e33015e0af175e574189f95db432206ac9f56888969cfee2f69dbdc83",
+        "created_at": "2026-12-09T04:00:03Z",
+        "updated_at": "2026-12-09T04:00:03Z",
+        "expires_at": "2027-03-09T03:55:48Z",
+        "workflow_run": {
+          "id": 48224574671,
+          "repository_id": 1412268369,
+          "head_repository_id": 1412268369,
+          "head_branch": "main",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+        }
+      },
+      "local": {
+        "path": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/candidate-ds-outing.zip",
+        "sha256": "7746eb2e33015e0af175e574189f95db432206ac9f56888969cfee2f69dbdc83",
+        "bytes": 45826,
+        "verified_extracted_files": 5
+      }
+    },
+    "reported_result": {
+      "result": "PASS",
+      "emulator": "melonDS",
+      "seed": 1234,
+      "activity": "Baking workshop / Wednesday Pastry lab / Tuesday Recipe swap / Thursday Bread lab",
+      "sides": {
+        "south": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 82,
+          "starting_duration": 540,
+          "wallet_finished": 82,
+          "fun_finished": 62
+        },
+        "north": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 82,
+          "starting_duration": 540,
+          "wallet_finished": 82,
+          "fun_finished": 62
+        },
+        "wednesday": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 86,
+          "starting_duration": 480,
+          "wallet_finished": 86,
+          "fun_finished": 65
+        },
+        "tuesday": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 95,
+          "starting_duration": 420,
+          "wallet_finished": 95,
+          "fun_finished": 68
+        },
+        "thursday": {
+          "clear_sidewalk": 1,
+          "queued": 1,
+          "wallet_queued": 100,
+          "entered_plot": 1,
+          "wallet_started": 88,
+          "starting_duration": 480,
+          "wallet_finished": 88,
+          "fun_finished": 66
+        }
+      }
+    },
+    "raw_final_frame": 990,
+    "raw_result_matches": true,
+    "job": {
+      "job": {
+        "id": 148033750931,
+        "run_id": 48224574671,
+        "name": "ds-disc",
+        "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-09T03:57:46Z",
+        "started_at": "2026-12-09T03:57:48Z",
+        "completed_at": "2026-12-09T04:00:06Z",
+        "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750931",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-09T03:57:49Z",
+            "completed_at": "2026-12-09T03:57:51Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-09T03:57:51Z",
+            "completed_at": "2026-12-09T03:58:00Z"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-09T03:58:00Z",
+            "completed_at": "2026-12-09T03:58:02Z"
+          },
+          {
+            "name": "Install DS tools",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-09T03:58:02Z",
+            "completed_at": "2026-12-09T03:58:18Z"
+          },
+          {
+            "name": "Run tools/dsbuild/restore.sh",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-09T03:58:18Z",
+            "completed_at": "2026-12-09T03:58:20Z"
+          },
+          {
+            "name": "Compile full DS game with validated 127 slots",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-09T03:58:20Z",
+            "completed_at": "2026-12-09T03:59:39Z"
+          },
+          {
+            "name": "Emulate paid caf\u00e9 outings with the selected 127-track bank",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-09T03:59:39Z",
+            "completed_at": "2026-12-09T04:00:02Z"
+          },
+          {
+            "name": "Preserve full-bank DS venue replay evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-09T04:00:02Z",
+            "completed_at": "2026-12-09T04:00:03Z"
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-12-09T04:00:03Z",
+            "completed_at": "2026-12-09T04:00:04Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18,
+            "started_at": "2026-12-09T04:00:04Z",
+            "completed_at": "2026-12-09T04:00:05Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-12-09T04:00:05Z",
+            "completed_at": "2026-12-09T04:00:05Z"
+          }
+        ]
+      },
+      "completed_log": {
+        "job_id": 148033750931,
+        "run_id": 48224574671,
+        "name": "ds-disc",
+        "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "conclusion": "success",
+        "fetched_at": "2026-12-09T04:00:17.242Z",
+        "path": "/tmp/bore40-ci/logs/148033750931.log.gz",
+        "bytes": 133690,
+        "sha256": "eed9938bcc4a14f38bf8924b37a9e712f3e511e1405408e43d30e370db38643c",
+        "compressed_bytes": 22862,
+        "compressed_sha256": "9ebb72109340594e1170446cdd2e045256cda16fdfa8bd156ac6cb20e4118050"
+      }
+    },
+    "logged": [
+      "2026-12-09T04:00:03.3183155Z Artifact bore2_ds_full_bank_outing_native.zip successfully finalized. Artifact ID 16247985723",
+      "2026-12-09T04:00:02.3604380Z DS OUTING PASS: old north/south workshop, Wednesday pastry lab and Tuesday recipe swap and Thursday bread lab all pay once and finish",
+      "2026-12-09T03:59:36.5781864Z FLOW buy/save/load PASS (funds 3410, things 51)",
+      "2026-12-09T03:59:39.3195514Z FLOW job PASS (paid 80, clock 1076)",
+      "2026-12-09T04:00:02.4310862Z Packaged soundtrack verified: out-full-ds-outing/bore.nds 9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b"
+    ],
+    "retained_files_sha256": {
+      "outing_results.json": "0b789c50751ca7886fbda83e124c6ac53a0cced5edd5afa167335f976384e192",
+      "emulate.log": "233d566a858b7e41fa0c98d0ba8893add4f96cf3e6dc665675a64548a50b5756",
+      "outing.ppm": "b9e953c93f449ceb684a7dd3efd92fdb8ebb202ffb6677dd2f640177999b9c23"
+    }
+  },
+  "ps1_stock_runtime": {
+    "artifact": {
+      "github": {
+        "id": 16246088840,
+        "node_id": "MDg6QXJ0aWZhY3QxNjI0NjA4ODg0MA==",
+        "name": "recovery-ps1-stock-runtime-evidence",
+        "size_in_bytes": 10719422,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246088840",
+        "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246088840/zip",
+        "expired": false,
+        "digest": "sha256:19ca6586eee4112f203553365a18d1384d8f944ccb3ee6fc0840e90d5f60bcc6",
+        "created_at": "2026-12-09T04:00:13Z",
+        "updated_at": "2026-12-09T04:00:13Z",
+        "expires_at": "2027-03-09T03:55:48Z",
+        "workflow_run": {
+          "id": 48224574671,
+          "repository_id": 1412268369,
+          "head_repository_id": 1412268369,
+          "head_branch": "main",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+        }
+      },
+      "local": {
+        "path": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/candidate-ps1-runtime.zip",
+        "sha256": "19ca6586eee4112f203553365a18d1384d8f944ccb3ee6fc0840e90d5f60bcc6",
+        "bytes": 10719422,
+        "verified_extracted_files": 237
+      }
+    },
+    "reported_result": {
+      "result": "PASS",
+      "engine": "DuckStation/OpenBIOS, 2 MiB, default timing; AUTO_CITY scripted movement",
+      "live_frames": 1175,
+      "live_vblanks": 5465,
+      "mean_emulated_fps": 12.89,
+      "frame_period_histogram": [
+        0,
+        0,
+        0,
+        0,
+        586,
+        588
+      ],
+      "mean_cpu_hblanks": 1118.43,
+      "mean_frame_parts_hblanks": {
+        "update": 90.71,
+        "logic": 85.66,
+        "world": 828.41,
+        "people": 88.13,
+        "bubbles": 8.31,
+        "HUD": 56.81
+      },
+      "mean_world_parts_hblanks": {
+        "ground_storey": 252.41,
+        "upper_storeys": 43.38,
+        "roofs": 98.9,
+        "skyline": 21.28,
+        "far_land": 36.45,
+        "far_buildings": 24.82,
+        "far_trees": 0.05,
+        "unused": 0.0
+      },
+      "mean_primitive_counts": {
+        "floor": 88.35,
+        "wall": 78.0,
+        "prop": 0.0,
+        "roof_far": 233.77,
+        "household": 40.87,
+        "crowd_live": 0.0,
+        "crowd_lod": 5.36,
+        "misc": 3.09
+      },
+      "mean_shed_level": 4.97,
+      "mean_detail_radius_tiles": 5.06,
+      "speed_helper_counters": [
+        12,
+        0,
+        0,
+        13956,
+        2310,
+        1075
+      ],
+      "window_crossings": 4,
+      "worst_window_shift_hblanks": 316,
+      "packet_overflow_frames_all_game_states": 1,
+      "packet_allocations_denied_all_game_states": 19,
+      "peak_packet_bytes": 53504,
+      "anchor_distinct_colors": {
+        "2600": 783,
+        "3600": 804,
+        "4600": 1540,
+        "5600": 711,
+        "6600": 1351
+      },
+      "temporal_audit": [
+        {
+          "start": 2600,
+          "end": 2624,
+          "samples": 25,
+          "max_isolated_jump": 22.26,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 18
+        },
+        {
+          "start": 3100,
+          "end": 3124,
+          "samples": 25,
+          "max_isolated_jump": 21.21,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 18
+        },
+        {
+          "start": 3600,
+          "end": 3624,
+          "samples": 25,
+          "max_isolated_jump": 8.44,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 4100,
+          "end": 4124,
+          "samples": 25,
+          "max_isolated_jump": 16.42,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 18
+        },
+        {
+          "start": 4600,
+          "end": 4624,
+          "samples": 25,
+          "max_isolated_jump": 21.2,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 5100,
+          "end": 5124,
+          "samples": 25,
+          "max_isolated_jump": 24.55,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 20
+        },
+        {
+          "start": 5600,
+          "end": 5624,
+          "samples": 25,
+          "max_isolated_jump": 15.65,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 6100,
+          "end": 6124,
+          "samples": 25,
+          "max_isolated_jump": 20.55,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 19
+        },
+        {
+          "start": 6600,
+          "end": 6624,
+          "samples": 25,
+          "max_isolated_jump": 13.7,
+          "flash_candidates": [],
+          "local_switch_candidates": [],
+          "identical_adjacent_frames": 18
+        }
+      ],
+      "local_switch_candidates": 0,
+      "identical_adjacent_frames": 168,
+      "final_ram_counters": {
+        "state": 3,
+        "world_zone": 3,
+        "wsalt": 1592594996,
+        "bm_gen": 9,
+        "world_wbx": 415,
+        "world_wby": 474,
+        "dbg_life_n": 1175,
+        "dbg_life_vb": 5465,
+        "dbg_shifts": 4,
+        "dbg_shift_hb": 316,
+        "dbg_pk_frames": 1229,
+        "dbg_pk_ovf": 1,
+        "dbg_pk_ovf_n": 19,
+        "gfx_peak_bytes": 53504
+      },
+      "issues": [],
+      "limits": "Scripted movement, not player-input collision validation. FPS is reported, not gated at 30. Local switch candidates require visual review; identical adjacent captures count held images. Bursts cannot prove no flicker. Emulator, not physical hardware."
+    },
+    "job": {
+      "job": {
+        "id": 148033750939,
+        "run_id": 48224574671,
+        "name": "ps1-runtime",
+        "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-09T03:57:46Z",
+        "started_at": "2026-12-09T03:57:49Z",
+        "completed_at": "2026-12-09T04:00:16Z",
+        "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750939",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-09T03:57:50Z",
+            "completed_at": "2026-12-09T03:57:53Z"
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-09T03:57:53Z",
+            "completed_at": "2026-12-09T03:58:05Z"
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-09T03:58:05Z",
+            "completed_at": "2026-12-09T03:58:09Z"
+          },
+          {
+            "name": "Restore PS1 compiler and OpenBIOS emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-09T03:58:09Z",
+            "completed_at": "2026-12-09T03:58:52Z"
+          },
+          {
+            "name": "Replay real stock-RAM PS1 world with integrated 127-track bank",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-09T03:58:52Z",
+            "completed_at": "2026-12-09T04:00:11Z"
+          },
+          {
+            "name": "Preserve runtime evidence even on failure",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-09T04:00:11Z",
+            "completed_at": "2026-12-09T04:00:13Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12,
+            "started_at": "2026-12-09T04:00:13Z",
+            "completed_at": "2026-12-09T04:00:14Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13,
+            "started_at": "2026-12-09T04:00:14Z",
+            "completed_at": "2026-12-09T04:00:14Z"
+          }
+        ]
+      },
+      "completed_log": {
+        "job_id": 148033750939,
+        "run_id": 48224574671,
+        "name": "ps1-runtime",
+        "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "conclusion": "success",
+        "fetched_at": "2026-12-09T04:01:12.595Z",
+        "path": "/tmp/bore40-ci/logs/148033750939.log.gz",
+        "bytes": 36143,
+        "sha256": "9c416275b5e5d11ae4175e19e010d56d548c780c05a9e6e26d5df2a2af3788d1",
+        "compressed_bytes": 9331,
+        "compressed_sha256": "fc8a0a414307298260e3b498e9d12b92b665a2789fd97fc081dcea836159a3bb"
+      }
+    },
+    "stock_ram_bytes": 2097152,
+    "sdk_heap_cpu_stack_headroom_bytes": 18564,
+    "recomputed_temporal_screenshots": 225,
+    "logged": [
+      "2026-12-09T04:00:13.9221410Z Artifact recovery-ps1-stock-runtime-evidence.zip successfully finalized. Artifact ID 16246088840",
+      "2026-12-09T03:59:51.7412872Z PS1 resident end: 0x1fb77c; free for SDK heap and CPU stack: 18564 bytes",
+      "2026-12-09T03:59:51.7088647Z Runtime replay candidate bank: 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+    ],
+    "retained_files_sha256": {
+      "stream_motion_results.json": "aacce512de4ce7f5d086b2c298887c263f8bc974437c3a8eb1c2937be8bd5209",
+      "memory.txt": "d8049f203833c03e7984d7e6cd6e332db3b95d47d9b3363ebe796b137b848841",
+      "route.txt": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758",
+      "emulate.log": "e9df54ca8a0b4dfdb5f0d6beb8ed2e5b14e4eb40b89186ba7404a8eb7b4c89b9",
+      "anchor_2600.png": "47c739af5e3112280d51b95283cadd996a4b468047409ca52fcbd8549e4aaca9",
+      "anchor_3600.png": "acc1aea496b5cb45a7c1a4e6e1a920915801c2380adde5a0a29980b6d2651f90",
+      "anchor_4600.png": "40aa23db2b8d98c1c30cd0f6c3a22ff5dd1b7e014965bbb4d6fe1a4dc7bdfb18",
+      "anchor_5600.png": "c410e1779a0933def678eadd4862ea729dedf0637f5b2fde643c09819b7714d9",
+      "anchor_6600.png": "9938d16a7532cea7f26106ae9335fdf902ac5c07ba494b02476099c108c1a1f5"
+    }
+  },
+  "package_log_verification": [
+    {
+      "artifact": {
+        "github": {
+          "id": 16247625868,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzYyNTg2OA==",
+          "name": "BORE2-DS-full-content-unverified-candidate",
+          "size_in_bytes": 13384761,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247625868",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247625868/zip",
+          "expired": false,
+          "digest": "sha256:2700d58118e71570ce3db59bc5cdac82a223de2b0a927d6b76ba51fccb5ce576",
+          "created_at": "2026-12-09T04:00:04Z",
+          "updated_at": "2026-12-09T04:00:04Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        }
+      },
+      "job": {
+        "job": {
+          "id": 148033750931,
+          "run_id": 48224574671,
+          "name": "ds-disc",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T04:00:06Z",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750931",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:51Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:51Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:02Z"
+            },
+            {
+              "name": "Install DS tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:02Z",
+              "completed_at": "2026-12-09T03:58:18Z"
+            },
+            {
+              "name": "Run tools/dsbuild/restore.sh",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:18Z",
+              "completed_at": "2026-12-09T03:58:20Z"
+            },
+            {
+              "name": "Compile full DS game with validated 127 slots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:58:20Z",
+              "completed_at": "2026-12-09T03:59:39Z"
+            },
+            {
+              "name": "Emulate paid caf\u00e9 outings with the selected 127-track bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:59:39Z",
+              "completed_at": "2026-12-09T04:00:02Z"
+            },
+            {
+              "name": "Preserve full-bank DS venue replay evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T04:00:02Z",
+              "completed_at": "2026-12-09T04:00:03Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T04:00:03Z",
+              "completed_at": "2026-12-09T04:00:04Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T04:00:04Z",
+              "completed_at": "2026-12-09T04:00:05Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T04:00:05Z",
+              "completed_at": "2026-12-09T04:00:05Z"
+            }
+          ]
+        },
+        "completed_log": {
+          "job_id": 148033750931,
+          "run_id": 48224574671,
+          "name": "ds-disc",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "conclusion": "success",
+          "fetched_at": "2026-12-09T04:00:17.242Z",
+          "path": "/tmp/bore40-ci/logs/148033750931.log.gz",
+          "bytes": 133690,
+          "sha256": "eed9938bcc4a14f38bf8924b37a9e712f3e511e1405408e43d30e370db38643c",
+          "compressed_bytes": 22862,
+          "compressed_sha256": "9ebb72109340594e1170446cdd2e045256cda16fdfa8bd156ac6cb20e4118050"
+        }
+      },
+      "logged": [
+        "2026-12-09T04:00:04.8692606Z Artifact BORE2-DS-full-content-unverified-candidate.zip successfully finalized. Artifact ID 16247625868",
+        "2026-12-09T03:59:29.5588161Z Packaged soundtrack verified: out/bore.nds 9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b"
+      ]
+    },
+    {
+      "artifact": {
+        "github": {
+          "id": 16247306867,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzMwNjg2Nw==",
+          "name": "BORE2-PS1-full-content-unverified-candidate",
+          "size_in_bytes": 51015937,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247306867",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247306867/zip",
+          "expired": false,
+          "digest": "sha256:d98fa62ed59888da6cd136bb14914cf29c411e0593a723485f34077f75eba9ff",
+          "created_at": "2026-12-09T03:59:43Z",
+          "updated_at": "2026-12-09T03:59:43Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        }
+      },
+      "job": {
+        "job": {
+          "id": 148033750962,
+          "run_id": 48224574671,
+          "name": "ps1-disc",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T03:59:45Z",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750962",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:50Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:50Z",
+              "completed_at": "2026-12-09T03:57:58Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:57:58Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Install PS1 SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:25Z"
+            },
+            {
+              "name": "Compile full game and verify selected bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:25Z",
+              "completed_at": "2026-12-09T03:59:41Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:59:41Z",
+              "completed_at": "2026-12-09T03:59:43Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T03:59:43Z",
+              "completed_at": "2026-12-09T03:59:43Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T03:59:43Z",
+              "completed_at": "2026-12-09T03:59:43Z"
+            }
+          ]
+        },
+        "completed_log": {
+          "job_id": 148033750962,
+          "run_id": 48224574671,
+          "name": "ps1-disc",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "conclusion": "success",
+          "fetched_at": "2026-12-09T04:00:15.440Z",
+          "path": "/tmp/bore40-ci/logs/148033750962.log.gz",
+          "bytes": 53997,
+          "sha256": "5348831df217915591782733d18cb4a1f3775c466c2fc97c1ca3d291593a263b",
+          "compressed_bytes": 13170,
+          "compressed_sha256": "07cafe0242cc96d929577cb74c8dca85de0b6be0b0c9fb30769ee201c81e905f"
+        }
+      },
+      "logged": [
+        "2026-12-09T03:59:43.7114210Z Artifact BORE2-PS1-full-content-unverified-candidate.zip successfully finalized. Artifact ID 16247306867",
+        "2026-12-09T03:59:41.0193742Z Packaged soundtrack verified: build/bore2.bin 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569",
+        "2026-12-09T03:59:41.1543808Z Packaged soundtrack verified: build/bore2_base.bin 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+      ]
+    },
+    {
+      "artifact": {
+        "github": {
+          "id": 16246218532,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjIxODUzMg==",
+          "name": "BORE2-Dreamcast-full-content-candidate",
+          "size_in_bytes": 25760062,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246218532",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246218532/zip",
+          "expired": false,
+          "digest": "sha256:93ba94fb325fa34cbe1b93e588ec9e2e798287142c6c9dffa7cea91d79180c64",
+          "created_at": "2026-12-09T04:00:24Z",
+          "updated_at": "2026-12-09T04:00:24Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        }
+      },
+      "job": {
+        "job": {
+          "id": 148033750952,
+          "run_id": 48224574671,
+          "name": "dreamcast-disc",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T04:00:26Z",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750952",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:50Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:50Z",
+              "completed_at": "2026-12-09T03:57:58Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:57:58Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Verify controller packets and packaged-bank validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Restore Dreamcast tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:16Z"
+            },
+            {
+              "name": "Compile and verify the full-content Dreamcast disc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:58:16Z",
+              "completed_at": "2026-12-09T04:00:22Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T04:00:22Z",
+              "completed_at": "2026-12-09T04:00:24Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-09T04:00:24Z",
+              "completed_at": "2026-12-09T04:00:25Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-09T04:00:25Z",
+              "completed_at": "2026-12-09T04:00:25Z"
+            }
+          ]
+        },
+        "completed_log": {
+          "job_id": 148033750952,
+          "run_id": 48224574671,
+          "name": "dreamcast-disc",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "conclusion": "success",
+          "fetched_at": "2026-12-09T04:01:14.993Z",
+          "path": "/tmp/bore40-ci/logs/148033750952.log.gz",
+          "bytes": 140329,
+          "sha256": "db7e0c3acfb4bf68150c98cf38e2caeb4e89bdea65ae2aaf094db22cb60f4dd6",
+          "compressed_bytes": 24974,
+          "compressed_sha256": "b8d496a1d9618d2b3dc8f048204ad08c6631a24c054417bc2d939cceb078c172"
+        }
+      },
+      "logged": [
+        "2026-12-09T04:00:24.7469772Z Artifact BORE2-Dreamcast-full-content-candidate.zip successfully finalized. Artifact ID 16246218532",
+        "2026-12-09T04:00:22.1981182Z Packaged soundtrack verified: obj/bore2_dc.gdi 6c2473dcb7f260db37e252c836f451725f2049a0bce9890851fd5eb25ba77569"
+      ]
+    }
+  ]
+}

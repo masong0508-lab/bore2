@@ -1,0 +1,32 @@
+{
+  "artifact": {
+    "id": 16247576702,
+    "node_id": "MDg6QXJ0aWZhY3QxNjI0NzU3NjcwMg==",
+    "name": "BORE2-android-api24-page4096-evidence",
+    "size_in_bytes": 377872,
+    "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247576702",
+    "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247576702/zip",
+    "expired": false,
+    "digest": "sha256:0959f5bfd483593219c99f4c75276e615403aef8058dd10921a866b0da5f602f",
+    "created_at": "2026-12-09T04:03:13Z",
+    "updated_at": "2026-12-09T04:03:13Z",
+    "expires_at": "2027-03-09T03:55:48Z",
+    "workflow_run": {
+      "id": 48224574671,
+      "repository_id": 1412268369,
+      "head_repository_id": 1412268369,
+      "head_branch": "main",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+    },
+    "label": "candidate-api24"
+  },
+  "verified_local_archive": {
+    "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/candidate-api24.zip",
+    "sha256": "0959f5bfd483593219c99f4c75276e615403aef8058dd10921a866b0da5f602f",
+    "bytes": 377872,
+    "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/candidate-api24",
+    "entries": 30,
+    "verified": true
+  },
+  "verified_at": "2026-12-09T04:04:46.481Z"
+}

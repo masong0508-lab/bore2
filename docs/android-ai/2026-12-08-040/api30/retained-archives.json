@@ -1,0 +1,21 @@
+{
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "archives": [
+    {
+      "package": "normal",
+      "artifact_id": 16248461707,
+      "archive": "normal-render.zip",
+      "archive_bytes": 4335376,
+      "archive_sha256": "37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec",
+      "browsable_files": 38
+    },
+    {
+      "package": "candidate",
+      "artifact_id": 16249885490,
+      "archive": "candidate-render.zip",
+      "archive_bytes": 4331568,
+      "archive_sha256": "f595bd87e13229e1e21d70899a4698047413ba89a88f942419a2f97382354cd1",
+      "browsable_files": 38
+    }
+  ]
+}

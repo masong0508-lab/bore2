@@ -1,0 +1,110 @@
+{
+  "observed_at": "2026-12-09T04:24:48.445Z",
+  "artifact": {
+    "id": 16248461707,
+    "node_id": "MDg6QXJ0aWZhY3QxNjI0ODQ2MTcwNw==",
+    "name": "BORE2-android-render-evidence",
+    "size_in_bytes": 4335376,
+    "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16248461707",
+    "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16248461707/zip",
+    "expired": false,
+    "digest": "sha256:37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec",
+    "created_at": "2026-12-09T04:23:48Z",
+    "updated_at": "2026-12-09T04:23:48Z",
+    "expires_at": "2027-03-09T03:55:48Z",
+    "workflow_run": {
+      "id": 48224574654,
+      "repository_id": 1412268369,
+      "head_repository_id": 1412268369,
+      "head_branch": "main",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+    }
+  },
+  "render_job": {
+    "id": 148034278887,
+    "run_id": 48224574654,
+    "name": "render-qa",
+    "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-09T03:59:03Z",
+    "started_at": "2026-12-09T03:59:05Z",
+    "completed_at": "2026-12-09T04:23:50Z",
+    "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148034278887",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-09T03:59:06Z",
+        "completed_at": "2026-12-09T03:59:08Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-09T03:59:08Z",
+        "completed_at": "2026-12-09T03:59:19Z"
+      },
+      {
+        "name": "Run actions/download-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-09T03:59:19Z",
+        "completed_at": "2026-12-09T03:59:19Z"
+      },
+      {
+        "name": "Enable hardware-accelerated Android emulator",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-09T03:59:19Z",
+        "completed_at": "2026-12-09T03:59:48Z"
+      },
+      {
+        "name": "Capture native portrait, orbit and landscape rendering",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-09T03:59:48Z",
+        "completed_at": "2026-12-09T04:23:47Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-09T04:23:47Z",
+        "completed_at": "2026-12-09T04:23:48Z"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-09T04:23:48Z",
+        "completed_at": "2026-12-09T04:23:49Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-09T04:23:49Z",
+        "completed_at": "2026-12-09T04:23:49Z"
+      }
+    ]
+  },
+  "download": {
+    "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/normal/render.zip",
+    "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/normal/render",
+    "sha256": "37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec",
+    "bytes": 4335376,
+    "entries": 189,
+    "verified": true,
+    "method": "GitHub Actions artifact ZIP"
+  }
+}

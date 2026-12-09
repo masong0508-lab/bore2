@@ -1,0 +1,66 @@
+{
+  "result": "PASS",
+  "phase": "complete",
+  "scope": "native scene, sequenced AudioTrack, background/foreground",
+  "device": {
+    "expected_api": "24",
+    "expected_page_size": "4096",
+    "api_raw": "24",
+    "abi": "x86_64",
+    "fingerprint": "Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys",
+    "page_size_raw": "4096",
+    "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+    "auxv_hex": "210000000000000000b0477bff7f00001000000000000000fdfb8b17000000000600000000000000001000000000000011000000000000006400000000000000030000000000000040004f209e7400000400000000000000380000000000000005000000000000000900000000000000070000000000000000d040209e740000080000000000000000000000000000000900000000000000f0484f209e7400000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d007000000000000170000000000000000000000000000001900000000000000991c467bff7f00001f00000000000000e93f467bff7f00000f00000000000000a91c467bff7f000000000000000000000000000000000000",
+    "getconf_error": "Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.",
+    "api_level": 24,
+    "page_size_bytes": 4096,
+    "runtime_16kb_pages": false,
+    "audio_focus_api": "legacy"
+  },
+  "pid": 3177,
+  "viewport_read_errors": [],
+  "baseline_viewport": [
+    0,
+    24,
+    320,
+    393
+  ],
+  "orbit_viewport": [
+    0,
+    24,
+    320,
+    393
+  ],
+  "orbit_changed_fraction": 0.7097,
+  "initial_progress": [
+    [
+      445440,
+      442411,
+      3195,
+      0
+    ],
+    [
+      534528,
+      531316,
+      2499,
+      0
+    ]
+  ],
+  "bank_count": 126,
+  "archive_count": 74,
+  "background_paused": true,
+  "resumed_progress": [
+    [
+      623616,
+      65620,
+      1652,
+      0
+    ],
+    [
+      712704,
+      154526,
+      1930,
+      0
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+12-09 04:03:26.793  2693  2762 I BoreMusic: catalog count=127 archive=74
+12-09 04:03:27.039  2693  2693 I BoreMusic: focus request source=resume result=1
+12-09 04:03:27.279  2693  2762 I BoreMusic: loaded track=1 name=EARTH AND THE SPACE CITIZENS
+12-09 04:03:29.249  2693  2762 I BoreMusic: progress track=1 rendered=89088 played=87964 peak=1331 loops=0
+12-09 04:03:31.270  2693  2762 I BoreMusic: progress track=1 rendered=178176 played=176929 peak=111 loops=0
+12-09 04:03:33.240  2693  2762 I BoreMusic: progress track=1 rendered=267264 played=263894 peak=1891 loops=0
+12-09 04:03:35.276  2693  2762 I BoreMusic: progress track=1 rendered=356352 played=353858 peak=808 loops=0
+12-09 04:03:37.316  2693  2762 I BoreMusic: progress track=1 rendered=445440 played=443822 peak=3157 loops=0
+12-09 04:03:39.311  2693  2762 I BoreMusic: progress track=1 rendered=534528 played=531787 peak=2350 loops=0
+12-09 04:03:41.344  2693  2762 I BoreMusic: progress track=1 rendered=623616 played=620751 peak=1630 loops=0
+12-09 04:03:43.363  2693  2762 I BoreMusic: progress track=1 rendered=712704 played=709716 peak=1905 loops=0
+12-09 04:03:45.423  2693  2762 I BoreMusic: progress track=1 rendered=801792 played=800679 peak=2980 loops=0
+12-09 04:03:47.416  2693  2762 I BoreMusic: progress track=1 rendered=890880 played=888644 peak=2488 loops=0
+12-09 04:03:52.875  2693  2693 I BoreMusic: focus request source=resume result=1
+12-09 04:03:54.659  2693  2762 I BoreMusic: progress track=1 rendered=979968 played=81967 peak=2787 loops=0
+12-09 04:03:56.645  2693  2762 I BoreMusic: progress track=1 rendered=1069056 played=169932 peak=2763 loops=0

@@ -1,0 +1,393 @@
+{
+  "capital": [
+    498,
+    426
+  ],
+  "cleo": {
+    "id": 27394542,
+    "name": "Cleo Woods",
+    "schedule": [
+      [
+        1005,
+        27394542,
+        27394545,
+        3,
+        1020
+      ],
+      [
+        1035,
+        27394542,
+        27394545,
+        3,
+        1140
+      ],
+      [
+        1065,
+        27394542,
+        27394545,
+        3,
+        1140
+      ]
+    ],
+    "trait": "Music lover"
+  },
+  "cleo_cafe": {
+    "name": "PERK UP",
+    "route": [],
+    "x": 497,
+    "y": 418
+  },
+  "entry": 263,
+  "floor": 0,
+  "generation": 9,
+  "lot": 21,
+  "lunch": {
+    "name": "THE SLEEPY INN",
+    "route": [
+      28312050
+    ],
+    "x": 498,
+    "y": 432
+  },
+  "menu_first": 27394542,
+  "milo": {
+    "id": 28443128,
+    "name": "Milo West",
+    "schedule": [
+      [
+        719,
+        28443128,
+        28443129,
+        1,
+        720
+      ],
+      [
+        720,
+        28443128,
+        28443129,
+        2,
+        780
+      ],
+      [
+        779,
+        28443128,
+        28443129,
+        2,
+        780
+      ],
+      [
+        780,
+        28443128,
+        28443129,
+        1,
+        960
+      ]
+    ],
+    "trait": "Active"
+  },
+  "milo_cafe": {
+    "name": "PERK UP",
+    "route": [],
+    "x": 505,
+    "y": 434
+  },
+  "native_fixture_sha256": "028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99",
+  "phases": [
+    "HOME",
+    "WORK",
+    "LUNCH",
+    "LEISURE",
+    "SLEEP",
+    "COMMUTE"
+  ],
+  "plan": "1,1234,27394542,27394545,5,1005",
+  "rental": [
+    497,
+    432,
+    1
+  ],
+  "save_keys": [
+    "avatarStyle",
+    "careerShifts",
+    "day",
+    "energy",
+    "food",
+    "fun",
+    "funds",
+    "furnitureUpgrades",
+    "homeDirt",
+    "homeNights",
+    "homeX",
+    "homeY",
+    "insideLot",
+    "insideX",
+    "insideY",
+    "jobKey",
+    "jobLot",
+    "jobShifts",
+    "lastShiftDay",
+    "lifeDay",
+    "lifeX",
+    "lifeY",
+    "meetupsDone",
+    "minute",
+    "radius",
+    "rentDebt",
+    "roomCell",
+    "roomFloor",
+    "roommate",
+    "seed",
+    "sessions",
+    "skill0",
+    "skill1",
+    "skill2",
+    "skill3",
+    "skill4",
+    "skill5",
+    "skill6",
+    "social",
+    "supplyStock",
+    "tileX",
+    "tileY",
+    "trips",
+    "upgradeHome",
+    "walkRemainder",
+    "worldGeneration",
+    "x",
+    "y",
+    "crowdMotion",
+    "insideHome",
+    "insideVenue",
+    "view3d",
+    "weekend",
+    "avatarName",
+    "career",
+    "contacts",
+    "homeCare",
+    "homeDecor",
+    "household",
+    "meetup"
+  ],
+  "schedule_columns": [
+    "minute",
+    "identity",
+    "location",
+    "phase",
+    "exclusive_end"
+  ],
+  "seed": 1234,
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "source_sha256": {
+    ".github/workflows/build-android.yml": "0c824ecaa63c811226d903313bf193b720cededc822b6a62f9b26da0e56793d4",
+    "assets/SONGS.BIN": "ba1e7e7dbc78f9e36dfb11da2d7365574f19da63532b5728b191eb82a00a73b6",
+    "assets/dsmusic.bin": "fc3f6c1faaedeb8c679b35fb665562262b81f022e0621558270b694579400d0d",
+    "assets/songs.inc": "e3c5e580e17bd02c1c2a63d111c755022c1b4ece5cd1990f8e8426c404396e30",
+    "ports/android/app/build.gradle": "123657cab14b0a4e4d90375c2dc499a63471aaca1023700c76ebb082b6f0884a",
+    "ports/android/app/src/main/AndroidManifest.xml": "5ac12a5aac891c4baf7cff7a8d975c3f0b2664d473acad21e234b8f55ceb2117",
+    "ports/android/app/src/main/cpp/CMakeLists.txt": "65ca767b93fbb7c157a68fb70fdc3145aa09a3b5e1586e3f0b5d389db1a67a22",
+    "ports/android/app/src/main/cpp/jni_world.c": "3deb5361caaa5778e40f0000137fded3f7fe0acb461a0cbf08924d689de63548",
+    "ports/android/app/src/main/cpp/mesh_footprint.h": "719f81f36ccc8b3336a827a25e43835abd608385221d417d54f64570f142a96b",
+    "ports/android/app/src/main/cpp/scene_mesh.c": "d2d502ed3ffc3f968afb9327bab0387d15b4980185263aa61e692a8476ccb2a4",
+    "ports/android/app/src/main/cpp/scene_mesh.h": "97999ffd2c77d7505522ad7eb852b3a7b2ae2458171f306df7c9c4805e8e541b",
+    "ports/android/app/src/main/cpp/scene_surface.h": "64515cabfd210bc1c86e4b3acd3325d6377231b6c1132fed125d4c0ff0855f42",
+    "ports/android/app/src/main/cpp/venue_footprint.h": "8ca6db9fe55273c2de39a1b248d69cd9a9436c0a2e3b29bf87a3aca69a7664fb",
+    "ports/android/app/src/main/cpp/window_math.h": "c7bf1aaa3fe4e3566c73158ee3951ef1c9e514d48ed1c0797f536ab5c6c71dcb",
+    "ports/android/app/src/main/cpp/world_bridge.c": "d240aa9bfd88b2f519e7532fc47af519c726e8b30cfa2ce27ecf2bb7fee856cd",
+    "ports/android/app/src/main/cpp/world_bridge.h": "ccaf022a495b22d2dc5c075f18c97e55534f0cca6b8039e7d13269c7e5768e02",
+    "ports/android/app/src/main/java/com/bore2/game/ActivityOpening.java": "aa75d3490e56267ee65ca58549bd995665f5ef4fe787d9d4319488848c378719",
+    "ports/android/app/src/main/java/com/bore2/game/ActorMesh.java": "6081e6b7e95cec4e1c53e5d63c3e0a93d55cf1ddbbd7cdf634379da29b51f9f0",
+    "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java": "b2d3eee95e23a5698f5abcf0708d5e4a12830fc3713bc975439fc898c74bfef4",
+    "ports/android/app/src/main/java/com/bore2/game/AvatarMesh.java": "1257824bfd43c43d2d17396e2a30454516afe94a199723f89bf324c254eb68b9",
+    "ports/android/app/src/main/java/com/bore2/game/AvatarPreview.java": "1d5e9b491ab79b85caef7b468c116a0102c70586b9c1b3d578e1f848a131ccb6",
+    "ports/android/app/src/main/java/com/bore2/game/AvatarStyle.java": "147479422106b5db8e02082ce49300793d5b8b184c1eea43f734d61bb05bc074",
+    "ports/android/app/src/main/java/com/bore2/game/BuildingPlan.java": "704cec7d2ee91e76891c7ca80b3dc53ca13d5d07cd3e261f708f4cf081e74247",
+    "ports/android/app/src/main/java/com/bore2/game/CameraCache.java": "9df1501d70b3d4fe17746f03979855f372dcc3b47552a3bd499ebaf847aa1bfc",
+    "ports/android/app/src/main/java/com/bore2/game/Career.java": "cd2871e76292876ffa312239311c2e11b8f88d827c8d749876e350cef18fbe32",
+    "ports/android/app/src/main/java/com/bore2/game/ContactReadiness.java": "5423d4d9fc12dd741c55e117045b3aad101968e6a4e2d145dbb006cb89733b57",
+    "ports/android/app/src/main/java/com/bore2/game/GroundIndex.java": "05b1da4c3e0baeebe54c2143470913307dd6c079bcec74d86124fa6d1ace25f4",
+    "ports/android/app/src/main/java/com/bore2/game/HomeCare.java": "57e8915d7ae3b31565b3a277a3566e6bc1bbf12188d3f57e35d39b9625cf54ca",
+    "ports/android/app/src/main/java/com/bore2/game/HomeDecor.java": "f428991e225aa723f2b64fa5c17cf0fdecc65d14334af889560fe8fe683a6da5",
+    "ports/android/app/src/main/java/com/bore2/game/HomeRoutine.java": "162851e545e0dca5a00596a88cd5778cbb2cb913e7e4ef02f572fd36a20b9968",
+    "ports/android/app/src/main/java/com/bore2/game/HomeRoutineView.java": "21c02c32e52a241a2356bde70b3c98f32c2f2738d470414cc5e9863dd720d186",
+    "ports/android/app/src/main/java/com/bore2/game/HomeSupplies.java": "fc19b35a26f17df78690470aac423f26bc2af662858ec2af992a080b26fe0b6d",
+    "ports/android/app/src/main/java/com/bore2/game/Household.java": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c",
+    "ports/android/app/src/main/java/com/bore2/game/IndoorCrowd.java": "ababb6cee09785f577f4136fac14f315dde081bb551613c31d0c27a932b44da2",
+    "ports/android/app/src/main/java/com/bore2/game/IndoorPose.java": "c2ed1d1cca0c7f26026e23ac34e6d68855b58389b78ea29ea19d8fd35c5ab7e3",
+    "ports/android/app/src/main/java/com/bore2/game/InteriorPlan.java": "a8c4cd9fc525facf16022a59331067dd186a8e9b199c864b0b5f28a2c5f4314f",
+    "ports/android/app/src/main/java/com/bore2/game/InteriorView.java": "0ede848202662101d6ac75aa917af0398f00379ba64432832aaae5da9bbcb8bd",
+    "ports/android/app/src/main/java/com/bore2/game/LifeBackup.java": "48ba4ddda15ea73d09f9b46814648a97bc96cac75b556574b04334498bb7a8a4",
+    "ports/android/app/src/main/java/com/bore2/game/LifeBackupFiles.java": "8ecc3799f9b35ba9d463acf729e1aa54e4123c1c1f8454ffe50f22b4e8a86e61",
+    "ports/android/app/src/main/java/com/bore2/game/LifeRestore.java": "4f7b5993ba58714c3973b7d698d31ba5d4fa3d9ac5dcd046e516772092996bdb",
+    "ports/android/app/src/main/java/com/bore2/game/LifeRules.java": "e2abd87ad13595f19ba620929511c7ef1ad1fe3f671f64a4b5780f3d9da5b995",
+    "ports/android/app/src/main/java/com/bore2/game/LocalResidents.java": "47f59240bccc51fdb45b46e6e533f5d19c1a351feca3e630677e8e5c37a2ccf0",
+    "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "121a0e9fb7c0a96d1500434b8324fa2bbc3a1debb2f87815377adf111028984d",
+    "ports/android/app/src/main/java/com/bore2/game/MeetupPlan.java": "79ec036f5ad4ba9ab310c36210c5f239eac72f6a448a6d804ac68037f12e497f",
+    "ports/android/app/src/main/java/com/bore2/game/MobileContacts.java": "127fe6c116679694c24d28390bf42e6cd2867d55d40f2b7d621f3631d58c7883",
+    "ports/android/app/src/main/java/com/bore2/game/MusicLibrary.java": "79581647d12c4358032ceaf3efb13e43f4f49f396a7cdd30a6edb3a161bf28f3",
+    "ports/android/app/src/main/java/com/bore2/game/NativeWorld.java": "372bf5199e077572ae350e596b22dfb3d964d7fa79139e02ec6f62d9cfcd98a0",
+    "ports/android/app/src/main/java/com/bore2/game/NeighborhoodMotion.java": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+    "ports/android/app/src/main/java/com/bore2/game/NeighborhoodWindow.java": "0bcc8ff5df4280569fb4221f127ae5a607c3e055344d737ddc7b9e937c77f2ef",
+    "ports/android/app/src/main/java/com/bore2/game/OutdoorPath.java": "3862905b6fa804e3e728ffb54a5f26cc14f733c588470d195597577cae754d38",
+    "ports/android/app/src/main/java/com/bore2/game/PreparedScene.java": "78f847e4f2a8800d3b945ab0f50ad74641d67ece49cd7b7d8f811c99048bb267",
+    "ports/android/app/src/main/java/com/bore2/game/RayIndex.java": "edf4409eae89feca1afb9183aadeed6480167728e938aaa3dd2ad0e785b0cdb8",
+    "ports/android/app/src/main/java/com/bore2/game/RenderFailure.java": "ff31c55f15a7d5e00286f246900683b876b9084974e6857d1f650c076a4daf37",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentAgenda.java": "1dbd2f79b0e228f72d4ddc6033d661e1f9fad494c5e3ff60fbe064e4a4973687",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentAgendaText.java": "9e3ac8c66da408a0eb330d30c7a98e1157c2695b2ccde4ca60b1ec777459a1a6",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentDialogue.java": "21c29f40939fd44ac0a60b1ed1ad7362d53263a0b4f775d997bbb79679ddeb83",
+    "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": "cee13c34790eaf48fa94b28e450717cc658cdd48810ede59761e8b9db72b78e5",
+    "ports/android/app/src/main/java/com/bore2/game/SceneCoverage.java": "fa2095e3e73b157bcc645e4d374a1ecf7d84acc185488abf0b0e5c3167887880",
+    "ports/android/app/src/main/java/com/bore2/game/SequencedMusic.java": "ebb16b4660dd4ee75c83804ce36c03b3aaa212b904acf1146bf51b4e20194e11",
+    "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java": "bd1e8f48822afb325a5c9d9b44a4ea6978a6e87910b7f4c8cceb0a829ddec151",
+    "ports/android/app/src/main/java/com/bore2/game/VenueAttendance.java": "bcc70c18863e50ecb02e0d8b7d35fa1bb2d9ea09e789d0637f04cfcd8da992b3",
+    "ports/android/app/src/main/java/com/bore2/game/VenueRules.java": "e9552be9b259ca719fd63010d2e905d1071bbf9349f4d4456340fb0b5cc9373f",
+    "ports/android/app/src/main/java/com/bore2/game/WorldView3D.java": "f07f4d1acdea78fb348febcd4e72d25e735c2fde0e399d8a798f590bf63c962a",
+    "ports/android/build.gradle": "c3c0cf04da0fc239f391c774554d97d890018ab6e37e87cc62f6070d0c8c9909",
+    "ports/android/settings.gradle": "8f04947744de945a2569833396f83d88d9397bce1642fa1ba1b27fcf71bd69d0",
+    "ports/android/test/AgendaFixture.java": "80c25c6e69fe35fe616da9dc1bb9598931f0da2da1cb333ff16ac4520879e0bf",
+    "ports/android/test/VenueFixture.java": "267930e5e9bfcc1994a2783603f8868b76b6b0e30969f573b6c49747cd1281c7",
+    "ports/android/test/emulator_ai.py": "54c583650548b8c2b61acddd475fe1215526df14a5fb22b6c3a16ecd1e625ca5",
+    "ports/android/test/emulator_ai_agenda.py": "8d25442f01beb5b7984aafc0b2007c58ba1f175ee016fc2d983b949e7ac2d44f",
+    "ports/android/test/emulator_ai_continuity.py": "080b1b96afb08ecf5d35e6aa7b1f69451adbbe40d43588cb1479ec296dc72ae1",
+    "ports/android/test/emulator_ai_planning.py": "5cfbda758f99c2e2d776b2ff6e0e32a3c721e2a70c92dfb48f516a005cd1396f",
+    "ports/android/test/emulator_ai_venue.py": "eaac1f34285cea46b7a5e2f092cc396873f461c300b30671888f18b1137c7c69",
+    "ports/android/test/emulator_backup.py": "52b18b7c77b1668233b7672033f3252150d9372c37c70f559af46e11de641b64",
+    "ports/android/test/emulator_evidence.py": "a3f72975b8b124cd7ea7c8d96bc2dda28708cf868d34bd01ff07a170d204b79c",
+    "ports/android/test/emulator_life.py": "04748eddbdc3995c390aa1f67a7c04fcfb90fe82d6b8a547892b354778e0123d",
+    "ports/android/test/emulator_visual.py": "bf96c5dc9e20f0d7798f3c6a5c771c0d03bee1bc03914a3f3357ff4c8e1ca657",
+    "ports/android/test/fixtures/api30-continuity-pause-logcat.txt": "461e79ab5027da5e9135a689c693275adb66d3c790943d04c5e094372dbe0b95",
+    "ports/android/test/test_emulator_ai_agenda.py": "7476aaab0739d6033cdc49dec2716e62f305f89fa5fedee323ab3516a8b76acc",
+    "ports/android/test/test_emulator_ai_venue.py": "902c2abc59cdc10cb12beddb5667ea4a7ae2263751a32ed54db2bf8754b659c6",
+    "ports/android/test/venue_fixture.c": "4bfd625e707675c48594f648b76a36590b59d9c4205c4c23707565de1de64ede",
+    "ports/host/shim/psxgpu.h": "b3adf106d95b8934f690943f2921308b90be5b766c4c8ba250c792de56400201",
+    "ports/host/shim/psxgte.h": "b31b76df40ff34c87d2b9b0a09c91396f430bff3cc0d409772c004e19c0f5f1e",
+    "src/band_roles.inc": "d558a788ccbad42afd563dc657d89819dabe0bdfce3da1ccff13879b30c51bd3",
+    "src/bigmap.c": "6932958caa9a48706440226937eaf04c13fe57e93ba3dd61bffae055347b23e9",
+    "src/bigmap.h": "1614444ac08b434efbdb6f2c3e7cfc8e81c2cfe94c0dc7585b019769b802d5ba",
+    "src/common.h": "a84d677102c06acd7874b5252673449daa1d0139309f33a522d0fdcaf629efe6",
+    "src/landscape.h": "79ae616f6af884e37853184e407bf5810ace92a11e59e65fa53754f036f0af68",
+    "src/living_calendar.h": "efc8cfc2963d2dfe9927fcf334303e6f32cf8ef5b1e28b000862e1ecf795c268",
+    "src/lot_footprints.h": "e496191115fd258c82db3f460a2b403d4bf3cfc2a780f73c6105ac126411334d",
+    "src/music_library.h": "c18e458203772f78dcc767ce464a63f9266e2f65877eb7d3b68b67985f4f7de6",
+    "src/outing_links.h": "04c071f95efbc721fcdbada37c10000c5825592edddf9febe0a817d21affff04",
+    "src/outings.h": "4d02683724539af6e83344efbcb142d36f0a0c03710a00f543d549305493bf75",
+    "src/parcel_plan.h": "d70c61baa5810dd904cfd8b3890d441f99a4185deb3f6f7176a2697da4c0d7a5",
+    "src/park_plan.h": "a7282aa7f62bbf19768ca4213ca43fc2b3d947c5f43e977ca937adfb3e4ebf2f",
+    "src/road_index.h": "1d505b550354af7a145259850af039aa210db6df0f9d9dcbfac8caa04db5fa5d",
+    "src/scene_music.h": "ed0127be1da1b8ba1eb8ca9d58a1d836081b787ebebbb37a13fb21c97602b348",
+    "src/settlement_index.h": "c29fc0d361a8bd9df355e8287d924a32d0fc5c050058d56272d0f056b995597e",
+    "src/trail_plan.h": "c25edc776716cd1101f21aaaa129021ff4644447a60b3dece5d409d26b2e12b1",
+    "src/world_surface.h": "910c8d0b87918b7607a3e83828f1dc852492e79c4e20742f0f65aee5386fbca1",
+    "tools/band_score_guard.py": "e59492230ba91338f7380bdf9ae242722334c917d4def72bb7b4a40f6597d0a8",
+    "tools/content_spu.c": "b13ef94c83ec13a994c0865aa6901bcb9bf0b3e6e047b79068e60715e9545d8a",
+    "tools/dsmusic/adpcm.c": "79d40c4345a5d6039227b7ffde268ff85ed61045cc88b01242734110e8a1b68a",
+    "tools/living_score.py": "46e3f2a7d92507cd7f6676b17bffc088411ba5d33227ba72e9564edccf555ded",
+    "tools/neighborhood_music.py": "8a89a1a222a99075a0a277444aae6a0aecec14dd04acaf83644daf74bccfc7df",
+    "tools/prepare_android_music.py": "b35d5c97e5ba8cffa075073f4cad3630b5c6240345edd7a1d495e2a771459e58",
+    "tools/preserve_soundtrack.py": "d5b08c8e72fe668cf175e1684e1619a51879187d98c300855a50b587ac48471e"
+  },
+  "station": {
+    "object": 268,
+    "route": [
+      264,
+      246,
+      247,
+      248,
+      249,
+      267
+    ],
+    "use_cells": [
+      -1,
+      -1,
+      267,
+      250
+    ]
+  },
+  "tested_sources_modified": false,
+  "wes": {
+    "id": 28377585,
+    "name": "Wes Brook",
+    "schedule": [
+      [
+        717,
+        28377585,
+        28377587,
+        1,
+        720
+      ],
+      [
+        720,
+        28377585,
+        28377587,
+        5,
+        726
+      ],
+      [
+        726,
+        28377585,
+        28377586,
+        5,
+        732
+      ],
+      [
+        732,
+        28377585,
+        28312050,
+        2,
+        780
+      ],
+      [
+        760,
+        28377585,
+        28312050,
+        2,
+        780
+      ],
+      [
+        779,
+        28377585,
+        28312050,
+        2,
+        780
+      ],
+      [
+        780,
+        28377585,
+        28312050,
+        5,
+        786
+      ],
+      [
+        786,
+        28377585,
+        28312051,
+        5,
+        792
+      ],
+      [
+        790,
+        28377585,
+        28312051,
+        5,
+        792
+      ],
+      [
+        792,
+        28377585,
+        28377587,
+        1,
+        960
+      ]
+    ],
+    "trait": "Active"
+  },
+  "work": {
+    "name": "THE DIPPER DINER",
+    "route": [
+      28312050,
+      28312051,
+      28377587
+    ],
+    "x": 499,
+    "y": 433
+  }
+}

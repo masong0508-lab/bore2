@@ -1,0 +1,280 @@
+{
+  "runtime": {
+    "result": "PASS",
+    "phase": "complete",
+    "scope": "native scene, sequenced AudioTrack, background/foreground",
+    "device": {
+      "expected_api": "24",
+      "expected_page_size": "4096",
+      "api_raw": "24",
+      "abi": "x86_64",
+      "fingerprint": "Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys",
+      "page_size_raw": "4096",
+      "page_size_source": "AT_PAGESZ in /proc/self/auxv",
+      "auxv_hex": "210000000000000000b0477bff7f00001000000000000000fdfb8b17000000000600000000000000001000000000000011000000000000006400000000000000030000000000000040004f209e7400000400000000000000380000000000000005000000000000000900000000000000070000000000000000d040209e740000080000000000000000000000000000000900000000000000f0484f209e7400000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d007000000000000170000000000000000000000000000001900000000000000991c467bff7f00001f00000000000000e93f467bff7f00000f00000000000000a91c467bff7f000000000000000000000000000000000000",
+      "getconf_error": "Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.",
+      "api_level": 24,
+      "page_size_bytes": 4096,
+      "runtime_16kb_pages": false,
+      "audio_focus_api": "legacy"
+    },
+    "pid": 3177,
+    "viewport_read_errors": [],
+    "baseline_viewport": [
+      0,
+      24,
+      320,
+      393
+    ],
+    "orbit_viewport": [
+      0,
+      24,
+      320,
+      393
+    ],
+    "orbit_changed_fraction": 0.7097,
+    "initial_progress": [
+      [
+        445440,
+        442411,
+        3195,
+        0
+      ],
+      [
+        534528,
+        531316,
+        2499,
+        0
+      ]
+    ],
+    "bank_count": 126,
+    "archive_count": 74,
+    "background_paused": true,
+    "resumed_progress": [
+      [
+        623616,
+        65620,
+        1652,
+        0
+      ],
+      [
+        712704,
+        154526,
+        1930,
+        0
+      ]
+    ]
+  },
+  "artifact": {
+    "github": {
+      "id": 16247731542,
+      "node_id": "MDg6QXJ0aWZhY3QxNjI0NzczMTU0Mg==",
+      "name": "BORE2-android-api24-page4096-evidence",
+      "size_in_bytes": 377316,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247731542",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247731542/zip",
+      "expired": false,
+      "digest": "sha256:272b830addc0465dcf3142822fa3d4296b713cf80f454e67aca92924ecd8f0fd",
+      "created_at": "2026-12-09T04:01:28Z",
+      "updated_at": "2026-12-09T04:01:28Z",
+      "expires_at": "2027-03-09T03:55:48Z",
+      "workflow_run": {
+        "id": 48224574654,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+      }
+    },
+    "local": {
+      "path": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/normal-api24.zip",
+      "sha256": "272b830addc0465dcf3142822fa3d4296b713cf80f454e67aca92924ecd8f0fd",
+      "bytes": 377316,
+      "verified_extracted_files": 30
+    },
+    "verified_at": "2026-12-09T04:02:29.039Z"
+  },
+  "apk_bootstrap_artifact": {
+    "github": {
+      "id": 16247860141,
+      "node_id": "MDg6QXJ0aWZhY3QxNjI0Nzg2MDE0MQ==",
+      "name": "BORE2-Android-candidate",
+      "size_in_bytes": 12812943,
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247860141",
+      "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247860141/zip",
+      "expired": false,
+      "digest": "sha256:bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f",
+      "created_at": "2026-12-09T03:58:48Z",
+      "updated_at": "2026-12-09T03:58:48Z",
+      "expires_at": "2027-03-09T03:55:48Z",
+      "workflow_run": {
+        "id": 48224574654,
+        "repository_id": 1412268369,
+        "head_repository_id": 1412268369,
+        "head_branch": "main",
+        "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+      }
+    }
+  },
+  "job": {
+    "job": {
+      "id": 148034279004,
+      "run_id": 48224574654,
+      "name": "API 24 / 4096-byte pages",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:59:03Z",
+      "started_at": "2026-12-09T03:59:05Z",
+      "completed_at": "2026-12-09T04:01:31Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148034279004",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:59:06Z",
+          "completed_at": "2026-12-09T03:59:08Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:59:08Z",
+          "completed_at": "2026-12-09T03:59:19Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:59:19Z",
+          "completed_at": "2026-12-09T03:59:21Z"
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:59:21Z",
+          "completed_at": "2026-12-09T03:59:32Z"
+        },
+        {
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:59:32Z",
+          "completed_at": "2026-12-09T04:01:27Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T04:01:27Z",
+          "completed_at": "2026-12-09T04:01:29Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T04:01:29Z",
+          "completed_at": "2026-12-09T04:01:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T04:01:29Z",
+          "completed_at": "2026-12-09T04:01:29Z"
+        }
+      ]
+    },
+    "completed_log": {
+      "job_id": 148034279004,
+      "run_id": 48224574654,
+      "name": "API 24 / 4096-byte pages",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "conclusion": "success",
+      "fetched_at": "2026-12-09T04:02:10.627Z",
+      "path": "/tmp/bore40-ci/logs/148034279004.log.gz",
+      "bytes": 48222,
+      "sha256": "b233fec84761805b35c4014f39bcc21cc8afa5cec4e8b6816f3d3a7248b48eff",
+      "compressed_bytes": 12751,
+      "compressed_sha256": "b2f0637a553511d4c8c84625ab59dc02f91d2c73b233881a7683666e334965bb"
+    }
+  },
+  "used_raw_auxv_at_pagesz": 4096,
+  "capture_checks": {
+    "compat-world": {
+      "screenshot_size": [
+        320,
+        640
+      ],
+      "viewport": [
+        0,
+        24,
+        320,
+        393
+      ],
+      "material_bins": 108,
+      "dominant_color_fraction": 0.3356
+    },
+    "compat-orbit": {
+      "screenshot_size": [
+        320,
+        640
+      ],
+      "viewport": [
+        0,
+        24,
+        320,
+        393
+      ],
+      "material_bins": 83,
+      "dominant_color_fraction": 0.3483
+    },
+    "compat-resumed-world": {
+      "screenshot_size": [
+        320,
+        640
+      ],
+      "viewport": [
+        0,
+        24,
+        320,
+        393
+      ],
+      "material_bins": 83,
+      "dominant_color_fraction": 0.3483
+    }
+  },
+  "observed_audio_quiet_seconds": 6.121,
+  "matching_process_scoped_audio_log": true,
+  "visual_inspection": "Main world visibly shows San Boreas town square, surrounding roads and buildings, citizens, and readable HUD.",
+  "logged": [
+    "2026-12-09T03:59:19.4777974Z - BORE2-Android-candidate (ID: 16247860141, Size: 12812943, Expected Digest: sha256:bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f)",
+    "2026-12-09T03:59:21.2754003Z SHA256 digest of downloaded artifact is bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f",
+    "2026-12-09T04:01:01.3233522Z Performing Streamed Install",
+    "2026-12-09T04:01:01.3234223Z Success",
+    "2026-12-09T04:01:26.2164019Z Android compatibility PASS {\"result\": \"PASS\", \"phase\": \"complete\", \"scope\": \"native scene, sequenced AudioTrack, background/foreground\", \"device\": {\"expected_api\": \"24\", \"expected_page_size\": \"4096\", \"api_raw\": \"24\", \"abi\": \"x86_64\", \"fingerprint\": \"Android/sdk_google_phone_x86_64/generic_x86_64:7.0/NYC/6696031:userdebug/dev-keys\", \"page_size_raw\": \"4096\", \"page_size_source\": \"AT_PAGESZ in /proc/self/auxv\", \"auxv_hex\": \"210000000000000000b0477bff7f00001000000000000000fdfb8b17000000000600000000000000001000000000000011000000000000006400000000000000030000000000000040004f209e7400000400000000000000380000000000000005000000000000000900000000000000070000000000000000d040209e740000080000000000000000000000000000000900000000000000f0484f209e7400000b00000000000000d0070000000000000c00000000000000d0070000000000000d00000000000000d0070000000000000e00000000000000d007000000000000170000000000000000000000000000001900000000000000991c467bff7f00001f00000000000000e93f467bff7f00000f00000000000000a91c467bff7f000000000000000000000000000000000000\", \"getconf_error\": \"Command '['adb', 'shell', 'getconf', 'PAGE_SIZE']' returned non-zero exit status 127.\", \"api_level\": 24, \"page_size_bytes\": 4096, \"runtime_16kb_pages\": false, \"audio_focus_api\": \"legacy\"}, \"pid\": 3177, \"viewport_read_errors\": [], \"baseline_viewport\": [0, 24, 320, 393], \"orbit_viewport\": [0, 24, 320, 393], \"orbit_changed_fraction\": 0.7097, \"initial_progress\": [[445440, 442411, 3195, 0], [534528, 531316, 2499, 0]], \"bank_count\": 126, \"archive_count\": 74, \"background_paused\": true, \"resumed_progress\": [[623616, 65620, 1652, 0], [712704, 154526, 1930, 0]]}",
+    "2026-12-09T04:01:29.1454310Z Artifact BORE2-android-api24-page4096-evidence.zip successfully finalized. Artifact ID 16247731542"
+  ],
+  "retained_files_sha256": {
+    "compat-device.json": "0281f5ce6433f1448dcedc8727b4ff6e27e30d2a363fe1dffbbdd0672b7886cb",
+    "compat-results.json": "39baead973e7c35133d1c37b2926b650bee5892173f54f5daeca8188eff2f585",
+    "compat-music-logcat.txt": "42e91cf7e755413a55b467b5c8f9b48fbb5d59acca99c6f86e8062f93a425d9f",
+    "music-raw-1.log": "ae2e0f38eae3f9a1ff5ae89b8da3748273fb4c79aa75e20b639faccdde79b08c",
+    "compat-world.png": "ee0161524acf42902daed04d8765dec4a805d6bb986ac40d992bdb71fa1b3a07",
+    "compat-world.xml": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03",
+    "compat-orbit.png": "a12723886b1424bfe58a0816a23f54bbb7a10b9ccc601692ef450297676aea75",
+    "compat-orbit.xml": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03",
+    "compat-resumed-world.png": "c45e3f3143fa6483c2a848c2848ea79dafa94a7fbd6cb7c8f02ac110ce550bca",
+    "compat-resumed-world.xml": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03"
+  }
+}

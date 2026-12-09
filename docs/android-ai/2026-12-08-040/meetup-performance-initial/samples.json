@@ -1,0 +1,23 @@
+{
+  "cases": 6920,
+  "exact_checks": {"offers": 4472, "null_offers": 2448, "saved_digest": "5696325662743426639"},
+  "callbacks_per_mode": {"lot": 115496, "travel": 8420, "readiness": 30592},
+  "schedule_at_reads": {"point": 700885, "agenda": 327769},
+  "long_span": {"saved": "1,1234,28443128,28443129,5,780", "point_reads": 61, "agenda_reads": 1},
+  "warmup_pairs": 12,
+  "samples": [
+    {"pair": 1, "first": "point", "point": {"cpu_ns": 27291545, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 19958573, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 2, "first": "agenda", "point": {"cpu_ns": 27459985, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 21210958, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 3, "first": "point", "point": {"cpu_ns": 27756224, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 20321611, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 4, "first": "agenda", "point": {"cpu_ns": 29333843, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 20541006, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 5, "first": "point", "point": {"cpu_ns": 29256158, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 21705904, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 6, "first": "agenda", "point": {"cpu_ns": 27712679, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 21363656, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 7, "first": "point", "point": {"cpu_ns": 28160763, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 20621786, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 8, "first": "agenda", "point": {"cpu_ns": 27581335, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 23077967, "thread_allocated_bytes": 14941280, "offers": 4472}},
+    {"pair": 9, "first": "point", "point": {"cpu_ns": 27213279, "thread_allocated_bytes": 14738232, "offers": 4472}, "agenda": {"cpu_ns": 19947607, "thread_allocated_bytes": 14941280, "offers": 4472}}
+  ],
+  "medians": {
+    "point": {"cpu_ns": 27712679, "thread_allocated_bytes": 14738232},
+    "agenda": {"cpu_ns": 20621786, "thread_allocated_bytes": 14941280}
+  }
+}

@@ -1,0 +1,27 @@
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+
+java -XX:-UsePerfData -Xms256m -Xmx256m -cp classes com.bore2.game.MeetupBenchmark native.txt
+{
+  "cases": 6920,
+  "exact_checks": {"offers": 4472, "null_offers": 2448, "saved_digest": "5696325662743426639"},
+  "callbacks_per_mode": {"lot": 115496, "travel": 8420, "readiness": 30592},
+  "schedule_at_reads": {"point": 700885, "agenda": 327769},
+  "long_span": {"saved": "1,1234,28443128,28443129,5,780", "point_reads": 61, "agenda_reads": 1},
+  "warmup_pairs": 12,
+  "samples": [
+    {"pair": 1, "first": "point", "point": {"cpu_ns": 27056136, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 20123968, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 2, "first": "agenda", "point": {"cpu_ns": 26738355, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 19938723, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 3, "first": "point", "point": {"cpu_ns": 27007844, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 20329693, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 4, "first": "agenda", "point": {"cpu_ns": 27069325, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 20502779, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 5, "first": "point", "point": {"cpu_ns": 27579962, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 19715353, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 6, "first": "agenda", "point": {"cpu_ns": 27553564, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 21854674, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 7, "first": "point", "point": {"cpu_ns": 28204719, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 21979539, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 8, "first": "agenda", "point": {"cpu_ns": 28773172, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 21336024, "thread_allocated_bytes": 14719840, "offers": 4472}},
+    {"pair": 9, "first": "point", "point": {"cpu_ns": 27960667, "thread_allocated_bytes": 14516792, "offers": 4472}, "agenda": {"cpu_ns": 20889864, "thread_allocated_bytes": 14719840, "offers": 4472}}
+  ],
+  "medians": {
+    "point": {"cpu_ns": 27553564, "thread_allocated_bytes": 14516792},
+    "agenda": {"cpu_ns": 20502779, "thread_allocated_bytes": 14719840}
+  }
+}

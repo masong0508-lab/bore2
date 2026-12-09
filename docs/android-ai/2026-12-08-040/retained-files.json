@@ -1,0 +1,1381 @@
+{
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "scope": "Retained release files; this checksum index excludes itself.",
+  "files": [
+    {
+      "repository_path": "docs/ANDROID_AI_2026-12-08_040.md",
+      "bytes": 12954,
+      "sha256": "3d67dead3744a7772292c14be3873b779879da38fe51934166f862c64051c59f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/FinalFixActivity.java.in",
+      "bytes": 10790,
+      "sha256": "abf95e14802ea635fb873be3f2d92f12d85b7480ac4261c087a3979853ff9d75"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/README.md",
+      "bytes": 2307,
+      "sha256": "f569a230129c8a793e9173f3757301a8370c980b3adde138a84be1491bcdae53"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/README.md",
+      "bytes": 3005,
+      "sha256": "25d254f3cbdbfc99a09d718420ac12ec07d9df23b9624cc9ca7bf65103459b89"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/actual-runtime-audit.json",
+      "bytes": 93707,
+      "sha256": "c5da0faeb057a9815abd1dbbbfa3f06da18db2c2d0aac0b5159a71a538476c4f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/actual-runtime-audit.md",
+      "bytes": 3119,
+      "sha256": "53c73ceb2ad86efaceec39f52bec122031bad1ae366cdb368382289771672b5f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/audit.py",
+      "bytes": 31323,
+      "sha256": "0317797423d43cc41f281c8b40e3c09707b00142d936c46f8736e09a6448b48e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-appointment.png",
+      "bytes": 40958,
+      "sha256": "2e4a6ec20fe724e55b9bf462a362e3aadb889008632c745df39c46b0ce09e1e1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-appointment.txt",
+      "bytes": 310,
+      "sha256": "de32169e40ef2d4491adda5371d60d0f32d46a01f302ca1209d7a3b5578ab3e0"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-before-call.png",
+      "bytes": 40444,
+      "sha256": "d3dce897eea4293a77b70e57f09dbff553b9174130149b1541d96475057aa0ca"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-before-call.txt",
+      "bytes": 266,
+      "sha256": "f6cb28906e0290dff16ce301fd4f577ea18f91e6cef0562149f0225ec7ef443b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-busy-cancelled.png",
+      "bytes": 26704,
+      "sha256": "1531c59cbe275309002407f2ead7504704d7098e8e0a239fd61b6008a9b68a5a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-busy-cancelled.txt",
+      "bytes": 267,
+      "sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-call-complete.png",
+      "bytes": 32017,
+      "sha256": "f4dbf4e077c3914130b856544ad685f1d27a5b69ae94ae3824a9a5b7bd698811"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-call-complete.txt",
+      "bytes": 92,
+      "sha256": "ac6160b6ed5cf3715304606eeb833fc947ed9869ced0b1c2f53cb52d089ab706"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-call-reloaded.png",
+      "bytes": 40085,
+      "sha256": "195578f4a97c3410f13af8ac1bce7e807b9894b32bd88d522a258175bbf662eb"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-call-reloaded.txt",
+      "bytes": 273,
+      "sha256": "479b3e74cae7ce1f54ef07025635220e7c9cea57af612a341ecc243dd36899e9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-fixture.json",
+      "bytes": 16930,
+      "sha256": "c6c7ea7b356aa0e969d018aded129a346cc07810fde4f224d8bf1aa34466f720"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-lunch-cancelled.png",
+      "bytes": 26661,
+      "sha256": "851c69438a5c495103e4eeea5ae9dd253768266041677b7b0dd1afd0fb21dddc"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-lunch-cancelled.txt",
+      "bytes": 267,
+      "sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-lunch.png",
+      "bytes": 40090,
+      "sha256": "dc9981a70ce7d64853ff1bb12c3039e1f3b56bb69db43eaccd72aed218f9ed3f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-lunch.txt",
+      "bytes": 266,
+      "sha256": "b0fe28228f2189943751b3c3a0586c3329d90b99806f20a16bd027caa5ec3645"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-meetup-complete.png",
+      "bytes": 37285,
+      "sha256": "62f5856dbb16a9269cb40d22a2a0bdd038ebb837a6b5cae1b3149e98578d1b53"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-meetup-complete.txt",
+      "bytes": 105,
+      "sha256": "4a6fd91b6789d911b5fc4699c6a7ae0b7f55f626e6341a508fb98fe91d230736"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-meetup-reloaded.png",
+      "bytes": 48337,
+      "sha256": "129b0e7b79cac64ddb8c60f029e1e8ba71efa1b37f4b37abac157c7e8bfaf0e1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-meetup-reloaded.txt",
+      "bytes": 497,
+      "sha256": "254b971ed5424d727a1fa5917b1fff7e62ee2b5eb116ba120b0a0311d9266167"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-results.json",
+      "bytes": 20620,
+      "sha256": "67c9be8e49e2be4fb6d2df8a641cda23934652d234a2a087192f27874fc22450"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-station.png",
+      "bytes": 40904,
+      "sha256": "a3a74061b6404dcaa4568880be7945a0c83aa2a4cee2285d40b0281bda0e6a2b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-station.txt",
+      "bytes": 181,
+      "sha256": "0d62aae758a746260adcf265ce2e6dde0ea5f7b2a6b2fd1a899b1d1722f27f0f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-working.png",
+      "bytes": 39456,
+      "sha256": "185c3200f0c38304e16bb8b195070447dfd32aeb11a8eae6c6d42761c53412d6"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/agenda-working.txt",
+      "bytes": 274,
+      "sha256": "ea1144f039a6f73b4a2f33d2ef12b581423241f6fbfef08f21b170ca3db5db34"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/ai-results.json",
+      "bytes": 7747,
+      "sha256": "ae7ecf5ee7c6e5a4cf3d1aa95ba62f3a8b03ba55276bdcf469f1c9fa4fbb9668"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/backup-results.json",
+      "bytes": 552,
+      "sha256": "b348738b4dfd5ffc0829c83200923b87140cd6ffc9ddc985192c6443f4291a81"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/continuity-fixture.json",
+      "bytes": 18777,
+      "sha256": "613f4511672c899bccf5048fcb7eb12740e43b2ce79d5c0c2e049c4e10982124"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/continuity-pause-logcat.txt",
+      "bytes": 740,
+      "sha256": "96a3f8a9b74f353c8915b7075b5d1bf55e277513c67be30834a6fbc36bd8b610"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/continuity-queue-logcat.txt",
+      "bytes": 994,
+      "sha256": "ec55e09759beecf370a314789693d6dc32a1a7c1dab8fcbd5b08bd59c05fe1b7"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/continuity-results.json",
+      "bytes": 14295,
+      "sha256": "c82d71262d372c996f9dfa2f7c8c041ef22567ccdc78849ecb46fc462cb41b2e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/continuity-venue-cafe-logcat.txt",
+      "bytes": 650,
+      "sha256": "c022b6e060287b79ed31b0f0c6d449cda734d0f681f12ee9706679ab0d926aa3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/continuity-venue-cafe-overflow-logcat.txt",
+      "bytes": 1012,
+      "sha256": "084c57976d16da4b487c58e0882e332e81f37c91a0267e2648a47f0ea7a33ff1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/gl-failure-results.json",
+      "bytes": 695,
+      "sha256": "5660e13be0989eb35b3faeb741481b6a3150899005e7ff8f8be88613c0044fca"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/gl-progress.json",
+      "bytes": 43,
+      "sha256": "cb0aa8df61dbd3f40622352e9ef298cf6a918b008453de5b7d29ed136579c385"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/music-results.json",
+      "bytes": 569,
+      "sha256": "a3e7d52d6a81ec5ec66baae604f7b8a2d39ef2680cc2066e2e08a9cb64849300"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/planning-results.json",
+      "bytes": 9291,
+      "sha256": "885b3ca3fc6e62e80ea8f44b15a6d0b90578d0dbdbad5b3b21d8b93266dd14f1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/venue-fixture.json",
+      "bytes": 70838,
+      "sha256": "f72aad30c2d2971e966df3a5237a88eb9e09107f31a8047b034bba1542f0c433"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate/venue-results.json",
+      "bytes": 34703,
+      "sha256": "5f1fc184ead5f95181f59983c17abce18af0019f95ba05b44d98a2fb03c1c047"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate-render-download.json",
+      "bytes": 3712,
+      "sha256": "8247deb0326b75577de98ad8f96b1a8a66b7b7ce7c13212960dfc1036802ce7d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate-render.zip",
+      "bytes": 4331568,
+      "sha256": "f595bd87e13229e1e21d70899a4698047413ba89a88f942419a2f97382354cd1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate-supplemental.json",
+      "bytes": 6120,
+      "sha256": "612e92d5f98d1306ff5eeec222ae9f0daed9509da2dc4971fad5ab9f26a55023"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate-verification.json",
+      "bytes": 26161,
+      "sha256": "9dbb58424ad1fd01778975dc3b1aedc1be7f8cb2c2100f83b93069cc250df472"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/candidate-verification.md",
+      "bytes": 684,
+      "sha256": "5d41cee5f4dc27877d37cd6ebf268ad593db47660b2a025aadd6eb899bc952b1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/compile-runtime-audit.py",
+      "bytes": 6166,
+      "sha256": "a80cea2cea22cb0a9891be5f0b1e7735a4712c1d123a62eee8c6d9b8e8f57f64"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/controller-visual-check.json",
+      "bytes": 721,
+      "sha256": "a0fc63cf03653a5bd5b1744c4a950e5b7820fe3c69942fa43a329e8080a52040"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-appointment.png",
+      "bytes": 41010,
+      "sha256": "b1b2484ffc85f0c6b4e39f88180cd1d177a58e5c7bdce2b3bf1b709c77547cfa"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-appointment.txt",
+      "bytes": 310,
+      "sha256": "de32169e40ef2d4491adda5371d60d0f32d46a01f302ca1209d7a3b5578ab3e0"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-before-call.png",
+      "bytes": 40353,
+      "sha256": "36d362d142b1c46e70a3987f9ca5c037600e3136d3b78353d98dc8a1043a793d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-before-call.txt",
+      "bytes": 266,
+      "sha256": "f6cb28906e0290dff16ce301fd4f577ea18f91e6cef0562149f0225ec7ef443b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-busy-cancelled.png",
+      "bytes": 26661,
+      "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-busy-cancelled.txt",
+      "bytes": 267,
+      "sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-call-complete.png",
+      "bytes": 31934,
+      "sha256": "601c2df3e3b534b1aa703091ef954e753281ee7f5ea1b21bbcd0541ee7dc8044"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-call-complete.txt",
+      "bytes": 92,
+      "sha256": "ac6160b6ed5cf3715304606eeb833fc947ed9869ced0b1c2f53cb52d089ab706"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-call-reloaded.png",
+      "bytes": 40003,
+      "sha256": "8b4d61664e00aa4cb8908f8ce6ab7b316bbba4a20882393868bcb88570e13285"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-call-reloaded.txt",
+      "bytes": 273,
+      "sha256": "479b3e74cae7ce1f54ef07025635220e7c9cea57af612a341ecc243dd36899e9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-fixture.json",
+      "bytes": 16930,
+      "sha256": "c6c7ea7b356aa0e969d018aded129a346cc07810fde4f224d8bf1aa34466f720"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-lunch-cancelled.png",
+      "bytes": 26661,
+      "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-lunch-cancelled.txt",
+      "bytes": 267,
+      "sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-lunch.png",
+      "bytes": 40047,
+      "sha256": "d26688daa25c77e41eb071048bc5b2b87874eac9d5945be763603f9d28acdca9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-lunch.txt",
+      "bytes": 266,
+      "sha256": "b0fe28228f2189943751b3c3a0586c3329d90b99806f20a16bd027caa5ec3645"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-meetup-complete.png",
+      "bytes": 37476,
+      "sha256": "3db79db3f5040ef25bb7658e40bf36c29cd0c5ae5f90afa702ee0a01fbb0fd63"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-meetup-complete.txt",
+      "bytes": 105,
+      "sha256": "4a6fd91b6789d911b5fc4699c6a7ae0b7f55f626e6341a508fb98fe91d230736"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-meetup-reloaded.png",
+      "bytes": 48556,
+      "sha256": "ff1a3273662ee846ec95d4436a86b0d5f640f4abe8b46926c2751d5153e58ae6"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-meetup-reloaded.txt",
+      "bytes": 497,
+      "sha256": "254b971ed5424d727a1fa5917b1fff7e62ee2b5eb116ba120b0a0311d9266167"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-results.json",
+      "bytes": 20620,
+      "sha256": "0d80b59b4692681a89ab8ebbd63aa7da3b0d838acf675c2dcd71bdc292bb81ce"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-station.png",
+      "bytes": 40974,
+      "sha256": "6447637868775320ee0f44509ef6db377981a9e197895fb844ae21b9b86120f4"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-station.txt",
+      "bytes": 181,
+      "sha256": "0d62aae758a746260adcf265ce2e6dde0ea5f7b2a6b2fd1a899b1d1722f27f0f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-working.png",
+      "bytes": 39411,
+      "sha256": "6d97bbb643d090246321edca2877c449f67e9bfaecdd022ef6c026f9a34545d7"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/agenda-working.txt",
+      "bytes": 274,
+      "sha256": "ea1144f039a6f73b4a2f33d2ef12b581423241f6fbfef08f21b170ca3db5db34"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/ai-results.json",
+      "bytes": 7747,
+      "sha256": "ae7ecf5ee7c6e5a4cf3d1aa95ba62f3a8b03ba55276bdcf469f1c9fa4fbb9668"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/backup-results.json",
+      "bytes": 552,
+      "sha256": "b348738b4dfd5ffc0829c83200923b87140cd6ffc9ddc985192c6443f4291a81"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/continuity-fixture.json",
+      "bytes": 18777,
+      "sha256": "613f4511672c899bccf5048fcb7eb12740e43b2ce79d5c0c2e049c4e10982124"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/continuity-pause-logcat.txt",
+      "bytes": 740,
+      "sha256": "882ad85bd7b76340e3947399a3a20fc0e8c08dbe2d76440eb78d9b1742854890"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/continuity-queue-logcat.txt",
+      "bytes": 910,
+      "sha256": "7246e1821118c92135f8f4a2cfe6595844fd3534a0cf4a0de7d9a720ca02e294"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/continuity-results.json",
+      "bytes": 14296,
+      "sha256": "fd34721879be8dadcd218fa1e98d0d91860472ee21095d56469e1839de73e0aa"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/continuity-venue-cafe-logcat.txt",
+      "bytes": 650,
+      "sha256": "07549eb2165dc809766c821956757845659de0a46be7ae54c27244d94913ef3f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/continuity-venue-cafe-overflow-logcat.txt",
+      "bytes": 1012,
+      "sha256": "daab7f1d653fc688599faa8ae8ed691562a5830223fde64033177cba5be59715"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/gl-failure-results.json",
+      "bytes": 695,
+      "sha256": "5660e13be0989eb35b3faeb741481b6a3150899005e7ff8f8be88613c0044fca"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/gl-progress.json",
+      "bytes": 43,
+      "sha256": "cb0aa8df61dbd3f40622352e9ef298cf6a918b008453de5b7d29ed136579c385"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/music-results.json",
+      "bytes": 567,
+      "sha256": "406ec2e71d873a67f1295e0925d2d05170272f29d7673afec70dba2ea8bcc710"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/planning-results.json",
+      "bytes": 9291,
+      "sha256": "891809251ae27fccc17efea89715f1d5748bbe69185fbfb60843d189dca4c8a0"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/venue-fixture.json",
+      "bytes": 70838,
+      "sha256": "f72aad30c2d2971e966df3a5237a88eb9e09107f31a8047b034bba1542f0c433"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal/venue-results.json",
+      "bytes": 34703,
+      "sha256": "141484917a4f3fcdfabc07d1c6d291d715a1fadbd5b26c15fcd25fc87a2bacb3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal-render-download.json",
+      "bytes": 3696,
+      "sha256": "ac26ee8c7b51f062b921a776871b975f6155c36a72831e66e44949c94bac1897"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal-render.zip",
+      "bytes": 4335376,
+      "sha256": "37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal-supplemental.json",
+      "bytes": 6118,
+      "sha256": "cc53f05ec951815173bbaa4d10cacedcc298ff70cd9dc947f31fd92084b3f998"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal-verification.json",
+      "bytes": 26156,
+      "sha256": "281140e9ba6afd2e6bb765167c60e28509740771013f3f92260000ec9c272999"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/normal-verification.md",
+      "bytes": 684,
+      "sha256": "988dcb4cd585ee9cad9b217702493e2631cb160765808f5fc3f13c9ed63609c2"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/read-apk-manifest.py",
+      "bytes": 2294,
+      "sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/record-download.py",
+      "bytes": 1943,
+      "sha256": "a94abf0dc17d1bc24703797aa6ecbaeb46da8252005e41b965926d7143d4c714"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/retained-archives.json",
+      "bytes": 620,
+      "sha256": "dd1114d826f2955c6be5050e61bab290c80ff1b0a88324d220ba1b25bdb85839"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/supplemental.py",
+      "bytes": 9097,
+      "sha256": "c15ed644029be4fd1af470c6131d62880e6bfdd30308b19dfa3201db450c8a24"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/visual-review.json",
+      "bytes": 6500,
+      "sha256": "9796d51893bc82a166e913a70e88be515aa613e692abf09eb60e9e0edb8810e5"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/api30/watch.py",
+      "bytes": 2414,
+      "sha256": "5cdb8f07dcb6771e304a4ee58690e79ddd2f87784d02e44b0dbb97ac0f427e4d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/baseline-host.log",
+      "bytes": 5746,
+      "sha256": "8130d5dbfd7338f20f58959ad44609f5b2fdb037263d1e7c0f999664aa80b252"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/behavior-recon.md",
+      "bytes": 7431,
+      "sha256": "0a1edc62292c12e13aa4bf53c5470954811b52fafa2c64d1a571238f3f875289"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-device.json",
+      "bytes": 1122,
+      "sha256": "84aa394d75c89c7af4f4802c4a6a60b7569a912466a36d348ed15c80f779f9ca"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-music-logcat.txt",
+      "bytes": 1086,
+      "sha256": "ee1b89d385ae048db9245c4f1faf0514305fc0e578f010927ed3d80b02aebf72"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-orbit.png",
+      "bytes": 37957,
+      "sha256": "0cbd1c321e84238a844a81a09b0e6ec258963ec17278c964c3e34931a85cca37"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-orbit.xml",
+      "bytes": 8834,
+      "sha256": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-results.json",
+      "bytes": 1854,
+      "sha256": "501e6cc6bb437a761186442d4770b09ff7dede827a9077e2f171ca1cf987956a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-resumed-world.png",
+      "bytes": 38145,
+      "sha256": "3f7e1960bff1c3d91fa5b815f5563c856d8973db6881c4a7791b74d46750e0b8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-resumed-world.xml",
+      "bytes": 8834,
+      "sha256": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-world.png",
+      "bytes": 47424,
+      "sha256": "04f993f5fb9c815171e91e0f0b2f9d2baac3cd30d275d7e13f0deb2b5a0790d2"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/compat-world.xml",
+      "bytes": 8833,
+      "sha256": "c4238013594301e83a60f58e49a4ef757c581791654187003dfffe8da875711d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/music-raw-1.log",
+      "bytes": 1144,
+      "sha256": "2ddcc340149b4b8359c48df7675f8939ad258d962fe36b8e6364d0838508e17e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24/verification.json",
+      "bytes": 11585,
+      "sha256": "9caa90b6149c4e8addd6594633b08099f71a9c2f23bf0df32cdbe2447fcd8ad4"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api24-download.json",
+      "bytes": 1305,
+      "sha256": "df4469e88c449d706e21283e9030520e16541b224006b584bca54c7fb294ac29"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-device.json",
+      "bytes": 394,
+      "sha256": "9669b79082db1c04667665d594a6d7e0cc11e7ff3c3728c4ca2cad579d6cdd66"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-music-logcat.txt",
+      "bytes": 1632,
+      "sha256": "87895ed520a2e8b07bbf5805ee6132e77e975d6a8a7324079c57d261ecc6527a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-orbit.png",
+      "bytes": 38379,
+      "sha256": "16e1402fe72de2d525e6bef4c1f8232c6238e5d73273a75055cf360fd3ac7da2"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-orbit.xml",
+      "bytes": 8494,
+      "sha256": "6e602e4ebd931457113b0747f74b89813b9d954b199210ebc5629102c0d69c8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-results.json",
+      "bytes": 1124,
+      "sha256": "abb677ad8c9c2c92e3a13d5b2b7213b3f8594a9b5f5fb4c2b20f0bb1301ca243"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-resumed-world.png",
+      "bytes": 38366,
+      "sha256": "69fbd87dcf26104041c956fa18be44dffaba89f166e019a56aeb6de490eb0f93"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-resumed-world.xml",
+      "bytes": 8494,
+      "sha256": "6e602e4ebd931457113b0747f74b89813b9d954b199210ebc5629102c0d69c8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-world.png",
+      "bytes": 46976,
+      "sha256": "831435cfd5fec207ecb9e0a4f142447cd167bc72bc1972d3720213d940ef0ead"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/compat-world.xml",
+      "bytes": 8494,
+      "sha256": "6e602e4ebd931457113b0747f74b89813b9d954b199210ebc5629102c0d69c8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/music-raw-1.log",
+      "bytes": 4249,
+      "sha256": "839bdcb819f5bed5db76284f3b89bfc62220565cc9cd645b8b4ac30213d3cf16"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35/verification.json",
+      "bytes": 10127,
+      "sha256": "e079fd85a8c920afe5d1e4334d72bc89504dbdfd0e06cf83f791c37960a53c5c"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-api35-download.json",
+      "bytes": 1308,
+      "sha256": "322218612f4ba5cb254ad22984d73a97db41db5390febe9eb77f52dd0ab464b8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-console-verification.json",
+      "bytes": 35681,
+      "sha256": "a53bf151b7dbc9c9a21fdc72a8a9805152407f9766477e886835d84cf122959b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ds-outing/emulate.log",
+      "bytes": 3911,
+      "sha256": "233d566a858b7e41fa0c98d0ba8893add4f96cf3e6dc665675a64548a50b5756"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ds-outing/outing.ppm",
+      "bytes": 294927,
+      "sha256": "b9e953c93f449ceb684a7dd3efd92fdb8ebb202ffb6677dd2f640177999b9c23"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ds-outing/outing_results.json",
+      "bytes": 1364,
+      "sha256": "0b789c50751ca7886fbda83e124c6ac53a0cced5edd5afa167335f976384e192"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-package/apk.sha256",
+      "bytes": 100,
+      "sha256": "b55e3e45ba2576561677b127e2d6a40d9336a21d9b483570c6ce060eddf5315f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-package/native-alignment.json",
+      "bytes": 2163,
+      "sha256": "445fd3908f7e56cf4353982d0490b65297a87e38b45b02b21603f86d206f5aff"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-package/port-candidate.json",
+      "bytes": 69251,
+      "sha256": "b13f8b7e20259508dcecfd568b7a42a8bde548834563ff9b37eeb40f5edff0f6"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-package/soundtrack.json",
+      "bytes": 176,
+      "sha256": "0dd45efe67eb458f9fbbc7a84ee59bcca2311ff839ae9dee47afd00b3d1f80cf"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-package/source-commit.txt",
+      "bytes": 41,
+      "sha256": "1d664a73d51e4124a6ee9baad35ef2407fed7ebd2e4da730aa249676edabd458"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-package/verification.json",
+      "bytes": 3823,
+      "sha256": "7f2ee38ee24c9b69b4a6b13ced40ac27944dcc1aee24df5e5e98334e20605e2e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/anchor_2600.png",
+      "bytes": 37929,
+      "sha256": "47c739af5e3112280d51b95283cadd996a4b468047409ca52fcbd8549e4aaca9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/anchor_3600.png",
+      "bytes": 38949,
+      "sha256": "acc1aea496b5cb45a7c1a4e6e1a920915801c2380adde5a0a29980b6d2651f90"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/anchor_4600.png",
+      "bytes": 55568,
+      "sha256": "40aa23db2b8d98c1c30cd0f6c3a22ff5dd1b7e014965bbb4d6fe1a4dc7bdfb18"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/anchor_5600.png",
+      "bytes": 32858,
+      "sha256": "c410e1779a0933def678eadd4862ea729dedf0637f5b2fde643c09819b7714d9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/anchor_6600.png",
+      "bytes": 51744,
+      "sha256": "9938d16a7532cea7f26106ae9335fdf902ac5c07ba494b02476099c108c1a1f5"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/emulate.log",
+      "bytes": 50315,
+      "sha256": "e9df54ca8a0b4dfdb5f0d6beb8ed2e5b14e4eb40b89186ba7404a8eb7b4c89b9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/memory.txt",
+      "bytes": 73,
+      "sha256": "d8049f203833c03e7984d7e6cd6e332db3b95d47d9b3363ebe796b137b848841"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/route.txt",
+      "bytes": 2250,
+      "sha256": "4c8eca297ef7d41940fdc200fee3ba5c46290023d7f84d708ca55dd20b845758"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/candidate-ps1-runtime/stream_motion_results.json",
+      "bytes": 3983,
+      "sha256": "aacce512de4ce7f5d086b2c298887c263f8bc974437c3a8eb1c2937be8bd5209"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/README.md",
+      "bytes": 1069,
+      "sha256": "18f38d8d0d3034e08541d616f422ba4fc5ef7b55772170b99ce628eb5dc4aeec"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/ci-artifact-index.json",
+      "bytes": 28320,
+      "sha256": "8977149607f9d973e46cc5b35970e36366421b118a8ae23fc115c3f97cf56171"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/ci-log-archives-portable.json",
+      "bytes": 8191,
+      "sha256": "5b140f2b3c8e9d9c45b28c3f3840f02ce081b49e13633fc1608d474f7f334e07"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/ci-log-archives.json",
+      "bytes": 8416,
+      "sha256": "dc1c94a5d2047d87e9c4f87c3cf8df0c6edbf3b9fb75260e0dc7bc6b0d01355b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/ci-report.md",
+      "bytes": 697,
+      "sha256": "cf5835988be25628b0a6b1e56fb9b6ea23d4aa697fb07513218afafdd6ea97b1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/ci-terminal-summary.json",
+      "bytes": 108468,
+      "sha256": "cefb2979cacb6f89e6f0f78b7fc76b3647b02d5bda79785a7f40ee7176855624"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148032931856.log.gz",
+      "bytes": 18790,
+      "sha256": "e6bbc77a6087ec50250a1133fba68bc9a3e18de64fa93ff29dcdf96a68950fa5"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148032931940.log.gz",
+      "bytes": 31292,
+      "sha256": "4d3c431bdcbf46706275bb07f6b718225763dcf6207d2c798eb32ce4fcdafcc9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148032932073.log.gz",
+      "bytes": 23932,
+      "sha256": "a305e9e1265a2651dce2ea4fd7829a707362410e7d3556fb92151e2c2ed9e367"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148032932192.log.gz",
+      "bytes": 30744,
+      "sha256": "d19fd583a2f940b3291355ea7ba428d8db63a7525a4cd7b4e95dbe4c8ef3685d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148033750931.log.gz",
+      "bytes": 22862,
+      "sha256": "9ebb72109340594e1170446cdd2e045256cda16fdfa8bd156ac6cb20e4118050"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148033750939.log.gz",
+      "bytes": 9331,
+      "sha256": "fc8a0a414307298260e3b498e9d12b92b665a2789fd97fc081dcea836159a3bb"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148033750952.log.gz",
+      "bytes": 24974,
+      "sha256": "b8d496a1d9618d2b3dc8f048204ad08c6631a24c054417bc2d939cceb078c172"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148033750962.log.gz",
+      "bytes": 13170,
+      "sha256": "07cafe0242cc96d929577cb74c8dca85de0b6be0b0c9fb30769ee201c81e905f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148033751514.log.gz",
+      "bytes": 24713,
+      "sha256": "28428273ec5564c42c75397fed715854ed999f5a27edb678b8c156a8578ffd8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148034278887.log.gz",
+      "bytes": 25126,
+      "sha256": "5b634a8ec67059e6423d3e45c0fe5608505bf86ba57e84fd8e7e12e461691358"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148034278959.log.gz",
+      "bytes": 14276,
+      "sha256": "454a21b03828ae66556698ec448cc1f08d2e00763734ac2e4ffed7b327e1257a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148034279004.log.gz",
+      "bytes": 12751,
+      "sha256": "b2f0637a553511d4c8c84625ab59dc02f91d2c73b233881a7683666e334965bb"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148035114402.log.gz",
+      "bytes": 12569,
+      "sha256": "7f3694188112bfa98e8ebaf363613daa45bc080509cedb0bd3d11bc60308594c"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148035114441.log.gz",
+      "bytes": 14365,
+      "sha256": "0cc2ba2484b74275d5bb7ce3c3859935e3fcb80d4eb6eef8587ff1915cf5d642"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/logs/148035114448.log.gz",
+      "bytes": 26075,
+      "sha256": "68baad328ba1ee77ab0e2a15f029c2fe2e73336da63c39935a053d665ab95760"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/ci/metadata/ci-full-current.json",
+      "bytes": 167551,
+      "sha256": "f629127a860ab5d79a8b174a3408e6b68add8d07ab12e8b684a8862935e96e7b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/downloaded-artifacts.json",
+      "bytes": 1139,
+      "sha256": "c4bd5f2a202cdb9b9575c42ddf86976b3f5e94add69f592e66528e5c01c2e2ce"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/execution-ledger.md",
+      "bytes": 14812,
+      "sha256": "304f22f306bf59c4a3d957b7c068bfa438ccd182bf6d64fb831129772ed2010e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/execution-workspace.tar.gz",
+      "bytes": 184030,
+      "sha256": "8d1e61a0049ae6624e86e5a6fff409989910821fe5dc3c08d0cd98a51a076cd4"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-activity-green.log",
+      "bytes": 137,
+      "sha256": "e0249f5ddbf1715a3207dfd30fa836afed60f51c3260eec7936bfc064a6a8f6d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-activity.py",
+      "bytes": 2718,
+      "sha256": "eddafecf8cd48c2d033cc135dd802a96a7efdd58d55722defb31b99e36da19d8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-brief.md",
+      "bytes": 3140,
+      "sha256": "71e46f265302d925f340103c342402d4f70a21cda96f4fbcd24fb9c10c6520ce"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-fixture.log",
+      "bytes": 493,
+      "sha256": "6503a58f6db0fc883409d43094b31517ef3901db3ad263c87cec8dff80cde318"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-helpers.log",
+      "bytes": 617,
+      "sha256": "7b59c811beefb88144d9e3c05b2f5ed2f2972c712246b79dd64eb498e2c5f6b1"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-parser-mutations.log",
+      "bytes": 130,
+      "sha256": "852d28a758538740e5792a8692c6474254f1a874124f0e40da82033cbef9c3e3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-parser.log",
+      "bytes": 1260,
+      "sha256": "bb005bfff61593d998bd59eafdbdc265997679125956ac2416b8aa1e46d0b99f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-red.log",
+      "bytes": 1225,
+      "sha256": "dd5be76ca5449e49309bc3e1890dc620b920baa3c6229ff68df4c2f84eae06c4"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-report.md",
+      "bytes": 8496,
+      "sha256": "2061dcdbfb26a523d31bb4f4347de8326e83ad6b7abb33dec80332129a2e46d4"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-rereview.md",
+      "bytes": 3213,
+      "sha256": "f06e8c48732400815c63ef93be095c535c2b907fff0591c7e367fb0d7815330f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/final-fix-roommate-red.log",
+      "bytes": 453,
+      "sha256": "316d800a976561f7984704148d00c3268ea75f1f4690b849e23cf2c9efdc06db"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/host-fixture/agenda-fixture.json",
+      "bytes": 16930,
+      "sha256": "de03c0554fe83ad7cc28b5598fc8c4b0e12189cbc4d44e6d4bd5728f9e6bbd3e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/host-fixture/agenda-results.json",
+      "bytes": 167,
+      "sha256": "585ef909e35b2ecc138f724801a257d34081fa1630b9308f1567980fe8202ed8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/implementation-decisions.md",
+      "bytes": 2234,
+      "sha256": "0c70eabc64ce7f1894c73a217f791b06b6599fad03a1d45b8c1e3940a24d5e57"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/MeetupBenchmark.java",
+      "bytes": 16031,
+      "sha256": "81c96b9680706251ed2bd7adce7764d0b8c1f70b63cd9c5f406bbcd54b27bef8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/execution.log",
+      "bytes": 2559,
+      "sha256": "7366dda881c4250eb289ed54d1b078b252f21cb54c58d3b464a9b32be4b5ead3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/native.txt",
+      "bytes": 12804,
+      "sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/report.md",
+      "bytes": 3608,
+      "sha256": "e584d1478eee221020cac5750a14f46574832a63d425d6d9359f6eb92d438ebd"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/run-meetup-benchmark.sh",
+      "bytes": 3071,
+      "sha256": "bb3bf3dd43443aa5e76bcd247d5784ac94bf7e71a8b3c57ac6cd1468d555ca6a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/run.txt",
+      "bytes": 2876,
+      "sha256": "5d5507b8161c223d3fc6edd110b24877e0e3ff8ed2bff541522a424fbde33117"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/samples.json",
+      "bytes": 2376,
+      "sha256": "b5d56db4d8d9ff5136f3061661f5e37795839e0b136045ea30d1fe4da12b8370"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance/source-manifest.txt",
+      "bytes": 3641,
+      "sha256": "63e837b4a58775b203148000b193093c7a11c297fb896a838d44e21889140658"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/MeetupBenchmark.java",
+      "bytes": 16031,
+      "sha256": "81c96b9680706251ed2bd7adce7764d0b8c1f70b63cd9c5f406bbcd54b27bef8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/native.txt",
+      "bytes": 12804,
+      "sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/report.md",
+      "bytes": 3270,
+      "sha256": "62954a953ffb5f1e210776941276081490078ba3d1d5bd98c49c18f6d728b591"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/run-meetup-benchmark.sh",
+      "bytes": 3080,
+      "sha256": "dc57c41bb968198efd28e1e7ed6de4c3573ed1f123d8255b601517f23e3cf8e6"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/run.txt",
+      "bytes": 2876,
+      "sha256": "fa8beb55560121a32e59ef79684688ae14dff84c16afc24c5816aafe6fe1db59"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/samples.json",
+      "bytes": 2376,
+      "sha256": "532eb887a8e4240b66892d6ec8b766f2b02e6afe18b5de082827e5f7ded33b80"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/meetup-performance-initial/source-manifest.txt",
+      "bytes": 3641,
+      "sha256": "819721d9fee50b1de57f85f3e5865d9b2608745ca956b0b645f80442c59ab00a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/native-integration-notes.md",
+      "bytes": 2230,
+      "sha256": "7f17e23c0f353d30c374f1d548633d485cc2f2fbc20e40e89ecf537ba45fbbb2"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-device.json",
+      "bytes": 1122,
+      "sha256": "0281f5ce6433f1448dcedc8727b4ff6e27e30d2a363fe1dffbbdd0672b7886cb"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-music-logcat.txt",
+      "bytes": 1195,
+      "sha256": "42e91cf7e755413a55b467b5c8f9b48fbb5d59acca99c6f86e8062f93a425d9f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-orbit.png",
+      "bytes": 38084,
+      "sha256": "a12723886b1424bfe58a0816a23f54bbb7a10b9ccc601692ef450297676aea75"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-orbit.xml",
+      "bytes": 8834,
+      "sha256": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-results.json",
+      "bytes": 1855,
+      "sha256": "39baead973e7c35133d1c37b2926b650bee5892173f54f5daeca8188eff2f585"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-resumed-world.png",
+      "bytes": 38278,
+      "sha256": "c45e3f3143fa6483c2a848c2848ea79dafa94a7fbd6cb7c8f02ac110ce550bca"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-resumed-world.xml",
+      "bytes": 8834,
+      "sha256": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-world.png",
+      "bytes": 47181,
+      "sha256": "ee0161524acf42902daed04d8765dec4a805d6bb986ac40d992bdb71fa1b3a07"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/compat-world.xml",
+      "bytes": 8834,
+      "sha256": "de475414a5d4b014384419cc60891bac7f4b5884f8c4c797e920eaff8e6a2f03"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/music-raw-1.log",
+      "bytes": 1253,
+      "sha256": "ae2e0f38eae3f9a1ff5ae89b8da3748273fb4c79aa75e20b639faccdde79b08c"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24/verification.json",
+      "bytes": 11565,
+      "sha256": "abbaa9b507a0ff8e8cc8e595cc6fcfbac6de0497b919daadcf05d5316a6a40b8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api24-download.json",
+      "bytes": 1296,
+      "sha256": "a157fe3b906c37ddf3a6dea3427ff79a54782e85b8f7d28d710b566983746129"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-device.json",
+      "bytes": 394,
+      "sha256": "9669b79082db1c04667665d594a6d7e0cc11e7ff3c3728c4ca2cad579d6cdd66"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-music-logcat.txt",
+      "bytes": 1632,
+      "sha256": "f0ab7089f6817ac6fe861bfc412f8a87cd02ab556c890c54980f98bbc5a37e68"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-orbit.png",
+      "bytes": 37414,
+      "sha256": "79757360c84d3633387cb68c05818236a2c2e8210cadee25890f1b39b750d5cd"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-orbit.xml",
+      "bytes": 8494,
+      "sha256": "6e602e4ebd931457113b0747f74b89813b9d954b199210ebc5629102c0d69c8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-results.json",
+      "bytes": 1124,
+      "sha256": "07c416260c2dd99c139dc4740d34c56aa08aefb13b47380ef7db32eb40057b59"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-resumed-world.png",
+      "bytes": 37380,
+      "sha256": "8b4c0e01da9c9d706264a53b30371994ed9a238c4adb268cc1a8ed567a3bae13"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-resumed-world.xml",
+      "bytes": 8494,
+      "sha256": "6e602e4ebd931457113b0747f74b89813b9d954b199210ebc5629102c0d69c8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-world.png",
+      "bytes": 46767,
+      "sha256": "f1a8d973bedaa516681d35bc7b7844edc470714d31a696d6b75a4b3b36094ea3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/compat-world.xml",
+      "bytes": 8494,
+      "sha256": "6e602e4ebd931457113b0747f74b89813b9d954b199210ebc5629102c0d69c8d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/music-raw-1.log",
+      "bytes": 1660,
+      "sha256": "b7627f5473b6cb4124136837fd552c9f323c397b6883f127fab52669ebf7912c"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35/verification.json",
+      "bytes": 10105,
+      "sha256": "45019297b3654a5413e0f9a5327a9622354d7c12b7788882c3a61809942d47e5"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-api35-download.json",
+      "bytes": 1299,
+      "sha256": "0861662a3c090f120ab69cc443bff0d84813b96bba1bb997acfe3f7e89d87936"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-package/apk.sha256",
+      "bytes": 100,
+      "sha256": "cc5ba38d124febd5c04fa10f298fafa8faf7518d8226fe201232752656855d0d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-package/native-alignment.json",
+      "bytes": 2163,
+      "sha256": "445fd3908f7e56cf4353982d0490b65297a87e38b45b02b21603f86d206f5aff"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-package/soundtrack.json",
+      "bytes": 171,
+      "sha256": "71db4ffd625ae98f449d20a9bdd9699cd95c6b6ec8ced68f32c17113974b4c3f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-package/source-commit.txt",
+      "bytes": 41,
+      "sha256": "1d664a73d51e4124a6ee9baad35ef2407fed7ebd2e4da730aa249676edabd458"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/normal-package/verification.json",
+      "bytes": 3650,
+      "sha256": "bb6bc8c080f5f0da0a6f1f4bae7748f8feae27a7892c33d523021922b790674c"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/performance-recon.md",
+      "bytes": 10210,
+      "sha256": "e5d566617f231d89d2018e730dff8c5879b26f58776b0f59e0234649810bc906"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/platform-audit.md",
+      "bytes": 8363,
+      "sha256": "c08743330c610a265c335039070892b72db6b58e7decc8d621fee47398a40cf3"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/platform-verification.json",
+      "bytes": 85782,
+      "sha256": "6188c33275cdbe0fce6189fe3407e5d55eb718eea0213e0584f5c0438a44a43d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/read-apk-signers.py",
+      "bytes": 3635,
+      "sha256": "f6319a525330bb7e794c8f1f36dbe2dab1b3ca747e7b82040cf4c4b7ea55f401"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/release-host-gate.sh",
+      "bytes": 12257,
+      "sha256": "47a731329af059b49964d12bf1b8d4a2694a9a30d53afb13f56e46699cdeef12"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/release-host.log",
+      "bytes": 20577,
+      "sha256": "391b43869fdd257a13236e96e77bf3793944558dd01d218d11cca618df544c7b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/release-provenance.json",
+      "bytes": 12825,
+      "sha256": "9053e112869dfdaf3161906f464f77e351ec09378e6cbc211600e18807764dbb"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/source-equivalence.json",
+      "bytes": 160641,
+      "sha256": "5fdccaa551cfe782e22118c45c70cf45a26993cb916b7e82436e9458e61ef9f5"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-1-green-focused.log",
+      "bytes": 270,
+      "sha256": "26669fa416fdb1576e57c92df7c1ec35156857f48d992fb29bace2684a7a8094"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-1-green-host.log",
+      "bytes": 4088,
+      "sha256": "2657cb271c5b410e3ebc9fc90924d8dd82b70db19b6eb7e2e9d76fa929b23fca"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-1-red-api.log",
+      "bytes": 8978,
+      "sha256": "565aae5bd3ab4d7c6e41742ed807d726c9b7ea83d541fc8a3ff6d5c92fa9b645"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-1-red-meetup.log",
+      "bytes": 364,
+      "sha256": "c180545cddf6e14cdb39d16163c4d8ef67fee08956f0f5506a9d997af969260f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-1-report.md",
+      "bytes": 7864,
+      "sha256": "1a56ccd8c4b5f3913b47f05f0419a0145b9dec9a80a0ddae9226e2e0854d5a9e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-1-review.md",
+      "bytes": 3142,
+      "sha256": "96a6a253789f64a8ae65e510ab8fc7506cc8386aa7c90902b2289f7f5b49972b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-activity-calls.py",
+      "bytes": 7702,
+      "sha256": "3f07879698da9ebe171b328c6e0d729d0df9f44b263fd38ff45b862abb3568d8"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-fix1-fixture.log",
+      "bytes": 191,
+      "sha256": "c9b3b31ba3ddc1ce71b0070c900cf0205d17a6819acf086ab84d4e678ddc684a"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-fix1-parser.log",
+      "bytes": 2352,
+      "sha256": "4572ec38cde4afe44362065ea185e4865becd14be970cd0047d5c35ecacaeba6"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-fix1-red.log",
+      "bytes": 1775,
+      "sha256": "3390f86e71443220db314dcbb257831b59b30ceba00cd9e8bceef97c41c8b043"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-fix1-review.md",
+      "bytes": 662,
+      "sha256": "004710e8582f37c6ea455c56d16a456590cdc12e59ee3eaa585cc3caf7fb854d"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-green-caller.log",
+      "bytes": 197,
+      "sha256": "dc336bb25e2591b7f9230d55a0a79101847c58b7a5048ed339c5d4b4a0073c7b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-green-focused.log",
+      "bytes": 462,
+      "sha256": "e3dffe0fd24cea1a983d86a422b6ccdca43f60ed1af666cd05f97e6e30316111"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-green-host.log",
+      "bytes": 4195,
+      "sha256": "95437dc87083f0cb409d9bacbf178dbde2f58971d50cbd530202c6e7550ae196"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-green-production-view.log",
+      "bytes": 314,
+      "sha256": "a526dd41b281a4e85c2a357368fa32aa1b0fe1273bf8771f433b3128166c99ae"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-red-api.log",
+      "bytes": 6223,
+      "sha256": "26114aadcbf21dd0f1e1f914109640f2859e20532962cba47d67d09c03f0785f"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-red-routing.log",
+      "bytes": 8446,
+      "sha256": "9f0a1ea1c87f800f8d0871dc85862acca73ced43a3c2e458029e324e91ca2bab"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-red-selection.log",
+      "bytes": 264,
+      "sha256": "66f84e776360d40eb17a22b6ca35d1426e31f3b736a945ccd0f8497a6d73e881"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-report.md",
+      "bytes": 10309,
+      "sha256": "824aff8afde224f09e9ebe82722392a461f552224afaa2ca319834eb05d14d14"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-2-review.md",
+      "bytes": 3433,
+      "sha256": "52aec49d0ff6892fd8823cbd67fd925bf8ee3d4b97ed2eaf4ab1162a4f6d9c87"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-green-fixture.log",
+      "bytes": 225,
+      "sha256": "e50ede3fb1053a45be17f00193f45e49ea9d52ff4f84b823ef419480ff53d14e"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-green-host.log",
+      "bytes": 20106,
+      "sha256": "ce7e31ad459b6d8cdeb9ca4b22b33f8db05516bcbab9a63d00a7a6a80cbdbad0"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-green-parser.log",
+      "bytes": 1098,
+      "sha256": "a771f1c0a88c505ef7829748b4acfa15cbabab3da6caa7c289b7f11d735e54d9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-host.sh",
+      "bytes": 13744,
+      "sha256": "619d6bc28c7af01fea68fa184429c1858526bf99da918ae91acce437af4f93ed"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-optimized-rejected.log",
+      "bytes": 632,
+      "sha256": "0667dfd63380a003613a5ef00b862a9b631ac4271e8ff4df0e0b53b57ca957c9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-red-corruption.log",
+      "bytes": 10683,
+      "sha256": "ed7945f57ac10c61c3d18983287679e8ca23b48384908d1223ed2144c88a0555"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-red-station.log",
+      "bytes": 6483,
+      "sha256": "b4e59d6ffdf437d5c1e2386b282ed813a0601d0e109a842f78b15949d59c7013"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-red.log",
+      "bytes": 1132,
+      "sha256": "711bc21b243d3ee1476048977dedc60c1a1ad8c01ad2557b513b630fc9dbcd5b"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-report.md",
+      "bytes": 8725,
+      "sha256": "efdbc77a75c3eff1a2f85dc50e0127c0cdf3ac0fb946e7a3c0c895b4902c0c82"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/task-3-review.md",
+      "bytes": 5662,
+      "sha256": "cef9e45e87e89c450351f5557040ad51e191c1d356b445da3c7fd4cf4e8186a4"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/upgrade-note.md",
+      "bytes": 1170,
+      "sha256": "dc98a77b2a3c8e287ba5a242303d871af5b764c8d5f5045feda10c9712d0ef31"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/upgrade-signers.json",
+      "bytes": 3376,
+      "sha256": "824d860993767489a8865d7c6403060d6d3c98279570d9131ef6e1eb55400dbc"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/verify-platform.py",
+      "bytes": 19570,
+      "sha256": "7c9ee83042cd7fd4fe805056f7b18556a2bda5dc38785b81a221a1d640ced7d9"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/visual-inspection.json",
+      "bytes": 533,
+      "sha256": "16ca7e8b94398c98e44e6fd67799f742e20277f457d2963f06030a29b024c1b5"
+    },
+    {
+      "repository_path": "docs/android-ai/2026-12-08-040/whole-branch-review.md",
+      "bytes": 5652,
+      "sha256": "6b57901b45cb8e5b2b099c78182e28e56c519239d1195b82991f25dab6997d9d"
+    },
+    {
+      "repository_path": "docs/superpowers/plans/2026-12-08-android-resident-agenda.md",
+      "bytes": 15705,
+      "sha256": "c2791631efdafc6a81e07f0786e481e6a275c6eb8e7974ed12802e8f450e06f6"
+    },
+    {
+      "repository_path": "docs/superpowers/specs/2026-12-08-android-resident-agenda-design.md",
+      "bytes": 10001,
+      "sha256": "490e32515cee6e3167dee0b5c11f4908a02d713c0b7bd2427bab4f7e64b20c78"
+    }
+  ]
+}

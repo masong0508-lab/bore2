@@ -1,0 +1,26 @@
+{
+  "cancel_export_picker": true,
+  "export": {
+    "bytes": 272,
+    "sha256": "e8672b0fa8b8301402f6da2dfbb9b021f32268220ce4535100ada43c12ea01ab"
+  },
+  "cancel_restore_picker": true,
+  "cancel_restore_preview": true,
+  "reject_corrupt": true,
+  "replace_life": true,
+  "cold_relaunch": {
+    "seed": 1234,
+    "minute": 1055,
+    "funds": 317,
+    "home": [
+      498,
+      414
+    ],
+    "avatar": "Harbor Sage",
+    "style": 1048714,
+    "cooking_skill": 181,
+    "unrelated_preserved": true,
+    "music_preserved": true
+  },
+  "status": "pass"
+}

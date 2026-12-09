@@ -1,0 +1,456 @@
+{
+  "repository": "masong0508-lab/bore2",
+  "version_code": 40,
+  "version_name": "0.40-resident-agendas",
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "source_tree": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+  "reviewed_local_source": "e9d3c182474a9978916ad173a72e3e822bb629f9",
+  "local_review_publication_head": "a63f013062f3c0e941b2283506a79baaea0b5558",
+  "published_tree_equals_local": true,
+  "status": "All application-commit release gates passed; exact APK and downloaded evidence audited.",
+  "runs": {
+    "normal_android": 48224574654,
+    "normal_ps1": 48224574670,
+    "candidate_127": 48224574671
+  },
+  "normal_package": {
+    "apk": "BORE2-Android.apk",
+    "apk_bytes": 21863493,
+    "apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+    "manifest_reader_sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3",
+    "manifest": {
+      "versionCode": 40,
+      "versionName": "0.40-resident-agendas",
+      "compileSdkVersion": 35,
+      "compileSdkVersionCodename": "15",
+      "package": "com.bore2.game",
+      "platformBuildVersionCode": 35,
+      "platformBuildVersionName": 15
+    },
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "soundtrack": {
+      "count": 126,
+      "archive_count": 74,
+      "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+      "format": "BDM2",
+      "source": "full baseline",
+      "entry": "assets/dsmusic.bin",
+      "bytes": 21305856
+    },
+    "native_alignment": {
+      "apk": "BORE2-Android.apk",
+      "page_alignment": 16384,
+      "libraries": [
+        {
+          "path": "lib/arm64-v8a/libbore2_world.so",
+          "bytes": 118928,
+          "zip_data_offset": 196608,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 109024,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 109024,
+              "address": 125408,
+              "size": 22048,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 116800,
+              "address": 149568,
+              "size": 14880,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        },
+        {
+          "path": "lib/armeabi-v7a/libbore2_world.so",
+          "bytes": 88512,
+          "zip_data_offset": 327680,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 81792,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 81792,
+              "address": 98176,
+              "size": 16512,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 86884,
+              "address": 119652,
+              "size": 14892,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            114688
+          ]
+        },
+        {
+          "path": "lib/x86_64/libbore2_world.so",
+          "bytes": 125544,
+          "zip_data_offset": 425984,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 115568,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 115568,
+              "address": 131952,
+              "size": 15504,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 123416,
+              "address": 156184,
+              "size": 14988,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        }
+      ],
+      "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+    },
+    "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+    "artifact_id": 16247860141,
+    "artifact_archive_sha256": "bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f",
+    "package_verified": true,
+    "native_runtime_verified": true,
+    "native_runtime_scope": "Installed x86_64 API 30 gameplay and API 24/35 compatibility; physical ARM hardware not exercised.",
+    "api30_evidence": "../api30/normal-verification.json"
+  },
+  "performance": {
+    "cases": 6920,
+    "exact_checks": {
+      "offers": 4472,
+      "null_offers": 2448,
+      "saved_digest": "5696325662743426639"
+    },
+    "callbacks_per_mode": {
+      "lot": 115496,
+      "travel": 8420,
+      "readiness": 30592
+    },
+    "schedule_at_reads": {
+      "point": 700885,
+      "agenda": 327769
+    },
+    "long_span": {
+      "saved": "1,1234,28443128,28443129,5,780",
+      "point_reads": 61,
+      "agenda_reads": 1
+    },
+    "warmup_pairs": 12,
+    "samples": [
+      {
+        "pair": 1,
+        "first": "point",
+        "point": {
+          "cpu_ns": 27056136,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 20123968,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 2,
+        "first": "agenda",
+        "point": {
+          "cpu_ns": 26738355,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 19938723,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 3,
+        "first": "point",
+        "point": {
+          "cpu_ns": 27007844,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 20329693,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 4,
+        "first": "agenda",
+        "point": {
+          "cpu_ns": 27069325,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 20502779,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 5,
+        "first": "point",
+        "point": {
+          "cpu_ns": 27579962,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 19715353,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 6,
+        "first": "agenda",
+        "point": {
+          "cpu_ns": 27553564,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 21854674,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 7,
+        "first": "point",
+        "point": {
+          "cpu_ns": 28204719,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 21979539,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 8,
+        "first": "agenda",
+        "point": {
+          "cpu_ns": 28773172,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 21336024,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      },
+      {
+        "pair": 9,
+        "first": "point",
+        "point": {
+          "cpu_ns": 27960667,
+          "thread_allocated_bytes": 14516792,
+          "offers": 4472
+        },
+        "agenda": {
+          "cpu_ns": 20889864,
+          "thread_allocated_bytes": 14719840,
+          "offers": 4472
+        }
+      }
+    ],
+    "medians": {
+      "point": {
+        "cpu_ns": 27553564,
+        "thread_allocated_bytes": 14516792
+      },
+      "agenda": {
+        "cpu_ns": 20502779,
+        "thread_allocated_bytes": 14719840
+      }
+    }
+  },
+  "candidate_package": {
+    "apk": "BORE2-Android.apk",
+    "apk_bytes": 22258761,
+    "apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+    "manifest_reader_sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3",
+    "manifest": {
+      "versionCode": 40,
+      "versionName": "0.40-resident-agendas",
+      "compileSdkVersion": 35,
+      "compileSdkVersionCodename": "15",
+      "package": "com.bore2.game",
+      "platformBuildVersionCode": 35,
+      "platformBuildVersionName": 15
+    },
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "soundtrack": {
+      "count": 127,
+      "archive_count": 74,
+      "sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+      "format": "BDM2",
+      "source": "validated recovery",
+      "entry": "assets/dsmusic.bin",
+      "bytes": 21701120
+    },
+    "native_alignment": {
+      "apk": "BORE2-Android.apk",
+      "page_alignment": 16384,
+      "libraries": [
+        {
+          "path": "lib/arm64-v8a/libbore2_world.so",
+          "bytes": 118928,
+          "zip_data_offset": 196608,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 109024,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 109024,
+              "address": 125408,
+              "size": 22048,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 116800,
+              "address": 149568,
+              "size": 14880,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        },
+        {
+          "path": "lib/armeabi-v7a/libbore2_world.so",
+          "bytes": 88512,
+          "zip_data_offset": 327680,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 81792,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 81792,
+              "address": 98176,
+              "size": 16512,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 86884,
+              "address": 119652,
+              "size": 14892,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            114688
+          ]
+        },
+        {
+          "path": "lib/x86_64/libbore2_world.so",
+          "bytes": 125544,
+          "zip_data_offset": 425984,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 115568,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 115568,
+              "address": 131952,
+              "size": 15504,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 123416,
+              "address": 156184,
+              "size": 14988,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        }
+      ],
+      "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+    },
+    "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+    "artifact_id": 16247139941,
+    "artifact_archive_sha256": "d2c707c64243b2de7bbb5488070e190d2593c2b19977ac51d784983c21ab138f",
+    "package_verified": true,
+    "native_runtime_verified": true,
+    "bank_artifact_id": 16246927237,
+    "bank_archive_sha256": "28030c81594249b0ec20cd090f0cb44c6480dbd843b4447ec07f91ad430d5a9b",
+    "bank_artifact_matches_apk": true,
+    "native_runtime_scope": "Installed x86_64 API 30 gameplay and API 24/35 compatibility; physical ARM hardware not exercised.",
+    "api30_evidence": "../api30/candidate-verification.json"
+  },
+  "platform_evidence": "platform-verification.json",
+  "api30_evidence": "api30/actual-runtime-audit.json",
+  "ci_evidence": "ci/ci-terminal-summary.json",
+  "signing_identity_check": "upgrade-signers.json",
+  "application_inputs_unchanged_by_evidence_commit": "source-equivalence.json",
+  "runtime_scope": "Installed Android x86_64 emulator evidence on API 24/30/35; three packaged ABIs statically checked. Physical ARM, handset frame rate and battery not measured."
+}

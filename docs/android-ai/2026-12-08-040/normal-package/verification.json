@@ -1,0 +1,135 @@
+{
+  "apk": "BORE2-Android.apk",
+  "apk_bytes": 21863493,
+  "apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+  "manifest_reader_sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3",
+  "manifest": {
+    "versionCode": 40,
+    "versionName": "0.40-resident-agendas",
+    "compileSdkVersion": 35,
+    "compileSdkVersionCodename": "15",
+    "package": "com.bore2.game",
+    "platformBuildVersionCode": 35,
+    "platformBuildVersionName": 15
+  },
+  "sdk": {
+    "minSdkVersion": 24,
+    "targetSdkVersion": 35
+  },
+  "soundtrack": {
+    "count": 126,
+    "archive_count": 74,
+    "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+    "format": "BDM2",
+    "source": "full baseline",
+    "entry": "assets/dsmusic.bin",
+    "bytes": 21305856
+  },
+  "native_alignment": {
+    "apk": "BORE2-Android.apk",
+    "page_alignment": 16384,
+    "libraries": [
+      {
+        "path": "lib/arm64-v8a/libbore2_world.so",
+        "bytes": 118928,
+        "zip_data_offset": 196608,
+        "load_segments": [
+          {
+            "offset": 0,
+            "address": 0,
+            "size": 109024,
+            "alignment": 16384,
+            "writable": false
+          },
+          {
+            "offset": 109024,
+            "address": 125408,
+            "size": 22048,
+            "alignment": 16384,
+            "writable": true
+          },
+          {
+            "offset": 116800,
+            "address": 149568,
+            "size": 14880,
+            "alignment": 16384,
+            "writable": true
+          }
+        ],
+        "relro_ends": [
+          147456
+        ]
+      },
+      {
+        "path": "lib/armeabi-v7a/libbore2_world.so",
+        "bytes": 88512,
+        "zip_data_offset": 327680,
+        "load_segments": [
+          {
+            "offset": 0,
+            "address": 0,
+            "size": 81792,
+            "alignment": 16384,
+            "writable": false
+          },
+          {
+            "offset": 81792,
+            "address": 98176,
+            "size": 16512,
+            "alignment": 16384,
+            "writable": true
+          },
+          {
+            "offset": 86884,
+            "address": 119652,
+            "size": 14892,
+            "alignment": 16384,
+            "writable": true
+          }
+        ],
+        "relro_ends": [
+          114688
+        ]
+      },
+      {
+        "path": "lib/x86_64/libbore2_world.so",
+        "bytes": 125544,
+        "zip_data_offset": 425984,
+        "load_segments": [
+          {
+            "offset": 0,
+            "address": 0,
+            "size": 115568,
+            "alignment": 16384,
+            "writable": false
+          },
+          {
+            "offset": 115568,
+            "address": 131952,
+            "size": 15504,
+            "alignment": 16384,
+            "writable": true
+          },
+          {
+            "offset": 123416,
+            "address": 156184,
+            "size": 14988,
+            "alignment": 16384,
+            "writable": true
+          }
+        ],
+        "relro_ends": [
+          147456
+        ]
+      }
+    ],
+    "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+  },
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "artifact_id": 16247860141,
+  "artifact_archive_sha256": "bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f",
+  "package_verified": true,
+  "native_runtime_verified": true,
+  "native_runtime_scope": "Installed x86_64 API 30 gameplay and API 24/35 compatibility; physical ARM hardware not exercised.",
+  "api30_evidence": "../api30/normal-verification.json"
+}

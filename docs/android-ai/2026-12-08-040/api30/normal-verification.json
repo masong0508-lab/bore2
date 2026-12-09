@@ -1,0 +1,818 @@
+{
+  "passed": true,
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "stage": "complete",
+  "limits": [
+    "This offline audit checks the supplied APK and recorded API 30 evidence. CI run provenance and terminal job status require workflow records.",
+    "PNG integrity and recorded UI text are checked. Visual readability and placement require image inspection.",
+    "API 24 and 35 runtime compatibility and the other platform builds require their own evidence."
+  ],
+  "source_tree": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+  "package": {
+    "apk": "BORE2-Android.apk",
+    "apk_bytes": 21863493,
+    "apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+    "manifest_reader_sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3",
+    "manifest": {
+      "versionCode": 40,
+      "versionName": "0.40-resident-agendas",
+      "compileSdkVersion": 35,
+      "compileSdkVersionCodename": "15",
+      "package": "com.bore2.game",
+      "platformBuildVersionCode": 35,
+      "platformBuildVersionName": 15
+    },
+    "sdk": {
+      "minSdkVersion": 24,
+      "targetSdkVersion": 35
+    },
+    "soundtrack": {
+      "count": 126,
+      "archive_count": 74,
+      "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+      "format": "BDM2",
+      "source": "full baseline",
+      "entry": "assets/dsmusic.bin",
+      "bytes": 21305856
+    },
+    "native_alignment": {
+      "apk": "BORE2-Android.apk",
+      "page_alignment": 16384,
+      "libraries": [
+        {
+          "path": "lib/arm64-v8a/libbore2_world.so",
+          "bytes": 118928,
+          "zip_data_offset": 196608,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 109024,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 109024,
+              "address": 125408,
+              "size": 22048,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 116800,
+              "address": 149568,
+              "size": 14880,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        },
+        {
+          "path": "lib/armeabi-v7a/libbore2_world.so",
+          "bytes": 88512,
+          "zip_data_offset": 327680,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 81792,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 81792,
+              "address": 98176,
+              "size": 16512,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 86884,
+              "address": 119652,
+              "size": 14892,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            114688
+          ]
+        },
+        {
+          "path": "lib/x86_64/libbore2_world.so",
+          "bytes": 125544,
+          "zip_data_offset": 425984,
+          "load_segments": [
+            {
+              "offset": 0,
+              "address": 0,
+              "size": 115568,
+              "alignment": 16384,
+              "writable": false
+            },
+            {
+              "offset": 115568,
+              "address": 131952,
+              "size": 15504,
+              "alignment": 16384,
+              "writable": true
+            },
+            {
+              "offset": 123416,
+              "address": 156184,
+              "size": 14988,
+              "alignment": 16384,
+              "writable": true
+            }
+          ],
+          "relro_ends": [
+            147456
+          ]
+        }
+      ],
+      "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+    }
+  },
+  "api30": {
+    "agenda": {
+      "native_runtime_executed": true,
+      "android_sdk": 30,
+      "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+      "source_file_count": 106,
+      "fixture_sha256": "c6c7ea7b356aa0e969d018aded129a346cc07810fde4f224d8bf1aa34466f720",
+      "generated_fixture_sha256": "028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99",
+      "typed_fixture_values_match": true,
+      "canonical_save_key_count": 60,
+      "typed_full_saves": 11,
+      "captures": {
+        "appointment": {
+          "screenshot": {
+            "filename": "agenda-appointment.png",
+            "sha256": "b1b2484ffc85f0c6b4e39f88180cd1d177a58e5c7bdce2b3bf1b709c77547cfa",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-appointment.txt",
+          "text_sha256": "de32169e40ef2d4491adda5371d60d0f32d46a01f302ca1209d7a3b5578ab3e0",
+          "life_day": 5,
+          "minute": 1005,
+          "room_cell": -1
+        },
+        "before-call": {
+          "screenshot": {
+            "filename": "agenda-before-call.png",
+            "sha256": "36d362d142b1c46e70a3987f9ca5c037600e3136d3b78353d98dc8a1043a793d",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-before-call.txt",
+          "text_sha256": "f6cb28906e0290dff16ce301fd4f577ea18f91e6cef0562149f0225ec7ef443b",
+          "life_day": 2,
+          "minute": 760,
+          "room_cell": -1
+        },
+        "busy-cancelled": {
+          "screenshot": {
+            "filename": "agenda-busy-cancelled.png",
+            "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-busy-cancelled.txt",
+          "text_sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706",
+          "life_day": 2,
+          "minute": 717,
+          "room_cell": -1
+        },
+        "call-complete": {
+          "screenshot": {
+            "filename": "agenda-call-complete.png",
+            "sha256": "601c2df3e3b534b1aa703091ef954e753281ee7f5ea1b21bbcd0541ee7dc8044",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-call-complete.txt",
+          "text_sha256": "ac6160b6ed5cf3715304606eeb833fc947ed9869ced0b1c2f53cb52d089ab706",
+          "life_day": 2,
+          "minute": 790,
+          "room_cell": -1
+        },
+        "call-reloaded": {
+          "screenshot": {
+            "filename": "agenda-call-reloaded.png",
+            "sha256": "8b4d61664e00aa4cb8908f8ce6ab7b316bbba4a20882393868bcb88570e13285",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-call-reloaded.txt",
+          "text_sha256": "479b3e74cae7ce1f54ef07025635220e7c9cea57af612a341ecc243dd36899e9",
+          "life_day": 2,
+          "minute": 790,
+          "room_cell": -1
+        },
+        "lunch": {
+          "screenshot": {
+            "filename": "agenda-lunch.png",
+            "sha256": "d26688daa25c77e41eb071048bc5b2b87874eac9d5945be763603f9d28acdca9",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-lunch.txt",
+          "text_sha256": "b0fe28228f2189943751b3c3a0586c3329d90b99806f20a16bd027caa5ec3645",
+          "life_day": 2,
+          "minute": 732,
+          "room_cell": -1
+        },
+        "lunch-cancelled": {
+          "screenshot": {
+            "filename": "agenda-lunch-cancelled.png",
+            "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-lunch-cancelled.txt",
+          "text_sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706",
+          "life_day": 2,
+          "minute": 732,
+          "room_cell": -1
+        },
+        "meetup-complete": {
+          "screenshot": {
+            "filename": "agenda-meetup-complete.png",
+            "sha256": "3db79db3f5040ef25bb7658e40bf36c29cd0c5ae5f90afa702ee0a01fbb0fd63",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-meetup-complete.txt",
+          "text_sha256": "4a6fd91b6789d911b5fc4699c6a7ae0b7f55f626e6341a508fb98fe91d230736",
+          "life_day": 5,
+          "minute": 1035,
+          "room_cell": 267
+        },
+        "meetup-reloaded": {
+          "screenshot": {
+            "filename": "agenda-meetup-reloaded.png",
+            "sha256": "ff1a3273662ee846ec95d4436a86b0d5f640f4abe8b46926c2751d5153e58ae6",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-meetup-reloaded.txt",
+          "text_sha256": "254b971ed5424d727a1fa5917b1fff7e62ee2b5eb116ba120b0a0311d9266167",
+          "life_day": 5,
+          "minute": 1035,
+          "room_cell": 267
+        },
+        "station": {
+          "screenshot": {
+            "filename": "agenda-station.png",
+            "sha256": "6447637868775320ee0f44509ef6db377981a9e197895fb844ae21b9b86120f4",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-station.txt",
+          "text_sha256": "0d62aae758a746260adcf265ce2e6dde0ea5f7b2a6b2fd1a899b1d1722f27f0f",
+          "life_day": 5,
+          "minute": 1005,
+          "room_cell": 267
+        },
+        "working": {
+          "screenshot": {
+            "filename": "agenda-working.png",
+            "sha256": "6d97bbb643d090246321edca2877c449f67e9bfaecdd022ef6c026f9a34545d7",
+            "pixels": [
+              320,
+              640
+            ]
+          },
+          "text": "agenda-working.txt",
+          "text_sha256": "ea1144f039a6f73b4a2f33d2ef12b581423241f6fbfef08f21b170ca3db5db34",
+          "life_day": 2,
+          "minute": 717,
+          "room_cell": -1
+        }
+      },
+      "passed": true
+    },
+    "venue": {
+      "native_runtime_executed": true,
+      "android_sdk": 30,
+      "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+      "source_file_count": 103,
+      "fixture_sha256": "f72aad30c2d2971e966df3a5237a88eb9e09107f31a8047b034bba1542f0c433",
+      "generated_fixture_sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a",
+      "typed_fixture_values_match": true,
+      "typed_full_saves": 19,
+      "screenshots": [
+        {
+          "filename": "venue-cafe-before.png",
+          "sha256": "665738a70a08c63245195925fc265ce9839ff722834780bd15bbe1fdfc1ab326",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-cafe-after.png",
+          "sha256": "61ce18a8ace5df36633128315ebe302054080c32a8dcebb09bda675ff53c31c1",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-cafe-overflow-before.png",
+          "sha256": "b3ec2f29a8cfd6c4dc77def3f93593b76ebc7e43cc7dafaa3c24d71f104ad826",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-cafe-overflow-after.png",
+          "sha256": "aacbff0e9740ae214ef45d459820245b5a5f0a2af1dfb5753125fc74c063da52",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-cafe-overflow-menu.png",
+          "sha256": "48adcacb41a54ce69d7b737126ecfd2e7bdc331e367cb20ec0c40946657327f0",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-cafe-overflow-talk.png",
+          "sha256": "85d322a040a74760830ee79478bff10b938a060c6927a28351a84275955cee14",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-cafe-overflow-complete.png",
+          "sha256": "10943360804d64e16be19f4db5286e5b6d27d61cc742a64f993acf5e9633a3f0",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-locals-ground.png",
+          "sha256": "f6182f4c0e591bdfff8d64c11e81b67de417144facdef5e9b7e8a635d81a4ee7",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-locals-upper.png",
+          "sha256": "108d087009d7583029d2fdbd00e17e2e5f5bac8ca2376c1380567ab1872c1f09",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-paid-ready.png",
+          "sha256": "140491409c4e20d624522aaeb491dadd28ab16c52e591777de284ca8550043de",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-paid-cancelled.png",
+          "sha256": "e5ba93b5e79a841520779a60acce361313fb1514653628fe99901046e0428527",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-paid-complete.png",
+          "sha256": "03a2219515ac9411f255444e330a5407dfd35d6feb31d4e0ee6dbb4ce70ddead",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-paid-reloaded.png",
+          "sha256": "e9b91b5eb85290948ea30b874624dbdd82b0eab453ea2dfcaeaea5e358444e1e",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-refusal-ready.png",
+          "sha256": "dfb3fba6b68903c02719e1135d9007ba839f98c056319b44d3a101516bba09d1",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "venue-hotel-refusal-complete.png",
+          "sha256": "1714b847f5d06ddca4815224f0da611bd90b4641925979e0f75904d8e25ea3ce",
+          "pixels": [
+            320,
+            640
+          ]
+        }
+      ],
+      "roster_traces": {
+        "cafe": {
+          "filename": "continuity-venue-cafe-logcat.txt",
+          "sha256": "07549eb2165dc809766c821956757845659de0a46be7ae54c27244d94913ef3f",
+          "roster": {
+            "before": {
+              "device_epoch": "1796789102.825",
+              "pid": 9343,
+              "people": [
+                [
+                  27394544,
+                  267
+                ],
+                [
+                  27460081,
+                  249
+                ]
+              ]
+            },
+            "after": {
+              "device_epoch": "1796789106.753",
+              "pid": 9343,
+              "people": [
+                [
+                  27394544,
+                  267
+                ],
+                [
+                  27460081,
+                  249
+                ],
+                [
+                  27394542,
+                  214
+                ],
+                [
+                  27394543,
+                  248
+                ]
+              ]
+            }
+          }
+        },
+        "cafe-overflow": {
+          "filename": "continuity-venue-cafe-overflow-logcat.txt",
+          "sha256": "daab7f1d653fc688599faa8ae8ed691562a5830223fde64033177cba5be59715",
+          "roster": {
+            "before": {
+              "device_epoch": "1796789109.316",
+              "pid": 9500,
+              "people": [
+                [
+                  28377593,
+                  285
+                ],
+                [
+                  28443128,
+                  284
+                ]
+              ]
+            },
+            "after": {
+              "device_epoch": "1796789113.254",
+              "pid": 9500,
+              "people": [
+                [
+                  28377593,
+                  285
+                ],
+                [
+                  28443128,
+                  284
+                ],
+                [
+                  28246521,
+                  250
+                ],
+                [
+                  28312056,
+                  232
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "passed": true
+    },
+    "continuity": {
+      "native_runtime_executed": true,
+      "android_sdk": 30,
+      "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+      "source_file_count": 102,
+      "fixture_sha256": "613f4511672c899bccf5048fcb7eb12740e43b2ce79d5c0c2e049c4e10982124",
+      "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+      "typed_fixture_values_match": true,
+      "typed_save_snapshots": 7,
+      "screenshots": [
+        {
+          "filename": "continuity-pause-before.png",
+          "sha256": "aced639e3338c27e87cd526e9c07ff02e583f29e81edb63dba9015544d4fbb11",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-queue-before.png",
+          "sha256": "70584cd51349e8f24dd01f9aab511c18e854fe6d06fabac93d8dbe2ef6317409",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-paused-home-care.png",
+          "sha256": "2945aaeeacad6dc96f338e99d0703415355ec58b4c7c25cdee2f4c071ff2dc52",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-queued-conversation.png",
+          "sha256": "650a9a95fff7483cf026fd242fd30d3b1fafab9501b2f50d91812e15ae63b954",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-queue-cancelled.png",
+          "sha256": "020853a52b6dd93a5bae16cac31222ec1a002920155460e0d648c69da99d699c",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-daily-limit.png",
+          "sha256": "3554004116e42c4c9f5fda783dcef5948fe81864c4bf997dabf49e46a4e5431b",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-daily-limit-cancelled.png",
+          "sha256": "43b2b185d26f7975bd348c3ef2e64e9614a3e2b74acbcd57a10e0c68e8adba9c",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-cooldown.png",
+          "sha256": "6291113d97db9d183da38e6ed034d572f91c51e212ab5ecab766c234a0a3c31d",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-cooldown-cancelled.png",
+          "sha256": "4e61ee45fdf313d4539823d232eb889425872d06c77fb10e2d4c8c1f9d772a02",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-meal-options.png",
+          "sha256": "51f942c318ee272e0ab8a87137d83f4b66b4582bae2f56b2a02db0c3f40abfbc",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-meal-cancelled.png",
+          "sha256": "48a7ea7c22a3571f8fae242634c1c21f03e609470fd637b093834f1b3e3236b9",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-reloaded-meal.png",
+          "sha256": "d9d0cc39f8dbef576dca54197b745cf1087107b0fff3527e53e741eeac46fc0c",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-reloaded-memory.png",
+          "sha256": "81e39c132cfac231db8ec994f050c215c5674c59731d7b38c77a47a1eb549d3c",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-reloaded-memory-conversation.png",
+          "sha256": "47bb530d4b4c23d864d5072b6d86409a6e4cbcc41b9668c01e9f611974e79c87",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-reloaded-memory-cancelled.png",
+          "sha256": "fd74ae7d16a63970ebaf83645d41109ebf3b292f5045d4c767adeb4d6949c9e0",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-ready-phone.png",
+          "sha256": "22884be163f2cf51f5a5e0eef00f56571e6a3f4da34942ae6a1c910aa2da9f4b",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-ready-phone-conversation.png",
+          "sha256": "a6a9f6f5e8f0f0fdc5ed19afa6ea599e6c825d8f42c26e158288619e745bf08a",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-ready-phone-cancelled.png",
+          "sha256": "fd74ae7d16a63970ebaf83645d41109ebf3b292f5045d4c767adeb4d6949c9e0",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-sleeping.png",
+          "sha256": "416e88e7860719296d8b8d68964c019083cd8087448223f2e1bc91987ac55ee8",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-sleeping-cancelled.png",
+          "sha256": "5add7dfb54d65a8f746a2cc6e1704936079c1c855204cae3fbd3bbdd7024d481",
+          "pixels": [
+            320,
+            640
+          ]
+        },
+        {
+          "filename": "continuity-resumed-arrival.png",
+          "sha256": "43da3e7bd47c1090fdc4652c45499fc998bb780d1da4221b98495d4acedd5934",
+          "pixels": [
+            320,
+            640
+          ]
+        }
+      ],
+      "text_panels": {
+        "pause-before": {
+          "filename": "continuity-pause-before.txt",
+          "sha256": "3629f816cecaccf3fbe4118655852fe2a017b1c5ec52f7c1f19beeb408312d44"
+        },
+        "queue-before": {
+          "filename": "continuity-queue-before.txt",
+          "sha256": "3629f816cecaccf3fbe4118655852fe2a017b1c5ec52f7c1f19beeb408312d44"
+        },
+        "paused-home-care": {
+          "filename": "continuity-paused-home-care.txt",
+          "sha256": "b52ad37cab39aa79c20ccd74deee2dcbd60635f90cbe79bc9fca4c774fa567c2"
+        },
+        "queued-conversation": {
+          "filename": "continuity-queued-conversation.txt",
+          "sha256": "d6eb3cf95f0d13dd4941332fad4150642f75b452ac1e9ec2f62c9afa615ae525"
+        },
+        "queue-cancelled": {
+          "filename": "continuity-queue-cancelled.txt",
+          "sha256": "93c7408097845feb3723c1edb68dda2a04b596c5465d2ea4dab93452ba09e6dc"
+        },
+        "daily-limit": {
+          "filename": "continuity-daily-limit.txt",
+          "sha256": "aae68cb73bdc8305989916e607198b9e63d747d96a49f7bcf1565ea8f730731d"
+        },
+        "daily-limit-cancelled": {
+          "filename": "continuity-daily-limit-cancelled.txt",
+          "sha256": "93c7408097845feb3723c1edb68dda2a04b596c5465d2ea4dab93452ba09e6dc"
+        },
+        "cooldown": {
+          "filename": "continuity-cooldown.txt",
+          "sha256": "f0f136f0e41091dd1ebbbe300266a5739dbed7fa19badc02bbc6593bd7f20738"
+        },
+        "cooldown-cancelled": {
+          "filename": "continuity-cooldown-cancelled.txt",
+          "sha256": "a40e97955fc2cfb7d7f6d2c24ef61291d6064cdf96eca38841963485a5c0193c"
+        },
+        "meal-options": {
+          "filename": "continuity-meal-options.txt",
+          "sha256": "557f3c3278ee92926b01d7cd348e8a4075f953ea3070a2c3ffdad202ad94b8c5"
+        },
+        "meal-cancelled": {
+          "filename": "continuity-meal-cancelled.txt",
+          "sha256": "a40e97955fc2cfb7d7f6d2c24ef61291d6064cdf96eca38841963485a5c0193c"
+        },
+        "reloaded-meal": {
+          "filename": "continuity-reloaded-meal.txt",
+          "sha256": "1dd0404ee17c5ee4021fd15b041a4b3ce599ce79d886798af0c1dabfff384042"
+        },
+        "reloaded-memory": {
+          "filename": "continuity-reloaded-memory.txt",
+          "sha256": "5f04d7532ba13c9a1f405cadbf3b55e9105b2d353bdce4db709dcf7bf5ea73f6"
+        },
+        "reloaded-memory-conversation": {
+          "filename": "continuity-reloaded-memory-conversation.txt",
+          "sha256": "f4836047962ceab7dcc21e5a637e4a2db84b0a5ae1efb2f66a7d2189f43a81f1"
+        },
+        "reloaded-memory-cancelled": {
+          "filename": "continuity-reloaded-memory-cancelled.txt",
+          "sha256": "ee9993d8a86a521de53f2435f6f21a5b245d0d7b1dd16e68282752fb066f9443"
+        },
+        "ready-phone": {
+          "filename": "continuity-ready-phone.txt",
+          "sha256": "0c6f760dad525bf0af6a6404a36ec54bba5e054497403b15103abc474886beb8"
+        },
+        "ready-phone-conversation": {
+          "filename": "continuity-ready-phone-conversation.txt",
+          "sha256": "5a79c62925d42e6e31656707a0806da74e2cea740c9f5e7e294312d5eaa07020"
+        },
+        "ready-phone-cancelled": {
+          "filename": "continuity-ready-phone-cancelled.txt",
+          "sha256": "ee9993d8a86a521de53f2435f6f21a5b245d0d7b1dd16e68282752fb066f9443"
+        },
+        "sleeping": {
+          "filename": "continuity-sleeping.txt",
+          "sha256": "5aa9ab973b07863bdcd4c2cf1623b7b59abd04126930074e0c6f89da4536fe27"
+        },
+        "sleeping-cancelled": {
+          "filename": "continuity-sleeping-cancelled.txt",
+          "sha256": "855dbce7bd2b16d0895b9a8d60304c2b98eefafe202e469bc31d50bbab8f983f"
+        }
+      },
+      "motion_traces": {
+        "pause": {
+          "filename": "continuity-pause-logcat.txt",
+          "sha256": "882ad85bd7b76340e3947399a3a20fc0e8c08dbe2d76440eb78d9b1742854890",
+          "event_count": 4
+        },
+        "queue": {
+          "filename": "continuity-queue-logcat.txt",
+          "sha256": "7246e1821118c92135f8f4a2cfe6595844fd3534a0cf4a0de7d9a720ca02e294",
+          "event_count": 5
+        }
+      },
+      "passed": true
+    }
+  },
+  "verified_distinct_source_files": 110
+}

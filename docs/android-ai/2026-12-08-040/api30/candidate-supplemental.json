@@ -1,0 +1,235 @@
+{
+  "observed_at": "2026-12-09T04:26:35.461Z",
+  "job_id": 148035114448,
+  "run_id": 48224574671,
+  "job_status": "completed",
+  "job_conclusion": "success",
+  "command_chain": {
+    "name": "Capture native portrait, orbit and landscape rendering",
+    "status": "completed",
+    "conclusion": "success",
+    "number": 5,
+    "started_at": "2026-12-09T04:02:03Z",
+    "completed_at": "2026-12-09T04:26:08Z"
+  },
+  "harness_failure_files": [],
+  "runner_anr_dialog_captured": false,
+  "missing_result_files": [],
+  "steps": {
+    "continuity": {
+      "filename": "continuity-results.json",
+      "status": "pass",
+      "sha256": "c82d71262d372c996f9dfa2f7c8c041ef22567ccdc78849ecb46fc462cb41b2e"
+    },
+    "venue": {
+      "filename": "venue-results.json",
+      "status": "pass",
+      "sha256": "5f1fc184ead5f95181f59983c17abce18af0019f95ba05b44d98a2fb03c1c047"
+    },
+    "agenda": {
+      "filename": "agenda-results.json",
+      "status": "pass",
+      "sha256": "67c9be8e49e2be4fb6d2df8a641cda23934652d234a2a087192f27874fc22450"
+    },
+    "backup": {
+      "filename": "backup-results.json",
+      "status": "pass",
+      "sha256": "b348738b4dfd5ffc0829c83200923b87140cd6ffc9ddc985192c6443f4291a81",
+      "details": {
+        "status": "pass",
+        "export": {
+          "bytes": 272,
+          "sha256": "e8672b0fa8b8301402f6da2dfbb9b021f32268220ce4535100ada43c12ea01ab"
+        },
+        "cold_relaunch": {
+          "seed": 1234,
+          "minute": 1055,
+          "funds": 317,
+          "home": [
+            498,
+            414
+          ],
+          "avatar": "Harbor Sage",
+          "style": 1048714,
+          "cooking_skill": 181,
+          "unrelated_preserved": true,
+          "music_preserved": true
+        }
+      }
+    },
+    "music": {
+      "filename": "music-results.json",
+      "status": "pass",
+      "sha256": "a3e7d52d6a81ec5ec66baae604f7b8a2d39ef2680cc2066e2e08a9cb64849300",
+      "details": {
+        "bank_count": 127,
+        "archive_count": 74,
+        "first": [
+          89088,
+          87840,
+          1331,
+          0
+        ],
+        "archive_first": [
+          89088,
+          85888,
+          1027,
+          0
+        ],
+        "archive_last": [
+          89088,
+          87840,
+          895,
+          0
+        ],
+        "public_last_id": 126,
+        "public_last": [
+          89088,
+          87840,
+          1695,
+          0
+        ],
+        "resumed": [
+          267264,
+          20496,
+          2698,
+          0
+        ],
+        "rotated": [
+          534528,
+          286944,
+          2065,
+          0
+        ],
+        "restored": [
+          89088,
+          87840,
+          955,
+          0
+        ],
+        "volume": 31,
+        "background_paused": true,
+        "life_save_unchanged": true
+      }
+    },
+    "ai": {
+      "filename": "ai-results.json",
+      "status": "pass",
+      "sha256": "ae7ecf5ee7c6e5a4cf3d1aa95ba62f3a8b03ba55276bdcf469f1c9fa4fbb9668",
+      "details": {
+        "cases": [
+          "neat-clean",
+          "urgent-meal",
+          "urgent-rest",
+          "working-away",
+          "cold_reload"
+        ],
+        "source_hashes_verified": 27,
+        "generated_native_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f"
+      }
+    },
+    "planning": {
+      "filename": "planning-results.json",
+      "status": "pass",
+      "sha256": "885b3ca3fc6e62e80ea8f44b15a6d0b90578d0dbdbad5b3b21d8b93266dd14f1",
+      "details": {
+        "installed_apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+        "source_hashes_verified": 55,
+        "navigation_path": [
+          172,
+          173,
+          174,
+          175
+        ],
+        "meetup_control": "1,1234,27197933,27197932,5,615"
+      }
+    },
+    "gl-failure": {
+      "filename": "gl-failure-results.json",
+      "status": "pass",
+      "sha256": "5660e13be0989eb35b3faeb741481b6a3150899005e7ff8f8be88613c0044fca",
+      "details": [
+        {
+          "mode": "shader",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        },
+        {
+          "mode": "link",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        },
+        {
+          "mode": "egl",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        },
+        {
+          "mode": "surface",
+          "same_process": true,
+          "map_touch": true,
+          "travel": true,
+          "rotation": true,
+          "save_reload": true,
+          "fresh_gl_retry": true
+        }
+      ]
+    },
+    "activity_wait": {
+      "status": "confirmed by command chain",
+      "evidence_files": [
+        "activity-calendar-weekend.png",
+        "career-wait-preview.png",
+        "career-shift-preview.png",
+        "activity-tuesday-preview.png",
+        "activity-wait-preview.png",
+        "activity-wait-open.png"
+      ],
+      "missing_files": []
+    },
+    "visual": {
+      "status": "confirmed by command chain",
+      "evidence_files": [
+        "portrait.png",
+        "portrait.xml",
+        "portrait-orbit.png",
+        "portrait-orbit.xml",
+        "landscape.png",
+        "landscape.xml",
+        "portrait-return.png",
+        "portrait-return.xml"
+      ],
+      "missing_files": []
+    },
+    "life": {
+      "status": "confirmed by command chain",
+      "evidence_files": [
+        "life-customized-character.png",
+        "life-decorated-home.png",
+        "life-home.png",
+        "life-exterior-return.png",
+        "life-outdoor-walk.png",
+        "life-venue-meal.png",
+        "life-upstairs.png",
+        "life-upgraded-home.png",
+        "life-career.png",
+        "life-wait-options.png",
+        "life-wait-midnight.png"
+      ],
+      "missing_files": []
+    }
+  },
+  "passed": true
+}

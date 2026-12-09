@@ -1,0 +1,2480 @@
+{
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "passed": true,
+  "packages": {
+    "normal": {
+      "workflow_artifact": {
+        "observed_at": "2026-12-09T04:24:48.445Z",
+        "artifact": {
+          "id": 16248461707,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0ODQ2MTcwNw==",
+          "name": "BORE2-android-render-evidence",
+          "size_in_bytes": 4335376,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16248461707",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16248461707/zip",
+          "expired": false,
+          "digest": "sha256:37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec",
+          "created_at": "2026-12-09T04:23:48Z",
+          "updated_at": "2026-12-09T04:23:48Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574654,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        "render_job": {
+          "id": 148034278887,
+          "run_id": 48224574654,
+          "name": "render-qa",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:59:03Z",
+          "started_at": "2026-12-09T03:59:05Z",
+          "completed_at": "2026-12-09T04:23:50Z",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148034278887",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:59:06Z",
+              "completed_at": "2026-12-09T03:59:08Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:59:08Z",
+              "completed_at": "2026-12-09T03:59:19Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:59:19Z",
+              "completed_at": "2026-12-09T03:59:19Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:59:19Z",
+              "completed_at": "2026-12-09T03:59:48Z"
+            },
+            {
+              "name": "Capture native portrait, orbit and landscape rendering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:59:48Z",
+              "completed_at": "2026-12-09T04:23:47Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:23:47Z",
+              "completed_at": "2026-12-09T04:23:48Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:23:48Z",
+              "completed_at": "2026-12-09T04:23:49Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:23:49Z",
+              "completed_at": "2026-12-09T04:23:49Z"
+            }
+          ]
+        },
+        "download": {
+          "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/normal/render.zip",
+          "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/normal/render",
+          "sha256": "37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec",
+          "bytes": 4335376,
+          "entries": 189,
+          "verified": true,
+          "method": "GitHub Actions artifact ZIP"
+        }
+      },
+      "verification": {
+        "passed": true,
+        "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "stage": "complete",
+        "limits": [
+          "This offline audit checks the supplied APK and recorded API 30 evidence. CI run provenance and terminal job status require workflow records.",
+          "PNG integrity and recorded UI text are checked. Visual readability and placement require image inspection.",
+          "API 24 and 35 runtime compatibility and the other platform builds require their own evidence."
+        ],
+        "source_tree": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+        "package": {
+          "apk": "BORE2-Android.apk",
+          "apk_bytes": 21863493,
+          "apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+          "manifest_reader_sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3",
+          "manifest": {
+            "versionCode": 40,
+            "versionName": "0.40-resident-agendas",
+            "compileSdkVersion": 35,
+            "compileSdkVersionCodename": "15",
+            "package": "com.bore2.game",
+            "platformBuildVersionCode": 35,
+            "platformBuildVersionName": 15
+          },
+          "sdk": {
+            "minSdkVersion": 24,
+            "targetSdkVersion": 35
+          },
+          "soundtrack": {
+            "count": 126,
+            "archive_count": 74,
+            "sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+            "format": "BDM2",
+            "source": "full baseline",
+            "entry": "assets/dsmusic.bin",
+            "bytes": 21305856
+          },
+          "native_alignment": {
+            "apk": "BORE2-Android.apk",
+            "page_alignment": 16384,
+            "libraries": [
+              {
+                "path": "lib/arm64-v8a/libbore2_world.so",
+                "bytes": 118928,
+                "zip_data_offset": 196608,
+                "load_segments": [
+                  {
+                    "offset": 0,
+                    "address": 0,
+                    "size": 109024,
+                    "alignment": 16384,
+                    "writable": false
+                  },
+                  {
+                    "offset": 109024,
+                    "address": 125408,
+                    "size": 22048,
+                    "alignment": 16384,
+                    "writable": true
+                  },
+                  {
+                    "offset": 116800,
+                    "address": 149568,
+                    "size": 14880,
+                    "alignment": 16384,
+                    "writable": true
+                  }
+                ],
+                "relro_ends": [
+                  147456
+                ]
+              },
+              {
+                "path": "lib/armeabi-v7a/libbore2_world.so",
+                "bytes": 88512,
+                "zip_data_offset": 327680,
+                "load_segments": [
+                  {
+                    "offset": 0,
+                    "address": 0,
+                    "size": 81792,
+                    "alignment": 16384,
+                    "writable": false
+                  },
+                  {
+                    "offset": 81792,
+                    "address": 98176,
+                    "size": 16512,
+                    "alignment": 16384,
+                    "writable": true
+                  },
+                  {
+                    "offset": 86884,
+                    "address": 119652,
+                    "size": 14892,
+                    "alignment": 16384,
+                    "writable": true
+                  }
+                ],
+                "relro_ends": [
+                  114688
+                ]
+              },
+              {
+                "path": "lib/x86_64/libbore2_world.so",
+                "bytes": 125544,
+                "zip_data_offset": 425984,
+                "load_segments": [
+                  {
+                    "offset": 0,
+                    "address": 0,
+                    "size": 115568,
+                    "alignment": 16384,
+                    "writable": false
+                  },
+                  {
+                    "offset": 115568,
+                    "address": 131952,
+                    "size": 15504,
+                    "alignment": 16384,
+                    "writable": true
+                  },
+                  {
+                    "offset": 123416,
+                    "address": 156184,
+                    "size": 14988,
+                    "alignment": 16384,
+                    "writable": true
+                  }
+                ],
+                "relro_ends": [
+                  147456
+                ]
+              }
+            ],
+            "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+          }
+        },
+        "api30": {
+          "agenda": {
+            "native_runtime_executed": true,
+            "android_sdk": 30,
+            "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+            "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+            "source_file_count": 106,
+            "fixture_sha256": "c6c7ea7b356aa0e969d018aded129a346cc07810fde4f224d8bf1aa34466f720",
+            "generated_fixture_sha256": "028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99",
+            "typed_fixture_values_match": true,
+            "canonical_save_key_count": 60,
+            "typed_full_saves": 11,
+            "captures": {
+              "appointment": {
+                "screenshot": {
+                  "filename": "agenda-appointment.png",
+                  "sha256": "b1b2484ffc85f0c6b4e39f88180cd1d177a58e5c7bdce2b3bf1b709c77547cfa",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-appointment.txt",
+                "text_sha256": "de32169e40ef2d4491adda5371d60d0f32d46a01f302ca1209d7a3b5578ab3e0",
+                "life_day": 5,
+                "minute": 1005,
+                "room_cell": -1
+              },
+              "before-call": {
+                "screenshot": {
+                  "filename": "agenda-before-call.png",
+                  "sha256": "36d362d142b1c46e70a3987f9ca5c037600e3136d3b78353d98dc8a1043a793d",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-before-call.txt",
+                "text_sha256": "f6cb28906e0290dff16ce301fd4f577ea18f91e6cef0562149f0225ec7ef443b",
+                "life_day": 2,
+                "minute": 760,
+                "room_cell": -1
+              },
+              "busy-cancelled": {
+                "screenshot": {
+                  "filename": "agenda-busy-cancelled.png",
+                  "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-busy-cancelled.txt",
+                "text_sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706",
+                "life_day": 2,
+                "minute": 717,
+                "room_cell": -1
+              },
+              "call-complete": {
+                "screenshot": {
+                  "filename": "agenda-call-complete.png",
+                  "sha256": "601c2df3e3b534b1aa703091ef954e753281ee7f5ea1b21bbcd0541ee7dc8044",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-call-complete.txt",
+                "text_sha256": "ac6160b6ed5cf3715304606eeb833fc947ed9869ced0b1c2f53cb52d089ab706",
+                "life_day": 2,
+                "minute": 790,
+                "room_cell": -1
+              },
+              "call-reloaded": {
+                "screenshot": {
+                  "filename": "agenda-call-reloaded.png",
+                  "sha256": "8b4d61664e00aa4cb8908f8ce6ab7b316bbba4a20882393868bcb88570e13285",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-call-reloaded.txt",
+                "text_sha256": "479b3e74cae7ce1f54ef07025635220e7c9cea57af612a341ecc243dd36899e9",
+                "life_day": 2,
+                "minute": 790,
+                "room_cell": -1
+              },
+              "lunch": {
+                "screenshot": {
+                  "filename": "agenda-lunch.png",
+                  "sha256": "d26688daa25c77e41eb071048bc5b2b87874eac9d5945be763603f9d28acdca9",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-lunch.txt",
+                "text_sha256": "b0fe28228f2189943751b3c3a0586c3329d90b99806f20a16bd027caa5ec3645",
+                "life_day": 2,
+                "minute": 732,
+                "room_cell": -1
+              },
+              "lunch-cancelled": {
+                "screenshot": {
+                  "filename": "agenda-lunch-cancelled.png",
+                  "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-lunch-cancelled.txt",
+                "text_sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706",
+                "life_day": 2,
+                "minute": 732,
+                "room_cell": -1
+              },
+              "meetup-complete": {
+                "screenshot": {
+                  "filename": "agenda-meetup-complete.png",
+                  "sha256": "3db79db3f5040ef25bb7658e40bf36c29cd0c5ae5f90afa702ee0a01fbb0fd63",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-meetup-complete.txt",
+                "text_sha256": "4a6fd91b6789d911b5fc4699c6a7ae0b7f55f626e6341a508fb98fe91d230736",
+                "life_day": 5,
+                "minute": 1035,
+                "room_cell": 267
+              },
+              "meetup-reloaded": {
+                "screenshot": {
+                  "filename": "agenda-meetup-reloaded.png",
+                  "sha256": "ff1a3273662ee846ec95d4436a86b0d5f640f4abe8b46926c2751d5153e58ae6",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-meetup-reloaded.txt",
+                "text_sha256": "254b971ed5424d727a1fa5917b1fff7e62ee2b5eb116ba120b0a0311d9266167",
+                "life_day": 5,
+                "minute": 1035,
+                "room_cell": 267
+              },
+              "station": {
+                "screenshot": {
+                  "filename": "agenda-station.png",
+                  "sha256": "6447637868775320ee0f44509ef6db377981a9e197895fb844ae21b9b86120f4",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-station.txt",
+                "text_sha256": "0d62aae758a746260adcf265ce2e6dde0ea5f7b2a6b2fd1a899b1d1722f27f0f",
+                "life_day": 5,
+                "minute": 1005,
+                "room_cell": 267
+              },
+              "working": {
+                "screenshot": {
+                  "filename": "agenda-working.png",
+                  "sha256": "6d97bbb643d090246321edca2877c449f67e9bfaecdd022ef6c026f9a34545d7",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-working.txt",
+                "text_sha256": "ea1144f039a6f73b4a2f33d2ef12b581423241f6fbfef08f21b170ca3db5db34",
+                "life_day": 2,
+                "minute": 717,
+                "room_cell": -1
+              }
+            },
+            "passed": true
+          },
+          "venue": {
+            "native_runtime_executed": true,
+            "android_sdk": 30,
+            "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+            "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+            "source_file_count": 103,
+            "fixture_sha256": "f72aad30c2d2971e966df3a5237a88eb9e09107f31a8047b034bba1542f0c433",
+            "generated_fixture_sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a",
+            "typed_fixture_values_match": true,
+            "typed_full_saves": 19,
+            "screenshots": [
+              {
+                "filename": "venue-cafe-before.png",
+                "sha256": "665738a70a08c63245195925fc265ce9839ff722834780bd15bbe1fdfc1ab326",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-after.png",
+                "sha256": "61ce18a8ace5df36633128315ebe302054080c32a8dcebb09bda675ff53c31c1",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-before.png",
+                "sha256": "b3ec2f29a8cfd6c4dc77def3f93593b76ebc7e43cc7dafaa3c24d71f104ad826",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-after.png",
+                "sha256": "aacbff0e9740ae214ef45d459820245b5a5f0a2af1dfb5753125fc74c063da52",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-menu.png",
+                "sha256": "48adcacb41a54ce69d7b737126ecfd2e7bdc331e367cb20ec0c40946657327f0",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-talk.png",
+                "sha256": "85d322a040a74760830ee79478bff10b938a060c6927a28351a84275955cee14",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-complete.png",
+                "sha256": "10943360804d64e16be19f4db5286e5b6d27d61cc742a64f993acf5e9633a3f0",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-locals-ground.png",
+                "sha256": "f6182f4c0e591bdfff8d64c11e81b67de417144facdef5e9b7e8a635d81a4ee7",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-locals-upper.png",
+                "sha256": "108d087009d7583029d2fdbd00e17e2e5f5bac8ca2376c1380567ab1872c1f09",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-ready.png",
+                "sha256": "140491409c4e20d624522aaeb491dadd28ab16c52e591777de284ca8550043de",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-cancelled.png",
+                "sha256": "e5ba93b5e79a841520779a60acce361313fb1514653628fe99901046e0428527",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-complete.png",
+                "sha256": "03a2219515ac9411f255444e330a5407dfd35d6feb31d4e0ee6dbb4ce70ddead",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-reloaded.png",
+                "sha256": "e9b91b5eb85290948ea30b874624dbdd82b0eab453ea2dfcaeaea5e358444e1e",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-refusal-ready.png",
+                "sha256": "dfb3fba6b68903c02719e1135d9007ba839f98c056319b44d3a101516bba09d1",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-refusal-complete.png",
+                "sha256": "1714b847f5d06ddca4815224f0da611bd90b4641925979e0f75904d8e25ea3ce",
+                "pixels": [
+                  320,
+                  640
+                ]
+              }
+            ],
+            "roster_traces": {
+              "cafe": {
+                "filename": "continuity-venue-cafe-logcat.txt",
+                "sha256": "07549eb2165dc809766c821956757845659de0a46be7ae54c27244d94913ef3f",
+                "roster": {
+                  "before": {
+                    "device_epoch": "1796789102.825",
+                    "pid": 9343,
+                    "people": [
+                      [
+                        27394544,
+                        267
+                      ],
+                      [
+                        27460081,
+                        249
+                      ]
+                    ]
+                  },
+                  "after": {
+                    "device_epoch": "1796789106.753",
+                    "pid": 9343,
+                    "people": [
+                      [
+                        27394544,
+                        267
+                      ],
+                      [
+                        27460081,
+                        249
+                      ],
+                      [
+                        27394542,
+                        214
+                      ],
+                      [
+                        27394543,
+                        248
+                      ]
+                    ]
+                  }
+                }
+              },
+              "cafe-overflow": {
+                "filename": "continuity-venue-cafe-overflow-logcat.txt",
+                "sha256": "daab7f1d653fc688599faa8ae8ed691562a5830223fde64033177cba5be59715",
+                "roster": {
+                  "before": {
+                    "device_epoch": "1796789109.316",
+                    "pid": 9500,
+                    "people": [
+                      [
+                        28377593,
+                        285
+                      ],
+                      [
+                        28443128,
+                        284
+                      ]
+                    ]
+                  },
+                  "after": {
+                    "device_epoch": "1796789113.254",
+                    "pid": 9500,
+                    "people": [
+                      [
+                        28377593,
+                        285
+                      ],
+                      [
+                        28443128,
+                        284
+                      ],
+                      [
+                        28246521,
+                        250
+                      ],
+                      [
+                        28312056,
+                        232
+                      ]
+                    ]
+                  }
+                }
+              }
+            },
+            "passed": true
+          },
+          "continuity": {
+            "native_runtime_executed": true,
+            "android_sdk": 30,
+            "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+            "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+            "source_file_count": 102,
+            "fixture_sha256": "613f4511672c899bccf5048fcb7eb12740e43b2ce79d5c0c2e049c4e10982124",
+            "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+            "typed_fixture_values_match": true,
+            "typed_save_snapshots": 7,
+            "screenshots": [
+              {
+                "filename": "continuity-pause-before.png",
+                "sha256": "aced639e3338c27e87cd526e9c07ff02e583f29e81edb63dba9015544d4fbb11",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-queue-before.png",
+                "sha256": "70584cd51349e8f24dd01f9aab511c18e854fe6d06fabac93d8dbe2ef6317409",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-paused-home-care.png",
+                "sha256": "2945aaeeacad6dc96f338e99d0703415355ec58b4c7c25cdee2f4c071ff2dc52",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-queued-conversation.png",
+                "sha256": "650a9a95fff7483cf026fd242fd30d3b1fafab9501b2f50d91812e15ae63b954",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-queue-cancelled.png",
+                "sha256": "020853a52b6dd93a5bae16cac31222ec1a002920155460e0d648c69da99d699c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-daily-limit.png",
+                "sha256": "3554004116e42c4c9f5fda783dcef5948fe81864c4bf997dabf49e46a4e5431b",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-daily-limit-cancelled.png",
+                "sha256": "43b2b185d26f7975bd348c3ef2e64e9614a3e2b74acbcd57a10e0c68e8adba9c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-cooldown.png",
+                "sha256": "6291113d97db9d183da38e6ed034d572f91c51e212ab5ecab766c234a0a3c31d",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-cooldown-cancelled.png",
+                "sha256": "4e61ee45fdf313d4539823d232eb889425872d06c77fb10e2d4c8c1f9d772a02",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-meal-options.png",
+                "sha256": "51f942c318ee272e0ab8a87137d83f4b66b4582bae2f56b2a02db0c3f40abfbc",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-meal-cancelled.png",
+                "sha256": "48a7ea7c22a3571f8fae242634c1c21f03e609470fd637b093834f1b3e3236b9",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-meal.png",
+                "sha256": "d9d0cc39f8dbef576dca54197b745cf1087107b0fff3527e53e741eeac46fc0c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-memory.png",
+                "sha256": "81e39c132cfac231db8ec994f050c215c5674c59731d7b38c77a47a1eb549d3c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-memory-conversation.png",
+                "sha256": "47bb530d4b4c23d864d5072b6d86409a6e4cbcc41b9668c01e9f611974e79c87",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-memory-cancelled.png",
+                "sha256": "fd74ae7d16a63970ebaf83645d41109ebf3b292f5045d4c767adeb4d6949c9e0",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-ready-phone.png",
+                "sha256": "22884be163f2cf51f5a5e0eef00f56571e6a3f4da34942ae6a1c910aa2da9f4b",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-ready-phone-conversation.png",
+                "sha256": "a6a9f6f5e8f0f0fdc5ed19afa6ea599e6c825d8f42c26e158288619e745bf08a",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-ready-phone-cancelled.png",
+                "sha256": "fd74ae7d16a63970ebaf83645d41109ebf3b292f5045d4c767adeb4d6949c9e0",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-sleeping.png",
+                "sha256": "416e88e7860719296d8b8d68964c019083cd8087448223f2e1bc91987ac55ee8",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-sleeping-cancelled.png",
+                "sha256": "5add7dfb54d65a8f746a2cc6e1704936079c1c855204cae3fbd3bbdd7024d481",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-resumed-arrival.png",
+                "sha256": "43da3e7bd47c1090fdc4652c45499fc998bb780d1da4221b98495d4acedd5934",
+                "pixels": [
+                  320,
+                  640
+                ]
+              }
+            ],
+            "text_panels": {
+              "pause-before": {
+                "filename": "continuity-pause-before.txt",
+                "sha256": "3629f816cecaccf3fbe4118655852fe2a017b1c5ec52f7c1f19beeb408312d44"
+              },
+              "queue-before": {
+                "filename": "continuity-queue-before.txt",
+                "sha256": "3629f816cecaccf3fbe4118655852fe2a017b1c5ec52f7c1f19beeb408312d44"
+              },
+              "paused-home-care": {
+                "filename": "continuity-paused-home-care.txt",
+                "sha256": "b52ad37cab39aa79c20ccd74deee2dcbd60635f90cbe79bc9fca4c774fa567c2"
+              },
+              "queued-conversation": {
+                "filename": "continuity-queued-conversation.txt",
+                "sha256": "d6eb3cf95f0d13dd4941332fad4150642f75b452ac1e9ec2f62c9afa615ae525"
+              },
+              "queue-cancelled": {
+                "filename": "continuity-queue-cancelled.txt",
+                "sha256": "93c7408097845feb3723c1edb68dda2a04b596c5465d2ea4dab93452ba09e6dc"
+              },
+              "daily-limit": {
+                "filename": "continuity-daily-limit.txt",
+                "sha256": "aae68cb73bdc8305989916e607198b9e63d747d96a49f7bcf1565ea8f730731d"
+              },
+              "daily-limit-cancelled": {
+                "filename": "continuity-daily-limit-cancelled.txt",
+                "sha256": "93c7408097845feb3723c1edb68dda2a04b596c5465d2ea4dab93452ba09e6dc"
+              },
+              "cooldown": {
+                "filename": "continuity-cooldown.txt",
+                "sha256": "f0f136f0e41091dd1ebbbe300266a5739dbed7fa19badc02bbc6593bd7f20738"
+              },
+              "cooldown-cancelled": {
+                "filename": "continuity-cooldown-cancelled.txt",
+                "sha256": "a40e97955fc2cfb7d7f6d2c24ef61291d6064cdf96eca38841963485a5c0193c"
+              },
+              "meal-options": {
+                "filename": "continuity-meal-options.txt",
+                "sha256": "557f3c3278ee92926b01d7cd348e8a4075f953ea3070a2c3ffdad202ad94b8c5"
+              },
+              "meal-cancelled": {
+                "filename": "continuity-meal-cancelled.txt",
+                "sha256": "a40e97955fc2cfb7d7f6d2c24ef61291d6064cdf96eca38841963485a5c0193c"
+              },
+              "reloaded-meal": {
+                "filename": "continuity-reloaded-meal.txt",
+                "sha256": "1dd0404ee17c5ee4021fd15b041a4b3ce599ce79d886798af0c1dabfff384042"
+              },
+              "reloaded-memory": {
+                "filename": "continuity-reloaded-memory.txt",
+                "sha256": "5f04d7532ba13c9a1f405cadbf3b55e9105b2d353bdce4db709dcf7bf5ea73f6"
+              },
+              "reloaded-memory-conversation": {
+                "filename": "continuity-reloaded-memory-conversation.txt",
+                "sha256": "f4836047962ceab7dcc21e5a637e4a2db84b0a5ae1efb2f66a7d2189f43a81f1"
+              },
+              "reloaded-memory-cancelled": {
+                "filename": "continuity-reloaded-memory-cancelled.txt",
+                "sha256": "ee9993d8a86a521de53f2435f6f21a5b245d0d7b1dd16e68282752fb066f9443"
+              },
+              "ready-phone": {
+                "filename": "continuity-ready-phone.txt",
+                "sha256": "0c6f760dad525bf0af6a6404a36ec54bba5e054497403b15103abc474886beb8"
+              },
+              "ready-phone-conversation": {
+                "filename": "continuity-ready-phone-conversation.txt",
+                "sha256": "5a79c62925d42e6e31656707a0806da74e2cea740c9f5e7e294312d5eaa07020"
+              },
+              "ready-phone-cancelled": {
+                "filename": "continuity-ready-phone-cancelled.txt",
+                "sha256": "ee9993d8a86a521de53f2435f6f21a5b245d0d7b1dd16e68282752fb066f9443"
+              },
+              "sleeping": {
+                "filename": "continuity-sleeping.txt",
+                "sha256": "5aa9ab973b07863bdcd4c2cf1623b7b59abd04126930074e0c6f89da4536fe27"
+              },
+              "sleeping-cancelled": {
+                "filename": "continuity-sleeping-cancelled.txt",
+                "sha256": "855dbce7bd2b16d0895b9a8d60304c2b98eefafe202e469bc31d50bbab8f983f"
+              }
+            },
+            "motion_traces": {
+              "pause": {
+                "filename": "continuity-pause-logcat.txt",
+                "sha256": "882ad85bd7b76340e3947399a3a20fc0e8c08dbe2d76440eb78d9b1742854890",
+                "event_count": 4
+              },
+              "queue": {
+                "filename": "continuity-queue-logcat.txt",
+                "sha256": "7246e1821118c92135f8f4a2cfe6595844fd3534a0cf4a0de7d9a720ca02e294",
+                "event_count": 5
+              }
+            },
+            "passed": true
+          }
+        },
+        "verified_distinct_source_files": 110
+      },
+      "remaining_api30_chain": {
+        "observed_at": "2026-12-09T04:24:48.445Z",
+        "job_id": 148034278887,
+        "run_id": 48224574654,
+        "job_status": "completed",
+        "job_conclusion": "success",
+        "command_chain": {
+          "name": "Capture native portrait, orbit and landscape rendering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:59:48Z",
+          "completed_at": "2026-12-09T04:23:47Z"
+        },
+        "harness_failure_files": [],
+        "runner_anr_dialog_captured": false,
+        "missing_result_files": [],
+        "steps": {
+          "continuity": {
+            "filename": "continuity-results.json",
+            "status": "pass",
+            "sha256": "fd34721879be8dadcd218fa1e98d0d91860472ee21095d56469e1839de73e0aa"
+          },
+          "venue": {
+            "filename": "venue-results.json",
+            "status": "pass",
+            "sha256": "141484917a4f3fcdfabc07d1c6d291d715a1fadbd5b26c15fcd25fc87a2bacb3"
+          },
+          "agenda": {
+            "filename": "agenda-results.json",
+            "status": "pass",
+            "sha256": "0d80b59b4692681a89ab8ebbd63aa7da3b0d838acf675c2dcd71bdc292bb81ce"
+          },
+          "backup": {
+            "filename": "backup-results.json",
+            "status": "pass",
+            "sha256": "b348738b4dfd5ffc0829c83200923b87140cd6ffc9ddc985192c6443f4291a81",
+            "details": {
+              "status": "pass",
+              "export": {
+                "bytes": 272,
+                "sha256": "e8672b0fa8b8301402f6da2dfbb9b021f32268220ce4535100ada43c12ea01ab"
+              },
+              "cold_relaunch": {
+                "seed": 1234,
+                "minute": 1055,
+                "funds": 317,
+                "home": [
+                  498,
+                  414
+                ],
+                "avatar": "Harbor Sage",
+                "style": 1048714,
+                "cooking_skill": 181,
+                "unrelated_preserved": true,
+                "music_preserved": true
+              }
+            }
+          },
+          "music": {
+            "filename": "music-results.json",
+            "status": "pass",
+            "sha256": "406ec2e71d873a67f1295e0925d2d05170272f29d7673afec70dba2ea8bcc710",
+            "details": {
+              "bank_count": 126,
+              "archive_count": 74,
+              "first": [
+                89088,
+                87840,
+                1328,
+                0
+              ],
+              "archive_first": [
+                89088,
+                85888,
+                1027,
+                0
+              ],
+              "archive_last": [
+                89088,
+                85888,
+                895,
+                0
+              ],
+              "public_last_id": 51,
+              "public_last": [
+                89088,
+                87840,
+                386,
+                0
+              ],
+              "resumed": [
+                267264,
+                90768,
+                2298,
+                0
+              ],
+              "rotated": [
+                534528,
+                357216,
+                1409,
+                0
+              ],
+              "restored": [
+                89088,
+                87840,
+                218,
+                0
+              ],
+              "volume": 31,
+              "background_paused": true,
+              "life_save_unchanged": true
+            }
+          },
+          "ai": {
+            "filename": "ai-results.json",
+            "status": "pass",
+            "sha256": "ae7ecf5ee7c6e5a4cf3d1aa95ba62f3a8b03ba55276bdcf469f1c9fa4fbb9668",
+            "details": {
+              "cases": [
+                "neat-clean",
+                "urgent-meal",
+                "urgent-rest",
+                "working-away",
+                "cold_reload"
+              ],
+              "source_hashes_verified": 27,
+              "generated_native_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f"
+            }
+          },
+          "planning": {
+            "filename": "planning-results.json",
+            "status": "pass",
+            "sha256": "891809251ae27fccc17efea89715f1d5748bbe69185fbfb60843d189dca4c8a0",
+            "details": {
+              "installed_apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+              "source_hashes_verified": 55,
+              "navigation_path": [
+                172,
+                173,
+                174,
+                175
+              ],
+              "meetup_control": "1,1234,27197933,27197932,5,615"
+            }
+          },
+          "gl-failure": {
+            "filename": "gl-failure-results.json",
+            "status": "pass",
+            "sha256": "5660e13be0989eb35b3faeb741481b6a3150899005e7ff8f8be88613c0044fca",
+            "details": [
+              {
+                "mode": "shader",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              },
+              {
+                "mode": "link",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              },
+              {
+                "mode": "egl",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              },
+              {
+                "mode": "surface",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              }
+            ]
+          },
+          "activity_wait": {
+            "status": "confirmed by command chain",
+            "evidence_files": [
+              "activity-calendar-weekend.png",
+              "career-wait-preview.png",
+              "career-shift-preview.png",
+              "activity-tuesday-preview.png",
+              "activity-wait-preview.png",
+              "activity-wait-open.png"
+            ],
+            "missing_files": []
+          },
+          "visual": {
+            "status": "confirmed by command chain",
+            "evidence_files": [
+              "portrait.png",
+              "portrait.xml",
+              "portrait-orbit.png",
+              "portrait-orbit.xml",
+              "landscape.png",
+              "landscape.xml",
+              "portrait-return.png",
+              "portrait-return.xml"
+            ],
+            "missing_files": []
+          },
+          "life": {
+            "status": "confirmed by command chain",
+            "evidence_files": [
+              "life-customized-character.png",
+              "life-decorated-home.png",
+              "life-home.png",
+              "life-exterior-return.png",
+              "life-outdoor-walk.png",
+              "life-venue-meal.png",
+              "life-upstairs.png",
+              "life-upgraded-home.png",
+              "life-career.png",
+              "life-wait-options.png",
+              "life-wait-midnight.png"
+            ],
+            "missing_files": []
+          }
+        },
+        "passed": true
+      },
+      "visual_review": {
+        "working": {
+          "filename": "agenda-working.png",
+          "sha256": "6d97bbb643d090246321edca2877c449f67e9bfaecdd022ef6c026f9a34545d7",
+          "passed": true,
+          "observation": "Wes is at work at The Dipper Diner. The 12:12 lunch and phone opportunity fit, and Call now is greyed out."
+        },
+        "busy-cancelled": {
+          "filename": "agenda-busy-cancelled.png",
+          "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+          "passed": true,
+          "observation": "The dialog has closed and the San Boreas map is visible at 497,432 with the outdoor controls."
+        },
+        "lunch": {
+          "filename": "agenda-lunch.png",
+          "sha256": "d26688daa25c77e41eb071048bc5b2b87874eac9d5945be763603f9d28acdca9",
+          "passed": true,
+          "observation": "The Sleepy Inn lunch, 13:12 work return and 12:12 phone opportunity are readable. Call now is enabled."
+        },
+        "lunch-cancelled": {
+          "filename": "agenda-lunch-cancelled.png",
+          "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+          "passed": true,
+          "observation": "The call dialog has closed and the same outdoor map and coordinates are visible."
+        },
+        "before-call": {
+          "filename": "agenda-before-call.png",
+          "sha256": "36d362d142b1c46e70a3987f9ca5c037600e3136d3b78353d98dc8a1043a793d",
+          "passed": true,
+          "observation": "Wes is ready at lunch. The phone opportunity reads 12:40 and the 13:12 work forecast remains visible."
+        },
+        "call-complete": {
+          "filename": "agenda-call-complete.png",
+          "sha256": "601c2df3e3b534b1aa703091ef954e753281ee7f5ea1b21bbcd0541ee7dc8044",
+          "passed": true,
+          "observation": "Wes names The Dipper Diner at 13:12 and the result shows 44/100."
+        },
+        "call-reloaded": {
+          "filename": "agenda-call-reloaded.png",
+          "sha256": "8b4d61664e00aa4cb8908f8ce6ab7b316bbba4a20882393868bcb88570e13285",
+          "passed": true,
+          "observation": "Wes still shows 44/100. The commute and 13:12 diner forecast are visible, and Call now is greyed out."
+        },
+        "appointment": {
+          "filename": "agenda-appointment.png",
+          "sha256": "b1b2484ffc85f0c6b4e39f88180cd1d177a58e5c7bdce2b3bf1b709c77547cfa",
+          "passed": true,
+          "observation": "Cleo shows 40/100 and Ready to talk at Perk Up. The Meet locals instruction and Talk here button are visible."
+        },
+        "station": {
+          "filename": "agenda-station.png",
+          "sha256": "6447637868775320ee0f44509ef6db377981a9e197895fb844ae21b9b86120f4",
+          "passed": true,
+          "observation": "Perk Up's interior is visible behind People here, with Cleo Woods first at relationship 40."
+        },
+        "meetup-complete": {
+          "filename": "agenda-meetup-complete.png",
+          "sha256": "3db79db3f5040ef25bb7658e40bf36c29cd0c5ae5f90afa702ee0a01fbb0fd63",
+          "passed": true,
+          "observation": "Cleo's reply shows 45/100 and Meetup completed inside the cafe."
+        },
+        "meetup-reloaded": {
+          "filename": "agenda-meetup-reloaded.png",
+          "sha256": "ff1a3273662ee846ec95d4436a86b0d5f640f4abe8b46926c2751d5153e58ae6",
+          "passed": true,
+          "observation": "The Perk Up cutaway returns on Floor 1/1, with 17:15, Energy 78 and Charisma 5 visible."
+        }
+      },
+      "passed": true
+    },
+    "candidate": {
+      "workflow_artifact": {
+        "observed_at": "2026-12-09T04:26:35.461Z",
+        "artifact": {
+          "id": 16249885490,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0OTg4NTQ5MA==",
+          "name": "BORE2-android-render-evidence",
+          "size_in_bytes": 4331568,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16249885490",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16249885490/zip",
+          "expired": false,
+          "digest": "sha256:f595bd87e13229e1e21d70899a4698047413ba89a88f942419a2f97382354cd1",
+          "created_at": "2026-12-09T04:26:10Z",
+          "updated_at": "2026-12-09T04:26:10Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        "render_job": {
+          "id": 148035114448,
+          "run_id": 48224574671,
+          "name": "android / render-qa",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T04:01:00Z",
+          "started_at": "2026-12-09T04:01:02Z",
+          "completed_at": "2026-12-09T04:26:14Z",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148035114448",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T04:01:03Z",
+              "completed_at": "2026-12-09T04:01:07Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T04:01:07Z",
+              "completed_at": "2026-12-09T04:01:19Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T04:01:19Z",
+              "completed_at": "2026-12-09T04:01:24Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T04:01:24Z",
+              "completed_at": "2026-12-09T04:02:03Z"
+            },
+            {
+              "name": "Capture native portrait, orbit and landscape rendering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T04:02:03Z",
+              "completed_at": "2026-12-09T04:26:08Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:26:08Z",
+              "completed_at": "2026-12-09T04:26:10Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:26:10Z",
+              "completed_at": "2026-12-09T04:26:11Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:26:11Z",
+              "completed_at": "2026-12-09T04:26:11Z"
+            }
+          ]
+        },
+        "download": {
+          "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/render.zip",
+          "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/render",
+          "sha256": "f595bd87e13229e1e21d70899a4698047413ba89a88f942419a2f97382354cd1",
+          "bytes": 4331568,
+          "entries": 189,
+          "verified": true,
+          "method": "GitHub Actions artifact ZIP"
+        }
+      },
+      "verification": {
+        "passed": true,
+        "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "stage": "complete",
+        "limits": [
+          "This offline audit checks the supplied APK and recorded API 30 evidence. CI run provenance and terminal job status require workflow records.",
+          "PNG integrity and recorded UI text are checked. Visual readability and placement require image inspection.",
+          "API 24 and 35 runtime compatibility and the other platform builds require their own evidence."
+        ],
+        "source_tree": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+        "package": {
+          "apk": "BORE2-Android.apk",
+          "apk_bytes": 22258761,
+          "apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+          "manifest_reader_sha256": "98af3ba1be8df6e9eec9eb35f8e1d71240b838e92bc8b3e9588e13c2c42df1d3",
+          "manifest": {
+            "versionCode": 40,
+            "versionName": "0.40-resident-agendas",
+            "compileSdkVersion": 35,
+            "compileSdkVersionCodename": "15",
+            "package": "com.bore2.game",
+            "platformBuildVersionCode": 35,
+            "platformBuildVersionName": 15
+          },
+          "sdk": {
+            "minSdkVersion": 24,
+            "targetSdkVersion": 35
+          },
+          "soundtrack": {
+            "count": 127,
+            "archive_count": 74,
+            "sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+            "format": "BDM2",
+            "source": "validated recovery",
+            "entry": "assets/dsmusic.bin",
+            "bytes": 21701120
+          },
+          "native_alignment": {
+            "apk": "BORE2-Android.apk",
+            "page_alignment": 16384,
+            "libraries": [
+              {
+                "path": "lib/arm64-v8a/libbore2_world.so",
+                "bytes": 118928,
+                "zip_data_offset": 196608,
+                "load_segments": [
+                  {
+                    "offset": 0,
+                    "address": 0,
+                    "size": 109024,
+                    "alignment": 16384,
+                    "writable": false
+                  },
+                  {
+                    "offset": 109024,
+                    "address": 125408,
+                    "size": 22048,
+                    "alignment": 16384,
+                    "writable": true
+                  },
+                  {
+                    "offset": 116800,
+                    "address": 149568,
+                    "size": 14880,
+                    "alignment": 16384,
+                    "writable": true
+                  }
+                ],
+                "relro_ends": [
+                  147456
+                ]
+              },
+              {
+                "path": "lib/armeabi-v7a/libbore2_world.so",
+                "bytes": 88512,
+                "zip_data_offset": 327680,
+                "load_segments": [
+                  {
+                    "offset": 0,
+                    "address": 0,
+                    "size": 81792,
+                    "alignment": 16384,
+                    "writable": false
+                  },
+                  {
+                    "offset": 81792,
+                    "address": 98176,
+                    "size": 16512,
+                    "alignment": 16384,
+                    "writable": true
+                  },
+                  {
+                    "offset": 86884,
+                    "address": 119652,
+                    "size": 14892,
+                    "alignment": 16384,
+                    "writable": true
+                  }
+                ],
+                "relro_ends": [
+                  114688
+                ]
+              },
+              {
+                "path": "lib/x86_64/libbore2_world.so",
+                "bytes": 125544,
+                "zip_data_offset": 425984,
+                "load_segments": [
+                  {
+                    "offset": 0,
+                    "address": 0,
+                    "size": 115568,
+                    "alignment": 16384,
+                    "writable": false
+                  },
+                  {
+                    "offset": 115568,
+                    "address": 131952,
+                    "size": 15504,
+                    "alignment": 16384,
+                    "writable": true
+                  },
+                  {
+                    "offset": 123416,
+                    "address": 156184,
+                    "size": 14988,
+                    "alignment": 16384,
+                    "writable": true
+                  }
+                ],
+                "relro_ends": [
+                  147456
+                ]
+              }
+            ],
+            "scope": "Static ELF/RELRO and APK alignment; device runtime is checked separately."
+          }
+        },
+        "api30": {
+          "agenda": {
+            "native_runtime_executed": true,
+            "android_sdk": 30,
+            "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+            "installed_apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+            "source_file_count": 106,
+            "fixture_sha256": "c6c7ea7b356aa0e969d018aded129a346cc07810fde4f224d8bf1aa34466f720",
+            "generated_fixture_sha256": "028ab4f931aceb2bb282f2c477738f78893c414b690e792bc50a29eab5734b99",
+            "typed_fixture_values_match": true,
+            "canonical_save_key_count": 60,
+            "typed_full_saves": 11,
+            "captures": {
+              "appointment": {
+                "screenshot": {
+                  "filename": "agenda-appointment.png",
+                  "sha256": "2e4a6ec20fe724e55b9bf462a362e3aadb889008632c745df39c46b0ce09e1e1",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-appointment.txt",
+                "text_sha256": "de32169e40ef2d4491adda5371d60d0f32d46a01f302ca1209d7a3b5578ab3e0",
+                "life_day": 5,
+                "minute": 1005,
+                "room_cell": -1
+              },
+              "before-call": {
+                "screenshot": {
+                  "filename": "agenda-before-call.png",
+                  "sha256": "d3dce897eea4293a77b70e57f09dbff553b9174130149b1541d96475057aa0ca",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-before-call.txt",
+                "text_sha256": "f6cb28906e0290dff16ce301fd4f577ea18f91e6cef0562149f0225ec7ef443b",
+                "life_day": 2,
+                "minute": 760,
+                "room_cell": -1
+              },
+              "busy-cancelled": {
+                "screenshot": {
+                  "filename": "agenda-busy-cancelled.png",
+                  "sha256": "1531c59cbe275309002407f2ead7504704d7098e8e0a239fd61b6008a9b68a5a",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-busy-cancelled.txt",
+                "text_sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706",
+                "life_day": 2,
+                "minute": 717,
+                "room_cell": -1
+              },
+              "call-complete": {
+                "screenshot": {
+                  "filename": "agenda-call-complete.png",
+                  "sha256": "f4dbf4e077c3914130b856544ad685f1d27a5b69ae94ae3824a9a5b7bd698811",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-call-complete.txt",
+                "text_sha256": "ac6160b6ed5cf3715304606eeb833fc947ed9869ced0b1c2f53cb52d089ab706",
+                "life_day": 2,
+                "minute": 790,
+                "room_cell": -1
+              },
+              "call-reloaded": {
+                "screenshot": {
+                  "filename": "agenda-call-reloaded.png",
+                  "sha256": "195578f4a97c3410f13af8ac1bce7e807b9894b32bd88d522a258175bbf662eb",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-call-reloaded.txt",
+                "text_sha256": "479b3e74cae7ce1f54ef07025635220e7c9cea57af612a341ecc243dd36899e9",
+                "life_day": 2,
+                "minute": 790,
+                "room_cell": -1
+              },
+              "lunch": {
+                "screenshot": {
+                  "filename": "agenda-lunch.png",
+                  "sha256": "dc9981a70ce7d64853ff1bb12c3039e1f3b56bb69db43eaccd72aed218f9ed3f",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-lunch.txt",
+                "text_sha256": "b0fe28228f2189943751b3c3a0586c3329d90b99806f20a16bd027caa5ec3645",
+                "life_day": 2,
+                "minute": 732,
+                "room_cell": -1
+              },
+              "lunch-cancelled": {
+                "screenshot": {
+                  "filename": "agenda-lunch-cancelled.png",
+                  "sha256": "851c69438a5c495103e4eeea5ae9dd253768266041677b7b0dd1afd0fb21dddc",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-lunch-cancelled.txt",
+                "text_sha256": "8a9b9d5016cfde46fa71ffb675559c6762f97d87c6bc7c26ba52d4a0929fe706",
+                "life_day": 2,
+                "minute": 732,
+                "room_cell": -1
+              },
+              "meetup-complete": {
+                "screenshot": {
+                  "filename": "agenda-meetup-complete.png",
+                  "sha256": "62f5856dbb16a9269cb40d22a2a0bdd038ebb837a6b5cae1b3149e98578d1b53",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-meetup-complete.txt",
+                "text_sha256": "4a6fd91b6789d911b5fc4699c6a7ae0b7f55f626e6341a508fb98fe91d230736",
+                "life_day": 5,
+                "minute": 1035,
+                "room_cell": 267
+              },
+              "meetup-reloaded": {
+                "screenshot": {
+                  "filename": "agenda-meetup-reloaded.png",
+                  "sha256": "129b0e7b79cac64ddb8c60f029e1e8ba71efa1b37f4b37abac157c7e8bfaf0e1",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-meetup-reloaded.txt",
+                "text_sha256": "254b971ed5424d727a1fa5917b1fff7e62ee2b5eb116ba120b0a0311d9266167",
+                "life_day": 5,
+                "minute": 1035,
+                "room_cell": 267
+              },
+              "station": {
+                "screenshot": {
+                  "filename": "agenda-station.png",
+                  "sha256": "a3a74061b6404dcaa4568880be7945a0c83aa2a4cee2285d40b0281bda0e6a2b",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-station.txt",
+                "text_sha256": "0d62aae758a746260adcf265ce2e6dde0ea5f7b2a6b2fd1a899b1d1722f27f0f",
+                "life_day": 5,
+                "minute": 1005,
+                "room_cell": 267
+              },
+              "working": {
+                "screenshot": {
+                  "filename": "agenda-working.png",
+                  "sha256": "185c3200f0c38304e16bb8b195070447dfd32aeb11a8eae6c6d42761c53412d6",
+                  "pixels": [
+                    320,
+                    640
+                  ]
+                },
+                "text": "agenda-working.txt",
+                "text_sha256": "ea1144f039a6f73b4a2f33d2ef12b581423241f6fbfef08f21b170ca3db5db34",
+                "life_day": 2,
+                "minute": 717,
+                "room_cell": -1
+              }
+            },
+            "passed": true
+          },
+          "venue": {
+            "native_runtime_executed": true,
+            "android_sdk": 30,
+            "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+            "installed_apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+            "source_file_count": 103,
+            "fixture_sha256": "f72aad30c2d2971e966df3a5237a88eb9e09107f31a8047b034bba1542f0c433",
+            "generated_fixture_sha256": "a10f3959e7f5b63ff30cc37a31a123a6a91a2fcd3c57fe461847e0d842cc018a",
+            "typed_fixture_values_match": true,
+            "typed_full_saves": 19,
+            "screenshots": [
+              {
+                "filename": "venue-cafe-before.png",
+                "sha256": "5b02bb8ee7236a5409e547ca96e94f27e7119508a470ce2b770d7e61321187e8",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-after.png",
+                "sha256": "eed51051ed397caaeb62b871cf991d49bf727d4248e1f87e1208c47c88fecfd1",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-before.png",
+                "sha256": "d141195d46360767b7253b11f8f89c7a5004f62a1b88a8f5380d17d81a90829c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-after.png",
+                "sha256": "00d05ef2650cd1a0cb188a8dae6bab08e0295f9a7a8fb745efbc4fc43c3e2fc2",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-menu.png",
+                "sha256": "a510a869084ce12af7f7a60c1a76b1d8d503553013bddd9a61d6234ea52966c7",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-talk.png",
+                "sha256": "6c9cc2bd5dc493e1b84effdb467eea8425c48bb884fc34aca23cf7cf86e78f7e",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-cafe-overflow-complete.png",
+                "sha256": "08884c9f300bf0f76d95690d34e6f6f8f3583ee95d39fb6a4cdda0ac7a94492c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-locals-ground.png",
+                "sha256": "2e448dfe83bbc4697151222acbcd191f0a5e962169cb34fb6a713faa59fb4504",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-locals-upper.png",
+                "sha256": "1c96b4b04f121074188a66935c38dfcc2f69a824d9ebe569f3b236a34fac339d",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-ready.png",
+                "sha256": "03bb4ae09cd3a794592156596c89865fccc55bd8b6718b295a07c582235bade8",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-cancelled.png",
+                "sha256": "ebcd59cf37c2b0d53cc2cdcba7cde480ee177c09ac83c1ceaa519c3ba485daa3",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-complete.png",
+                "sha256": "65e9264602fb227bfac6c661049c4b55b81a416bcdb42caa065edfefa86b0762",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-paid-reloaded.png",
+                "sha256": "689fa489707b791da6dd328a773a0b55be34a3ec45f306ba9201d9bcade4dc12",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-refusal-ready.png",
+                "sha256": "b9bdb7cdfdc1d544e0c283483205832b5327c861c5880c2870141e479f9a4a07",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "venue-hotel-refusal-complete.png",
+                "sha256": "7574125da2d8afe528df38666ac4bd961d7b0ef0a6fc5371ed55fbea0b5899e9",
+                "pixels": [
+                  320,
+                  640
+                ]
+              }
+            ],
+            "roster_traces": {
+              "cafe": {
+                "filename": "continuity-venue-cafe-logcat.txt",
+                "sha256": "c022b6e060287b79ed31b0f0c6d449cda734d0f681f12ee9706679ab0d926aa3",
+                "roster": {
+                  "before": {
+                    "device_epoch": "1796789241.348",
+                    "pid": 9715,
+                    "people": [
+                      [
+                        27394544,
+                        267
+                      ],
+                      [
+                        27460081,
+                        249
+                      ]
+                    ]
+                  },
+                  "after": {
+                    "device_epoch": "1796789245.321",
+                    "pid": 9715,
+                    "people": [
+                      [
+                        27394544,
+                        267
+                      ],
+                      [
+                        27460081,
+                        249
+                      ],
+                      [
+                        27394542,
+                        214
+                      ],
+                      [
+                        27394543,
+                        248
+                      ]
+                    ]
+                  }
+                }
+              },
+              "cafe-overflow": {
+                "filename": "continuity-venue-cafe-overflow-logcat.txt",
+                "sha256": "084c57976d16da4b487c58e0882e332e81f37c91a0267e2648a47f0ea7a33ff1",
+                "roster": {
+                  "before": {
+                    "device_epoch": "1796789247.995",
+                    "pid": 9870,
+                    "people": [
+                      [
+                        28377593,
+                        285
+                      ],
+                      [
+                        28443128,
+                        284
+                      ]
+                    ]
+                  },
+                  "after": {
+                    "device_epoch": "1796789251.988",
+                    "pid": 9870,
+                    "people": [
+                      [
+                        28377593,
+                        285
+                      ],
+                      [
+                        28443128,
+                        284
+                      ],
+                      [
+                        28246521,
+                        250
+                      ],
+                      [
+                        28312056,
+                        232
+                      ]
+                    ]
+                  }
+                }
+              }
+            },
+            "passed": true
+          },
+          "continuity": {
+            "native_runtime_executed": true,
+            "android_sdk": 30,
+            "verified_packaged_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+            "installed_apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+            "source_file_count": 102,
+            "fixture_sha256": "613f4511672c899bccf5048fcb7eb12740e43b2ce79d5c0c2e049c4e10982124",
+            "generated_fixture_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+            "typed_fixture_values_match": true,
+            "typed_save_snapshots": 7,
+            "screenshots": [
+              {
+                "filename": "continuity-pause-before.png",
+                "sha256": "2262fd4e3cd3aaa22586b6f59d86714978beb7fa0f14db44069957b84d3beffb",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-queue-before.png",
+                "sha256": "2811fe836d62bcde099a45f7480b589f78c4dabf2291e7bce08b142ce0cb62a1",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-paused-home-care.png",
+                "sha256": "8b5a007010afd02f499592d4a5236a418fc543afd1f3b866ea51779c430b1395",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-queued-conversation.png",
+                "sha256": "6ddfd1dfc7109dbed00a734bdc843b38806138ad01e9898d3d0e3c97c0b0bf9a",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-queue-cancelled.png",
+                "sha256": "6b6a496eeca7d82793d1e38e43b73290736c4a1203ea182d66c0b2c060076743",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-daily-limit.png",
+                "sha256": "a65ba98613c513fba6daeee0a0d9538685551409a082bd68c9c8ad86122ab449",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-daily-limit-cancelled.png",
+                "sha256": "85e66f76ec28612a0181f5345046a5100e54d538f8826cdd60f2d3ea19745a2a",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-cooldown.png",
+                "sha256": "691d4795d5f065bbf25590e55cce910694a636d16a36ffbaaa51b83b4c443018",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-cooldown-cancelled.png",
+                "sha256": "579409f8732995dbe7be4e151ebc281d0e9b1759ac74095e56876d6ebfcfd99e",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-meal-options.png",
+                "sha256": "7919e33a50de853b355553ac9d74881ae23c5ca8eb12b486c3494a37effc013b",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-meal-cancelled.png",
+                "sha256": "31086301e6a9f2638e9509c2b78d7d2066797cd6adfc9fff6f9c22df491a82bd",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-meal.png",
+                "sha256": "5931e4a8cba350b23fc7e7a27c48539d153afd85cb4c0ab86d21f3be95f6189c",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-memory.png",
+                "sha256": "0e2665f7975075836132bc1b737eb716a2f5daef2dc538353469264a74dc993e",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-memory-conversation.png",
+                "sha256": "1149d41c583d8afef66ce56f0f0b2982e6f7c88271e0b62c6c35b6af65544218",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-reloaded-memory-cancelled.png",
+                "sha256": "b03d0f4403ea5b4ce814104973caf51050ba5fe9da104136d03150b651cc2253",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-ready-phone.png",
+                "sha256": "adf6a320aabe44917d7ee207a658bb098ee81c16c8aa9fcf7dc2551965dae4f0",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-ready-phone-conversation.png",
+                "sha256": "496e02d9a8a47a8d4c4b439be0bc82a019cfc9282d1f4fb66652c6f0c91b0a74",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-ready-phone-cancelled.png",
+                "sha256": "b03d0f4403ea5b4ce814104973caf51050ba5fe9da104136d03150b651cc2253",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-sleeping.png",
+                "sha256": "59c474dea36e9c4543efe1c96bf931c9d4ff3838d10987b64efd38438d7e8bf4",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-sleeping-cancelled.png",
+                "sha256": "af5f157a0dd2fa8072550b226cc551ca5e25f54c9ae4fb9a478392a26d3c77be",
+                "pixels": [
+                  320,
+                  640
+                ]
+              },
+              {
+                "filename": "continuity-resumed-arrival.png",
+                "sha256": "0d11402d5b8cd79f2a3bb588aa8a9d0b6e18fdb11e75632a16a0f112827fb925",
+                "pixels": [
+                  320,
+                  640
+                ]
+              }
+            ],
+            "text_panels": {
+              "pause-before": {
+                "filename": "continuity-pause-before.txt",
+                "sha256": "3629f816cecaccf3fbe4118655852fe2a017b1c5ec52f7c1f19beeb408312d44"
+              },
+              "queue-before": {
+                "filename": "continuity-queue-before.txt",
+                "sha256": "3629f816cecaccf3fbe4118655852fe2a017b1c5ec52f7c1f19beeb408312d44"
+              },
+              "paused-home-care": {
+                "filename": "continuity-paused-home-care.txt",
+                "sha256": "b52ad37cab39aa79c20ccd74deee2dcbd60635f90cbe79bc9fca4c774fa567c2"
+              },
+              "queued-conversation": {
+                "filename": "continuity-queued-conversation.txt",
+                "sha256": "d6eb3cf95f0d13dd4941332fad4150642f75b452ac1e9ec2f62c9afa615ae525"
+              },
+              "queue-cancelled": {
+                "filename": "continuity-queue-cancelled.txt",
+                "sha256": "93c7408097845feb3723c1edb68dda2a04b596c5465d2ea4dab93452ba09e6dc"
+              },
+              "daily-limit": {
+                "filename": "continuity-daily-limit.txt",
+                "sha256": "aae68cb73bdc8305989916e607198b9e63d747d96a49f7bcf1565ea8f730731d"
+              },
+              "daily-limit-cancelled": {
+                "filename": "continuity-daily-limit-cancelled.txt",
+                "sha256": "93c7408097845feb3723c1edb68dda2a04b596c5465d2ea4dab93452ba09e6dc"
+              },
+              "cooldown": {
+                "filename": "continuity-cooldown.txt",
+                "sha256": "f0f136f0e41091dd1ebbbe300266a5739dbed7fa19badc02bbc6593bd7f20738"
+              },
+              "cooldown-cancelled": {
+                "filename": "continuity-cooldown-cancelled.txt",
+                "sha256": "a40e97955fc2cfb7d7f6d2c24ef61291d6064cdf96eca38841963485a5c0193c"
+              },
+              "meal-options": {
+                "filename": "continuity-meal-options.txt",
+                "sha256": "557f3c3278ee92926b01d7cd348e8a4075f953ea3070a2c3ffdad202ad94b8c5"
+              },
+              "meal-cancelled": {
+                "filename": "continuity-meal-cancelled.txt",
+                "sha256": "a40e97955fc2cfb7d7f6d2c24ef61291d6064cdf96eca38841963485a5c0193c"
+              },
+              "reloaded-meal": {
+                "filename": "continuity-reloaded-meal.txt",
+                "sha256": "1dd0404ee17c5ee4021fd15b041a4b3ce599ce79d886798af0c1dabfff384042"
+              },
+              "reloaded-memory": {
+                "filename": "continuity-reloaded-memory.txt",
+                "sha256": "5f04d7532ba13c9a1f405cadbf3b55e9105b2d353bdce4db709dcf7bf5ea73f6"
+              },
+              "reloaded-memory-conversation": {
+                "filename": "continuity-reloaded-memory-conversation.txt",
+                "sha256": "f4836047962ceab7dcc21e5a637e4a2db84b0a5ae1efb2f66a7d2189f43a81f1"
+              },
+              "reloaded-memory-cancelled": {
+                "filename": "continuity-reloaded-memory-cancelled.txt",
+                "sha256": "ee9993d8a86a521de53f2435f6f21a5b245d0d7b1dd16e68282752fb066f9443"
+              },
+              "ready-phone": {
+                "filename": "continuity-ready-phone.txt",
+                "sha256": "0c6f760dad525bf0af6a6404a36ec54bba5e054497403b15103abc474886beb8"
+              },
+              "ready-phone-conversation": {
+                "filename": "continuity-ready-phone-conversation.txt",
+                "sha256": "5a79c62925d42e6e31656707a0806da74e2cea740c9f5e7e294312d5eaa07020"
+              },
+              "ready-phone-cancelled": {
+                "filename": "continuity-ready-phone-cancelled.txt",
+                "sha256": "ee9993d8a86a521de53f2435f6f21a5b245d0d7b1dd16e68282752fb066f9443"
+              },
+              "sleeping": {
+                "filename": "continuity-sleeping.txt",
+                "sha256": "5aa9ab973b07863bdcd4c2cf1623b7b59abd04126930074e0c6f89da4536fe27"
+              },
+              "sleeping-cancelled": {
+                "filename": "continuity-sleeping-cancelled.txt",
+                "sha256": "855dbce7bd2b16d0895b9a8d60304c2b98eefafe202e469bc31d50bbab8f983f"
+              }
+            },
+            "motion_traces": {
+              "pause": {
+                "filename": "continuity-pause-logcat.txt",
+                "sha256": "96a3f8a9b74f353c8915b7075b5d1bf55e277513c67be30834a6fbc36bd8b610",
+                "event_count": 4
+              },
+              "queue": {
+                "filename": "continuity-queue-logcat.txt",
+                "sha256": "ec55e09759beecf370a314789693d6dc32a1a7c1dab8fcbd5b08bd59c05fe1b7",
+                "event_count": 5
+              }
+            },
+            "passed": true
+          }
+        },
+        "verified_distinct_source_files": 110
+      },
+      "remaining_api30_chain": {
+        "observed_at": "2026-12-09T04:26:35.461Z",
+        "job_id": 148035114448,
+        "run_id": 48224574671,
+        "job_status": "completed",
+        "job_conclusion": "success",
+        "command_chain": {
+          "name": "Capture native portrait, orbit and landscape rendering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T04:02:03Z",
+          "completed_at": "2026-12-09T04:26:08Z"
+        },
+        "harness_failure_files": [],
+        "runner_anr_dialog_captured": false,
+        "missing_result_files": [],
+        "steps": {
+          "continuity": {
+            "filename": "continuity-results.json",
+            "status": "pass",
+            "sha256": "c82d71262d372c996f9dfa2f7c8c041ef22567ccdc78849ecb46fc462cb41b2e"
+          },
+          "venue": {
+            "filename": "venue-results.json",
+            "status": "pass",
+            "sha256": "5f1fc184ead5f95181f59983c17abce18af0019f95ba05b44d98a2fb03c1c047"
+          },
+          "agenda": {
+            "filename": "agenda-results.json",
+            "status": "pass",
+            "sha256": "67c9be8e49e2be4fb6d2df8a641cda23934652d234a2a087192f27874fc22450"
+          },
+          "backup": {
+            "filename": "backup-results.json",
+            "status": "pass",
+            "sha256": "b348738b4dfd5ffc0829c83200923b87140cd6ffc9ddc985192c6443f4291a81",
+            "details": {
+              "status": "pass",
+              "export": {
+                "bytes": 272,
+                "sha256": "e8672b0fa8b8301402f6da2dfbb9b021f32268220ce4535100ada43c12ea01ab"
+              },
+              "cold_relaunch": {
+                "seed": 1234,
+                "minute": 1055,
+                "funds": 317,
+                "home": [
+                  498,
+                  414
+                ],
+                "avatar": "Harbor Sage",
+                "style": 1048714,
+                "cooking_skill": 181,
+                "unrelated_preserved": true,
+                "music_preserved": true
+              }
+            }
+          },
+          "music": {
+            "filename": "music-results.json",
+            "status": "pass",
+            "sha256": "a3e7d52d6a81ec5ec66baae604f7b8a2d39ef2680cc2066e2e08a9cb64849300",
+            "details": {
+              "bank_count": 127,
+              "archive_count": 74,
+              "first": [
+                89088,
+                87840,
+                1331,
+                0
+              ],
+              "archive_first": [
+                89088,
+                85888,
+                1027,
+                0
+              ],
+              "archive_last": [
+                89088,
+                87840,
+                895,
+                0
+              ],
+              "public_last_id": 126,
+              "public_last": [
+                89088,
+                87840,
+                1695,
+                0
+              ],
+              "resumed": [
+                267264,
+                20496,
+                2698,
+                0
+              ],
+              "rotated": [
+                534528,
+                286944,
+                2065,
+                0
+              ],
+              "restored": [
+                89088,
+                87840,
+                955,
+                0
+              ],
+              "volume": 31,
+              "background_paused": true,
+              "life_save_unchanged": true
+            }
+          },
+          "ai": {
+            "filename": "ai-results.json",
+            "status": "pass",
+            "sha256": "ae7ecf5ee7c6e5a4cf3d1aa95ba62f3a8b03ba55276bdcf469f1c9fa4fbb9668",
+            "details": {
+              "cases": [
+                "neat-clean",
+                "urgent-meal",
+                "urgent-rest",
+                "working-away",
+                "cold_reload"
+              ],
+              "source_hashes_verified": 27,
+              "generated_native_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f"
+            }
+          },
+          "planning": {
+            "filename": "planning-results.json",
+            "status": "pass",
+            "sha256": "885b3ca3fc6e62e80ea8f44b15a6d0b90578d0dbdbad5b3b21d8b93266dd14f1",
+            "details": {
+              "installed_apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+              "source_hashes_verified": 55,
+              "navigation_path": [
+                172,
+                173,
+                174,
+                175
+              ],
+              "meetup_control": "1,1234,27197933,27197932,5,615"
+            }
+          },
+          "gl-failure": {
+            "filename": "gl-failure-results.json",
+            "status": "pass",
+            "sha256": "5660e13be0989eb35b3faeb741481b6a3150899005e7ff8f8be88613c0044fca",
+            "details": [
+              {
+                "mode": "shader",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              },
+              {
+                "mode": "link",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              },
+              {
+                "mode": "egl",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              },
+              {
+                "mode": "surface",
+                "same_process": true,
+                "map_touch": true,
+                "travel": true,
+                "rotation": true,
+                "save_reload": true,
+                "fresh_gl_retry": true
+              }
+            ]
+          },
+          "activity_wait": {
+            "status": "confirmed by command chain",
+            "evidence_files": [
+              "activity-calendar-weekend.png",
+              "career-wait-preview.png",
+              "career-shift-preview.png",
+              "activity-tuesday-preview.png",
+              "activity-wait-preview.png",
+              "activity-wait-open.png"
+            ],
+            "missing_files": []
+          },
+          "visual": {
+            "status": "confirmed by command chain",
+            "evidence_files": [
+              "portrait.png",
+              "portrait.xml",
+              "portrait-orbit.png",
+              "portrait-orbit.xml",
+              "landscape.png",
+              "landscape.xml",
+              "portrait-return.png",
+              "portrait-return.xml"
+            ],
+            "missing_files": []
+          },
+          "life": {
+            "status": "confirmed by command chain",
+            "evidence_files": [
+              "life-customized-character.png",
+              "life-decorated-home.png",
+              "life-home.png",
+              "life-exterior-return.png",
+              "life-outdoor-walk.png",
+              "life-venue-meal.png",
+              "life-upstairs.png",
+              "life-upgraded-home.png",
+              "life-career.png",
+              "life-wait-options.png",
+              "life-wait-midnight.png"
+            ],
+            "missing_files": []
+          }
+        },
+        "passed": true
+      },
+      "visual_review": {
+        "working": {
+          "filename": "agenda-working.png",
+          "sha256": "185c3200f0c38304e16bb8b195070447dfd32aeb11a8eae6c6d42761c53412d6",
+          "passed": true,
+          "observation": "Wes is at work at The Dipper Diner. The 12:12 lunch and phone opportunity fit, and Call now is greyed out."
+        },
+        "busy-cancelled": {
+          "filename": "agenda-busy-cancelled.png",
+          "sha256": "1531c59cbe275309002407f2ead7504704d7098e8e0a239fd61b6008a9b68a5a",
+          "passed": true,
+          "observation": "The dialog has closed and the San Boreas map is visible at 497,432 with the outdoor controls."
+        },
+        "lunch": {
+          "filename": "agenda-lunch.png",
+          "sha256": "dc9981a70ce7d64853ff1bb12c3039e1f3b56bb69db43eaccd72aed218f9ed3f",
+          "passed": true,
+          "observation": "The Sleepy Inn lunch, 13:12 work return and 12:12 phone opportunity are readable. Call now is enabled."
+        },
+        "lunch-cancelled": {
+          "filename": "agenda-lunch-cancelled.png",
+          "sha256": "851c69438a5c495103e4eeea5ae9dd253768266041677b7b0dd1afd0fb21dddc",
+          "passed": true,
+          "observation": "The call dialog has closed and the same outdoor map and coordinates are visible."
+        },
+        "before-call": {
+          "filename": "agenda-before-call.png",
+          "sha256": "d3dce897eea4293a77b70e57f09dbff553b9174130149b1541d96475057aa0ca",
+          "passed": true,
+          "observation": "Wes is ready at lunch. The phone opportunity reads 12:40 and the 13:12 work forecast remains visible."
+        },
+        "call-complete": {
+          "filename": "agenda-call-complete.png",
+          "sha256": "f4dbf4e077c3914130b856544ad685f1d27a5b69ae94ae3824a9a5b7bd698811",
+          "passed": true,
+          "observation": "Wes names The Dipper Diner at 13:12 and the result shows 44/100."
+        },
+        "call-reloaded": {
+          "filename": "agenda-call-reloaded.png",
+          "sha256": "195578f4a97c3410f13af8ac1bce7e807b9894b32bd88d522a258175bbf662eb",
+          "passed": true,
+          "observation": "Wes still shows 44/100. The commute and 13:12 diner forecast are visible, and Call now is greyed out."
+        },
+        "appointment": {
+          "filename": "agenda-appointment.png",
+          "sha256": "2e4a6ec20fe724e55b9bf462a362e3aadb889008632c745df39c46b0ce09e1e1",
+          "passed": true,
+          "observation": "Cleo shows 40/100 and Ready to talk at Perk Up. The Meet locals instruction and Talk here button are visible."
+        },
+        "station": {
+          "filename": "agenda-station.png",
+          "sha256": "a3a74061b6404dcaa4568880be7945a0c83aa2a4cee2285d40b0281bda0e6a2b",
+          "passed": true,
+          "observation": "Perk Up's interior is visible behind People here, with Cleo Woods first at relationship 40."
+        },
+        "meetup-complete": {
+          "filename": "agenda-meetup-complete.png",
+          "sha256": "62f5856dbb16a9269cb40d22a2a0bdd038ebb837a6b5cae1b3149e98578d1b53",
+          "passed": true,
+          "observation": "Cleo's reply shows 45/100 and Meetup completed inside the cafe."
+        },
+        "meetup-reloaded": {
+          "filename": "agenda-meetup-reloaded.png",
+          "sha256": "129b0e7b79cac64ddb8c60f029e1e8ba71efa1b37f4b37abac157c7e8bfaf0e1",
+          "passed": true,
+          "observation": "The Perk Up cutaway returns on Floor 1/1, with 17:15, Energy 78 and Charisma 5 visible."
+        }
+      },
+      "passed": true
+    }
+  },
+  "cross_bank_typed_agenda_saves_equal": true,
+  "limits": [
+    "The installed evidence covers the API 30 emulator and these two APKs at the recorded CI runs.",
+    "The portrait screenshots show the captured frame. Save state and other transient assertions rely on the recorded UI, logs and typed preferences.",
+    "API 24 and API 35 compatibility and the non-Android workflows have separate evidence."
+  ]
+}

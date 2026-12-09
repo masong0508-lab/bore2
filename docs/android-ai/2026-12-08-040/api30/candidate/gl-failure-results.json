@@ -1,0 +1,38 @@
+[
+  {
+    "mode": "shader",
+    "same_process": true,
+    "map_touch": true,
+    "travel": true,
+    "rotation": true,
+    "save_reload": true,
+    "fresh_gl_retry": true
+  },
+  {
+    "mode": "link",
+    "same_process": true,
+    "map_touch": true,
+    "travel": true,
+    "rotation": true,
+    "save_reload": true,
+    "fresh_gl_retry": true
+  },
+  {
+    "mode": "egl",
+    "same_process": true,
+    "map_touch": true,
+    "travel": true,
+    "rotation": true,
+    "save_reload": true,
+    "fresh_gl_retry": true
+  },
+  {
+    "mode": "surface",
+    "same_process": true,
+    "map_touch": true,
+    "travel": true,
+    "rotation": true,
+    "save_reload": true,
+    "fresh_gl_retry": true
+  }
+]

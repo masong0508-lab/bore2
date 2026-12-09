@@ -1,0 +1,74 @@
+{
+  "previous_release_artifact_id": 16239057676,
+  "previous_release_run_id": 48206587451,
+  "previous_archive_sha256": "c9372a692d8f9e33c478e5eaf53a4d45f9fe16edd57eeb9140a2e43788aa3851",
+  "normal_039_and_040_have_same_certificate": false,
+  "apks": [
+    {
+      "apk": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/upgrade-control-039/package/BORE2-Android.apk",
+      "apk_sha256": "2152274b06090c6dd28b8ddbaec20f078c9df0e7ab791df3d5653ca6ee023000",
+      "signing_block_ids": [
+        "0x7109871a",
+        "0x42726577"
+      ],
+      "v2_signers": [
+        {
+          "certificate_sha256": "2c6d3a4dc0f46893c0eb383cc106a544c61da79377d77480f1730e1d12ef4fd0",
+          "public_key_sha256": "6101c89556ab29e3b93ca94651ef2dbe76e9bf8a4aa0e63b231a7f9003195131",
+          "signed_data_tail_bytes": 4,
+          "signed_data_tail_all_zero": true,
+          "subject": "C=US,O=Android,CN=Android Debug",
+          "issuer": "C=US,O=Android,CN=Android Debug",
+          "valid_from": "2026-12-09T01:41:08+00:00",
+          "valid_until": "2056-12-01T01:41:08+00:00"
+        }
+      ],
+      "scope": "public certificate identity extraction, not cryptographic APK verification"
+    },
+    {
+      "apk": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/BORE2-Android-0.40.apk",
+      "apk_sha256": "8ece8f5c9f25d9ec79df6a5682e685f916b4ae5c7fdf11b03b7eff995f502771",
+      "signing_block_ids": [
+        "0x7109871a",
+        "0x42726577"
+      ],
+      "v2_signers": [
+        {
+          "certificate_sha256": "5d086d5046690392250bbeec5202f3833b4ddb904d21f8add2a2b5ce7611b089",
+          "public_key_sha256": "1cfe59f3fe6dadc5e364ade01fb8f6f9c10777d9507635f3b76dff2c9e3db4df",
+          "signed_data_tail_bytes": 4,
+          "signed_data_tail_all_zero": true,
+          "subject": "C=US,O=Android,CN=Android Debug",
+          "issuer": "C=US,O=Android,CN=Android Debug",
+          "valid_from": "2026-12-09T03:58:44+00:00",
+          "valid_until": "2056-12-01T03:58:44+00:00"
+        }
+      ],
+      "scope": "public certificate identity extraction, not cryptographic APK verification"
+    },
+    {
+      "apk": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/package/BORE2-Android.apk",
+      "apk_sha256": "ec2cc391c43ce182ab7d7d18436e4c3800567b47d93ec9b05aa07e5b527fd7cb",
+      "signing_block_ids": [
+        "0x7109871a",
+        "0x42726577"
+      ],
+      "v2_signers": [
+        {
+          "certificate_sha256": "9851ff859c94633ba604174700a56ff44515171b9f3d7834b741ae0c395c9f92",
+          "public_key_sha256": "253d9cfdb1f94c61618d501a9fd4b1450b1b563cacca3d9b08bc4dc5e13fb066",
+          "signed_data_tail_bytes": 4,
+          "signed_data_tail_all_zero": true,
+          "subject": "C=US,O=Android,CN=Android Debug",
+          "issuer": "C=US,O=Android,CN=Android Debug",
+          "valid_from": "2026-12-09T04:00:39+00:00",
+          "valid_until": "2056-12-01T04:00:39+00:00"
+        }
+      ],
+      "scope": "public certificate identity extraction, not cryptographic APK verification"
+    }
+  ],
+  "format_reference": "https://source.android.com/docs/security/features/apksigning/v2",
+  "update_reference": "https://developer.android.com/studio/publish/app-signing",
+  "scope": "Public certificate fingerprints parsed from hash-matched APKs; this reader does not perform cryptographic APK signature verification."
+}

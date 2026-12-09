@@ -1,0 +1,32 @@
+{
+  "artifact": {
+    "id": 16247212454,
+    "node_id": "MDg6QXJ0aWZhY3QxNjI0NzIxMjQ1NA==",
+    "name": "BORE2-android-api35-page16384-evidence",
+    "size_in_bytes": 1471770,
+    "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247212454",
+    "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247212454/zip",
+    "expired": false,
+    "digest": "sha256:997b18ee251965b9028e00692f8ac824415200c4712f0bf67bfdf2cfdf191866",
+    "created_at": "2026-12-09T04:04:01Z",
+    "updated_at": "2026-12-09T04:04:01Z",
+    "expires_at": "2027-03-09T03:55:48Z",
+    "workflow_run": {
+      "id": 48224574671,
+      "repository_id": 1412268369,
+      "head_repository_id": 1412268369,
+      "head_branch": "main",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+    },
+    "label": "candidate-api35"
+  },
+  "verified_local_archive": {
+    "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/candidate-api35.zip",
+    "sha256": "997b18ee251965b9028e00692f8ac824415200c4712f0bf67bfdf2cfdf191866",
+    "bytes": 1471770,
+    "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/platform/candidate-api35",
+    "entries": 30,
+    "verified": true
+  },
+  "verified_at": "2026-12-09T04:05:20.854Z"
+}

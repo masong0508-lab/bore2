@@ -1,0 +1,724 @@
+[1;37m[    0.0000] I/RegTestHost: Program Path: /home/claude/tools/ds/b/bin/duckstation-regtest[0m
+[0;37m[    0.0001] D/RegTestHost: AppRoot Directory: /home/claude/tools/ds/b/bin[0m
+[0;37m[    0.0001] D/RegTestHost: DataRoot Directory: /home/claude/tools/ds/b/bin[0m
+[0;37m[    0.0001] D/RegTestHost: Resources Directory: /home/claude/tools/ds/b/bin/resources[0m
+[0;37m[    0.0002] D/Settings: BIOS Directory: /home/claude/tools/ds/b/bin/bios[0m
+[0;37m[    0.0002] D/Settings: Cache Directory: /home/claude/tools/ds/b/bin/cache[0m
+[0;37m[    0.0002] D/Settings: Cheats Directory: /home/claude/tools/ds/b/bin/cheats[0m
+[0;37m[    0.0002] D/Settings: Covers Directory: /home/claude/tools/ds/b/bin/covers[0m
+[0;37m[    0.0002] D/Settings: Dumps Directory: /home/claude/tools/ds/b/bin/dump[0m
+[0;37m[    0.0002] D/Settings: Game Settings Directory: /home/claude/tools/ds/b/bin/gamesettings[0m
+[0;37m[    0.0002] D/Settings: Input Profile Directory: /home/claude/tools/ds/b/bin/inputprofiles[0m
+[0;37m[    0.0002] D/Settings: MemoryCards Directory: /home/claude/tools/ds/b/bin/memcards[0m
+[0;37m[    0.0002] D/Settings: SaveStates Directory: /home/claude/tools/ds/b/bin/savestates[0m
+[0;37m[    0.0002] D/Settings: Screenshots Directory: /home/claude/tools/ds/b/bin/screenshots[0m
+[0;37m[    0.0002] D/Settings: Shaders Directory: /home/claude/tools/ds/b/bin/shaders[0m
+[0;37m[    0.0002] D/Settings: Textures Directory: /home/claude/tools/ds/b/bin/textures[0m
+[1;37m[    0.0002] I/RegTestHost: Trying to boot '/home/runner/work/bore2/bore2/out-recovery-runtime/build/bore2.cue'...[0m
+[1;37m[    0.0002] I/System: Boot Filename: /home/runner/work/bore2/bore2/out-recovery-runtime/build/bore2.cue[0m
+[1;37m[    0.0002] I/System: Loading CD image '/home/runner/work/bore2/bore2/out-recovery-runtime/build/bore2.cue'...[0m
+[1;33m[    0.0003] W(BootSystem): Could not determine console region for disc region Other. Defaulting to NTSC-U.[0m
+[1;37m[    0.0003] I/System: Console Region: NTSC-U/C (US, Canada)[0m
+[1;33m[    0.0235] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0235] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0235] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0235] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0237] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0237] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0237] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0237] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0237] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0241] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0241] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0241] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0241] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPM-86244'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPM-86244'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0244] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0245] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0246] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0246] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0248] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0248] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0248] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0249] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0249] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0249] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0249] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0249] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0250] W(ParseJsonCodes): Duplicate code 'SLUS-07013'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0252] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0254] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0256] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0256] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0256] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0256] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0260] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0261] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0261] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0261] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0261] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0262] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0263] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0263] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0264] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0264] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0264] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0264] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0264] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0264] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0267] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0267] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0270] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0270] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0270] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0270] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0272] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0273] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0273] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0273] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0273] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0273] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0273] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0273] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0275] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0276] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0276] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0277] W(ParseJsonCodes): Duplicate code 'SLPM-87413'[0m
+[1;33m[    0.0277] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0277] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0277] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0283] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0283] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0285] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0285] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0285] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0285] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0286] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0286] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0286] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0286] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0289] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0289] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0290] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'ESPM-70004'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'ESPM-70005'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'ESPM-70006'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'ESPM-70007'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0293] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0294] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0294] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0294] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0294] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0297] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0297] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0297] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0297] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0297] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonEntry): Invalid controller type 'KonamiJustifier'[0m
+[1;33m[    0.0302] W(ParseJsonCodes): Duplicate code 'SLPS-91108'[0m
+[1;33m[    0.0306] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0306] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0306] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0306] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0312] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0312] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0312] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0312] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0312] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0313] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0313] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0313] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0313] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0314] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0314] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0314] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0314] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0315] W(ParseJsonCodes): Duplicate code 'SLPM-86375'[0m
+[1;33m[    0.0316] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0316] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0316] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0316] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0317] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0317] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0317] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0317] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;33m[    0.0318] W(ParseJsonCodes): Duplicate code 'SLPS-02356'[0m
+[1;33m[    0.0318] W(ParseJsonCodes): Duplicate code 'SLPS-02359'[0m
+[1;33m[    0.0318] W(ParseJsonCodes): Duplicate code 'SLPS-02373'[0m
+[1;33m[    0.0318] W(ParseJsonCodes): Duplicate code 'SLPS-02378'[0m
+[1;37m[    0.0321] I/GameDatabase: Loaded 10662 entries and 11565 codes from database[0m
+[1;31m[    0.0332] E(ParseGameSettingsIniEntry): Unknown game serial 'SCUS-94200' in gamesettings[0m
+[1;31m[    0.0351] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPM-86943' in gamesettings[0m
+[1;31m[    0.0352] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPM-87159' in gamesettings[0m
+[1;31m[    0.0355] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-01009' in gamesettings[0m
+[1;31m[    0.0356] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-02120' in gamesettings[0m
+[1;31m[    0.0357] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-02364' in gamesettings[0m
+[1;31m[    0.0358] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-02365' in gamesettings[0m
+[1;31m[    0.0358] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-02701' in gamesettings[0m
+[1;31m[    0.0359] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-02777' in gamesettings[0m
+[1;31m[    0.0359] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-02778' in gamesettings[0m
+[1;31m[    0.0360] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-91064' in gamesettings[0m
+[1;31m[    0.0361] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-91205' in gamesettings[0m
+[1;31m[    0.0361] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-91206' in gamesettings[0m
+[1;31m[    0.0362] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-91464' in gamesettings[0m
+[1;31m[    0.0362] E(ParseGameSettingsIniEntry): Unknown game serial 'SLPS-91465' in gamesettings[0m
+[1;31m[    0.0371] E(ParseGameSettingsIniEntry): Unknown game serial 'SLUS-0381' in gamesettings[0m
+[1;37m[    0.0371] I/GameDatabase: Loaded 271 gamesettings entries[0m
+[1;31m[    0.0382] E(VisitEnter): Unknown serial in compatibility list: 'LSP99012201'[0m
+[1;31m[    0.0383] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-0208'[0m
+[1;31m[    0.0384] E(VisitEnter): Unknown serial in compatibility list: 'SLUS-01254'[0m
+[1;31m[    0.0385] E(VisitEnter): Unknown serial in compatibility list: 'SCUS-94200'[0m
+[1;31m[    0.0385] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01842'[0m
+[1;31m[    0.0386] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01525'[0m
+[1;31m[    0.0387] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01347'[0m
+[1;31m[    0.0388] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02364'[0m
+[1;31m[    0.0390] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-00100'[0m
+[1;31m[    0.0391] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02330'[0m
+[1;31m[    0.0393] E(VisitEnter): Unknown serial in compatibility list: 'SLUSP01206'[0m
+[1;31m[    0.0396] E(VisitEnter): Unknown serial in compatibility list: 'SLES-02080'[0m
+[1;31m[    0.0396] E(VisitEnter): Unknown serial in compatibility list: 'SLES-12080'[0m
+[1;31m[    0.0397] E(VisitEnter): Unknown serial in compatibility list: 'SLES-22080'[0m
+[1;31m[    0.0398] E(VisitEnter): Unknown serial in compatibility list: 'SLES-32080'[0m
+[1;31m[    0.0398] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01880'[0m
+[1;31m[    0.0400] E(VisitEnter): Unknown serial in compatibility list: 'LEEMETXT'[0m
+[1;31m[    0.0404] E(VisitEnter): Unknown serial in compatibility list: 'SCUS-94242'[0m
+[1;31m[    0.0404] E(VisitEnter): Unknown serial in compatibility list: 'PBPX-95010'[0m
+[1;31m[    0.0407] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-00834'[0m
+[1;31m[    0.0416] E(VisitEnter): Unknown serial in compatibility list: 'SLPM-86112'[0m
+[1;31m[    0.0416] E(VisitEnter): Unknown serial in compatibility list: 'SLPM-86247'[0m
+[1;31m[    0.0417] E(VisitEnter): Unknown serial in compatibility list: 'SLPM-86248'[0m
+[1;31m[    0.0418] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-00950'[0m
+[1;31m[    0.0425] E(VisitEnter): Unknown serial in compatibility list: 'HASH-BCAA9B9C0D7A482D'[0m
+[1;31m[    0.0426] E(VisitEnter): Unknown serial in compatibility list: 'SLPM-00899'[0m
+[1;31m[    0.0431] E(VisitEnter): Unknown serial in compatibility list: 'SLUS-80889'[0m
+[1;31m[    0.0433] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01435'[0m
+[1;31m[    0.0434] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-00284'[0m
+[1;31m[    0.0436] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02038'[0m
+[1;31m[    0.0446] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02220'[0m
+[1;31m[    0.0446] E(VisitEnter): Unknown serial in compatibility list: 'SLPS -02255'[0m
+[1;31m[    0.0447] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02324'[0m
+[1;31m[    0.0447] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02338'[0m
+[1;31m[    0.0448] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02379'[0m
+[1;31m[    0.0449] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02711'[0m
+[1;31m[    0.0449] E(VisitEnter): Unknown serial in compatibility list: 'SLP-00283'[0m
+[1;31m[    0.0452] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-00309'[0m
+[1;31m[    0.0454] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-04535'[0m
+[1;31m[    0.0455] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-02120'[0m
+[1;31m[    0.0474] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01305'[0m
+[1;31m[    0.0482] E(VisitEnter): Unknown serial in compatibility list: 'SCUS-94492'[0m
+[1;31m[    0.0491] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-01300'[0m
+[1;31m[    0.0493] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-2886'[0m
+[1;31m[    0.0503] E(VisitEnter): Unknown serial in compatibility list: 'SLPM-86033'[0m
+[1;31m[    0.0504] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-00400'[0m
+[1;31m[    0.0510] E(VisitEnter): Unknown serial in compatibility list: 'SLP-02108-9'[0m
+[1;31m[    0.0512] E(VisitEnter): Unknown serial in compatibility list: 'SLPM-86077'[0m
+[1;31m[    0.0532] E(VisitEnter): Unknown serial in compatibility list: 'SIPS-60010'[0m
+[1;31m[    0.0545] E(VisitEnter): Unknown serial in compatibility list: 'SLPS-000534'[0m
+[1;31m[    0.0547] E(VisitEnter): Unknown serial in compatibility list: 'ARCDXEXE'[0m
+[1;37m[    0.0547] I/GameDatabase: Loaded 1179 entries from compatibility list[0m
+[1;37m[    0.0594] I/GameDatabase: Database load took 59.16 ms[0m
+[1;37m[    0.0599] I/System: Hash for 'BORE2.EXE' - CEC35A5E5F54BC25[0m
+[1;33m[    0.0599] W(GetEntryForDisc): No entry found for disc (exe code: 'BORE2EXE', hash code: 'HASH-CEC35A5E5F54BC25')[0m
+[1;37m[    0.0600] I/System: No game settings found (tried '/home/claude/tools/ds/b/bin/gamesettings/BORE2EXE.ini')[0m
+[1;37m[    0.0601] I/RegTestHost: Disc Path: /home/runner/work/bore2/bore2/out-recovery-runtime/build/bore2.cue[0m
+[1;37m[    0.0601] I/RegTestHost: Game Serial: BORE2EXE[0m
+[1;37m[    0.0601] I/RegTestHost: Game Name: bore2[0m
+[1;37m[    0.0602] I/RegTestHost: Creating directory '/home/runner/work/bore2/bore2/out-recovery-runtime/shots/bore2'...[0m
+[1;37m[    0.0602] I/RegTestHost: Dumping frames to '/home/runner/work/bore2/bore2/out-recovery-runtime/shots/bore2'...[0m
+[1;37m[    0.0602] I/BIOS: Searching for a NTSC-U/C (US, Canada) BIOS in '/home/claude/tools/ds/b/bin/bios'...[0m
+[1;37m[    0.0618] I/BIOS: Using BIOS 'openbios.bin': OpenBIOS[0m
+[1;37m[    0.0625] I/System: Using BIOS: OpenBIOS[0m
+[1;37m[    0.0626] I/Common::MemoryArena: File mapping name: duckstation_3306[0m
+[1;37m[    0.0627] I/Bus: RAM is 2097152 bytes at 0x7f66aa02f000[0m
+[1;37m[    0.0637] I/GPUBackend: GPU thread started.[0m
+[1;37m[    0.1077] I/Bus: Fastmem base: 0x7f65a2000000[0m
+[1;37m[    0.1169] I/CDROMAsyncReader: Read thread started with readahead of 8 sectors[0m
+[1;37m[    0.1169] I/SPU: Creating 'Null' audio stream, sample rate = 44100, channels = 2, buffer = 50, latency = 20, stretching = TimeStretch[0m
+[1;37m[    0.1429] I/AnalogController: Controller 1 switched to analog mode.[0m
+[1;37m[    0.1434] I/CDROM: Inserting new media, disc region: Other, console region: NTSC-U[0m
+[1;31m[    0.1434] E(BootSystem): Not patching fast boot, as BIOS is not patch compatible.[0m
+[1;32m[    0.1434] V/System: Target speed: 100.000000%[0m
+[1;32m[    0.1434] V/System: Using vsync: NO[0m
+[1;32m[    0.1434] V/System: Max display fps: 0.000000 (skipping displaying frames when needed)[0m
+[1;37m[    0.1434] I/RegTestHost: Dumping every 100000th frame to '/home/runner/work/bore2/bore2/out-recovery-runtime/shots'.[0m
+[1;37m[    0.1434] I/RegTestHost: Running for 7200 frames...[0m
+PCLOG 0 pc=bfc00240 ra=bfc001d4
+[1;33m[    0.1496] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+GAMESTART 34
+[1;33m[    0.1544] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1551] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1560] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1566] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1571] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1577] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1582] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1588] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1594] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1599] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1604] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1609] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1614] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1619] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1625] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1630] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1636] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1641] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1646] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1651] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1656] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1661] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1666] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1671] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1676] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1682] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1688] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1696] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1702] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1706] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1711] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1717] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1722] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1728] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1733] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1738] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1743] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1747] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1752] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1757] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1764] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1770] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1775] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1780] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1786] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1791] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1797] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1802] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1807] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1812] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1817] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1823] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1829] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1835] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1840] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1846] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1852] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1860] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1867] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1876] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1886] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1894] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1899] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1905] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1910] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1915] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1921] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+PCLOG 100 pc=8003164c ra=800316e0
+[1;33m[    0.1926] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1932] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1937] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1943] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1948] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1954] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1959] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1964] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1970] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1975] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1981] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1986] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1991] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.1997] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2002] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2008] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2013] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2019] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2024] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2029] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2033] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2038] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2043] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2049] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2054] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2060] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2065] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2069] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2074] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2078] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2084] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2089] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2095] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2101] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2106] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2111] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2116] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2122] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2128] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2133] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2139] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2144] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2148] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2154] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2159] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2165] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2170] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2175] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2181] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2186] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2192] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2198] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2203] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2209] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2215] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2221] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2226] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2232] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2237] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2242] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2248] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2253] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2259] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2264] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2269] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2273] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2277] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2282] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2286] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2293] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2298] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2304] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2309] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2313] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2317] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2322] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2328] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2333] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2338] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2344] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2349] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2353] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2358] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2363] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2367] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2373] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2378] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2384] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2389] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2395] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2401] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2406] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2412] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2417] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2422] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2428] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2433] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2438] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2443] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2447] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+PCLOG 200 pc=80030d8c ra=80031de8
+[1;33m[    0.2454] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2459] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2464] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2470] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2475] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2480] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2485] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2490] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2495] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2501] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2506] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2512] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2516] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2522] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2528] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2533] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2538] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2543] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2549] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2554] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2558] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2563] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2568] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2573] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2577] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2582] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2588] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2593] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2599] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2604] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2609] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2614] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2619] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2624] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2629] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2634] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2640] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2645] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2649] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2654] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2659] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2664] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2669] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2675] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2680] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2685] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2691] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2696] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2702] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2707] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2712] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2718] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2723] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2728] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2732] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2738] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2742] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2747] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2752] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2757] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2763] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2768] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2773] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2779] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2785] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2790] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2796] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2801] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2807] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2812] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2818] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2823] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2828] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2834] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2839] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2844] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2849] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2854] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2859] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2864] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2870] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2875] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2881] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2886] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2892] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2898] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2903] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2909] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2914] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2918] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2923] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2927] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2932] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2938] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2943] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2948] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2953] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2959] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2964] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2968] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+PCLOG 300 pc=80031de8 ra=80031de8
+[1;33m[    0.2975] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2979] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2984] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2989] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.2994] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3000] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3005] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3010] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3015] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3019] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3024] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3029] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3034] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3039] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3045] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3050] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3056] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3061] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3067] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3072] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3078] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3083] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3088] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3094] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3100] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3105] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3110] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3114] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3118] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3122] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3128] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3133] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+[1;33m[    0.3138] W(DoEXP2Access): EXP2 read: 0x1F802080[0m
+PCLOG 400 pc=bfc057c0 ra=bfc03b48
+PCLOG 500 pc=000000b0 ra=bfc03b48
+PCLOG 600 pc=bfc03b3c ra=bfc03b70
+PCLOG 700 pc=000000b0 ra=bfc03b48
+PCLOG 800 pc=800f2694 ra=800f2694
+PCLOG 900 pc=80053f98 ra=80054134
+PCLOG 1000 pc=800f2694 ra=800f2694
+PCLOG 1100 pc=800f2694 ra=800f2694
+PCLOG 1200 pc=800f3040 ra=800f26c4
+PCLOG 1300 pc=8003d628 ra=8005595c
+PCLOG 1400 pc=800c5724 ra=800c56e8
+PCLOG 1500 pc=800c4ecc ra=800c4fbc
+PCLOG 1600 pc=800c4fdc ra=800c4fdc
+PCLOG 1700 pc=800c510c ra=800c510c
+PCLOG 1800 pc=800bee30 ra=800befac
+PCLOG 1900 pc=800f2694 ra=800f2694
+PCLOG 2000 pc=800bee64 ra=800bf03c
+PCLOG 2100 pc=800f0f50 ra=800f0f78
+PCLOG 2200 pc=800f0f64 ra=800f0f78
+PCLOG 2300 pc=800f1008 ra=800bf0c4
+[1;32m[    1.1435] V/System: FPS: 194.99 VPS: 2397.93 CPU: 82.67 GPU: 0.00 Average: 0.42ms Min: 0.05ms Max: 6.06 ms[0m
+PCLOG 2400 pc=800bee28 ra=800bf03c
+PCLOG 2500 pc=800bf09c ra=800f0f78
+PCLOG 2600 pc=800bee28 ra=800bf03c
+[1;32m[    2.1630] V/System: FPS: 58.85 VPS: 248.15 CPU: 95.12 GPU: 0.00 Average: 4.03ms Min: 0.26ms Max: 53.61 ms[0m
+PCLOG 2700 pc=80039894 ra=80039860
+PCLOG 2800 pc=800d7964 ra=800d89f4
+PCLOG 2900 pc=800d6a1c ra=800d6768
+PCLOG 3000 pc=800bee5c ra=800befdc
+PCLOG 3100 pc=800bee5c ra=800bf03c
+[1;32m[    3.2097] V/System: FPS: 107.01 VPS: 468.16 CPU: 91.71 GPU: 0.00 Average: 2.14ms Min: 0.24ms Max: 55.69 ms[0m
+[1;32m[    4.2173] V/System: FPS: 3.97 VPS: 17.86 CPU: 99.71 GPU: 0.00 Average: 55.98ms Min: 54.79ms Max: 57.70 ms[0m
+PCLOG 3200 pc=8005f724 ra=8006be1c
+PCLOG 3300 pc=80049e1c ra=80049e1c
+PCLOG 3400 pc=80054740 ra=80054740
+PCLOG 3500 pc=8004124c ra=80040d2c
+PCLOG 3600 pc=80047dc0 ra=80047d24
+[1;32m[    5.2527] V/System: FPS: 109.14 VPS: 471.35 CPU: 90.42 GPU: 0.00 Average: 2.12ms Min: 0.23ms Max: 60.32 ms[0m
+PCLOG 3700 pc=8003ad48 ra=8003edb0
+PCLOG 3800 pc=80049044 ra=80049e1c
+PCLOG 3900 pc=80039968 ra=80039860
+PCLOG 4000 pc=80069d88 ra=80069d88
+PCLOG 4100 pc=8005bcf0 ra=800683ac
+[1;32m[    6.2910] V/System: FPS: 97.27 VPS: 470.00 CPU: 91.82 GPU: 0.00 Average: 2.13ms Min: 0.23ms Max: 62.34 ms[0m
+[1;32m[    7.3004] V/System: FPS: 3.96 VPS: 16.84 CPU: 99.61 GPU: 0.00 Average: 59.38ms Min: 56.76ms Max: 61.00 ms[0m
+PCLOG 4200 pc=800bee28 ra=800bf03c
+PCLOG 4300 pc=800f0f78 ra=800f0f78
+PCLOG 4400 pc=80055b98 ra=800559d4
+PCLOG 4500 pc=8003d628 ra=800d2288
+PCLOG 4600 pc=800bee30 ra=800bf03c
+[1;32m[    8.3048] V/System: FPS: 108.52 VPS: 484.85 CPU: 91.06 GPU: 0.00 Average: 2.06ms Min: 0.24ms Max: 68.91 ms[0m
+[1;32m[    9.3317] V/System: FPS: 2.92 VPS: 14.61 CPU: 99.70 GPU: 0.00 Average: 68.46ms Min: 66.73ms Max: 70.68 ms[0m
+PCLOG 4700 pc=800bee64 ra=800befdc
+PCLOG 4800 pc=80062cbc ra=8006371c
+PCLOG 4900 pc=800c3a68 ra=80069d48
+PCLOG 5000 pc=800819d8 ra=80082158
+PCLOG 5100 pc=800cef18 ra=800cee20
+[1;32m[   10.3349] V/System: FPS: 92.70 VPS: 484.46 CPU: 91.54 GPU: 0.00 Average: 2.06ms Min: 0.23ms Max: 70.17 ms[0m
+[1;32m[   11.3584] V/System: FPS: 2.93 VPS: 14.65 CPU: 99.72 GPU: 0.00 Average: 68.24ms Min: 66.24ms Max: 71.29 ms[0m
+PCLOG 5200 pc=800bf0c4 ra=800bf0c4
+PCLOG 5300 pc=8006a4e8 ra=8006a568
+PCLOG 5400 pc=8003b850 ra=80069fb8
+PCLOG 5500 pc=800bee5c ra=800befdc
+PCLOG 5600 pc=8006990c ra=8006a854
+[1;32m[   12.3844] V/System: FPS: 86.75 VPS: 482.49 CPU: 92.48 GPU: 0.00 Average: 2.07ms Min: 0.22ms Max: 67.64 ms[0m
+PCLOG 5700 pc=8005f4fc ra=80081f3c
+PCLOG 5800 pc=80081508 ra=80081760
+PCLOG 5900 pc=80081534 ra=80081790
+PCLOG 6000 pc=8005b004 ra=8005a43c
+PCLOG 6100 pc=8003d5d8 ra=8005595c
+[1;32m[   13.3921] V/System: FPS: 111.14 VPS: 487.22 CPU: 90.73 GPU: 0.00 Average: 2.05ms Min: 0.23ms Max: 63.68 ms[0m
+[1;32m[   14.4571] V/System: FPS: 2.82 VPS: 15.02 CPU: 99.56 GPU: 0.00 Average: 66.56ms Min: 65.73ms Max: 67.46 ms[0m
+PCLOG 6200 pc=8006adb8 ra=8006a5b8
+PCLOG 6300 pc=800f3bc8 ra=800f3bc8
+PCLOG 6400 pc=800c36c4 ra=800c3a78
+PCLOG 6500 pc=800bee28 ra=800bf03c
+PCLOG 6600 pc=800685a4 ra=80081b4c
+[1;32m[   15.4885] V/System: FPS: 100.83 VPS: 472.17 CPU: 90.96 GPU: 0.00 Average: 2.12ms Min: 0.24ms Max: 68.28 ms[0m
+PCLOG 6700 pc=80068364 ra=80068364
+[1;32m[   16.4888] V/System: FPS: 26.99 VPS: 115.97 CPU: 97.17 GPU: 0.00 Average: 8.62ms Min: 0.24ms Max: 64.74 ms[0m
+PCLOG 6800 pc=8003edb8 ra=8003edb0
+PCLOG 6900 pc=8004a028 ra=8004a028
+PCLOG 7000 pc=800d0e80 ra=800d214c
+PCLOG 7100 pc=80062980 ra=80068198
+[1;37m[   16.7421] I/RegTestHost: All done, shutting down system.[0m
+[1;37m[   16.7424] I/GPUBackend: GPU thread stopped.[0m
+[1;37m[   16.7690] I/RegTestHost: Disc Path: [0m
+[1;37m[   16.7690] I/RegTestHost: Game Serial: [0m
+[1;37m[   16.7690] I/RegTestHost: Game Name: [0m
+[1;37m[   16.7690] I/RegTestHost: Dumping frames to '/home/runner/work/bore2/bore2/out-recovery-runtime/shots'...[0m
+[1;37m[   16.7690] I/RegTestHost: Exiting with success.[0m

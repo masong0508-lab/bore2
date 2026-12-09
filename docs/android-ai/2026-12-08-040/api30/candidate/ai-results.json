@@ -1,0 +1,158 @@
+{
+  "cold_reload": {
+    "homeCare": "1,1234,27263466,27329001,0,89,92,1,0,1",
+    "passed": true
+  },
+  "fixture": {
+    "clean_label": "Clean the home",
+    "entry": 173,
+    "generation": 9,
+    "home": 27263466,
+    "home_x": 490,
+    "home_y": 416,
+    "household": "1,1234,27263466,27329001",
+    "meal_label": "Get a meal",
+    "member": 27329001,
+    "name": "Ben Moss",
+    "native_candidates_sha256": "c1db4235a6a11a4ad2934659923564a77d14260cf9f22cb6ecf5914a2c86be8f",
+    "rest_label": "Rest to recover",
+    "route_steps": 2,
+    "seed": 1234,
+    "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+    "source_sha256": {
+      "ports/android/app/build.gradle": "123657cab14b0a4e4d90375c2dc499a63471aaca1023700c76ebb082b6f0884a",
+      "ports/android/app/src/main/cpp/world_bridge.c": "d240aa9bfd88b2f519e7532fc47af519c726e8b30cfa2ce27ecf2bb7fee856cd",
+      "ports/android/app/src/main/java/com/bore2/game/BuildingPlan.java": "704cec7d2ee91e76891c7ca80b3dc53ca13d5d07cd3e261f708f4cf081e74247",
+      "ports/android/app/src/main/java/com/bore2/game/ContactReadiness.java": "5423d4d9fc12dd741c55e117045b3aad101968e6a4e2d145dbb006cb89733b57",
+      "ports/android/app/src/main/java/com/bore2/game/HomeCare.java": "57e8915d7ae3b31565b3a277a3566e6bc1bbf12188d3f57e35d39b9625cf54ca",
+      "ports/android/app/src/main/java/com/bore2/game/HomeRoutine.java": "162851e545e0dca5a00596a88cd5778cbb2cb913e7e4ef02f572fd36a20b9968",
+      "ports/android/app/src/main/java/com/bore2/game/HomeRoutineView.java": "21c02c32e52a241a2356bde70b3c98f32c2f2738d470414cc5e9863dd720d186",
+      "ports/android/app/src/main/java/com/bore2/game/Household.java": "de2b7dbf972ec01e8b5bae9267661c3758867cd07256f65ec8de0d69b086111c",
+      "ports/android/app/src/main/java/com/bore2/game/IndoorCrowd.java": "ababb6cee09785f577f4136fac14f315dde081bb551613c31d0c27a932b44da2",
+      "ports/android/app/src/main/java/com/bore2/game/IndoorPose.java": "c2ed1d1cca0c7f26026e23ac34e6d68855b58389b78ea29ea19d8fd35c5ab7e3",
+      "ports/android/app/src/main/java/com/bore2/game/InteriorPlan.java": "a8c4cd9fc525facf16022a59331067dd186a8e9b199c864b0b5f28a2c5f4314f",
+      "ports/android/app/src/main/java/com/bore2/game/InteriorView.java": "0ede848202662101d6ac75aa917af0398f00379ba64432832aaae5da9bbcb8bd",
+      "ports/android/app/src/main/java/com/bore2/game/LifeRules.java": "e2abd87ad13595f19ba620929511c7ef1ad1fe3f671f64a4b5780f3d9da5b995",
+      "ports/android/app/src/main/java/com/bore2/game/LocalResidents.java": "47f59240bccc51fdb45b46e6e533f5d19c1a351feca3e630677e8e5c37a2ccf0",
+      "ports/android/app/src/main/java/com/bore2/game/MainActivity.java": "121a0e9fb7c0a96d1500434b8324fa2bbc3a1debb2f87815377adf111028984d",
+      "ports/android/app/src/main/java/com/bore2/game/MeetupPlan.java": "79ec036f5ad4ba9ab310c36210c5f239eac72f6a448a6d804ac68037f12e497f",
+      "ports/android/app/src/main/java/com/bore2/game/MobileContacts.java": "127fe6c116679694c24d28390bf42e6cd2867d55d40f2b7d621f3631d58c7883",
+      "ports/android/app/src/main/java/com/bore2/game/NeighborhoodMotion.java": "5392b92ef37a184f949f235d264d410716a5c52518c286ff04b0dab7ff05596b",
+      "ports/android/app/src/main/java/com/bore2/game/ResidentAgenda.java": "1dbd2f79b0e228f72d4ddc6033d661e1f9fad494c5e3ff60fbe064e4a4973687",
+      "ports/android/app/src/main/java/com/bore2/game/ResidentAgendaText.java": "9e3ac8c66da408a0eb330d30c7a98e1157c2695b2ccde4ca60b1ec777459a1a6",
+      "ports/android/app/src/main/java/com/bore2/game/ResidentDialogue.java": "21c29f40939fd44ac0a60b1ed1ad7362d53263a0b4f775d997bbb79679ddeb83",
+      "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java": "cee13c34790eaf48fa94b28e450717cc658cdd48810ede59761e8b9db72b78e5",
+      "ports/android/app/src/main/java/com/bore2/game/VenueRules.java": "e9552be9b259ca719fd63010d2e905d1071bbf9349f4d4456340fb0b5cc9373f",
+      "ports/android/test/AIFixture.java": "4d6099d71527411f06d5ffba5c16c6785077a2d29baa14870a2c9e1bc1c762ae",
+      "ports/android/test/ai_fixture.c": "89068b6599bcd12afa203c89a53b9cf3975bf3d18f6da0e73137a0235d269ec8",
+      "ports/android/test/emulator_ai.py": "54c583650548b8c2b61acddd475fe1215526df14a5fb22b6c3a16ecd1e625ca5",
+      "src/bigmap.c": "6932958caa9a48706440226937eaf04c13fe57e93ba3dd61bffae055347b23e9"
+    },
+    "storeys": 2,
+    "tested_sources_modified": false,
+    "trait": 10,
+    "workplace": 27394538
+  },
+  "fixture_validated": true,
+  "native_runtime_executed": true,
+  "neat-clean": {
+    "after": {
+      "chores": 1,
+      "dirt": 0,
+      "energy": 89,
+      "food": 92,
+      "last": 1,
+      "meals": 0
+    },
+    "before": {
+      "chores": 0,
+      "dirt": 6,
+      "energy": 100,
+      "food": 100,
+      "last": 0,
+      "meals": 0
+    },
+    "minute_after": 540,
+    "minute_before": 525,
+    "panel": "\n\n\n\n\n\nHome care\n\n\n\n\nCleanliness: 94/100\nHome comfort is normal.\n\nBen Moss\nEnergy 100/100 \u00b7 Food 100/100\nChores completed: 0 \u00b7 Meals: 0\nLast task: No recent household task\nNext: Clean the home\nWhy: Likes to keep the home tidy.\nRoommates manage their own meals and contribute to cleaning while at home.\n\n\nCLOSE\nCLEAN HOME",
+    "passed": true,
+    "player_funds": 317,
+    "player_groceries": 5
+  },
+  "passed": true,
+  "urgent-meal": {
+    "after": {
+      "chores": 0,
+      "dirt": 33,
+      "energy": 12,
+      "food": 52,
+      "last": 2,
+      "meals": 1
+    },
+    "before": {
+      "chores": 0,
+      "dirt": 30,
+      "energy": 15,
+      "food": 20,
+      "last": 0,
+      "meals": 0
+    },
+    "minute_after": 540,
+    "minute_before": 525,
+    "panel": "\n\n\n\n\n\nHome care\n\n\n\n\nCleanliness: 70/100\nHome comfort is normal.\n\nBen Moss\nEnergy 15/100 \u00b7 Food 20/100\nChores completed: 0 \u00b7 Meals: 0\nLast task: No recent household task\nNext: Get a meal\nWhy: Food is very low.\nRoommates manage their own meals and contribute to cleaning while at home.\n\n\nCLOSE\nCLEAN HOME",
+    "passed": true,
+    "player_funds": 317,
+    "player_groceries": 5
+  },
+  "urgent-rest": {
+    "after": {
+      "chores": 0,
+      "dirt": 33,
+      "energy": 37,
+      "food": 92,
+      "last": 3,
+      "meals": 0
+    },
+    "before": {
+      "chores": 0,
+      "dirt": 30,
+      "energy": 15,
+      "food": 100,
+      "last": 0,
+      "meals": 0
+    },
+    "minute_after": 540,
+    "minute_before": 525,
+    "panel": "\n\n\n\n\n\nHome care\n\n\n\n\nCleanliness: 70/100\nHome comfort is normal.\n\nBen Moss\nEnergy 15/100 \u00b7 Food 100/100\nChores completed: 0 \u00b7 Meals: 0\nLast task: No recent household task\nNext: Rest to recover\nWhy: Energy is very low.\nRoommates manage their own meals and contribute to cleaning while at home.\n\n\nCLOSE\nCLEAN HOME",
+    "passed": true,
+    "player_funds": 317,
+    "player_groceries": 5
+  },
+  "working-away": {
+    "after": {
+      "chores": 0,
+      "dirt": 6,
+      "energy": 92,
+      "food": 92,
+      "last": 0,
+      "meals": 0
+    },
+    "before": {
+      "chores": 0,
+      "dirt": 6,
+      "energy": 100,
+      "food": 100,
+      "last": 0,
+      "meals": 0
+    },
+    "minute_after": 600,
+    "minute_before": 585,
+    "panel": {
+      "home_care": "\n\n\n\n\n\nHome care\n\n\n\n\nCleanliness: 94/100\nHome comfort is normal.\n\nBen Moss\nEnergy 100/100 \u00b7 Food 100/100\nChores completed: 0 \u00b7 Meals: 0\nLast task: No recent household task\nRoommates manage their own meals and contribute to cleaning while at home.\n\n\nCLOSE\nCLEAN HOME",
+      "household": "\n\n\n\n\n\nHousehold\n\n\n\n\nBen Moss \u00b7 Neat\nWorking \u00b7 Block 490, 418\nRelationship 60/100\n\nRent: $8/day after roommate contribution.\n\n\nMOVE OUT\nCANCEL\nCLOSE"
+    },
+    "passed": true,
+    "player_funds": 317,
+    "player_groceries": 5
+  }
+}

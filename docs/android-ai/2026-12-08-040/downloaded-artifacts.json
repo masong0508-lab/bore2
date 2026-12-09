@@ -1,0 +1,26 @@
+[
+  {
+    "run_id": 48224574671,
+    "artifact_id": 16246927237,
+    "name": "full-content-127-bank-candidate",
+    "digest": "28030c81594249b0ec20cd090f0cb44c6480dbd843b4447ec07f91ad430d5a9b",
+    "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/bank.zip",
+    "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/bank"
+  },
+  {
+    "run_id": 48224574654,
+    "artifact_id": 16247860141,
+    "name": "BORE2-Android-candidate",
+    "digest": "bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f",
+    "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/normal/package.zip",
+    "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/normal/package"
+  },
+  {
+    "run_id": 48224574671,
+    "artifact_id": 16247139941,
+    "name": "BORE2-Android-candidate",
+    "digest": "d2c707c64243b2de7bbb5488070e190d2593c2b19977ac51d784983c21ab138f",
+    "archive": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/package.zip",
+    "directory": "/workspace/scratch/4b6401816633/android40-builds/ff67ccc/candidate/package"
+  }
+]

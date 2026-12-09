@@ -1,0 +1,5831 @@
+{
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "source_tree": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+  "comparison": "Every tracked Git entry outside docs/, including mode, object type and object SHA.",
+  "evidence_revision": "The commit containing this record; its non-documentation entries equal the source commit.",
+  "unchanged": true,
+  "input_count": 970,
+  "canonical_input_manifest_sha256": "589b23b31ffc2ea001deddeacd1515a87fe5830439c08db35ad51b2c031115e1",
+  "inputs": [
+    {
+      "path": ".github/workflows/build-android.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2629af2dc0171455c207f8958e2ae351b9fd7f54"
+    },
+    {
+      "path": ".github/workflows/build-dreamcast.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1ccde93997a11f045ede389a0dbb1c8b3b4fbd10"
+    },
+    {
+      "path": ".github/workflows/build-ds.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ddd297a442894b31b507bffe07282194095f69c2"
+    },
+    {
+      "path": ".github/workflows/build.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fe6b08b0e69b1e8409f8a66d83209d8e9fb0afee"
+    },
+    {
+      "path": ".github/workflows/ps1-camera-visual-qa.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "df913a35748dced79cc2f17b3d4d4f663805f07b"
+    },
+    {
+      "path": ".github/workflows/ps1-save-compat-qa.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4dd3c99a1ab7585ee290aaef9acac7c589cf9e24"
+    },
+    {
+      "path": ".github/workflows/ps1-stream-motion-qa.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "347455d2f58eda2721430abb2b37c3387a4f7e87"
+    },
+    {
+      "path": ".github/workflows/toukebox-integration.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0739126ed2cd68d52b5d51ed96fa3477653b68df"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "57e6a5e05c1bab801f67e8213da8b3cf6f0bac48"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f44a6cc738066f80d2052683de3a95713a90f287"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "481a73438c0b61faceccc9acff3b35264119eeca"
+    },
+    {
+      "path": "CMakePresets.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e0328c4b71efbdd0ea6404c7d17b5a3529675bd6"
+    },
+    {
+      "path": "DESIGN.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9f31e9501d2a5f5ddd6c78ced21dc08848ac5665"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "76486629ef00ecb16a94f882023cfcaf4607dcf6"
+    },
+    {
+      "path": "assets/FILMMUS.BIN",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cbefb95acff179bfa8ba41eaa09dbb718e388b77"
+    },
+    {
+      "path": "assets/FILMSFX.BIN",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "437801ef91cd0f996103cd25acd654749028e843"
+    },
+    {
+      "path": "assets/FILMVOX.BIN",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bb6fb0899aee705ccc392573aecd7896f4409d79"
+    },
+    {
+      "path": "assets/FONTS.BIN",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2b8a2661193b356dfa08391afed605fa62617361"
+    },
+    {
+      "path": "assets/GOTCHI.ART",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e48a1f70f63a2b3cfd4bdaadd307404fd73e8c39"
+    },
+    {
+      "path": "assets/SONGS.BIN",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "221712c5a34b9ad77f576b31cb9da0ff9da391f8"
+    },
+    {
+      "path": "assets/WALLS.BIN",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "83fc733216c311b82542c08934b0e310cc47f080"
+    },
+    {
+      "path": "assets/dsmusic.bin",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "261fc25a3e14aead9cb4d43c6150e28dcbda6292"
+    },
+    {
+      "path": "assets/songs.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8515b273057d876325ae001d33fb3e6e882a27ad"
+    },
+    {
+      "path": "assets/v_AGREE.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bd8bfd73d0bc74beaf6b3db8235712345fb595ce"
+    },
+    {
+      "path": "assets/v_ANGRY.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "117e79c43e2f789e8694bb3062e6f988f42c2c61"
+    },
+    {
+      "path": "assets/v_CRY.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f3235174f87e030f7f72acec5e946a65dded64ca"
+    },
+    {
+      "path": "assets/v_DISAGREE.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f38b44ca4606c28249c0184531977d196f7b5999"
+    },
+    {
+      "path": "assets/v_FINISHED.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fd39ed1f28458643de284eb1f73d6209c86ce736"
+    },
+    {
+      "path": "assets/v_FLIRT.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "736168d2a7f1c37511a076a9ca6acc8230c8d928"
+    },
+    {
+      "path": "assets/v_GROAN.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f39421ec9612d394f95122319ab39bab3750a4ec"
+    },
+    {
+      "path": "assets/v_HUNGRY.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "56055c6e3ba98a0f9a47c45c7716c529b94bd748"
+    },
+    {
+      "path": "assets/v_JOKE.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "871aedc0e21070c72edddf39d873a316d7beb818"
+    },
+    {
+      "path": "assets/v_LAUGH.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "df33b7c2a586169b5ad210f6d89b50a9e2fc8c28"
+    },
+    {
+      "path": "assets/v_MOVE_ASK.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8080e4314cb2f5e5c9645eeb4d574fbe8e56fc36"
+    },
+    {
+      "path": "assets/v_MOVE_NO.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "13364a26e9451bfedb7a6507f09bfb1e69e277b2"
+    },
+    {
+      "path": "assets/v_MOVE_YES.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "082096634ecb9434690922cc8e19f312e9eabc20"
+    },
+    {
+      "path": "assets/v_NAH.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5a7d87831bb6e86b1ffcef7461f2022d8ea2fdcd"
+    },
+    {
+      "path": "assets/v_NEED.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "71310409700088d44db2238417da2020f07ad5f5"
+    },
+    {
+      "path": "assets/v_PEE.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bb1bfec1c3d74c0aa56dabcb184eb16389532a49"
+    },
+    {
+      "path": "assets/v_SCARE_F1.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a1343bd511cfed709b5131add2f59ea154279739"
+    },
+    {
+      "path": "assets/v_SCARE_F2.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "806689c24760c6b08a06ca3cd1b9c99e12368194"
+    },
+    {
+      "path": "assets/v_SCARE_M1.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "444e6fcb477d37b0203019c07a182b5326dff8c6"
+    },
+    {
+      "path": "assets/v_SCARE_M2.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "89020adcb307013b5f56844b64523cc2ec9fc6ce"
+    },
+    {
+      "path": "assets/v_SHRIEK.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4902bc1b304c7cda9a6967ad9b95458483acd234"
+    },
+    {
+      "path": "assets/v_SNORE.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "71bd6db5b06a20fc2f2d7b369241c991d107cb3c"
+    },
+    {
+      "path": "assets/v_WIN.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f34940f4f4a14af03e97d683ea630cb8052b23c2"
+    },
+    {
+      "path": "assets/v_YAHOO.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "96a6f770093fd2dff4f433c72e9e8c46382c67d2"
+    },
+    {
+      "path": "assets/v_YEHA.adpcm",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bd0f84f3d4372d47323a962d2de482dacc0c67fd"
+    },
+    {
+      "path": "assets/voices.bin",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "eb9fd0e2c245b4afb62325b45c001ddfc9729736"
+    },
+    {
+      "path": "bore2-ps1.zip",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cedea6d0e2267633cc905430680c65e073f4efab"
+    },
+    {
+      "path": "bore2_dsi_d10.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f5686a7004741de61c529814501cc4d185b624e9"
+    },
+    {
+      "path": "bore2_dsi_d11.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5f792cd8570f052d78e59fb329d9ce493d660167"
+    },
+    {
+      "path": "bore2_dsi_d12.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6428492be1fc11010d03d7627889696e813773c7"
+    },
+    {
+      "path": "bore2_dsi_d13.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "04dd289a0d923f6b992a96eafa389ab879dd9363"
+    },
+    {
+      "path": "bore2_dsi_d14.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b660b400a2963f0069d570642d0fafc3c7ad7dde"
+    },
+    {
+      "path": "bore2_dsi_d15.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e9b524cd447fbedc1fca58b81ed34a43b141cc82"
+    },
+    {
+      "path": "bore2_dsi_d27.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f7b1684aa86530095b4b4b7ebb7724bbd9c9d126"
+    },
+    {
+      "path": "bore2_dsi_d28.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f24a1703349997fe00d4257f62285d0725aba82c"
+    },
+    {
+      "path": "bore2_dsi_d29.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7e92990d2b036f5c3df36ccc86c748fa6dc7b785"
+    },
+    {
+      "path": "bore2_dsi_d30.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "36641a08edd1a11cf6ac19203d3c0f154b2488a0"
+    },
+    {
+      "path": "bore2_dsi_d31.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "81f9452b0466dfa26e19bf9f1765478c7254cf6b"
+    },
+    {
+      "path": "bore2_dsi_d32.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1061bb28f264ed4e6ae3816a5f8cd15b5ad743a4"
+    },
+    {
+      "path": "bore2_dsi_d33.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d5f8d42494e1b48d60710050e43d98c9b51d327e"
+    },
+    {
+      "path": "bore2_dsi_d34.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1aa468e49e68436d250afd43c959d59deba4cfed"
+    },
+    {
+      "path": "bore2_dsi_d35.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "312631320a8804530ecda0534f6e3db8a21b3691"
+    },
+    {
+      "path": "bore2_dsi_d36.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "edfb0001d3860ab82485eb1aba4c8b3d1619a6c9"
+    },
+    {
+      "path": "bore2_dsi_d37.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ba70d62dab226ae90e60a0d16c3b918103e4c592"
+    },
+    {
+      "path": "bore2_dsi_d38.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ccd3bc4ed47b1e2ad3a5340c41581fd19c7be299"
+    },
+    {
+      "path": "bore2_dsi_d39.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9a904f44c0aebd23915d77f2195264864120388b"
+    },
+    {
+      "path": "bore2_dsi_d40.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3916f34357c8e5a417eecfd24ae00c39c89158c8"
+    },
+    {
+      "path": "bore2_dsi_d41.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4598d63c4559ff7e062d03771cba24e47d24178d"
+    },
+    {
+      "path": "bore2_dsi_d42.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "91f446ba1a82f597ed17d84916a74abcca376d6a"
+    },
+    {
+      "path": "bore2_dsi_d43.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "61e73744dc4f9551a5afaa6478f0bde22df7b48b"
+    },
+    {
+      "path": "bore2_dsi_d44.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "32ae0fbc83ba8509a312bcb66e8ce66c406c877a"
+    },
+    {
+      "path": "bore2_dsi_d45.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a6a55db7872e654863b56518882c0614092d6f53"
+    },
+    {
+      "path": "bore2_dsi_d46.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a883c761046c6e9c4a711004fb897e104d8fe1fb"
+    },
+    {
+      "path": "bore2_dsi_d47.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "68055a26f5b93fc2273b1f5e0a4b918e3b2496f7"
+    },
+    {
+      "path": "bore2_dsi_d48.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3cb57aa811790a4e7354570fc6401f9e9b53ebbe"
+    },
+    {
+      "path": "bore2_dsi_d49.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7db1c5829dc52b44e702e9c7d0f467f0452cf3cc"
+    },
+    {
+      "path": "bore2_dsi_d50.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bc5a3645e2e15af024b5af2d13aac08810587174"
+    },
+    {
+      "path": "bore2_dsi_d51.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "da1c0a6a3a2645284a78b04f8af9b4598e8d080f"
+    },
+    {
+      "path": "bore2_dsi_d53.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f483b4ec49bf6ead6a3e9d6c67bd0fe1df9dd566"
+    },
+    {
+      "path": "bore2_dsi_d54.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bfb4f92bcfa9e3dd277dc7f0b8fb25ec56c8d055"
+    },
+    {
+      "path": "bore2_dsi_d55.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9bc2e2e6b611a0cfdcd61fd693ee3b146a0ea33f"
+    },
+    {
+      "path": "bore2_dsi_d56.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f6fc465e4509049512353df46510c37d0cb8eb2c"
+    },
+    {
+      "path": "bore2_dsi_d57.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a675084c55cc7abbf391e003f20fa75140899077"
+    },
+    {
+      "path": "bore2_dsi_d58.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "59e1bc873aded55595c41c7a4e105d3d9c09cd4f"
+    },
+    {
+      "path": "bore2_dsi_d59.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "84d765359f1a78784f24e8ca689c14b83c1f5e09"
+    },
+    {
+      "path": "bore2_dsi_d60.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8194fcbcab94d26eb8a58918f3d1c5c21293f55a"
+    },
+    {
+      "path": "bore2_dsi_d61.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4db5fc36d2f491e24a9df82ac12eaff1524ba177"
+    },
+    {
+      "path": "bore2_dsi_d62.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7419988be075b65179f16e42b2017039931c3dcb"
+    },
+    {
+      "path": "bore2_dsi_d63.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b2a6c1783d3821ffcc7a7758f7e9ea6bef7cf2cd"
+    },
+    {
+      "path": "bore2_dsi_d64.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "979ba4be07bceabd01fdf516f5e9cdfefb368bcf"
+    },
+    {
+      "path": "bore2_dsi_d65.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "61a4c36c389a7a9c1fcf393f531eff2ed75b9782"
+    },
+    {
+      "path": "bore2_dsi_d66.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "211e20bba42b973c2d0b0a7c4163febd73fbb477"
+    },
+    {
+      "path": "bore2_dsi_d67.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "20787b5f912a096c271e3bb1e3a5c693184eea69"
+    },
+    {
+      "path": "bore2_dsi_d68.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "447984835f0e6e4d85fa22fc09e52c0ec24b754f"
+    },
+    {
+      "path": "bore2_dsi_d70.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4a31f300918e687ed11886a0f084619cf0a99a01"
+    },
+    {
+      "path": "bore2_dsi_d71.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5c446fa8ed7777f440636197b130ae945db13698"
+    },
+    {
+      "path": "bore2_dsi_d72.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "60d8370c8da27c86ce01ef62d61588a5db11ee33"
+    },
+    {
+      "path": "bore2_dsi_d73.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f20b25991fd3bf0c9ec8855e403caaafffb7a69b"
+    },
+    {
+      "path": "bore2_dsi_d74.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0dd7f6552ee510564ae935acfb9598b1b1aed85e"
+    },
+    {
+      "path": "bore2_dsi_d75.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "277b3045c345dfcbb68475a0702ff8319738c291"
+    },
+    {
+      "path": "bore2_dsi_d76.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1c5a4f22f70f2c472e0097aca35774584dd76ab0"
+    },
+    {
+      "path": "bore2_dsi_d77.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f1457a24cd06046a77ea87e1641904c2c9088eb4"
+    },
+    {
+      "path": "bore2_dsi_d78.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "113a38e642bd08ed09d69f94f193081738cbfa96"
+    },
+    {
+      "path": "bore2_dsi_d79.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "67f09588f785cde7fe7184a4a693911c5a767300"
+    },
+    {
+      "path": "bore2_dsi_d80.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "154d56e34d159ab125539190253b16da68580fce"
+    },
+    {
+      "path": "bore2_dsi_d81.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ae12580afcb01217fe7fc86596b70633b96b5a6b"
+    },
+    {
+      "path": "bore2_dsi_d82.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bb3eedb6fa571ae609384c6b41d2ea3332bb6b1e"
+    },
+    {
+      "path": "bore2_dsi_d83.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "328953cb3e2bfa0368c7779716107a7b82c328ae"
+    },
+    {
+      "path": "bore2_dsi_d84.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e0450c2ecd288ae03c73a3f9b10c8fd09133d311"
+    },
+    {
+      "path": "bore2_dsi_d85.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4305252272789808c347ecaea06dbbb59c3d3125"
+    },
+    {
+      "path": "bore2_dsi_d86.nds",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7e04657347a9305a21c97a07d364678fa134de44"
+    },
+    {
+      "path": "disc/BORE2.chd",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "76a46cc7aaa67f4ef932da1288bc05166becee40"
+    },
+    {
+      "path": "iso.xml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ed655e6aa1ae4c3889e266807201ad9286eee42f"
+    },
+    {
+      "path": "iso_base.xml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3f8340c7d8c2a5e4707e54ef1cce54732901cddb"
+    },
+    {
+      "path": "iso_lite.xml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e29271237dbf0a30dcea738d56b1cad9cbd96eeb"
+    },
+    {
+      "path": "iso_lite_base.xml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "010b416fe6baa420b4b0b28f19e8797de59c13b1"
+    },
+    {
+      "path": "ports/android/.gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7a2cd954b972100fc6647da176b2b982a7d019d0"
+    },
+    {
+      "path": "ports/android/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f2b0146312213e83b3609c7e99222d7d3b658134"
+    },
+    {
+      "path": "ports/android/RENDERING.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3964405d9313fcc86721315ff7ad54ec7cb2c9ec"
+    },
+    {
+      "path": "ports/android/app/build.gradle",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "82bdab173fae1d14a5b7dc85fdeeb22342246f5f"
+    },
+    {
+      "path": "ports/android/app/src/main/AndroidManifest.xml",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f52c82a19e5cef68dec5ee6b4837cdd1e2d29297"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/CMakeLists.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c86828ff929651425df81727c5f7b92a8f82bf93"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/jni_world.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "97d63403dd10b4637c0f60697dacd5833a622d74"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/mesh_footprint.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3bb33455ce9cb94d336ee89779077dc26c8d441c"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/scene_mesh.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7ef182210a4b82efbea9a99833575710a7647190"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/scene_mesh.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "31d3a495559a4dd0cc68ca23ba73f52f8776b428"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/scene_surface.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1d0766a55ac91b99fa43a4375e02ed087e5171b1"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/venue_footprint.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "74364f970ce51e87b4618cfc8075fe1ea0556929"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/window_math.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3bf57524d0eaca8f6159b2b22612cc02e117be14"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/world_bridge.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a5c1075616cfbec34b7b5885175dcbecaf9c26c6"
+    },
+    {
+      "path": "ports/android/app/src/main/cpp/world_bridge.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4c962f384526333edbdb0dbae1bc1c364775cd91"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ActivityOpening.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7729454a144cf9a6b1aa9ac27f422185b7267800"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ActorMesh.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6a5112f81047211a9345d3af43f816401d13868d"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/AudioFocusRecovery.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c6b7580f30ef557092aa1fd2fdda35ba29220063"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/AvatarMesh.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "26a405cff5b9f812f8e6abd28a912cacef8962fb"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/AvatarPreview.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "52f296668d0735b8d8123fa0a1af730bf5d83a18"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/AvatarStyle.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6126703cb11a5a6b0c9306afa24fc21c1348f9cd"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/BuildingPlan.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a0245888898845427d7b2a16094d92ae45c48b8f"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/CameraCache.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "89e56a83332a0c3646ccbd615e6dafe4d43e13a9"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/Career.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "86bd43e74a7e5d7be58d64d652448fafd28a76d3"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ContactReadiness.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "68a7ea305ed58b23eabdc34463410b490620fb90"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/GroundIndex.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dac9e054cddab10098441402d1720ae3f7ade12a"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/HomeCare.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7309f7e28ce7f7d293e0ddff88a9c570e4c6f256"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/HomeDecor.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e052fc683a455ddd262a8ab5947cd505b5f242f0"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/HomeRoutine.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e313bbfcf1a4c3cd003b9208230a4b1bffd36ab7"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/HomeRoutineView.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fe9dbb98839df2a77b29882dbf6b1b13957e8127"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/HomeSupplies.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6c5db519fd7e526e5175fc7209723090b406284a"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/Household.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "aa63df36603736ef567b35d5e481ff5974840526"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/IndoorCrowd.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c8b31579e3cf58c7aef7e2085a83f1216bca1523"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/IndoorPose.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3c154c61fe0b9d68452022ea891d26cd4fe8ba61"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/InteriorPlan.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "35a61f4070779bf64424d46741f8864b94b15b82"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/InteriorView.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "42c8b86a855ed00760013db4479f38d2e3908fe1"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/LifeBackup.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8e8bd3f0a309fb3904e34f9edb69cab7d0dd73c2"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/LifeBackupFiles.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e34eed29f6c6b955cf4d56f557c78f4b3d5eb86d"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/LifeRestore.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e6df55d218f3609c075e09fb12f537cc9ac6f067"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/LifeRules.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6213ea12090eeaa211587248c16e0c5426142217"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/LocalResidents.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c3059ac00911a4c8fd176b64c4ce5bc602503433"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/MainActivity.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d42cbf12982bcb6588d60cea6596b4cee85ba182"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/MeetupPlan.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2c49b013c0ca33525b02ac3cb19557d02071f5a2"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/MobileContacts.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "997f90dd911a42916d646dce74fc9baa3e80a9ee"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/MusicLibrary.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fa00a173599bfbb72abe68b661be1ae11d4974fc"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/NativeWorld.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "64db8b34cafcfe2cdd577decf49c955d80e36809"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/NeighborhoodMotion.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7b8a9c523eca9b1c779080f2e05edf56212a7c39"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/NeighborhoodWindow.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dce84b4967c6061c57d2bac6c7a2060ed2ca8c39"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/OutdoorPath.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d17a592041e0ae7bc8f90048260617de1e6450c0"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/PreparedScene.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "20df8d1f83be347266ffafdd78c1e490ac407786"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/RayIndex.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "14f845f63660aadc3b538e9f846ab451c234c423"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/RenderFailure.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8d95ab6ee1e10eadf75f586ec9b062687a84ea95"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ResidentAgenda.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b2dd915ed09cef4621fdb7ebe123e67f208b86ef"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ResidentAgendaText.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fb76a3fbdfe314a4ebcb6f0dcfb78a929abb6d3c"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ResidentDialogue.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9b4d037b65c698ebfc716cd6e16badf29a2490e8"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/ResidentSchedule.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4d237f4e186aa6474581dd323a9255a9dbb633da"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/SceneCoverage.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d0a994591f2db717ceafa5cd15a6e0c69b4d61fa"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/SequencedMusic.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1adffad4e7c1aabcfc7eeeae25bd22058325c288"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/SoundtrackPlayer.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0c9d0f83fdb6a24cd739fd1c9d4a0d02a5ad3a79"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/VenueAttendance.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "260a6a5bc188d9e0a9ba3f1c46083fe42c0dd6d9"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/VenueRules.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2b03e3a1a9d761864ae3f562b68e24971d395db7"
+    },
+    {
+      "path": "ports/android/app/src/main/java/com/bore2/game/WorldView3D.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "09c1d19ab8f8b23a6f53be4864aca1248d65254b"
+    },
+    {
+      "path": "ports/android/build.gradle",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5b7ccba7c566afb5057eaea1b10b99b083851fe4"
+    },
+    {
+      "path": "ports/android/settings.gradle",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dad70ce50a624d3c184167216a11236057726820"
+    },
+    {
+      "path": "ports/android/test/AIFixture.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2f8f95df8e7ef0f8ac9d3ab08dddfd139201cc96"
+    },
+    {
+      "path": "ports/android/test/ActorMeshTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "098bae47236fe26021adc03a7745cf5f933afaad"
+    },
+    {
+      "path": "ports/android/test/AgendaFixture.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "06840233371f88f229d0c3ce6e8747c36dc0483a"
+    },
+    {
+      "path": "ports/android/test/AudioFocusRecoveryTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "55a4b340d6f66bc94a55493cd614364b8e0313dd"
+    },
+    {
+      "path": "ports/android/test/AvatarMeshTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "37cb6922fd381fbef62b6b8084e47af66bdf6a77"
+    },
+    {
+      "path": "ports/android/test/AvatarStyleTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ca9cd6e9fa25491e6f7c94efc606318804be0980"
+    },
+    {
+      "path": "ports/android/test/BuildingPlanTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "623781ec2dc20150ca0fb5f4b0a7e03da1308932"
+    },
+    {
+      "path": "ports/android/test/CameraCacheTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5b6aa65c40f1b524b920cacbbbd80f5823018df1"
+    },
+    {
+      "path": "ports/android/test/CareerTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d9ec5dcb153cacb326a6fb664ad0ff5245addce7"
+    },
+    {
+      "path": "ports/android/test/GroundIndexTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4d51b118bf741d5b5779f83072d4d8bc6b1ca1ce"
+    },
+    {
+      "path": "ports/android/test/HomeCarePriorityTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6d307500d232c936cf215c110d8df489391edf4d"
+    },
+    {
+      "path": "ports/android/test/HomeCareTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f307b8eb37d942a6100abbab8c737ada0fb9a1c6"
+    },
+    {
+      "path": "ports/android/test/HomeDecorTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "67a5dc0230c53cef1f00c6c2891cd349a4784f4e"
+    },
+    {
+      "path": "ports/android/test/HomeRoutineTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e2280a642716b1374f96802b3f822c9d4dfc7c2a"
+    },
+    {
+      "path": "ports/android/test/HomeRoutineViewTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b8ecbe0bc6a7f467e024ed992ea24ec2649a42e7"
+    },
+    {
+      "path": "ports/android/test/HomeSuppliesTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0766446070a352eacae4fe08e97eef07028c1cf9"
+    },
+    {
+      "path": "ports/android/test/HouseholdTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "efe6a7cb1c2f626b90e11a481d088385bd4659b7"
+    },
+    {
+      "path": "ports/android/test/IndoorContinuityViewTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5086008c5c5d17fcd3b3571c5a144570171cb75b"
+    },
+    {
+      "path": "ports/android/test/IndoorCrowdAllocationBenchmark.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "85ad37b4118db232c62e902ea8b79e855c58722d"
+    },
+    {
+      "path": "ports/android/test/IndoorCrowdTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bd68c53f7c07d477208a0ae94feac275f013ecc2"
+    },
+    {
+      "path": "ports/android/test/IndoorCrowdTraceTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "90a66ab87a3edd067e4e1bb13ac47f9f13315d42"
+    },
+    {
+      "path": "ports/android/test/IndoorIdleBenchmark.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dc9fb0756d61ff76d0939452bb721b0467afb93f"
+    },
+    {
+      "path": "ports/android/test/IndoorMotionTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cf0fe3990361101ec51aeea8d7042d87404a7186"
+    },
+    {
+      "path": "ports/android/test/IndoorPoseTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "df293e7ddc67af9389fb3931e86e32f4a659d4b4"
+    },
+    {
+      "path": "ports/android/test/IndoorRoutineTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c69e719b1a92e8744a1347c093c529d48e4134f2"
+    },
+    {
+      "path": "ports/android/test/IndoorTransitTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "adcb225c2f3531bfa08b1036b749f7d1cd55ed8c"
+    },
+    {
+      "path": "ports/android/test/InteriorPlanTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "90b12f2d621634a93d3bce5b5ead62e5a6cfd7af"
+    },
+    {
+      "path": "ports/android/test/LifeBackupTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3fd60a507d4522f2d7aed51d2e6a6e25127040ab"
+    },
+    {
+      "path": "ports/android/test/LifePacingTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2652423591dd974f3789d0ee6844f064c4ae33a4"
+    },
+    {
+      "path": "ports/android/test/LifeRestoreTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6e0b9abcde58b440530c0c35cf0e9196c39935e2"
+    },
+    {
+      "path": "ports/android/test/LifeRulesTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b790542885f023e1c280de0482b88a8f318ba2e3"
+    },
+    {
+      "path": "ports/android/test/LocalResidentsTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "baa6d27a3647d678585a0dc2379f408b0f129609"
+    },
+    {
+      "path": "ports/android/test/MeetupAvailabilityTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "89b77d93da8459a469d8bc111c7dd0efd45ee9e5"
+    },
+    {
+      "path": "ports/android/test/MeetupIntervalTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cbd7f6f8d40e932e540cffa4abb94c81b6739a79"
+    },
+    {
+      "path": "ports/android/test/MeetupPlanTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9ba8dd7ef4abe7374f44951c406f99acf1d66ffc"
+    },
+    {
+      "path": "ports/android/test/MobileContactsTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4cf98274d549649786932fdd4201c2bb825efde4"
+    },
+    {
+      "path": "ports/android/test/MusicLibraryTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "29bdb30b5aba3bd8f8dedc876f38fd7da3ea1cea"
+    },
+    {
+      "path": "ports/android/test/NavigationFixture.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3b2060f6eba2e87cf591f96b0f53d57be87410bf"
+    },
+    {
+      "path": "ports/android/test/NeighborhoodMotionTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "db617e67c8b1e634651592b66520e50e6f51cba0"
+    },
+    {
+      "path": "ports/android/test/NeighborhoodWindowTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "692ac59a5214e10f22aac554a7a6902032954da9"
+    },
+    {
+      "path": "ports/android/test/OutdoorPathTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dc4bb5f81f17730671f9d4fee5eeba05f24255d5"
+    },
+    {
+      "path": "ports/android/test/PreparedSceneTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "53d128b416693f72fd97af39ec059ea06cabe42a"
+    },
+    {
+      "path": "ports/android/test/RayIndexTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "820ee826601e5c38121aab66b70be4a3cecb9671"
+    },
+    {
+      "path": "ports/android/test/RenderFailureTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "eec6223532bceed92c08c9259587f46db3416872"
+    },
+    {
+      "path": "ports/android/test/ResidentAgendaTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "35264e343e0859ac18a984e067d4a5d3d422c17e"
+    },
+    {
+      "path": "ports/android/test/ResidentAgendaTextTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "42b2d15fd6565c38cad11ebe615c6c8e4b699a58"
+    },
+    {
+      "path": "ports/android/test/ResidentDialogueTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "175e4581b53bf1377c2c926a075ed5025ae86ad1"
+    },
+    {
+      "path": "ports/android/test/ResidentScheduleBaseline.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9fbdd57b3f5db8d4cabb4f7d9f4b7fbbf9a06e09"
+    },
+    {
+      "path": "ports/android/test/ResidentScheduleBenchmark.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cbb6ae80edb5903ab06419aa012c9ce2e925cf70"
+    },
+    {
+      "path": "ports/android/test/ResidentScheduleCacheTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0efb7502fe1d01be7ad35c6b796cf6ec34bc910b"
+    },
+    {
+      "path": "ports/android/test/ResidentScheduleTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2a75a095fb75c036824c09227b8d59348a0520dc"
+    },
+    {
+      "path": "ports/android/test/RoommateScheduleTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b43fd35f22806f8aa2ebf1936acab3d346ecd810"
+    },
+    {
+      "path": "ports/android/test/SceneCoverageTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b18bd5430c6b66615edf78aa6180c277c2deeaab"
+    },
+    {
+      "path": "ports/android/test/SequencedMusicTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bf0f48cb6f3270f0d603ceb9aa6cbcc778b95926"
+    },
+    {
+      "path": "ports/android/test/VenueAttendanceTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e73a10564d0174da805c851943eb420d12b251e8"
+    },
+    {
+      "path": "ports/android/test/VenueFixture.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f8f734f42a326e1bfec94645d5c6b65140220cee"
+    },
+    {
+      "path": "ports/android/test/VenueRulesTest.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0d4fd4722f9fcef58eab4b027f9507c759e5dd88"
+    },
+    {
+      "path": "ports/android/test/ai_fixture.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "df7fc33d120e003216ad6a47d5706dc695b8cf0a"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/content/Context.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1c062d8f352b16441d92aafb6fd68a9eb88bd25f"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/content/pm/ApplicationInfo.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "43e4f53fa5e508ac19d986757c04b734c31722d8"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/graphics/Canvas.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c2866421a43280fb65ea3751359eb18ab3470126"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/graphics/Paint.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a7ca20541dbe371ee8127dcb48701067d6782bf2"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/os/SystemClock.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "32794db9fbc4d21a3979f2af2468c31298473cab"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/util/Log.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "780413e9029174ea31c8365e669b00a150dff960"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/view/MotionEvent.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "69320dc362005fa62bd66188a2c91505f7c62735"
+    },
+    {
+      "path": "ports/android/test/continuity_stubs/android/view/View.java",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e8603474644d9161c3d882321f22e635755a1207"
+    },
+    {
+      "path": "ports/android/test/emulator_activity_wait.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a80582e1a6da48a9c0c19d974c80f1944f1d49bf"
+    },
+    {
+      "path": "ports/android/test/emulator_ai.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c832d100b967b4c04dfec2cc078f8e2fd766503c"
+    },
+    {
+      "path": "ports/android/test/emulator_ai_agenda.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8cf65a12eba5fcddd1e666382c67b476845a03a2"
+    },
+    {
+      "path": "ports/android/test/emulator_ai_continuity.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "80c67e235b5c805a8869d9fb15686d4e776740b0"
+    },
+    {
+      "path": "ports/android/test/emulator_ai_planning.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6936f5a0a2ad74b2051c993adbf004f9cbc90371"
+    },
+    {
+      "path": "ports/android/test/emulator_ai_venue.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1b363ed060a2944184509d3a83dabf1bd59e4c2d"
+    },
+    {
+      "path": "ports/android/test/emulator_backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "317a6cffeb892ab1253706b44ae3542814abcdac"
+    },
+    {
+      "path": "ports/android/test/emulator_compat.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dfaf1cfd910b08b6b56002ea8b239bbcb7b704cb"
+    },
+    {
+      "path": "ports/android/test/emulator_evidence.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ceeb664ecffe25c0687e08be920e54a24a738390"
+    },
+    {
+      "path": "ports/android/test/emulator_gl_failure.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d24b3491585ff8f321af759515a4d3affa04cccc"
+    },
+    {
+      "path": "ports/android/test/emulator_life.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8da888ed9159f0b613d9534ca145ff4d2bec8fba"
+    },
+    {
+      "path": "ports/android/test/emulator_log.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "68a4bee723576fe94ade2e75efc709b4aec1a918"
+    },
+    {
+      "path": "ports/android/test/emulator_music.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "704ea35551289cdaeb881fd12d801109bb863c7c"
+    },
+    {
+      "path": "ports/android/test/emulator_visual.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "39fbeb0670e448c99f3a8d1c436266b9c834fd74"
+    },
+    {
+      "path": "ports/android/test/fixtures/api30-continuity-pause-logcat.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "78ec39d649c1d9f90475a415bf68942d726d163e"
+    },
+    {
+      "path": "ports/android/test/mesh_footprint_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3ff52c1a42a6bd00d43c1b76568280e85e2863d6"
+    },
+    {
+      "path": "ports/android/test/planning_route_fixture.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a816ca67251c342a94c5995b2f082cd84eeb1be7"
+    },
+    {
+      "path": "ports/android/test/run_indoor_continuity.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d731101fc359311c350a22986c75331f41207b31"
+    },
+    {
+      "path": "ports/android/test/scene_boundary_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4a0761bf4fe16afb7d2b4c6a8ac0726524b45ab2"
+    },
+    {
+      "path": "ports/android/test/scene_mesh_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2c5f5f679fab98aa46a74da497a8a4563306c319"
+    },
+    {
+      "path": "ports/android/test/scene_population_test.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cfc8ec1920a2a57026714d47550795ed3b0ae274"
+    },
+    {
+      "path": "ports/android/test/scene_surface_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a71937881cfaec6ead4a9c9cb79ab20da97456aa"
+    },
+    {
+      "path": "ports/android/test/test_emulator_ai_agenda.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "48b2f6d2d749a41765827c39235c7c7e44824dfe"
+    },
+    {
+      "path": "ports/android/test/test_emulator_ai_continuity.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a6cc9c3c7903f1b86cb897f587280592160e5de1"
+    },
+    {
+      "path": "ports/android/test/test_emulator_ai_venue.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "364eb1b83d8e07d7a0eec1efe33108db17332d6c"
+    },
+    {
+      "path": "ports/android/test/test_emulator_compat.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b2d34ded238e65301b29a7a40eb19454342f1a7a"
+    },
+    {
+      "path": "ports/android/test/test_emulator_log.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4adbea0afe090169ce213fe22400db07018df235"
+    },
+    {
+      "path": "ports/android/test/venue_fixture.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6b33f49d8e3599d1e7c4d9ac1dc1afdf5ed5f2f5"
+    },
+    {
+      "path": "ports/android/test/window_math_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e2aa3f28e435c9aedf568e9d4b10a6cf850fe82e"
+    },
+    {
+      "path": "ports/android/test/world_bridge_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ec57b4465239cd2e46576bb22ec5b174df09af3c"
+    },
+    {
+      "path": "ports/dreamcast/.gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bc2d06732f0b70a2533705b0c602703130454d64"
+    },
+    {
+      "path": "ports/dreamcast/Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4fa94417f3b007e7e90528f5eeb6c5866e40688e"
+    },
+    {
+      "path": "ports/dreamcast/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "da013fbce42212f769d31ffb8db94a6b493e2b63"
+    },
+    {
+      "path": "ports/dreamcast/dc_audio_names.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "45b69e471563c6a60324100233d58701535b45a2"
+    },
+    {
+      "path": "ports/dreamcast/dc_audio_pre.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "18e6e53fa5cb4a0f677a90a1ca6acfec9f15cee1"
+    },
+    {
+      "path": "ports/dreamcast/dc_audio_wrap.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "32d19996a734e6c5cebafa2ec78b8e54c2f91f80"
+    },
+    {
+      "path": "ports/dreamcast/dc_cd.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "00f377d71a2fd5c7d84ac82b3bf305893c4fb069"
+    },
+    {
+      "path": "ports/dreamcast/dc_extra.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cce7f0bc73480f2f413da6e27c2b2078fbc09d48"
+    },
+    {
+      "path": "ports/dreamcast/dc_gpu.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ea3621a4a32d11090f58e900d4232e2c8c9b5d64"
+    },
+    {
+      "path": "ports/dreamcast/dc_pad.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8eaee31282edbbcafd92cee92534fd1a3eb024b9"
+    },
+    {
+      "path": "ports/dreamcast/dc_pad_map.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6e523832cc0de29c3a4676c85672c43a456c81bc"
+    },
+    {
+      "path": "ports/dreamcast/dc_plat.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f117ed95360029689de4de5716f589ca0ba5416f"
+    },
+    {
+      "path": "ports/dreamcast/dc_prof.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "44a10bb1f3184e0b673c236e5a7e8a9c153455ec"
+    },
+    {
+      "path": "ports/dreamcast/dc_psx.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8fc9c489e1a339ea4f649d54b7976a4bd5bf5418"
+    },
+    {
+      "path": "ports/dreamcast/dc_shared_pre.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e0950fc19566ae83e747c51baba3cdef939a4ba1"
+    },
+    {
+      "path": "ports/dreamcast/dc_spu.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8d2031937f69094ac3fbca90bb4a6606f9163971"
+    },
+    {
+      "path": "ports/dreamcast/dc_spu_gauss.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "863d21a9c288d5dda7bd4b512b4cbf72b94cc5ea"
+    },
+    {
+      "path": "ports/dreamcast/dc_vmu.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "95f1ca82133c622a1ee7fbe1b40f5e81001ae5d4"
+    },
+    {
+      "path": "ports/dreamcast/mkdisc.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "183c07ab7013fe5606458a014ea4c5b671411679"
+    },
+    {
+      "path": "ports/dreamcast/ps1_check.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "80582331a34528bfdd8ad93059b2b9a9a832f6a1"
+    },
+    {
+      "path": "ports/dreamcast/psx/hwregs_c.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "77385aaf7a5cae38ae250b3378426c57dea10252"
+    },
+    {
+      "path": "ports/dreamcast/psx/inline_c.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8355a3edb34dc04851f4a754d6eacf3750dc223a"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxapi.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6c19246397b9da980f34b7678475bdc419a241c3"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxcd.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2e256f4347fe2f5579851d2166df753e074f67e0"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxetc.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8dd1dd5d1c7d49b99d4d584534a4cf5569d98c0c"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxgpu.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "52ddba85bfc8a02ddaecf452248a0651eb7f65e6"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxgte.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2200a5578d25b7924bd3857f9c722d95e7ce8cc2"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxpad.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "040b89034042f5e43560933eee5bec55f11b912e"
+    },
+    {
+      "path": "ports/dreamcast/psx/psxspu.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b544952297852195f7f95bfa87dba11e958c1ac3"
+    },
+    {
+      "path": "ports/dreamcast/test/dc_pad_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "05a98da2c78a7e95d3a02179cd0a119702239ebc"
+    },
+    {
+      "path": "ports/dreamcast/test/dcgallery.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "66e798f23a1fd1fa153c87f429bb6bf547bfc792"
+    },
+    {
+      "path": "ports/dreamcast/test/dcopts.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "aeb99409a19980648eab0dc15dddfe0d16142792"
+    },
+    {
+      "path": "ports/dreamcast/test/every50.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9d77cec75862d9bfb53a2c17d9b45826091be2fb"
+    },
+    {
+      "path": "ports/dreamcast/test/gen8_places.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6e049aa1759384e929f22f4749818d79d1774949"
+    },
+    {
+      "path": "ports/dreamcast/test/home_dc.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2d1f6bfafe418e08af9856986951621d2f12a9ae"
+    },
+    {
+      "path": "ports/dreamcast/test/newlife.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4e03e86304144687bf598c730513efb0e04f2e7f"
+    },
+    {
+      "path": "ports/dreamcast/test/plan7_places.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e1902deaa5eebb44b7320763330c3ce240d02db8"
+    },
+    {
+      "path": "ports/dreamcast/test/profsym.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c08600319495c515c1f6a565de61470a80425fde"
+    },
+    {
+      "path": "ports/dreamcast/test/roadaudit.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "5eb97045222996cb38271fa79eda881322f9aeef"
+    },
+    {
+      "path": "ports/dreamcast/test/roadaudit_seeds.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "6452d8be3dd2acea9d1349079ecb386099fe590a"
+    },
+    {
+      "path": "ports/dreamcast/test/roadaudit_seeds_svd.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "e51b546d11907a69ba06d9d2d3f52be278edbfd7"
+    },
+    {
+      "path": "ports/dreamcast/test/vmuls.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9b409c597d4fe0ccee13d47d2b73e8a354f81aaf"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/build_binutils.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "0664290bb28669d9fcca9d4b149a1b32a548b098"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/build_flex.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "3b690f12b11af04146aa6531ace0ece53df5abb2"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/build_gcc.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "c6648ec846a285a244b45667947434ecb8861182"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/build_newlib.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "86d4238d2633eaa3424a80fbffb41704615f5cfd"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/environ.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "af2962636c7e4cf784821894087aad7f41c1d200"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/prep_gcc.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "6dff8b2f3989a0b6b185ef4d10d26df21e3d0d17"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/prep_newlib.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "e6bf97cacb2cd11de48836d70eaa9d97f4626872"
+    },
+    {
+      "path": "ports/dreamcast/toolchain/restore.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "1760a2880a1c380a519616967bcbb384000f948e"
+    },
+    {
+      "path": "ports/dsi/Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "addb1c240c5a1f88618572932f8e576a432bb8db"
+    },
+    {
+      "path": "ports/dsi/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "381ada869046df243f929330d60d2b89a3e7c81b"
+    },
+    {
+      "path": "ports/dsi/source/ds_action_spots.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8baace3d445d061c4ba693d404c97afcd86dcf28"
+    },
+    {
+      "path": "ports/dsi/source/ds_agames.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "77481e786f1d630a13dd773f672e5c7ec46d767a"
+    },
+    {
+      "path": "ports/dsi/source/ds_arc_i.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7ee538008ee4798c319a43767d2123ce1dc2ef1d"
+    },
+    {
+      "path": "ports/dsi/source/ds_cit_routine.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b8b415abf2e2e8c9901046485b494e7e88959aa8"
+    },
+    {
+      "path": "ports/dsi/source/ds_city_budget.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "397d016fc1a4603c8a78e0ebd45690f5a202acd5"
+    },
+    {
+      "path": "ports/dsi/source/ds_confirm.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f6cf8e3e4ccb6ac834fcc22da6718c3065b3b27b"
+    },
+    {
+      "path": "ports/dsi/source/ds_contacts.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8707a286534cb07313b5a9bc1b52381b9b401f22"
+    },
+    {
+      "path": "ports/dsi/source/ds_fight.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "656673e5f401731144c1eb121ea26a8e64fe8433"
+    },
+    {
+      "path": "ports/dsi/source/ds_fight_logic.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8263666d26cb74bed3abfb49eb611a351d4f087a"
+    },
+    {
+      "path": "ports/dsi/source/ds_fonts.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a3fc982252a0b20b5dce447c02ed4910858b19ef"
+    },
+    {
+      "path": "ports/dsi/source/ds_games.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c44cb81589a2c7582dec31c2acc738f3b1c24742"
+    },
+    {
+      "path": "ports/dsi/source/ds_gegg.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ce1c8fac9a2db103f29dbdfc3cc7b0082d2dff90"
+    },
+    {
+      "path": "ports/dsi/source/ds_gfirst.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3c9b3df35d797b68fda7aef748bf8fa46b5e4327"
+    },
+    {
+      "path": "ports/dsi/source/ds_hair.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5cba743364420c2b8ffbeb42fda0d397bb59d80b"
+    },
+    {
+      "path": "ports/dsi/source/ds_items.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "766ca711f1b4ef7835782c41edb5bc03c93cc4b7"
+    },
+    {
+      "path": "ports/dsi/source/ds_lot_shell.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "461f46a6de1ed2e37f9e4766be1fee58140c947f"
+    },
+    {
+      "path": "ports/dsi/source/ds_mapview.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9bee350e024170bcc3ceab6e9f8d0a94469fb3d4"
+    },
+    {
+      "path": "ports/dsi/source/ds_render_geom.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9e39865996eebeb6644af531973957cece5151fe"
+    },
+    {
+      "path": "ports/dsi/source/ds_tex.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "769a914f3d781b7742c190a3fba07dcbfcc3f57c"
+    },
+    {
+      "path": "ports/dsi/source/ds_town7.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "eee7d8fc7cada1dcbe8db6816e448fc64aa68938"
+    },
+    {
+      "path": "ports/dsi/source/ds_trfx.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "401c03175154a426f0bcbdaffc1a532c7b28bf58"
+    },
+    {
+      "path": "ports/dsi/source/ds_trgame.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c583f6ecb328c8ebaf2411cf1691796bd0e6f4ed"
+    },
+    {
+      "path": "ports/dsi/source/ds_trui.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6fde0e8adec0398bfa825cc74cd2b506481495e4"
+    },
+    {
+      "path": "ports/dsi/source/ds_venue_plan.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9438e85e1af9b02fd7bdbdb10043a678412eace1"
+    },
+    {
+      "path": "ports/dsi/source/logo_rects.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "73f56a1640de6797b5d0ff199a58d244738687fb"
+    },
+    {
+      "path": "ports/dsi/source/main.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "13e8135269f076e661e37129ec07071a4a932c4f"
+    },
+    {
+      "path": "ports/dsi/test/ds_action_spots_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a3c1532f39e1b6b9a486ac53b05d6075457bb54a"
+    },
+    {
+      "path": "ports/dsi/test/ds_cit_routine_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ee45e3d4c341ded7f885b478ff7927a0db3b06c4"
+    },
+    {
+      "path": "ports/dsi/test/ds_city_budget_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fa12e0fe3d782a3c9e0b537b13b0314402ea6ff1"
+    },
+    {
+      "path": "ports/dsi/test/ds_confirm_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dfc842604095e87ed9d12470eb4185701640abab"
+    },
+    {
+      "path": "ports/dsi/test/ds_contacts_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0af99742458b344dcd2dc2458a1acdec97e4c99c"
+    },
+    {
+      "path": "ports/dsi/test/ds_cutaway_fixture.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "25fbec70c7cb3f544ddfd0f999b70609659223a7"
+    },
+    {
+      "path": "ports/dsi/test/ds_cutaway_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "186afb33d4c0f7af7c020eead3ac10e976d86316"
+    },
+    {
+      "path": "ports/dsi/test/ds_cutaway_test.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "283322255aa5bf02dd59aa74071a90af6a17e64c"
+    },
+    {
+      "path": "ports/dsi/test/ds_delete_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7693b64a06ea08c865938bc0dfd85f5f3360e460"
+    },
+    {
+      "path": "ports/dsi/test/ds_flow.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cc26a124869e84267458f10dafb9b2cce3cb6bea"
+    },
+    {
+      "path": "ports/dsi/test/ds_homes_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0fde7ef21559f7caef6f67a10f4da24a4ccc5096"
+    },
+    {
+      "path": "ports/dsi/test/ds_island_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cd7158b28713b4eaf2fa84318d1dabd5938d04fb"
+    },
+    {
+      "path": "ports/dsi/test/ds_items_test.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f8797d87409c20711b46d38434ad36039396753c"
+    },
+    {
+      "path": "ports/dsi/test/ds_lot_shell_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4ac29add6ab9db1dafa700aa00a12fabdb2d8ecf"
+    },
+    {
+      "path": "ports/dsi/test/ds_mapview_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f5fac815467ee3700cf910cc41bb7aaaf24fb7e4"
+    },
+    {
+      "path": "ports/dsi/test/ds_music.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "d0ce2cb3aa6831a3e250136f4f78032e40b292da"
+    },
+    {
+      "path": "ports/dsi/test/ds_music_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4dd4b4edc29d3d67d52697db74f70ba6d752eb49"
+    },
+    {
+      "path": "ports/dsi/test/ds_oldsave.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "885a02d38cb1e84c5a8ed3aaf3e54fcafe430ec7"
+    },
+    {
+      "path": "ports/dsi/test/ds_outing_approach_test.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5ec15ee6c4ded5128c41ddd4c44a1ab3d7d97831"
+    },
+    {
+      "path": "ports/dsi/test/ds_outing_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4ab3a01328c4bea1801a7ff420a2c0252d36c181"
+    },
+    {
+      "path": "ports/dsi/test/ds_pers.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ae7e8b1f32105d8f37aceffe5ecada067c39deed"
+    },
+    {
+      "path": "ports/dsi/test/ds_pool_deck_test.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c3e7a8c333c308f37fd6fdc28822028c7642a94f"
+    },
+    {
+      "path": "ports/dsi/test/ds_render_geom_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "48df63ef78cc4a43f847596686bcbeb22fd3f314"
+    },
+    {
+      "path": "ports/dsi/test/ds_roof_stair_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3410797e148bea670b705403ec6c66b83a4e583b"
+    },
+    {
+      "path": "ports/dsi/test/ds_sim_cache_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c20799d16a98fe0ce20c45fa4d32c3e76816076a"
+    },
+    {
+      "path": "ports/dsi/test/ds_sim_cache_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "eb8c70e8faa986d2ac5ec94eb43a58fab38d8fba"
+    },
+    {
+      "path": "ports/dsi/test/ds_skate_controls.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "26756f16c50ead77fd5c1208e70a287768bafe32"
+    },
+    {
+      "path": "ports/dsi/test/ds_skate_controls_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3bc4043cfe7c19f9faf1ff1bea4519fad45316da"
+    },
+    {
+      "path": "ports/dsi/test/ds_skate_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "85610c7015781317420f04e04516ad4986084a0a"
+    },
+    {
+      "path": "ports/dsi/test/ds_temporal_flicker.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1368308010d0703309b982a89455110de2fcded3"
+    },
+    {
+      "path": "ports/dsi/test/ds_town.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "810eb768acca0e7bf50a3163dd71bf4886bc904b"
+    },
+    {
+      "path": "ports/dsi/test/ds_town7_audit.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4c023a1076c978afcd95d03885cd846dc0f4f2bb"
+    },
+    {
+      "path": "ports/dsi/test/ds_traffic.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c389f8836ddb8c4f2970ee5e34fccd758669df03"
+    },
+    {
+      "path": "ports/dsi/test/ds_traits_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "33dd459a031266e753da61bfa4d21323c8e9ff14"
+    },
+    {
+      "path": "ports/dsi/test/ds_traits_test.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "cb65d2226410f615b88f39fbe0168c2fed0268b1"
+    },
+    {
+      "path": "ports/dsi/test/ds_visual_atlas.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ef4000f7732cbf32446a3a951b0e656b0ef52d98"
+    },
+    {
+      "path": "ports/dsi/wip/ui_block.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dc50acde9c3479449a60703bcd61c9c3086f9d87"
+    },
+    {
+      "path": "ports/dsi/wip/ui_bottom.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8cf41b5208534fcf93e8f6de72f2768f444d1fc4"
+    },
+    {
+      "path": "ports/dsi/wip/ui_top.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6e25f237d54db49c5c437f927102068be5ae1faf"
+    },
+    {
+      "path": "ports/dsi/wip/ui_update.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "65a3c664f536e84e170fc94ef5ad57f8fd7ec57f"
+    },
+    {
+      "path": "ports/host/Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e9015c72fe70094ed05d4cc27de5211f79164d23"
+    },
+    {
+      "path": "ports/host/gencmp/gendump.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9250f58bb0ce9c43c6efbd4c6cd5847119e1b375"
+    },
+    {
+      "path": "ports/host/hostmain.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5e09fdd1c4878d734df62e481dbdb9b867178983"
+    },
+    {
+      "path": "ports/host/lotsim/Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5f81c1507f0a9a1cdcff73f885179a5c3617bc9e"
+    },
+    {
+      "path": "ports/host/lotsim/lotsim.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1680feeac0c605487e2e541652a652d2895aedb1"
+    },
+    {
+      "path": "ports/host/lotsim/mkitems.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "190ffac5f373763cb88821052a81cfda0484745d"
+    },
+    {
+      "path": "ports/host/lotsim/prelude.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e0eb361f9ea1e44a5a2645ffd671dcab8ee0e072"
+    },
+    {
+      "path": "ports/host/lotsim/rooms.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "442e5125ae9e13cd6fc34a60fc1ee08af931eab7"
+    },
+    {
+      "path": "ports/host/shim/inline_c.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f70f09beec2219624baeca92e2cd7deaa104fb4"
+    },
+    {
+      "path": "ports/host/shim/psxapi.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f70f09beec2219624baeca92e2cd7deaa104fb4"
+    },
+    {
+      "path": "ports/host/shim/psxetc.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f70f09beec2219624baeca92e2cd7deaa104fb4"
+    },
+    {
+      "path": "ports/host/shim/psxgpu.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f70f09beec2219624baeca92e2cd7deaa104fb4"
+    },
+    {
+      "path": "ports/host/shim/psxgte.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b77cd1c0cd83655f87d20624f1e4b438d56ab54e"
+    },
+    {
+      "path": "ports/host/shim/psxpad.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f70f09beec2219624baeca92e2cd7deaa104fb4"
+    },
+    {
+      "path": "ports/host/townmap/Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5ac85ceb371ef93d2ed41ea3f38ccb47e8a89cff"
+    },
+    {
+      "path": "ports/host/townmap/mkpics.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "823be9ce52f966057cd3ac6f242dc346b48feff1"
+    },
+    {
+      "path": "ports/host/townmap/townmap.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d225aa1404ff06dc072c192416b61600e67df640"
+    },
+    {
+      "path": "ports/host/traffic/.gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "968b385d3b16e98361359af2bd820f2d2d439fab"
+    },
+    {
+      "path": "ports/host/traffic/Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "37e51bc4ed06738b65ab706147a8874a938f5ad1"
+    },
+    {
+      "path": "ports/host/traffic/trafsim.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2ce43a9b420aeff94a2e1ae16b1a42a74cc776c8"
+    },
+    {
+      "path": "ports/host/traffic/weak.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "99fd5934cce61447ca4b3c57521060910a546347"
+    },
+    {
+      "path": "release/BORE2-base.chd",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "21bb59fe0c7a18b383cbc9cd8fc89be01fa854ad"
+    },
+    {
+      "path": "release/BORE2-full.chd",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "76a46cc7aaa67f4ef932da1288bc05166becee40"
+    },
+    {
+      "path": "release/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "626f7a5419b37fa3890cde631a01e0a1eef6be02"
+    },
+    {
+      "path": "release/packs.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "62867d9697d7de85a5907ab94a1ab27c9a73f11f"
+    },
+    {
+      "path": "release/packs/BORE2-ARCADE.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1b0b3ed6db7d3b036edcac44928374e68db7f4db"
+    },
+    {
+      "path": "release/packs/BORE2-DJ.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "98610848786c401d961b396eea0e1fa7d239cb18"
+    },
+    {
+      "path": "release/packs/BORE2-DOG.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "25c04ab8f1f5773868705e846943ba2e1d9bb76b"
+    },
+    {
+      "path": "release/packs/BORE2-FARM.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "97344031e67607d293516e12ee4a5691cf3efd24"
+    },
+    {
+      "path": "release/packs/BORE2-GOTCHI.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "48ea7fb33394f21195bd16c1a11f941e26ca3978"
+    },
+    {
+      "path": "release/packs/BORE2-KINGDOM.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b85db47f6586e9c20e0fa12f3dcba854e82ab059"
+    },
+    {
+      "path": "release/packs/BORE2-PARADISE.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d1a28bdd890ef668923ae5444e293dcc8761d549"
+    },
+    {
+      "path": "release/packs/BORE2-PARTY.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0587423074c1a9b5950fc6fb59957537d3f39c4f"
+    },
+    {
+      "path": "release/packs/BORE2-PRISON.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "67674e58b41b072a152fd39619ca49e604c253b6"
+    },
+    {
+      "path": "release/packs/BORE2-SKYSEA.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "98878ad848ccfe52aa810c0e7ada79b0762b3fb8"
+    },
+    {
+      "path": "release/packs/BORE2-SPACE.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1a582f10711ead8c014df7f82e0d0059aa79d4fa"
+    },
+    {
+      "path": "release/packs/BORE2-SUPER.ppf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f5d2924518831579ba3a2cf0a9b2a53c44fae541"
+    },
+    {
+      "path": "src/ag_new1.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a1d082bda4c9afa9e5d3953b044ae0ce7c525ef6"
+    },
+    {
+      "path": "src/ag_new2.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f525ff74c0f520cfc0c22a6419d8db195c7f3738"
+    },
+    {
+      "path": "src/ag_old.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4d07e23d3b3db8fcf3ea515467f7dea2a994ec88"
+    },
+    {
+      "path": "src/arc2.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "887dca2ed57ce5cc2c1c0168356d4a9de0711cc9"
+    },
+    {
+      "path": "src/arc_core.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ad2db6a74d6d5b7aeb9a31309df29f985de9ac3e"
+    },
+    {
+      "path": "src/arc_i.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b24d548036ce831e47f2e7411dac5a0b362a0438"
+    },
+    {
+      "path": "src/arcade.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "90c24b44fee0a7f90cd6da539e5990487fea2205"
+    },
+    {
+      "path": "src/arcade.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8d66806dcbcf3e846ee3a560cc3aec10a53ee819"
+    },
+    {
+      "path": "src/arcade_res.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b361346207171276a641a04109a2eeb94464137b"
+    },
+    {
+      "path": "src/arrival_plan.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b47227af247a9ac395046eb1f0e40a4d6345053e"
+    },
+    {
+      "path": "src/atlas.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5fc8feeca028d5b44029ac5c5be5d6926adbbcff"
+    },
+    {
+      "path": "src/atlas.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ee4cf880ce8a6d11de3331ec3458b2e20097f3bd"
+    },
+    {
+      "path": "src/audio.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c5f103ef92c771287b045eb6ec9b659712944ffb"
+    },
+    {
+      "path": "src/audio.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "86c56376055d6d5a671ee652a63218e49256b2c7"
+    },
+    {
+      "path": "src/audio_slice.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "164bb6d8f276b8186748a48f1336c3cbb469fe43"
+    },
+    {
+      "path": "src/band.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4df3cf5efea26558db496b0e39244c89aee14267"
+    },
+    {
+      "path": "src/band.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "29d5a1d2be6fa436f989e9ab8f264a564013a0d1"
+    },
+    {
+      "path": "src/band_roles.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "649ec5f43bb93e607ec91a98806e69ae1be83051"
+    },
+    {
+      "path": "src/bigmap.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "102b141b6576e0aa585228f49b1c54da8148cc05"
+    },
+    {
+      "path": "src/bigmap.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "040789ea2f29c142caf45f841c12b7d81a3b5b7d"
+    },
+    {
+      "path": "src/camera_lens.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8316c03feed92c32dbff45cf579c07aa147bb768"
+    },
+    {
+      "path": "src/cas_pick.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "44b55292ffc3642556d2494137e612a0006c3f81"
+    },
+    {
+      "path": "src/citizens.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ee7ff5fa996ffc96ff37684e6502946d2b15ae51"
+    },
+    {
+      "path": "src/citizens.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d793019bdf2a2fa1418103c4292319b1fdfe6464"
+    },
+    {
+      "path": "src/clock_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c111abc1102e078c55ed96e8967f532746a3cb94"
+    },
+    {
+      "path": "src/common.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "282e1218621251c50db3021a8be412850eb43b80"
+    },
+    {
+      "path": "src/create_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a8d0d4b15c0f3fe520c24fdb0345eff71749bd89"
+    },
+    {
+      "path": "src/crowd.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a20cce2b0d388bef9d651e6c564f1ddd19b77578"
+    },
+    {
+      "path": "src/crowd.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2cde299b53a4ea785c268cb741deae2165702160"
+    },
+    {
+      "path": "src/cutscene.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "586e6a94012c569ced15f194b5730714451720bd"
+    },
+    {
+      "path": "src/decorart.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "06fd30d6094ca6541f7192c38b83bab6d43ceb7d"
+    },
+    {
+      "path": "src/dj_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "770312daa87c13ae334b5f3d6f44324f37d3e47d"
+    },
+    {
+      "path": "src/dog.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d427a17f3d9d16522632ce6d366e1aef318f8d1c"
+    },
+    {
+      "path": "src/dog.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4e7dafb9f434244fea3234687cd5bd998eac890d"
+    },
+    {
+      "path": "src/dog_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "949582f47fce00ea169720a4cfc624bfeb0d84ac"
+    },
+    {
+      "path": "src/face_more.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "04d07ceb51b18af9d25ded47a645f0a21cbee838"
+    },
+    {
+      "path": "src/far.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6217824f992a747a791ddb07e34d00606d154004"
+    },
+    {
+      "path": "src/far.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9289b361cc1c7c79ac1c546d2e52757fa94cb0c2"
+    },
+    {
+      "path": "src/far_land_cache.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2254fe5b9af8c0b77f056d8bae5e9d723052cf2c"
+    },
+    {
+      "path": "src/farm_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "67b6b75d5ebe279662bd3ed9b7307198cea83e07"
+    },
+    {
+      "path": "src/fight.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6d7176b30269e647cdf0126fe16d72ab013d1223"
+    },
+    {
+      "path": "src/fight.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8819f9191d799ac6db8dc57e1a921f5e173a971e"
+    },
+    {
+      "path": "src/film_cast.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2bb02919063a38cb47be70aa6bd9ad2e77b92720"
+    },
+    {
+      "path": "src/film_mix.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7d493fe033c3ffcbeb22a65c46d7408abf432cd1"
+    },
+    {
+      "path": "src/film_story.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "56d4b8b181d09003d9dd4500aa25f46285bd754b"
+    },
+    {
+      "path": "src/film_toon.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "49ac3f7d5744cc217f48a705ede06e70c2611699"
+    },
+    {
+      "path": "src/fmt.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "48e0a6353a8a55dfe09157c8905dd72cab8b6882"
+    },
+    {
+      "path": "src/font.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "35a278e8f48309370bfe400bcd918ad89ea2653c"
+    },
+    {
+      "path": "src/font.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "20f29b1b45aa3f2e1e2b675d24dc6225e7786cd3"
+    },
+    {
+      "path": "src/fonttex.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ec01a8db2ffc4bc0a349ab053329e63f3ad973ad"
+    },
+    {
+      "path": "src/fonttex_ui.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "59a66c96cfbc6bd97fd9b35ad8f52fe2c4d4c634"
+    },
+    {
+      "path": "src/frame_render_policy.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "75db55b385dd74dbf36b10bd6d61cc1311843087"
+    },
+    {
+      "path": "src/gfx.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c284c1ce9125bebe176a00ee1c72935bc6b0d7cb"
+    },
+    {
+      "path": "src/gfx.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fe6c8265038dee915de0a59b98ab125e4911d2e4"
+    },
+    {
+      "path": "src/gfx_fast.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0f6d1a4814c803b507416a5b7be7c615245ced7b"
+    },
+    {
+      "path": "src/ghost.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "31f0686910f23c0b05bd0e3f58bb73f3ef5cca5c"
+    },
+    {
+      "path": "src/ghost.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "63c26252591008483b891c5b54bd5a94d05f1350"
+    },
+    {
+      "path": "src/gotchi.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "52a6d7d90ca2e4e0e0a4851e14cabefbdb7762bd"
+    },
+    {
+      "path": "src/gotchi.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e08462bf5c222cf2f9b295c43d9652425bae9be2"
+    },
+    {
+      "path": "src/gotchi_act.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c28dbf3bce89301499741fd4762cd8d344387d9f"
+    },
+    {
+      "path": "src/gotchi_act.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "16ca12727675bacd87603098d9e450190eb6863b"
+    },
+    {
+      "path": "src/gotchi_first.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "11f92adeeb77d321dfd2db707604c5e1a0b934c8"
+    },
+    {
+      "path": "src/gotchi_first_art.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "29bda81e6e4b25173749b80e560530fa8640bf88"
+    },
+    {
+      "path": "src/gotchi_first_ui.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f1d9ba21e9adb3f8f2cf96b3dbc1700df72fbac1"
+    },
+    {
+      "path": "src/gotchi_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "953b3651ca6e76853386fdb55cd91817695d1d20"
+    },
+    {
+      "path": "src/ground_patch.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "57f96dfc20bd920f69dd28f98793890edf419c4a"
+    },
+    {
+      "path": "src/hairmesh.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5c171054d35d1fafb8b9d7d7a47ba724a3470c15"
+    },
+    {
+      "path": "src/heist_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "34def56fbf2d0ae9b94f65255a401d6e5041d6e4"
+    },
+    {
+      "path": "src/home.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "54fc6c6be799d971a3e0eecc736fca58ca886289"
+    },
+    {
+      "path": "src/home.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5a46ceeed02c6223921a23e16a2fc1ce34cca9b8"
+    },
+    {
+      "path": "src/homeart.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7e1f567bafdaf8eefe295d1872ea08e885e3781f"
+    },
+    {
+      "path": "src/house_footprint.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4276c6f2fecdb70cc39868db8c988668911d9c83"
+    },
+    {
+      "path": "src/house_lod.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "088f5e17e9ca6544cda565fdd23442e8ba5520e5"
+    },
+    {
+      "path": "src/house_shape.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d7c4bd81f953bbc725209feee021fb57d540bb89"
+    },
+    {
+      "path": "src/island.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8a2eecb6b3a6e5d38c04f5686eee8e6e9d56432a"
+    },
+    {
+      "path": "src/island.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ad259fc591ec53b998a559c2b64b11bb447fc165"
+    },
+    {
+      "path": "src/items.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d3f8b3b7ff985d7307c04dbce540b0816455a069"
+    },
+    {
+      "path": "src/items.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a3889f778b809231bb10fc1b663ddf1f2d3ed24b"
+    },
+    {
+      "path": "src/items_band.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fee4560301ab241a21805ae180b67cc9e6cf815e"
+    },
+    {
+      "path": "src/items_bed.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4a3c2ee41f48da3d9ec83220413a9fa86d872ee0"
+    },
+    {
+      "path": "src/items_data.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1ab9383774950509a78d5ae6c994a03b2d78f3a8"
+    },
+    {
+      "path": "src/items_dc.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "828c9d6d087199338a7d94d9685df5607a4b611d"
+    },
+    {
+      "path": "src/items_farm.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ca153e7fd163b0ca2ca45f412fbf4840f80124e9"
+    },
+    {
+      "path": "src/items_gotchi.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b2bdd32d406a02a63d3ede4bbe7837869e0335f3"
+    },
+    {
+      "path": "src/items_hedge.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4561566b8dea809a5f919315a5776e8b874e8a67"
+    },
+    {
+      "path": "src/items_home.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f7d0f1a9090d1d4b833ba9b24fa4810ec7584e3b"
+    },
+    {
+      "path": "src/items_more.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "88bf1f865ac890a205fe65d7c2f3f421fdf49ead"
+    },
+    {
+      "path": "src/items_party.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f86e30f202e08bf5208c25aec541599076827d81"
+    },
+    {
+      "path": "src/items_space.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6d5b54f4bf59c8c151e48b252c5f52f13edb3ed4"
+    },
+    {
+      "path": "src/landscape.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0fbfa25c1af1502cf4b28c2bc1c51afad978c203"
+    },
+    {
+      "path": "src/living_calendar.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ae18413d850e1c2d17f8101d6704170db92f7aed"
+    },
+    {
+      "path": "src/logo_rects.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "73f56a1640de6797b5d0ff199a58d244738687fb"
+    },
+    {
+      "path": "src/look.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "70b6116480c93a2b04f489dedbeee5bf6f90ec7f"
+    },
+    {
+      "path": "src/look.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "17db0d0d3256fadb4defd7f690010b25e9c4e1d8"
+    },
+    {
+      "path": "src/look_enum.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c5d3d5e3867e17e4ee08b0841175292b4fc7062c"
+    },
+    {
+      "path": "src/look_port.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1b87ac6b21f7953f6140ac7a17d5de4694247cd9"
+    },
+    {
+      "path": "src/lot_audit.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d4a9e5823296b35cee97f14049529a95b06f85ab"
+    },
+    {
+      "path": "src/lot_footprints.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8c7aa8b0f500eac97b789f53f3b9bfb553541d64"
+    },
+    {
+      "path": "src/lots.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9b4e855ee0eed36e3eca7dbc51185a5e8d8c5cfa"
+    },
+    {
+      "path": "src/lots7.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "80e782b53dafa0721b80231aa93b95a60656ad45"
+    },
+    {
+      "path": "src/main.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d99d900964d480de849f87f5032ac01b1fdc0fda"
+    },
+    {
+      "path": "src/mcard.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "378e7b55236c129d88867c93fd7bcf963d363f79"
+    },
+    {
+      "path": "src/mcard.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "84f1b3935efde645db6a81835ed16102dbea9fca"
+    },
+    {
+      "path": "src/mem8.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2d349a27d024d0119f659164d8c65ee61c57c665"
+    },
+    {
+      "path": "src/mem8.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7b1e38c3c7ee0dbb9fca40966a838fb3e2fddd14"
+    },
+    {
+      "path": "src/music_library.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3246477a894e2d306d1c3391d7c8fbd1e7997cd7"
+    },
+    {
+      "path": "src/native_life.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "14be06f0247dd22f4acd8586b59158b7fe45aed6"
+    },
+    {
+      "path": "src/nature.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "36b1a39e8c4ef270e46e8a6bdc549eb803a329aa"
+    },
+    {
+      "path": "src/nature.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d4acd23b9ebc2cdb465c6d617bed84a4fd625e7f"
+    },
+    {
+      "path": "src/neighborhood_life.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6473934b9f0e45f7172e9acd1926f2cf920d84cd"
+    },
+    {
+      "path": "src/outing_links.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "118495b7c0584effc1dd2beb12f1ca257426185d"
+    },
+    {
+      "path": "src/outings.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1d7c85004a4874b8b176178643c3ea3e0bd8f097"
+    },
+    {
+      "path": "src/ovl.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a0cfc0d22f5b03083f289f856b8cefa7f3ec4f7a"
+    },
+    {
+      "path": "src/ovl.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "85d83712cdefa310f3b90f59c0db36a9d9cbe9cf"
+    },
+    {
+      "path": "src/pack_card_status.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ee35a4074e39428c3aaf2b10687221a59a80ac71"
+    },
+    {
+      "path": "src/pack_dog_progress.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3f3463ce51fabcda93b38b0a503742f246bebd1f"
+    },
+    {
+      "path": "src/pack_master.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f05e2eaa9618f1138a2a4b9a6eec501e3a4f323f"
+    },
+    {
+      "path": "src/pack_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "841a2239ad3b0d33292c528e6f7fb1374b246c60"
+    },
+    {
+      "path": "src/pad.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a669e7c9d7b9b0964b1566a1987cccd302a19488"
+    },
+    {
+      "path": "src/pad.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "33cf23b5d4a3758a8fb76c8f1b509414d073348b"
+    },
+    {
+      "path": "src/paradise_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4051890983b68c2345e69068b8aae21814b8bde4"
+    },
+    {
+      "path": "src/parcel_plan.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bfc44c17c3adcb62662ac4b2aaa164f78d4ba3b2"
+    },
+    {
+      "path": "src/park_plan.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "40f97bf0481d050cd8e0f8aaacd83fd465aaa1e0"
+    },
+    {
+      "path": "src/party_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "647211a671e6e0e0f6a98b55a8c16f0302041341"
+    },
+    {
+      "path": "src/persona.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cda7900e27be9bc86f923d99b3c9d712e008809a"
+    },
+    {
+      "path": "src/persona.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "727c9b67b4ad11b2a6972cd99632487d71592b5a"
+    },
+    {
+      "path": "src/places.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "680bb55f19d0be12f61c76d8799af419976fa882"
+    },
+    {
+      "path": "src/places.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fed52b06e2d7d60a33961175ed1d46fd8264826a"
+    },
+    {
+      "path": "src/platform/compat_math.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c3873c00e7598afef24aac09ebda93ef3a9ed474"
+    },
+    {
+      "path": "src/platform/compat_math.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "14eb2982a298e6c1decad06165e7f4f7a4ff9d3b"
+    },
+    {
+      "path": "src/platform/compat_sin.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e83b019aedf2af1b77b3359527a0e4ae2d068167"
+    },
+    {
+      "path": "src/pop.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "46e6c9a8742eb3b65532052dd72edf5e322e9f8d"
+    },
+    {
+      "path": "src/pop.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "868ff2ddfde8b3efb8298d53f89ed0f59731df1d"
+    },
+    {
+      "path": "src/prison_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fa4237e40504ec188d7763b1c433c927a2627280"
+    },
+    {
+      "path": "src/realm.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5ff995e7ddebf7286b495577d79dcfa2b8e6c61b"
+    },
+    {
+      "path": "src/realm.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2c538052472deb0c0a7d9e114b3ea9514093f110"
+    },
+    {
+      "path": "src/realm/kingdom.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "41ce9f34ab5c066a2cca75b1bb085d2547ae1de7"
+    },
+    {
+      "path": "src/realm/kinghand.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "249baa64a8482ea1598ccf00322123273a2d5d4e"
+    },
+    {
+      "path": "src/realm/kinghold.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8e19a14661c3adc3017dce8deccaf41bfa72faba"
+    },
+    {
+      "path": "src/realm/kinglog.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "19e850f029237f6594b312671e33dc7bef7977b1"
+    },
+    {
+      "path": "src/realm/kingsim.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f88427034f34e44bfd1e994be0e777333165d549"
+    },
+    {
+      "path": "src/realm_res.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dcd950bf520feb616f9b8a32635ef3e5097fc231"
+    },
+    {
+      "path": "src/render_cache_compact.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "826a6fbdc479dd7179c13604edc061826b310cc7"
+    },
+    {
+      "path": "src/road_index.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "997608c3aca776b4072ce8d71fcf4a59cc4feb80"
+    },
+    {
+      "path": "src/roof_height_cache.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "14b488eca72ebf857fd59740cb9d2e29ddedabc3"
+    },
+    {
+      "path": "src/roof_profile.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "05173c458cd9d0dac370dacf1f037d651d79a8bc"
+    },
+    {
+      "path": "src/save.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "445b8ab048df21e1f436d5e6eb20e66ab82cac4a"
+    },
+    {
+      "path": "src/save.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3cf8210bf0fc68ceb0580f587a9c35bbd4062aba"
+    },
+    {
+      "path": "src/scene_music.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "04c44177699a884335bbf07a40e10743910a0630"
+    },
+    {
+      "path": "src/seqdec.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cb0f24dc9c5363dbb14c22aa808d3c738552cea5"
+    },
+    {
+      "path": "src/settlement_index.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ab0ea925000831c7f80ff6415ad8baac1f42bd76"
+    },
+    {
+      "path": "src/sim.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6e127f669f9f0cbf674e90fc8a9b35ef6df284e9"
+    },
+    {
+      "path": "src/sim.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ab7d9bdcec56ee4f217bfc5b8f829f60f0c8c8a4"
+    },
+    {
+      "path": "src/simart.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dcb089a19271cde72faabb3f2ee70cd9c37a1a71"
+    },
+    {
+      "path": "src/skate.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cd723b20e3553a60b51703ca8986e4016994a766"
+    },
+    {
+      "path": "src/skate.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8b7ee44775d3a0cb7484f510fb65a606c6fdfa1b"
+    },
+    {
+      "path": "src/skate_camera.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2ac96b961973c1edf0827aa7e0c1fb11c4a8e84b"
+    },
+    {
+      "path": "src/skateart.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "69f3ffdfe3b4d5cd7e89c5eccd0ad8ea2009ceca"
+    },
+    {
+      "path": "src/skysea_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "db1041005cb219213143a29f0e1bbab46d5fb99e"
+    },
+    {
+      "path": "src/social_activity.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6c83b29228e667f442659e161a715dc37886a2b6"
+    },
+    {
+      "path": "src/space_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d17f4b0317375d792a789da9191b0cf9d4ec845a"
+    },
+    {
+      "path": "src/story.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1d2d3b7e69370ec8ba9f49b912be69e08a2542f4"
+    },
+    {
+      "path": "src/story.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "264400c141bf215175fa6cd0537df15aa07e8320"
+    },
+    {
+      "path": "src/super_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "145d57b0aade1c6074d1b31fade67ab277749440"
+    },
+    {
+      "path": "src/taxi.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "425b1c0ec1cb26eaef98a9f735bbc36d94ca403a"
+    },
+    {
+      "path": "src/tex.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "258e4f683d6848de4d37b1abc681499f3d9bfaf6"
+    },
+    {
+      "path": "src/traffic.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ce5790e5fd79fbbeba7a47149d60541e69c4fd45"
+    },
+    {
+      "path": "src/traffic.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "03fabf187ebef65406a1c0540d2918b9dbdc972f"
+    },
+    {
+      "path": "src/trail_plan.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "210d545b46e297dbbc8eaba577304ed4082d29c9"
+    },
+    {
+      "path": "src/traits.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1ae57651f5c058d5d07889bcb980723a29e6653e"
+    },
+    {
+      "path": "src/traits.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0a4e5c22d23425a7976094b429716227a0ac0393"
+    },
+    {
+      "path": "src/traits_auto.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b99ba52fb205215c803589bce88d4a409a9f3c10"
+    },
+    {
+      "path": "src/traits_data.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ed96e709b9111365b70e80a63e37d93104a7f9a2"
+    },
+    {
+      "path": "src/traits_glue.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a64f72025d6e734bdf3fc8e1b61dcd7acd5caee8"
+    },
+    {
+      "path": "src/traits_ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1c586b524821a744914aa890a184d3c56d464e63"
+    },
+    {
+      "path": "src/ui.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4222fdb65ae191aa55dfbc07adb5b3e7f18da754"
+    },
+    {
+      "path": "src/ui.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e580dc0f06e5a6453e5fad466f2d7097d0e2a210"
+    },
+    {
+      "path": "src/vehicle_stability.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b4846a7e65fb475137c9eb594e667a9736fedec3"
+    },
+    {
+      "path": "src/voxel.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f4ad01c807744650f240d77bb4b1e9c84628f300"
+    },
+    {
+      "path": "src/voxel.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "756a1e30e70e40325bef7944950d05490a13c2fb"
+    },
+    {
+      "path": "src/wallart.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "47a522b0b0feba39b6dcfa0f2e024243098eb01c"
+    },
+    {
+      "path": "src/wants.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a925db03ff461be149ac93733fcd533da25cb385"
+    },
+    {
+      "path": "src/wants.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "35e6a6455b3c480a8fd955d21576f19e70505f4b"
+    },
+    {
+      "path": "src/wear_models.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "575e6df81b45d5f9899d8a034e437b96f61f7932"
+    },
+    {
+      "path": "src/wear_names.inc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d1d412ef0f8a69016c8d86b4393b222c9fb27447"
+    },
+    {
+      "path": "src/world.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0266b421537544afd15b3115421dd4bd2c426984"
+    },
+    {
+      "path": "src/world.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "337cf076778ba494c0ec32b78782217d6bd4c4b4"
+    },
+    {
+      "path": "src/world_access.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7a9e7d858876eb6e29a2b5d489ede26ff7d71141"
+    },
+    {
+      "path": "src/world_stream_models.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9fb6cc6c39d4c917db23d838e50977e9de6ebd27"
+    },
+    {
+      "path": "src/world_surface.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5f08cba28d7cfdc963ffb7e659da8904426db6fe"
+    },
+    {
+      "path": "system.cnf",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "faaf05fef366f482cda0eaa0a7325fbb368acb83"
+    },
+    {
+      "path": "test/ab.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "f7d79327542860954b263cf9e187ee77d674b906"
+    },
+    {
+      "path": "test/ac.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a68cc3f19ec5edced2a22361c43fdf1bf8ba89a5"
+    },
+    {
+      "path": "test/apl.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "06d89dcc60325057919065d5db49a9cca0a482f8"
+    },
+    {
+      "path": "test/arrival_plan_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b95fe5fe54fa4b09e44b1c0f6a7a2794969d4d27"
+    },
+    {
+      "path": "test/audio_slice_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0fe0303b1e73b62c5752acd47693de5e297dd297"
+    },
+    {
+      "path": "test/audiocheck.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9b29ad9a5cfb9709ba5f3a3cb16a6207168fb550"
+    },
+    {
+      "path": "test/bed.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ba955569de2ba03523ee8c3bc5a8cf7c645eaad9"
+    },
+    {
+      "path": "test/bench.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1260b1990d7a8df3c5a4e6eecc9dc6fa9cb63bbc"
+    },
+    {
+      "path": "test/bname.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b21739cf51adc28408fa17de1c0c604bec0480af"
+    },
+    {
+      "path": "test/build_ui_hints_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a973fdd270aaed476ff84827393a1b47f66695a0"
+    },
+    {
+      "path": "test/build_ui_hints_test.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "86b0f400b18f7d6d95426612566a16181cb472d5"
+    },
+    {
+      "path": "test/buyhome.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4b05906d03b448edc770773711ed32c74a5bb795"
+    },
+    {
+      "path": "test/buyhome_ds.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "64dd7b93bcb4c00dc26cde19bb99a4229c4a4157"
+    },
+    {
+      "path": "test/c1.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "66e60f5cc3557664cb44f7fb412f9135f827dc1c"
+    },
+    {
+      "path": "test/camera_lens_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c4f10d52905bdddb53b1f2479d3c6fba48557073"
+    },
+    {
+      "path": "test/cbench.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3c78447c7cccabea4a5077cae7bc0effba1f6235"
+    },
+    {
+      "path": "test/city.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2a3c00532f60c5f2cad998e23284c54d26508abe"
+    },
+    {
+      "path": "test/cityshots.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "95258fdf0cc4e9faad7a1863204541b496acd722"
+    },
+    {
+      "path": "test/create.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d106655632d198ee6191ea7bbc35c97c493441f8"
+    },
+    {
+      "path": "test/crowd_draw_regression.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d7131fac05325c5301e16fb7593c1c7627cd0acf"
+    },
+    {
+      "path": "test/crowd_image_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c9fbeb8fc50e27318c1f5d2189c718f663aa84d6"
+    },
+    {
+      "path": "test/crowd_refresh_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5529d39919c94159fba20d7044dc3ce76b30839f"
+    },
+    {
+      "path": "test/crowd_scene_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "79ea6727c75db4299a246d2bf7082077c89d6fdd"
+    },
+    {
+      "path": "test/csym.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8c3e01c5fa15a799ff1e62f23132c66e6391bca3"
+    },
+    {
+      "path": "test/cut.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "018d76a4728b74c06f5bf70223266c644c47a567"
+    },
+    {
+      "path": "test/cut2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "28e0ef8cd2b24b233d8f829379e5255637e2cae7"
+    },
+    {
+      "path": "test/cut3.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cf708b97ad8edc23c1d5bcf1ce06c1d24fb6867a"
+    },
+    {
+      "path": "test/dc_build_ui_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "86a609a4d6f7f4bf772abee43dd1ac95da012f2d"
+    },
+    {
+      "path": "test/dc_film_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a5bc204baeb9be7b4b575564c47ab5995ddd1b56"
+    },
+    {
+      "path": "test/dc_pad_map_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d3728eac2a029f6d4b4e0221572541eed25f0ad1"
+    },
+    {
+      "path": "test/dc_title_visual.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0bf3fa3d6fbe4677749bad1354e929adb64d0c1f"
+    },
+    {
+      "path": "test/ds.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "4b41cf9541afdf76c38da44afabdb5557e9356e8"
+    },
+    {
+      "path": "test/ds_s4.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d3e8e7c7281486ae04d5e2d08374902f8154e65b"
+    },
+    {
+      "path": "test/ds_screens.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9ad4f808abd110a50d1eca707353e52616708201"
+    },
+    {
+      "path": "test/ds_ui.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "69e92f83c6da99a64cd049e80ddaff142f1026f1"
+    },
+    {
+      "path": "test/dsfar.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1b200d4d592f0a7342d20e62ec9f855bbd8d14b1"
+    },
+    {
+      "path": "test/dsw.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fd688c800fe9655efae3ac2058de8e98dff08f8d"
+    },
+    {
+      "path": "test/dsw2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6254dd1b529273d54115de92d9a3678125e03cb7"
+    },
+    {
+      "path": "test/env.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "aa89ddf60ee8e1e45953e16978778571495fef9f"
+    },
+    {
+      "path": "test/far.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "79a2074e1b6a153a631a9ed7d67f5537f30ee611"
+    },
+    {
+      "path": "test/far_land_cache_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "67a905054e267ccb71e1181ce80f75d9f4cdaddd"
+    },
+    {
+      "path": "test/float.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cd5025e04901a35351859461a90a456b993907e9"
+    },
+    {
+      "path": "test/floor_shading_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b7e6f971ce0fa4dc1e45590d3884c0c927e74513"
+    },
+    {
+      "path": "test/fonts2_order.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9db15e96c7a47c6c44956d583c9b1419593225bf"
+    },
+    {
+      "path": "test/fonts2_tour.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "10b8ad3e6ccb58f7836bd101bae631fd29c835f6"
+    },
+    {
+      "path": "test/fonts2_tour.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8f32dbf8c3b3bbeddef77f13528a07066c58be5b"
+    },
+    {
+      "path": "test/fp.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0e370a27f79acf920807bce44cded8410deafb85"
+    },
+    {
+      "path": "test/fps.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "715772b5ee3a43dd7e522a572c5c527f5cd30322"
+    },
+    {
+      "path": "test/fps2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "01120991d4e41a78a5057a7f6587b37fe0461661"
+    },
+    {
+      "path": "test/frame_render_policy_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9112f49354f26c45aea2d09e0ee6a25c8b596930"
+    },
+    {
+      "path": "test/furn.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "72a7fa620e345286d9317dc47a7b28411e9d2024"
+    },
+    {
+      "path": "test/gegg.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "c145a1f0312e777dfaa89b753647fd95ac7b4b23"
+    },
+    {
+      "path": "test/gegg_prop.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b8d0dd1b825b4e570fd24cec19d987e8882e9a30"
+    },
+    {
+      "path": "test/gegg_tab.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5ca8613796fce596e79629877c579e7d961f50f3"
+    },
+    {
+      "path": "test/gen_compare.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "8bc6935543ad80c63b60b7dcc1fce2d46852bc3f"
+    },
+    {
+      "path": "test/glyph_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "af5bd93288194f35a18bb9cfd0fbe565cd6fbfe3"
+    },
+    {
+      "path": "test/glyph_check.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "639d264a5a1c26b004127790f0726bd40c84bb59"
+    },
+    {
+      "path": "test/glyph_shots.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "16395a10a7ae278c3d9729626a826331d0271750"
+    },
+    {
+      "path": "test/gotchi1.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "517f2b496534a0a449161282dc4d5f7baf86e06a"
+    },
+    {
+      "path": "test/gotchi2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d617ae6abb23805968826b323d54c1ef24ddc078"
+    },
+    {
+      "path": "test/grow.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "989aed32e67939bf7cb9b4f84982ed3f9c531a7a"
+    },
+    {
+      "path": "test/grow_ds.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0957251358d40a28b378ad40d757ae71e94d0270"
+    },
+    {
+      "path": "test/gseq.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "f8ea0d88724f9232dab42823279793538cd85805"
+    },
+    {
+      "path": "test/gseq_tab.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "be9b131808f88d1a864e54168a42937ccf405b62"
+    },
+    {
+      "path": "test/gviews.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "93e568ccbdaace3572b23771658d1e3a871967a3"
+    },
+    {
+      "path": "test/hair.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "386a3d30a362514e00c98ff394113e3a6f42845a"
+    },
+    {
+      "path": "test/home.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "408ce60c9ef7c015196e6b86efbc0150afb5d7ee"
+    },
+    {
+      "path": "test/house_footprint_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c5838feb90c2a898477908d45675a79deed9005d"
+    },
+    {
+      "path": "test/house_lod_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9dd4b32f0865856b81844815888d8e092c902533"
+    },
+    {
+      "path": "test/house_shape_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "74a80328464385ac4a5965a84b994b3891ea521b"
+    },
+    {
+      "path": "test/household_refresh_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7c89c3011356dce215d83b4f7aec3f751f78e9f2"
+    },
+    {
+      "path": "test/hz.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a1bff9082b2bc304ad7d78fc4257fb747c012447"
+    },
+    {
+      "path": "test/isle.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7f8b7608b1b2311f7273ef92f5adbd048d89be52"
+    },
+    {
+      "path": "test/isle_ds.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "de4fb6eb5072a9b678fae6893f980f8f7d086390"
+    },
+    {
+      "path": "test/jobs1.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bcb4a8efaf11c6f652438392600c5cee38cf5738"
+    },
+    {
+      "path": "test/juke.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b86fbf59272e0a9bc39001d0d9a43d476804ace5"
+    },
+    {
+      "path": "test/landscape_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dbc73479eaa37e704b6d87240f104918c64610f9"
+    },
+    {
+      "path": "test/life.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b13e2c4e27592490f4871955b4b8ae82546a1539"
+    },
+    {
+      "path": "test/living_calendar_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1c750b481959ce478624b5abb6fd61c09802c5bf"
+    },
+    {
+      "path": "test/living_score_test.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "26709e65b3dad2b11471f4cc2859fd1cfc5b8cbb"
+    },
+    {
+      "path": "test/map3.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "712b3d0761bd873fd38412b1333771e622ab515e"
+    },
+    {
+      "path": "test/music_library_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3a6c27670ad4f0caaf083f557f796d68ebff76b1"
+    },
+    {
+      "path": "test/nametest.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "eafb846cc39bda74cb6fe722e3a05afa64be454f"
+    },
+    {
+      "path": "test/native_life_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "87266448b7f24538e72bd32876ca322cee5b046b"
+    },
+    {
+      "path": "test/native_taxi_smoke.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ee1c1072b439e0bd0cf536ccda84879c34fe5819"
+    },
+    {
+      "path": "test/neighborhood_life_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cce7ce156fb045d03efe2bf4ed10424466d6f355"
+    },
+    {
+      "path": "test/nhood.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1865ab27217aca39b10e212a4a2ef7c05772ab84"
+    },
+    {
+      "path": "test/nhood2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6825f5584261c230aa302ad1c8dfeea1dc0b8555"
+    },
+    {
+      "path": "test/nhood_move.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0dc563b2e642bd476daace759500dd2a38e964b3"
+    },
+    {
+      "path": "test/oldhook.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cf019dad69359018d1b19f4b747b3a09a591e97a"
+    },
+    {
+      "path": "test/oldhook2.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "79afdf835073309eb9a3735bc9e0187571419a72"
+    },
+    {
+      "path": "test/oldsave.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "c86498e68b12b4d543e614ff99a2fd515739169c"
+    },
+    {
+      "path": "test/oldsave2.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3d842a6409400b253f29da690aa0469a0cfd5fe9"
+    },
+    {
+      "path": "test/oldsave_load.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "631ce3d7d36acadd9ab5e9f55fc49549e02afded"
+    },
+    {
+      "path": "test/oldsave_load_tr.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "66a9385f3d5261c09a46030233693bba55a0aeaf"
+    },
+    {
+      "path": "test/one.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "501c7915deb8f1bd34c7e4248cc07f23bc83e3be"
+    },
+    {
+      "path": "test/opts.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "03aa742cfc5c787a3d4187fe06f75eb458c885f5"
+    },
+    {
+      "path": "test/opts2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "13f205d113a408510790112bf57819349d830c3f"
+    },
+    {
+      "path": "test/outing_links_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6a663c685cb70501d300bcc79d8a86315065e62e"
+    },
+    {
+      "path": "test/outings_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b6d115619f48b683008b5f95ff5223b3d3bae2ab"
+    },
+    {
+      "path": "test/pack_card_status_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "23ad978d34c98732457e0d4683cb306e1d63fce7"
+    },
+    {
+      "path": "test/pack_dog_progress_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cfd63df997e4173e10be949dfcbbefe2ec43bd59"
+    },
+    {
+      "path": "test/pack_goals_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9b359a3f51266a028b272a56f13da5c72e993436"
+    },
+    {
+      "path": "test/pack_master_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "66f2353405319cf6caef8d0e377a71daf91564e0"
+    },
+    {
+      "path": "test/packtest.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f67f1ddb6d5840bae6ef2beecf0e2ed85ca5bb7e"
+    },
+    {
+      "path": "test/pad.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d9cab8fe21fd8e9e5822878386d023d75ec47346"
+    },
+    {
+      "path": "test/parcel_plan_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6d4bb0b868ab941e4080813167d3d937d0635800"
+    },
+    {
+      "path": "test/party.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e1752661fb040f12bfb63986cdc8bd3a1a00024d"
+    },
+    {
+      "path": "test/party2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5325e65759fc3f72aee57e4a2c520d81482455a4"
+    },
+    {
+      "path": "test/partylong.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ad69e927c2b8f27f708b50c4517a0d507313d5f2"
+    },
+    {
+      "path": "test/perf_ds.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "067fba71494bccce9db2998aca2f34fbacc3487f"
+    },
+    {
+      "path": "test/phone.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bda6ffeab9744fb6bb0f150b943986d2d3d5ec87"
+    },
+    {
+      "path": "test/places1.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b5ee83e01fa78401fd111528f2106a594433366d"
+    },
+    {
+      "path": "test/places2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6abf2179ac574b9741a40301f93a3bcea95c3c40"
+    },
+    {
+      "path": "test/pose.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0ab3d1e7673240fc4bfddcc3243b7d760b158f3c"
+    },
+    {
+      "path": "test/preset.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7abce4b0df08d12c63117011964985c6b7f97438"
+    },
+    {
+      "path": "test/prof.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d18cc4cbc02ff1291c352b3286960f31496cbdc4"
+    },
+    {
+      "path": "test/projection_crowd.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4e7dc0da4550585deff2af3fca49f6baeaa24f8f"
+    },
+    {
+      "path": "test/projection_far.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "605697785d0868d76a93c40378d4ca9630b9e713"
+    },
+    {
+      "path": "test/projection_near.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cdfddef729e6319e44c5880f03fa63fc0e004861"
+    },
+    {
+      "path": "test/projection_regression.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "36f99fe5a2ac7641c59031dae507fbbe2fb2d5c2"
+    },
+    {
+      "path": "test/projection_span.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9dafb61e55e402eb8f725a89b1957645053b01ce"
+    },
+    {
+      "path": "test/projection_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fe915caa083ffaebbc799353e5ae2a8739720e04"
+    },
+    {
+      "path": "test/ps1_camera_visual.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a63b386546cd15d2848d2e364b5aed5fe67739ec"
+    },
+    {
+      "path": "test/ps1_film_visual.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d65c44c8e7431a0fc9039b73b3e375bddcf8c125"
+    },
+    {
+      "path": "test/ps1_frame_flash.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "df5e83850714ca67165e8eb899070468bab611d0"
+    },
+    {
+      "path": "test/ps1_house_motion_visual.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "4c01c532e08b58b758c8d5db4029f96446573d36"
+    },
+    {
+      "path": "test/ps1_oldsave_compat.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "011d6b0043dde1c41bfecba729458bf717f1d1cc"
+    },
+    {
+      "path": "test/ps1_stack_headroom.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5e1ac550765bb5fd92a38cd8407dcdaced2fd9d5"
+    },
+    {
+      "path": "test/ps1_stream_motion.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "03a9b8abf934d556328a12badaf6a7900aa8be77"
+    },
+    {
+      "path": "test/ps1_stream_motion.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "a9119d515585455d9309db0c651de3bdcb94038b"
+    },
+    {
+      "path": "test/ps1_title_visual.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3882b41f403be1700c9d5b07dbb9e1fed99cd470"
+    },
+    {
+      "path": "test/pt.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "435d0e710d7ea4f989fa8633a741bfb8657d2ae3"
+    },
+    {
+      "path": "test/pt_state.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2af7778fcfd0e57c65be572899a66b257cacd97b"
+    },
+    {
+      "path": "test/ramsym.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "28fe09ece3afc0d477d42b025d912f13ce086d71"
+    },
+    {
+      "path": "test/ramtest.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b46e7ab52297ea30bbaedabaa62abfcdd10b8d4b"
+    },
+    {
+      "path": "test/rel.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "000c387227822b8b13393989ff2b909d5e10989b"
+    },
+    {
+      "path": "test/rel_ds.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "821ea9f673229aeb86934faa2fda1307da3c7b2e"
+    },
+    {
+      "path": "test/render_cache_compact_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0155eb69730a8cd0dacc7914d46111aa6af05879"
+    },
+    {
+      "path": "test/road_index_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d0e650308b5ca4daa33885bca548b5a58f24c70b"
+    },
+    {
+      "path": "test/roof_height_cache_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "04234a4fe0f5f1349a84c1a7050248ea0fff4492"
+    },
+    {
+      "path": "test/roof_profile_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "fda5fccdd704465964ed811a022d2a50d562d224"
+    },
+    {
+      "path": "test/run.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "fb926bc31f23d38caa3b39849c4ffc9bae3ed0af"
+    },
+    {
+      "path": "test/runfull.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "9ac9dbed766e96c9b920970f8584eed3357ba8ae"
+    },
+    {
+      "path": "test/savehook.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3d6bb67726f8c55bc502dbf7a814fdb4181babc1"
+    },
+    {
+      "path": "test/savetest.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0957aa4722e86b25d1eab946c019e4db644a8f08"
+    },
+    {
+      "path": "test/savetest2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6365a41304cc00739b4010711f4dd60bb6edecc9"
+    },
+    {
+      "path": "test/savetest3.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ede897db03f159f5ae2b9a696a637fb32e37b25d"
+    },
+    {
+      "path": "test/savetest4.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f8a68a2ce9075c4f6c828ccaf2feb1cf63dff4ce"
+    },
+    {
+      "path": "test/savetest5.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1faaa997e231e74b04bef72a6d43b69348c878f3"
+    },
+    {
+      "path": "test/savetest6.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "caa60e4d275b9b9a5dedf4b3db05f29adfbf99bf"
+    },
+    {
+      "path": "test/scene.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e86153823a9b36f1cafda8b2adfdbb9479663ccc"
+    },
+    {
+      "path": "test/scene_music_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f91872c2848e84055bee04f36cb354901b9d4f65"
+    },
+    {
+      "path": "test/screens.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5c11dd2e8432e56dd0ebce281534b5f2a1a85127"
+    },
+    {
+      "path": "test/screens2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1321282e4cc93e45d87c1ab3bddab5bd0808d50f"
+    },
+    {
+      "path": "test/screens3.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "aae46462dfd622fbeaf602b8d2ab7a9246c75c2f"
+    },
+    {
+      "path": "test/screens4.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d0ba44da090f4dd6f73758d30ebc6be936b97a75"
+    },
+    {
+      "path": "test/seq.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e35957f3a340ca57cadb50565e1216a883dfb961"
+    },
+    {
+      "path": "test/seqcheck.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0fba982fcba3a2d473f4acd2c81baa049e78b14b"
+    },
+    {
+      "path": "test/settlement_index_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1ec3b49832ab4614b2b01c7d7417d93a9916486e"
+    },
+    {
+      "path": "test/skate_camera_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "643e96f41b9808896c0ea27c132d1f51f98bbeb4"
+    },
+    {
+      "path": "test/skate_controls_regression.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "51c43526511b7951ce8312ecb5b0cfd4a76562ec"
+    },
+    {
+      "path": "test/skate_controls_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6333ff128ed7d13a2b45d26fb90f9416cb0d4433"
+    },
+    {
+      "path": "test/social_activity_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bc37bed9a8ece2a061013248b12b74fdb3290328"
+    },
+    {
+      "path": "test/story1.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4d7a9aee1bde4bb49e1c628eee5dbaeb1bbed607"
+    },
+    {
+      "path": "test/story2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "259a72c80f3dcf682677e17272bf30573ae3efc8"
+    },
+    {
+      "path": "test/story3.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "851f5bea33f7064bed98067367ae3ddbfe910c90"
+    },
+    {
+      "path": "test/story4.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8276a1024e9fd49d52cf82ea0cd37519da37a058"
+    },
+    {
+      "path": "test/stream.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4b7a699ec183ff3964f01b11cd80fe91c471da35"
+    },
+    {
+      "path": "test/t1.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ec18f83bf2531d5e7cff1e8aa986edb5d61c43fc"
+    },
+    {
+      "path": "test/taxi_fare_test.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d303cb1b9fd47c499775e56849fa585de0d99dbf"
+    },
+    {
+      "path": "test/terrain_editor_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "79a366e06c88c08df54d38455b7a625e11b8b5ea"
+    },
+    {
+      "path": "test/terrain_render_cache_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e6ad25557dfefa2b8eec1ca6ae0ca88fd9c7209b"
+    },
+    {
+      "path": "test/test_android_package.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0b2736e773ba87525b2e4b356f0f9f9c82fe85d4"
+    },
+    {
+      "path": "test/test_band_score_guard.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "44b531f3c4f078942670ef0d730b41571e9ec542"
+    },
+    {
+      "path": "test/test_packaged_port_music.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b64359abd798b3e7cff09043215ee85faf693d65"
+    },
+    {
+      "path": "test/test_packs.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5430a21667606c071c514bb4db5dba236ca01613"
+    },
+    {
+      "path": "test/test_ps1_stack_headroom.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "987cbac78ff45ba7b38f6726778e17abf678a71c"
+    },
+    {
+      "path": "test/test_soundtrack_preservation.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ad0896ea2154f78fa2bf922e35e3bf5db297ff40"
+    },
+    {
+      "path": "test/test_world_coherence.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "99cabd1ee6c808d79ebc318090cfe933e2b115b9"
+    },
+    {
+      "path": "test/title.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "220ab85e2b896c9f6194f93505721dbf3dada80e"
+    },
+    {
+      "path": "test/tour.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "94fd5aaf079c23271b0bc9c016d67347ce591d90"
+    },
+    {
+      "path": "test/tour2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3d51c8c3dec2ffaacc09241e01ec2222861b2360"
+    },
+    {
+      "path": "test/trail_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3b18346d2193ca1fed66fea4068b2057a7e69a85"
+    },
+    {
+      "path": "test/trail_world_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "56ae0558a4938a71aad398f0d133b946d32d5dae"
+    },
+    {
+      "path": "test/trait6_cas.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "750a58e9572dbd01a7270cb3bcfc03805d51e828"
+    },
+    {
+      "path": "test/trait6_movein.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ae16a8fd794f6d2a562b868340cfac3757162c74"
+    },
+    {
+      "path": "test/trait6_page.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0e30400b851ec234526bce2a87d5473cc0a42363"
+    },
+    {
+      "path": "test/traits_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "857a7a18ca27aebc0e64750d71e5d0c09116dbe0"
+    },
+    {
+      "path": "test/traits_test.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f1f84c3dedafde089cf1fea2db165d505d9200cf"
+    },
+    {
+      "path": "test/turn.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "39f984428cf275a689190484014185cb6716a6b7"
+    },
+    {
+      "path": "test/vehicle_stability_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9f0e64f4dc2a8a93414f04226e784f5513d63eb0"
+    },
+    {
+      "path": "test/vgrab.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "47e35ee78aaaf6c7e32cec239566975139a8840b"
+    },
+    {
+      "path": "test/views.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "644c798d0670afba0dfc25cbc24a0a852d5f17e7"
+    },
+    {
+      "path": "test/views_city.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6ef6d5abbd3159b4bf37a417f66c0a2aeadff369"
+    },
+    {
+      "path": "test/views_home.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dced8f358e36cee84669a757d810f2855e931004"
+    },
+    {
+      "path": "test/views_plan.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d9053f15d6bfd81d47cd4f919b64129962150835"
+    },
+    {
+      "path": "test/views_script.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9d668d9868b1cf95995d994d34148972f97ace54"
+    },
+    {
+      "path": "test/w2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "370ea298d6803c80202bb100617c8cb937abe63a"
+    },
+    {
+      "path": "test/walk.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "07b40e547b65b5614d05663f4ab249e68a6c833a"
+    },
+    {
+      "path": "test/walk2.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0eb3a8b335455481f1693989d1ef60317148b1f0"
+    },
+    {
+      "path": "test/walkdir.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "30771822d0d91dbac1eb11a62b60ab6cb55ab31a"
+    },
+    {
+      "path": "test/wants_regression.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "31c5a5ef9727e2be1b446be28f52da420066821f"
+    },
+    {
+      "path": "test/world_access_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f5760448003e09293742a1a236eb035abf1cc26b"
+    },
+    {
+      "path": "test/world_coherence.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f887e407115cc195ab69a06cbe451cefd415ca29"
+    },
+    {
+      "path": "test/world_frontage_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "13782530825059b043415d0bc7b5e2b1caffd10a"
+    },
+    {
+      "path": "test/world_stream_models_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0b9f2093ad7d6aafe2d7607166bda444509108a5"
+    },
+    {
+      "path": "test/world_surface_test.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f8c31d8464893b0b54bd496212948aaac3bff5d4"
+    },
+    {
+      "path": "test/yard.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b5c1b8f3b85619f55e89095e382aca8d0f45d7af"
+    },
+    {
+      "path": "test/zoom.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "04aaef07f5b0dc533db680626b212526d30b470a"
+    },
+    {
+      "path": "tools/__pycache__/band_roles.cpython-313.pyc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "52fb854562471bbce4fd45ba5e022bb07f7b58ad"
+    },
+    {
+      "path": "tools/__pycache__/xm_parse.cpython-313.pyc",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bc08caf9c2276ee0805ccef095e3efd67659d353"
+    },
+    {
+      "path": "tools/arc_host/arc_i.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a4f20b6c9d9aeb27a22c5fd972c912c7d484c3bc"
+    },
+    {
+      "path": "tools/arc_host/arcsim.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d02b4fe8314703edd351872df00591d28911a702"
+    },
+    {
+      "path": "tools/arc_host/build.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "8978eb129a7e12b0369cd4042e898d9dafc8c29f"
+    },
+    {
+      "path": "tools/arc_host/run.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "ab72c0bf3114d82f61aa4eb67d3fdeddf724668e"
+    },
+    {
+      "path": "tools/band_roles.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9cee69fd3a2d9941611660b23e1843d7da658b28"
+    },
+    {
+      "path": "tools/band_score_guard.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9fe9390dd906de67e5eb2284f380b8fefb7f0caf"
+    },
+    {
+      "path": "tools/band_songs.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c1e23491705ff0b2f7443cb86db010ab6cb65287"
+    },
+    {
+      "path": "tools/boxart/bore.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "acebaa5fd62bb32866fd0f517b952bede442050b"
+    },
+    {
+      "path": "tools/boxart/eng.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "b0ba6b62843927cb95fab03a0a82fc01b92fd1d8"
+    },
+    {
+      "path": "tools/boxart/gen.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e0d67c3c9de66b48941b6dcf646b82900f061581"
+    },
+    {
+      "path": "tools/boxart/logo.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f758c9ca905259359165d5f708e89032de51716b"
+    },
+    {
+      "path": "tools/boxart/poster.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "feab40113d8ce45c79211b0c80e2cb1100a15e52"
+    },
+    {
+      "path": "tools/boxart/scenes.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "93191238804484c4fc18c4155b353e8f76440dbb"
+    },
+    {
+      "path": "tools/build_audio.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e8cf6bba95de784e70e90da54eac86c6f4f85e8d"
+    },
+    {
+      "path": "tools/build_midi_songs.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "47a4f7a0986b3d4493cf7036db15b75a2340a21a"
+    },
+    {
+      "path": "tools/build_music.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "793546d97eea0879ecc80fa3a4a14591d340f4d1"
+    },
+    {
+      "path": "tools/build_streams.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "07627728f25e7ac978cbb701c4834fc2d96f536c"
+    },
+    {
+      "path": "tools/build_voices.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "307800f7b7ae042c74176b20e9aeb0442ed21acd"
+    },
+    {
+      "path": "tools/content_spu.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c66f168ab39469c1eeb816441414a205f7853176"
+    },
+    {
+      "path": "tools/dcrun.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1f2b91d17c84482c8df56c6f1a18f8f019682f26"
+    },
+    {
+      "path": "tools/dj_sizes.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "af7667aa8cc562e538399b733473904632da906d"
+    },
+    {
+      "path": "tools/dsbuild/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5bd1e4820668f37f6ca4408d12e553a227e51f2e"
+    },
+    {
+      "path": "tools/dsbuild/a7.bin",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "790756d934002103fa6e3f9bbd9cb864dc8615b7"
+    },
+    {
+      "path": "tools/dsbuild/a7.s",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c7494d66ea6b44146e2b8d1226685b107fc16562"
+    },
+    {
+      "path": "tools/dsbuild/addmusic.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e0494ac2b9a568070bba3d9e4bbc189ad9845ae1"
+    },
+    {
+      "path": "tools/dsbuild/arm7/build7.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "8ce7eac14b3366c57ca107b703de76608e0537bc"
+    },
+    {
+      "path": "tools/dsbuild/arm7/cc7.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "f32a5561f6636f18ef667591baff13718b5c5fa6"
+    },
+    {
+      "path": "tools/dsbuild/arm7/main7.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "78f783d9e9653b751e45156eb04ac6225caf565e"
+    },
+    {
+      "path": "tools/dsbuild/cc9.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "25806299423f0431c8ebe7318be864c4da408aa4"
+    },
+    {
+      "path": "tools/dsbuild/cc9asm.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "d9e0cd54f48fb4eb41c8be0ce4236d7c824ae4e9"
+    },
+    {
+      "path": "tools/dsbuild/crt0.s",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3c57dd81aff96acc148b9585566935f43b4d99b0"
+    },
+    {
+      "path": "tools/dsbuild/default_font_bin.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f4c293ebb3f20d4788d25e35171046b1620f156"
+    },
+    {
+      "path": "tools/dsbuild/ds_item_ids.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7947acc6e096743b4b9f4666649e0c9352964d16"
+    },
+    {
+      "path": "tools/dsbuild/glue.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0763176d322cc66aa8ff76f4791e2b531c35c5ec"
+    },
+    {
+      "path": "tools/dsbuild/h2.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "29bfc6cf3253116723af15e7d6b0de851851dd44"
+    },
+    {
+      "path": "tools/dsbuild/hello.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "076c0fee42a78e8462da26ce0dbd23eb565838d2"
+    },
+    {
+      "path": "tools/dsbuild/mk.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "344227bd542ee3ae6987b8f1553b556480966ac8"
+    },
+    {
+      "path": "tools/dsbuild/mk_dsfight.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2905a81373332658422594530323ec8e09664125"
+    },
+    {
+      "path": "tools/dsbuild/mk_dsfonts.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f7fdfd61a1e64c4c16cdef66d61c7c06ef300c3b"
+    },
+    {
+      "path": "tools/dsbuild/mk_dsitems.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4e2a916daed1d8a8bf1af64e79b385e94aa47fa6"
+    },
+    {
+      "path": "tools/dsbuild/mk_dstex.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8333adc611b549b6ef3d5837d70e68b80764bf13"
+    },
+    {
+      "path": "tools/dsbuild/mkp.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "01285d65776cc5a70943ee0cb2a4da5f9de3738c"
+    },
+    {
+      "path": "tools/dsbuild/restore.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "21f90141fdbfc736bc6b30f70a70646a5fb3567a"
+    },
+    {
+      "path": "tools/dsbuild/stub/_ansi.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6f70f09beec2219624baeca92e2cd7deaa104fb4"
+    },
+    {
+      "path": "tools/dsbuild/stub/default_font_bin.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a6bd5a2ae1422bdbefae1bfdde2d7d2274d529a6"
+    },
+    {
+      "path": "tools/dsbuild/stub/nds_compat.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8e3ffb9f0cd77968ca668fb9fa3cbf87541a2c00"
+    },
+    {
+      "path": "tools/dsbuild/stub/sys/iosupport.h",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "7af7de9b8b4dd219d320dbbc1937e5f4e79dc6a5"
+    },
+    {
+      "path": "tools/dsbuild/tc.cmake",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1bebc96a0acc67a0a3bdd2c405de466f593ace9c"
+    },
+    {
+      "path": "tools/dsemu/bench.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3777d8c9f1be770be9ec13c363f7d60e78ff0f36"
+    },
+    {
+      "path": "tools/dsemu/cas_shots.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bb6d20b1fb8730546c42a3ce47459bae08579267"
+    },
+    {
+      "path": "tools/dsemu/fshots.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "03ef3d3267019872e3a238ea08089ef19f123086"
+    },
+    {
+      "path": "tools/dsemu/fshots_all.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8bb1100b24af5e33fe448a1033aef4f15bdd6c50"
+    },
+    {
+      "path": "tools/dsemu/fuzz.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e56601c402e1dd093cae8d42d9eafb79375c5025"
+    },
+    {
+      "path": "tools/dsemu/gotchi_shots.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8f2c993f724985dbdb1fb0a9674224dd792ca172"
+    },
+    {
+      "path": "tools/dsemu/lotdump.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "30b45ff739b83b839ee409c5758b29c16ad24b86"
+    },
+    {
+      "path": "tools/dsemu/peek.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bea85097d4f9911c2004b126b1edd76158af1e65"
+    },
+    {
+      "path": "tools/dsemu/run.cpp",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "35c47641c506420e52db44e5836247bdf0add2ba"
+    },
+    {
+      "path": "tools/dsemu/shot.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "34b6092ee0d6fdd2df125609d31a0bc941b6fae1"
+    },
+    {
+      "path": "tools/dsemu/tb.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "425376b090e710ade988f4903811cba2617cd8a5"
+    },
+    {
+      "path": "tools/dsemu/traits_shots.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ffbfabfbff689c8e8743a72793ab3930e2c72414"
+    },
+    {
+      "path": "tools/dsemu/uibench.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "92aab1d82ed493fe4de64478970387aec996755e"
+    },
+    {
+      "path": "tools/dsmusic/adpcm.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bab05efdf1e829b03ce2aa61a06d31641a57afea"
+    },
+    {
+      "path": "tools/dsmusic/mk_dsmusic.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ed0572eceb54de260e84a499b443917eb4069516"
+    },
+    {
+      "path": "tools/film_flicker.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "656abe85b2a5b0ef3213c146bda2ef9dfa36b4da"
+    },
+    {
+      "path": "tools/film_frames.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a14740746152700e6af8498b7fb63066cee9dc1c"
+    },
+    {
+      "path": "tools/film_mix_check.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "59ab37a86624f9ebc50a708f0eda773fe84b404f"
+    },
+    {
+      "path": "tools/film_prof.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "67bb0770ddde6c0dcc3e87b5caaef7d796a5ff5f"
+    },
+    {
+      "path": "tools/film_sheet.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c6945d4e1c412fbfd4406782fcf4babb7d7bc098"
+    },
+    {
+      "path": "tools/film_stems.sh",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "91a3c39f11760a11ea1abdf4513b7567a0f2166d"
+    },
+    {
+      "path": "tools/film_storyboard.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "88bc9310e370aca415bf9f555e7f507a7ff43a49"
+    },
+    {
+      "path": "tools/film_synth.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "86ad26889efe2839926c89336c584a047fa2daa8"
+    },
+    {
+      "path": "tools/film_to_mp4.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "7e2ba2be54a265942936eca3e4a821cc332fc4c5"
+    },
+    {
+      "path": "tools/film_verify.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "cbc564c05f5cef6be07ece0cf04d499d7f1b2841"
+    },
+    {
+      "path": "tools/item_fit.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5ae321fe2e7e5725d3f027e11762ed1c2d2abbb2"
+    },
+    {
+      "path": "tools/living_score.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6137496813af7ecb6de8fa5e157e08a5f90f9b55"
+    },
+    {
+      "path": "tools/lrrun.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c849c4351753c22363f1de8214699ffdc6c90621"
+    },
+    {
+      "path": "tools/make_face.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4da6b9b738d3a08f9a0e23ee76a10962c021f7a7"
+    },
+    {
+      "path": "tools/make_film_mix.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "edcc2bf20918c94346d547d9b4b9c3e04ba3b6e3"
+    },
+    {
+      "path": "tools/make_film_voice.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e373c7f8921fcc186dd38fd603271e541580c35e"
+    },
+    {
+      "path": "tools/make_font.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ec9ade11bf2c1b2993f52eb2d0043c0b3a016e40"
+    },
+    {
+      "path": "tools/make_fonts.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "478cdb24314b7a1cbe0140274fe46fd5c7a79abc"
+    },
+    {
+      "path": "tools/make_gotchi_art.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1e133a22c5853ae79ad2d37e230730e1cfd64334"
+    },
+    {
+      "path": "tools/make_gotchi_first.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4bdcbccfc7753c1cb14bcb14465fcdd1b96567f4"
+    },
+    {
+      "path": "tools/make_items2.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "aff5353dd9ede3fb381f39d19270f21588e6f5a8"
+    },
+    {
+      "path": "tools/make_items_band.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e51848483c6979fb1699d42e958b75ea00632a30"
+    },
+    {
+      "path": "tools/make_items_farm.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6df2e574c2c0c74272bc34064300b5d07a0ed795"
+    },
+    {
+      "path": "tools/make_items_gotchi.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8da845770310034b416ecc06ab8e779758cb6a95"
+    },
+    {
+      "path": "tools/make_items_home.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1754af864be2d9337ca008f7846e0d853e3ca24f"
+    },
+    {
+      "path": "tools/make_items_party.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "81b09fd4147ea1c43bc7ce0db71e402f891cbbc3"
+    },
+    {
+      "path": "tools/make_items_q.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "404642234c91ca6b62694477610e35e9fb5cf20d"
+    },
+    {
+      "path": "tools/make_items_space.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "5782430aae27c3eab708281dc7cdc47fb29af7ea"
+    },
+    {
+      "path": "tools/make_logo.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1b01797bc6a69abc25eda3057dba4fc3fc2b1d06"
+    },
+    {
+      "path": "tools/make_traits.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d062322923d1311ed848a0161bf8d89ae1747e7b"
+    },
+    {
+      "path": "tools/make_uifont.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "f74444a7a609290f23406b51e720163e6ea917cc"
+    },
+    {
+      "path": "tools/make_walls.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "791b4052907c86e52ec43d31f2b54814feab24c2"
+    },
+    {
+      "path": "tools/make_wear.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3425bb503a33f0d732ded3de9a1f9db15ace42b9"
+    },
+    {
+      "path": "tools/mkchd.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "feca1074a79bfc6caaaf251d24b3fccc72909e20"
+    },
+    {
+      "path": "tools/music_audit.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1942a33342698b95f34396c776dfb7803cefc94a"
+    },
+    {
+      "path": "tools/native_sample_quality.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "0a60961afe3f126ac538852060b212852e2b9b94"
+    },
+    {
+      "path": "tools/neighborhood_music.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3d7dd0f8652f1ae252d5d1709407aeeeb704626d"
+    },
+    {
+      "path": "tools/object_scale.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "9f8511813f175dfc8e10d7bee24878c5342866c7"
+    },
+    {
+      "path": "tools/ovl.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e8091df3f9c703367c101b02913371585952b568"
+    },
+    {
+      "path": "tools/pack_songs.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "730e34dc1f13b66f8fe43483341518326c0d11ac"
+    },
+    {
+      "path": "tools/packs.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "ee5a92adc96bdab151f6938df8ecbe829b32188b"
+    },
+    {
+      "path": "tools/perf/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "93a05034d0d3abf17af7a7259408347b02ec3511"
+    },
+    {
+      "path": "tools/perf/ab.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "6c2ccc70cfe27a8d3422e0df5c32e0016365729a"
+    },
+    {
+      "path": "tools/perf/abcfg.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "8d7216bbee38ac66d3b9c38d62376d4f97291c1d"
+    },
+    {
+      "path": "tools/perf/build_runner.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "76a3e03449f06b05909bf0a91658388fbfd4842b"
+    },
+    {
+      "path": "tools/perf/camjudder.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "dc42be222a8349fe19d35c507bc8728c6f57631a"
+    },
+    {
+      "path": "tools/perf/citprobe.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "54bcaa09c9a23b718d3bae97c0df4836c74a86d9"
+    },
+    {
+      "path": "tools/perf/city.txt",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "31cb195809118b1e0111f573fea37661a8dec66e"
+    },
+    {
+      "path": "tools/perf/nhood_frames.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c81e81a112b3f883925e7c683570644eb036568c"
+    },
+    {
+      "path": "tools/perf/pclines.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "37c721885e51c39f7f846c9b83caf61833295e3a"
+    },
+    {
+      "path": "tools/perf/pcsym.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e97799479a656bcd5d3a083c02b5ebdb8f5fcad4"
+    },
+    {
+      "path": "tools/perf/placecheck.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "e3a7e83e61536de5b52b8ebf20b777b38477fc86"
+    },
+    {
+      "path": "tools/perf/ramprof.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "63e022b4e88c4d5d9f670a86bce7413d58e71a0f"
+    },
+    {
+      "path": "tools/perf/regtest_base.patch",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "922c07e44f750f07e9fb0195f7aee4907bf40edf"
+    },
+    {
+      "path": "tools/perf/regtest_card_wav.patch",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "3e2e34a1cf1ca8474e5973b4fff144e06d8173b8"
+    },
+    {
+      "path": "tools/perf/regtest_pcsample.patch",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "86e37dfcd0cadc0fe0c71bad36b0edb3f4ee8880"
+    },
+    {
+      "path": "tools/perf/restore.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "8483934aa586e8f2b283d85521d080ef157593a4"
+    },
+    {
+      "path": "tools/perf/round5_floor_cells.patch",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "bb2b23448276f51f027875ce7c59f905058d2ab8"
+    },
+    {
+      "path": "tools/perf/runbuild.sh",
+      "mode": "100755",
+      "type": "blob",
+      "git_object": "89c78c0fdd1e59f8669aa807215a7c58ae860947"
+    },
+    {
+      "path": "tools/perf/trtable.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "4fb0e03d243989037e1c50ea3a74c227faa9d06e"
+    },
+    {
+      "path": "tools/port_look.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "d277ff1c741b453c998b565304724ef6672fe19c"
+    },
+    {
+      "path": "tools/prepare_android_music.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "826c49515ffdb641f3292d0f62d8272c733fe6a3"
+    },
+    {
+      "path": "tools/preserve_soundtrack.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "2d57118bfd7ebbd6ed50ac53bb42426f9b6d41a1"
+    },
+    {
+      "path": "tools/refresh_toukebox_quality.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "47796b3e9a8b27fbbf59b535c4a69a0512bbe95a"
+    },
+    {
+      "path": "tools/spuenc.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "6a57e07c7678d7edfee3150e5a4a82265c09ab20"
+    },
+    {
+      "path": "tools/sync_gba_toukebox.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "029f90144fa4d42f123f178fd8acfadb3a9243cc"
+    },
+    {
+      "path": "tools/verify_android_package.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "c99658d155951444890cb2ab94c75af5cdaf0eca"
+    },
+    {
+      "path": "tools/verify_packaged_music.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "1bb9fad93561f59e84e213e5a6539bfe6d6936b9"
+    },
+    {
+      "path": "tools/xaenc.c",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "235da2ba7ec779fbfe08c60657c00c52a27499f9"
+    },
+    {
+      "path": "tools/xm_parse.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_object": "a12b77447bd418ddc10c92306b760d35067dada9"
+    }
+  ]
+}

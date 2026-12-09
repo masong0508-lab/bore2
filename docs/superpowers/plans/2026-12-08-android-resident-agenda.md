@@ -101,8 +101,8 @@ Use fresh implementers and independent task reviews sequentially. Root coordinat
 
 ## Controller release steps
 
-- [ ] One final whole-branch review; fix substantiated findings in one consolidated implementation wave, then scoped re-review.
-- [ ] Measure the interval optimization with equal-output query counts and a reproducible host workload; record the baseline/source and measurement limits.
-- [ ] Fast-forward reviewed source to `main` under `AGENTS.md`, verify normal Android/PS1 and separate full-content candidate at that application commit.
-- [ ] Audit the downloaded APK, exact source hashes, native agenda/previous gameplay results and API 24/35 page-size compatibility; review native screenshots relevant to new behavior.
-- [ ] Save final evidence/report in the repository, confirm app/test input hashes stay identical to the tested source, publish documentation-only evidence and deliver the normal 126-track APK with exact version/hash and verification limits.
+- [x] One final whole-branch review; fix substantiated findings in one consolidated implementation wave, then scoped re-review.
+- [x] Measure the interval optimization with equal-output query counts and a reproducible host workload; record the baseline/source and measurement limits.
+- [x] Fast-forward reviewed source to `main` under `AGENTS.md`, verify normal Android/PS1 and separate full-content candidate at that application commit.
+- [x] Audit the downloaded APK, exact source hashes, native agenda/previous gameplay results and API 24/35 page-size compatibility; review native screenshots relevant to new behavior.
+- [x] Save final evidence/report in the repository, confirm app/test input hashes stay identical to the tested source, publish documentation-only evidence and deliver the normal 126-track APK with exact version/hash and verification limits.

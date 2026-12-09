@@ -1,0 +1,3708 @@
+{
+  "48224574654": {
+    "run": {
+      "id": 48224574654,
+      "name": "build-android",
+      "node_id": "WFR_kwLOVC2BUc8AAAALOmicvg",
+      "head_branch": "main",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "path": ".github/workflows/build-android.yml",
+      "display_title": "Improve Android resident agendas and exact meetup planning",
+      "run_number": 94,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 430975742,
+      "check_suite_id": 130365070800,
+      "check_suite_node_id": "CS_kwDOVC2BUc8AAAAeWl0d0A",
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654",
+      "pull_requests": [],
+      "created_at": "2026-12-09T03:55:47Z",
+      "updated_at": "2026-12-09T04:23:50Z",
+      "actor": {
+        "login": "masong0508-lab",
+        "id": 334750078,
+        "node_id": "U_kgDOE_Phfg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/masong0508-lab",
+        "html_url": "https://github.com/masong0508-lab",
+        "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+        "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+        "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+        "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+        "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+        "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-09T03:55:47Z",
+      "triggering_actor": {
+        "login": "masong0508-lab",
+        "id": 334750078,
+        "node_id": "U_kgDOE_Phfg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/masong0508-lab",
+        "html_url": "https://github.com/masong0508-lab",
+        "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+        "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+        "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+        "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+        "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+        "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654/jobs",
+      "logs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654/logs",
+      "check_suite_url": "https://api.github.com/repos/masong0508-lab/bore2/check-suites/130365070800",
+      "artifacts_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654/artifacts",
+      "cancel_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654/cancel",
+      "rerun_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/workflows/430975742",
+      "head_commit": {
+        "id": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "tree_id": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+        "message": "Improve Android resident agendas and exact meetup planning\n\nShow grounded next routines and phone opportunities, route ready appointments through venue stations, preserve ordinary conversations around stale plans, and suppress displaced-resident forecasts without changing call readiness.\n\nKeep schedules, saves, gameplay costs and soundtrack contents unchanged. Add exact interval/differential tests and installed-APK agenda coverage; preserve reviewed host evidence. Android 0.40-resident-agendas, code 40.",
+        "timestamp": "2026-12-09T03:55:36Z",
+        "author": {
+          "name": "masong0508-lab",
+          "email": "masong0508@gmail.com"
+        },
+        "committer": {
+          "name": "masong0508-lab",
+          "email": "masong0508@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1412268369,
+        "node_id": "R_kgDOVC2BUQ",
+        "name": "bore2",
+        "full_name": "masong0508-lab/bore2",
+        "private": false,
+        "owner": {
+          "login": "masong0508-lab",
+          "id": 334750078,
+          "node_id": "U_kgDOE_Phfg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/masong0508-lab",
+          "html_url": "https://github.com/masong0508-lab",
+          "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+          "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+          "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+          "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+          "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+          "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/masong0508-lab/bore2",
+        "description": null,
+        "fork": false,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2",
+        "forks_url": "https://api.github.com/repos/masong0508-lab/bore2/forks",
+        "keys_url": "https://api.github.com/repos/masong0508-lab/bore2/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/masong0508-lab/bore2/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/masong0508-lab/bore2/teams",
+        "hooks_url": "https://api.github.com/repos/masong0508-lab/bore2/hooks",
+        "issue_events_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/masong0508-lab/bore2/events",
+        "assignees_url": "https://api.github.com/repos/masong0508-lab/bore2/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/masong0508-lab/bore2/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/masong0508-lab/bore2/tags",
+        "blobs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/masong0508-lab/bore2/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/masong0508-lab/bore2/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/masong0508-lab/bore2/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/masong0508-lab/bore2/languages",
+        "stargazers_url": "https://api.github.com/repos/masong0508-lab/bore2/stargazers",
+        "contributors_url": "https://api.github.com/repos/masong0508-lab/bore2/contributors",
+        "subscribers_url": "https://api.github.com/repos/masong0508-lab/bore2/subscribers",
+        "subscription_url": "https://api.github.com/repos/masong0508-lab/bore2/subscription",
+        "commits_url": "https://api.github.com/repos/masong0508-lab/bore2/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/masong0508-lab/bore2/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/masong0508-lab/bore2/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/masong0508-lab/bore2/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/masong0508-lab/bore2/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/masong0508-lab/bore2/merges",
+        "archive_url": "https://api.github.com/repos/masong0508-lab/bore2/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/masong0508-lab/bore2/downloads",
+        "issues_url": "https://api.github.com/repos/masong0508-lab/bore2/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/masong0508-lab/bore2/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/masong0508-lab/bore2/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/masong0508-lab/bore2/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/masong0508-lab/bore2/labels{/name}",
+        "releases_url": "https://api.github.com/repos/masong0508-lab/bore2/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/masong0508-lab/bore2/deployments"
+      },
+      "head_repository": {
+        "id": 1412268369,
+        "node_id": "R_kgDOVC2BUQ",
+        "name": "bore2",
+        "full_name": "masong0508-lab/bore2",
+        "private": false,
+        "owner": {
+          "login": "masong0508-lab",
+          "id": 334750078,
+          "node_id": "U_kgDOE_Phfg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/masong0508-lab",
+          "html_url": "https://github.com/masong0508-lab",
+          "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+          "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+          "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+          "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+          "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+          "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/masong0508-lab/bore2",
+        "description": null,
+        "fork": false,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2",
+        "forks_url": "https://api.github.com/repos/masong0508-lab/bore2/forks",
+        "keys_url": "https://api.github.com/repos/masong0508-lab/bore2/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/masong0508-lab/bore2/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/masong0508-lab/bore2/teams",
+        "hooks_url": "https://api.github.com/repos/masong0508-lab/bore2/hooks",
+        "issue_events_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/masong0508-lab/bore2/events",
+        "assignees_url": "https://api.github.com/repos/masong0508-lab/bore2/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/masong0508-lab/bore2/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/masong0508-lab/bore2/tags",
+        "blobs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/masong0508-lab/bore2/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/masong0508-lab/bore2/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/masong0508-lab/bore2/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/masong0508-lab/bore2/languages",
+        "stargazers_url": "https://api.github.com/repos/masong0508-lab/bore2/stargazers",
+        "contributors_url": "https://api.github.com/repos/masong0508-lab/bore2/contributors",
+        "subscribers_url": "https://api.github.com/repos/masong0508-lab/bore2/subscribers",
+        "subscription_url": "https://api.github.com/repos/masong0508-lab/bore2/subscription",
+        "commits_url": "https://api.github.com/repos/masong0508-lab/bore2/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/masong0508-lab/bore2/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/masong0508-lab/bore2/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/masong0508-lab/bore2/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/masong0508-lab/bore2/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/masong0508-lab/bore2/merges",
+        "archive_url": "https://api.github.com/repos/masong0508-lab/bore2/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/masong0508-lab/bore2/downloads",
+        "issues_url": "https://api.github.com/repos/masong0508-lab/bore2/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/masong0508-lab/bore2/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/masong0508-lab/bore2/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/masong0508-lab/bore2/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/masong0508-lab/bore2/labels{/name}",
+        "releases_url": "https://api.github.com/repos/masong0508-lab/bore2/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/masong0508-lab/bore2/deployments"
+      }
+    },
+    "jobs": {
+      "total_count": 4,
+      "jobs": [
+        {
+          "id": 148032932073,
+          "run_id": 48224574654,
+          "workflow_name": "build-android",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3NI6Q",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148032932073",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148032932073",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:55:48Z",
+          "started_at": "2026-12-09T03:55:50Z",
+          "completed_at": "2026-12-09T03:59:03Z",
+          "name": "bootstrap",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:55:51Z",
+              "completed_at": "2026-12-09T03:55:55Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:55:55Z",
+              "completed_at": "2026-12-09T03:56:04Z"
+            },
+            {
+              "name": "Verify connected trail masks and generated world boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:56:04Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify indexed highway lookup against the original linear scan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify indexed settlement lookup and original ID tie priority",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify window bounds and tile encoding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:08Z"
+            },
+            {
+              "name": "Exercise actual BORE 2 world generator through Android bridge",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T03:56:08Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Test roof footprint union and exact geometry edges",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Test shared landscape plans and local resident preferences",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Test exact street, river and mega-plaza surface routing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Test generated 3D scene geometry and bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:12Z"
+            },
+            {
+              "name": "Test world-edge scene origins and walking masks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T03:56:12Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify mobile life rules and resident geometry (JDK only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:27Z"
+            },
+            {
+              "name": "Keep residents visible during native scene swaps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-09T03:56:27Z",
+              "completed_at": "2026-12-09T03:56:28Z"
+            },
+            {
+              "name": "Verify interrupted indoor movement with the production view",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-09T03:56:28Z",
+              "completed_at": "2026-12-09T03:56:35Z"
+            },
+            {
+              "name": "Verify native continuity trace parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T03:56:35Z",
+              "completed_at": "2026-12-09T03:56:35Z"
+            },
+            {
+              "name": "Verify venue fixtures and native roster evidence parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T03:56:35Z",
+              "completed_at": "2026-12-09T03:56:38Z"
+            },
+            {
+              "name": "Verify generated contact agendas and native evidence checks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-09T03:56:38Z",
+              "completed_at": "2026-12-09T03:56:42Z"
+            },
+            {
+              "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-09T03:56:42Z",
+              "completed_at": "2026-12-09T03:56:44Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 22,
+              "started_at": "2026-12-09T03:56:44Z",
+              "completed_at": "2026-12-09T03:56:44Z"
+            },
+            {
+              "name": "Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-12-09T03:56:44Z",
+              "completed_at": "2026-12-09T03:56:53Z"
+            },
+            {
+              "name": "Set up Android SDK command-line tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-12-09T03:56:53Z",
+              "completed_at": "2026-12-09T03:56:59Z"
+            },
+            {
+              "name": "Install pinned Android SDK and NDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25,
+              "started_at": "2026-12-09T03:56:59Z",
+              "completed_at": "2026-12-09T03:57:25Z"
+            },
+            {
+              "name": "Assemble playable Android candidate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26,
+              "started_at": "2026-12-09T03:57:25Z",
+              "completed_at": "2026-12-09T03:58:45Z"
+            },
+            {
+              "name": "Verify the bank inside the APK and render every score",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27,
+              "started_at": "2026-12-09T03:58:45Z",
+              "completed_at": "2026-12-09T03:58:46Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28,
+              "started_at": "2026-12-09T03:58:46Z",
+              "completed_at": "2026-12-09T03:58:48Z"
+            },
+            {
+              "name": "Post Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 54,
+              "started_at": "2026-12-09T03:58:48Z",
+              "completed_at": "2026-12-09T03:59:00Z"
+            },
+            {
+              "name": "Post Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 55,
+              "started_at": "2026-12-09T03:59:00Z",
+              "completed_at": "2026-12-09T03:59:00Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 56,
+              "started_at": "2026-12-09T03:59:00Z",
+              "completed_at": "2026-12-09T03:59:01Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 57,
+              "started_at": "2026-12-09T03:59:01Z",
+              "completed_at": "2026-12-09T03:59:01Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148032932073",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043854,
+          "runner_name": "GitHub Actions 1000043854",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148034278887,
+          "run_id": 48224574654,
+          "workflow_name": "build-android",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid4fV5w",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148034278887",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148034278887",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:59:03Z",
+          "started_at": "2026-12-09T03:59:05Z",
+          "completed_at": "2026-12-09T04:23:50Z",
+          "name": "render-qa",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:59:06Z",
+              "completed_at": "2026-12-09T03:59:08Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:59:08Z",
+              "completed_at": "2026-12-09T03:59:19Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:59:19Z",
+              "completed_at": "2026-12-09T03:59:19Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:59:19Z",
+              "completed_at": "2026-12-09T03:59:48Z"
+            },
+            {
+              "name": "Capture native portrait, orbit and landscape rendering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:59:48Z",
+              "completed_at": "2026-12-09T04:23:47Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:23:47Z",
+              "completed_at": "2026-12-09T04:23:48Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:23:48Z",
+              "completed_at": "2026-12-09T04:23:49Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:23:49Z",
+              "completed_at": "2026-12-09T04:23:49Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148034278887",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043862,
+          "runner_name": "GitHub Actions 1000043862",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148034278959,
+          "run_id": 48224574654,
+          "workflow_name": "build-android",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid4fWLw",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148034278959",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148034278959",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:59:03Z",
+          "started_at": "2026-12-09T03:59:06Z",
+          "completed_at": "2026-12-09T04:02:03Z",
+          "name": "API 35 / 16384-byte pages",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:59:06Z",
+              "completed_at": "2026-12-09T03:59:09Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:59:09Z",
+              "completed_at": "2026-12-09T03:59:21Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:59:21Z",
+              "completed_at": "2026-12-09T03:59:24Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:59:24Z",
+              "completed_at": "2026-12-09T03:59:52Z"
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:59:52Z",
+              "completed_at": "2026-12-09T04:01:58Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:01:58Z",
+              "completed_at": "2026-12-09T04:02:00Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:02:00Z",
+              "completed_at": "2026-12-09T04:02:01Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:02:01Z",
+              "completed_at": "2026-12-09T04:02:01Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148034278959",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043864,
+          "runner_name": "GitHub Actions 1000043864",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148034279004,
+          "run_id": 48224574654,
+          "workflow_name": "build-android",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574654",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid4fWXA",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148034279004",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574654/job/148034279004",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:59:03Z",
+          "started_at": "2026-12-09T03:59:05Z",
+          "completed_at": "2026-12-09T04:01:31Z",
+          "name": "API 24 / 4096-byte pages",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:59:06Z",
+              "completed_at": "2026-12-09T03:59:08Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:59:08Z",
+              "completed_at": "2026-12-09T03:59:19Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:59:19Z",
+              "completed_at": "2026-12-09T03:59:21Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:59:21Z",
+              "completed_at": "2026-12-09T03:59:32Z"
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:59:32Z",
+              "completed_at": "2026-12-09T04:01:27Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:01:27Z",
+              "completed_at": "2026-12-09T04:01:29Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:01:29Z",
+              "completed_at": "2026-12-09T04:01:29Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:01:29Z",
+              "completed_at": "2026-12-09T04:01:29Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148034279004",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043863,
+          "runner_name": "GitHub Actions 1000043863",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    },
+    "artifacts": {
+      "total_count": 4,
+      "artifacts": [
+        {
+          "id": 16248461707,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0ODQ2MTcwNw==",
+          "name": "BORE2-android-render-evidence",
+          "size_in_bytes": 4335376,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16248461707",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16248461707/zip",
+          "expired": false,
+          "digest": "sha256:37d16080a743916083132de4b8038abe28ccf4d09d165d8b40b7d53d3771d2ec",
+          "created_at": "2026-12-09T04:23:48Z",
+          "updated_at": "2026-12-09T04:23:48Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574654,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247860141,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0Nzg2MDE0MQ==",
+          "name": "BORE2-Android-candidate",
+          "size_in_bytes": 12812943,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247860141",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247860141/zip",
+          "expired": false,
+          "digest": "sha256:bc244b19ed56cd9ec8975decd3f34e5d54a6934e25e1dd724f26637272f4d50f",
+          "created_at": "2026-12-09T03:58:48Z",
+          "updated_at": "2026-12-09T03:58:48Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574654,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247731542,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzczMTU0Mg==",
+          "name": "BORE2-android-api24-page4096-evidence",
+          "size_in_bytes": 377316,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247731542",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247731542/zip",
+          "expired": false,
+          "digest": "sha256:272b830addc0465dcf3142822fa3d4296b713cf80f454e67aca92924ecd8f0fd",
+          "created_at": "2026-12-09T04:01:28Z",
+          "updated_at": "2026-12-09T04:01:28Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574654,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246997732,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0Njk5NzczMg==",
+          "name": "BORE2-android-api35-page16384-evidence",
+          "size_in_bytes": 1371412,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246997732",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246997732/zip",
+          "expired": false,
+          "digest": "sha256:329ff36245b45916217c8c41a635375cd6386ef4912975cb628f9bfa53e77457",
+          "created_at": "2026-12-09T04:02:00Z",
+          "updated_at": "2026-12-09T04:02:00Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574654,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        }
+      ]
+    }
+  },
+  "48224574670": {
+    "run": {
+      "id": 48224574670,
+      "name": "build",
+      "node_id": "WFR_kwLOVC2BUc8AAAALOmiczg",
+      "head_branch": "main",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "path": ".github/workflows/build.yml",
+      "display_title": "Improve Android resident agendas and exact meetup planning",
+      "run_number": 975,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 379897518,
+      "check_suite_id": 130365070794,
+      "check_suite_node_id": "CS_kwDOVC2BUc8AAAAeWl0dyg",
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574670",
+      "pull_requests": [],
+      "created_at": "2026-12-09T03:55:47Z",
+      "updated_at": "2026-12-09T03:58:35Z",
+      "actor": {
+        "login": "masong0508-lab",
+        "id": 334750078,
+        "node_id": "U_kgDOE_Phfg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/masong0508-lab",
+        "html_url": "https://github.com/masong0508-lab",
+        "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+        "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+        "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+        "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+        "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+        "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [],
+      "run_started_at": "2026-12-09T03:55:47Z",
+      "triggering_actor": {
+        "login": "masong0508-lab",
+        "id": 334750078,
+        "node_id": "U_kgDOE_Phfg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/masong0508-lab",
+        "html_url": "https://github.com/masong0508-lab",
+        "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+        "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+        "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+        "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+        "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+        "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670/jobs",
+      "logs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670/logs",
+      "check_suite_url": "https://api.github.com/repos/masong0508-lab/bore2/check-suites/130365070794",
+      "artifacts_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670/artifacts",
+      "cancel_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670/cancel",
+      "rerun_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/workflows/379897518",
+      "head_commit": {
+        "id": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "tree_id": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+        "message": "Improve Android resident agendas and exact meetup planning\n\nShow grounded next routines and phone opportunities, route ready appointments through venue stations, preserve ordinary conversations around stale plans, and suppress displaced-resident forecasts without changing call readiness.\n\nKeep schedules, saves, gameplay costs and soundtrack contents unchanged. Add exact interval/differential tests and installed-APK agenda coverage; preserve reviewed host evidence. Android 0.40-resident-agendas, code 40.",
+        "timestamp": "2026-12-09T03:55:36Z",
+        "author": {
+          "name": "masong0508-lab",
+          "email": "masong0508@gmail.com"
+        },
+        "committer": {
+          "name": "masong0508-lab",
+          "email": "masong0508@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1412268369,
+        "node_id": "R_kgDOVC2BUQ",
+        "name": "bore2",
+        "full_name": "masong0508-lab/bore2",
+        "private": false,
+        "owner": {
+          "login": "masong0508-lab",
+          "id": 334750078,
+          "node_id": "U_kgDOE_Phfg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/masong0508-lab",
+          "html_url": "https://github.com/masong0508-lab",
+          "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+          "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+          "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+          "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+          "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+          "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/masong0508-lab/bore2",
+        "description": null,
+        "fork": false,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2",
+        "forks_url": "https://api.github.com/repos/masong0508-lab/bore2/forks",
+        "keys_url": "https://api.github.com/repos/masong0508-lab/bore2/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/masong0508-lab/bore2/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/masong0508-lab/bore2/teams",
+        "hooks_url": "https://api.github.com/repos/masong0508-lab/bore2/hooks",
+        "issue_events_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/masong0508-lab/bore2/events",
+        "assignees_url": "https://api.github.com/repos/masong0508-lab/bore2/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/masong0508-lab/bore2/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/masong0508-lab/bore2/tags",
+        "blobs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/masong0508-lab/bore2/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/masong0508-lab/bore2/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/masong0508-lab/bore2/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/masong0508-lab/bore2/languages",
+        "stargazers_url": "https://api.github.com/repos/masong0508-lab/bore2/stargazers",
+        "contributors_url": "https://api.github.com/repos/masong0508-lab/bore2/contributors",
+        "subscribers_url": "https://api.github.com/repos/masong0508-lab/bore2/subscribers",
+        "subscription_url": "https://api.github.com/repos/masong0508-lab/bore2/subscription",
+        "commits_url": "https://api.github.com/repos/masong0508-lab/bore2/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/masong0508-lab/bore2/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/masong0508-lab/bore2/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/masong0508-lab/bore2/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/masong0508-lab/bore2/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/masong0508-lab/bore2/merges",
+        "archive_url": "https://api.github.com/repos/masong0508-lab/bore2/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/masong0508-lab/bore2/downloads",
+        "issues_url": "https://api.github.com/repos/masong0508-lab/bore2/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/masong0508-lab/bore2/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/masong0508-lab/bore2/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/masong0508-lab/bore2/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/masong0508-lab/bore2/labels{/name}",
+        "releases_url": "https://api.github.com/repos/masong0508-lab/bore2/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/masong0508-lab/bore2/deployments"
+      },
+      "head_repository": {
+        "id": 1412268369,
+        "node_id": "R_kgDOVC2BUQ",
+        "name": "bore2",
+        "full_name": "masong0508-lab/bore2",
+        "private": false,
+        "owner": {
+          "login": "masong0508-lab",
+          "id": 334750078,
+          "node_id": "U_kgDOE_Phfg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/masong0508-lab",
+          "html_url": "https://github.com/masong0508-lab",
+          "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+          "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+          "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+          "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+          "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+          "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/masong0508-lab/bore2",
+        "description": null,
+        "fork": false,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2",
+        "forks_url": "https://api.github.com/repos/masong0508-lab/bore2/forks",
+        "keys_url": "https://api.github.com/repos/masong0508-lab/bore2/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/masong0508-lab/bore2/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/masong0508-lab/bore2/teams",
+        "hooks_url": "https://api.github.com/repos/masong0508-lab/bore2/hooks",
+        "issue_events_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/masong0508-lab/bore2/events",
+        "assignees_url": "https://api.github.com/repos/masong0508-lab/bore2/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/masong0508-lab/bore2/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/masong0508-lab/bore2/tags",
+        "blobs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/masong0508-lab/bore2/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/masong0508-lab/bore2/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/masong0508-lab/bore2/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/masong0508-lab/bore2/languages",
+        "stargazers_url": "https://api.github.com/repos/masong0508-lab/bore2/stargazers",
+        "contributors_url": "https://api.github.com/repos/masong0508-lab/bore2/contributors",
+        "subscribers_url": "https://api.github.com/repos/masong0508-lab/bore2/subscribers",
+        "subscription_url": "https://api.github.com/repos/masong0508-lab/bore2/subscription",
+        "commits_url": "https://api.github.com/repos/masong0508-lab/bore2/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/masong0508-lab/bore2/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/masong0508-lab/bore2/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/masong0508-lab/bore2/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/masong0508-lab/bore2/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/masong0508-lab/bore2/merges",
+        "archive_url": "https://api.github.com/repos/masong0508-lab/bore2/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/masong0508-lab/bore2/downloads",
+        "issues_url": "https://api.github.com/repos/masong0508-lab/bore2/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/masong0508-lab/bore2/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/masong0508-lab/bore2/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/masong0508-lab/bore2/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/masong0508-lab/bore2/labels{/name}",
+        "releases_url": "https://api.github.com/repos/masong0508-lab/bore2/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/masong0508-lab/bore2/deployments"
+      }
+    },
+    "jobs": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 148032931856,
+          "run_id": 48224574670,
+          "workflow_name": "build",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3NIEA",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148032931856",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574670/job/148032931856",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:55:48Z",
+          "started_at": "2026-12-09T03:55:50Z",
+          "completed_at": "2026-12-09T03:58:34Z",
+          "name": "disc",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:55:51Z",
+              "completed_at": "2026-12-09T03:55:53Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:55:53Z",
+              "completed_at": "2026-12-09T03:56:02Z"
+            },
+            {
+              "name": "Install the PS1 compiler and PSn00bSDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:56:02Z",
+              "completed_at": "2026-12-09T03:56:24Z"
+            },
+            {
+              "name": "Build the disc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:56:24Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Require room for the SDK heap and render stack on a stock PS1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Memory report (what the game's RAM goes on)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:02Z"
+            },
+            {
+              "name": "Name the files for release",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T03:58:02Z",
+              "completed_at": "2026-12-09T03:58:02Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T03:58:02Z",
+              "completed_at": "2026-12-09T03:58:05Z"
+            },
+            {
+              "name": "Upload the base disc (no packs)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-09T03:58:05Z",
+              "completed_at": "2026-12-09T03:58:08Z"
+            },
+            {
+              "name": "Upload the full disc (every pack)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-09T03:58:08Z",
+              "completed_at": "2026-12-09T03:58:11Z"
+            },
+            {
+              "name": "Upload pack KINGDOM",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T03:58:11Z",
+              "completed_at": "2026-12-09T03:58:12Z"
+            },
+            {
+              "name": "Upload pack ARCADE",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T03:58:12Z",
+              "completed_at": "2026-12-09T03:58:14Z"
+            },
+            {
+              "name": "Upload pack GOTCHI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-09T03:58:14Z",
+              "completed_at": "2026-12-09T03:58:15Z"
+            },
+            {
+              "name": "Upload pack SUPER",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-09T03:58:15Z",
+              "completed_at": "2026-12-09T03:58:17Z"
+            },
+            {
+              "name": "Upload pack PRISON",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-09T03:58:17Z",
+              "completed_at": "2026-12-09T03:58:18Z"
+            },
+            {
+              "name": "Upload pack PARTY",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-09T03:58:18Z",
+              "completed_at": "2026-12-09T03:58:20Z"
+            },
+            {
+              "name": "Upload pack SPACE",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T03:58:20Z",
+              "completed_at": "2026-12-09T03:58:21Z"
+            },
+            {
+              "name": "Upload pack DOG",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T03:58:21Z",
+              "completed_at": "2026-12-09T03:58:22Z"
+            },
+            {
+              "name": "Upload pack DJ",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-09T03:58:22Z",
+              "completed_at": "2026-12-09T03:58:24Z"
+            },
+            {
+              "name": "Upload pack PARADISE",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-09T03:58:24Z",
+              "completed_at": "2026-12-09T03:58:25Z"
+            },
+            {
+              "name": "Upload pack FARM",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-12-09T03:58:25Z",
+              "completed_at": "2026-12-09T03:58:27Z"
+            },
+            {
+              "name": "Upload pack SKYSEA",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-12-09T03:58:27Z",
+              "completed_at": "2026-12-09T03:58:28Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-12-09T03:58:28Z",
+              "completed_at": "2026-12-09T03:58:31Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48,
+              "started_at": "2026-12-09T03:58:31Z",
+              "completed_at": "2026-12-09T03:58:32Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49,
+              "started_at": "2026-12-09T03:58:32Z",
+              "completed_at": "2026-12-09T03:58:32Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148032931856",
+          "labels": [
+            "ubuntu-22.04"
+          ],
+          "runner_id": 1000043853,
+          "runner_name": "GitHub Actions 1000043853",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148032932192,
+          "run_id": 48224574670,
+          "workflow_name": "build",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574670",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3NJYA",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148032932192",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574670/job/148032932192",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:55:48Z",
+          "started_at": "2026-12-09T03:55:50Z",
+          "completed_at": "2026-12-09T03:58:14Z",
+          "name": "Generated-world map/lot coherence",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:55:51Z",
+              "completed_at": "2026-12-09T03:55:52Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:55:52Z",
+              "completed_at": "2026-12-09T03:56:00Z"
+            },
+            {
+              "name": "Verify the PS1 SDK heap and render-stack memory gate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:56:00Z",
+              "completed_at": "2026-12-09T03:56:01Z"
+            },
+            {
+              "name": "Verify native Build Mode hint bounds and controller glyphs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:56:01Z",
+              "completed_at": "2026-12-09T03:56:06Z"
+            },
+            {
+              "name": "Verify trait-adjusted taxi affordability and exact payment",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:56:06Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify safe household arrival without duplicate or blocked cells",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify far terrain cache and fine/coarse coverage",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify compact rendering cache equivalence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify mutually exclusive terrain cache ownership",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:07Z"
+            },
+            {
+              "name": "Verify real traffic parking across world-window rebases",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-09T03:56:07Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Verify safe shaped garden borders and access gaps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Verify shared river, causeway and courtyard surfaces",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:09Z"
+            },
+            {
+              "name": "Verify regional road continuity, usable farm frontage and actual lot access",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-09T03:56:09Z",
+              "completed_at": "2026-12-09T03:56:10Z"
+            },
+            {
+              "name": "Verify connected trail masks and generated world boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-09T03:56:10Z",
+              "completed_at": "2026-12-09T03:56:11Z"
+            },
+            {
+              "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-09T03:56:11Z",
+              "completed_at": "2026-12-09T03:56:12Z"
+            },
+            {
+              "name": "Verify indexed highway lookup against the original linear scan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-09T03:56:12Z",
+              "completed_at": "2026-12-09T03:56:12Z"
+            },
+            {
+              "name": "Verify indexed settlement lookup and original ID tie priority",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T03:56:12Z",
+              "completed_at": "2026-12-09T03:56:12Z"
+            },
+            {
+              "name": "Verify terrain editor capacity, edge coordinates and undo",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T03:56:12Z",
+              "completed_at": "2026-12-09T03:56:13Z"
+            },
+            {
+              "name": "Verify contextual resident dialogue and bounded activity poses",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-09T03:56:13Z",
+              "completed_at": "2026-12-09T03:56:13Z"
+            },
+            {
+              "name": "Verify classic music rotation and hidden archive indexing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-09T03:56:13Z",
+              "completed_at": "2026-12-09T03:56:13Z"
+            },
+            {
+              "name": "Verify restored dog goals, mastery rewards and pack-card bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-12-09T03:56:13Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Reject malformed and cross-pack patches without changing the image",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify frame ownership and safe cache replacement",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Check that the audit cannot silently pass on bad output",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify whole-house LOD hysteresis and moving camera stability",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify shared landscape plans and local resident preferences",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify shared capped roof profiles",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:14Z"
+            },
+            {
+              "name": "Verify lossless roof cache packing and streaming shifts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30,
+              "started_at": "2026-12-09T03:56:14Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify compact L-house skyline geometry cache",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify near/far house footprint edges match generated inclusive walls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify pending-house proxy and prioritized roof handoff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify bounded audio transfers and stop acknowledgements",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify physical venue and transport access policy",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify local venue consequences and same-block contact selection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify 54 distinct contextual arrangements and exact source notes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify living calendar and older music bank fallback",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 38,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:15Z"
+            },
+            {
+              "name": "Verify all 96 local activities and completion gates",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 39,
+              "started_at": "2026-12-09T03:56:15Z",
+              "completed_at": "2026-12-09T03:56:16Z"
+            },
+            {
+              "name": "Verify contextual music routing and transition stability",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 40,
+              "started_at": "2026-12-09T03:56:16Z",
+              "completed_at": "2026-12-09T03:56:16Z"
+            },
+            {
+              "name": "Build and audit 10 MiB-plus new calendar score on each format",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 41,
+              "started_at": "2026-12-09T03:56:16Z",
+              "completed_at": "2026-12-09T03:57:39Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42,
+              "started_at": "2026-12-09T03:57:39Z",
+              "completed_at": "2026-12-09T03:57:40Z"
+            },
+            {
+              "name": "Verify shared social activity costs and eligibility",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43,
+              "started_at": "2026-12-09T03:57:40Z",
+              "completed_at": "2026-12-09T03:57:40Z"
+            },
+            {
+              "name": "Verify everyday goals and aspiration rewards",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44,
+              "started_at": "2026-12-09T03:57:40Z",
+              "completed_at": "2026-12-09T03:57:40Z"
+            },
+            {
+              "name": "Verify speed-bounded skate chase camera focus",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45,
+              "started_at": "2026-12-09T03:57:40Z",
+              "completed_at": "2026-12-09T03:57:40Z"
+            },
+            {
+              "name": "Verify actual PS1 and Dreamcast skate braking and rail direction",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 46,
+              "started_at": "2026-12-09T03:57:40Z",
+              "completed_at": "2026-12-09T03:57:41Z"
+            },
+            {
+              "name": "Verify real near/far projections and cached sprites share the camera lens",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47,
+              "started_at": "2026-12-09T03:57:41Z",
+              "completed_at": "2026-12-09T03:58:03Z"
+            },
+            {
+              "name": "Compare real lot walls, doors, drives and map/far footprints",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48,
+              "started_at": "2026-12-09T03:58:03Z",
+              "completed_at": "2026-12-09T03:58:06Z"
+            },
+            {
+              "name": "Keep seed-by-seed evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49,
+              "started_at": "2026-12-09T03:58:06Z",
+              "completed_at": "2026-12-09T03:58:12Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 98,
+              "started_at": "2026-12-09T03:58:12Z",
+              "completed_at": "2026-12-09T03:58:13Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 99,
+              "started_at": "2026-12-09T03:58:13Z",
+              "completed_at": "2026-12-09T03:58:13Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148032932192",
+          "labels": [
+            "ubuntu-22.04"
+          ],
+          "runner_id": 1000043856,
+          "runner_name": "GitHub Actions 1000043856",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    },
+    "artifacts": {
+      "total_count": 19,
+      "artifacts": [
+        {
+          "id": 16247211715,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzIxMTcxNQ==",
+          "name": "memreport",
+          "size_in_bytes": 1183,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247211715",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247211715/zip",
+          "expired": false,
+          "digest": "sha256:1431a1d320106e6b96129b14e94d2d42edba9366234e3856985e6f286f479b7e",
+          "created_at": "2026-12-09T03:58:02Z",
+          "updated_at": "2026-12-09T03:58:02Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247127046,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzEyNzA0Ng==",
+          "name": "BORE2-pack-KINGDOM",
+          "size_in_bytes": 51545,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247127046",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247127046/zip",
+          "expired": false,
+          "digest": "sha256:102fed7e824c31e5e14197a3835c3c941e13d0e060ab2d9d3a438e05d168eaec",
+          "created_at": "2026-12-09T03:58:12Z",
+          "updated_at": "2026-12-09T03:58:12Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247122224,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzEyMjIyNA==",
+          "name": "bore2_disc",
+          "size_in_bytes": 27566426,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247122224",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247122224/zip",
+          "expired": false,
+          "digest": "sha256:2858a437575a2c52bcca747af3090aff52896884cccfc280cc788365d92ddfd4",
+          "created_at": "2026-12-09T03:58:05Z",
+          "updated_at": "2026-12-09T03:58:05Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247057220,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzA1NzIyMA==",
+          "name": "BORE2-pack-PARTY",
+          "size_in_bytes": 4694,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247057220",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247057220/zip",
+          "expired": false,
+          "digest": "sha256:03a7a610373df296402339d684f79aca8c3b6b7b76ab5326d1698eed3552570c",
+          "created_at": "2026-12-09T03:58:20Z",
+          "updated_at": "2026-12-09T03:58:20Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247017292,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzAxNzI5Mg==",
+          "name": "BORE2-full",
+          "size_in_bytes": 25093220,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247017292",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247017292/zip",
+          "expired": false,
+          "digest": "sha256:c0f0cdac9fb59c285e555ab172b179e45a4f361ec3fab45562b990c2257b96ab",
+          "created_at": "2026-12-09T03:58:11Z",
+          "updated_at": "2026-12-09T03:58:11Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246927323,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjkyNzMyMw==",
+          "name": "BORE2-pack-SKYSEA",
+          "size_in_bytes": 39919,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246927323",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246927323/zip",
+          "expired": false,
+          "digest": "sha256:101905d4d97e83a080955dd3091b59046086272783855094c7af632924137f39",
+          "created_at": "2026-12-09T03:58:28Z",
+          "updated_at": "2026-12-09T03:58:28Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246922413,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjkyMjQxMw==",
+          "name": "BORE2-pack-SPACE",
+          "size_in_bytes": 7313,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246922413",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246922413/zip",
+          "expired": false,
+          "digest": "sha256:85ca2ec4777430510622ea0f9a0942a3682a0d74c82a6f8081953cced7c17153",
+          "created_at": "2026-12-09T03:58:21Z",
+          "updated_at": "2026-12-09T03:58:21Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246882540,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0Njg4MjU0MA==",
+          "name": "BORE2-pack-SUPER",
+          "size_in_bytes": 18007,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246882540",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246882540/zip",
+          "expired": false,
+          "digest": "sha256:9f1dddab9a36cb21d61272ac0409564de4682cc090b8d50485e0a56a2415627f",
+          "created_at": "2026-12-09T03:58:17Z",
+          "updated_at": "2026-12-09T03:58:17Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246777630,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0Njc3NzYzMA==",
+          "name": "BORE2-pack-ARCADE",
+          "size_in_bytes": 96682,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246777630",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246777630/zip",
+          "expired": false,
+          "digest": "sha256:0243b05c3a84870adb9e8ccf56f8d39d5029264e3f32d441eda53547067c284f",
+          "created_at": "2026-12-09T03:58:14Z",
+          "updated_at": "2026-12-09T03:58:14Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246757648,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0Njc1NzY0OA==",
+          "name": "world-coherence-audit",
+          "size_in_bytes": 446,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246757648",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246757648/zip",
+          "expired": false,
+          "digest": "sha256:edc400278830e00aed19606ad1a541c979107bf5564c410203d71247ba88a7f1",
+          "created_at": "2026-12-09T03:58:12Z",
+          "updated_at": "2026-12-09T03:58:12Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246732643,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjczMjY0Mw==",
+          "name": "BORE2-pack-DOG",
+          "size_in_bytes": 6113,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246732643",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246732643/zip",
+          "expired": false,
+          "digest": "sha256:fb5480c7dc9dd7ad36124b434715207ef432b8a97f9161390c2672037a6deb8a",
+          "created_at": "2026-12-09T03:58:22Z",
+          "updated_at": "2026-12-09T03:58:22Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246682783,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjY4Mjc4Mw==",
+          "name": "BORE2-pack-PRISON",
+          "size_in_bytes": 24061,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246682783",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246682783/zip",
+          "expired": false,
+          "digest": "sha256:f243da50c5f68eb0866065e264492834a54d6455acf6da2cc3769c0e49156387",
+          "created_at": "2026-12-09T03:58:18Z",
+          "updated_at": "2026-12-09T03:58:18Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246398184,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjM5ODE4NA==",
+          "name": "BORE2-pack-GOTCHI",
+          "size_in_bytes": 153809,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246398184",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246398184/zip",
+          "expired": false,
+          "digest": "sha256:28ea92aed61f84118d8bbdb54e0bf2e73e8fe5037c6e360304d472c5cd905ffe",
+          "created_at": "2026-12-09T03:58:15Z",
+          "updated_at": "2026-12-09T03:58:15Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246388073,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjM4ODA3Mw==",
+          "name": "BORE2-pack-PARADISE",
+          "size_in_bytes": 7327,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246388073",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246388073/zip",
+          "expired": false,
+          "digest": "sha256:cf4ed7515b245d9bce06b8b4890bc469b76fe8a42aeeee095b3f1c80b08a7f4b",
+          "created_at": "2026-12-09T03:58:25Z",
+          "updated_at": "2026-12-09T03:58:25Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246333214,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjMzMzIxNA==",
+          "name": "BORE2-pack-FARM",
+          "size_in_bytes": 9397,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246333214",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246333214/zip",
+          "expired": false,
+          "digest": "sha256:22ec1b02ae6eb6e9a8501019d7802d57ac54c7b5b1a933cc6870103a75fbc288",
+          "created_at": "2026-12-09T03:58:26Z",
+          "updated_at": "2026-12-09T03:58:26Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246238230,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjIzODIzMA==",
+          "name": "BORE2_release",
+          "size_in_bytes": 50201422,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246238230",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246238230/zip",
+          "expired": false,
+          "digest": "sha256:94c566f9475c369a9e2efc3208fe847db63b7da1753cbf746f3f017d11af83f2",
+          "created_at": "2026-12-09T03:58:31Z",
+          "updated_at": "2026-12-09T03:58:31Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246098644,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjA5ODY0NA==",
+          "name": "BORE2-pack-DJ",
+          "size_in_bytes": 12319,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246098644",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246098644/zip",
+          "expired": false,
+          "digest": "sha256:b83a6550c0aa2d51db9671fe8e72eee64c5232426bc522c0143540746d10bad8",
+          "created_at": "2026-12-09T03:58:24Z",
+          "updated_at": "2026-12-09T03:58:24Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16245889782,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NTg4OTc4Mg==",
+          "name": "neighborhood-content-manifest",
+          "size_in_bytes": 5098,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16245889782",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16245889782/zip",
+          "expired": false,
+          "digest": "sha256:2083da6a662f7ceb8e3d87784227a91bb6929f5f5812fb984d970dcfb23c010e",
+          "created_at": "2026-12-09T03:57:40Z",
+          "updated_at": "2026-12-09T03:57:40Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16245759134,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NTc1OTEzNA==",
+          "name": "BORE2-base",
+          "size_in_bytes": 24677158,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16245759134",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16245759134/zip",
+          "expired": false,
+          "digest": "sha256:2d93156278c7dd9522cb5ebe90f24826af55264cbdf02e2521475737130b88a0",
+          "created_at": "2026-12-09T03:58:08Z",
+          "updated_at": "2026-12-09T03:58:08Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574670,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        }
+      ]
+    }
+  },
+  "48224574671": {
+    "run": {
+      "id": 48224574671,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "node_id": "WFR_kwLOVC2BUc8AAAALOmiczw",
+      "head_branch": "main",
+      "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+      "path": ".github/workflows/toukebox-integration.yml",
+      "display_title": "Improve Android resident agendas and exact meetup planning",
+      "run_number": 45,
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 434162572,
+      "check_suite_id": 130365070836,
+      "check_suite_node_id": "CS_kwDOVC2BUc8AAAAeWl0d9A",
+      "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671",
+      "pull_requests": [],
+      "created_at": "2026-12-09T03:55:47Z",
+      "updated_at": "2026-12-09T04:26:14Z",
+      "actor": {
+        "login": "masong0508-lab",
+        "id": 334750078,
+        "node_id": "U_kgDOE_Phfg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/masong0508-lab",
+        "html_url": "https://github.com/masong0508-lab",
+        "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+        "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+        "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+        "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+        "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+        "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "run_attempt": 1,
+      "referenced_workflows": [
+        {
+          "path": "masong0508-lab/bore2/.github/workflows/build-android.yml@ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "ref": "refs/heads/main"
+        }
+      ],
+      "run_started_at": "2026-12-09T03:55:47Z",
+      "triggering_actor": {
+        "login": "masong0508-lab",
+        "id": 334750078,
+        "node_id": "U_kgDOE_Phfg",
+        "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/masong0508-lab",
+        "html_url": "https://github.com/masong0508-lab",
+        "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+        "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+        "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+        "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+        "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+        "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "jobs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671/jobs",
+      "logs_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671/logs",
+      "check_suite_url": "https://api.github.com/repos/masong0508-lab/bore2/check-suites/130365070836",
+      "artifacts_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671/artifacts",
+      "cancel_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671/cancel",
+      "rerun_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671/rerun",
+      "previous_attempt_url": null,
+      "workflow_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/workflows/434162572",
+      "head_commit": {
+        "id": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+        "tree_id": "fdf1cf63158d6571e718f5f218025cf9cb39328d",
+        "message": "Improve Android resident agendas and exact meetup planning\n\nShow grounded next routines and phone opportunities, route ready appointments through venue stations, preserve ordinary conversations around stale plans, and suppress displaced-resident forecasts without changing call readiness.\n\nKeep schedules, saves, gameplay costs and soundtrack contents unchanged. Add exact interval/differential tests and installed-APK agenda coverage; preserve reviewed host evidence. Android 0.40-resident-agendas, code 40.",
+        "timestamp": "2026-12-09T03:55:36Z",
+        "author": {
+          "name": "masong0508-lab",
+          "email": "masong0508@gmail.com"
+        },
+        "committer": {
+          "name": "masong0508-lab",
+          "email": "masong0508@gmail.com"
+        }
+      },
+      "repository": {
+        "id": 1412268369,
+        "node_id": "R_kgDOVC2BUQ",
+        "name": "bore2",
+        "full_name": "masong0508-lab/bore2",
+        "private": false,
+        "owner": {
+          "login": "masong0508-lab",
+          "id": 334750078,
+          "node_id": "U_kgDOE_Phfg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/masong0508-lab",
+          "html_url": "https://github.com/masong0508-lab",
+          "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+          "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+          "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+          "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+          "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+          "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/masong0508-lab/bore2",
+        "description": null,
+        "fork": false,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2",
+        "forks_url": "https://api.github.com/repos/masong0508-lab/bore2/forks",
+        "keys_url": "https://api.github.com/repos/masong0508-lab/bore2/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/masong0508-lab/bore2/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/masong0508-lab/bore2/teams",
+        "hooks_url": "https://api.github.com/repos/masong0508-lab/bore2/hooks",
+        "issue_events_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/masong0508-lab/bore2/events",
+        "assignees_url": "https://api.github.com/repos/masong0508-lab/bore2/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/masong0508-lab/bore2/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/masong0508-lab/bore2/tags",
+        "blobs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/masong0508-lab/bore2/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/masong0508-lab/bore2/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/masong0508-lab/bore2/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/masong0508-lab/bore2/languages",
+        "stargazers_url": "https://api.github.com/repos/masong0508-lab/bore2/stargazers",
+        "contributors_url": "https://api.github.com/repos/masong0508-lab/bore2/contributors",
+        "subscribers_url": "https://api.github.com/repos/masong0508-lab/bore2/subscribers",
+        "subscription_url": "https://api.github.com/repos/masong0508-lab/bore2/subscription",
+        "commits_url": "https://api.github.com/repos/masong0508-lab/bore2/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/masong0508-lab/bore2/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/masong0508-lab/bore2/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/masong0508-lab/bore2/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/masong0508-lab/bore2/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/masong0508-lab/bore2/merges",
+        "archive_url": "https://api.github.com/repos/masong0508-lab/bore2/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/masong0508-lab/bore2/downloads",
+        "issues_url": "https://api.github.com/repos/masong0508-lab/bore2/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/masong0508-lab/bore2/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/masong0508-lab/bore2/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/masong0508-lab/bore2/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/masong0508-lab/bore2/labels{/name}",
+        "releases_url": "https://api.github.com/repos/masong0508-lab/bore2/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/masong0508-lab/bore2/deployments"
+      },
+      "head_repository": {
+        "id": 1412268369,
+        "node_id": "R_kgDOVC2BUQ",
+        "name": "bore2",
+        "full_name": "masong0508-lab/bore2",
+        "private": false,
+        "owner": {
+          "login": "masong0508-lab",
+          "id": 334750078,
+          "node_id": "U_kgDOE_Phfg",
+          "avatar_url": "https://avatars.githubusercontent.com/u/334750078?v=4",
+          "gravatar_id": "",
+          "url": "https://api.github.com/users/masong0508-lab",
+          "html_url": "https://github.com/masong0508-lab",
+          "followers_url": "https://api.github.com/users/masong0508-lab/followers",
+          "following_url": "https://api.github.com/users/masong0508-lab/following{/other_user}",
+          "gists_url": "https://api.github.com/users/masong0508-lab/gists{/gist_id}",
+          "starred_url": "https://api.github.com/users/masong0508-lab/starred{/owner}{/repo}",
+          "subscriptions_url": "https://api.github.com/users/masong0508-lab/subscriptions",
+          "organizations_url": "https://api.github.com/users/masong0508-lab/orgs",
+          "repos_url": "https://api.github.com/users/masong0508-lab/repos",
+          "events_url": "https://api.github.com/users/masong0508-lab/events{/privacy}",
+          "received_events_url": "https://api.github.com/users/masong0508-lab/received_events",
+          "type": "User",
+          "user_view_type": "public",
+          "site_admin": false
+        },
+        "html_url": "https://github.com/masong0508-lab/bore2",
+        "description": null,
+        "fork": false,
+        "url": "https://api.github.com/repos/masong0508-lab/bore2",
+        "forks_url": "https://api.github.com/repos/masong0508-lab/bore2/forks",
+        "keys_url": "https://api.github.com/repos/masong0508-lab/bore2/keys{/key_id}",
+        "collaborators_url": "https://api.github.com/repos/masong0508-lab/bore2/collaborators{/collaborator}",
+        "teams_url": "https://api.github.com/repos/masong0508-lab/bore2/teams",
+        "hooks_url": "https://api.github.com/repos/masong0508-lab/bore2/hooks",
+        "issue_events_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/events{/number}",
+        "events_url": "https://api.github.com/repos/masong0508-lab/bore2/events",
+        "assignees_url": "https://api.github.com/repos/masong0508-lab/bore2/assignees{/user}",
+        "branches_url": "https://api.github.com/repos/masong0508-lab/bore2/branches{/branch}",
+        "tags_url": "https://api.github.com/repos/masong0508-lab/bore2/tags",
+        "blobs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/blobs{/sha}",
+        "git_tags_url": "https://api.github.com/repos/masong0508-lab/bore2/git/tags{/sha}",
+        "git_refs_url": "https://api.github.com/repos/masong0508-lab/bore2/git/refs{/sha}",
+        "trees_url": "https://api.github.com/repos/masong0508-lab/bore2/git/trees{/sha}",
+        "statuses_url": "https://api.github.com/repos/masong0508-lab/bore2/statuses/{sha}",
+        "languages_url": "https://api.github.com/repos/masong0508-lab/bore2/languages",
+        "stargazers_url": "https://api.github.com/repos/masong0508-lab/bore2/stargazers",
+        "contributors_url": "https://api.github.com/repos/masong0508-lab/bore2/contributors",
+        "subscribers_url": "https://api.github.com/repos/masong0508-lab/bore2/subscribers",
+        "subscription_url": "https://api.github.com/repos/masong0508-lab/bore2/subscription",
+        "commits_url": "https://api.github.com/repos/masong0508-lab/bore2/commits{/sha}",
+        "git_commits_url": "https://api.github.com/repos/masong0508-lab/bore2/git/commits{/sha}",
+        "comments_url": "https://api.github.com/repos/masong0508-lab/bore2/comments{/number}",
+        "issue_comment_url": "https://api.github.com/repos/masong0508-lab/bore2/issues/comments{/number}",
+        "contents_url": "https://api.github.com/repos/masong0508-lab/bore2/contents/{+path}",
+        "compare_url": "https://api.github.com/repos/masong0508-lab/bore2/compare/{base}...{head}",
+        "merges_url": "https://api.github.com/repos/masong0508-lab/bore2/merges",
+        "archive_url": "https://api.github.com/repos/masong0508-lab/bore2/{archive_format}{/ref}",
+        "downloads_url": "https://api.github.com/repos/masong0508-lab/bore2/downloads",
+        "issues_url": "https://api.github.com/repos/masong0508-lab/bore2/issues{/number}",
+        "pulls_url": "https://api.github.com/repos/masong0508-lab/bore2/pulls{/number}",
+        "milestones_url": "https://api.github.com/repos/masong0508-lab/bore2/milestones{/number}",
+        "notifications_url": "https://api.github.com/repos/masong0508-lab/bore2/notifications{?since,all,participating}",
+        "labels_url": "https://api.github.com/repos/masong0508-lab/bore2/labels{/name}",
+        "releases_url": "https://api.github.com/repos/masong0508-lab/bore2/releases{/id}",
+        "deployments_url": "https://api.github.com/repos/masong0508-lab/bore2/deployments"
+      }
+    },
+    "jobs": {
+      "total_count": 9,
+      "jobs": [
+        {
+          "id": 148032931940,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3NIZA",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148032931940",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148032931940",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:55:48Z",
+          "started_at": "2026-12-09T03:55:51Z",
+          "completed_at": "2026-12-09T03:57:46Z",
+          "name": "native-banks",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:55:51Z",
+              "completed_at": "2026-12-09T03:55:54Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:55:54Z",
+              "completed_at": "2026-12-09T03:56:13Z"
+            },
+            {
+              "name": "Require complete game ancestry, never audio-only main",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:56:13Z",
+              "completed_at": "2026-12-09T03:56:16Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:56:16Z",
+              "completed_at": "2026-12-09T03:56:20Z"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:56:20Z",
+              "completed_at": "2026-12-09T03:56:20Z"
+            },
+            {
+              "name": "Run python -m pip install numpy scipy soundfile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:56:20Z",
+              "completed_at": "2026-12-09T03:56:30Z"
+            },
+            {
+              "name": "Prepare current GBA music",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:56:30Z",
+              "completed_at": "2026-12-09T03:56:33Z"
+            },
+            {
+              "name": "Build full baseline and stage source imports",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T03:56:33Z",
+              "completed_at": "2026-12-09T03:57:24Z"
+            },
+            {
+              "name": "Refresh compatible tracks without discarding any content",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T03:57:24Z",
+              "completed_at": "2026-12-09T03:57:38Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-09T03:57:38Z",
+              "completed_at": "2026-12-09T03:57:43Z"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T03:57:43Z",
+              "completed_at": "2026-12-09T03:57:43Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T03:57:43Z",
+              "completed_at": "2026-12-09T03:57:43Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-09T03:57:43Z",
+              "completed_at": "2026-12-09T03:57:43Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-09T03:57:43Z",
+              "completed_at": "2026-12-09T03:57:43Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148032931940",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043855,
+          "runner_name": "GitHub Actions 1000043855",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148033750931,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3_Hkw",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148033750931",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750931",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T04:00:06Z",
+          "name": "ds-disc",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:51Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:51Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:02Z"
+            },
+            {
+              "name": "Install DS tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:02Z",
+              "completed_at": "2026-12-09T03:58:18Z"
+            },
+            {
+              "name": "Run tools/dsbuild/restore.sh",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:18Z",
+              "completed_at": "2026-12-09T03:58:20Z"
+            },
+            {
+              "name": "Compile full DS game with validated 127 slots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:58:20Z",
+              "completed_at": "2026-12-09T03:59:39Z"
+            },
+            {
+              "name": "Emulate paid café outings with the selected 127-track bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:59:39Z",
+              "completed_at": "2026-12-09T04:00:02Z"
+            },
+            {
+              "name": "Preserve full-bank DS venue replay evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T04:00:02Z",
+              "completed_at": "2026-12-09T04:00:03Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T04:00:03Z",
+              "completed_at": "2026-12-09T04:00:04Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T04:00:04Z",
+              "completed_at": "2026-12-09T04:00:05Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T04:00:05Z",
+              "completed_at": "2026-12-09T04:00:05Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148033750931",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043858,
+          "runner_name": "GitHub Actions 1000043858",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148033750939,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3_Hmw",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148033750939",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750939",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:49Z",
+          "completed_at": "2026-12-09T04:00:16Z",
+          "name": "ps1-runtime",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:50Z",
+              "completed_at": "2026-12-09T03:57:53Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:53Z",
+              "completed_at": "2026-12-09T03:58:05Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:58:05Z",
+              "completed_at": "2026-12-09T03:58:09Z"
+            },
+            {
+              "name": "Restore PS1 compiler and OpenBIOS emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:09Z",
+              "completed_at": "2026-12-09T03:58:52Z"
+            },
+            {
+              "name": "Replay real stock-RAM PS1 world with integrated 127-track bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:52Z",
+              "completed_at": "2026-12-09T04:00:11Z"
+            },
+            {
+              "name": "Preserve runtime evidence even on failure",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:00:11Z",
+              "completed_at": "2026-12-09T04:00:13Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:00:13Z",
+              "completed_at": "2026-12-09T04:00:14Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:00:14Z",
+              "completed_at": "2026-12-09T04:00:14Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148033750939",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043857,
+          "runner_name": "GitHub Actions 1000043857",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148033750952,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3_HqA",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148033750952",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750952",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T04:00:26Z",
+          "name": "dreamcast-disc",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:50Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:50Z",
+              "completed_at": "2026-12-09T03:57:58Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:57:58Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Verify controller packets and packaged-bank validation",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Restore Dreamcast tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:16Z"
+            },
+            {
+              "name": "Compile and verify the full-content Dreamcast disc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:58:16Z",
+              "completed_at": "2026-12-09T04:00:22Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T04:00:22Z",
+              "completed_at": "2026-12-09T04:00:24Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-09T04:00:24Z",
+              "completed_at": "2026-12-09T04:00:25Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-09T04:00:25Z",
+              "completed_at": "2026-12-09T04:00:25Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148033750952",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043859,
+          "runner_name": "GitHub Actions 1000043859",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148033750962,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3_Hsg",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148033750962",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033750962",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T03:59:45Z",
+          "name": "ps1-disc",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:50Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:50Z",
+              "completed_at": "2026-12-09T03:57:58Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:57:58Z",
+              "completed_at": "2026-12-09T03:58:00Z"
+            },
+            {
+              "name": "Install PS1 SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:00Z",
+              "completed_at": "2026-12-09T03:58:25Z"
+            },
+            {
+              "name": "Compile full game and verify selected bank",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:25Z",
+              "completed_at": "2026-12-09T03:59:41Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:59:41Z",
+              "completed_at": "2026-12-09T03:59:43Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T03:59:43Z",
+              "completed_at": "2026-12-09T03:59:43Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T03:59:43Z",
+              "completed_at": "2026-12-09T03:59:43Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148033750962",
+          "labels": [
+            "ubuntu-22.04"
+          ],
+          "runner_id": 1000043860,
+          "runner_name": "GitHub Actions 1000043860",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148033751514,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid3_J2g",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148033751514",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148033751514",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T03:57:46Z",
+          "started_at": "2026-12-09T03:57:48Z",
+          "completed_at": "2026-12-09T04:00:59Z",
+          "name": "android / bootstrap",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T03:57:49Z",
+              "completed_at": "2026-12-09T03:57:53Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T03:57:53Z",
+              "completed_at": "2026-12-09T03:58:01Z"
+            },
+            {
+              "name": "Verify connected trail masks and generated world boundaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T03:58:01Z",
+              "completed_at": "2026-12-09T03:58:02Z"
+            },
+            {
+              "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T03:58:02Z",
+              "completed_at": "2026-12-09T03:58:02Z"
+            },
+            {
+              "name": "Verify indexed highway lookup against the original linear scan",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T03:58:02Z",
+              "completed_at": "2026-12-09T03:58:03Z"
+            },
+            {
+              "name": "Verify indexed settlement lookup and original ID tie priority",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T03:58:03Z",
+              "completed_at": "2026-12-09T03:58:03Z"
+            },
+            {
+              "name": "Verify window bounds and tile encoding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-09T03:58:03Z",
+              "completed_at": "2026-12-09T03:58:03Z"
+            },
+            {
+              "name": "Exercise actual BORE 2 world generator through Android bridge",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-09T03:58:03Z",
+              "completed_at": "2026-12-09T03:58:05Z"
+            },
+            {
+              "name": "Test roof footprint union and exact geometry edges",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-09T03:58:05Z",
+              "completed_at": "2026-12-09T03:58:05Z"
+            },
+            {
+              "name": "Test shared landscape plans and local resident preferences",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-09T03:58:05Z",
+              "completed_at": "2026-12-09T03:58:05Z"
+            },
+            {
+              "name": "Test exact street, river and mega-plaza surface routing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-09T03:58:05Z",
+              "completed_at": "2026-12-09T03:58:05Z"
+            },
+            {
+              "name": "Test generated 3D scene geometry and bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T03:58:05Z",
+              "completed_at": "2026-12-09T03:58:07Z"
+            },
+            {
+              "name": "Test world-edge scene origins and walking masks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T03:58:07Z",
+              "completed_at": "2026-12-09T03:58:09Z"
+            },
+            {
+              "name": "Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-09T03:58:09Z",
+              "completed_at": "2026-12-09T03:58:10Z"
+            },
+            {
+              "name": "Verify mobile life rules and resident geometry (JDK only)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-09T03:58:10Z",
+              "completed_at": "2026-12-09T03:58:22Z"
+            },
+            {
+              "name": "Keep residents visible during native scene swaps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-09T03:58:22Z",
+              "completed_at": "2026-12-09T03:58:23Z"
+            },
+            {
+              "name": "Verify interrupted indoor movement with the production view",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-09T03:58:23Z",
+              "completed_at": "2026-12-09T03:58:30Z"
+            },
+            {
+              "name": "Verify native continuity trace parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-09T03:58:30Z",
+              "completed_at": "2026-12-09T03:58:30Z"
+            },
+            {
+              "name": "Verify venue fixtures and native roster evidence parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-09T03:58:30Z",
+              "completed_at": "2026-12-09T03:58:33Z"
+            },
+            {
+              "name": "Verify generated contact agendas and native evidence checks",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-09T03:58:33Z",
+              "completed_at": "2026-12-09T03:58:37Z"
+            },
+            {
+              "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-09T03:58:37Z",
+              "completed_at": "2026-12-09T03:58:39Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-12-09T03:58:39Z",
+              "completed_at": "2026-12-09T03:58:41Z"
+            },
+            {
+              "name": "Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-12-09T03:58:41Z",
+              "completed_at": "2026-12-09T03:58:51Z"
+            },
+            {
+              "name": "Set up Android SDK command-line tools",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-12-09T03:58:51Z",
+              "completed_at": "2026-12-09T03:58:57Z"
+            },
+            {
+              "name": "Install pinned Android SDK and NDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25,
+              "started_at": "2026-12-09T03:58:57Z",
+              "completed_at": "2026-12-09T03:59:15Z"
+            },
+            {
+              "name": "Assemble playable Android candidate",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26,
+              "started_at": "2026-12-09T03:59:15Z",
+              "completed_at": "2026-12-09T04:00:40Z"
+            },
+            {
+              "name": "Verify the bank inside the APK and render every score",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27,
+              "started_at": "2026-12-09T04:00:40Z",
+              "completed_at": "2026-12-09T04:00:41Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28,
+              "started_at": "2026-12-09T04:00:41Z",
+              "completed_at": "2026-12-09T04:00:43Z"
+            },
+            {
+              "name": "Post Run gradle/actions/setup-gradle@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 54,
+              "started_at": "2026-12-09T04:00:43Z",
+              "completed_at": "2026-12-09T04:00:56Z"
+            },
+            {
+              "name": "Post Run actions/setup-java@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 55,
+              "started_at": "2026-12-09T04:00:56Z",
+              "completed_at": "2026-12-09T04:00:56Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 56,
+              "started_at": "2026-12-09T04:00:56Z",
+              "completed_at": "2026-12-09T04:00:57Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 57,
+              "started_at": "2026-12-09T04:00:57Z",
+              "completed_at": "2026-12-09T04:00:57Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148033751514",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043861,
+          "runner_name": "GitHub Actions 1000043861",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148035114402,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid5SVog",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148035114402",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148035114402",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T04:01:00Z",
+          "started_at": "2026-12-09T04:01:02Z",
+          "completed_at": "2026-12-09T04:03:15Z",
+          "name": "android / API 24 / 4096-byte pages",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T04:01:03Z",
+              "completed_at": "2026-12-09T04:01:05Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T04:01:05Z",
+              "completed_at": "2026-12-09T04:01:17Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T04:01:17Z",
+              "completed_at": "2026-12-09T04:01:20Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T04:01:20Z",
+              "completed_at": "2026-12-09T04:01:46Z"
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T04:01:46Z",
+              "completed_at": "2026-12-09T04:03:11Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:03:11Z",
+              "completed_at": "2026-12-09T04:03:13Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:03:13Z",
+              "completed_at": "2026-12-09T04:03:13Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:03:13Z",
+              "completed_at": "2026-12-09T04:03:13Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148035114402",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043867,
+          "runner_name": "GitHub Actions 1000043867",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148035114441,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid5SVyQ",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148035114441",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148035114441",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T04:01:00Z",
+          "started_at": "2026-12-09T04:01:02Z",
+          "completed_at": "2026-12-09T04:04:03Z",
+          "name": "android / API 35 / 16384-byte pages",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T04:01:02Z",
+              "completed_at": "2026-12-09T04:01:05Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T04:01:05Z",
+              "completed_at": "2026-12-09T04:01:15Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T04:01:15Z",
+              "completed_at": "2026-12-09T04:01:16Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T04:01:16Z",
+              "completed_at": "2026-12-09T04:01:50Z"
+            },
+            {
+              "name": "Check native load, world rendering and audio lifecycle",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T04:01:50Z",
+              "completed_at": "2026-12-09T04:04:00Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:04:00Z",
+              "completed_at": "2026-12-09T04:04:01Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:04:01Z",
+              "completed_at": "2026-12-09T04:04:01Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:04:01Z",
+              "completed_at": "2026-12-09T04:04:01Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148035114441",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043869,
+          "runner_name": "GitHub Actions 1000043869",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        },
+        {
+          "id": 148035114448,
+          "run_id": 48224574671,
+          "workflow_name": "BORE 2 full-content soundtrack integration candidate",
+          "head_branch": "main",
+          "run_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/runs/48224574671",
+          "run_attempt": 1,
+          "node_id": "CR_kwDOVC2BUc8AAAAid5SV0A",
+          "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/jobs/148035114448",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48224574671/job/148035114448",
+          "status": "completed",
+          "conclusion": "success",
+          "created_at": "2026-12-09T04:01:00Z",
+          "started_at": "2026-12-09T04:01:02Z",
+          "completed_at": "2026-12-09T04:26:14Z",
+          "name": "android / render-qa",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-09T04:01:03Z",
+              "completed_at": "2026-12-09T04:01:07Z"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-09T04:01:07Z",
+              "completed_at": "2026-12-09T04:01:19Z"
+            },
+            {
+              "name": "Run actions/download-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-09T04:01:19Z",
+              "completed_at": "2026-12-09T04:01:24Z"
+            },
+            {
+              "name": "Enable hardware-accelerated Android emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-09T04:01:24Z",
+              "completed_at": "2026-12-09T04:02:03Z"
+            },
+            {
+              "name": "Capture native portrait, orbit and landscape rendering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-09T04:02:03Z",
+              "completed_at": "2026-12-09T04:26:08Z"
+            },
+            {
+              "name": "Run actions/upload-artifact@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-09T04:26:08Z",
+              "completed_at": "2026-12-09T04:26:10Z"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-09T04:26:10Z",
+              "completed_at": "2026-12-09T04:26:11Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-09T04:26:11Z",
+              "completed_at": "2026-12-09T04:26:11Z"
+            }
+          ],
+          "check_run_url": "https://api.github.com/repos/masong0508-lab/bore2/check-runs/148035114448",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "runner_id": 1000043868,
+          "runner_name": "GitHub Actions 1000043868",
+          "runner_group_id": 0,
+          "runner_group_name": "GitHub Actions"
+        }
+      ]
+    },
+    "artifacts": {
+      "total_count": 10,
+      "artifacts": [
+        {
+          "id": 16249885490,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0OTg4NTQ5MA==",
+          "name": "BORE2-android-render-evidence",
+          "size_in_bytes": 4331568,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16249885490",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16249885490/zip",
+          "expired": false,
+          "digest": "sha256:f595bd87e13229e1e21d70899a4698047413ba89a88f942419a2f97382354cd1",
+          "created_at": "2026-12-09T04:26:10Z",
+          "updated_at": "2026-12-09T04:26:10Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247985723,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0Nzk4NTcyMw==",
+          "name": "bore2_ds_full_bank_outing_native",
+          "size_in_bytes": 45826,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247985723",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247985723/zip",
+          "expired": false,
+          "digest": "sha256:7746eb2e33015e0af175e574189f95db432206ac9f56888969cfee2f69dbdc83",
+          "created_at": "2026-12-09T04:00:03Z",
+          "updated_at": "2026-12-09T04:00:03Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247625868,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzYyNTg2OA==",
+          "name": "BORE2-DS-full-content-unverified-candidate",
+          "size_in_bytes": 13384761,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247625868",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247625868/zip",
+          "expired": false,
+          "digest": "sha256:2700d58118e71570ce3db59bc5cdac82a223de2b0a927d6b76ba51fccb5ce576",
+          "created_at": "2026-12-09T04:00:04Z",
+          "updated_at": "2026-12-09T04:00:04Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247576702,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzU3NjcwMg==",
+          "name": "BORE2-android-api24-page4096-evidence",
+          "size_in_bytes": 377872,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247576702",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247576702/zip",
+          "expired": false,
+          "digest": "sha256:0959f5bfd483593219c99f4c75276e615403aef8058dd10921a866b0da5f602f",
+          "created_at": "2026-12-09T04:03:13Z",
+          "updated_at": "2026-12-09T04:03:13Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247306867,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzMwNjg2Nw==",
+          "name": "BORE2-PS1-full-content-unverified-candidate",
+          "size_in_bytes": 51015937,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247306867",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247306867/zip",
+          "expired": false,
+          "digest": "sha256:d98fa62ed59888da6cd136bb14914cf29c411e0593a723485f34077f75eba9ff",
+          "created_at": "2026-12-09T03:59:43Z",
+          "updated_at": "2026-12-09T03:59:43Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247212454,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzIxMjQ1NA==",
+          "name": "BORE2-android-api35-page16384-evidence",
+          "size_in_bytes": 1471770,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247212454",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247212454/zip",
+          "expired": false,
+          "digest": "sha256:997b18ee251965b9028e00692f8ac824415200c4712f0bf67bfdf2cfdf191866",
+          "created_at": "2026-12-09T04:04:01Z",
+          "updated_at": "2026-12-09T04:04:01Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16247139941,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NzEzOTk0MQ==",
+          "name": "BORE2-Android-candidate",
+          "size_in_bytes": 13052143,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247139941",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16247139941/zip",
+          "expired": false,
+          "digest": "sha256:d2c707c64243b2de7bbb5488070e190d2593c2b19977ac51d784983c21ab138f",
+          "created_at": "2026-12-09T04:00:43Z",
+          "updated_at": "2026-12-09T04:00:43Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246927237,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjkyNzIzNw==",
+          "name": "full-content-127-bank-candidate",
+          "size_in_bytes": 43576609,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246927237",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246927237/zip",
+          "expired": false,
+          "digest": "sha256:28030c81594249b0ec20cd090f0cb44c6480dbd843b4447ec07f91ad430d5a9b",
+          "created_at": "2026-12-09T03:57:42Z",
+          "updated_at": "2026-12-09T03:57:42Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246218532,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjIxODUzMg==",
+          "name": "BORE2-Dreamcast-full-content-candidate",
+          "size_in_bytes": 25760062,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246218532",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246218532/zip",
+          "expired": false,
+          "digest": "sha256:93ba94fb325fa34cbe1b93e588ec9e2e798287142c6c9dffa7cea91d79180c64",
+          "created_at": "2026-12-09T04:00:24Z",
+          "updated_at": "2026-12-09T04:00:24Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        },
+        {
+          "id": 16246088840,
+          "node_id": "MDg6QXJ0aWZhY3QxNjI0NjA4ODg0MA==",
+          "name": "recovery-ps1-stock-runtime-evidence",
+          "size_in_bytes": 10719422,
+          "url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246088840",
+          "archive_download_url": "https://api.github.com/repos/masong0508-lab/bore2/actions/artifacts/16246088840/zip",
+          "expired": false,
+          "digest": "sha256:19ca6586eee4112f203553365a18d1384d8f944ccb3ee6fc0840e90d5f60bcc6",
+          "created_at": "2026-12-09T04:00:13Z",
+          "updated_at": "2026-12-09T04:00:13Z",
+          "expires_at": "2027-03-09T03:55:48Z",
+          "workflow_run": {
+            "id": 48224574671,
+            "repository_id": 1412268369,
+            "head_repository_id": 1412268369,
+            "head_branch": "main",
+            "head_sha": "ff67ccceb963684005da2ac6c92ddd8a86fbf272"
+          }
+        }
+      ]
+    }
+  }
+}

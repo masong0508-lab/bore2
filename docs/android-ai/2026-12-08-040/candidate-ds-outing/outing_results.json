@@ -1,0 +1,58 @@
+{
+  "result": "PASS",
+  "emulator": "melonDS",
+  "seed": 1234,
+  "activity": "Baking workshop / Wednesday Pastry lab / Tuesday Recipe swap / Thursday Bread lab",
+  "sides": {
+    "south": {
+      "clear_sidewalk": 1,
+      "queued": 1,
+      "wallet_queued": 100,
+      "entered_plot": 1,
+      "wallet_started": 82,
+      "starting_duration": 540,
+      "wallet_finished": 82,
+      "fun_finished": 62
+    },
+    "north": {
+      "clear_sidewalk": 1,
+      "queued": 1,
+      "wallet_queued": 100,
+      "entered_plot": 1,
+      "wallet_started": 82,
+      "starting_duration": 540,
+      "wallet_finished": 82,
+      "fun_finished": 62
+    },
+    "wednesday": {
+      "clear_sidewalk": 1,
+      "queued": 1,
+      "wallet_queued": 100,
+      "entered_plot": 1,
+      "wallet_started": 86,
+      "starting_duration": 480,
+      "wallet_finished": 86,
+      "fun_finished": 65
+    },
+    "tuesday": {
+      "clear_sidewalk": 1,
+      "queued": 1,
+      "wallet_queued": 100,
+      "entered_plot": 1,
+      "wallet_started": 95,
+      "starting_duration": 420,
+      "wallet_finished": 95,
+      "fun_finished": 68
+    },
+    "thursday": {
+      "clear_sidewalk": 1,
+      "queued": 1,
+      "wallet_queued": 100,
+      "entered_plot": 1,
+      "wallet_started": 88,
+      "starting_duration": 480,
+      "wallet_finished": 88,
+      "fun_finished": 66
+    }
+  }
+}

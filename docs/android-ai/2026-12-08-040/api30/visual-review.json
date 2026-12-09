@@ -1,0 +1,138 @@
+{
+  "normal": {
+    "working": {
+      "filename": "agenda-working.png",
+      "sha256": "6d97bbb643d090246321edca2877c449f67e9bfaecdd022ef6c026f9a34545d7",
+      "passed": true,
+      "observation": "Wes is at work at The Dipper Diner. The 12:12 lunch and phone opportunity fit, and Call now is greyed out."
+    },
+    "busy-cancelled": {
+      "filename": "agenda-busy-cancelled.png",
+      "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+      "passed": true,
+      "observation": "The dialog has closed and the San Boreas map is visible at 497,432 with the outdoor controls."
+    },
+    "lunch": {
+      "filename": "agenda-lunch.png",
+      "sha256": "d26688daa25c77e41eb071048bc5b2b87874eac9d5945be763603f9d28acdca9",
+      "passed": true,
+      "observation": "The Sleepy Inn lunch, 13:12 work return and 12:12 phone opportunity are readable. Call now is enabled."
+    },
+    "lunch-cancelled": {
+      "filename": "agenda-lunch-cancelled.png",
+      "sha256": "c4d26c2fad7fa83d20c0738557c5ea552bb419ba44bef4ec10b6c07f12b8c128",
+      "passed": true,
+      "observation": "The call dialog has closed and the same outdoor map and coordinates are visible."
+    },
+    "before-call": {
+      "filename": "agenda-before-call.png",
+      "sha256": "36d362d142b1c46e70a3987f9ca5c037600e3136d3b78353d98dc8a1043a793d",
+      "passed": true,
+      "observation": "Wes is ready at lunch. The phone opportunity reads 12:40 and the 13:12 work forecast remains visible."
+    },
+    "call-complete": {
+      "filename": "agenda-call-complete.png",
+      "sha256": "601c2df3e3b534b1aa703091ef954e753281ee7f5ea1b21bbcd0541ee7dc8044",
+      "passed": true,
+      "observation": "Wes names The Dipper Diner at 13:12 and the result shows 44/100."
+    },
+    "call-reloaded": {
+      "filename": "agenda-call-reloaded.png",
+      "sha256": "8b4d61664e00aa4cb8908f8ce6ab7b316bbba4a20882393868bcb88570e13285",
+      "passed": true,
+      "observation": "Wes still shows 44/100. The commute and 13:12 diner forecast are visible, and Call now is greyed out."
+    },
+    "appointment": {
+      "filename": "agenda-appointment.png",
+      "sha256": "b1b2484ffc85f0c6b4e39f88180cd1d177a58e5c7bdce2b3bf1b709c77547cfa",
+      "passed": true,
+      "observation": "Cleo shows 40/100 and Ready to talk at Perk Up. The Meet locals instruction and Talk here button are visible."
+    },
+    "station": {
+      "filename": "agenda-station.png",
+      "sha256": "6447637868775320ee0f44509ef6db377981a9e197895fb844ae21b9b86120f4",
+      "passed": true,
+      "observation": "Perk Up's interior is visible behind People here, with Cleo Woods first at relationship 40."
+    },
+    "meetup-complete": {
+      "filename": "agenda-meetup-complete.png",
+      "sha256": "3db79db3f5040ef25bb7658e40bf36c29cd0c5ae5f90afa702ee0a01fbb0fd63",
+      "passed": true,
+      "observation": "Cleo's reply shows 45/100 and Meetup completed inside the cafe."
+    },
+    "meetup-reloaded": {
+      "filename": "agenda-meetup-reloaded.png",
+      "sha256": "ff1a3273662ee846ec95d4436a86b0d5f640f4abe8b46926c2751d5153e58ae6",
+      "passed": true,
+      "observation": "The Perk Up cutaway returns on Floor 1/1, with 17:15, Energy 78 and Charisma 5 visible."
+    }
+  },
+  "candidate": {
+    "working": {
+      "filename": "agenda-working.png",
+      "sha256": "185c3200f0c38304e16bb8b195070447dfd32aeb11a8eae6c6d42761c53412d6",
+      "passed": true,
+      "observation": "Wes is at work at The Dipper Diner. The 12:12 lunch and phone opportunity fit, and Call now is greyed out."
+    },
+    "busy-cancelled": {
+      "filename": "agenda-busy-cancelled.png",
+      "sha256": "1531c59cbe275309002407f2ead7504704d7098e8e0a239fd61b6008a9b68a5a",
+      "passed": true,
+      "observation": "The dialog has closed and the San Boreas map is visible at 497,432 with the outdoor controls."
+    },
+    "lunch": {
+      "filename": "agenda-lunch.png",
+      "sha256": "dc9981a70ce7d64853ff1bb12c3039e1f3b56bb69db43eaccd72aed218f9ed3f",
+      "passed": true,
+      "observation": "The Sleepy Inn lunch, 13:12 work return and 12:12 phone opportunity are readable. Call now is enabled."
+    },
+    "lunch-cancelled": {
+      "filename": "agenda-lunch-cancelled.png",
+      "sha256": "851c69438a5c495103e4eeea5ae9dd253768266041677b7b0dd1afd0fb21dddc",
+      "passed": true,
+      "observation": "The call dialog has closed and the same outdoor map and coordinates are visible."
+    },
+    "before-call": {
+      "filename": "agenda-before-call.png",
+      "sha256": "d3dce897eea4293a77b70e57f09dbff553b9174130149b1541d96475057aa0ca",
+      "passed": true,
+      "observation": "Wes is ready at lunch. The phone opportunity reads 12:40 and the 13:12 work forecast remains visible."
+    },
+    "call-complete": {
+      "filename": "agenda-call-complete.png",
+      "sha256": "f4dbf4e077c3914130b856544ad685f1d27a5b69ae94ae3824a9a5b7bd698811",
+      "passed": true,
+      "observation": "Wes names The Dipper Diner at 13:12 and the result shows 44/100."
+    },
+    "call-reloaded": {
+      "filename": "agenda-call-reloaded.png",
+      "sha256": "195578f4a97c3410f13af8ac1bce7e807b9894b32bd88d522a258175bbf662eb",
+      "passed": true,
+      "observation": "Wes still shows 44/100. The commute and 13:12 diner forecast are visible, and Call now is greyed out."
+    },
+    "appointment": {
+      "filename": "agenda-appointment.png",
+      "sha256": "2e4a6ec20fe724e55b9bf462a362e3aadb889008632c745df39c46b0ce09e1e1",
+      "passed": true,
+      "observation": "Cleo shows 40/100 and Ready to talk at Perk Up. The Meet locals instruction and Talk here button are visible."
+    },
+    "station": {
+      "filename": "agenda-station.png",
+      "sha256": "a3a74061b6404dcaa4568880be7945a0c83aa2a4cee2285d40b0281bda0e6a2b",
+      "passed": true,
+      "observation": "Perk Up's interior is visible behind People here, with Cleo Woods first at relationship 40."
+    },
+    "meetup-complete": {
+      "filename": "agenda-meetup-complete.png",
+      "sha256": "62f5856dbb16a9269cb40d22a2a0bdd038ebb837a6b5cae1b3149e98578d1b53",
+      "passed": true,
+      "observation": "Cleo's reply shows 45/100 and Meetup completed inside the cafe."
+    },
+    "meetup-reloaded": {
+      "filename": "agenda-meetup-reloaded.png",
+      "sha256": "129b0e7b79cac64ddb8c60f029e1e8ba71efa1b37f4b37abac157c7e8bfaf0e1",
+      "passed": true,
+      "observation": "The Perk Up cutaway returns on Floor 1/1, with 17:15, Energy 78 and Charisma 5 visible."
+    }
+  }
+}

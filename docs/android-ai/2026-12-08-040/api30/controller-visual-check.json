@@ -1,0 +1,16 @@
+{
+  "source_commit": "ff67ccceb963684005da2ac6c92ddd8a86fbf272",
+  "scope": "Additional controller spot check; the complete 22-image audit is in visual-review.json.",
+  "captures": [
+    {
+      "path": "normal/agenda-working.png",
+      "sha256": "6d97bbb643d090246321edca2877c449f67e9bfaecdd022ef6c026f9a34545d7",
+      "observation": "Dipper Diner current work, Sleepy Inn 12:12 lunch and phone opportunity are readable. Call now is visibly disabled."
+    },
+    {
+      "path": "normal/agenda-meetup-complete.png",
+      "sha256": "3db79db3f5040ef25bb7658e40bf36c29cd0c5ae5f90afa702ee0a01fbb0fd63",
+      "observation": "Cleo Woods shows relationship 45/100 and Meetup completed inside the Perk Up cafe."
+    }
+  ]
+}
