@@ -2140,7 +2140,20 @@ static void nhood_update(void) {
     if (!nh_first && PRESSED(PAD_SELECT)) { homes_open(); return; }   // (the plain list)
     if (PRESSED(PAD_CROSS)) {
         if (!home_for_sale(nh_bx[nh_sel], nh_by[nh_sel])) { sim_note("TOO LATE, THAT ONE IS SOLD"); audio_voice(VOICE_NAH); return; }
-        if (nh_first) { if (home_buy(nh_bx[nh_sel], nh_by[nh_sel], HB_KEEP)) state = ST_LIFE; return; }   // (a new life: straight in. Life_update moves the family in)
+        if (nh_first) {
+            if (home_buy(nh_bx[nh_sel], nh_by[nh_sel], HB_KEEP)) {
+                // Frame the move-in from the street side so the roof stays behind the household.
+                cam_yaw = bm_lot_face(home_bx, home_by) == LF_SOUTH ? 300 : 2348;
+                cam_pitch = 810;
+#ifdef BORE_DC
+                cam_dist = 3400;
+#else
+                cam_dist = 2400;
+#endif
+                state = ST_LIFE;
+            }
+            return;
+        }
         buyask_open(nh_bx[nh_sel], nh_by[nh_sel]);     // (move in, or own it as a property)
     }
 }
