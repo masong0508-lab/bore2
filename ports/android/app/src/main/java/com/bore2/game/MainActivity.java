@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.widget.Toast;
 import android.content.SharedPreferences;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -23,6 +24,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ScrollView;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.ArrayAdapter;
 import android.widget.AdapterView;
@@ -50,6 +52,8 @@ public final class MainActivity extends Activity {
     private WelcomeScreen welcome;
     private boolean starting=true,largeLabels,showHints=true;
     private SharedPreferences interfacePrefs;
+    private int worldSlot;
+    private WorldLaunch nextWorld;
     private LinearLayout root,panel;
     private FrameLayout pane;
     private MapView map;
@@ -116,10 +120,15 @@ public final class MainActivity extends Activity {
     private static final String[] SKILL_NAMES={"Play","Logic","Fitness","Creativity","Cooking","Farming","Charisma"};
     private static int clamp100(int n){return Math.max(0,Math.min(100,n));}
     private static int clampBlock(int n){return Math.max(0,Math.min(MAP_SIZE-1,n));}
+    private record WorldLaunch(int slot,int seed,String name,AvatarStyle style,FamilyDog dog){}
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
-        prefs=getSharedPreferences("world_preview",MODE_PRIVATE);
+        interfacePrefs=getSharedPreferences("play_options",MODE_PRIVATE);
+        int savedSlot=interfacePrefs.getInt("worldSlot",0);
+        worldSlot=WorldSelect.validSlot(state==null?savedSlot:state.getInt("worldSlot",savedSlot));
+        prefs=worldStore(worldSlot);
+        boolean newWorld=!prefs.contains("seed")&&state!=null&&state.containsKey("newWorldSeed");
         lifeFiles=new LifeBackupFiles(this,prefs,new LifeBackupFiles.Host(){
             public boolean idle(){return (starting||!inInterior)&&travelRoute==null&&outdoorRoute==null&&!replacingLife;}
             public void checkpoint(){if(!starting){saveLife();saveView();}}
@@ -127,10 +136,11 @@ public final class MainActivity extends Activity {
             public void reloadLife(){recreate();}
         });
         soundtrack=new SoundtrackPlayer(this);
-        seed=prefs.getInt("seed",1234);
-        dog=FamilyDog.load(prefs.getString(FamilyDog.KEY,null),seed);
+        seed=newWorld?state.getInt("newWorldSeed"):prefs.getInt("seed",WorldSelect.STARTER_SEED);
+        dog=FamilyDog.load(newWorld?state.getString(FamilyDog.KEY):prefs.getString(FamilyDog.KEY,null),seed);
         generation=prefs.getInt("worldGeneration",prefs.contains("seed")?8:9)==9?9:8;
-        appearance=AvatarStyle.decode(prefs.getInt("avatarStyle",-1));playerName=AvatarStyle.cleanName(prefs.getString("avatarName","Bore"));
+        appearance=AvatarStyle.decode(newWorld?state.getInt("newWorldStyle"):prefs.getInt("avatarStyle",-1));
+        playerName=AvatarStyle.cleanName(newWorld?state.getString("newWorldName","Bore"):prefs.getString("avatarName","Bore"));
         radius=Math.max(4,Math.min(16,prefs.getInt("radius",8)));
         weekday=Math.max(0,Math.min(6,prefs.getInt("day",prefs.getBoolean("weekend",false)?5:0)));
         in3d=prefs.getBoolean("view3d",true);crowdMotion=prefs.getBoolean("crowdMotion",true);
@@ -163,7 +173,6 @@ public final class MainActivity extends Activity {
         if(meetup!=null&&(meetup.contact==rentedKey()||meetup.contact==household.member()))meetup=null;
         meetupsDone=LifeRules.credit(prefs.getInt("meetupsDone",0),0);
 
-        interfacePrefs=getSharedPreferences("play_options",MODE_PRIVATE);
         largeLabels=interfacePrefs.getBoolean("large",false);
         showHints=interfacePrefs.getBoolean("hints",true);
         shell=new FrameLayout(this);
@@ -208,11 +217,28 @@ public final class MainActivity extends Activity {
             selectedX=lifeX;selectedY=lifeY;
             enterVenue(prefs.getInt("roomCell",-1),-1,prefs.getInt("insideLot",-1),prefs.getInt("roomFloor",0));
         }
-        if(state!=null && state.getBoolean("live",false))enterGame();
+        if(state!=null && state.getBoolean("live",false)){
+            enterGame();
+            if(newWorld)saveView();
+        }
         else showWelcome();
+        if(savedSlot!=worldSlot)interfacePrefs.edit().putInt("worldSlot",worldSlot).apply();
     }
     @Override protected void onSaveInstanceState(Bundle state){
-        state.putBoolean("live",!starting);super.onSaveInstanceState(state);
+        WorldLaunch launch=nextWorld;
+        state.putBoolean("live",!starting||launch!=null);
+        state.putInt("worldSlot",launch==null?worldSlot:launch.slot());
+        if(launch!=null&&launch.name()!=null){
+            state.putInt("newWorldSeed",launch.seed());
+            state.putString("newWorldName",launch.name());
+            state.putInt("newWorldStyle",launch.style().encode());
+            if(launch.dog()!=null)state.putString(FamilyDog.KEY,launch.dog().save(launch.seed()));
+        }
+        super.onSaveInstanceState(state);
+    }
+    private SharedPreferences worldStore(int slot){
+        // The first slot keeps the original save file, including legacy lives.
+        return getSharedPreferences(slot==0?"world_preview":"world_"+(slot+1),MODE_PRIVATE);
     }
     private void showWelcome(){
         boolean existing=prefs.contains("seed");
@@ -221,11 +247,53 @@ public final class MainActivity extends Activity {
         root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         welcome=new WelcomeScreen(this,existing,playerName,
                 weekdayName()+"  "+clock(minute)+"   ·   $"+funds+"   ·   "+(hasHome()?"Home in San Boreas":"San Boreas"),
-                appearance,dog,this::enterGame,this::createFamily,this::saveFiles,this::settings);
+                appearance,dog,this::enterGame,this::showWorlds,this::createFamily,this::saveFiles,this::settings);
         welcome.setClickable(true);welcome.setFocusable(true);
         shell.addView(welcome,new FrameLayout.LayoutParams(-1,-1));
         welcome.requestFocus();
         world3d.setCrowdActive(false);interiorView.setActive(false);
+    }
+    private void showWorlds(){
+        if(replacingLife||!starting)return;
+        WorldSelect.Slot[] slots=new WorldSelect.Slot[WorldSelect.COUNT];
+        for(int i=0;i<slots.length;i++){
+            SharedPreferences world=worldStore(i);
+            slots[i]=new WorldSelect.Slot(world.contains("seed"),
+                AvatarStyle.cleanName(world.getString("avatarName","Bore")),
+                world.getInt("lifeDay",0),world.getInt("funds",250));
+        }
+        new WorldSelect(this,slots,worldSlot,this::playWorld,this::createWorld).show();
+    }
+    private void playWorld(int slot){
+        if(replacingLife||!starting||!worldStore(slot).contains("seed"))return;
+        if(slot==worldSlot){enterGame();return;}
+        launchWorld(new WorldLaunch(slot,0,null,null,null));
+    }
+    private void createWorld(int slot,boolean generated,boolean customize){
+        if(replacingLife||!starting||worldStore(slot).contains("seed"))return;
+        int worldSeed=generated?freshWorldSeed():WorldSelect.STARTER_SEED;
+        if(customize){
+            new FamilyCreator(this,false,(name,style,pet)->{
+                if(!worldStore(slot).contains("seed"))launchWorld(new WorldLaunch(slot,worldSeed,name,style,pet));
+            }).show();
+        }else launchWorld(new WorldLaunch(slot,worldSeed,"Bore",AvatarStyle.defaults(),null));
+    }
+    private int freshWorldSeed(){
+        java.util.Random random=new java.util.Random();
+        int candidate;
+        boolean used;
+        do{
+            candidate=random.nextInt();used=candidate==WorldSelect.STARTER_SEED;
+            for(int i=0;i<WorldSelect.COUNT;i++){
+                if(candidate==worldStore(i).getInt("seed",WorldSelect.STARTER_SEED))used=true;
+            }
+        }while(used);
+        return candidate;
+    }
+    private void launchWorld(WorldLaunch launch){
+        if(!starting||replacingLife||isFinishing()||isDestroyed())return;
+        // Finish pausing the old scene without writing into the selected slot.
+        nextWorld=launch;replacingLife=true;recreate();
     }
     private void enterGame(){
         if(replacingLife)return;
@@ -478,7 +546,7 @@ public final class MainActivity extends Activity {
                 "Tap a lot, then Travel here. Pinch to zoom or drag to orbit. Walk mode lets you tap clear ground. Places brings you back to your location.",
                 "Tap a need to see ways to improve it. In a room, choose a station. My day has work, meals, time controls and the activity calendar.",
                 "Open People to meet locals, call contacts or visit Pet Center. Your dog’s portrait opens care. The journal keeps track of your household and plans.",
-                "Use Game to save or export your life. Save and title returns here. To start over, review your new family and confirm before replacing the saved life."};
+                "Use Game to save or export your current life. Save and title takes you to Worlds, where you can play a different save or start a life in an empty slot."};
         new AlertDialog.Builder(this).setTitle("How to play").setItems(chapters,(d,i)->
             new AlertDialog.Builder(this).setTitle(chapters[i]).setMessage(pages[i])
                 .setPositiveButton("Got it",null).setNegativeButton("Topics",(a,b)->help()).show())
@@ -1595,13 +1663,52 @@ public final class MainActivity extends Activity {
             }).setNegativeButton("Cancel",null).show();
     }
     private void showGoals(){
-        String message=(hasHome()?"✓":"○")+" Lease a home\n"+(homeNights>0?"✓":"○")+" Sleep at home\n"+
-            (trips>=3?"✓":"○")+" Explore three locations ("+Math.min(trips,3)+"/3)\n"+
-            (careerShifts>=4?"✓":"○")+" Complete four shifts ("+Math.min(careerShifts,4)+"/4)\n"+
-            (sessions>=3?"✓":"○")+" Join three local activities ("+Math.min(sessions,3)+"/3)\n\n"+
-            (meetupsDone>0?"✓":"○")+" Complete a planned meetup ("+meetupsDone+")\n\n"+
-            "Experience bonus: $"+LifeRules.payBonus(careerShifts)+" per shift\n"+(career.employed()?"Employer rank: "+career.rank()+" · $"+career.bonus()+" extra at work\n":"")+"Rent overdue: $"+rentDebt+"\nContacts: "+contacts.keys().length;
-        new AlertDialog.Builder(this).setTitle("Your life goals").setMessage(message).setPositiveButton("Keep playing",null).show();
+        String[] goals={"Lease a home","Sleep at home","Explore three locations","Complete four shifts",
+            "Join three local activities","Complete a planned meetup"};
+        int[] targets={1,1,3,4,3,1};
+        int[] progress={hasHome()?1:0,homeNights,trips,careerShifts,sessions,meetupsDone};
+        int completed=0;
+        for(int i=0;i<goals.length;i++)if(progress[i]>=targets[i])completed++;
+
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout content=new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(16),dp(6),dp(16),dp(12));
+        scroll.addView(content,new ScrollView.LayoutParams(-1,-2));
+        TextView count=new TextView(this);
+        count.setText(completed+" of "+goals.length+" goals complete");
+        count.setTextColor(LifeDeck.MINT);count.setTextSize(16);
+        content.addView(count);
+        ProgressBar completion=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        completion.setMax(goals.length);completion.setProgress(completed);
+        completion.setProgressTintList(ColorStateList.valueOf(LifeDeck.MINT));
+        completion.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        content.addView(completion,new LinearLayout.LayoutParams(-1,dp(16)));
+        for(int i=0;i<goals.length;i++){
+            boolean done=progress[i]>=targets[i];
+            String status=done?"Complete":Math.min(progress[i],targets[i])+" / "+targets[i];
+            TextView row=new TextView(this);
+            row.setText(goals[i]+"  ·  "+status);row.setTextSize(15);
+            row.setTextColor(done?LifeDeck.MINT:INK);
+            row.setBackground(LifeDeck.round(LifeDeck.CARD,dp(12)));
+            row.setPadding(dp(10),dp(10),dp(10),dp(10));
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
+            params.topMargin=dp(5);content.addView(row,params);
+        }
+        TextView rewards=new TextView(this);
+        rewards.setText("Experience bonus · $"+LifeRules.payBonus(careerShifts)+" per shift\n"+
+            (career.employed()?career.rank()+" · $"+career.bonus()+" extra at work\n":"")+
+            "Rent overdue · $"+rentDebt+"\nContacts · "+contacts.keys().length);
+        rewards.setTextColor(LifeDeck.MUTED);rewards.setPadding(0,dp(12),0,0);content.addView(rewards);
+
+        AlertDialog.Builder page=new AlertDialog.Builder(this).setTitle("Your life goals")
+            .setView(scroll).setNegativeButton("Keep playing",null);
+        if(!inInterior&&travelRoute==null&&outdoorRoute==null){
+            if(!hasHome())page.setPositiveButton("Find a home",(d,i)->homeTour());
+            else if(homeNights==0)page.setPositiveButton("Go home",(d,i)->homeAction());
+            else if(careerShifts<4)page.setPositiveButton("Find workplaces",(d,i)->findPlaces(LifeRules.WORK));
+            else if(sessions<3)page.setPositiveButton("Browse activities",(d,i)->showActivityCalendar(false));
+        }
+        page.show();
     }
     private boolean actualJobSite(int key,int lot){
         if(!Career.validKey(key)||!Career.workLot(lot))return false;

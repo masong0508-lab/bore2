@@ -28,7 +28,7 @@ final class WelcomeScreen extends FrameLayout {
     private final boolean saved;
 
     WelcomeScreen(Context ctx,boolean hasSave,String name,String summary,AvatarStyle style,FamilyDog dog,
-                  Runnable play,Runnable create,Runnable restore,Runnable settings){
+                  Runnable play,Runnable worlds,Runnable create,Runnable restore,Runnable settings){
         super(ctx);
         saved=hasSave;
         setClickable(true);
@@ -47,8 +47,13 @@ final class WelcomeScreen extends FrameLayout {
         scroll.addView(center,new ScrollView.LayoutParams(-1,-2));
         LinearLayout menu=new LinearLayout(ctx);
         menu.setOrientation(LinearLayout.VERTICAL);
-        menu.setPadding(dp(16),dp(12),dp(16),dp(16));
+        menu.setPadding(dp(12),dp(11),dp(12),dp(12));
+        GradientDrawable menuSurface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xff1e4554,0xff122d43,0xff14283b});
+        menuSurface.setCornerRadius(dp(23));menuSurface.setStroke(dp(1),0xff375e6c);
+        menu.setBackground(menuSurface);
         column=new LinearLayout.LayoutParams(-1,-2);
+        column.setMargins(dp(14),dp(7),dp(14),dp(8));
         center.addView(menu,column);
 
         if(saved){
@@ -67,20 +72,26 @@ final class WelcomeScreen extends FrameLayout {
                 pet.setDog(dog);
                 family.addView(pet,new LinearLayout.LayoutParams(dp(52),dp(52)));
             }
-            family.setPadding(dp(3),0,dp(3),dp(14));
+            family.setPadding(dp(3),0,dp(3),dp(9));
             menu.addView(family);
+        }else{
+            TextView objective=label("First goal · Lease a home",14,0xffb5eddb,true);
+            objective.setPadding(dp(4),0,0,dp(8));
+            menu.addView(objective);
         }
         menu.addView(action(saved?"Continue":"Play now",0,GOLD,NAVY,play),new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout.LayoutParams createRow=new LinearLayout.LayoutParams(-1,-2);
-        createRow.topMargin=dp(10);
-        menu.addView(action("Create a Bore",1,TEAL,IVORY,create),createRow);
-        LinearLayout pair=new LinearLayout(ctx);
-        pair.setPadding(0,dp(10),0,0);
+        pair(menu,action("Worlds",4,TEAL,IVORY,worlds),action("Create a Bore",1,0xff24485b,IVORY,create));
+        pair(menu,action("Life saves",2,NAVY,IVORY,restore),action("Settings",3,NAVY,IVORY,settings));
+    }
+
+    private void pair(LinearLayout menu,Button left,Button right){
+        LinearLayout pair=new LinearLayout(getContext());
+        pair.setPadding(0,dp(7),0,0);
         pair.setBaselineAligned(false);
         LinearLayout.LayoutParams first=new LinearLayout.LayoutParams(0,-1,1);
         first.rightMargin=dp(8);
-        pair.addView(action("Life saves",2,NAVY,IVORY,restore),first);
-        pair.addView(action("Settings",3,NAVY,IVORY,settings),new LinearLayout.LayoutParams(0,-1,1));
+        pair.addView(left,first);
+        pair.addView(right,new LinearLayout.LayoutParams(0,-1,1));
         menu.addView(pair,new LinearLayout.LayoutParams(-1,-2));
     }
 
@@ -89,14 +100,14 @@ final class WelcomeScreen extends FrameLayout {
     @Override protected void onMeasure(int widthSpec,int heightSpec){
         int w=MeasureSpec.getSize(widthSpec),h=MeasureSpec.getSize(heightSpec);
         boolean wide=w>h*1.08f&&w>=dp(520);
-        int menuWidth=wide?Math.min(dp(456),Math.max(dp(282),Math.round(w*.43f))):w;
-        int menuHeight=wide?h:Math.min(Math.round(h*.57f),
-                Math.max(dp(saved?278:215),Math.round(h*.35f)));
+        int menuWidth=wide?Math.min(dp(488),Math.max(dp(302),Math.round(w*.43f))):w;
+        int menuHeight=wide?h:Math.min(Math.round(h*.67f),
+                Math.max(dp(saved?272:242),Math.round(h*.35f)));
         picture.width=wide?w-menuWidth:w;
         picture.height=wide?h:h-menuHeight;
         controls.width=menuWidth;
         controls.height=menuHeight;
-        column.width=Math.min(menuWidth,dp(448));
+        column.width=Math.max(0,Math.min(menuWidth-dp(28),dp(444)));
         super.onMeasure(widthSpec,heightSpec);
     }
 
@@ -112,21 +123,21 @@ final class WelcomeScreen extends FrameLayout {
     private Button action(String text,int kind,int bg,int ink,Runnable callback){
         Button b=new Button(getContext());
         b.setText(text);b.setAllCaps(false);b.setTextColor(ink);
-        b.setTextSize(kind==0?20:kind==1?17:14);
+        b.setTextSize(kind==0?22:14);
         b.setTypeface(Typeface.DEFAULT_BOLD);b.setLetterSpacing(0);
         b.setMinWidth(0);b.setMinimumWidth(0);
-        b.setMinHeight(dp(kind==0?58:kind==1?54:48));
+        b.setMinHeight(dp(kind==0?62:48));
         b.setStateListAnimator(null);
         GradientDrawable surface=new GradientDrawable();
         surface.setCornerRadius(dp(16));surface.setColor(bg);
-        if(kind>1)surface.setStroke(dp(1),0xff537389);
+        if(kind==2||kind==3)surface.setStroke(dp(1),0xff537389);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(kind==0?0x33102338:0x50fff5de),surface,null));
-        int pad=dp(kind>1?9:18),iconSize=dp(kind>1?19:24);
+        int pad=dp(kind==0?18:8),iconSize=dp(kind==0?24:18);
         b.setPadding(pad,dp(7),pad,dp(7));
-        Symbol icon=new Symbol(kind,kind>1?0xff91dccc:ink);
+        Symbol icon=new Symbol(kind,kind==0?ink:0xff91dccc);
         icon.setBounds(0,0,iconSize,iconSize);
         b.setCompoundDrawablesRelative(icon,null,null,null);
-        b.setCompoundDrawablePadding(dp(kind>1?4:10));
+        b.setCompoundDrawablePadding(dp(kind==0?10:5));
         b.setGravity(Gravity.CENTER);
         b.setOnClickListener(v->callback.run());
         return b;
@@ -155,6 +166,9 @@ final class WelcomeScreen extends FrameLayout {
                 path.moveTo(2,5);path.lineTo(9,5);path.lineTo(12,8);path.lineTo(22,8);
                 path.lineTo(22,20);path.lineTo(2,20);path.close();c.drawPath(path,p);
                 c.drawLine(3,11,21,11,p);
+            }else if(kind==4){
+                c.drawCircle(12,12,8.5f,p);c.drawOval(8,3.5f,16,20.5f,p);
+                c.drawLine(4,12,20,12,p);
             }else{
                 c.drawCircle(12,12,7.2f,p);c.drawCircle(12,12,2.6f,p);
                 c.translate(12,12);

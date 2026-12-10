@@ -1,8 +1,10 @@
-# BORE 2 Android (0.47)
+# BORE 2 Android (0.48)
 
 ## Start a life in San Boreas
 
-Pick **Play now** for a quick start or **Continue** for your saved life. **Create a Bore** takes you through appearance, an optional dog and a family review. You can step back without losing your choices. Replacing a saved family requires a separate confirmation. **Life saves** handles export and restore.
+Pick **Play now** to settle in San Boreas or **Continue** to return to your latest world. **Worlds** has three separate saves. In an empty slot, choose **San Boreas** for the original town or **New map** to generate a different town, then choose **Play**. Choose **Create a Bore** there to customize your resident and add a dog before playing. Use **Save and title** to return to the world list while keeping your progress.
+
+Start by leasing a home. **My day → Life goals** shows progress across six milestones and can take you to rentals, workplaces, and activities. **Life saves** exports or restores the selected world.
 
 Your portrait opens the journal. Tap Energy, Food, Fun or Social to choose care. The gold button on Live suggests an action based on the selected lot, your household and your needs. Use the route preview to see the arrival time and energy cost before setting off.
 

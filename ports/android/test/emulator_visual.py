@@ -106,7 +106,7 @@ def set_rotation(rotation):
 def check_title(orientation):
     from emulator_life import control, nodes, rect
     deadline = time.monotonic() + 45
-    actions = ("Play now", "Create a Bore", "Life saves", "Settings")
+    actions = ("Play now", "Worlds", "Create a Bore", "Life saves", "Settings")
     while time.monotonic() < deadline:
         try:
             snapshot = nodes()
@@ -202,6 +202,59 @@ def check_tray(orientation):
                 assert sum(r>100 and g>120 and b>60 for r,g,b in icon.getdata())>=5, (
                     "Tab icon missing", orientation, tab, node.get("text"))
 
+def check_worlds():
+    from emulator_backup import click, read_preferences, require_game_text, ui_node, wait_for
+    from emulator_life import enter_game, nodes, save_screen, scroll_tap, text_tap
+
+    def title():
+        text_tap("Menu")
+        text_tap("Save and title")
+
+    def world_button(description):
+        return ui_node(lambda n: n.get("package") == PACKAGE and n.get("enabled") == "true"
+                       and n.get("content-desc") == description, description)
+
+    title()
+    text_tap("Worlds")
+    world_button("Play world 1")
+    save_screen("world-library", nodes())
+    click(world_button("Create world 2"))
+    require_game_text("Create world 2")
+    text_tap("Back")
+    original = read_preferences("world_preview")
+    assert original["seed"] == 1234
+    click(world_button("Create world 2"))
+    click(require_game_text("New map"))
+    save_screen("world-setup", nodes())
+    text_tap("Play")
+    generated = wait_for(lambda: read_preferences("world_2"),
+                         lambda save: save.get("seed") != 1234 and save.get("radius") == 8,
+                         "generated world save")
+    assert generated["worldGeneration"] == 9 and generated["funds"] == 250, generated
+    wait_view(False)
+    assert read_preferences("world_preview") == original, "New world changed the original save"
+
+    adb("shell", "am", "force-stop", PACKAGE)
+    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    enter_game(expected="Continue")
+    wait_view(False)
+    scroll_tap("Life goals")
+    require_game_text("0 of 6 goals complete")
+    save_screen("life-goals", nodes())
+    text_tap("Keep playing")
+    assert read_preferences("play_options")["worldSlot"] == 1, "Continue lost the selected world"
+    assert read_preferences("world_2")["seed"] == generated["seed"], "Continue regenerated the map"
+
+    title()
+    text_tap("Worlds")
+    click(world_button("Play world 1"))
+    wait_for(lambda: read_preferences("play_options"), lambda options: options.get("worldSlot") == 0,
+             "original world selection")
+    wait_view(False)
+    assert read_preferences("world_preview") == original, "Switching worlds changed the original save"
+    assert read_preferences("world_2")["seed"] == generated["seed"], "Switching worlds lost the generated map"
+    print("Android world creation, cancellation, cold Continue and isolated save switching PASS", flush=True)
+
 def main():
     from emulator_life import enter_game
     adb("shell","am","force-stop",PACKAGE)
@@ -239,6 +292,7 @@ def main():
     box,xml=wait_view(False)
     time.sleep(1)
     capture("portrait-return",box,xml)
+    check_worlds()
     print("Native Android renderer portrait/orbit/landscape/return regression passed")
 
 if __name__=="__main__":main()
