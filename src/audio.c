@@ -76,8 +76,18 @@ void audio_ui(int k) {   // the menus' little sounds, from the voices at a high 
 }
 
 // ---- the song file (SONGS.BIN): a sector-aligned index, then per song its sequence sectors and its sample sectors ----
-static u32 seqbuf[(SEQ_MAX + 4096) / 4];   // (the sequence block, or two for the DJ; at its end the decks' unpacking windows)
-#define SEQ_RING(d) ((u8 *)seqbuf + 36864 + (d) * 4096)
+// Share 21 sectors between mutually exclusive playback modes. The stream
+// keeps its 20 sectors. A normal song uses up to 18 plus one 4 KiB decoder.
+// DJ mode needs two seven-sector excerpts, a two-sector transfer and two
+// separate decoder windows. A paged song uses the space after its decoder.
+#define AUDIO_SECTOR 2048u
+#define DJ_EXCERPT_SECTORS 7u
+#define MIX_WINDOW 4096u
+static u32 seqbuf[(SEQ_MAX + AUDIO_SECTOR) / 4];
+static u8 *decode_window(int dj, int second, unsigned sectors) {
+    unsigned offset = dj ? 16u + 2u * (unsigned)second : sectors;
+    return (u8 *)seqbuf + offset * AUDIO_SECTOR;
+}
 static CdlLOC songs_loc;
 static LeadPages lead;
 static int cd_ok, cd_up, cd_tried;   // (cd_up: the drive answered at start-up)
@@ -262,7 +272,7 @@ static void reverb_set(int fx) {
 static int deck_setup(Deck *d, const u8 *b, int base, int dj, int song) {   // a song's sequence block (BSQ2: packed by tools/pack_songs.py) ready on a deck
     const SeqHeader *sq = (const SeqHeader *)b;
     if (sq->magic != 0x32515342) return 0;
-    d->on = 0; d->pending = 0; d->sq = sq; d->dec.ring = SEQ_RING(d == &dk[1]);
+    d->on = 0; d->pending = 0; d->sq = sq; d->dec.ring = decode_window(dj, d == &dk[1], sidx[song].seq_sectors);
     d->order = b + sq->o_order; d->rows = (const u16 *)(b + sq->o_rows); d->patoff = (const u32 *)(b + sq->o_patoff);
     d->vt = (const u16 *)(b + sq->o_vt); d->pitch = (const u16 *)(b + sq->o_pitch); d->smpoff = (const u32 *)(b + sq->o_smpoff);
     d->ev = b + sq->o_ev;
@@ -487,9 +497,9 @@ static const struct { const char *song, *mix; u8 bars, maxord, sect; } djt[DJ_N]
     { "HOT DAMN", "HOT DAMN, HOT DAMN!", 16, 51, 6 },               { "WORTHLESS CLOUDS", "PRICELESS CLOUDS", 16, 51, 7 },
     { "AIM AND SHOOT", "AIM, SHOOT, DANCE", 10, 29, 4 },            { "OHIO HOE", "OH-HI-OH HOE-DOWN", 20, 57, 6 },
     { "GOTTCHO BARRACHO", "GOTTCHA BARRA-KILLER", 20, 62, 5 },     { "AN ODE TO THE SPANISH FLEXICODE", "FLEXICODE FIESTA", 20, 46, 4 } };
-// (RAM is tight: both decks' notes sit in the jukebox's own sequence buffer, 16 KB each - only the first part of a song, as much as its excerpt can reach, is read - and the samples pass through the last 8 KB of it)
-#define DJ_SEQ(d)  ((u8 *)seqbuf + (d) * 16384)
-#define DJ_STAGE   ((u8 *)seqbuf + 32768)
+// The drive can be filling a deck while the other decoder is running.
+#define DJ_SEQ(d)  ((u8 *)seqbuf + (d) * DJ_EXCERPT_SECTORS * AUDIO_SECTOR)
+#define DJ_STAGE   DJ_SEQ(2)
 static int dj_st[2], dj_tr[2] = { -1, -1 }, dj_song_ix[DJ_N] = { -1 };
 static struct { int busy, deck, track, phase, left, sec, addr, n, bars; } ld;
 #define DJ_SLOT 98304                                   // each deck's room for samples (the biggest excerpt song is 93808)
@@ -513,7 +523,7 @@ int dj_state(int d) { return dj_st[d & 1]; }                 // 0 empty, 1 loadi
 int dj_track(int d) { return dj_tr[d & 1]; }
 int dj_bars(int t) { return t >= 0 && t < DJ_N ? djt[t].bars : 0; }
 int dj_cue(int d, int t, int bars) {                                   // start reading a track onto a deck that is not playing (1: started)
-    d &= 1; if (!dj_mode || ld.busy || dj_st[d] == 3 || t < 0 || t >= DJ_N || dj_song_ix[t] < 0) return 0;
+    d &= 1; if (!dj_mode || ld.busy || dj_st[d] == 3 || t < 0 || t >= DJ_N || dj_song_ix[t] < 0 || djt[t].sect > DJ_EXCERPT_SECTORS) return 0;
     dk[d].on = 0; dk[d].pending = 0;
     dj_st[d] = 1; dj_tr[d] = t; ld.bars = bars < 4 ? 4 : bars > djt[t].maxord ? djt[t].maxord : bars; ld.busy = 1; ld.deck = d; ld.track = t; ld.phase = 0;
     return 1;
@@ -633,10 +643,14 @@ void audio_update(void) {
     if (dj_mode) return;
     if (lead.source) {
         unsigned src, dst, count = lead_next(&lead, &src, &dst);
-        if (count && cd_read(src, (int)count, SEQ_RING(1))) {
+        // Winner uses 17 sectors, leaving both transfer sectors. An 18-sector
+        // sequence still has one free sector, so advance only what was read.
+        u8 *stage = dk[0].dec.ring + MIX_WINDOW;
+        if (count > 1 && sidx[cur_song].seq_sectors == 18) count = 1;
+        if (count && cd_read(src, (int)count, stage)) {
             // A late read is harmless. The IRQ skips an unavailable page.
             if (lead.triggered == lead.loading) return;
-            spu_write(song_base + (int)(dst * 2048), SEQ_RING(1), (int)(count * 2048));
+            spu_write(song_base + (int)(dst * 2048), stage, (int)(count * 2048));
             lead_advance(&lead, count);
         }
     }

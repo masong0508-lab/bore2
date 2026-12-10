@@ -22,6 +22,7 @@ static void load_deck(FILE *bank, int id, int di, int dj) {
     assert(entry[1] && entry[1] <= SEQ_MAX / 2048);
     assert(!fseek(bank, 2048L * entry[0], SEEK_SET));
     assert(fread(block[di], 2048, entry[1], bank) == entry[1]);
+    sidx[id].seq_sectors = entry[1];
     Deck *d = &dk[di];
     const u8 *data = (const u8 *)block[di];
     assert(deck_setup(d, data, ALLOC_START + di * DJ_SLOT, dj, id));
@@ -77,6 +78,16 @@ int main(int argc, char **argv) {
     u32 header[2];
     assert(bank && fread(header, sizeof(header), 1, bank) == 1);
     assert(header[0] == 0x474e5342 && header[1] == NSONGS);
+    const u8 *base = (const u8 *)seqbuf, *end = base + sizeof(seqbuf);
+    assert(DJ_STAGE + 2*AUDIO_SECTOR <= decode_window(1,0,0));
+    assert(decode_window(1,0,0) + MIX_WINDOW <= decode_window(1,1,0));
+    assert(decode_window(1,1,0) + MIX_WINDOW <= end);
+    for (int t = 0; t < DJ_N; ++t) assert(djt[t].sect <= DJ_EXCERPT_SECTORS);
+    for (unsigned n = 1; n <= 18; ++n) {
+        u8 *ring = decode_window(0,0,n);
+        assert(ring >= base + n*AUDIO_SECTOR);
+        assert(ring + MIX_WINDOW + (n == 18 ? 1 : 2)*AUDIO_SECTOR <= end);
+    }
     int changed = 0;
     for (int id = 0; id < NSONGS; ++id) {
         load_deck(bank, id, 0, 0);
