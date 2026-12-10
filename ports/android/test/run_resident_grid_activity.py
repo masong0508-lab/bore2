@@ -16,6 +16,8 @@ CPP=ROOT/"ports/android/app/src/main/cpp"
 
 def activity_methods(source):
     names={"residentGridAt","streetResidents","resetNative","advanceTime","hasHome","rentedKey"}
+    if "private int rentAccount(" in source:
+        names.add("rentAccount")
     methods={}
     lines=source.splitlines(keepends=True)
     for start,line in enumerate(lines):
@@ -45,7 +47,9 @@ def main():
         fixture=work/"resident-grid.txt";fixture.write_bytes(data)
         print("Native resident windows SHA-256:",hashlib.sha256(data).hexdigest(),flush=True)
         source=work/"ResidentGridActivityTest.java"
-        source.write_text((TEST/"ResidentGridActivityTest.java.in").read_text().replace("    // ACTIVITY_METHODS",activity_methods(activity)))
+        radius="2" if revision and ".streetActors(seed,x,y,2," in activity else "3"
+        template=(TEST/"ResidentGridActivityTest.java.in").read_text().replace("STREET_RADIUS",radius)
+        source.write_text(template.replace("    // ACTIVITY_METHODS",activity_methods(activity)))
         compiler=(["javac","--release","17"] if shutil.which("javac") else
                   ["java","-m","jdk.compiler/com.sun.tools.javac.Main","-source","17","-target","17"])
         subprocess.run(compiler+["-Xlint:all","-sourcepath",str(JAVA),"-d",folder,str(source)],check=True)

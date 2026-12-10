@@ -12,6 +12,7 @@ public final class ResidentGridActivityTest {
     private static int assertions;
     private int seed=1234,generation=9,capitalX,capitalY,homeX=491,homeY=424;
     private int weekday=2,minute=726,lifeDay=16,funds=317,rentDebt,fun=70,social=70;
+    private boolean ownsHome;
     private OutdoorPath cachedOutdoorMap;
     private int cachedOutdoorX=-1,cachedOutdoorY=-1;
     private ResidentSchedule.Grid residentGrid,residentGridPrevious;
@@ -31,7 +32,7 @@ public final class ResidentGridActivityTest {
         return ResidentSchedule.Grid.create(X,Y,10,NativeWorld.window(seed,generation,X,Y));
     }
     private void checkStreet(int x,int y){
-        int[] expected=fresh(seed,generation,x,y).streetActors(seed,x,y,2,weekday,minute,rentedKey(),household.member(),16);
+        int[] expected=fresh(seed,generation,x,y).streetActors(seed,x,y,STREET_RADIUS,weekday,minute,rentedKey(),household.member(),16);
         int[] actual=streetResidents(x,y);
         check(expected.length>0,"generated street is populated at "+minute);
         check(Arrays.equals(expected,actual),"all actual street identities, positions and order at "+minute);

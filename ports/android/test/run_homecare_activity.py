@@ -13,6 +13,8 @@ from emulator_ai import CPP, JAVA, ROOT, TEST
 
 def activity_methods(source):
     names = {"advanceTime", "commitWait", "waitPreview", "clock", "hasHome", "rentedKey"}
+    if "private int rentAccount(" in source:
+        names.add("rentAccount")
     methods = {}
     lines = source.splitlines(keepends=True)
     for start, line in enumerate(lines):

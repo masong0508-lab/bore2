@@ -19,6 +19,7 @@ public final class HomeCareActivityTest {
     private final int[] skills = SKILLS.clone();
     private int homeX, homeY, weekday, minute, lifeDay, gridRequests, saves;
     private int funds = 317, rentDebt, energy = 100, food = 100, fun = 70, social = 70;
+    private boolean ownsHome;
     private String notice;
 
     private HomeCareActivityTest(ResidentSchedule.Grid grid, boolean leased, boolean roommate,
