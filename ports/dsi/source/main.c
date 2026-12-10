@@ -250,7 +250,7 @@ static void ne_cell(int bx, int by) {   // the tool on one block, the same chang
     }
 }
 static void chip(int x, int y, int w, int h, const char *t, int on) {
-    rect(x, y, w, h, on ? C15(31, 31, 20) : C15(2, 4, 12)); rect(x + 1, y + 1, w - 2, h - 2, on ? C15(10, 24, 10) : C15(6, 12, 26)); text_box(x, y, w, h, h > 17 ? FS_HEAD : FS_BODY, C15(31, 31, 31), AL_C, t);   // (D65) measured and centred in the chip, whatever it says
+    rect(x, y, w, h, on ? C15(31, 31, 20) : C15(2, 4, 12)); rect(x + 1, y + 1, w - 2, h - 2, on ? C15(1, 13, 13) : C15(6, 12, 26)); text_box(x, y, w, h, h > 17 ? FS_HEAD : FS_BODY, C15(31, 31, 31), AL_C, t);   // (D65) measured and centred in the chip, whatever it says
 }
 static void map_chip(int px_, int py_) {   // a tap on the strip under the map
     if (!ne_on) {
@@ -909,7 +909,7 @@ typedef struct { u8 job, lvl, prog, strike, fear, worked, wk[3]; s16 wa[3]; u16 
 typedef struct { s16 bx, by; int x, y, tx, ty; u8 skin, hair, shirt, on; } Ghost;
 #define GH_MAX 4
 static Life life[SIM_MAX]; static Ghost gh[GH_MAX]; static int ngh, gh_next;
-static int life_ver, info_pg, jobui, juke, juke_pg, dog_have, roof_st, up_st;
+static int life_ver, info_pg, jobui, juke, dog_have, roof_st, up_st;
 static int juke_archive, area_context;
 static struct { int x, y, tx, ty, wx, wy, hun, fx, fz; } dog;
 static void life_ev(int i, int ev, int arg), ghost_add(const Sim *m), dog_reset(void), dog_draw(void), ghost_draw(void), day_roll(void); static int cl100(int v);
@@ -1716,7 +1716,7 @@ static void catalog_draw(void) {
         if (q >= catalog_count()) break;
         int on = q == sel;
         rect(4, y, 248, 23, on ? C15(31, 31, 20) : PANB);
-        rect(5, y + 1, 246, 21, on ? C15(8, 21, 12) : PAN);
+        rect(5, y + 1, 246, 21, on ? C15(1, 13, 13) : PANH);
         if (buy_categories) {
             cat_icon(12, y + 5, TABICON[q], TXT); text_box(31, y, 180, 23, FS_HEAD, TXT, AL_L, TABN[q]);
             sprintf(t, "%d", tab_n[q]); text_box(210, y, 38, 23, FS_NUM, C15(26, 29, 31), AL_R, t);
@@ -1756,7 +1756,7 @@ static void draw_ui(void) {
         static char rl[16]; static const char *const RN[4] = { "Auto", "Flat", "Gable", "Hip" }; sprintf(rl, "Roof: %s", RN[roof_st]);
         const char *tl2[6] = { "Floor", "Wall", "Erase", "Move", "Sell", rl };
         for (int i = 0; i < 6; i++) button(164, 22 + i * 14, 88, 13, tl2[i], C15(24, 14, 8), tool == i);
-        if (ed_lv) { sprintf(t, "Floor %d of %d", ed_lv + 1, UPN + 1); text_box(162, 106, 92, 12, FS_BODY, C15(8, 12, 22), AL_L, t); }
+        if (ed_lv) { sprintf(t, "Floor %d of %d", ed_lv + 1, UPN + 1); text_box(162, 106, 92, 12, FS_BODY, TXT, AL_L, t); }
         int n = tool == 0 ? 5 : tool == 1 ? 6 : 0;
         for (int i = 0; i < n; i++) { rect(164 + i * 15, 124, 14, 15, pal == i + 1 ? 0xFFFF : C15(2, 2, 4)); rect(166 + i * 15, 126, 10, 11, tool == 0 ? FLOORC[i] : WALLC[i]); }
         text_box(162, 141, 92, 11, FS_BODY, C15(20, 24, 28), AL_L, tool == 1 ? "Drag along edges" : tool == 3 ? "Drag furniture" : tool == 4 ? "Tap furniture" : tool == 5 ? "Tap to change" : "Drag to paint");
@@ -1783,7 +1783,7 @@ static void place_here(void) {
     drag = 0;
     if ((unsigned)pick >= NITEM) { pick = -1; return; }
     const Item *it = &ITEMS[pick];
-    if (pick == 48) { if (dog_have) say("You already have a dog"); else if (funds < shop_pr(it)) say("Your wallet says no!"); else { funds -= shop_pr(it); dog_have = 1; dog_reset(); life_ver++; ui_ver++; say("Welcome home, Rex! Woof!"); life_ev(ctl, WN_BUY, 0); } pick = -1; return; }   // (the puppy is the dog, not a thing)
+    if (pick == 48) { if (dog_have) say("You already have a dog"); else if (funds < shop_pr(it)) say("Your wallet says no!"); else { funds -= shop_pr(it); dog_have = 1; dog.hun = 80; dog_reset(); life_ver++; ui_ver++; say("Welcome home, Rex! Woof!"); life_ev(ctl, WN_BUY, 0); } pick = -1; return; }   // (the puppy is the dog, not a thing)
     int w = prot & 1 ? it->fl : it->fw, h = prot & 1 ? it->fw : it->fl;
     if (pcx + w > GN || pcy + h > GN) { say("Not enough room"); return; }
     if (LV) for (int j = pcy; j < pcy + h; j++) for (int i = pcx; i < pcx + w; i++) if (!uflr[LV - 1][j][i]) { say("Build a floor there first"); return; }
@@ -3025,7 +3025,7 @@ static int scene_music_context_ds(void) {
     return scene_music_role(menu,zone==Z_ISLAND,on_board,0,lot,terrain,street);
 }
 static void lot_go(int bx, int by) {   // (D37) the household goes to a lot: the one it was on is kept, the new one entered, everyone at its arrival spot
-    lot_save(); lot_enter(bx, by); place_sims(); city_spawn(); nb_ok = 1; popup = 0; menu_open = 0; travel_ui = craft_ui = farm_ui = 0; cam_free = 0; set_mode(M_LIVE); life_ver++; }
+    lot_save(); lot_enter(bx, by); place_sims(); if (dog_have) dog_reset(); city_spawn(); nb_ok = 1; popup = 0; menu_open = 0; travel_ui = craft_ui = farm_ui = 0; cam_free = 0; set_mode(M_LIVE); life_ver++; }
 // ---- CASTAWAY ISLAND (D37): gathering, the secrets, the crafts and the raft, as the PS1's (sim.c gather_done, island.c) ----
 // ---- FARM LIFE (D38): the farm's day and what a tap on its things offers (the PS1's words and numbers, sentence case) ----
 static const char *const FMN[6] = { "Wheat", "Corn", "Tomatoes", "Pumpkins", "Eggs", "Milk" };
@@ -3189,7 +3189,7 @@ static void service_page(int which,int delta) {
 }
 static void service_row(int row,const char *label,const char *detail,int selected,int available) {
     int y=38+row*24;
-    rect(8,y,240,23,selected?C15(11,23,16):PANB);
+    rect(8,y,240,23,selected?C15(1,13,13):PANB);
     if(selected)rect(8,y,3,23,C15(31,31,12));
     text_fit(16,y+2,FS_BODY,224,available?TXT:C15(21,23,25),label);
     text_fit(16,y+13,FS_SMALL,224,available?C15(25,28,31):C15(31,21,16),detail);
@@ -3465,12 +3465,10 @@ static void panel(int x, int y, int w, int h, const char *title) {
 }
 static void backdrop_y(int y0, int y1);
 static void backdrop(void) { backdrop_y(0, 192); }
-static void backdrop_y(int y0, int y1) {   // (D70) the paper with dots
-    if (y1 > y0) dr_mark(y0, y1 - y0);   // (three row patterns built once, then a row is a copy of one of them)
-    static u16 rw[3][256]; static int ok;
-    if (!ok) { ok = 1; for (int x = 0; x < 256; x++) rw[0][x] = rw[1][x] = rw[2][x] = BG_L;
-        for (int x = 0; x < 256; x += 32) for (int k = 0; k < 4; k++) { rw[1][x + 6 + k] = C15(22, 28, 31); rw[2][(x + 16 + 6 + k) & 255] = C15(22, 28, 31); } }
-    for (int y = y0; y < y1; y++) { int r = y & 15; const u32 *a = (const u32 *)rw[r >= 6 && r < 10 ? 1 + ((y >> 4) & 1) : 0]; u32 *d = (u32 *)(scr + y * 256); for (int i = 0; i < 128; i++) d[i] = a[i]; }
+static void backdrop_y(int y0, int y1) {
+    // Small captions sit directly on the background. Keep the whole area
+    // clear, including when settings redraw just the message strip.
+    rect(0, y0, 256, y1 - y0, C15(2, 4, 11));
 }
 int isq(int v); u16 lit(u16 c, int k);
 static void ellf(int cx, int cy, int rx, int ry, u16 c) {   // a filled oval
@@ -3494,7 +3492,7 @@ static int expr_of(const Sim *m) {   // the face's mood from what the sim does a
     return s < 38 ? EX_SAD : s > 64 ? EX_HAPPY : EX_NEU;
 }
 static int face_hat = -1, face_bg = -1;   // (D67) Create-a-Sim's tiles: a hat of their own, and a mid-blue ground so white hair and black hair both show   // (D67) Create-a-Sim's tiles draw a copy of the sim with a hat of their own: -1 = the sim's own
-static void face(int x, int y, int sz, const Sim *m) {   // a head and shoulders portrait: flat colours, small crisp details
+static void draw_portrait(int x, int y, int sz, const Sim *m, int hat, int ex) {
     int u = sz / 16; if (u < 1) u = 1; int cx = x + sz / 2;
     u16 sk = skin_of(m), hc = hair_of(m), sh = shirt_of(m), skd = shade(sk, 6);
     rect(x, y, sz, sz, face_bg >= 0 ? (u16)face_bg : C15(22, 22, 24));
@@ -3516,7 +3514,7 @@ static void face(int x, int y, int sz, const Sim *m) {   // a head and shoulders
         if (st == 10) rect(hx, hy + 2 * u, 2 * hw, u, hc);
         if (st == 11) { rect(hx - 3 * u, hy + 3 * u, 3 * u, 7 * u, hc); rect(hx + 2 * hw, hy + 3 * u, 3 * u, 7 * u, hc); }
         if (st == 3) { rect(hx - u, hy + 3 * u, 2 * u, 9 * u, hc); rect(hx + 2 * hw - u, hy + 3 * u, 2 * u, 9 * u, hc); } }
-    { int hat = face_hat >= 0 ? face_hat : (m >= sims && m < sims + SIM_MAX) ? csx[m - sims].hat : 0, w2 = 2 * hw;   // (D67) the hat
+    { int w2 = 2 * hw;   // (D67) the hat
       switch (hat) {
         case 1: rect(hx - u, hy - 2 * u, w2 + 2 * u, 4 * u, C15(26, 6, 6)); rect(hx - u, hy + 2 * u, w2 + 4 * u, u, C15(18, 3, 4)); break;
         case 2: rect(hx - u, hy - 3 * u, w2 + 2 * u, 5 * u, C15(8, 12, 28)); rect(hx - u, hy + u, w2 + 2 * u, u, C15(5, 8, 22)); rect(cx - u, hy - 4 * u + (u > 1 ? 0 : 1), 2 * u, u, C15(31, 31, 31)); break;
@@ -3524,7 +3522,7 @@ static void face(int x, int y, int sz, const Sim *m) {   // a head and shoulders
         case 4: rect(cx - 2 * u, hy - 2 * u, 4 * u, 2 * u, C15(31, 12, 22)); rect(cx - u, hy - 3 * u, 2 * u, u, C15(31, 26, 6)); break;
         case 5: rect(hx, hy - u, w2, 2 * u, C15(31, 25, 4)); rect(hx, hy - 2 * u, u, u, C15(31, 25, 4)); rect(cx - u / 2, hy - 2 * u, u, u, C15(31, 25, 4)); rect(hx + w2 - u, hy - 2 * u, u, u, C15(31, 25, 4)); break;
         default: break; } }
-    int ex = expr_of(m), ey = hy + (m->fc == 2 ? 4 : 3) * u + u + (m->pm[3] - 50) * u / 40, er = m->fc == 3 ? 2 : 1; if (ex == EX_SCARED) er++;
+    int ey = hy + (m->fc == 2 ? 4 : 3) * u + u + (m->pm[3] - 50) * u / 40, er = m->fc == 3 ? 2 : 1; if (ex == EX_SCARED) er++;
     const u16 EW = C15(31, 31, 31), EP = C15(5, 3, 2), LP = C15(22, 7, 8), PK = C15(31, 11, 16); const int th = u > 1 ? u / 2 : 1;
     int bt = (m->pm[6] - 50) / 30, rise = 0; if (ex == EX_SAD || ex == EX_TIRED) bt += u; else if (ex == EX_ANGRY) bt -= u; else if (ex == EX_SCARED) { bt += u; rise = u; } else if (ex == EX_HAPPY || ex == EX_LOVE) rise = u > 1 ? u / 2 : 0;
     for (int sd = 0; sd < 2; sd++) { int x0 = sd ? cx + u : cx - 3 * u, pxx = sd ? x0 : x0 + u;   // the eyes (pupils look to the middle), the brow over each
@@ -3555,6 +3553,19 @@ static void face(int x, int y, int sz, const Sim *m) {   // a head and shoulders
         case EX_SLEEP: rect(cx - u, my2, 2 * u, u, shade(LP, 6)); if (u > 1) { int zx = hx + 2 * hw + u, zy = hy - u; rect(zx, zy, 3, 1, EW); px(zx + 2, zy + 1, EW); px(zx + 1, zy + 2, EW); rect(zx, zy + 3, 3, 1, EW); } break;
         default: rect(x0 + (mw > 3 ? u / 2 : 0), my2, mw, u, LP); } }
 }
+static void face(int x, int y, int sz, const Sim *m) {
+    // Creator tiles and other portraits may be copies outside the household.
+    int hat = face_hat >= 0 ? face_hat : 0, ex = EX_NEU;
+    for (int i = 0; i < SIM_MAX; i++) if (m == &sims[i]) {
+        if (face_hat < 0) hat = csx[i].hat;
+        ex = expr_of(m);
+        break;
+    }
+#ifdef DSTEST
+    if (test_ex >= 1 && test_ex <= EX_N) ex = test_ex - 1;
+#endif
+    draw_portrait(x, y, sz, m, hat, ex);
+}
 static int mood(const Sim *m) { int s = 0; for (int n = 0; n < 6; n++) s += m->need[n]; s /= 6; int i = (int)(m - sims); if (i >= 0 && i < SIM_MAX) { s += trg_mp[i]; if (s < trg_mf[i]) s = trg_mf[i]; } return s < 0 ? 0 : s > 100 ? 100 : s; }   // (D73) + the traits' mood points
 static u16 need_col(int v) { return v > 55 ? C15(8, 26, 8) : v > 28 ? C15(28, 24, 6) : C15(30, 8, 6); }
 static const char *DAYN[7] = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
@@ -3566,7 +3577,6 @@ static const char *const JOBLV[JOBN][5] = {
     { "Pool Boy", "Lifeguard", "Swim Coach", "Head Guard", "Pool Boss" }, { "Cup Washer", "Barista", "Latte Artist", "Shift Lead", "Cafe Owner" },
     { "Aide", "Tutor", "Teacher", "Dept Head", "Principal" }, { "Intern", "Temp", "Analyst", "Manager", "Director" } };
 static const u8 JOBPAY[JOBN] = { 8, 7, 9, 7, 10, 12 };
-static int job_pay(const Life *L) { return L->job ? JOBPAY[L->job - 1] * 10 * (L->lvl + 1) : 0; }
 static const char *const WNM[WN_N] = { "", "Eat a meal", "Sleep in a bed", "Take a shower", "Have some fun", "Chat with someone", "Make a friend", "Get a job", "Go to work", "Get paid", "Get promoted", "Have $", "Buy something", "Visit another lot", "Have a baby", "Pet the dog", "Pick a song", "Feed the dog", "Harvest a crop", "Sell farm food", "Care for livestock", "Find an island secret", "Chat with a townie", "Make a town friend", "Call a friend", "Share a snack", "Help a neighbor", "Tell a story", "Go on a local outing", "Attend a workshop", "Help the community" };
 static const u16 WPT[WN_N] = { 0, 300, 300, 300, 300, 400, 900, 800, 500, 500, 1500, 1200, 400, 500, 3000, 400, 300, 400, 600, 800, 500, 1000, 500, 1200, 500, 450, 650, 400, 600, 900, 1000 };
 static const char *const FNM[FR_N] = { "", "Pass out", "Wet myself", "A bad day at work", "Get demoted", "Meet a ghost" };
@@ -3576,7 +3586,9 @@ static int want_ok(int i, int w) {   // may this sim want that, now?
     if (st == 0 || w <= WN_NONE || w >= WN_N) return 0;
     switch (w) {
         case WN_JOB: return st >= 3 && !L->job; case WN_WORK: case WN_PAID: return st >= 3 && L->job; case WN_PROMO: return L->job && L->lvl < 4;
-        case WN_CASH: case WN_BUY: return st >= 3; case WN_BABY: return st == 4 && nsim < SIM_MAX; case WN_PET: case WN_PETFEED: return dog_have;
+        case WN_CASH: case WN_BUY: return st >= 3; case WN_BABY: return st == 4 && nsim < SIM_MAX;
+        case WN_PET: return dog_have;
+        case WN_PETFEED: return dog_have && dog.hun < 100 && funds >= 5;
         case WN_HARVEST: return fm_n[0] | fm_n[1] | fm_n[2] | fm_n[3];
         case WN_FARMSELL: return fm_have(0) || fm_have(1) || fm_have(2) || fm_have(3) || fm_have(4) || fm_have(5) || fm_n[0] || fm_n[1] || fm_n[2] || fm_n[3] || fm_hens || fm_cows;
         case WN_ANIMALS: return fm_hens || fm_cows;
@@ -3628,92 +3640,217 @@ static void life_tick(void) {
         if (!L->fear) fear_roll(i); }
 }
 static void life_reset(void) { memset(crt, 0, sizeof crt); memset(cits, 0, sizeof cits); popup = contact_sel = 0; memset(life, 0, sizeof life); memset(gh, 0, sizeof gh); ngh = gh_next = 0; dog_have = 0; dog.hun = 80; life_ver++; roof_st = up_st = 0; jobui = juke = 0; info_pg = 0; }
+static void flow_row(int y, const char *label, int selected);
+static void flow_back_button(void);
+
+/* The listing, Life page and paycheck all quote the same trait-adjusted rate. */
+static int job_rate(int i, int career, int level) {
+    if (career < 0 || career >= JOBN || level < 0 || level > 4) return 0;
+    return trf_pay(&dtr[i], career, JOBPAY[career] * 10 * (level + 1));
+}
+static const char *job_blocked(void) {
+    const Life *L = &life[ctl];
+    if (stage_of(sims[ctl].age) < 3) return "Teens and older can work.";
+    if (!L->job) return "Choose a career first.";
+    if ((minutes / 1440) % 7 >= 5) return "Weekend off. Come back Monday.";
+    if (L->worked == (minutes / 1440) % 250 + 1) return "Shift complete for today.";
+    int hr = (minutes / 60) % 24;
+    return hr < 6 || hr > 15 ? "Start between 6 am and 3:59 pm." : NULL;
+}
+static int job_good_shift(void) {
+    const Sim *m = &sims[ctl];
+    int mood = (m->need[0] + m->need[1] + m->need[2] + m->need[5]) / 4;
+    return trf_perf(&dtr[ctl], mood + trg_mp[ctl]) >= 45;
+}
 static void job_take(int j) {
+    if (j < 0 || j >= JOBN || life[ctl].job) return;
     Life *L = &life[ctl]; if (stage_of(sims[ctl].age) < 3) { say("Too young to work"); return; }
     L->job = (u8)(j + 1); L->lvl = L->prog = L->strike = 0; life_ver++; static char b[40]; sprintf(b, "Hired: %s", JOBLV[j][0]); life_ev(ctl, WN_JOB, 0); say(b);
 }
 static void job_work(void) {
-    Life *L = &life[ctl]; static char b[44]; int hr = (minutes / 60) % 24, dw = (minutes / 1440) % 7, dn = (minutes / 1440) % 250 + 1;
-    if (!L->job) { say("Get a job first: Menu > Job"); return; }
-    if (dw >= 5) { say("Weekend! No shift today"); return; }
-    if (hr < 6 || hr > 15) { say("Shifts start 6am to 3pm"); return; }
-    if (L->worked == dn) { say("You worked today. Rest up!"); return; }
-    const Sim *m = &sims[ctl]; int perf = trf_perf(&dtr[ctl], (m->need[0] + m->need[1] + m->need[2] + m->need[5]) / 4 + trg_mp[ctl]), good = perf >= 45, pay = trf_pay(&dtr[ctl], L->job - 1, job_pay(L)), old = minutes;
-    L->worked = (u8)dn; L->shifts++; if (!o_rt) minutes += 360;   // (Real time: the shift goes by in a blink, the clock stays real)
+    const char *reason=job_blocked();
+    if (reason) { say(reason); return; }
+    Life *L=&life[ctl]; static char b[64];
+    int good=job_good_shift(),pay=job_rate(ctl,L->job-1,L->lvl),old=minutes;
+    int dn=(minutes/1440)%250+1;
+    jobui=0;
+    L->worked = (u8)dn; if (L->shifts<65535) L->shifts++; if (!o_rt) minutes += 360;   // (Real time: the shift goes by in a blink, the clock stays real)
     static const u8 NPCT[4] = { 0, 25, 50, 100 };   // (a shift tires them as the Needs speed says)
-    for (int q = 0; q < nsim; q++) { static const u8 dd[6] = { 35, 20, 30, 0, 30, 20 }; for (int n = 0; n < 6; n++) { int v = sims[q].need[n] - (q == ctl ? dd[n] : 12) * NPCT[o_need & 3] / 100; sims[q].need[n] = v < 4 ? 4 : v; } }
+    for (int q = 0; q < nsim; q++) { static const u8 dd[6] = { 35, 20, 30, 0, 30, 20 }; for (int n = 0; n < 6; n++) { int v = sims[q].need[n] - (q == ctl ? dd[n] : 12) * NPCT[o_need & 3] / 100; if (sims[q].need[n] > 4) sims[q].need[n] = v < 4 ? 4 : v; } }
     if (minutes / 1440 != old / 1440) day_roll();
-    trg_ev(EV_PAYDAYS, 1); if (good) { funds += pay; L->prog += (u8)trf_promo(&dtr[ctl]); L->strike = 0; sprintf(b, "Good shift! +$%d", pay); }
+    trg_ev(EV_PAYDAYS, 1); if (good) { funds += pay; if (L->lvl<4) L->prog += (u8)trf_promo(&dtr[ctl]); else L->prog=0; L->strike = 0; sprintf(b, "Good shift! +$%d", pay); }
     else { funds += pay / 2; L->strike += (u8)trf_strike(&dtr[ctl]); sprintf(b, "Bad day... +$%d", pay / 2); life_fear(ctl, FR_BAD); }
     life_ev(ctl, WN_WORK, 0); life_ev(ctl, WN_PAID, 0);
-    if (L->prog >= 3 && L->lvl < 4) { L->lvl++; L->prog = 0; funds += 100 * L->lvl; sprintf(b, "Promoted: %s!", JOBLV[L->job - 1][L->lvl]); life_ev(ctl, WN_PROMO, 0); trg_ev(EV_PROMOS, 1); }
+    if (L->prog >= 3 && L->lvl < 4) { L->lvl++; L->prog = 0; funds += 100 * L->lvl; sprintf(b, "Promoted: %s! +$%d", JOBLV[L->job - 1][L->lvl], pay + 100 * L->lvl); life_ev(ctl, WN_PROMO, 0); trg_ev(EV_PROMOS, 1); }
     else if (L->strike >= 2) { L->strike = 0; L->prog = 0; if (L->lvl > 0) { L->lvl--; sprintf(b, "Demoted to %s", JOBLV[L->job - 1][L->lvl]); } else { L->job = 0; strcpy(b, "You were fired"); } life_fear(ctl, FR_DEMOTE); }
     say(b); life_ver++;
 }
+/* jobui 1 is Career. 2 asks before discarding a career. Keep owns focus
+ * initially and Quit moves to a different touch target on confirmation. */
+static void job_choose(int row) {
+    Life *L = &life[ctl];
+    if (stage_of(sims[ctl].age) < 3 || row < 0 || row >= (L->job ? 2 : JOBN)) return;
+    action_sel = row;
+    if (!L->job) { job_take(row); jobui = 0; return; }
+    if (jobui == 2) {
+        if (!row) { jobui = 1; action_sel = 0; return; }
+        L->job = L->lvl = L->prog = L->strike = 0;
+        life_ver++; say("You quit your job"); jobui = 0; return;
+    }
+    if (row) { jobui = 2; action_sel = 0; return; }
+    job_work();
+}
 static void job_draw(void) {
-    const Life *L = &life[ctl]; char t[56]; panel(8, 20, 240, 152, "Career"); chip(204, 22, 40, 14, "X", 0);
-    if (stage_of(sims[ctl].age) < 3) { text_box(14, 50, 228, 20, FS_BODY, TXT, AL_C, "Too young to work."); return; }
-    if (!L->job) { text_box(12, 38, 232, 12, FS_HEAD, TXT, AL_L, "Pick a job (6am-3pm, Mon-Fri)");
-        for (int k = 0; k < JOBN; k++) { sprintf(t, "%s $%d", JOBNM[k], JOBPAY[k] * 10); chip(14 + (k & 1) * 118, 56 + (k >> 1) * 36, 112, 30, t, action_sel==k); } return; }
-    sprintf(t, "%s (%s)", JOBLV[L->job - 1][L->lvl], JOBNM[L->job - 1]); text_box(12, 38, 232, 12, FS_HEAD, TXT, AL_L, t);
-    sprintf(t, "Level %d of 5   Pay $%d a shift", L->lvl + 1, job_pay(L)); text_box(12, 52, 232, 12, FS_BODY, TXT, AL_L, t);
-    text_box(12, 67, 70, 10, FS_BODY, TXT, AL_L, "Promotion"); rect(84, 67, 100, 10, C15(2, 6, 14)); rect(85, 68, 98 * L->prog / 3, 8, C15(8, 26, 8));
-    sprintf(t, "Strikes %d of 2   Shifts %d", L->strike, L->shifts); text_box(12, 82, 232, 12, FS_BODY, TXT, AL_L, t);
-    chip(14, 108, 112, 28, "Go to work", action_sel==0); chip(130, 108, 112, 28, "Quit job", action_sel==1); text_box(12, 142, 232, 14, FS_BODY, C15(22, 26, 31), AL_L, "Eat and rest first for a good shift.");
+    const Life *L = &life[ctl];
+    char t[64];
+    backdrop();
+    text_fit(8,5,FS_HEAD,102,TXT,jobui==2 ? "Leave job?" : "Career");
+    text_box(108,2,140,16,FS_SMALL,C15(25,28,31),AL_R,"Mon-Fri  6 am - 3:59 pm");
+    if (stage_of(sims[ctl].age) < 3) {
+        text_fit(12,52,FS_BODY,232,TXT,job_blocked());
+    } else if (!L->job) {
+        for (int k=0;k<JOBN;k++) {
+            int y=20+k*24;
+            flow_row(y,"",action_sel==k);
+            text_fit(16,y+2,FS_BODY,164,TXT,JOBNM[k]);
+            text_fit(16,y+13,FS_SMALL,164,C15(25,28,31),JOBLV[k][0]);
+            snprintf(t,sizeof t,"$%d",job_rate(ctl,k,0));
+            text_box(180,y,60,23,FS_NUM,C15(31,31,19),AL_R,t);
+        }
+    } else {
+        int pay=job_rate(ctl,L->job-1,L->lvl);
+        snprintf(t,sizeof t,"%s  /  %s",JOBLV[L->job-1][L->lvl],JOBNM[L->job-1]);
+        text_fit(8,27,FS_HEAD,240,TXT,t);
+        snprintf(t,sizeof t,"Level %d of 5    $%d per good shift",L->lvl+1,pay);
+        text_fit(8,44,FS_BODY,240,TXT,t);
+        if (jobui==2) {
+            text_fit(8,63,FS_BODY,240,C15(31,24,12),"You will lose your rank and progress.");
+            flow_row(82,"Keep this job",action_sel==0);
+            flow_row(106,"Confirm resignation",action_sel==1);
+        } else {
+            if (L->lvl==4) strcpy(t,"Highest rank");
+            else snprintf(t,sizeof t,"Promotion %d/3",L->prog);
+            text_fit(8,61,FS_BODY,105,TXT,t);
+            snprintf(t,sizeof t,"Strikes %d/2   Shifts %d",L->strike,L->shifts);
+            text_box(113,59,135,14,FS_BODY,TXT,AL_R,t);
+            const char *reason=job_blocked();
+            if (reason) text_fit(8,82,FS_BODY,240,C15(31,23,12),reason);
+            else {
+                int good=job_good_shift();
+                snprintf(t,sizeof t,"%s    $%d%s",o_rt?"DS clock stays on":"Advances 6 hours",good?pay:pay/2,
+                         good?" pay":"  Low mood");
+                text_fit(8,82,FS_BODY,240,good?C15(20,31,22):C15(31,23,12),t);
+            }
+            flow_row(108,reason?"Shift unavailable":"Go to work",action_sel==0);
+            flow_row(132,"Quit job...",action_sel==1);
+        }
+    }
+    text_fit(8,172,FS_SMALL,168,TXT,!L->job?"A: take job   Pay per good shift":"Up/Down: select   A: choose");
+    text_fit(8,183,FS_SMALL,168,TXT,jobui==2?"B: keep job   Start: close":"B/Start: close");
+    flow_back_button();
 }
-static void job_keys(int held, int down) {
-    int n=life[ctl].job?2:JOBN,r=ui_rep(held,down,vbl_n);
-    if(stage_of(sims[ctl].age)<3)return;
-    if(r&(KEY_UP|KEY_LEFT))action_sel=(action_sel+n-1)%n;
-    if(r&(KEY_DOWN|KEY_RIGHT))action_sel=(action_sel+1)%n;
+static void job_keys(int held,int down) {
+    int n=life[ctl].job?2:JOBN, r=ui_rep(held,down,vbl_n);
+    if (stage_of(sims[ctl].age)<3) return;
     action_sel=CLAMP(action_sel,0,n-1);
-    if(down&KEY_A){if(!life[ctl].job)job_take(action_sel);else if(!action_sel)job_work();
-        else {life[ctl].job=life[ctl].lvl=life[ctl].prog=life[ctl].strike=0;life_ver++;say("You quit your job");}jobui=0;}
+    if (r&(KEY_UP|KEY_LEFT)) action_sel=(action_sel+n-1)%n;
+    else if (r&(KEY_DOWN|KEY_RIGHT)) action_sel=(action_sel+1)%n;
+    else if (down&KEY_A) job_choose(action_sel);
 }
-static void job_touch(int tx, int ty) {
-    if (hit(204, 22, 40, 14, tx, ty)) { jobui = 0; return; }
-    Life *L = &life[ctl]; if (stage_of(sims[ctl].age) < 3) return;
-    if (!L->job) { for (int k = 0; k < JOBN; k++) if (hit(14 + (k & 1) * 118, 56 + (k >> 1) * 36, 112, 30, tx, ty)) { job_take(k); jobui = 0; } return; }
-    if (hit(14, 108, 112, 28, tx, ty)) { job_work(); jobui = 0; } else if (hit(130, 108, 112, 28, tx, ty)) { L->job = 0; L->lvl = L->prog = L->strike = 0; life_ver++; say("You quit. Time for a nap?"); jobui = 0; }
+static void job_touch(int tx,int ty) {
+    if (hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty)) {
+        if (jobui==2) job_choose(0);
+        else jobui=0;
+        return;
+    }
+    int has_job=life[ctl].job!=0;
+    int row=ds_row_hit(tx,ty,!has_job?20:jobui==2?82:108,has_job?2:JOBN);
+    if (row>=0) job_choose(row);
 }
-static void juke_archive_toggle(void){
-    if(music_library_size(mus_n,1)){juke_archive^=1;juke_pg=0;}
+
+/* action_sel indexes the visible library, never a raw bank slot. */
+static int juke_count(void) {
+    return mus_ok==1 ? music_library_size(mus_n,juke_archive) : 0;
 }
-static void juke_skip(void){
-    int n=music_library_skip(mus_n,juke_archive,mus_cur,1);
-    if(n>=0){o_song=n+1;life_ev(ctl,WN_SONG,0);}
+static void juke_archive_toggle(void) {
+    if (mus_ok==1 && music_library_size(mus_n,1)) {
+        juke_archive^=1; action_sel=0;
+    }
+}
+static void juke_play(int pos) {
+    if (pos<0 || pos>=juke_count()) return;
+    int id=music_library_index(mus_n,juke_archive,pos);
+    if (id<0) return;
+    action_sel=pos; o_song=id+1; life_ev(ctl,WN_SONG,0);
+}
+static void juke_skip(int dir) {
+    int id=music_library_skip(mus_n,juke_archive,o_song?o_song-1:mus_cur,dir);
+    juke_play(music_library_position(mus_n,juke_archive,id));
+}
+static void juke_page(int dir) {
+    int n=juke_count();
+    if (!n) return;
+    int pages=(n+4)/5;
+    action_sel=((action_sel/5+pages+dir)%pages)*5;
+}
+static void juke_keys(int held,int down) {
+    if (down&KEY_SELECT) juke_archive_toggle();
+    int n=juke_count();
+    if (!n) return;
+    int r=ui_rep(held,down,vbl_n);
+    if (down&KEY_RIGHT) juke_skip(1);
+    else if (down&KEY_LEFT) juke_skip(-1);
+    else if (down&KEY_L) juke_page(-1);
+    else if (down&KEY_R) juke_page(1);
+    else if (r&KEY_UP) action_sel=(action_sel+n-1)%n;
+    else if (r&KEY_DOWN) action_sel=(action_sel+1)%n;
+    else if (down&KEY_X) { o_song=0; area_context=juke_archive; }
+    else if (down&KEY_A) juke_play(action_sel);
 }
 static void juke_draw(void) {
-    char t[56]; panel(6,20,244,164,juke_archive?"Music archive":"Jukebox");chip(204,22,40,14,"X",0);
-    if(mus_ok!=1||mus_n<1){text_box(12,54,232,14,FS_BODY,TXT,AL_L,"Songs are not available here.");return;}
-    sprintf(t,"Now: %.30s",mus_cur>=0?mus_name(mus_cur):"-");text_box(10,36,190,14,FS_BODY,C15(31,31,20),AL_L,t);
-    int per=6,n=music_library_size(mus_n,juke_archive),pages=(n+per-1)/per;
-    if(!pages)return;
-    if(juke_pg<0||juke_pg>=pages)juke_pg=0;
-    for(int k=0;k<per;k++){
-        int id=music_library_index(mus_n,juke_archive,juke_pg*per+k);if(id<0)break;
-        sprintf(t,"%d %.26s",id+1,mus_name(id));chip(12,52+k*16,232,14,t,id==mus_cur);
+    char t[80];
+    backdrop();
+    int n=juke_count(),pages=(n+4)/5;
+    if (action_sel<0 || action_sel>=n) action_sel=0;
+    text_fit(8,5,FS_HEAD,116,TXT,juke_archive?"Music archive":"Jukebox");
+    if (n && music_library_size(mus_n,1))
+        chip(172,0,76,24,juke_archive?"Classics":"Archive",0);
+    flow_back_button();
+    if (!n) { text_fit(8,52,FS_BODY,240,TXT,"Songs unavailable."); return; }
+    snprintf(t,sizeof t,"%d/%d",action_sel/5+1,pages);
+    text_box(122,1,46,20,FS_NUM,TXT,AL_C,t);
+    if (o_msrc) strcpy(t,"Select Songs in Music source to listen.");
+    else if (!o_mus || !o_vol) strcpy(t,"Check master and music volume.");
+    else snprintf(t,sizeof t,"Playing  %.55s",mus_cur>=0?mus_name(mus_cur):"-");
+    text_fit(8,26,FS_SMALL,240,C15(31,31,19),t);
+    int base=action_sel/5*5;
+    for (int k=0;k<5 && base+k<n;k++) {
+        int id=music_library_index(mus_n,juke_archive,base+k),y=38+24*k;
+        flow_row(y,"",base+k==action_sel);
+        snprintf(t,sizeof t,"%d",id+1);
+        text_box(13,y,24,23,FS_NUM,id==mus_cur?C15(31,31,12):TXT,AL_C,t);
+        text_fit(42,y+7,FS_BODY,200,TXT,mus_name(id));
     }
-    chip(12,152,40,24,"<",0);chip(56,152,40,24,">",0);chip(100,152,44,24,"Next",0);
-    chip(148,152,52,24,juke_archive?"Area":"Auto",o_song==0&&area_context==juke_archive);
-    sprintf(t,"%d/%d",juke_pg+1,pages);text_box(202,152,46,24,FS_NUM,TXT,AL_C,t);
+    text_fit(8,158,FS_SMALL,240,TXT,"A: play   L/R: page   Left/Right: skip");
+    chip(8,168,38,24,"<",0); chip(48,168,38,24,">",0);
+    chip(88,168,40,24,"Skip",0);
+    chip(130,168,50,24,juke_archive?"Area":"Auto",!o_song&&area_context==juke_archive);
 }
-static void juke_touch(int tx,int ty){
-    if(hit(204,22,40,14,tx,ty)){juke=0;return;}
-    if(mus_ok!=1||mus_n<1)return;
-    int per=6,n=music_library_size(mus_n,juke_archive),pages=(n+per-1)/per;if(!pages)return;
-    for(int k=0;k<per;k++){
-        int id=music_library_index(mus_n,juke_archive,juke_pg*per+k);
-        if(id>=0&&hit(12,52+k*16,232,14,tx,ty)){o_song=id+1;life_ev(ctl,WN_SONG,0);}
-    }
-    if(hit(12,152,40,24,tx,ty))juke_pg=(juke_pg+pages-1)%pages;
-    if(hit(56,152,40,24,tx,ty))juke_pg=(juke_pg+1)%pages;
-    if(hit(100,152,44,24,tx,ty))juke_skip();
-    if(hit(148,152,52,24,tx,ty)){o_song=0;area_context=juke_archive;}
+static void juke_touch(int tx,int ty) {
+    if (hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty)) { juke=0; return; }
+    int n=juke_count();
+    if (!n) return;
+    if (hit(172,0,76,24,tx,ty)) { juke_archive_toggle(); return; }
+    int row=ds_row_hit(tx,ty,38,5);
+    if (row>=0) { juke_play(action_sel/5*5+row); return; }
+    if (hit(8,168,38,24,tx,ty)) juke_page(-1);
+    else if (hit(48,168,38,24,tx,ty)) juke_page(1);
+    else if (hit(88,168,40,24,tx,ty)) juke_skip(1);
+    else if (hit(130,168,50,24,tx,ty)) { o_song=0; area_context=juke_archive; }
 }
 static void life_panel(void) {   // the top screen's second page: job, aspiration, wants, fear, the dog
     const Life *L = &life[cur_sim]; char t[56]; panel(6, 72, 244, 114, "Life");
-    if (L->job) sprintf(t, "Job: %.14s  L%d  $%d", JOBLV[L->job - 1][L->lvl], L->lvl + 1, job_pay(L)); else strcpy(t, "Job: none (Activities > Career)");
+    if (L->job) sprintf(t, "Job: %.14s  L%d  $%d", JOBLV[L->job - 1][L->lvl], L->lvl + 1, job_rate(cur_sim,L->job-1,L->lvl)); else strcpy(t, "Job: none (Activities > Career)");
     text_box(11, 88, 236, 12, FS_BODY, TXT, AL_L, t);
     sprintf(t, "Aspiration: %d stars", L->pts / 1500); text_box(11, 101, 146, 12, FS_BODY, C15(31, 31, 20), AL_L, t); rect(158, 102, 84, 8, C15(2, 6, 14)); rect(159, 103, 82 * (L->pts % 1500) / 1500, 6, C15(31, 26, 6));
     for (int k = 0; k < 3; k++) { if (!L->wk[k] || L->wk[k] >= WN_N) continue; if (L->wk[k] == WN_CASH) sprintf(t, "Have $%d", L->wa[k]); else strcpy(t, WNM[L->wk[k]]);
@@ -3929,7 +4066,7 @@ static void menu_touch(int tx, int ty) {
 }
 static void flow_back_button(void) { chip(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,"Back",0); }
 static void flow_row(int y, const char *label, int selected) {
-    rect(8,y,240,23,selected ? C15(11,23,16) : PANB);
+    rect(8,y,240,23,selected ? C15(1,13,13) : PANB);
     if(selected)rect(8,y,3,23,C15(31,31,12));
     text_fit(16,y+7,FS_BODY,224,TXT,label);
 }
@@ -3940,6 +4077,55 @@ static void live_menu_draw(void) {
     text_fit(8,159,FS_SMALL,240,C15(25,28,31),DS_MENU_ROWS[menu_tab][menu_sel].help);
     text_fit(8,173,FS_SMALL,168,TXT,"Pad: select  L/R: section");
     text_fit(8,184,FS_SMALL,168,TXT,"A: open  B/Start: resume");flow_back_button();
+}
+static void pet_open(void) {
+    if (!dog_have) return;
+    popup=4; action_sel=0; msg_t=0;
+}
+static void pet_choose(int row) {
+    if (!dog_have || row<0 || row>2) return;
+    Sim *m=&sims[ctl];
+    action_sel=row;
+    if (row==2) {
+        if (dog.hun>=100) { say("Rex is already full."); return; }
+        if (funds<5) { say("You need $5 for food."); return; }
+        funds-=5; dog.hun=100;
+        say("Rex is fed. Yum!"); life_ev(ctl,WN_PETFEED,0);
+    } else {
+        if (!row) {
+            m->need[1]=cl100(m->need[1]+(dog.hun>20?25:8));
+            m->need[3]=cl100(m->need[3]+8);
+            say("Rex wags his tail. Good boy!");
+        } else {
+            m->need[1]=cl100(m->need[1]+35);
+            m->need[2]=cl100(m->need[2]-8);
+            say("Playing fetch");
+        }
+        life_ev(ctl,WN_PET,0); life_ev(ctl,WN_FUN,0);
+    }
+    trg_ev(EV_CARES,1); popup=0; life_ver++;
+}
+static void pet_draw(void) {
+    char t[52]; backdrop();
+    text_fit(8,5,FS_HEAD,120,TXT,"Rex");
+    snprintf(t,sizeof t,"$%d",funds);
+    text_box(128,2,120,18,FS_NUM,TXT,AL_R,t);
+    snprintf(t,sizeof t,"Food  %d / 100",dog.hun);
+    text_fit(8,26,FS_BODY,120,TXT,t);
+    bar(128,28,120,CLAMP(dog.hun,0,100),need_col(dog.hun));
+    text_fit(8,44,FS_BODY,240,dog.hun<=20?C15(31,23,12):C15(25,28,31),
+             dog.hun<=20?"Rex is hungry. Fill his bowl.":dog.hun<=50?"Rex could use a snack.":"Rex is ready to play.");
+    service_row(1,"Pet Rex","Fun and company",action_sel==0,1);
+    service_row(2,"Play fetch","More fun, costs 8 energy",action_sel==1,1);
+    service_row(3,"Feed Rex   $5",dog.hun>=100?"Already full":funds<5?"You need $5 for food":"Fill the food bowl",action_sel==2,dog.hun<100&&funds>=5);
+    text_fit(8,172,FS_SMALL,168,TXT,"Up/Down: select   A: choose");
+    text_fit(8,183,FS_SMALL,168,TXT,"B/Start: close");
+    flow_back_button();
+}
+static void pet_touch(int tx,int ty) {
+    if (hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty)) { popup=0; return; }
+    int row=ds_row_hit(tx,ty,62,3);
+    if (row>=0) pet_choose(row);
 }
 static void household_choose(void) {
     if(!nsim){popup=0;return;}
@@ -3955,15 +4141,22 @@ static void household_draw(void) {
     for(int i=0;i<nsim;i++){int y=20+i*24;flow_row(y,"",i==household_sel);face(13,y+2,19,&sims[i]);
         text_fit(38,y+3,FS_BODY,204,TXT,sname[i]);
         text_fit(38,y+14,FS_SMALL,204,C15(25,28,31),i==ctl?"Playing now":stage_of(sims[i].age)==0?"Baby - inspect needs":"Choose to play as this Bore");}
-    text_fit(8,172,FS_SMALL,168,TXT,"Pad: select  A: choose");
-    text_fit(8,183,FS_SMALL,168,TXT,"B/Start: close");flow_back_button();
+    if (dog_have) {
+        chip(8,168,80,24,"Y: Rex",0);
+        text_fit(96,175,FS_SMALL,84,TXT,"A: choose");
+    } else {
+        text_fit(8,172,FS_SMALL,168,TXT,"Pad: select  A: choose");
+        text_fit(8,183,FS_SMALL,168,TXT,"B/Start: close");
+    }
+    flow_back_button();
 }
 static void household_touch(int tx, int ty) {
+    if (dog_have && hit(8,168,80,24,tx,ty)) { pet_open(); return; }
     if(hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty)){popup=0;return;}
     int k=ds_row_hit(tx,ty,20,nsim);if(k>=0){household_sel=k;household_choose();}
 }
-static const char *const HELP_TITLE[3]={"Everyday life","People and activities","Time and saving"};
-static const char *const HELP_TEXT[3][4]={
+static const char *const HELP_TITLE[DS_HELP_PAGES]={"Everyday life","People and activities","Time and saving","Starting a career","Rex and the jukebox"};
+static const char *const HELP_TEXT[DS_HELP_PAGES][4]={
  {"Tap the world to walk. Tap furniture or a person to see what you can do.",
   "Actions: pad selects, A chooses, B goes back. Touch a named action to do it.",
   "Start opens Menu. Furnish: L/R categories, Left/Right pages. A chooses; A again places.",
@@ -3975,19 +4168,27 @@ static const char *const HELP_TEXT[3][4]={
  {"Settings > Time changes day length, need decay and game speed. Times assume 1x speed.",
   "Pause in menus lets you read and choose without the life running ahead.",
   "Game > Save keeps progress. Save and title leaves only after saving succeeds.",
-  "Continue resumes your saved lot. Keep the same save file when updating the ROM."}
+  "Continue resumes your saved lot. Keep the same save file when updating the ROM."},
+ {"Open Activities > Career. Teens and adults can pick a job. The list shows starting pay.",
+  "Start one shift each weekday from 6 am to 3:59 pm. Real time keeps the DS clock.",
+  "Check the pay before working. Eat, rest and have fun to avoid half pay for low mood.",
+  "Good shifts earn promotions. Quitting loses your rank. Choose Keep to stay."},
+ {"Adopt a puppy in Furnish > Garden. In People > Household, press Y to see Rex.",
+  "Pet Rex or play fetch for fun. Choose Feed Rex to spend $5 when he needs food.",
+  "In Activities > Jukebox, press A to play a song. L/R turns pages without skipping.",
+  "Select switches lists. Left/Right skips a track. X returns to automatic music."}
 };
 static void help_draw(void) {
-    help_page=(help_page+3)%3;backdrop();
+    help_page=ds_help_page(help_page,0);backdrop();
     text_box(8,3,240,18,FS_HEAD,TXT,AL_L,HELP_TITLE[help_page]);
     for(int i=0;i<4;i++)ui_wrap(12,29+i*33,232,10,3,FS_BODY,TXT,HELP_TEXT[help_page][i]);
     chip(8,168,48,24,"Prev",0);chip(60,168,48,24,"Next",0);flow_back_button();
-    char b[12];snprintf(b,sizeof b,"%d / 3",help_page+1);text_box(114,168,64,24,FS_BODY,TXT,AL_C,b);
+    char b[12];snprintf(b,sizeof b,"%d / %d",help_page+1,DS_HELP_PAGES);text_box(114,168,64,24,FS_BODY,TXT,AL_C,b);
 }
 static void help_touch(int tx,int ty) {
     if(hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty))popup=0;
-    else if(hit(8,168,48,24,tx,ty))help_page=(help_page+2)%3;
-    else if(hit(60,168,48,24,tx,ty))help_page=(help_page+1)%3;
+    else if(hit(8,168,48,24,tx,ty))help_page=ds_help_page(help_page,-1);
+    else if(hit(60,168,48,24,tx,ty))help_page=ds_help_page(help_page,1);
 }
 static int interaction_count(void) {
     if(popup==1){if(popup_i<0||popup_i>=nobj){popup=0;say("That item is no longer here");return 0;}return CLAMP(popup_n,0,8);}
@@ -4053,6 +4254,9 @@ static void draw_hud_i(void) {
     scr=offbuf;
     if(mg_ui){mg_bottom();return;}
     if(menu_open){live_menu_draw();if(msg_t>0)toast(128,8,msg);return;}
+    if(jobui){job_draw();return;}
+    if(juke){juke_draw();return;}
+    if(popup==4){pet_draw();return;}
     if(popup==7){household_draw();return;}
     if(popup==8){help_draw();return;}
     if(popup>=1&&popup<=3){interaction_draw();return;}
@@ -4070,12 +4274,7 @@ static void draw_hud_i(void) {
     if (popup == 5) {   // (D36) at the top of a flight
         rect(36, 100, 184, 56, PANB); rect(37, 101, 182, 54, PAN); text_box(38, 101, 180, 22, FS_HEAD, TXT, AL_L, "Stairs");
         rect(42, 126, 116, 24, C15(8, 20, 8)); text_box(42, 126, 116, 24, FS_BODY, TXT, AL_C, "Go Down"); rect(162, 126, 52, 24, C15(24, 8, 8)); text_box(162, 126, 52, 24, FS_BODY, TXT, AL_C, "Cancel");
-    } else if (popup == 4) {
-        rect(56, 96, 144, 72, PANB); rect(57, 97, 142, 70, PAN); text_box(60, 99, 136, 16, FS_HEAD, TXT, AL_L, "Rex"); { char t2[24]; sprintf(t2, "Hunger %d", dog.hun); text_box(60, 99, 136, 16, FS_BODY, TXT, AL_R, t2); }
-        chip(64, 118, 60, 20, "Pet", 0); chip(132, 118, 60, 20, "Play", 0); chip(64, 142, 60, 20, "Feed $5", 0); chip(132, 142, 60, 20, "Cancel", 0);
     }
-    if(jobui)job_draw();
-    if(juke)juke_draw();
     if(msg_t>0&&!jobui&&!juke&&!travel_ui&&!craft_ui&&!farm_ui)toast(128,40,msg);
 }
 static void ob_zero(u16 *p, u32 n) { DC_InvalidateRange(p, n); dmaFillWords(0, p, n); }   // (D70) clear by DMA: about three times quicker than the CPU, which is slow on main memory
@@ -4330,7 +4529,11 @@ static int sav_apply(void) {   // 1 = loaded
         tn_l++; }
     nown = 0; memset(life, 0, sizeof life); memset(gh, 0, sizeof gh); ngh = 0; dog_have = 0; dog.hun = 80; life_ver++;
     if (n + 4 <= rl) { u16 th[2]; memcpy(th, sav_raw + n, 4); if (th[0] == 0x504F && th[1] <= OWN_MAX && n + 4 + th[1] * 4 <= rl) { memcpy(own, sav_raw + n + 4, (size_t)th[1] * 4); nown = th[1]; n += 4 + th[1] * 4; } }
-    if (n + 4 <= rl) { u16 th[2]; memcpy(th, sav_raw + n, 4); if (th[0] == 0x4C46 && th[1] == sizeof(LifeSave) && n + 4 + (int)sizeof(LifeSave) <= rl) { LifeSave ls; memcpy(&ls, sav_raw + n + 4, sizeof ls); memcpy(life, ls.life, sizeof life); memcpy(gh, ls.gh, sizeof gh); ngh = ls.ngh > GH_MAX ? GH_MAX : ls.ngh; dog_have = ls.dog; dog.hun = ls.hun; n += 4 + (int)sizeof(LifeSave); } }
+    if (n + 4 <= rl) { u16 th[2]; memcpy(th, sav_raw + n, 4); if (th[0] == 0x4C46 && th[1] == sizeof(LifeSave) && n + 4 + (int)sizeof(LifeSave) <= rl) { LifeSave ls; memcpy(&ls, sav_raw + n + 4, sizeof ls); memcpy(life, ls.life, sizeof life); memcpy(gh, ls.gh, sizeof gh); ngh = ls.ngh > GH_MAX ? GH_MAX : ls.ngh; dog_have = !!ls.dog; dog.hun = cl100(ls.hun);
+        for (int i=0;i<SIM_MAX;i++) {
+            Life *L=&life[i];
+            if (L->job>JOBN || L->lvl>4) L->job=L->lvl=L->prog=L->strike=0;
+        } n += 4 + (int)sizeof(LifeSave); } }
     u8 ox[32]; int ox_have = 0, ox_n = 0; if (n + 4 <= rl) { u16 th[2]; memcpy(th, sav_raw + n, 4); if (th[0] == 0x584F && th[1] <= 32 && n + 4 + th[1] <= rl) { ox_n = th[1]; memcpy(ox, sav_raw + n + 4, (size_t)ox_n); ox_have = 1; n += 4 + ox_n; } }
     int hm_x = -1, hm_y = -1; if (n + 8 <= rl) { s16 th[4]; memcpy(th, sav_raw + n, 8); if (th[0] == 0x4D48 && th[1] == 4) { hm_x = th[2]; hm_y = th[3]; n += 8; } }
     zone = 0; isl_wood = isl_stone = isl_leaves = isl_spear = isl_shells = 0; isl_food = 3; isl_secrets = 0;
@@ -4349,6 +4552,8 @@ static int sav_apply(void) {   // 1 = loaded
     if (!nown) { for (int i = 0; i < lsv_n; i++) own_add(lsv[i].bx, lsv[i].by); if (c.lot_bx >= 0) own_add(c.lot_bx, c.lot_by); }   // (a save from before lots could be bought: everything you had is yours)
     home_bx = hm_x; home_by = hm_y; if (!lot_owned(home_bx, home_by)) { home_bx = home_by = -1; if (c.lot_bx >= 0 && lot_owned(c.lot_bx, c.lot_by)) { home_bx = c.lot_bx; home_by = c.lot_by; } else if (nown) { home_bx = own[0].bx; home_by = own[0].by; } }   // (a save from before D33: home is where you were, or your first lot)
     if (c.lot_bx >= 0) { lot_enter(c.lot_bx, c.lot_by); sel_x = c.lot_bx < 2000 ? c.lot_bx : home_bx; sel_y = c.lot_bx < 2000 ? c.lot_by : home_by; for (int i = 0; i < SIM_MAX; i++) slv[i] = lvs[i] <= UPN ? lvs[i] : 0; }
+    /* The save stores ownership and food, not the previous lot's walking target. */
+    if (dog_have && c.lot_bx>=0) dog_reset();
     return 1;
 }
 static void gt_day(void);
@@ -4544,10 +4749,24 @@ static int act_stand(const Sim *m, int obj, int *tx, int *ty, int inside_plot) {
     return 1;
 }
 // ---- the dog and the ghosts (D31) ----
-static void dog_reset(void) { const Sim *m = &sims[ctl]; dog.x = dog.wx = dog.tx = fdiv(m->x + 8, 16) * 16 + 16; dog.y = dog.wy = dog.ty = fdiv(m->y + 8, 16) * 16; dog.hun = 80; dog.fx = 1; dog.fz = 0; if (obj_solid(dog.x / 16, dog.y / 16)) { dog.x = dog.wx = dog.tx = fdiv(m->x + 8, 16) * 16; } }
+static void dog_reset(void) {
+    int keep=LV; LV=0;
+    int anchor=ctl;
+    if (slv[anchor]) for (int i=0;i<nsim;i++) if (!slv[i]) { anchor=i; break; }
+    const Sim *m=&sims[anchor];
+    int x=fdiv(m->x+8,16),y=fdiv(m->y+8,16);
+    static const int dx[]={1,-1,0,0},dy[]={0,0,1,-1};
+    for (int k=0;k<4;k++) {
+        int nx=x+dx[k],ny=y+dy[k];
+        if (!obj_solid(nx,ny) && edge_open(x,y,nx,ny)) { x=nx; y=ny; break; }
+    }
+    dog.x=dog.wx=dog.tx=x*16; dog.y=dog.wy=dog.ty=y*16;
+    dog.fx=1; dog.fz=0; LV=keep;
+}
 static void dog_step(int frames) {
     if (!dog_have) return;
-    if ((frames % 500) == 0 && dog.hun > 0) { int h0 = dog.hun; dog.hun -= trf_dog_fall(&dtr[ctl]); if (dog.hun < 0) dog.hun = 0; if (h0 > 20 && dog.hun <= 20) say("Rex is hungry! Woof!"); }
+    int interval=ds_need_interval(o_need,o_rt);
+    if (interval && frames%interval==0 && dog.hun>0) { int h0 = dog.hun; dog.hun -= trf_dog_fall(&dtr[ctl]); if (dog.hun < 0) dog.hun = 0; if (h0 > 20 && dog.hun <= 20) say("Rex is hungry! Woof!"); }
     if (dog.x == dog.tx && dog.y == dog.ty && ((frames * 7 + 3) % 90) == 0) { const Sim *m = &sims[ctl]; int cx = fdiv(m->x + 8, 16) + (int)(hsh((u32)frames) % 7) - 3, cy = fdiv(m->y + 8, 16) + (int)(hsh((u32)frames * 3 + 1) % 7) - 3; if (!obj_solid(cx, cy)) { dog.tx = cx * 16; dog.ty = cy * 16; } }
     if (dog.x != dog.tx || dog.y != dog.ty) {
         if ((dog.x & 15) == 0 && (dog.y & 15) == 0 && dog.wx == dog.x && dog.wy == dog.y) { int nx, ny; if (next_cell(fdiv(dog.x + 8, 16), fdiv(dog.y + 8, 16), fdiv(dog.tx + 8, 16), fdiv(dog.ty + 8, 16), &nx, &ny)) { dog.wx = nx * 16; dog.wy = ny * 16; } else { dog.tx = dog.x; dog.ty = dog.y; return; } }
@@ -4658,6 +4877,21 @@ static int arrive(int i) {   // at the thing: start doing it (0: nothing to do a
         if(cd==WORLD_HEIST){int site=world_heist_anchor(lot,terrain,(unsigned char)c);if(site!=SITE_NONE&&stage_of(m->age)>=3){hs_open_site(site);return 0;}}
         say("This service is not available here");return 0;
     }
+    /* The bowl opens care without granting free Fun or spending money.
+     * A jukebox still provides Fun when used by an autonomous housemate. */
+    if (m->act==1 && m->act_obj>=0 && m->act_obj<nobj) {
+        int id=OBJ_ID(&objs[m->act_obj]);
+        int player=i==ctl && mode==M_LIVE && !live_modal_open();
+        if (id==ID_DOG_BOWL) {
+            m->act=m->act_obj=-1; m->act_left=0;
+            if (player) {
+                if (dog_have) { pet_open(); action_sel=2; }
+                else say("Adopt a puppy first.");
+            }
+            return 0;
+        }
+        if (player && id<NITEM && ID2CH[id]=='j') { juke=1; action_sel=0; }
+    }
     if (m->act == 80) { if (isl_food > 0) { isl_food--; m->act = 0; m->act_amt = 70; m->face = 150; life_ver++; } else { if (i == ctl) say("Tummy rumbles... try berries or fish"); m->act = -1; return 0; } }   // (the castaway's meal: from what was gathered)
     m->act_left = m->face; trg_arrive(i);
     if (m->act >= 100) {
@@ -4692,7 +4926,7 @@ static void rt_sync(void) {
  * enter this ordinary-care path. No new per-member or saved state is needed. */
 static int care_rank(int i, int o) {
     const Obj *ob = &objs[o]; int id = OBJ_ID(ob);
-    if (id >= NITEM || id == ID_STAIRS || OBJ_LV(ob) != slv[i]) return -1;
+    if (id >= NITEM || id == ID_STAIRS || id == ID_DOG_BOWL || OBJ_LV(ob) != slv[i]) return -1;
     const Item *a = &ITEMS[id]; int n = a->need, c = ID2CH[id];
     static const u8 priority[6] = { 0, 4, 1, 5, 2, 3 };
     if (n > 5 || n == 3 || !a->amt || !a->dur || sims[i].need[n] >= 45 ||
@@ -4752,9 +4986,29 @@ static void sims_step(int frames) {
             }
             m->act_left--; if (m->act_left == 0) { int an = m->act; m->act = -1; if(an==OUT_DS_ACTION){outing_done_ds(i,m->act_amt);continue;} trg_act_end(i, an); if (i == ctl) say("Done"); if (an >= 60 && an < 80) isl_done(i, an - 60, m->act_obj); if (an == 0) life_ev(i, WN_EAT, 0); else if (an == 1) life_ev(i, WN_FUN, 0); else if (an == 2 && m->act_amt >= 80) life_ev(i, WN_SLEEP, 0); else if (an == 5 && m->act_amt >= 70) life_ev(i, WN_SHOWER, 0); }
         } else if (m->x != m->tx || m->y != m->ty) {
-            if ((m->x & 15) == 0 && (m->y & 15) == 0 && m->wx == m->x && m->wy == m->y) {   // on a cell centre: plan the next cell round the walls
-                int nx, ny; if (next_cell(fdiv(m->x + 8, 16), fdiv(m->y + 8, 16), fdiv(m->tx + 8, 16), fdiv(m->ty + 8, 16), &nx, &ny)) { m->wx = nx * 16; m->wy = ny * 16; }
-                else { m->tx = m->x; m->ty = m->y; m->act = -1; if (i == ctl) say("Cannot get there"); continue; } }
+            if (m->wx == m->x && m->wy == m->y) {
+                int sx = fdiv(m->x + 8, 16), sy = fdiv(m->y + 8, 16);
+                int gx = fdiv(m->tx + 8, 16), gy = fdiv(m->ty + 8, 16);
+                int nx = sx, ny = sy, ok;
+                if ((m->x & 15) || (m->y & 15)) {
+                    /* Continue and canceled actions can stop between centers.
+                     * Walk to this cell's center before replanning. If an edit
+                     * blocked it, only the open end of the same step is safe. */
+                    ok = !obj_solid(gx, gy);
+                    if (ok && obj_solid(sx, sy)) {
+                        int dx = m->x - sx * 16, dy = m->y - sy * 16;
+                        nx += (dx > 0) - (dx < 0);
+                        ny += (dy > 0) - (dy < 0);
+                        ok = (!dx || !dy) && edge_open(sx, sy, nx, ny) && !obj_solid(nx, ny);
+                    }
+                } else ok = next_cell(sx, sy, gx, gy, &nx, &ny);
+                if (!ok) {
+                    m->tx = m->x; m->ty = m->y; m->act = -1;
+                    if (i == ctl) say("Cannot get there");
+                    continue;
+                }
+                m->wx = nx * 16; m->wy = ny * 16;
+            }
             { int ws = trf_walk(&dtr[i]), pace = 4;
               if(!LV&&ds_relief_active()){
                   int tx=m->wx/16,ty=m->wy/16;
@@ -5170,8 +5424,9 @@ static const char *const CSN[CS_N] = { "Basics", "Looks", "Hair", "Outfit", "Tra
 static const char *const NMF[12] = { "Ashley", "Juno", "Wren", "Fern", "Mabel", "Sage", "Ivy", "Nell", "Zoe", "June", "Lola", "Opal" };
 static const char *const NMM[12] = { "Remy", "Pip", "Tate", "Otis", "Kit", "Ronan", "Bo", "Dash", "Rex", "Milo", "Hugo", "Finn" };
 static const char *const CLN[12] = { "Newbie", "Bacon", "Farlow", "Pickle", "Marsh", "Quill", "Dunmore", "Fenn", "Hollow", "Tinker", "Vance", "Wick" };
-static char cas_first[12], cas_last[12];
-static int cas_pop, cas_kb, cas_kbc, cas_shift, cas_mixo, cas_note, cas_notei, cas_cd = 13500, cas_cy = -2750;   // pop-up (1 welcome, 2 leave, 3 play); keyboard (1 first, 2 last name), chained; shift; the skin mixer; the note on the top screen (1 trait, 2 wish); the camera
+static char cas_first[12], cas_last[12], cas_draft[2][12];
+static int cas_row, cas_col, cas_choice;
+static int cas_pop, cas_kb, cas_shift, cas_mixo, cas_note, cas_notei, cas_cd = 13500, cas_cy = -2750;   // pop-up (1 welcome, 2 leave, 3 play); keyboard (1 first, 2 last name), chained; shift; the skin mixer; the note on the top screen (1 trait, 2 wish); the camera
 static u32 cas_rn = 7;
 #define PADX 112
 #define PADY 44
@@ -5180,7 +5435,10 @@ static u32 cas_rn = 7;
 #define CPX 41
 #define CPW 213
 static u32 cas_rand(void) { cas_rn = cas_rn * 1664525u + 1013904223u + (u32)vbl_n; return cas_rn >> 8; }
-static void cas_name(void) { if (cas_last[0]) sprintf(sname[0], "%.9s %.9s", cas_first[0] ? cas_first : "Sim", cas_last); else sprintf(sname[0], "%.9s", cas_first[0] ? cas_first : "Sim"); }
+static void cas_format_name(char *name,const char *first,const char *last) {
+    snprintf(name,sizeof sname[0],"%.9s%s%.9s",*first?first:"Sim",*last?" ":"",last);
+}
+static void cas_name(void) { cas_format_name(sname[0],cas_first,cas_last); }
 static void cas_rname(void) { strcpy(cas_first, (csx[0].gen ? NMM : NMF)[cas_rand() % 12]); strcpy(cas_last, CLN[cas_rand() % 12]); cas_name(); }
 static void cas_load_rgb(void) { const Sim *m = &sims[0]; u16 c = cas_tgt == 0 ? skin_of(m) : cas_tgt == 1 ? hair_of(m) : shirt_of(m); cas_rgb[0] = c & 31; cas_rgb[1] = (c >> 5) & 31; cas_rgb[2] = (c >> 10) & 31; }
 static void cas_apply_rgb(void) { sims[0].cc[cas_tgt] = C15(cas_rgb[0], cas_rgb[1], cas_rgb[2]) | BIT(15); }
@@ -5205,7 +5463,7 @@ static void cas_random(void) {   // "Create a random Sim": everything the creato
     cas_fit((int)(cas_rand() % 3)); m->pm[14] = (u8)(csx[0].gen ? 56 : 44); tp_random(); tp_random_wish(); cas_rname(); cas_note = 0; }
 static void cas_enter(void) {   // a new Sim: Basics, with the welcome pop-up
     memset(csx, 0, sizeof csx); cas_rn = (u32)minutes * 2654435761u + 12345u; csx[0].gen = (u8)(cas_rand() & 1); sims[0].pm[14] = (u8)(csx[0].gen ? 56 : 44); cas_rname();
-    cas_step = CS_BASICS; cas_sub = 0; cas_page = 0; cas_sp = 0; cas_sg = 0; cas_feat = 0; cas_mult = 1; cas_pop = 1; cas_kb = cas_kbc = 0; cas_mixo = 0; cas_note = 0; cas_tgt = 0; cas_done = 0; cas_cd = 13500; cas_cy = -2750; tp_begin(); }
+    cas_step = CS_BASICS; cas_sub = 0; cas_page = 0; cas_sp = 0; cas_sg = 0; cas_feat = 0; cas_mult = 1; cas_pop = 1; cas_choice = cas_drag = cas_kb = 0; cas_mixo = 0; cas_note = 0; cas_tgt = 0; cas_done = 0; cas_cd = 13500; cas_cy = -2750; tp_begin(); }
 static void cas_setsub(int s) {
     cas_sub = s; cas_page = 0; cas_sp = 0; cas_mixo = 0;
     if (cas_step == CS_HAIR && s == 1) { cas_tgt = 1; cas_load_rgb(); } if (cas_step == CS_OUTFIT && s == 2) { cas_tgt = 2; cas_load_rgb(); }
@@ -5230,7 +5488,7 @@ static void cas_icon(int x, int y, int i, int on) {   // a 12x12 pictogram for e
     }
 }
 static void cbtn(int x, int y, int w, int h, const char *t, int on, int fs) {   // a button: green when it is the one chosen, grey when it can't be used
-    u16 bd = on == 1 ? C15(31, 31, 31) : C15(2, 5, 14), fl = on == 1 ? C15(8, 24, 8) : on < 0 ? C15(9, 11, 16) : C15(6, 12, 26), hi = on == 1 ? C15(18, 31, 18) : on < 0 ? C15(12, 14, 19) : C15(10, 18, 31);
+    u16 bd = on == 1 ? C15(31, 31, 31) : C15(2, 5, 14), fl = on == 1 ? C15(1, 13, 13) : on < 0 ? C15(9, 11, 16) : C15(6, 12, 26), hi = on == 1 ? C15(18, 31, 18) : on < 0 ? C15(12, 14, 19) : C15(10, 18, 31);
     rect(x, y, w, h, bd); rect(x + 1, y + 1, w - 2, h - 2, fl); rect(x + 1, y + 1, w - 2, 1, hi); text_box(x, y, w, h, fs, on < 0 ? C15(17, 19, 24) : TXT, AL_C, t); }
 static void cas_field(int x, int y, int w, int h, const char *t, int on, int cur) {   // a text box (light, dark letters), a cursor bar when it is being typed in
     rect(x, y, w, h, on ? C15(31, 31, 20) : C15(2, 5, 14)); rect(x + 1, y + 1, w - 2, h - 2, C15(29, 31, 31)); text_box(x + 1, y + 1, w - 2, h - 2, FS_HEAD, C15(2, 4, 12), AL_C, t);
@@ -5239,7 +5497,11 @@ static void cas_tile(int x, int y, int w, int h, int on) {   // a pick: light bl
     rect(x + 1, y + 2, w, h, C15(4, 9, 20)); rect(x, y, w, h, on ? C15(31, 31, 31) : C15(2, 5, 14)); rect(x + 1, y + 1, w - 2, h - 2, on ? C15(10, 28, 8) : C15(10, 14, 24)); rect(x + 3, y + 3, w - 6, h - 6, on ? C15(24, 31, 22) : C15(20, 26, 31));
     if (on) { rect(x + w - 15, y + 2, 12, 12, C15(31, 31, 31)); rect(x + w - 14, y + 3, 10, 10, C15(8, 22, 8)); rect(x + w - 12, y + 8, 2, 2, C15(31, 31, 31)); rect(x + w - 10, y + 9, 2, 2, C15(31, 31, 31)); rect(x + w - 8, y + 6, 2, 4, C15(31, 31, 31)); } }
 static void cas_hdr(const char *t) { panel(CPX, 2, CPW, 160, 0); rect(CPX + 2, 4, CPW - 4, 16, PANH); text_box(CPX + 26, 4, CPW - 52, 16, FS_HEAD, TXT, AL_C, t); }
-static void cas_pager(int pages) { if (pages < 2) return; cbtn(CPX + 3, 5, 20, 14, "<", cas_page > 0 ? 0 : -1, FS_BODY); cbtn(CPX + CPW - 23, 5, 20, 14, ">", cas_page + 1 < pages ? 0 : -1, FS_BODY); }
+static void cas_pager(int page,int pages) {
+    if(pages<2)return;
+    cbtn(CPX+3,5,20,14,"<",page>0?0:-1,FS_BODY);
+    cbtn(CPX+CPW-23,5,20,14,">",page+1<pages?0:-1,FS_BODY);
+}
 static void cas_subtabs(int n, const char *const *nm) { int w = (CPW - 8 - (n - 1) * 2) / n; for (int i = 0; i < n; i++) cbtn(CPX + 4 + i * (w + 2), 23, w, 15, nm[i], cas_sub == i, FS_BODY); }
 static int cas_subhit(int n, int tx, int ty) { int w = (CPW - 8 - (n - 1) * 2) / n; for (int i = 0; i < n; i++) if (hit(CPX + 4 + i * (w + 2), 23, w, 15, tx, ty)) return i; return -1; }
 static void cas_swatch(int x, int y, int w, int h, u16 c, int on) { rect(x, y, w, h, on ? C15(31, 31, 31) : C15(2, 5, 14)); rect(x + 1, y + 1, w - 2, h - 2, on ? C15(31, 31, 31) : C15(2, 5, 14)); rect(x + 2, y + 2, w - 4, h - 4, c); }
@@ -5278,7 +5540,7 @@ static void cas_draw_step(void) {
     Sim *m = &sims[0];
     if (cas_step == CS_BASICS) {
         if (cas_mixo) { cas_hdr("Skin colour"); cas_colpage(1); return; }
-        cas_hdr("Basics");
+        cas_hdr("Basics     X  Edit name");
         cas_field(45, 24, 92, 18, cas_first, cas_kb == 1, cas_kb == 1); cas_field(139, 24, 92, 18, cas_last, cas_kb == 2, cas_kb == 2);
         cbtn(233, 24, 18, 18, "", 0, FS_BODY); rect(237, 28, 10, 10, C15(31, 31, 31)); rect(239, 30, 2, 2, C15(2, 5, 14)); rect(243, 30, 2, 2, C15(2, 5, 14)); rect(241, 33, 2, 2, C15(2, 5, 14)); rect(239, 35, 2, 2, C15(2, 5, 14)); rect(243, 35, 2, 2, C15(2, 5, 14));
         text_box(45, 44, 100, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Gender"); text_box(153, 44, 98, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Body");
@@ -5287,10 +5549,10 @@ static void cas_draw_step(void) {
         text_box(45, 84, 100, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Skin");
         for (int i = 0; i < 6; i++) cas_swatch(45 + i * 27, 96, 25, 24, SKINC[i], !m->cc[0] && m->skin == i);
         cbtn(209, 96, 42, 24, "Mix", 0, FS_HEAD);
-        cbtn(45, 128, 206, 28, "Random Sim", 0, FS_HEAD);
+        cbtn(45, 128, 206, 28, "Random Bore", 0, FS_HEAD);
     } else if (cas_step == CS_LOOKS) {
         static const char *const sn[3] = { "Face", "Features", "Sliders" };
-        if (cas_sub == 2) { char pg[16]; sprintf(pg, "Sliders %d/%d", cas_sp + 1, (sl_n() + 5) / 6); cas_hdr(pg); cas_pager((sl_n() + 5) / 6); } else cas_hdr("Looks");
+        if (cas_sub == 2) { char pg[16]; sprintf(pg, "Sliders %d/%d", cas_sp + 1, (sl_n() + 5) / 6); cas_hdr(pg); cas_pager(cas_sp,(sl_n() + 5) / 6); } else cas_hdr("Looks");
         cas_subtabs(3, sn);
         if (cas_sub == 0) cas_tiles3(m->fc, FACEN, 6, 0);
         else if (cas_sub == 1) {
@@ -5310,7 +5572,7 @@ static void cas_draw_step(void) {
         }
     } else if (cas_step == CS_HAIR) {
         static const char *const sn[4] = { "Style", "Colour", "Beard", "Hat" }; char t[24];
-        if (cas_sub == 0) { sprintf(t, "Hair %d/%d", cas_page + 1, (NHAIRD + 7) / 8); cas_hdr(t); cas_pager((NHAIRD + 7) / 8); } else cas_hdr("Hair"); cas_subtabs(4, sn);
+        if (cas_sub == 0) { sprintf(t, "Hair %d/%d", cas_page + 1, (NHAIRD + 7) / 8); cas_hdr(t); cas_pager(cas_page,(NHAIRD + 7) / 8); } else cas_hdr("Hair"); cas_subtabs(4, sn);
         if (cas_sub == 0) { face_hat = csx[0].hat; face_bg = C15(13, 17, 26);
             for (int k = 0; k < 8; k++) { int idx = cas_page * 8 + k; if (idx >= NHAIRD) break; int x = 45 + (k % 4) * 52, y = 42 + (k / 4) * 57; cas_tile(x, y, 50, 55, m->hair == idx); Sim v = *m; v.hair = (u8)idx; face(x + 7, y + 3, 36, &v); text_box(x + 2, y + 41, 46, 12, FS_SMALL, PANB, AL_C, HAIRN[idx]); }
             face_hat = -1; face_bg = -1; }
@@ -5324,46 +5586,137 @@ static void cas_draw_step(void) {
         static const char *const sn[2] = { "Traits", "Life wish" }; cas_hdr("Traits"); cas_subtabs(2, sn);
         if (cas_sub == 0) tp_slots_draw(); else tp_wishpage_draw();
     } else {   // Done: the summary to look over
-        cas_hdr("Your Sim"); text_box(45, 24, 206, 20, FS_TITLE, TXT, AL_C, sname[0]);
+        cas_hdr("Your Bore"); text_box(45, 24, 206, 20, FS_TITLE, TXT, AL_C, sname[0]);
         rect(47, 50, 60, 60, PANB); face_hat = csx[0].hat; face_bg = C15(13, 17, 26); face(49, 52, 56, m); face_hat = face_bg = -1;
         text_box(112, 46, 138, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Traits");
         for (int k = 0, c = 0; k < TR_SLOTS && c < 6; k++) { int id = dtr[0].tid[k]; if (!id) continue; char n[22]; trg_title(n, trg_tname(id), 22); text_box(112 + (c & 1) * 70, 57 + (c >> 1) * 13, 70, 13, FS_SMALL, TXT, AL_L, n); c++; }
         text_box(112, 98, 138, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Life wish"); { char n[26]; if (dtr[0].wish) trg_title(n, tr_wish_name[dtr[0].wish], 26); else strcpy(n, "-"); text_box(112, 109, 138, 13, FS_BODY, dtr[0].wish ? TXT : C15(18, 22, 28), AL_L, n); }
         text_box(45, 114, 62, 11, FS_SMALL, C15(22, 28, 31), AL_C, HAIRN[m->hair % NHAIRD]);
-        text_box(45, 132, 206, 24, FS_BODY, C15(24, 28, 31), AL_C, "Tap a tab on the left to change anything.");
+        text_box(45, 132, 206, 24, FS_BODY, C15(24, 28, 31), AL_C, "Tap a step to edit or press A to play.");
     }
 }
 static const char KB_R[4][11] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM'" };
-static void cas_draw_kb(void) {
-    rect(0, 0, 256, 192, BG_L); panel(2, 2, 252, 188, 0); rect(4, 4, 248, 16, PANH); text_box(28, 4, 200, 16, FS_HEAD, TXT, AL_C, cas_kb == 1 ? "First name" : "Last name");
-    cas_field(8, 24, 196, 20, cas_kb == 1 ? cas_first : cas_last, 1, 1); cbtn(208, 24, 40, 20, "Del", 0, FS_BODY);
-    for (int r = 0; r < 4; r++) { int n = (int)strlen(KB_R[r]), x0 = 8 + (10 - n) * 12; for (int c = 0; c < n; c++) { char s[2] = { KB_R[r][c], 0 }; if (s[0] >= 'A' && s[0] <= 'Z' && !cas_shift) s[0] = (char)(s[0] + 32); cbtn(x0 + c * 24, 50 + r * 23, 22, 21, s, 0, FS_HEAD); } }
-    cbtn(8, 146, 48, 22, "Shift", cas_shift, FS_BODY); cbtn(58, 146, 96, 22, "Space", 0, FS_BODY); cbtn(156, 146, 44, 22, "Cancel", 0, FS_BODY); cbtn(202, 146, 46, 22, "OK", 1, FS_HEAD);
-    text_box(8, 170, 240, 14, FS_SMALL, C15(22, 28, 31), AL_C, "Tap the letters. Up to 9 each.");
+static void cas_kb_begin(int field) {
+    strcpy(cas_draft[0],cas_first);
+    strcpy(cas_draft[1],cas_last);
+    cas_kb=field;
+    cas_row=2; cas_col=0;
+    cas_shift=!cas_draft[field-1][0];
 }
-static void cas_kb_add(char ch) { char *b = cas_kb == 1 ? cas_first : cas_last; int n = (int)strlen(b); if (n >= 9) return; if (ch >= 'A' && ch <= 'Z' && !cas_shift) ch = (char)(ch + 32); b[n] = ch; b[n + 1] = 0; cas_shift = 0; cas_name(); }
-static int cas_kb_touch(int tx, int ty) {   // 1 when it should redraw
-    char *b = cas_kb == 1 ? cas_first : cas_last; int n = (int)strlen(b);
-    for (int r = 0; r < 4; r++) { int l = (int)strlen(KB_R[r]), x0 = 8 + (10 - l) * 12; for (int c = 0; c < l; c++) if (hit(x0 + c * 24, 50 + r * 23, 22, 21, tx, ty)) { cas_kb_add(KB_R[r][c]); return 1; } }
-    if (hit(208, 24, 40, 20, tx, ty)) { if (n) { b[n - 1] = 0; if (n == 1) cas_shift = 1; cas_name(); } return 1; }
-    if (hit(8, 146, 48, 22, tx, ty)) { cas_shift ^= 1; return 1; }
-    if (hit(58, 146, 96, 22, tx, ty)) { if (n && n < 9 && b[n - 1] != ' ' && cas_kb == 2) { b[n] = ' '; b[n + 1] = 0; cas_shift = 1; cas_name(); } return 1; }
-    if (hit(156, 146, 44, 22, tx, ty)) { cas_kb = cas_kbc = 0; return 1; }
-    if (hit(202, 146, 46, 22, tx, ty)) { while (n && b[n - 1] == ' ') b[--n] = 0; if (cas_kb == 1 && cas_kbc) { cas_kb = 2; cas_shift = cas_last[0] == 0; } else { cas_kb = cas_kbc = 0; } cas_name(); return 1; }
-    return 0; }
+static void cas_draw_kb(void) {
+    const char *b=cas_draft[cas_kb-1];
+    char title[32];
+    snprintf(title,sizeof title,"%s name    %d / 9",cas_kb==1?"First":"Last",(int)strlen(b));
+    rect(0,0,256,192,BG_L); panel(2,2,252,188,0); rect(4,4,248,16,PANH);
+    text_box(28,4,200,16,FS_HEAD,TXT,AL_C,title);
+    cas_field(8,24,196,20,b,1,1); cbtn(208,24,40,20,"X Del",*b?0:-1,FS_BODY);
+    for(int r=0;r<4;r++){
+        int n=(int)strlen(KB_R[r]),x0=8+(10-n)*12;
+        for(int c=0;c<n;c++){
+            char s[2]={KB_R[r][c],0};
+            if(s[0]>='A'&&s[0]<='Z'&&!cas_shift)s[0]=(char)(s[0]+32);
+            cbtn(x0+c*24,50+r*23,22,21,s,r==cas_row&&c==cas_col,FS_HEAD);
+        }
+    }
+    cbtn(8,146,48,22,"Y Shift",cas_shift,FS_BODY);
+    cbtn(58,146,96,22,"Select  Space",cas_kb==2?0:-1,FS_BODY);
+    cbtn(156,146,44,22,"Cancel",0,FS_BODY);
+    cbtn(202,146,46,22,cas_kb==1?"Next":"Save",0,FS_HEAD);
+    text_box(8,170,240,14,FS_SMALL,C15(22,28,31),AL_C,
+        cas_kb==1?"A type   B cancel   Start next":"A type   B cancel   Start save name");
+}
+static void cas_kb_add(char ch) {
+    char *b=cas_draft[cas_kb-1]; int n=(int)strlen(b);
+    if(n>=9)return;
+    if(ch==' '&&(cas_kb!=2||!n||b[n-1]==' '))return;
+    if(ch>='A'&&ch<='Z'&&!cas_shift)ch=(char)(ch+32);
+    b[n]=ch; b[n+1]=0; cas_shift=ch==' ';
+}
+// The two fields form one draft. Neither runs cas_name() until the final Save.
+static void cas_kb_command(int key) {
+    char *b=cas_draft[cas_kb-1]; int n=(int)strlen(b);
+    if(key==KEY_B){cas_kb=0;return;}
+    if(key==KEY_X){
+        if(n){b[--n]=0;cas_shift=!n||b[n-1]==' ';}
+    }else if(key==KEY_Y)cas_shift^=1;
+    else if(key==KEY_SELECT)cas_kb_add(' ');
+    else if(key==KEY_A)cas_kb_add(KB_R[cas_row][cas_col]);
+    else if(key==KEY_START){
+        while(n&&b[n-1]==' ')b[--n]=0;
+        if(cas_kb==1){
+            cas_kb=2; cas_shift=!cas_draft[1][0];
+            cas_row=2; cas_col=0;
+        }else{
+            strcpy(cas_first,cas_draft[0]);
+            strcpy(cas_last,cas_draft[1]);
+            cas_kb=0; cas_name();
+        }
+    }
+}
+static int cas_kb_keys(int held,int down) {
+    int r=ui_rep(held,down,vbl_n);
+    if(down&KEY_B)cas_kb_command(KEY_B);
+    else if(down&KEY_START)cas_kb_command(KEY_START);
+    else if(down&KEY_X)cas_kb_command(KEY_X);
+    else if(down&KEY_Y)cas_kb_command(KEY_Y);
+    else if(down&KEY_SELECT)cas_kb_command(KEY_SELECT);
+    else if(down&KEY_A)cas_kb_command(KEY_A);
+    else if(r&(KEY_UP|KEY_DOWN)){
+        // Bottom row is centered one key to the right of the longer rows.
+        int col=cas_col+(cas_row==3);
+        cas_row=(cas_row+((r&KEY_UP)?3:1))%4;
+        cas_col=CLAMP(col-(cas_row==3),0,(int)strlen(KB_R[cas_row])-1);
+    }else if(r&(KEY_LEFT|KEY_RIGHT)){
+        int n=(int)strlen(KB_R[cas_row]);
+        cas_col=(cas_col+((r&KEY_LEFT)?n-1:1))%n;
+    }else return 0;
+    return 1;
+}
+static int cas_kb_touch(int tx,int ty) {
+    for(int r=0;r<4;r++){
+        int n=(int)strlen(KB_R[r]),x0=8+(10-n)*12;
+        for(int c=0;c<n;c++)if(hit(x0+c*24,50+r*23,22,21,tx,ty)){
+            cas_row=r; cas_col=c; cas_kb_command(KEY_A); return 1;
+        }
+    }
+    if(hit(208,24,40,20,tx,ty))cas_kb_command(KEY_X);
+    else if(hit(8,146,48,22,tx,ty))cas_kb_command(KEY_Y);
+    else if(hit(58,146,96,22,tx,ty))cas_kb_command(KEY_SELECT);
+    else if(hit(156,146,44,22,tx,ty))cas_kb_command(KEY_B);
+    else if(hit(202,146,46,22,tx,ty))cas_kb_command(KEY_START);
+    else return 0;
+    return 1;
+}
+static void cas_pop_show(int kind) {
+    cas_pop=kind; cas_choice=kind==2;   // Leave defaults to Stay.
+}
+static void cas_pop_apply(int choice) {
+    if(!choice&&cas_pop!=1)cas_done=cas_pop==2?2:1;
+    cas_pop=0;
+}
 static void cas_draw_pop(void) {
     int w = 208, h = 110, x = 24, y = 41; rect(x - 2, y - 2, w + 4, h + 4, PANB); rect(x, y, w, h, C15(26, 29, 31)); rect(x, y, w, 20, PANH);
-    text_box(x, y, w, 20, FS_HEAD, TXT, AL_C, cas_pop == 1 ? "Create a Sim" : cas_pop == 2 ? "Leave?" : "Ready?");
-    if (cas_pop == 1) { text_box(x, y + 24, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Make your Sim in 6 steps."); text_box(x, y + 38, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Use the tabs, or Back and Next."); text_box(x, y + 52, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Last, press Play!"); cbtn(x + 64, y + 76, 80, 28, "OK", 1, FS_HEAD); }
-    else if (cas_pop == 2) { text_box(x, y + 28, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Leave without making a Sim?"); cbtn(x + 12, y + 70, 86, 30, "Leave", 0, FS_HEAD); cbtn(x + 110, y + 70, 86, 30, "Stay", 1, FS_HEAD); }
-    else { text_box(x, y + 28, w, 14, FS_HEAD, C15(2, 4, 12), AL_C, sname[0]); text_box(x, y + 46, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Start playing with this Sim?"); cbtn(x + 12, y + 70, 86, 30, "Play!", 1, FS_HEAD); cbtn(x + 110, y + 70, 86, 30, "Edit", 0, FS_HEAD); }
+    text_box(x, y, w, 20, FS_HEAD, TXT, AL_C, cas_pop == 1 ? "Create a Bore" : cas_pop == 2 ? "Leave?" : "Ready?");
+    if (cas_pop == 1) { text_box(x, y + 24, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Choose a look in six steps."); text_box(x, y + 38, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Tap a step or use L / R."); text_box(x, y + 52, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "X edits names. A next, B back."); cbtn(x + 64, y + 76, 80, 28, "OK", 1, FS_HEAD); }
+    else if (cas_pop == 2) { text_box(x, y + 28, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Discard these edits and leave?"); cbtn(x + 12, y + 70, 86, 30, "Leave", cas_choice == 0, FS_HEAD); cbtn(x + 110, y + 70, 86, 30, "Stay", cas_choice == 1, FS_HEAD); }
+    else { text_box(x, y + 28, w, 14, FS_HEAD, C15(2, 4, 12), AL_C, sname[0]); text_box(x, y + 46, w, 14, FS_BODY, C15(2, 4, 12), AL_C, "Start playing with this Bore?"); cbtn(x + 12, y + 70, 86, 30, "Play!", cas_choice == 0, FS_HEAD); cbtn(x + 110, y + 70, 86, 30, "Edit", cas_choice == 1, FS_HEAD); }
 }
-static int cas_pop_touch(int tx, int ty) {
-    int x = 24, y = 41;
-    if (cas_pop == 1) { if (hit(x + 64, y + 76, 80, 28, tx, ty)) cas_pop = 0; return 1; }
-    if (hit(x + 12, y + 70, 86, 30, tx, ty)) { if (cas_pop == 2) cas_done = 2; else cas_done = 1; cas_pop = 0; return 1; }
-    if (hit(x + 110, y + 70, 86, 30, tx, ty)) { cas_pop = 0; return 1; }
-    return 1; }
+static int cas_pop_touch(int tx,int ty) {
+    if(cas_pop==1){if(hit(88,117,80,28,tx,ty))cas_pop_apply(0);}
+    else if(hit(36,111,86,30,tx,ty))cas_pop_apply(0);
+    else if(hit(134,111,86,30,tx,ty))cas_pop_apply(1);
+    return 1;
+}
+static void cas_back(void) {
+    if(cas_mixo)cas_mixo=0;
+    else if(cas_step)cas_goto(cas_step-1);
+    else cas_pop_show(2);
+}
+static void cas_next(void) {
+    if(cas_mixo)cas_mixo=0;
+    else if(cas_step==CS_DONE)cas_pop_show(3);
+    else cas_goto(cas_step+1);
+}
 static void draw_cas(void) {
     scr = scr_sub;
     if (cas_kb) { cas_draw_kb(); if (cas_pop) cas_draw_pop(); return; }
@@ -5371,7 +5724,7 @@ static void draw_cas(void) {
     backdrop();
     for (int i = 0; i < CS_N; i++) { int on = cas_step == i, y = 2 + i * 31; rect(2, y, 36, 29, on ? C15(31, 31, 31) : C15(2, 5, 14)); rect(3, y + 1, 34, 27, on ? C15(8, 26, 8) : C15(4, 10, 24)); rect(3, y + 1, 34, 1, on ? C15(18, 31, 18) : C15(9, 16, 30)); cas_icon(14, y + 3, i, on); text_box(2, y + 16, 36, 11, FS_BODY, on ? C15(2, 6, 2) : TXT, AL_C, CSN[i]); }
     cas_draw_step();
-    cbtn(41, 165, 70, 24, cas_step ? "< Back" : "< Title", 0, FS_HEAD); cbtn(184, 165, 70, 24, cas_step == CS_DONE ? "Play!" : "Next >", cas_step == CS_DONE ? 1 : 0, FS_HEAD);
+    cbtn(41, 165, 70, 24, cas_step||cas_mixo ? "< Back" : "< Title", 0, FS_HEAD); cbtn(184, 165, 70, 24, cas_step == CS_DONE ? "Play!" : cas_mixo ? "OK" : "Next >", cas_step == CS_DONE ? 1 : 0, FS_HEAD);
     { char t[12]; sprintf(t, "%d / %d", cas_step + 1, CS_N); text_box(112, 165, 70, 24, FS_NUM, TXT, AL_C, t); }
     if (cas_pop) cas_draw_pop();
 }
@@ -5381,12 +5734,12 @@ static void cas_touch(int tx, int ty) {
     if (tp_open) { tp_touch(tx, ty); return; }
     Sim *m = &sims[0]; cas_drag = 0;
     for (int i = 0; i < CS_N; i++) if (hit(2, 2 + i * 31, 36, 29, tx, ty)) { if (i != cas_step) cas_goto(i); return; }
-    if (hit(41, 165, 70, 24, tx, ty)) { if (cas_step) cas_goto(cas_step - 1); else cas_pop = 2; return; }
-    if (hit(184, 165, 70, 24, tx, ty)) { if (cas_step == CS_DONE) cas_pop = 3; else cas_goto(cas_step + 1); return; }
+    if (hit(41, 165, 70, 24, tx, ty)) { cas_back(); return; }
+    if (hit(184, 165, 70, 24, tx, ty)) { cas_next(); return; }
     if (cas_step == CS_BASICS) {
         if (cas_mixo) { if (cas_coltouch(1, tx, ty)) cas_mixo = 0; if (cas_drag) cas_drag_at(tx, ty); return; }
-        if (hit(45, 24, 92, 18, tx, ty)) { cas_kb = 1; cas_kbc = 1; cas_shift = cas_first[0] == 0; }
-        else if (hit(139, 24, 92, 18, tx, ty)) { cas_kb = 2; cas_kbc = 0; cas_shift = cas_last[0] == 0; }
+        if (hit(45, 24, 92, 18, tx, ty)) cas_kb_begin(1);
+        else if (hit(139, 24, 92, 18, tx, ty)) cas_kb_begin(2);
         else if (hit(233, 24, 18, 18, tx, ty)) cas_rname();
         else if (hit(45, 56, 48, 24, tx, ty)) cas_gender(0); else if (hit(95, 56, 48, 24, tx, ty)) cas_gender(1);
         else if (hit(153, 56, 100, 24, tx, ty)) { int f = (tx - 153) / 34; if (f >= 0 && f < 3) cas_fit(f); }
@@ -5426,8 +5779,48 @@ static void cas_touch(int tx, int ty) {
         if (cas_sub == 0) tp_slots_touch(tx, ty); else tp_wishpage_touch(tx, ty);
         return; }
 }
+static int cas_controls(int held,int down,int tx,int ty) {
+    // Back owns conflicting confirmations, including a tap on Play or Leave.
+    if(down&KEY_B){
+        cas_drag=0;
+        if(cas_pop)cas_pop_apply(1);
+        else if(cas_kb)cas_kb_command(KEY_B);
+        else if(tp_open)tp_keys(KEY_B);
+        else cas_back();
+        return 1;
+    }
+    if(down&KEY_TOUCH){cas_touch(tx,ty);return 1;}
+    if(held&KEY_TOUCH){
+        if(cas_drag)cas_drag_at(tx,ty);
+        return cas_drag!=0;
+    }
+    cas_drag=0;
+    if(cas_pop){
+        if(cas_pop!=1&&(down&(KEY_LEFT|KEY_RIGHT)))cas_choice=(down&KEY_LEFT)?0:1;
+        else if(down&(KEY_A|KEY_START))cas_pop_apply(cas_choice);
+        else return 0;
+        return 1;
+    }
+    if(cas_kb)return cas_kb_keys(held,down);
+    if(tp_open){
+        int key=down&(KEY_A|KEY_L|KEY_R|KEY_UP|KEY_DOWN);
+        if(!key)return 0;
+        tp_keys((u32)(key&-key));
+        return 1;
+    }
+    if(cas_step==CS_BASICS&&!cas_mixo&&(down&KEY_X))cas_kb_begin(1);
+    else if(down&KEY_L){if(cas_step)cas_goto(cas_step-1);else if(cas_mixo)cas_mixo=0;}
+    else if(down&KEY_R){if(cas_step<CS_DONE)cas_goto(cas_step+1);}
+    else if(down&(KEY_A|KEY_START))cas_next();
+    else return 0;
+    return 1;
+}
 static void cas_top(void) {   // the top screen's overlay: the name, and (Traits) what the trait or the wish is
-    hud_clear(); int w = tw(2, sname[0]) + 16; panel(4, 4, w, 20, 0); text_box(4, 4, w, 20, FS_HEAD, TXT, AL_C, sname[0]);   // (top left: the Sim is in the middle, whole or close)
+    char preview[sizeof sname[0]];
+    const char *name=sname[0];
+    if(cas_kb){cas_format_name(preview,cas_draft[0],cas_draft[1]);name=preview;}
+    hud_clear(); int w=tw(FS_HEAD,name)+16;
+    panel(4,4,w,20,0); text_box(4,4,w,20,FS_HEAD,TXT,AL_C,name);
     if (cas_step == CS_TRAITS) tp_top();
 }
 static int slot_sel = 1, title_help, title_new_kind, title_confirm_sel;
@@ -5501,7 +5894,7 @@ static void apply_opts(void) {
 typedef struct { const char *n, *d; } OpD;
 static const OpD OPD[] = {
     { "Sim style", "How people look: Classic, Sims 3 or Chunky." }, { "Roofs", "Cutaway shows the room you are in. Always keeps roofs on. Hide takes them off." },
-    { "Traffic", "How many cars drive on the streets." }, { "Needs speed", "At 1x with Real time Off: Slow 40s, Normal 20s, Fast 10s per neutral need point. Social falls half as often. Off stops passive loss." }, { "Message time", "How long a message stays on the screen." },
+    { "Traffic", "How many cars drive on the streets." }, { "Needs speed", "At 1x with Real time Off: Slow 40s, Normal 20s, Fast 10s per neutral need point. Social is half rate. Includes Rex. Off stops passive loss." }, { "Message time", "How long a message stays on the screen." },
     { "Ground check", "Checks the ground under things. Best left on." }, { "3D look", "Classic is plain. Rich adds a sky and haze. Toon adds outlines." },
     { "Brightness", "Makes both screens lighter or darker." }, { "Sky", "The colour of the sky. Auto follows the time of day." }, { "Anti-alias", "Smooths rough edges. Off is a little faster." },
     { "Outlines", "Draws a dark line round things." }, { "Outline color", "The colour of those lines." }, { "Shadows", "Soft shadows under things." }, { "Lighting", "Light and shade on things." },
@@ -5640,7 +6033,7 @@ static void op_draw_sub(void) {
     if (op_full & 1) { backdrop(); memset(op_sg, 0, sizeof op_sg); ui_back_btn(); op_full &= ~1; }
     if (op_sg[0] != 1u + (u32)o_tab) { op_sg[0] = 1u + (u32)o_tab; for (int k = 0; k < 8; k++) { int y = k * 24, on = k == o_tab; rect(0, y, 50, 24, on ? C15(31, 31, 31) : C15(2, 4, 12)); rect(1, y + 1, on ? 52 : 48, 22, on ? C15(8, 18, 31) : C15(6, 10, 22)); text_box(0, y, on ? 52 : 50, 24, FS_BODY, TXT, AL_C, OPN[k]); } }
     if (o_tab == 7) {
-        static const char *const L[] = { "BORE 2 for Nintendo DS", "Build D70", "", "Touch and buttons both work.", "A change    B back", "L R switch pages", "Hold a key to repeat it.", "Tap an arrow and hold it too.", "SELECT resets the page." };
+        static const char *const L[] = { "BORE 2 for Nintendo DS", "Settings", "", "Touch and buttons both work.", "A change    B back", "L R switch pages", "Hold a key to repeat it.", "Tap an arrow and hold it too.", "SELECT resets the page." };
         if (!op_sg[1]) { op_sg[1] = 1; rect(54, 3, 194, 156, PANB); rect(56, 5, 190, 152, PAN); rect(52, 162, 128, 24, C15(18, 25, 31));
             for (int i = 0; i < 9; i++) if (L[i][0]) text(62, 12 + i * 16, i == 0 ? FS_HEAD : FS_BODY, i < 2 ? C15(31, 31, 20) : C15(26, 29, 31), L[i]); }
         return;
@@ -5709,15 +6102,71 @@ static void draw_logo(int x0, int y0, int num, int den) {   // the BORE 2 logo, 
         int w = x0 + (LOGO_R[i].x + LOGO_R[i].w) * num / den - x, h = y0 + (LOGO_R[i].y + LOGO_R[i].h) * num / den - y; if (w < 1) w = 1; if (h < 1) h = 1;
         rect(x, y, w, h, LOGO_P[LOGO_R[i].c] | BIT(15)); }
 }
+// Use the journal copy selected by Continue, even after leaving a new
+// creator or backing out of the first map. Never load a world to preview it.
+typedef struct { Sim resident; char name[20]; int funds, days, minutes; } TitlePreview;
+static const TitlePreview *title_preview(void) {
+    static TitlePreview saved;
+    static SavHdr last;
+    static int slot = -1;
+    if (sav_have < 0 || sav_have > 1) { slot = -1; return NULL; }
+    SavHdr h;
+    memcpy(&h, sav_sh[sav_have], sizeof h);
+    // Navigation redraws the title repeatedly. Decode once per journal entry.
+    if (slot == sav_have && !memcmp(&last, &h, sizeof h)) return &saved;
+    slot = -1;
+    if (!sav_valid(sav_have) ||
+        h.rawlen < sizeof(SavCore) + sizeof sname + sizeof sims + sizeof crt ||
+        unrle(sav_sh[sav_have] + sizeof h, (int)h.clen, sav_raw, sizeof sav_raw) != (int)h.rawlen)
+        return NULL;
+    SavCore c;
+    memcpy(&c, sav_raw, sizeof c);
+    if (c.nsim < 1 || c.nsim > SIM_MAX || c.ctl < 0 || c.ctl >= c.nsim ||
+        c.minutes < 0 || c.days < 0) return NULL;
+    const u8 *names = sav_raw + sizeof c;
+    memcpy(saved.name, names + c.ctl * sizeof sname[0], sizeof saved.name);
+    saved.name[sizeof saved.name - 1] = 0;
+    Sim *m = &saved.resident;
+    memcpy(m, names + sizeof sname + c.ctl * sizeof *m, sizeof *m);
+    if (m->skin >= 6 || m->hcol >= 6 || m->shirt >= 6) return NULL;
+    saved.funds = c.funds; saved.days = c.days; saved.minutes = c.minutes;
+    last = h; slot = sav_have;
+    return &saved;
+}
+static void draw_title_preview(void) {
+    const TitlePreview *p = title_preview();
+    if (!p) {
+        if (sav_have >= 0) {
+            panel(8, 64, 240, 120, "Saved life");
+            text_box(16, 108, 224, 18, FS_HEAD, TXT, AL_C, "Preview unavailable");
+            text_box(16, 128, 224, 16, FS_BODY, TXT, AL_C, "Choose Continue to try loading.");
+        } else {
+            panel(8, 64, 240, 120, "Start your first life");
+            text_box(16, 91, 224, 16, FS_HEAD, TXT, AL_C, "New life");
+            text_box(16, 107, 224, 14, FS_BODY, TXT, AL_C, "Move in with a starter household.");
+            text_box(16, 135, 224, 16, FS_HEAD, TXT, AL_C, "Create a Bore");
+            text_box(16, 151, 224, 14, FS_BODY, TXT, AL_C, "Name and style your own resident.");
+        }
+        return;
+    }
+    char t[40];
+    panel(8, 64, 240, 120, "Saved life");
+    rect(110, 86, 36, 36, C15(31, 31, 31));
+    draw_portrait(112, 88, 32, &p->resident, 0, EX_NEU);
+    text_box(14, 124, 228, 18, FS_HEAD, TXT, AL_C, p->name);
+    house_icon(34, 146, 20, C15(30, 18, 12));
+    snprintf(t, sizeof t, "$%d", p->funds);
+    text_box(12, 165, 70, 16, FS_NUM, TXT, AL_C, t);
+    rect(112, 146, 20, 18, C15(31, 31, 31)); rect(114, 148, 16, 3, C15(28, 8, 8));
+    snprintf(t, sizeof t, "Day %u", (unsigned)p->days + 1u);
+    text_box(82, 165, 80, 16, FS_BODY, TXT, AL_C, t);
+    rect(194, 146, 20, 20, C15(31, 31, 31)); rect(196, 148, 16, 16, C15(22, 26, 31));
+    rect(204, 150, 1, 7, C15(2, 4, 12)); rect(204, 157, 5, 1, C15(2, 4, 12));
+    clk(t, p->minutes % 1440);
+    text_box(162, 165, 82, 16, FS_NUM, TXT, AL_C, t);
+}
 static void draw_title(void) {
-    scr = offbuf; backdrop(); draw_logo(78, 3, 2, 3); panel(8, 64, 240, 120, "Your Bore");
-    const Sim *m = &sims[0]; rect(110, 86, 36, 36, C15(31, 31, 31)); face(112, 88, 32, m);
-    const char *nm = sname[0]; char t[40]; char fnm[20], lnm[20]; { const char *sp = strchr(sname[0], ' '); if (sp) { snprintf(fnm, sizeof fnm, "%.*s", (int)(sp - sname[0]), sname[0]); snprintf(lnm, sizeof lnm, "%s", sp + 1); } else { snprintf(fnm, sizeof fnm, "%s", sname[0]); lnm[0] = 0; } }
-    text_c(128, 129, FS_HEAD, TXT, fnm); text_c(128, 140, FS_BODY, C15(24, 28, 31), lnm);   // (D65) first name above last name, both centred under the face
-    house_icon(34, 146, 20, C15(30, 18, 12)); sprintf(t, "%d", funds); text_c(44, 172, FS_NUM, TXT, t);
-    rect(112, 146, 20, 18, C15(31, 31, 31)); rect(114, 148, 16, 3, C15(28, 8, 8)); snprintf(t,sizeof t,"Day %d",st_days+1); text_c(122,172,FS_BODY,TXT,t);
-    rect(194, 146, 20, 20, C15(31, 31, 31)); rect(196, 148, 16, 16, C15(22, 26, 31)); rect(204, 150, 1, 7, C15(2, 4, 12)); rect(204, 157, 5, 1, C15(2, 4, 12));
-    { clk(t, minutes % 1440); text_c(204, 172, FS_NUM, TXT, t); } (void)nm;
+    scr = offbuf; backdrop(); draw_logo(78, 3, 2, 3); draw_title_preview();
     off_show(hud); scr = offbuf;
     if(title_help){help_draw();off_show(scr_sub);return;}
     backdrop();text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Your life in BORE 2");
@@ -5818,8 +6267,8 @@ static void title_choose(int choice) {
 static void title_touch(int tx, int ty) {
     if (title_help) {
         if (hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty)) title_help = 0;
-        else if (hit(8,168,48,24,tx,ty)) help_page = (help_page + 2) % 3;
-        else if (hit(60,168,48,24,tx,ty)) help_page = (help_page + 1) % 3;
+        else if (hit(8,168,48,24,tx,ty)) help_page = ds_help_page(help_page,-1);
+        else if (hit(60,168,48,24,tx,ty)) help_page = ds_help_page(help_page,1);
         title_rd = 1; return;
     }
     if (title_new_kind) {
@@ -5912,12 +6361,7 @@ static void live_touch(int tx, int ty) {
     if (craft_ui) { craft_touch(tx, ty); return; }
     if (farm_ui) { farm_touch(tx, ty); return; }
     if (juke) { juke_touch(tx, ty); return; }
-    if (popup == 4) {
-        if (hit(64, 118, 60, 20, tx, ty)) { Sim *m = &sims[ctl]; m->need[1] = cl100(m->need[1] + (dog.hun > 20 ? 25 : 8)); m->need[3] = cl100(m->need[3] + 8); say("Rex wags his tail. Good boy!"); life_ev(ctl, WN_PET, 0); life_ev(ctl, WN_FUN, 0); trg_ev(EV_CARES, 1); popup = 0; }
-        else if (hit(132, 118, 60, 20, tx, ty)) { Sim *m = &sims[ctl]; m->need[1] = cl100(m->need[1] + 35); m->need[2] = cl100(m->need[2] - 8); say("Playing fetch"); life_ev(ctl, WN_PET, 0); life_ev(ctl, WN_FUN, 0); trg_ev(EV_CARES, 1); popup = 0; }
-        else if (hit(64, 142, 60, 20, tx, ty)) { if (funds >= 5) { funds -= 5; dog.hun = 100; trg_ev(EV_CARES, 1); say("Rex is fed. Yum!"); life_ev(ctl, WN_PETFEED, 0); } else say("Your wallet says no!"); popup = 0; }
-        else if (hit(132, 142, 60, 20, tx, ty)) popup = 0;
-        return; }
+    if (popup==4) { pet_touch(tx,ty); return; }
     if (popup) {
         if (popup == 5) {
             if (hit(42, 126, 116, 24, tx, ty)) {
@@ -5952,7 +6396,7 @@ static void live_touch(int tx, int ty) {
     int vl = slv[ctl], cx, cy; LV = vl; if (!pick_cell_h(tx, ty, 40 + vl * WHF, &cx, &cy)) return;
     mark_x = cx; mark_y = cy; mark_t = 40;
     for (int i = 0; i < nsim; i++) { int sx = fdiv(sims[i].x + 8, 16), sy = fdiv(sims[i].y + 8, 16); if (slv[i] == vl && sx == cx && sy == cy) { cur_sim = i; if (i != ctl) { popup = 2; popup_i = i; soc_page = action_sel = 0; } return; } }
-    if (!vl && dog_have && fdiv(dog.x + 8, 16) == cx && fdiv(dog.y + 8, 16) == cy) { popup = 4; return; }
+    if (!vl && dog_have && fdiv(dog.x + 8, 16) == cx && fdiv(dog.y + 8, 16) == cy) { pet_open(); return; }
     for (int k = 0; k < CITN && !vl; k++) { const Cit *c = &cits[k]; if (!cit_vis(c)) continue; int sx = fdiv(c->x + 8, 16), sy = fdiv(c->y + 8, 16); if (sx == cx && sy == cy) { popup = 3; popup_i = k; soc_page = action_sel = 0; return; } }
     int o = pick_obj(tx, ty); if (o < 0) o = obj_at(cx, cy); if (o >= 0) { popup = 1; popup_i = o; action_sel = 0; popup_n = obj_acts(o, popup_lab, popup_code); return; }
     if (vl && cx >= 0 && cy >= 0 && cx < GN && cy < GN && !uflr[vl - 1][cy][cx]) { int st = stairs_below(vl, cx, cy); if (st >= 0) { popup = 5; popup_i = st; } return; }   // (D36) the top of a flight: Go Down; open air elsewhere
@@ -5981,6 +6425,9 @@ static int live_controls(int held, int down, int steps, int tx, int ty, int *for
     int modal_at_entry = live_modal_open();
     if (modal_at_entry) cam_drag = 0;
     if (mode != M_LIVE || opt_on) { cam_drag = 0; return down; }
+    if (jobui==2 && (down&KEY_B) && !(down&KEY_START)) {
+        jobui=1; action_sel=0; ui_snd(UI_BACK); return down&~(KEY_A|KEY_B|KEY_TOUCH);
+    }
     if ((down & (KEY_B | KEY_START)) && (menu_open || popup || jobui || juke || travel_ui || craft_ui || farm_ui)) {
         menu_open = popup = jobui = juke = travel_ui = craft_ui = farm_ui = 0;
         cam_drag = 0; down &= ~(KEY_B | KEY_START); ui_snd(UI_BACK); return down;
@@ -6015,16 +6462,24 @@ static int live_controls(int held, int down, int steps, int tx, int ty, int *for
     }
     if (modal_at_entry) {
         if (jobui) { job_keys(held,down); down&=~KEY_A; }
-        if (juke) { if (down & KEY_SELECT) juke_archive_toggle(); if (down & KEY_DOWN) juke_pg++; if (down & KEY_UP && juke_pg > 0) juke_pg--; if (down & KEY_RIGHT) juke_skip(); }
+        if (juke) { juke_keys(held,down); return down&~KEY_A; }
+        if (popup==4) {
+            int r=ui_rep(held,down,vbl_n);
+            if (r&KEY_UP) action_sel=(action_sel+2)%3;
+            else if (r&KEY_DOWN) action_sel=(action_sel+1)%3;
+            else if (down&KEY_A) pet_choose(action_sel);
+            return down&~KEY_A;
+        }
         if(travel_ui||craft_ui||farm_ui){service_keys(travel_ui?SERVICE_TRAVEL:craft_ui?SERVICE_CRAFT:SERVICE_FARM,held,down);return down&~KEY_A;}
         if (popup == 6) { contacts_keys(held,down);down&=~KEY_A; }
         else if (popup==7) {
+            if (dog_have && (down&KEY_Y)) { pet_open(); return down&~KEY_A; }
             int r=ui_rep(held,down,vbl_n);
             if(nsim){if(r&KEY_UP)household_sel=(household_sel+nsim-1)%nsim;if(r&KEY_DOWN)household_sel=(household_sel+1)%nsim;}
             if(down&KEY_A){household_choose();down&=~KEY_A;}
         } else if(popup==8) {
-            if(down&(KEY_LEFT|KEY_L))help_page=(help_page+2)%3;
-            if(down&(KEY_RIGHT|KEY_R|KEY_A))help_page=(help_page+1)%3;
+            if(down&(KEY_LEFT|KEY_L))help_page=ds_help_page(help_page,-1);
+            if(down&(KEY_RIGHT|KEY_R|KEY_A))help_page=ds_help_page(help_page,1);
             down&=~KEY_A;
         } else if(popup>=1&&popup<=3) {
             int n=interaction_count(),r=ui_rep(held,down,vbl_n);interaction_clamp();
@@ -6550,7 +7005,7 @@ int main(void) {
             if (opt_on) { op_tick(held); if (down & KEY_TOUCH) op_touch(tp.px, tp.py); if (opt_on) op_keys(held, down); }   // (D70) Options: touch and buttons both
             else {
                 if(down&KEY_TOUCH)title_touch(tp.px,tp.py);
-                else if(title_help){if(down&(KEY_B|KEY_START))title_help=0;else if(down&(KEY_LEFT|KEY_L))help_page=(help_page+2)%3;else if(down&(KEY_RIGHT|KEY_R|KEY_A))help_page=(help_page+1)%3;if(down)title_rd=1;}
+                else if(title_help){if(down&(KEY_B|KEY_START))title_help=0;else if(down&(KEY_LEFT|KEY_L))help_page=ds_help_page(help_page,-1);else if(down&(KEY_RIGHT|KEY_R|KEY_A))help_page=ds_help_page(help_page,1);if(down)title_rd=1;}
                 else if(title_new_kind){
                     if(down&(KEY_B|KEY_START)){title_new_kind=0;title_rd=1;}
                     else {if(down&(KEY_UP|KEY_DOWN))title_confirm_sel^=1;
@@ -6578,12 +7033,7 @@ int main(void) {
 #endif
             yaw = 0; pitch = 0; dist = 6000;
         } else if (mode == M_CAS) {
-            int redraw = forced;   // (D67) Create-a-Sim: touch, the shoulder buttons for Back / Next, the camera sliding to the part being worked on
-            if (down & KEY_TOUCH) { cas_touch(tp.px, tp.py); redraw = 1; } else if ((held & KEY_TOUCH) && cas_drag) { cas_drag_at(tp.px, tp.py); redraw = 1; }
-            if (!(held & KEY_TOUCH)) cas_drag = 0;
-            if (tp_open && !cas_pop && !cas_kb && (down & (KEY_A | KEY_B | KEY_L | KEY_R | KEY_UP | KEY_DOWN))) { tp_keys(down); redraw = 1; }
-            if (!cas_pop && !cas_kb && !tp_open) { if (down & KEY_R) { if (cas_step < CS_N - 1) cas_goto(cas_step + 1); redraw = 1; } if (down & KEY_L) { if (cas_step) cas_goto(cas_step - 1); redraw = 1; } }
-            if (cas_pop == 1 && (down & (KEY_A | KEY_B))) { cas_pop = 0; redraw = 1; }
+            int redraw = cas_controls(held,down,tp.px,tp.py) || forced;
             if (redraw || cas_drag) { draw_cas(); scr = hud; cas_top(); }
             if (cas_done) { int dn = cas_done; cas_done = 0; if (dn == 2) set_mode(M_TITLE); else { cas_name(); tp_commit(); set_mode(M_MAP); } dirty = 1; }
             { int td, ty; cas_cam(&td, &ty); if (cas_step == CS_LOOKS && td > 10000) td += (cas_mult - 1) * 3000; int d1 = td - cas_cd, d2 = ty - cas_cy; cas_cd += d1 / 5 + (d1 > 0) - (d1 < 0); cas_cy += d2 / 5 + (d2 > 0) - (d2 < 0); }
@@ -6705,7 +7155,7 @@ int main(void) {
             { int hd = dist * cosLerp(pitch) >> 12, r = (hd + (o_dd == 0 ? 2600 : o_dd == 1 ? 3800 : 6500)) >> 2; lod_ex = camx - (hd * sinLerp(yaw) >> 12); lod_ez = camz + (hd * cosLerp(yaw) >> 12); lod_r2 = on_board ? 0x3FFFFFFF : r * r; }   // (D51: riding the skate plaza, the lot is all drawn in full, so the lists are not recorded again as the camera follows the rider) (D38) the level of detail goes by the distance from the eye
             { static unsigned ts = 1, hs = 1; unsigned a = (unsigned)((on_board ? skate_sig() * 977 + 5 : 0) + (mg_ui ? mg_sig() * 983 + 3 : 0) + cur_sim * 7 + ctl * 3 + (minutes / 1440) * 13 + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_secrets * 23) * 31 * zone + o_pm * 977 + info_pg * 43 + life_ver * 53 + sims[cur_sim].age * 59 + (cur_sim != ctl ? minutes * 7 + funds : 0)); a = a * 31 + (unsigned)sims[cur_sim].rel;
               static unsigned tv; unsigned av = (unsigned)(minutes * 13 + funds + (o_pm ? polys_last / 64 + fps_now * 977 : 0) + mood(&sims[cur_sim]) * 5); for (int n = 0; n < 6; n++) av = av * 31 + (unsigned)sims[cur_sim].need[n];   // (D39: the values alone are redrawn on their own)
-              unsigned b = (unsigned)(cam_on * 3 + cam_pan * 5 + cam_free * 7 + cur_sim * 11 + popup * 17 + popup_i * 19 + action_sel * 281 + household_sel * 283 + help_page * 293 + menu_open * 23 + (menu_open ? menu_sel * 139 + menu_tab * 277 : 0) + (popup == 6 ? contact_sel * 149 + life_ver * 151 + minutes / 60 * 157 : 0) + ((popup == 2 || popup == 3) ? soc_page * 163 : 0) + (sims[ctl].act==OUT_DS_ACTION?179+sims[ctl].act_left/32*181:0) + speed * 29 + (msg_t > 0) * 31 + jobui * 37 + juke * 41 + travel_ui * 83 + craft_ui * 89 + farm_ui * 97 + (popup || farm_ui ? fm_sig() * 107 : 0) + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_shells * 19 + isl_secrets * 23 + isl_spear * 29) * 101 + nobj * 103 + juke_pg * 47 + juke_archive * 269 + area_context * 271 + on_board * 113 + (mg_ui ? mg_bsig() * 127 + 1 : 0) + o_song * 59 + mus_cur * 61 + nsim * 71 + dog.hun * 73 + (unsigned)(size_t)msg); b ^= service_sig()*313u; for (int q = 0; q < nsim; q++) b = b * 31 + (unsigned)(mood(&sims[q]) / 4);
+              unsigned b = (unsigned)(cam_on * 3 + cam_pan * 5 + cam_free * 7 + cur_sim * 11 + popup * 17 + popup_i * 19 + action_sel * 281 + household_sel * 283 + help_page * 293 + menu_open * 23 + (menu_open ? menu_sel * 139 + menu_tab * 277 : 0) + (popup == 6 ? contact_sel * 149 + life_ver * 151 + minutes / 60 * 157 : 0) + ((popup == 2 || popup == 3) ? soc_page * 163 : 0) + (sims[ctl].act==OUT_DS_ACTION?179+sims[ctl].act_left/32*181:0) + speed * 29 + (msg_t > 0) * 31 + jobui * 37 + juke * 41 + travel_ui * 83 + craft_ui * 89 + farm_ui * 97 + (popup || farm_ui ? fm_sig() * 107 : 0) + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_shells * 19 + isl_secrets * 23 + isl_spear * 29) * 101 + nobj * 103 + (jobui ? minutes/60 * 47 + life_ver * 317 + job_good_shift() * 307 : 0) + (popup==4 ? (funds&65535) * 311 : 0) + juke_archive * 269 + area_context * 271 + on_board * 113 + (mg_ui ? mg_bsig() * 127 + 1 : 0) + o_song * 59 + mus_cur * 61 + nsim * 71 + dog.hun * 73 + (unsigned)(size_t)msg); b ^= service_sig()*313u; for (int q = 0; q < nsim; q++) b = b * 31 + (unsigned)(mood(&sims[q]) / 4);
               if (forced) { ts = ~a; hs = ~b; } if (mode == M_LIVE) { if (a != ts) { DBGT(1, draw_top_status(); off_show(scr_sub)); ts = a; tv = av; ui_heavy = 1; } else if (av != tv) { scr = scr_sub; status_vals(1); tv = av; } if (b != hs) { DBGT(0, draw_hud(); hud_show()); ui_heavy = 1; hs = b; } } }   // (D35: not after a menu chip has just left Live, or the Live icons stayed over Buy's 3D view)
         } else {   // BUY / BUILD: the live lot on the top screen, the catalogue or plan on the bottom (drag to place, paint, draw walls, move)
             int simulation_mode = mode;

@@ -80,6 +80,8 @@ static void say(const char *s){(void)s;}
 static void isl_done(int i,int a,int o){(void)i;(void)a;(void)o;}
 static void life_ev(int i,int e,int a){(void)i;(void)e;(void)a;}
 static int fdiv(int a,int b){return a/b;}
+static int obj_solid(int x,int y){(void)x;(void)y;return 0;}
+static int edge_open(int x,int y,int nx,int ny){(void)x;(void)y;(void)nx;(void)ny;return 1;}
 static int next_cell(int x,int y,int tx,int ty,int *nx,int *ny){*nx=x+(tx>x)-(tx<x);*ny=y+(ty>y)-(ty<y);return 1;}
 static int ds_relief_active(void){return 0;}
 static int ds_relief_grade(int x,int y){(void)x;(void)y;return 0;}

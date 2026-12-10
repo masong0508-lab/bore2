@@ -1,0 +1,354 @@
+/* Host replay of the shared PS1/Dreamcast action lifecycle. */
+#include <math.h>
+#include "../src/sim.c"
+
+int home_city, nprops;
+u16 bfs_q[MW * MH];
+void audio_voice(int voice) { (void)voice; }
+int traffic_pcar_tile(int x, int y) { (void)x; (void)y; return 0; }
+int isin(int a) { return (int)lround(sin(a * (6.283185307179586 / 4096.0)) * 4096); }
+int icos(int a) { return isin(a + 1024); }
+
+
+/* Only external presentation, unrelated traffic and event recipients are doubled.
+ * The world, inventory, trait counters, moodlets, simulation and actions are real. */
+static int wants[W_N], story_count, last_event, calls, rerolls, on_shift;
+int ram8, dbg_miss[4], groceries, job_car;
+ArcSave arc;
+void *xalloc(u32 bytes) { return NULL; }
+void story_event(int ev, int arg) { story_count++; last_event = ev; }
+void wants_event(Sim *s, int event, int value) { wants[event]++; }
+void wants_fear(Sim *s, int kind) { abort(); }
+void wants_reroll(Sim *s) { rerolls++; }
+int wants_skill_level(int raw) { return SKL(raw); }
+void citizens_outing_contact(int x, int y, int bonus) { }
+int pop_call_friend(int text) { calls++; return 1; }
+int job_on_shift(void) { return on_shift; }
+int job_here(int x, int y, char c) { return 0; }
+int place_at(int x, int y, PlaceInfo *pi) { return 0; }
+u32 look_rand(void) { return 50; }
+int SquareRoot0(int v) { return (int)sqrt(v); }
+int pop_family_at(int x, int y, int unit) { return -1; }
+void pop_family_kinds(int f, u8 *a, u8 *k, u8 *t, u8 *e, u8 *c) { abort(); }
+void look_theme(Bore *b, int t) { abort(); }
+void look_build(Bore *b) { abort(); }
+void audio_jukebox_next(void) { abort(); }
+void skate_on(Sim *s) { abort(); }
+void skate_off(Sim *s) { abort(); }
+void skate_step(Sim *s, int x, int z) { abort(); }
+void traffic_park(int type, int x, int z, int yaw) { abort(); }
+void traffic_unpark(int type) { abort(); }
+int traffic_parked(int type) { abort(); }
+int traffic_park_pose_near(int t, int x, int z, int *ox, int *oz, int *yaw) { abort(); }
+int traffic_vehicle_blocked(int t, int x, int z, int yaw) { abort(); }
+
+#ifdef BORE_DC
+#define PORT "Dreamcast"
+#else
+#define PORT "PS1"
+#endif
+static int checks, failures;
+#define CHECK(v, why) do { checks++; if (!(v)) { failures++; \
+    fprintf(stderr, "%s FAIL line %d: %s\n", PORT, __LINE__, why); } } while (0)
+static Sim *reset(void) {
+    player = 0; nsims = 2; clock_min = 600; cash = 15000;
+    world_zone = ZONE_HOME; world_lvl = 0; world_wbx = world_wby = -1;
+    memset(lifeMap, '.', sizeof lifeMap);
+    memset(floorMap, 0, sizeof floorMap);
+    memset(wallMap, 0, sizeof wallMap);
+    world_touched();
+    memset(sims, 0, sizeof sims);
+    for (int i = 0; i < nsims; i++) {
+        Sim *s = &sims[i];
+        s->tr = &tr_pool[i]; tr_clear(s->tr); tr_stage_set(s->tr, AG_ADULT);
+        s->bore.stage = AG_ADULT; s->talk_to = -1; s->grade = 60; s->uid = i + 1;
+        s->x = (10 + i) * TILE + TILE/2; s->z = -(10 * TILE + TILE/2);
+        for (int k = 0; k < NEED_N; k++) s->need[k] = 40 << 10;
+    }
+    memset(wants, 0, sizeof wants);
+    story_count = last_event = calls = rerolls = on_shift = cake_slices = 0;
+    isl_secrets = isl_food = isl_wood = 0;
+    return &sims[0];
+}
+static void complete(Sim *s) {
+    int steps = 0;
+    while (s->action != ACT_NONE && ++steps <= 10000) run_action(s);
+    CHECK(s->action == ACT_NONE && s->act_t == 0, "natural end releases action");
+}
+static void homework(void) {
+    for (int path=0; path<5; path++) {
+        Sim *s = reset();
+        s->bore.stage = AG_CHILD;
+        begin_action(s, ACT_READ, 10, 11); s->act_var = 3; s->act_t = 240;
+        run_action(s);
+        CHECK(s->skill_logic == 1 && !s->homework, "one step of study");
+        switch (path) {
+            case 0: sim_player_cancel(); break;
+            case 1: sim_player_interact(); break;
+            case 2: sim_player_move(3000, 0, 0); break;
+            case 3: sim_player_tank(0, 30, 0); break;
+            case 4: sim_player_cancel_sim(s); break;
+        }
+        CHECK(!s->homework && s->grade == 60 && s->skill_logic == 1 && !wants[W_HOMEWORK],
+              "interrupted homework keeps just earned practice, no completed grade");
+        CHECK(s->action == ACT_NONE && !s->act_t, "interrupted study releases action");
+        begin_action(s, ACT_READ, 10, 11); s->act_var = 3; s->act_t = 240;
+        complete(s);
+        CHECK(s->homework && s->grade == 68 && s->skill_logic == 271 && wants[W_HOMEWORK] == 1,
+              "full study earns the finished grade and bonus exactly once");
+    }
+}
+static void phone(void) {
+    Sim *s = reset();
+    begin_action(s, ACT_READ, 10, 11); s->act_var = 3; run_action(s);
+    cash = 39;
+    CHECK(!sim_cell(1) && cash == 39 && s->action == ACT_READ && s->act_t == 419 && !s->homework,
+          "failed pizza order leaves study in progress");
+    cash = 40;
+    CHECK(sim_cell(1) && !cash && !s->homework && s->action == ACT_PHONE,
+          "accepted phone order interrupts without finishing homework");
+    run_action(s);
+    int food = s->need[N_FOOD];
+    sim_player_cancel();
+    CHECK(!cash && s->need[N_FOOD] == food && food > (40<<10) && !wants[W_PHONE] && !story_count &&
+          !s->tr->ev[EV_CALLS] && !s->tr->ev[EV_PIZZAS], "cancel keeps partial food and charge, no pizza credit");
+    cash = 40; sim_cell(1); complete(s);
+    CHECK(!cash && wants[W_PHONE] == 1 && story_count == 1 && last_event == E_PIZZA &&
+          s->tr->ev[EV_CALLS] == 1 && s->tr->ev[EV_PIZZAS] == 1, "full pizza delivery");
+    sim_cell(3); sim_player_cancel();
+    CHECK(!calls && wants[W_PHONE] == 1, "canceled text does not reach a friend or fulfill a want");
+    sim_cell(3); complete(s);
+    CHECK(calls == 1 && wants[W_PHONE] == 2, "normal text completes exactly once");
+}
+
+static void household(void) {
+    Sim *s = reset(), *b = &sims[1];
+    b->bore.stage = AG_BABY;
+    care_start(s, 1, CARE_FEED); run_action(s); sim_player_cancel();
+    CHECK(b->need[N_FOOD] == (40<<10) && !b->rel[0] && !s->rel[1] && !story_count && !s->tr->ev[EV_CARES],
+          "interrupted feeding keeps child's needs, relationship and story intact");
+    care_start(s, 1, CARE_FEED); complete(s);
+    CHECK(b->need[N_FOOD] == (100<<10) && b->rel[0] == 6 && s->rel[1] == 6 &&
+          story_count == 1 && last_event == E_CARE && s->tr->ev[EV_CARES] == 1, "feeding finishes once");
+    care_start(s, 1, CARE_WALK); s->talk_to = -1; run_action(s);
+    CHECK(s->action == ACT_NONE && s->tr->ev[EV_CARES] == 1 && !b->tod_walk, "missing child aborts care");
+    s = reset();
+    begin_action(s, ACT_TALK, 11, 10); begin_action(b, ACT_TALK, 10, 10);
+    s->talk_to=1; b->talk_to=0;
+    run_action(s); run_action(b); sim_player_cancel_sim(b);
+    CHECK(s->action == ACT_NONE && b->action == ACT_NONE && !s->act_t && !b->act_t &&
+          s->talk_to == -1 && b->talk_to == -1, "interruption releases both chat partners");
+    CHECK(!s->rel[1] && !b->rel[0] && !wants[W_CHAT] && !b->tr->ev[EV_CHATS], "no chat completion bonus");
+    begin_action(s, ACT_TALK, 11, 10); begin_action(b, ACT_TALK, 10, 10);
+    s->talk_to=1; b->talk_to=0;
+    complete(s);
+    CHECK(s->rel[1] > 0 && s->rel[1] == b->rel[0] && wants[W_CHAT] == 1 &&
+          b->action == ACT_NONE && !b->act_t, "completed conversation benefits both exactly once");
+    s = reset();
+    begin_action(s, ACT_WALK, 12, 10); s->path_n=4; s->path_i=1; s->errand=CARE_FEED; s->talk_to=1;
+    sim_player_cancel_sim(s);
+    CHECK(!s->path_n && !s->path_i && !s->errand && s->talk_to == -1, "drop an interrupted walk and its care errand");
+}
+static void care_interruptions(void) {
+    for (int change = 0; change < 4; change++) {
+        Sim *s = reset(), *child = &sims[1];
+        child->bore.stage = AG_CHILD;
+        care_start(s, 1, CARE_HWHELP);
+        while (s->act_t > 1) run_action(s);
+        CHECK(s->action == ACT_CARE && !child->homework, "help remains pending until the final step");
+        if (change == 0) school_go();
+        if (change == 1) child->lvl = 1;
+        if (change == 2) s->talk_to = player;
+        run_action(s);
+        CHECK(s->action == ACT_NONE && s->talk_to == -1 && !s->act_t, "release care and its target");
+        if (change == 3) {
+            CHECK(child->homework && child->grade == 74 && s->tr->ev[EV_CARES] == 1 &&
+                  wants[W_HOMEWORK] == 1 && story_count == 1, "present child finishes assisted homework once");
+        } else {
+            CHECK(!child->homework && child->grade == 60 && !s->homework && !s->skill_logic &&
+                  !child->rel[0] && !s->tr->ev[EV_CARES] && !wants[W_HOMEWORK] && !story_count,
+                  "school departure, different floor or lost partner cancels homework help");
+        }
+    }
+}
+static void objects(void) {
+    Sim *s = reset();
+    lifeMap[11][10] = 'v';
+    begin_action(s, ACT_FUN, 10, 11); run_action(s); sim_player_cancel();
+    CHECK(!story_count && !s->ml[0].id && !s->tr->ev[EV_FUNS] && !wants[W_FUN], "stopping TV avoids chapter progress");
+    begin_action(s, ACT_FUN, 10, 11); complete(s);
+    CHECK(story_count==1 && last_event==E_TV && wants[W_FUN] == 1 && s->tr->ev[EV_FUNS] == 1, "watching TV finishes normally");
+    s = reset();
+    begin_action(s, ACT_EAT, 10, 11); s->act_var=8; run_action(s); sim_player_cancel();
+    CHECK(!cake_slices && !world_count(CH_CAKE), "no cake from canceled baking");
+    begin_action(s, ACT_EAT, 10, 11); s->act_var=8; complete(s);
+    CHECK(cake_slices == 5 && world_count(CH_CAKE)==1, "completed cake appears on a clear floor tile");
+    int x,y; world_find(CH_CAKE,&x,&y);
+    begin_action(s, ACT_EAT, x, y); s->act_var=9; sim_player_cancel();
+    CHECK(cake_slices == 5 && !wants[W_EAT], "cancel before eating preserves a slice");
+    begin_action(s, ACT_EAT, x, y); s->act_var=9; complete(s);
+    CHECK(cake_slices == 4 && wants[W_EAT] == 1, "finished slice consumes one serving");
+    s = reset(); world_zone=ZONE_ISLAND; lifeMap[11][10]=CH_DIG;
+    begin_action(s, ACT_GATHER, 10, 11);
+    CHECK(s->act_var == G_DIG, "island dig fixture");
+    while (s->act_t > 1) run_action(s);
+    sim_player_cancel();
+    CHECK(cash == 15000 && lifeMap[11][10] == CH_DIG && !isl_secrets && !s->tr->ev[EV_GATHERS],
+          "leaving one tick early keeps the treasure buried");
+    begin_action(s, ACT_GATHER, 10, 11); complete(s);
+    CHECK(cash == 17500 && lifeMap[11][10] == '.' && isl_secrets && s->tr->ev[EV_GATHERS] == 1,
+          "finished dig awards the treasure once");
+}
+static void venue(void) {
+    Sim *s = reset();
+    world_zone=ZONE_CITY; world_wbx=500; world_wby=500;
+    bm_ovr_clear(); bm_new(1234);
+    CHECK(bm_ovr_set(500,500,BO_GROUND,BT_GRASS) && bm_ovr_set(500,500,BO_LOT,LOT_CAFE) && sim_outing_group() == 0, "real cafe venue");
+    CHECK(sim_outing_start(0), "start coffee tasting"); run_action(s); sim_player_cancel();
+    CHECK(cash == 14992 && s->need[N_REST] == (32<<10) && !wants[W_OUTING] && !s->skill_cook,
+          "interrupted outing keeps the entry cost without the reward");
+    CHECK(sim_outing_start(0), "return for a full tasting"); complete(s);
+    CHECK(cash == 14984 && s->need[N_REST] == (34<<10) && wants[W_OUTING] == 1 && s->skill_cook == 24,
+          "completed cafe visit receives its full bonus once");
+}
+static void exits(void) {
+    Sim *s = reset();
+    s->lvl=1; world_lvl=1;
+    *world_cell(1,10,10)='S'; *world_cell(1,10,9)='.';
+    begin_action(s, ACT_SLEEP, 10, 10); world_lvl=0;
+    sim_player_move(0, 0, 0);
+    CHECK(world_lvl == 0 && s->action == ACT_SLEEP, "idle input restores the global storey while sleeping");
+    sim_player_move(3000, 0, 0);
+    CHECK(world_lvl == 0 && s->action == ACT_SLEEP, "ordinary movement cannot interrupt sleep or leak its floor");
+    world_lvl=0; sim_player_cancel();
+    CHECK(s->lvl == 1 && sim_tile_x(s)==10 && sim_tile_y(s)==9 && !world_lvl && !s->gait.sleep,
+          "exit upstairs onto built floor, not ground-floor air");
+    CHECK(!wants[W_SLEEP] && !rerolls && !s->tr->ev[EV_SLEPT], "unfinished sleep grants no full rest");
+    s = reset(); s->need[N_REST] = 100<<10;
+    begin_action(s, ACT_SLEEP, 10, 10); run_action(s);
+    CHECK(s->action == ACT_NONE && wants[W_SLEEP] == 1 && rerolls == 1 && s->tr->ev[EV_SLEPT] == 1,
+          "a fully rested sleeper still wakes and earns a full sleep");
+    s = reset(); lifeMap[10][10]='h'; wallMap[10][10]=0x80; lifeMap[11][10]='W';
+    begin_action(s, ACT_SIT, 10, 10); sim_player_cancel();
+    CHECK(world_walkable(sim_tile_x(s), sim_tile_y(s)) && (sim_tile_x(s)!=10 || sim_tile_y(s)!=10),
+          "blocked facing exit uses a free neighboring tile");
+    s = reset(); floorMap[10][10]=FL_WATER;
+    begin_action(s, ACT_SWIM, 10, 10); run_action(s); sim_player_cancel();
+    CHECK(world_walkable(sim_tile_x(s),sim_tile_y(s)) && !s->gait.sleep && !wants[W_SWIM],
+          "leaving a swim still gets you safely out of the pool");
+    s = reset(); on_shift = 1; job_worked = 120;
+    begin_action(s, ACT_WORK, 10, 10); run_action(s); sim_player_cancel();
+    CHECK(!wants[W_WORK] && job_worked == 120, "leaving early keeps hours without completing work");
+    begin_action(s, ACT_WORK, 10, 10); on_shift = 0; run_action(s);
+    CHECK(s->action == ACT_NONE && wants[W_WORK] == 1, "scheduled shift end still counts");
+}
+static void set_errand(Sim *s, int to, int kind, int x, int y) {
+    s->action=ACT_WALK; s->act_t=9999; s->path_n=4; s->path_i=1; s->errand=kind;
+    s->talk_to=to; s->act_x=x; s->act_y=y;
+}
+static void handoffs(void) {
+    for (int mode=0; mode<3; mode++) {
+        Sim *s=reset(), *other=&sims[1];
+        set_errand(other,0,CARE_FEED,-1,10);
+        if (mode==0) sim_set_player(1);
+        else if (mode==1) sim_switch_player();
+        else sim_play_as(1);
+        CHECK(player==1 && !other->ai && s->ai && other->action==ACT_NONE &&
+              !other->path_n && !other->path_i && !other->errand && other->talk_to==-1,
+              "manual takeover drops walking orders and care reservation");
+        begin_action(other, ACT_READ, 10, 11); other->act_var=3; other->act_t=50;
+        sim_set_player(0); sim_set_player(1);
+        CHECK(other->action==ACT_READ && other->act_t==50 && !other->homework,
+              "taking control retains an ongoing timed action");
+    }
+    Sim *s=reset(), *b=&sims[1];
+    set_errand(s,1,CARE_FEED,-1,10); sim_player_move(0,0,0);
+    CHECK(!s->errand && s->talk_to==-1, "third person takeover releases baby reservation");
+    set_errand(s,1,CARE_FEED,-1,10); sim_player_tank(0,0,0);
+    CHECK(!s->errand && s->talk_to==-1, "first person takeover releases baby reservation");
+    set_errand(s,1,CARE_FEED,-1,10); sim_cell(3);
+    CHECK(s->action==ACT_PHONE && !s->errand && s->talk_to==-1, "phone call releases prior walk target immediately");
+    complete(s);
+    b->bore.stage=AG_BABY; set_errand(s,1,CARE_FEED,-1,10); arrive(s);
+    CHECK(s->action==ACT_CARE && s->act_var==CARE_FEED && s->talk_to==1 && !s->errand, "arrival hands off to care");
+    complete(s);
+    CHECK(b->need[N_FOOD]==(100<<10) && !s->errand && s->talk_to==-1, "care chain completes once");
+    s=reset(); set_errand(s,1,0,11,10); arrive(s);
+    CHECK(s->action==ACT_TALK && s->talk_to==1 && b->action==ACT_TALK && b->talk_to==0, "arrival preserves both chat partners");
+    sim_player_cancel();
+    s=reset(); s->bore.stage=AG_CHILD;
+    lifeMap[20][20]='d'; set_errand(s,-1,9,20,20); arrive(s);
+    CHECK(s->action==ACT_NONE && !s->errand, "giving up far from a desk does not start homework");
+    set_errand(s,-1,9,10,11); arrive(s);
+    CHECK(s->action==ACT_NONE, "removed desk cancels homework");
+    lifeMap[11][10]='d'; set_errand(s,-1,9,10,11); arrive(s);
+    CHECK(s->action==ACT_READ && s->act_var==3 && s->act_t==240, "arrival at the desk starts homework");
+    s=reset(); b->lvl=1; b->bore.stage=AG_BABY;
+    set_errand(s,1,CARE_FEED,-1,10); arrive(s);
+    CHECK(s->action==ACT_NONE && s->talk_to==-1, "no feeding through a ceiling");
+    b->bore.stage=AG_ADULT; set_errand(s,1,0,11,10); arrive(s);
+    CHECK(s->action==ACT_NONE && b->action==ACT_NONE, "no chat through a ceiling");
+    b->lvl=0; b->away=1; set_errand(s,1,0,11,10); arrive(s);
+    CHECK(s->action==ACT_NONE && b->action==ACT_NONE, "no chat with absent residents");
+    s=reset(); int x,y; s->lvl=1; world_lvl=1;
+    lifeMap[11][10]='d'; *world_cell(1,10,12)='d';
+    begin_action(b,ACT_READ,10,12);
+    CHECK(nearest_item(s,'d',&x,&y) && x==10 && y==12, "upstairs lookup ignores downstairs desks and reservations");
+    *world_cell(1,10,11)='d'; b->lvl=1; b->act_y=11;
+    set_errand(s,-1,9,10,11); arrive(s);
+    CHECK(s->action==ACT_NONE && b->action==ACT_READ, "another resident already at the desk gets priority");
+    s=reset(); lifeMap[10][10]='h'; lifeMap[10][9]=lifeMap[10][11]=lifeMap[9][10]=lifeMap[11][10]='W';
+    begin_action(s,ACT_SIT,10,10); sim_player_cancel();
+    CHECK(sim_tile_x(s)==10 && sim_tile_y(s)==10, "no exit through a closed wall or diagonal corner");
+}
+static Sim *city_housemate(void) {
+    Sim *p = reset(), *s = &sims[1];
+    world_zone = ZONE_CITY; world_wbx = world_wby = 500;
+    p->x = 55*TILE + TILE/2; p->z = -(35*TILE + TILE/2);
+    s->x = 36*TILE + TILE/2; s->z = -(35*TILE + TILE/2);
+    s->bore.stage = AG_CHILD;
+    return s;
+}
+static void city_actions(void) {
+    Sim *s = city_housemate();
+    begin_action(s, ACT_READ, 36, 36); s->act_var = 3; s->act_t = 240;
+    run_action(s);
+    sim_shift(BM_BLK, 0);
+    CHECK(s->action == ACT_READ && s->act_t == 239 && s->act_x == 36-BM_BLK && s->act_y == 36 &&
+          sim_tile_x(s) == 36-BM_BLK, "stale walk destination cannot interrupt a housemate's study");
+    complete(s);
+    CHECK(s->homework && s->grade == 68 && wants[W_HOMEWORK] == 1, "study completes after crossing a block");
+
+    s = city_housemate();
+    set_errand(s, -1, 0, -1, 0);
+    s->path_i = 0; s->path_n = 1;
+    s->path_x[0] = s->dest_x = 39; s->path_y[0] = s->dest_y = 37;
+    sim_shift(0, BM_BLK);
+    CHECK(s->action == ACT_WALK && s->act_x == -1 && s->path_y[0] == 37-BM_BLK &&
+          s->dest_y == 37-BM_BLK, "untargeted stroll keeps its valid destination");
+    for (int bad = 0; bad < 4; bad++) {
+        s = city_housemate();
+        set_errand(s, -1, 9, 40, 36);
+        s->dest_x = 40; s->dest_y = 35;
+        // Only the success case loses the consumed first waypoint.
+        if (bad) s->path_x[0] = 35;
+        for (int k = 1; k < 4; k++) { s->path_x[k] = 37 + k; s->path_y[k] = 35; }
+        if (bad == 1) s->dest_x = BM_BLK-1;
+        if (bad == 2) s->path_x[2] = BM_BLK-1;
+        if (bad == 3) s->act_x = BM_BLK-1;
+        sim_shift(BM_BLK, 0);
+        if (!bad) {
+            CHECK(s->action == ACT_WALK && s->path_i == 1 && s->path_n == 4 && s->errand == 9 &&
+                  s->path_x[1] == 38-BM_BLK && s->path_x[3] == 40-BM_BLK && s->dest_x == 40-BM_BLK &&
+                  s->dest_y == 35 && s->act_x == 40-BM_BLK, "remaining route and target shift together");
+        } else {
+            CHECK(s->action == ACT_NONE && !s->errand && !s->path_n && !s->homework,
+                  "an invalid destination, future waypoint or target still cancels the walk");
+        }
+    }
+}
+int main(void) {
+    homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();
+    printf("%s console actions: %d checks, %d failures\n", PORT, checks, failures);
+    return failures != 0;
+}

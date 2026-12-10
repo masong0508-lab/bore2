@@ -64,7 +64,13 @@ static void tr_scan(Sim *s) {   // every 8th step, each Bore: a new member gets 
     if (tr_stage_get(t) != st) { tr_stage_set(t, st); if (t->f & TF_AUTO) t->f |= TF_PEND; }
     if (t->f & TF_PEND) tr_pend_set();
 }
-static const u8 actHook[ACT_GATHER + 1] = { 0, E_ACT_EAT, 0, E_ACT_SLEEP, E_ACT_SHOWER, E_ACT_SIT, E_ACT_FUN, E_ACT_TALK, 0, 0, E_ACT_COFFEE, E_ACT_READ, E_ACT_RUN, E_ACT_PHONE, 0, 0, E_ACT_SWIM, 0, 0 };
+/* Unlisted actions, including venue outings, have no per-tick gain hook. */
+static const u8 actHook[ACT_OUTING + 1] = {
+    [ACT_EAT] = E_ACT_EAT, [ACT_SLEEP] = E_ACT_SLEEP, [ACT_SHOWER] = E_ACT_SHOWER,
+    [ACT_SIT] = E_ACT_SIT, [ACT_FUN] = E_ACT_FUN, [ACT_TALK] = E_ACT_TALK,
+    [ACT_COFFEE] = E_ACT_COFFEE, [ACT_READ] = E_ACT_READ, [ACT_RUN] = E_ACT_RUN,
+    [ACT_PHONE] = E_ACT_PHONE, [ACT_SWIM] = E_ACT_SWIM
+};
 static void need_gains(Sim *s, const int *snap) {   // E_GAIN_*, E_ACT_*: what an action put into a need this step, scaled
     int ah = actHook[s->action];
     for (int i = 0; i < 7; i++) { int d = s->need[i] - snap[i]; if (d <= 0) continue;

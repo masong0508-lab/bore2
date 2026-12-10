@@ -2,6 +2,8 @@
 
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).
 
+**DS activities and console fixes (2026-12-10)** · [Create a resident, work, play music and care for Rex](docs/DS_PLAY_GUIDE.md) · [Gameplay changes and regression tests](docs/DS_ACTIVITIES_2026-12-10.md)
+
 **DS everyday play and console stability (2026-12-09):** [Readable Furnish and service screens, housemate care, safer actions, and PS1/Dreamcast cancellation](docs/DS_EVERYDAY_FLOW_2026-12-09.md). The [DS play guide](docs/DS_PLAY_GUIDE.md) covers the 96-minute default, independent need decay, menu pause and continuing an existing save. [Release evidence and download hashes](docs/ds-everyday-flow/2026-12-09/release/README.md) identify the tested builds.
 
 **Console clarity (2026-12-09):** [Verified PS1/Dreamcast People layout and controls, one-pass location totals, DS modal camera ownership, and clearer planned-pack pages](docs/CONSOLE_CLARITY_2026-12-09.md). The standard 126-track and separate 127-track console packages pass their scoped checks; all seven source-pinned workflows are green.

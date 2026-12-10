@@ -93,7 +93,7 @@ static struct { int x,y,hun; } dog;
 static int slv[6], uflr[UPN][GN][GN];
 static int mode, opt_on, opt_ret, menu_open, menu_sel, menu_tab, popup, popup_i, popup_n, action_sel, household_sel, help_page;
 static int popup_code[8], soc_pick[8]; static const char *popup_lab[8];
-static int jobui, juke, juke_pg, travel_ui, craft_ui, farm_ui, mg_ui, on_board;
+static int jobui, juke, travel_ui, craft_ui, farm_ui, mg_ui, on_board;
 static int cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int live_yaw,yaw_t,live_pitch,live_dist;
 static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd,msg_t;
@@ -109,7 +109,7 @@ static int contact_count(int friends) { (void)friends; return contact_total; }
 static int ds_contact_slot(const int *contacts,int i) { (void)contacts; return i>=0&&i<contact_total?i:-1; }
 static void contacts_call(void) { call_count++; popup=0; }
 static void job_take(int n){job_taken=n+1;life[ctl].job=n+1;}
-static void job_work(void){job_worked++;}
+static void job_work(void){job_worked++;jobui=0;}
 static void job_touch(int x,int y) { (void)x; (void)y; touch_kind=1; jobui=0; }
 static void juke_touch(int x,int y) { (void)x; (void)y; touch_kind=2; juke=0; }
 static void travel_touch(int x,int y) { (void)x; (void)y; touch_kind=3; travel_ui=0; }
@@ -121,7 +121,11 @@ static void service_keys(int which,int held,int down) { (void)which;(void)held;(
 /* Catalog selection and paging are covered by the actual-handler catalog suite. */
 static void catalog_clamp(void) {}
 static void juke_archive_toggle(void) { juke_archive_calls++; }
-static void juke_skip(void) { juke_skip_calls++; }
+static int juke_count(void) { return 52; }
+static void juke_page(int dir) { (void)dir; }
+static void juke_play(int pos) { (void)pos; }
+static int area_context,o_song,juke_archive;
+static void juke_skip(int dir) { (void)dir; juke_skip_calls++; }
 static void skate_frame(int held,int down,int steps) { skate_calls++; skate_held=held; skate_down=down; skate_steps=steps; }
 static void mg_frame(int held,int down,int steps,int x,int y) { mg_calls++; mg_held=held; mg_down=down; mg_steps=steps; mg_tx=x; mg_ty=y; if(mg_closes)mg_ui=0; }
 static int ui_rep(int held,int down,unsigned v) { (void)held; (void)v; return down; }
@@ -333,7 +337,24 @@ static void action_lists(void) {
     reset();jobui=1;c=camera();dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(action_sel==1,"Career pad chooses next job");
     dispatch(KEY_A|KEY_X,KEY_A,0,0);CHECK(job_taken==2&&!jobui&&same_camera(c),"Career A takes selected job without camera fallthrough");
     jobui=1;action_sel=0;dispatch(KEY_A,KEY_A,0,0);CHECK(job_worked==1&&!jobui,"Career A begins current job shift");
-    jobui=1;action_sel=1;dispatch(KEY_A,KEY_A,0,0);CHECK(!life[ctl].job&&!jobui,"Career quit selection reachable");
+    jobui=1;action_sel=1;dispatch(KEY_A,KEY_A,0,0);
+    CHECK(life[ctl].job==2&&jobui==2&&!action_sel,"Quit asks first and defaults to Keep");
+    dispatch(KEY_A|KEY_TOUCH|KEY_B,KEY_A|KEY_TOUCH|KEY_B,100,118);
+    CHECK(life[ctl].job==2&&jobui==1&&!action_sel,"Back wins simultaneous resignation inputs");
+    dispatch(KEY_DOWN,KEY_DOWN,0,0);dispatch(KEY_A,KEY_A,0,0);
+    dispatch(KEY_DOWN,KEY_DOWN,0,0);dispatch(KEY_A,KEY_A,0,0);
+    CHECK(!life[ctl].job&&!jobui,"Confirmed quit reachable");
+    reset();dog_have=1;dog.hun=30;popup=7;c=camera();
+    dispatch(KEY_Y|KEY_A,KEY_Y|KEY_A,0,0);
+    CHECK(popup==4&&!action_sel&&same_camera(c),"Household shortcut opens Rex without zoom");
+    dispatch(KEY_UP,KEY_UP,0,0);dispatch(KEY_A|KEY_TOUCH,KEY_A|KEY_TOUCH,128,120);
+    CHECK(!popup&&dog.hun==100&&funds==3495,"Mixed pet inputs charge once");
+    popup=7;dispatch(KEY_TOUCH,KEY_TOUCH,26,180);
+    CHECK(popup==4&&!action_sel,"Tap Rex in Household");
+    dispatch(KEY_TOUCH,KEY_TOUCH,128,120);
+    CHECK(popup==4&&funds==3495,"Rex cannot be charged twice while full");
+    dispatch(KEY_B|KEY_TOUCH,KEY_B|KEY_TOUCH,128,75);
+    CHECK(!popup&&same_camera(c),"Dismiss Rex before touch");
     reset();gm_open();gm_frame(KEY_DOWN,0,0);CHECK(gm_sel==1&&mg_ui==5,"Games pad selection");
     gm_frame(KEY_A,0,0);CHECK(mg_ui==4,"Games A opens Boreagotchi");
     gm_open();has_board=1;gm_frame(KEY_A,0,0);CHECK(on_board&&!mg_ui,"Games A rides owned board");
@@ -394,7 +415,7 @@ source=(ROOT/'ports/dsi/source/ds_games.c').read_text()
 games_code=function('gm_open')+'\n'+function('gm_frame')
 source=main_source
 unit = STUBS + games_code + '\n#include "' + str(ROOT / 'ports/dsi/source/ds_menu.h') + '"\n'
-unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_keys", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_keys", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
+unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_choose", "job_keys", "juke_keys", "pet_open", "pet_choose", "pet_touch", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_keys", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
 unit += "\n" + predicate + "\n" + function("live_touch") + "\n" + dispatcher
 unit += "\nstatic void production_camera_toolbar(void) {\n" + toolbar + "\n}\n"
 speed_assignment = re.search(r"speed = o_spd \+ 1;", function("apply_opts"))[0]

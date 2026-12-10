@@ -41,6 +41,8 @@ jobs:
         run: bash test/people_directory_test.sh
       - name: Verify console cancellation owns conflicting action inputs
         run: bash test/console_cancel_test.sh
+      - name: Verify console action completion, interruptions, desk access and outings
+        run: bash test/console_action_test.sh
       - name: Verify exact one-pass population location totals
         run: bash test/pop_counts_where_test.sh
       - name: Verify exclusive DS modal input and restored live camera controls
@@ -51,6 +53,12 @@ jobs:
         run: python3 ports/dsi/test/ds_play_flow_test.py
       - name: Verify DS furniture browsing, prices and placement input ownership
         run: python3 ports/dsi/test/ds_catalog_test.py --sanitize
+      - name: Verify DS name editing, creator input and safe cancellation
+        run: python3 ports/dsi/test/ds_creator_test.py --sanitize
+      - name: Verify the title preview uses the saved resident after creator cancellation
+        run: python3 ports/dsi/test/ds_title_preview_test.py --sanitize
+      - name: Verify DS career, music selection, Rex and physical furniture
+        run: python3 ports/dsi/test/ds_activities_test.py
       - name: Verify reachable household care and interruption-safe action effects
         run: |
           python3 ports/dsi/test/ds_household_care_test.py
@@ -186,6 +194,16 @@ jobs:
         with:
           name: bore2_ds_full_bank_catalog_native
           path: out/catalog-flow/
+          if-no-files-found: warn
+      - name: Verify Career and Jukebox on the DS release ROM
+        timeout-minutes: 8
+        run: DSRUN=/tmp/dsrun python3 ports/dsi/test/ds_activities_smoke.py "$PWD/out" --bank "$PWD/candidate-package/port-candidate/ds/dsmusic.bin"
+      - name: Preserve DS activity screens, saves and playback evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_activities_native
+          path: out/activities/
           if-no-files-found: warn
       - name: Verify full-bank physical services and Contacts
         timeout-minutes: 12

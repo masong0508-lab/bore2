@@ -64,6 +64,7 @@ ds_stubs = """
 enum { Z_ISLAND=1, SEC_N=8 };
 typedef struct { int age; } Sim;
 static Sim sims[SIM_MAX]; static int nsim=2,ctl,minutes,life_ver,funds, dog_have,mus_ok=1,mus_n=1,zone=1,o_trf=1;
+static struct { int hun; } dog;
 static int fm_n[4],fm_hens,fm_cows,stock[6],dtr[SIM_MAX]; static u16 isl_secrets;
 static Life life[SIM_MAX];
 static int stage_of(int a) { return a < 3 ? 0 : a < 6 ? 1 : a < 13 ? 2 : a < 18 ? 3 : a < 60 ? 4 : 5; }
@@ -82,7 +83,14 @@ int main(void) {
     for(int k=0;k<3;k++) { assert(L->wk[k]); for(int j=0;j<k;j++) assert(L->wk[k]!=L->wk[j]); }
     assert(!life[1].wk[0] && !life[1].fear);
     assert(!want_ok(0,WN_PETFEED) && !want_ok(0,WN_HARVEST) && !want_ok(0,WN_ANIMALS));
-    dog_have=1; fm_n[0]=1; fm_hens=1; assert(want_ok(0,WN_PETFEED) && want_ok(0,WN_HARVEST) && want_ok(0,WN_ANIMALS) && want_ok(0,WN_FARMSELL));
+    dog_have=1; dog.hun=99; funds=5; fm_n[0]=1; fm_hens=1;
+    assert(want_ok(0,WN_PETFEED) && want_ok(0,WN_HARVEST) && want_ok(0,WN_ANIMALS) && want_ok(0,WN_FARMSELL));
+    funds=4; assert(!want_ok(0,WN_PETFEED) && want_ok(0,WN_PET));
+    funds=5; dog.hun=100; assert(!want_ok(0,WN_PETFEED) && want_ok(0,WN_PET));
+    L->wk[1]=WN_PETFEED; L->wa[1]=5; life_tick();
+    assert(!L->wk[1] && !L->wa[1] && !L->pts && funds==5);
+    life_tick(); assert(L->wk[1] && L->wk[1]!=WN_PETFEED);
+    dog.hun=99; assert(want_ok(0,WN_PETFEED));
     assert(want_ok(0,WN_NEIGHBOR) && want_ok(0,WN_TOWNFRIEND)); o_trf=0; assert(!want_ok(0,WN_NEIGHBOR)); o_trf=1;
     assert(want_ok(0,WN_OUTING) && want_ok(0,WN_CLASS) && want_ok(0,WN_COMMUNITY));
     assert(want_ok(0,WN_HELP) && want_ok(0,WN_STORYTIME)); funds=4; assert(!want_ok(0,WN_SHARE)); funds=5; assert(want_ok(0,WN_SHARE)); funds=0;

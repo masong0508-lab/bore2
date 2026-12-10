@@ -23,7 +23,7 @@ set -- ${a#*:}; fa=$1; na=$2; set -- ${b#*:}; fb=$1; nb=$2
 if [ "$fa" = 3410 ] && [ "$fb" = 3410 ] && [ "$na" = "$nb" ] && [ "$na" -gt 0 ]; then echo "FLOW buy/save/load PASS (funds $fb, things $nb)"; else echo "FLOW buy/save/load FAIL"; fail=1; fi
 # 2
 rm -f $D/flow.sav
-S3="$LIVE;400-403:0:$MENU;420-423:0:158,26;440-443:0:128,50;480-483:0:70,70;540-543:0:$MENU;580-583:0:128,50;620-623:0:70,122"
+S3="$LIVE;400-403:0:$MENU;420-423:0:158,26;440-443:0:128,50;480-483:0:100,32;540-543:0:$MENU;580-583:0:128,50;620-623:0:70,122"
 c=$(last 700 "$S3"); echo "after job: $c"
 set -- ${c#*:}; fc=$1; mc=$3
 if [ "$fc" = 3580 ] && [ "$mc" -gt 1000 ]; then echo "FLOW job PASS (paid $((fc - 3500)), clock $mc)"; else echo "FLOW job FAIL"; fail=1; fi

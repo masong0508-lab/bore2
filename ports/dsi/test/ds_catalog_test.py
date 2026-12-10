@@ -65,7 +65,7 @@ static struct {int px,py;} tp;static int notifications,simulation_calls,discount
 static int dtr[6];
 static int trf_shop(const int *t,int price){(void)t;return price*discount/100;}
 static void say(const char*s){msg=s;msg_t=150;}
-static void dog_reset(void){}static void life_ev(int a,int b,int c){(void)a;(void)b;(void)c;notifications++;}
+static struct {int hun;} dog;static void dog_reset(void){}static void life_ev(int a,int b,int c){(void)a;(void)b;(void)c;notifications++;}
 static void set_mode(int m){mode=m;}
 static int hit(int x,int y,int w,int h,int tx,int ty){return tx>=x&&tx<x+w&&ty>=y&&ty<y+h;}
 static void obj_fp(const Obj*o,int*w,int*h){const Item*it=IT_OF(o);*w=o->rot&1?it->fl:it->fw;*h=o->rot&1?it->fw:it->fl;}
@@ -175,7 +175,7 @@ typedef signed char s8;
 enum {FS_BODY=1,FS_HEAD=2,FS_SMALL=3,FS_NUM=4,FS_TITLE=5,AL_C=0,AL_L=-1,AL_R=1};
 static int t_tight,printed_n,previews,overflow;
 static char printed[80][80];static int preview_ids[5];
-static const u16 TXT=C15(31,31,31),PAN=C15(8,16,28),PANB=C15(2,7,20);
+static const u16 TXT=C15(31,31,31),PAN=C15(8,16,28),PANH=C15(5,12,26),PANB=C15(2,7,20);
 static int tw(int s,const char*t);
 static void text(int x,int y,int s,u16 c,const char*t){(void)c;
  if(x<0||x+tw(s,t)>256||y<0||y>191)overflow++;

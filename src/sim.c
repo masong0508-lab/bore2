@@ -264,12 +264,25 @@ void sim_add(const Bore *b, int mx, int my, int ai) {
     s->grade = 60;
 }
 static int playable(int i) { return i >= 0 && i < nsims && sims[i].bore.stage != AG_BABY && !sims[i].away; }
+static void release_action(Sim *s) {
+    s->action = ACT_NONE; s->act_t = 0; s->talk_to = -1;
+    s->path_i = s->path_n = s->errand = 0;
+    s->gait.sit = 0; s->gait.sleep = 0; s->gait.wave = 0;
+}
+static void take_control(int n) {
+    /* Stop the old walking order and release its target. A timed activity
+     * already in progress belongs to the resident, whoever controls them. */
+    if (sims[player].action == ACT_WALK) release_action(&sims[player]);
+    sims[player].ai = 1;
+    player = n;
+    if (sims[player].action == ACT_WALK) release_action(&sims[player]);
+    sims[player].ai = 0;
+}
 u8 sim_hold;   // SWITCH SIM: a bit per housemate you have told to stay put while you play someone else (no free will)
 int sim_playable(int i) { return playable(i); }
 void sim_set_player(int n) {   // take over anyone in the household (not a baby, not someone at school)
     if (!playable(n) || n == player) return;
-    sims[player].ai = 1; sims[player].path_n = 0; sims[player].path_i = 0;
-    player = n; sims[player].ai = 0; sims[player].path_n = 0; sims[player].path_i = 0; sim_hold &= (u8)~(1u << n);
+    take_control(n); sim_hold &= (u8)~(1u << n);
     if (sims[player].grump) sim_note("NO MARKER. MOSS SAID NO.");
 }
 void sim_switch_player(void) {
@@ -277,10 +290,7 @@ void sim_switch_player(void) {
     int n = player;
     for (int k = 1; k < nsims; k++) { int i = (player + k) % nsims; if (playable(i)) { n = i; break; } }   // (not a baby, not someone at school)
     if (n == player) return;
-    sims[player].ai = 1;
-    player = n;
-    sims[player].ai = 0;
-    sims[player].path_n = 0;
+    take_control(n);
     if (sims[player].grump) sim_note("NO MARKER. MOSS SAID NO.");
 }
 
@@ -502,7 +512,7 @@ static int target_taken(const Sim *s) {   // the thing it was heading for is bei
     if (s->act_x < 0 || s->talk_to >= 0) return 0;
     for (int i = 0; i < nsims; i++) {
         const Sim *o = &sims[i];
-        if (o != s && o->action != ACT_NONE && o->action != ACT_WALK && o->act_x == s->act_x && o->act_y == s->act_y) return 1;
+        if (o != s && o->lvl == s->lvl && o->action != ACT_NONE && o->action != ACT_WALK && o->act_x == s->act_x && o->act_y == s->act_y) return 1;
     }
     return 0;
 }
@@ -673,6 +683,7 @@ static int act_len(int act) {
                    case ACT_COFFEE: return 90; case ACT_RUN: return 360; case ACT_PHONE: return 300; case ACT_TALK: return 240; case ACT_SWIM: return 600; case ACT_CARE: return 150; default: return 9999; }
 }
 static void begin_action(Sim *s, int act, int mx, int my) {
+    if (s->action == ACT_WALK) release_action(s);
     if (act == ACT_TALK && (int)(s - sims) == player) story_talks++;
     if ((int)(s - sims) == player && on_board) skate_off(s);
     s->action = act; s->act_t = act_len(act); s->act_x = mx; s->act_y = my; s->act_var = 0;
@@ -744,7 +755,10 @@ static void outing_done(Sim *s){
     if(o->kind==OUT_LEARN)wants_event(s,W_CLASS,0);
     if(o->kind==OUT_COMMUNITY)wants_event(s,W_COMMUNITY,0);
 }
-static void end_action(Sim *s) {
+/* Stopping for input, travel or another resident releases the action without
+ * earning its completion effects. Costs and gains from elapsed ticks stand. */
+static void end_action(Sim *s);
+static void finish_action(Sim *s) {
     switch (s->action) {   // what just finished: the wants are watching
         case ACT_EAT: if (s->act_var == 8) { bake_done(s); break; }   // (act_var: 0 a snack, 1 cooked with good food, 2 eaten out, 3 cooked plain, 4 a treat, 5 fine dining,
                       if ((s->act_var == 1 || s->act_var == 3) && (int)(look_rand() % 100) < tr_chance(s->tr, E_SPARK, SKL(s->skill_creat) * 9)) { sim_moodlet(s, ML_INSPIRED); s->skill_creat += 20; if ((int)(s - sims) == player) sim_note("A CREATIVE DISH!"); }   // (CREATIVITY in the kitchen)
@@ -774,9 +788,14 @@ static void end_action(Sim *s) {
         case ACT_OUTING: outing_done(s); break;
         case ACT_TALK: tr_ev(s->tr, EV_CHATS, 1); if (s->talk_to >= 0 && s->talk_to < nsims) chat_done(s, &sims[s->talk_to]); break;
     }
+    end_action(s);
+}
+static void end_action(Sim *s) {
+    int previous_lvl = world_lvl;
+    world_lvl = s->lvl;
     if (s->action == ACT_TALK && s->talk_to >= 0 && s->talk_to < nsims) {
         Sim *o = &sims[s->talk_to];
-        if (o->action == ACT_TALK && o->talk_to == (int)(s - sims)) { o->action = ACT_NONE; o->talk_to = -1; o->gait.wave = 0; }
+        if (o->action == ACT_TALK && o->talk_to == (int)(s - sims)) release_action(o);
     }
     if (s->action == ACT_SWIM) {   // out of the water: onto the nearest dry tile
         int wx = s->act_x, wy = s->act_y, done = 0;
@@ -787,12 +806,13 @@ static void end_action(Sim *s) {
         }
     }
     else if (stands_on(s->action, s->act_x, s->act_y)) {   // step off the item onto open floor
-        int mx = s->act_x, my = s->act_y, d = world_item_facing(mx, my);
-        static const signed char dx[4] = { 0, 1, 0, -1 }, dy[4] = { 1, 0, -1, 0 };
-        if (world_walkable(mx + dx[d], my + dy[d])) { s->x = (mx + dx[d]) * TILE + TILE / 2; s->z = -((my + dy[d]) * TILE + TILE / 2); }
+        int x, y;
+        if (approach_tile(s, s->act_x, s->act_y, &x, &y)) {
+            s->x = x * TILE + TILE / 2; s->z = -(y * TILE + TILE / 2);
+        }
     }
-    s->action = ACT_NONE; s->act_t = 0; s->talk_to = -1;
-    s->gait.sit = 0; s->gait.sleep = 0; s->gait.wave = 0;
+    world_lvl = previous_lvl;
+    release_action(s);
 }
 
 static int is_night(void) { return clock_min >= NIGHT_FROM || clock_min < NIGHT_TO; }
@@ -821,8 +841,15 @@ static void run_action(Sim *s) {
         case ACT_GATHER: if (!(s->act_t & 31)) s->gait.wave = 20;   // busy hands; chopping and hauling tire you
                          if (s->act_var == G_WOOD || s->act_var == G_STONE || s->act_var == G_DIG) s->need[N_REST] -= 40;
                          if (s->act_var == G_FISH) s->need[N_FUN] += 30; break;
-        case ACT_CARE: if (s->talk_to < 0 || s->talk_to >= nsims) { s->act_t = 0; break; }   // looking after the baby: busy hands
-                       if (!(s->act_t & 31)) s->gait.wave = 20; s->yaw = yaw_towards(sims[s->talk_to].x - s->x, sims[s->talk_to].z - s->z); break;
+        case ACT_CARE: {   // A child can leave for school while being helped.
+            int i = s->talk_to;
+            if (i < 0 || i >= nsims || i == me || sims[i].away || sims[i].lvl != s->lvl) {
+                end_action(s); return;
+            }
+            if (!(s->act_t & 31)) s->gait.wave = 20;
+            s->yaw = yaw_towards(sims[i].x - s->x, sims[i].z - s->z);
+            break;
+        }
         case ACT_SWIM: {   // floating about on the water, turning lazily
             int t = s->act_t;
             s->need[N_FUN] += GAIN_FUN; s->need[N_CLEAN] += 120; s->need[N_COMFY] += 20; if (!(t & 7)) s->skill_body++;
@@ -837,7 +864,7 @@ static void run_action(Sim *s) {
     need_gains(s, snap);   // (TRAITS: E_GAIN_*, E_ACT_*)
     for (int i = 0; i < NEED_N; i++) s->need[i] = CLAMP(s->need[i], 0, 100 << 10);
     if (s->act_t > 0) s->act_t--;
-    if (s->act_t <= 0) end_action(s);
+    if (s->act_t <= 0) finish_action(s);
 }
 
 // ---- the lowest need and where to fix it ----
@@ -847,12 +874,12 @@ static char need_item(int n) {
 static int nearest_item(const Sim *s, char ch, int *ox, int *oy) {
     int bx = -1, by = -1, bd = 1 << 30, sx = sim_tile_x(s), sy = sim_tile_y(s);
     for (int y = 0; y < MH; y++) for (int x = 0; x < MW; x++) {
-        char c = lifeMap[y][x];
+        char c = s->lvl ? world_at_l(s->lvl, x, y) : lifeMap[y][x];
         int ok = (c == ch) || (ch == 'C' && (c == 'U' || c == 'h' || c == '%')) || (ch == 'v' && (c == 'R' || c == 'A' || c == 'b' || c == 'q' || c == 's'))
               || (ch == 'F' && c == 's') || (ch == 'T' && c == '&') || (ch == 'S' && (c == 'z' || c == CH_BED4 || c == CH_BEDF || c == CH_BEDT || c == CH_BEDL)) || (ch == CH_CRIB && (c == CH_BASS || c == CH_CRAD)) || (ch == 'H' && c == '0');
         if (!ok) continue;
         // taken by someone else?
-        int busy = 0; for (int i = 0; i < nsims; i++) if (&sims[i] != s && sims[i].action != ACT_NONE && sims[i].act_x == x && sims[i].act_y == y) busy = 1;
+        int busy = 0; for (int i = 0; i < nsims; i++) if (&sims[i] != s && sims[i].lvl == s->lvl && sims[i].action != ACT_NONE && sims[i].act_x == x && sims[i].act_y == y) busy = 1;
         if (busy) continue;
         int d = (x - sx) * (x - sx) + (y - sy) * (y - sy);
         if (d < bd) { bd = d; bx = x; by = y; }
@@ -920,7 +947,8 @@ static void ai_think(Sim *s) {
     if ((sim_hold >> me) & 1) return;   // (told to stay put: they wait where they are)
     if (s->bore.stage >= AG_TEEN && (s->need[N_FOOD] >> 10) > 15 && (s->need[N_WC] >> 10) > 15) {   // a baby crying, nobody seeing to it: go
         for (int i = 0; i < nsims; i++) {
-            const Sim *b = &sims[i]; int k = baby_need(b); if (!k) continue;
+            const Sim *b = &sims[i]; if (b->lvl != s->lvl) continue;
+            int k = baby_need(b); if (!k) continue;
             int taken = 0; for (int j = 0; j < nsims; j++) if (j != me && sims[j].talk_to == i && (sims[j].errand || sims[j].action == ACT_CARE)) taken = 1;
             if (taken) continue;
             int ax, ay; if (approach_tile(s, sim_tile_x(b), sim_tile_y(b), &ax, &ay) && start_walk(s, ax, ay, 1)) { s->action = ACT_WALK; s->act_x = -1; s->talk_to = i; s->errand = (u8)k; s->act_t = 9999; return; }
@@ -959,7 +987,7 @@ static void ai_think(Sim *s) {
     // social: find the player or another sim
     if ((s->need[N_SOCIAL] >> 10) < 40 && nsims > 1) {
         int best = -1, bd = 1 << 30;
-        for (int i = 0; i < nsims; i++) { if (i == me || sims[i].action != ACT_NONE) continue; int d = ABS(sims[i].x - s->x) + ABS(sims[i].z - s->z); if (d < bd) { bd = d; best = i; } }
+        for (int i = 0; i < nsims; i++) { if (i == me || sims[i].away || sims[i].lvl != s->lvl || sims[i].action != ACT_NONE) continue; int d = ABS(sims[i].x - s->x) + ABS(sims[i].z - s->z); if (d < bd) { bd = d; best = i; } }
         if (best >= 0 && bd < TILE * 10) {
             int tx = sim_tile_x(&sims[best]), ty = sim_tile_y(&sims[best]);
             int ax, ay; if (approach_tile(s, tx, ty, &ax, &ay) && start_walk(s, ax, ay, 0)) { s->talk_to = best; s->action = ACT_WALK; s->act_x = tx; s->act_y = ty; s->act_t = 9999; return; }
@@ -982,31 +1010,31 @@ static void ai_think(Sim *s) {
 }
 
 static void arrive(Sim *s) {   // an AI sim reached the end of its path
-    s->action = ACT_NONE;
-    if (s->errand) {   // what it came over to do
-        int k = s->errand; s->errand = 0;
-        if (k == 9) { if (s->act_x >= 0) { begin_action(s, ACT_READ, s->act_x, s->act_y); s->act_var = 3; s->act_t = 240; } return; }   // homework
-        int bi = s->talk_to;
-        if (bi >= 0 && bi < nsims && ABS(sims[bi].x - s->x) < TILE * 2 && ABS(sims[bi].z - s->z) < TILE * 2) { care_start(s, bi, k); return; }
-        s->talk_to = -1; return;
-    }
-    if (s->talk_to >= 0) {
-        Sim *o = &sims[s->talk_to];
-        if (o->action == ACT_NONE && ABS(o->x - s->x) < TILE * 2 && ABS(o->z - s->z) < TILE * 2) {
-            int me = (int)(s - sims);
-            begin_action(s, ACT_TALK, sim_tile_x(o), sim_tile_y(o));
-            begin_action(o, ACT_TALK, sim_tile_x(s), sim_tile_y(s));
-            o->talk_to = me; s->talk_to = me == o->talk_to ? s->talk_to : s->talk_to;
-            o->path_n = 0;
-            audio_voice(VOICE_AGREE);
-            return;
-        }
-        s->talk_to = -1;
+    /* follow_path also stops after a failed route. Only hand the walk over
+     * to an interaction if the original target is still here and usable. */
+    int k = s->errand, who = s->talk_to;
+    release_action(s);
+    s->spd = 0; s->pause_t = 0;
+    if (who >= 0) {
+        if (who >= nsims || &sims[who] == s) return;
+        Sim *o = &sims[who];
+        if (o->away || o->lvl != s->lvl || ABS(o->x - s->x) >= TILE * 2 || ABS(o->z - s->z) >= TILE * 2) return;
+        if (k) { if (o->bore.stage == AG_BABY) care_start(s, who, k); return; }
+        if (o->action != ACT_NONE) return;
+        begin_action(s, ACT_TALK, sim_tile_x(o), sim_tile_y(o));
+        begin_action(o, ACT_TALK, sim_tile_x(s), sim_tile_y(s));
+        s->talk_to = who; o->talk_to = (int)(s - sims);
+        audio_voice(VOICE_AGREE);
         return;
     }
-    s->spd = 0; s->pause_t = 0;
-    if (s->act_x >= 0 && ABS(s->x - (s->act_x * TILE + TILE / 2)) < TILE * 2 && ABS(s->z + (s->act_y * TILE + TILE / 2)) < TILE * 2) {   // only if it really got there
+    if (s->act_x >= 0 && ABS(s->x - (s->act_x * TILE + TILE / 2)) < TILE * 2 && ABS(s->z + (s->act_y * TILE + TILE / 2)) < TILE * 2 && !target_taken(s)) {
         char c = world_at(s->act_x, s->act_y); int act = action_for(c);
+        if (k) {
+            if (k == 9 && (c == 'd' || c == 'b') && !s->homework) {
+                begin_action(s, ACT_READ, s->act_x, s->act_y); s->act_var = 3; s->act_t = 240;
+            }
+            return;
+        }
         if (act != ACT_NONE) begin_action(s, act, s->act_x, s->act_y);
     }
 }
@@ -1067,8 +1095,8 @@ static void tick_needs(Sim *s) {
 
 // ================================================================== CASTAWAY ISLAND: gathering, the secrets, the raft (island.h)
 static void gather_done(Sim *s) {
-    char t[32], *cell = &lifeMap[s->act_y][s->act_x];
     if (s->act_x < 0 || s->act_y < 0 || s->act_x >= MW || s->act_y >= MH) return;
+    char t[32], *cell = &lifeMap[s->act_y][s->act_x];
     switch (s->act_var) {
         case G_WOOD: isl_wood++; sim_say(s, "+1 WOOD"); break;
         case G_STONE: isl_stone++; sim_say(s, "+1 STONE"); break;
@@ -1408,13 +1436,13 @@ int sim_cell(int what) {   // 0 a chat with a friend, 1 a pizza ($40), 2 adopt (
     Sim *s = &sims[player];
     if (s->bore.stage == AG_BABY) return 0;
     if (what == 2) { if (s->bore.stage != AG_ADULT && s->bore.stage != AG_ELDER) { sim_note("ONLY A GROWN-UP CAN ADOPT"); return 0; } adopt(s); return 1; }
+    if (what == 1 && cash < 40) { sim_note("PIZZA IS $40"); audio_voice(VOICE_NAH); return 0; }
     if (s->action != ACT_NONE && s->action != ACT_WALK) end_action(s);
-    if (what == 1) { if (cash < 40) { sim_note("PIZZA IS $40"); audio_voice(VOICE_NAH); return 0; } cash -= 40; sim_note("PIZZA: $40. IT IS ON ITS WAY"); }
+    if (what == 1) { cash -= 40; sim_note("PIZZA: $40. IT IS ON ITS WAY"); }
     if (what == 4) {   // a photo: no standing about, a smile and a click
         static const char *const pic[4] = { "SNAP! A SELFIE FOR THE ALBUM", "SNAP! THAT ONE IS A KEEPER", "SNAP! EYES SHUT. AGAIN?", "SNAP! LOOKING GOOD" };
         sim_note(pic[(clock_min + day_count) & 3]); s->need[N_FUN] = MIN(s->need[N_FUN] + (8 << 10), 100 << 10); s->gait.wave = 2; audio_voice(VOICE_YAHOO); return 1;
     }
-    s->path_n = 0; s->action = ACT_NONE;
     begin_action(s, ACT_PHONE, sim_tile_x(s), sim_tile_y(s)); s->act_var = (u8)what;
     if (!what) sim_note("CALLING A FRIEND");
     if (what == 3) { static const char *const tx[4] = { "TEXTING A FRIEND: \"SUP?\"", "TEXTING A FRIEND: \"MISS YOU!\"", "TEXTING A FRIEND: \"LOL\"", "TEXTING A FRIEND: \"COFFEE?\"" };
@@ -1424,7 +1452,7 @@ int sim_cell(int what) {   // 0 a chat with a friend, 1 a pizza ($40), 2 adopt (
 }
 int sim_play_as(int i) {   // play as that one of the family (not a baby, not away). 1: done
     if (i == player || i < 0 || i >= nsims || sims[i].bore.stage == AG_BABY || sims[i].away) return 0;
-    sims[player].ai = 1; player = i; sims[player].ai = 0; sims[player].path_n = 0;
+    take_control(i);
     return 1;
 }
 static int school_age(const Sim *k) { return k->bore.stage == AG_CHILD || k->bore.stage == AG_TEEN; }
@@ -1435,7 +1463,7 @@ static void school_go(void) {   // 8 AM, MONDAY TO FRIDAY: the kids and the teen
         if (i == player) {
             int n = -1; for (int j = 0; j < nsims; j++) if (j != i && playable(j) && !school_age(&sims[j])) { n = j; break; }
             if (n < 0) { k->grade = (u8)MAX(0, k->grade - 12); sim_note("SKIPPED SCHOOL TODAY"); continue; }
-            sims[player].ai = 1; player = n; sims[player].ai = 0; sims[player].path_n = 0;
+            take_control(n);
         }
         if (k->action != ACT_NONE) end_action(k);
         k->path_n = 0; k->away = 1; k->homework = 0; k->errand = 0; k->talk_to = -1; went++;
@@ -1514,7 +1542,7 @@ static void clock_tick(void) {
         if (rt_on) { rt_follow(now);
             if (sims[player].action == ACT_WORK && is_work()) {   // at work: the shift's work done in a blink (a minute a step), paid when the shift ends
                 const Career *cr = &careers[job_car]; if (wcap < 0) wcap = MIN((cr->to - cr->from) * 60, job_worked + cr->to * 60 - clock_min);
-                if (job_worked < wcap) job_worked++; else { end_action(&sims[player]); sim_note("SHIFT DONE. PAID WHEN IT ENDS"); }
+                if (job_worked < wcap) job_worked++; else { finish_action(&sims[player]); sim_note("SHIFT DONE. PAID WHEN IT ENDS"); }
             } else wcap = -1;
             return; } }
     int spm = STEPS_MIN * sim_day_pct / 100;   // (OPTIONS > GAME > DAY LENGTH)
@@ -1837,11 +1865,10 @@ void sim_player_move(int dx, int dz, int run) {
     if (s->plant == 1) return;                                           // (a stalk stays put)
     world_lvl = s->lvl;
     if (s->action != ACT_NONE && s->action != ACT_WALK) {
-        if (!dx && !dz) return;                                              // standing still: whatever it is doing goes on
-        if (s->action == ACT_WORK || s->action == ACT_SLEEP) return;         // (asleep, at work: the stick does not get you up; X or O does)
+        if ((!dx && !dz) || s->action == ACT_WORK || s->action == ACT_SLEEP) { world_lvl = 0; return; }
         end_action(s);                                                       // walking off: it stops
     }
-    s->path_n = 0; s->action = ACT_NONE;
+    if (s->action == ACT_WALK) release_action(s);
 #ifdef AUTO_VEH
     { static int n_, ty_; n_++; if (veh_on && n_ > 90) { veh_dismount(s, 0); ty_ = (ty_ + 1) % VEH_N; n_ = 0; }
       if (!veh_on && world_zone == ZONE_CITY && n_ % 10 == 0) { veh_own = 63; for (int t = 0; t < VEH_N; t++) veh_fuel[t] = VT[t].tank * 4; veh_mount(s, ty_); } }   // (test builds: a new vehicle every so often)
@@ -1875,7 +1902,7 @@ void sim_player_tank(int fwd, int turn, int run) {   // first person: left and r
         if (s->action == ACT_WORK || s->action == ACT_SLEEP) { world_lvl = 0; return; }
         end_action(s);
     }
-    s->path_n = 0; s->action = ACT_NONE;
+    if (s->action == ACT_WALK) release_action(s);
     if (veh_on) { int w = (s->yaw + turn * 7) & 4095; if (fwd < 0) { veh_back = 1; veh_drive(s, (isin(s->yaw) * -fwd) >> 12, -((icos(s->yaw) * -fwd) >> 12)); veh_back = 0; if(veh_on){int a=(s->yaw+turn/2)&4095;if(veh_footprint_free(veh_on-1,s->x,s->z,a))s->yaw=a;} return; } veh_drive(s, fwd > 0 ? (isin(w) * fwd) >> 12 : turn ? (isin(w) * 900) >> 12 : 0, fwd > 0 ? -((icos(w) * fwd) >> 12) : turn ? -((icos(w) * 900) >> 12) : 0); return; }   // (first person: up drives, left and right steer)
     if (on_board) { int w = (s->yaw + turn * 6) & 4095; skate_step(s, fwd > 0 ? (isin(w) * fwd) >> 12 : turn ? (isin(w) * 1200) >> 12 : 0, fwd > 0 ? -((icos(w) * fwd) >> 12) : turn ? -((icos(w) * 1200) >> 12) : 0); world_lvl = 0; return; }   // (first person on a board: up pushes, left and right carve)
     s->yaw = (s->yaw + turn) & 4095;
@@ -2725,11 +2752,22 @@ void sim_shift(int dtx, int dty) {
     for (int i = 0; i < nsims; i++) {
         Sim *s = &sims[i];
         s->x -= dtx * TILE; s->z += dty * TILE;
-        if (s->act_x >= 0) { s->act_x -= dtx; s->act_y -= dty; }
         int bad = 0;
-        for (int k = 0; k < s->path_n; k++) { int x = s->path_x[k] - dtx, y = s->path_y[k] - dty; if (x < 0 || y < 0 || x >= MW || y >= MH) bad = 1; s->path_x[k] = (u8)x; s->path_y[k] = (u8)y; }
-        { int x = s->dest_x - dtx, y = s->dest_y - dty; if (x < 0 || y < 0 || x >= MW || y >= MH) bad = 1; s->dest_x = (u8)CLAMP(x, 0, MW - 1); s->dest_y = (u8)CLAMP(y, 0, MH - 1); }
-        if (s->act_x >= MW || s->act_y >= MH || (s->act_x < 0 && s->act_x != -1) || s->act_y < 0) bad = 1;
+        if (s->act_x >= 0) {   // distinguish an item leaving the map from the -1 stroll sentinel
+            s->act_x -= dtx; s->act_y -= dty;
+            if ((unsigned)s->act_x >= MW || (unsigned)s->act_y >= MH) bad = 1;
+        }
+        // Only walkers need the remaining route. Timed actions can have stale destinations.
+        if (s->action == ACT_WALK) {
+            for (int k = s->path_i; k < s->path_n; k++) {
+                int x = s->path_x[k] - dtx, y = s->path_y[k] - dty;
+                if ((unsigned)x >= MW || (unsigned)y >= MH) { bad = 1; break; }
+                s->path_x[k] = (u8)x; s->path_y[k] = (u8)y;
+            }
+            int x = s->dest_x - dtx, y = s->dest_y - dty;
+            if ((unsigned)x >= MW || (unsigned)y >= MH) bad = 1;
+            else { s->dest_x = (u8)x; s->dest_y = (u8)y; }
+        }
         int out = s->x < TILE || -s->z < TILE || s->x >= (MW - 1) * TILE || -s->z >= (MH - 1) * TILE;
         if (bad || out) { if (s->action != ACT_NONE) end_action(s); s->path_n = 0; s->path_i = 0; s->act_x = -1; s->action = ACT_NONE; }
         if (out && i != player) { s->x = px + 80 * (i % 3) - 80; s->z = pz - 80 * (i / 3); s->lvl = 0; }

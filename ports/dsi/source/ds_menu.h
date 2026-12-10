@@ -29,6 +29,10 @@ static const DsMenuRow DS_MENU_ROWS[4][5] = {
      {"How to play", "Read the controls and everyday tips.", DM_HELP},
      {"Save and title", "Leave only after a successful save.", DM_TITLE}}
 };
+enum { DS_HELP_PAGES = 5 };
+static inline int ds_help_page(int page, int step) {
+    return (page + DS_HELP_PAGES + step) % DS_HELP_PAGES;
+}
 enum { DS_ROW_X=8, DS_ROW_W=240, DS_ROW_Y=38, DS_ROW_H=24,
        DS_BACK_X=184, DS_BACK_Y=168, DS_BACK_W=64, DS_BACK_H=24 };
 static int ds_row_hit(int x, int y, int first_y, int count) {

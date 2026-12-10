@@ -246,7 +246,7 @@ static void text(int x,int y,int f,u16 c,const char *s){(void)x;(void)y;(void)f;
         if name=='fit_font':
             font_unit += next(line for line in src.splitlines() if line.startswith('static const u8 FS_SMALLER')) + '\n'
         font_unit += function(name) + '\n'
-    start=src.index('static const char *const HELP_TEXT[3][4]')
+    start=src.index('static const char *const HELP_TEXT[DS_HELP_PAGES][4]')
     end=src.index('static void help_draw',start)
     font_unit += src[start:end]
     font_unit += r"""
@@ -267,7 +267,8 @@ int main(void){
  CHECK(ds_row_hit(7,50,DS_ROW_Y,5)==-1,"outside list cannot activate row");
  CHECK(ds_row_hit(248,50,DS_ROW_Y,5)==-1,"right edge cannot activate row");
  CHECK(ds_menu_action(-1,0)==-1&&ds_menu_action(4,0)==-1&&ds_menu_action(0,4)==-1,"invalid tab/row rejected");
- for(int pg=0;pg<3;pg++)for(int i=0;i<4;i++){
+ CHECK(ds_help_page(0,-1)==DS_HELP_PAGES-1&&ds_help_page(DS_HELP_PAGES-1,1)==0,"Help wraps from either end");
+ for(int pg=0;pg<DS_HELP_PAGES;pg++)for(int i=0;i<4;i++){
   const char *s=HELP_TEXT[pg][i];int chars=0;for(const char*p=s;*p;p++)if(*p!=' ')chars++;
   ink_chars=lines=0;ui_wrap(12,29+i*33,232,10,3,FS_BODY,0,s);
   CHECK(ink_chars==chars&&lines<=3,"entire help paragraph fits three real-font lines");

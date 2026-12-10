@@ -72,7 +72,7 @@ typedef struct { int on,x,y,stage,id,visible; } Cit;
 typedef struct { int job,lvl,shifts; } Life;
 static Sim sims[6]; static Obj objs[400]; static Cit cits[NCIT]; static Life life[6];
 static struct {int x,y,hun;} dog;
-static int mode,opt_on,menu_open,menu_sel,menu_tab,popup,popup_i,popup_n,action_sel,household_sel,help_page,jobui,juke,juke_pg,travel_ui,craft_ui,farm_ui,farm_tab,mg_ui,on_board;
+static int mode,opt_on,menu_open,menu_sel,menu_tab,popup,popup_i,popup_n,action_sel,household_sel,help_page,jobui,juke,travel_ui,craft_ui,farm_ui,farm_tab,mg_ui,on_board;
 static int travel_sel,craft_sel,cur_sim,ctl,nsim,info_pg,contact_sel,life_ver,ui_ver,nobj,LV,slv[6],uflr[UPN][GN][GN];
 static int live_yaw,yaw_t,live_pitch,live_dist,cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int speed,o_spd,mark_x,mark_y,mark_t,soc_page,dog_have,nb_ok,zone,home_bx,home_by,lot_bx,lot_by,funds,minutes;
@@ -125,8 +125,10 @@ static void z_room(int x,int y,int x1,int y1,int floor,int wall){(void)x;(void)y
 static void job_keys(int held,int down){(void)held;(void)down;}
 static void job_touch(int x,int y){(void)x;(void)y;}
 static void juke_touch(int x,int y){(void)x;(void)y;}
-static void juke_archive_toggle(void){}
-static void juke_skip(void){}
+static void juke_keys(int h,int k){(void)h;(void)k;}
+static void pet_open(void){}
+static void pet_touch(int x,int y){(void)x;(void)y;}
+static void pet_choose(int k){(void)k;}
 static void household_choose(void){}
 static void household_touch(int x,int y){(void)x;(void)y;}
 static void help_touch(int x,int y){(void)x;(void)y;}

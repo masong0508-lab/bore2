@@ -4,7 +4,13 @@
 
 Choose **New life** for the starter household, or **Create a Bore** to use the character creator. Choose a home on the neighborhood map, then press **A** or tap the selected lot to enter it. **Continue** loads an existing save directly into its saved location.
 
+The top screen previews the saved resident, household funds, day and time. If you back out of the creator or first home selection, Continue still shows the previous life. If you saved mid-walk, tap a new destination after loading to resume walking.
+
 The game has one saved life. Starting a replacement life asks first when a save already exists; saving that new life replaces the previous one. Keep a backup of the cartridge or emulator save if you want to retain both.
+
+## Name your resident
+
+In **Create a Bore → Basics**, press **X** or tap a name field. Type by touch or move with the D-pad and press **A**. **X** deletes a character, **Y** changes case and **Select** inserts a space in a surname. Press **Start** for the surname and **Start** again to accept both fields. **B** or **Cancel** discards both edits, even after moving to the surname. Appearance changes still use touch.
 
 ## Everyday controls
 
@@ -22,6 +28,14 @@ Tap the world to walk. Tap a person or an object to open its available interacti
 **People → Household** lets you inspect a resident or choose who to play as. Babies can be inspected, but cannot be directly controlled. The small household portraits remain available in the world view. The other People entries open their named information page directly.
 
 Use **Cam** for camera touch controls. L/R turns the live view, X/Y zooms, and Select changes follow/free camera. An open menu owns these buttons; they do not also move the camera.
+
+## Work, music and pet care
+
+**Activities → Career** shows six jobs, starting titles and what a good shift pays this resident. Teens and older can start one shift each weekday between 6 am and 3:59 pm. Check the pay preview before choosing **Go to work**. Low mood can halve the pay. A shift takes six game hours with Real time off. **Quit job** asks again, with **Keep this job** selected first.
+
+**Activities → Jukebox** also opens when your resident reaches a jukebox. Move with Up/Down and press **A** to play. **L/R** browses five songs at a time while the current song continues. **Left/Right** skips tracks. **Select** switches between Classics and the archive. **X** restores automatic or area music for the current list. Tap a song or use the controls along the bottom for touch play.
+
+**Home → Furnish → Garden** sells a puppy for a base price of $150. Once you adopt Rex, open **People → Household** and press **Y**, tap Rex in the world or use a dog bowl. The bowl opens the care screen with **Feed Rex** selected. Choose the action to pay $5. A full dog costs nothing. The game only offers the feeding goal when Rex can eat and the household has $5. **Pet Rex** raises Fun and Social. **Play fetch** uses eight Energy. His food follows **Needs speed**, including Off, and survives travel and saving.
 
 ## Housemates look after basic needs
 

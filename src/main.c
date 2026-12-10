@@ -1026,7 +1026,7 @@ static void life_update(int steps) {
         static int quiet, alone; int touched = (u16)~btn != 0 || (analog && (ABS(ls_x) > 20 || ABS(ls_y) > 20 || ABS(rs_x) > 20 || ABS(rs_y) > 20));
         int wait = alone_opt == 2 ? 600 : 1500;
         if (touched || !alone_opt || on_board || s->bore.stage == AG_BABY) {
-            if (alone) { alone = 0; s->ai = 0; if (s->action == ACT_WALK) { s->action = ACT_NONE; s->path_n = 0; } }
+            if (alone) { alone = 0; s->ai = 0; if (s->action == ACT_WALK) sim_player_cancel_sim(s); }
             quiet = 0;
         } else if ((quiet += steps) >= wait && !alone) { alone = 1; s->ai = 1; sim_note("ON ITS OWN NOW: ANY BUTTON TAKES OVER"); }
         if (alone) { s->ai = 1; goto moved_alone; }

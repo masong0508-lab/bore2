@@ -67,6 +67,9 @@ static struct{int lot,terrain;}nb[3][3];
 static u8 flr[GN][GN],hwl[GN+1][GN],vwl[GN][GN+1],uflr[UPN][GN][GN],uhwl[UPN][GN+1][GN],uvwl[UPN][GN][GN+1];
 static u16 occ[UPN+1][GN][GN];static int occ_ok,ui_ver,bm_gen=8,bm_edit_stamp,door_cx=6,ds_oob;
 static u32 occ_sum,occ_epoch,lot_seed=1;
+static int live_modal_open(void);
+static int action_sel,dog_have;
+static void pet_open(void){}
 static int speed=1,mode=M_LIVE,menu_open,popup,jobui,juke,travel_ui,craft_ui,farm_ui,mg_ui;
 static int isl_food,care_attempts,path_searches,max_care_attempts,max_path_searches;
 static char message[128];static void say(const char*s){snprintf(message,sizeof message,"%s",s);}

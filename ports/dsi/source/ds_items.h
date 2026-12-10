@@ -4,6 +4,7 @@
 #define NTAB 10
 #define NHID 255   // (the tab of the things never sold)
 #define ID_STAIRS 189
+#define ID_DOG_BOWL 50
 typedef struct { u8 a0, b0, a1, b1, z0, z1; u16 side, top; } IBx;
 typedef struct { const char *name; u16 price; u8 h; u16 col; u8 kind, tab, fw, fl, mask, nbox; u16 box0; const char *lab; u8 need, amt, dur; } Item;
 static const char *const TABN[NTAB] = { "Seats, Beds", "Tables, Storage", "Kitchen, Bath", "Fun and Tech", "Decor, Plants", "Garden, Outdoor", "Skate", "Boreagotchi", "Party", "Special" };
