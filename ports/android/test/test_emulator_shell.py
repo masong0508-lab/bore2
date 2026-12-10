@@ -49,16 +49,17 @@ class Shell(unittest.TestCase):
         self.inputs.append(args)
         return b"\x89PNG\r\n\x1a\n" if args[1] == "screencap" else b""
 
-    def test_play_now_screenshots_before_press_and_does_not_double_tap(self):
-        title = [button("Play now", 1), button("Live")]
+    def test_creation_screenshots_before_press_and_does_not_double_tap(self):
+        title = [button("Create a Bore", 1), button("Live")]
+        self.game.finish_first_life = lambda: None
         self.screens = [title, title, tray("Live", button("Find places"))]
-        self.assertEqual(self.game.enter_game(shot="title", expected="Play now"), "Play now")
+        self.assertEqual(self.game.enter_game(shot="title", expected="Create a Bore"), "Create a Bore")
         self.assertEqual(self.inputs, [("exec-out", "screencap", "-p"), ("shell", "input", "tap", "140", "30")])
-        self.assertIn("Play now", (self.out / "title.xml").read_text())
+        self.assertIn("Create a Bore", (self.out / "title.xml").read_text())
         self.assertTrue((self.out / "title.png").is_file())
 
     def test_continue_restores_interiors_and_takes_priority(self):
-        self.screens = [[button("Play now"), button("Continue", 2)], [button("Exit home")]]
+        self.screens = [[button("Create a Bore"), button("Continue", 2)], [button("Exit home")]]
         self.assertEqual(self.game.enter_game(expected="Continue"), "Continue")
         self.assertEqual(self.inputs, [("shell", "input", "tap", "240", "30")])
         self.screens = [[button("Continue", 2)], [button("Downstairs")]]
@@ -68,11 +69,11 @@ class Shell(unittest.TestCase):
         self.assertEqual(len(self.inputs), 2)
 
     def test_no_start_without_the_correct_public_control(self):
-        self.screens = [[button("Continue", package="other"), button("Play now", enabled="false"),
+        self.screens = [[button("Continue", package="other"), button("Create a Bore", enabled="false"),
                          button("Continue", bounds="[0,0][0,0]"), button("Live")]]
         with self.assertRaisesRegex(AssertionError, "Could not enter"):
             self.game.enter_game()
-        self.screens = [[button("Play now")]]
+        self.screens = [[button("Create a Bore")]]
         with self.assertRaisesRegex(AssertionError, "Unexpected start action"):
             self.game.enter_game(expected="Continue")
         with self.assertRaisesRegex(AssertionError, "warm resume"):

@@ -52,12 +52,26 @@ public final class LifeBackupTest {
     public static void main(String[] args) throws IOException {
         portableFilePreservesAllWorldKeys();
         familyDogRoundTrip();
+        ownedHomeRoundTrip();
         legacyWorldAndBoundariesRoundTrip();
         rejectsIncompleteOrInvalidSnapshots();
         rejectsMalformedFilesEvenWithValidChecksums();
         rejectsImpossibleVenueInteriors();
         stopsReadingAtFileLimit();
         System.out.println("LifeBackupTest passed");
+    }
+
+    private static void ownedHomeRoundTrip() throws IOException {
+        Map<String, Object> owned = new HashMap<>(LIFE);
+        owned.put("rentDebt", 0);
+        owned.put(LifeBackup.HOME_OWNERSHIP, true);
+        byte[] bytes = LifeBackup.encode(owned);
+        check(ByteBuffer.wrap(bytes).getInt(8) == 3 && LifeBackup.decode(bytes).equals(owned),
+                "an owned home must survive export with no synthetic dog");
+        owned.put(FamilyDog.KEY, FamilyDog.adoptable(4).save((Integer)owned.get("seed")));
+        check(LifeBackup.decode(LifeBackup.encode(owned)).equals(owned), "ownership and pet can coexist");
+        check(Arrays.asList(LifeBackup.restoreKeys()).contains(LifeBackup.HOME_OWNERSHIP)
+                && !LifeBackup.decode(V1_FILE).containsKey(LifeBackup.HOME_OWNERSHIP), "legacy leases stay leases");
     }
 
     private static void portableFilePreservesAllWorldKeys() throws IOException {
@@ -155,7 +169,7 @@ public final class LifeBackupTest {
         byte[] version = V1_FILE.clone();
         version[11] = 2;
         rejectBytes(rechecksum(version), "v2 without a dog");
-        version[11] = 3;
+        version[11] = 4;
         rejectBytes(rechecksum(version), "unsupported version");
         byte[] bool = V1_FILE.clone();
         bool[204] = 2;

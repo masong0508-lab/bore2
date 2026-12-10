@@ -24,7 +24,7 @@ mem() {
     echo "${addrs[*]}"
 }
 M="$(mem sk_controls_result 12),$(mem sk_controls_speed 8),$(mem sk_controls_done 1)"
-LIVE='100-103:1:-1,-1;200-203:1:-1,-1'
+LIVE='100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1'
 DBGMEM="$M" "$RUN" "$D/bore.nds" 1000 "$D/controls.ppm" "$LIVE" >"$D/controls.log" 2>&1
 python3 - "$D" <<'PY'
 from pathlib import Path

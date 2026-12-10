@@ -12,7 +12,7 @@ mkdir -p "$D"
 D=$(cd "$D" && pwd)
 test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 rm -f "$D"/current*.ppm "$D"/legacy*.ppm "$D"/roof_stair_results.json
-LIVE='100-103:1:-1,-1;200-203:1:-1,-1'
+LIVE='100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1'
 ROUTE="$LIVE;400-403:100:-1,-1;520-523:100:-1,-1"
 # Capture settled views on the runner's 30-frame telemetry cadence, so
 # each image has an exact matching camera-state sample. Mid-turn camera

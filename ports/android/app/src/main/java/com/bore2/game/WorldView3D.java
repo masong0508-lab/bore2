@@ -186,6 +186,9 @@ final class WorldView3D extends GLSurfaceView {
     void resetCamera(){
         queueEvent(()->{scene.yaw=42;scene.pitch=49;scene.distance=48;});requestRender();
     }
+    void openStreetView(){
+        queueEvent(()->{scene.yaw=42;scene.pitch=36;scene.distance=36;});requestRender();
+    }
     @Override public boolean onTouchEvent(MotionEvent event){
         if(!available())return false;
         scale.onTouchEvent(event);

@@ -17,7 +17,8 @@ import java.util.zip.CRC32;
 /** The portable world snapshot, independent of Android's preferences storage. */
 final class LifeBackup {
     private static final long MAGIC = 0x424f5245324c4946L; // BORE2LIF
-    private static final int ORIGINAL = 1, WITH_DOG = 2;
+    private static final int ORIGINAL = 1, WITH_DOG = 2, OWNED_HOME = 3;
+    static final String HOME_OWNERSHIP = "ownsHome";
     private static final int MAX_BYTES = 32768;
     private static final int CHECKSUM_BYTES = 4;
     private static final int BLOCK_TILES = 18;
@@ -102,10 +103,11 @@ final class LifeBackup {
         return KEYS.clone();
     }
 
-    // Restoring a v1 file into a life with a pet must remove that optional key.
+    // Restoring an older backup clears optional fields absent from that file.
     static String[] restoreKeys() {
-        String[] keys = java.util.Arrays.copyOf(KEYS, KEYS.length + 1);
+        String[] keys = java.util.Arrays.copyOf(KEYS, KEYS.length + 2);
         keys[KEYS.length] = FamilyDog.KEY;
+        keys[KEYS.length + 1] = HOME_OWNERSHIP;
         return keys;
     }
 
@@ -123,12 +125,14 @@ final class LifeBackup {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream output = new DataOutputStream(bytes);
         output.writeLong(MAGIC);
-        int version = values.containsKey(FamilyDog.KEY) ? WITH_DOG : ORIGINAL;
+        int version = Boolean.TRUE.equals(values.get(HOME_OWNERSHIP)) ? OWNED_HOME :
+                values.containsKey(FamilyDog.KEY) ? WITH_DOG : ORIGINAL;
         output.writeInt(version);
         for (IntField field : INTS) output.writeInt((Integer) values.get(field.key));
         for (String key : BOOLEANS) output.writeBoolean((Boolean) values.get(key));
-        for (TextField field : version == WITH_DOG ? DOG_STRINGS : STRINGS) {
+        for (TextField field : version == ORIGINAL ? STRINGS : DOG_STRINGS) {
             String text = (String) values.get(field.key);
+            if (text == null && version == OWNED_HOME && field.key.equals(FamilyDog.KEY)) text = "";
             ByteBuffer utf8 = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
             byte[] value = new byte[utf8.remaining()];
             utf8.get(value);
@@ -152,7 +156,7 @@ final class LifeBackup {
         DataInputStream input = new DataInputStream(new ByteArrayInputStream(bytes, 0, payloadSize));
         if (input.readLong() != MAGIC) throw new IOException("Invalid life backup signature");
         int version = input.readInt();
-        if (version != ORIGINAL && version != WITH_DOG) throw new IOException("Unsupported life backup version");
+        if (version != ORIGINAL && version != WITH_DOG && version != OWNED_HOME) throw new IOException("Unsupported life backup version");
         Map<String, Object> values = new LinkedHashMap<>();
         for (IntField field : INTS) values.put(field.key, input.readInt());
         for (String key : BOOLEANS) {
@@ -160,13 +164,17 @@ final class LifeBackup {
             if (value > 1) throw invalid(key);
             values.put(key, value == 1);
         }
-        for (TextField field : version == WITH_DOG ? DOG_STRINGS : STRINGS) {
+        for (TextField field : version == ORIGINAL ? STRINGS : DOG_STRINGS) {
             int size = input.readUnsignedShort();
             // A UTF-16 code unit needs at most three bytes in well-formed UTF-8.
             if (size > field.maxLength * 3 || size > input.available()) throw invalid(field.key);
             byte[] value = new byte[size];
             input.readFully(value);
             values.put(field.key, StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(value)).toString());
+        }
+        if (version == OWNED_HOME) {
+            values.put(HOME_OWNERSHIP, true);
+            if ("".equals(values.get(FamilyDog.KEY))) values.remove(FamilyDog.KEY);
         }
         if (input.read() != -1) throw new IOException("Trailing data in life backup");
         validate(values);
@@ -230,6 +238,7 @@ final class LifeBackup {
         if (integer(values, "tileY") / BLOCK_TILES != lifeY) throw invalid("tileY");
         int homeX = integer(values, "homeX"), homeY = integer(values, "homeY");
         if ((homeX == -1) != (homeY == -1)) throw invalid("home coordinates");
+        if (Boolean.TRUE.equals(values.get(HOME_OWNERSHIP)) && (homeX < 0 || integer(values, "rentDebt") != 0)) throw invalid(HOME_OWNERSHIP);
 
         boolean home = (Boolean) values.get("insideHome"), venue = (Boolean) values.get("insideVenue");
         if (home && venue) throw invalid("interior flags");

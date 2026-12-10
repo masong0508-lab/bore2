@@ -205,7 +205,7 @@ static u16 lot_rgb(const BInfo *b) {
     return C15(28, 8, 8);                                            // the places people go
 }
 // ---------- PROPERTY: the lots you own (kept for good, edited freely) and the rest, which are for sale ----------
-// Your first home is free. Any other lot can be bought on the Map (Buy) for a price that depends on what stands there; Buy and Build only work on lots you own.
+// The first home and subsequent properties use the same neighborhood prices.
 // A lot you sell goes back to the market (70 % of its price back, what you built there is gone). The lot you are standing on, and your last lot, cannot be sold.
 #define OWN_MAX 64
 typedef struct { s16 bx, by; } OwnL;
@@ -253,6 +253,7 @@ static void chip(int x, int y, int w, int h, const char *t, int on) {
     rect(x, y, w, h, on ? C15(31, 31, 20) : C15(2, 4, 12)); rect(x + 1, y + 1, w - 2, h - 2, on ? C15(1, 13, 13) : C15(6, 12, 26)); text_box(x, y, w, h, h > 17 ? FS_HEAD : FS_BODY, C15(31, 31, 31), AL_C, t);   // (D65) measured and centred in the chip, whatever it says
 }
 static void map_chip(int px_, int py_) {   // a tap on the strip under the map
+    if (lot_bx < 0) { if (hit(2, 178, 140, 14, px_, py_)) map_enter = 1; return; }
     if (!ne_on) {
         if (hit(229, 178, 25, 14, px_, py_)) ne_on = 1; else if (hit(202, 178, 25, 14, px_, py_)) open_opts();
         else if (hit(56, 178, 38, 14, px_, py_)) map_enter = 1;
@@ -319,11 +320,17 @@ static void pop_build(void) {
     }
 }
 static int pop_at(int bx, int by, int *fam) { for (int i = 0; i < pop_nb; i++) if (popb[i].bx == bx && popb[i].by == by) { if (fam) *fam = popb[i].fam; return popb[i].per; } if (fam) *fam = 0; return 0; }
+static int starter_price(const BInfo *b, int x, int y) {
+    return b->lot >= LOT_HOUSE && b->lot <= LOT_APART && !pop_at(x, y, 0) ? shop_lot(lot_price(b)) : 0;
+}
 static void town_pick(int si) {   // the nearest home inside that settlement (so a new life starts in a town, with a street and neighbours)
     const Settle *st = bm_set(si); sel_x = st->x; sel_y = st->y;
     for (int d = 0; d <= 16; d++) for (int yy = -d; yy <= d; yy++) for (int xx = -d; xx <= d; xx++) { if ((xx < 0 ? -xx : xx) != d && (yy < 0 ? -yy : yy) != d) continue;
         int bx = st->x + xx, by = st->y + yy; if (bx < 0 || by < 0 || bx >= BM_N || by >= BM_N) continue; BInfo b; bm_block(bx, by, &b);
-        if (b.terrain != BT_SEA && b.set != 255 && b.lot >= LOT_HOUSE && b.lot <= LOT_APART) { sel_x = bx; sel_y = by; return; } }
+        if (b.terrain == BT_SEA || b.set != si || b.lot < LOT_HOUSE || b.lot > LOT_APART) continue;
+        if (lot_bx < 0 && funds > 0) { int price = starter_price(&b, bx, by); if (!price || price > funds) continue; }
+        sel_x = bx; sel_y = by; return;
+    }
 }
 static void draw_map(void) {
     const Settle *s = bm_set(cur_set);
@@ -345,7 +352,16 @@ static void draw_map(void) {
     rect(0, 160, 256, 32, C15(3, 3, 5));
     BInfo b; bm_block(sel_x, sel_y, &b);
     char t[48];
-    if (!ne_on) {
+    if (lot_bx < 0) {
+        int price = starter_price(&b, sel_x, sel_y);
+        snprintf(t, sizeof t, "%.14s   Funds $%d", s->name, funds);
+        text_box(4, 160, 248, 15, FS_BODY, C15(31,31,31), AL_L, t);
+        if (price) {
+            snprintf(t, sizeof t, "Buy %s $%d", bm_lot_name(b.lot), price);
+            chip(2, 178, 140, 14, t, price <= funds);
+        } else text_box(4, 178, 140, 14, FS_SMALL, C15(31,31,31), AL_L, "Choose a vacant home");
+        text_box(150, 177, 102, 14, FS_BODY, C15(31,31,31), AL_R, "A Buy   B Back");
+    } else if (!ne_on) {
         int own_ = lot_owned(sel_x, sel_y), price = shop_lot(lot_price(&b)), fm, pp = pop_at(sel_x, sel_y, &fm), home = is_home(sel_x, sel_y), mv = own_ && !home;
         BoreTrail trail;bm_trail_plan(sel_x,sel_y,&b,&trail);
         const char *trailname=bm_trail_label(trail.kind);
@@ -6013,7 +6029,8 @@ static int cas_controls(int held,int down,int tx,int ty) {
     else if(cas_step==CS_BASICS&&!cas_mixo&&(down&KEY_X))cas_kb_begin(1);
     else if(down&KEY_L){if(cas_step)cas_goto(cas_step-1);else if(cas_mixo)cas_mixo=0;}
     else if(down&KEY_R){if(cas_step<CS_DONE)cas_goto(cas_step+1);}
-    else if(down&(KEY_A|KEY_START))cas_next();
+    else if(down&KEY_START){cas_goto(CS_DONE);cas_next();}
+    else if(down&KEY_A)cas_next();
     else return 0;
     return 1;
 }
@@ -6368,10 +6385,8 @@ static void draw_title_preview(void) {
             text_box(16, 128, 224, 16, FS_BODY, TXT, AL_C, "Choose Continue to try loading.");
         } else {
             panel(8, 64, 240, 120, "Start your first life");
-            text_box(16, 91, 224, 16, FS_HEAD, TXT, AL_C, "Play");
-            text_box(16, 107, 224, 14, FS_BODY, TXT, AL_C, "First goal: choose a home.");
-            text_box(16, 135, 224, 16, FS_HEAD, TXT, AL_C, "Create a Bore");
-            text_box(16, 151, 224, 14, FS_BODY, TXT, AL_C, "Name and style your own resident.");
+            text_box(16, 103, 224, 16, FS_HEAD, TXT, AL_C, "Create a Bore");
+            text_box(16, 125, 224, 14, FS_BODY, TXT, AL_C, "Buy your first home in Bore City.");
         }
         return;
     }
@@ -6398,10 +6413,10 @@ static void draw_title(void) {
     backdrop();text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Your life in BORE 2");
     if (title_setup >= 0) {
         text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Create world");
-        static const char *const options[] = {"San Boreas", "New map", "Play", "Create a Bore"};
-        for (int i = 0; i < 4; i++) flow_row(28 + 25*i, options[i], title_row == i);
+        static const char *const options[] = {"San Boreas", "New map", "Create a Bore"};
+        for (int i = 0; i < 3; i++) flow_row(28 + 25*i, options[i], title_row == i);
         text_box(200, 31 + title_generated*25, 36, 17, FS_BODY, TXT, AL_C, "Set");
-        chip(8,162,112,24,"Back",title_row == 4);
+        chip(8,162,112,24,"Back",title_row == 3);
     } else if (title_worlds) {
         text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Worlds");
         for (int i = 0; i < sav_worlds; i++) {
@@ -6424,10 +6439,11 @@ static void draw_title(void) {
         chip(12,112,232,28,"Keep saved life",title_confirm_sel==0);
         chip(12,148,232,28,"Start new life",title_confirm_sel==1);
     }else{
-        static const char *const names[5]={"Continue","Play","Create a Bore","Settings","How to play"};
-        for(int i=0;i<5;i++){flow_row(28+25*i,names[i],slot_sel==i);if(i==0&&sav_have<0)text_fit(150,36,FS_SMALL,90,C15(20,23,27),"No save yet");}
-        chip(8,162,112,24,title_del_armed?"Confirm delete":"Delete save",title_del_armed);
-        chip(136,162,112,24,"Worlds",slot_sel == 5);
+        static const char *const names[]={"Continue","Create a Bore","Settings","How to play"};
+        int first = title_latest < 0;
+        for(int i=first;i<4;i++) flow_row(28+25*(i-first),names[i],slot_sel==i);
+        if (!first) chip(8,162,112,24,title_del_armed?"Confirm delete":"Delete save",title_del_armed);
+        chip(136,162,112,24,"Worlds",slot_sel == 4);
     }
     if(msg_t>0)toast(128,16,msg);
     off_show(scr_sub);
@@ -6442,12 +6458,12 @@ static void new_household(u32 new_seed) {
         bm_gen = BM_GEN_CURRENT; seed = (int)new_seed; town_legacy = 0;
         bm_new(new_seed); pop_build();
     }
-    cur_set = bm_capital(); town_pick(cur_set); map_x0 = map_y0 = -1;
     minutes = 11 * 60 + 40; lsv_n = lsv_next = 0; live_clear_panels();
-    st_days = st_born = st_died = 0; nown = 0; home_bx = home_by = -1; funds = 3500; life_reset(); rt_jump = 1; mg_reset();
+    st_days = st_born = st_died = 0; nown = 0; home_bx = home_by = -1; funds = 6500; life_reset(); rt_jump = 1; mg_reset();
     lot_seed = (u32)minutes * 7919u + 17; memset(sims, 0, sizeof sims); memset(sname, 0, sizeof sname);
     lot_reset(); lot_bx = -1; lot_by = -1; Sim *m = &sims[0]; m->skin = (u8)(minutes % 6); m->hair = (u8)(minutes % NHAIRD); m->hcol = (u8)(minutes % 6); m->shirt = (u8)(minutes % 6); m->beard = BEARDV; m->fc = 0;
     for (int q = 0; q < PMN; q++) m->pm[q] = 50; m->cc[0] = m->cc[1] = m->cc[2] = 0; memset(csx, 0, sizeof csx); trg_begin();
+    cur_set = bm_capital(); town_pick(cur_set); map_x0 = map_y0 = -1;
 }
 static void live_clear_panels(void) {
     menu_open = popup = jobui = juke = travel_ui = craft_ui = farm_ui = mg_ui = 0;
@@ -6465,7 +6481,11 @@ static int map_navigation_back(int down) {
 static void map_visit(void) {
     BInfo b; bm_block(sel_x, sel_y, &b);
     if (b.terrain == BT_SEA) { say("Cannot visit the sea"); return; }
-    if (!nown) own_add(sel_x, sel_y);
+    if (!nown) {
+        int price = starter_price(&b, sel_x, sel_y);
+        if (!price || funds < price) { say(price ? "That home is over budget" : "Choose a vacant home"); return; }
+        funds -= price; own_add(sel_x, sel_y); say("Welcome home!");
+    }
     if (home_bx < 0 && lot_owned(sel_x, sel_y)) { home_bx = sel_x; home_by = sel_y; }
     zone = Z_CITY;
     if (lot_bx != sel_x || lot_by != sel_y) lot_go(sel_x, sel_y);
@@ -6473,7 +6493,7 @@ static void map_visit(void) {
     life_ver++;
 }
 static int title_continue(void) {
-    if (sav_have < 0) { say("No saved life yet. Choose Play."); return 0; }
+    if (sav_have < 0) return 0;
     if (!sav_apply()) { say("Could not load. Your save is kept."); return 0; }
     live_clear_panels();
     if (lot_bx >= 0) { city_spawn(); nb_ok = 1; set_mode(M_LIVE); }
@@ -6500,13 +6520,12 @@ static int editor_controls(int down) {
     }
     return down;
 }
-static void title_begin(int kind, int slot, u32 new_seed) {
+static void title_begin(int slot, u32 new_seed) {
     title_new_kind = title_help = 0; title_del_armed = 0;
     sav_active = slot; sav_probe();
     title_worlds = 0; title_setup = -1;
     new_household(new_seed);
-    if (kind == 2) { cas_enter(); set_mode(M_CAS); }
-    else set_mode(M_MAP);
+    cas_enter(); set_mode(M_CAS);
     slot_sel = title_latest >= 0 ? 0 : 1;
 }
 static void title_open_worlds(void) {
@@ -6524,26 +6543,26 @@ static void title_open_world(int slot) {
 }
 static void title_setup_choose(int row) {
     if (row < 2) title_generated = row;
-    else if (row == 4) { title_row = title_setup; title_setup = -1; }
+    else if (row == 3) { title_row = title_setup; title_setup = -1; }
     else {
         u32 next = 1234;
         if (title_generated) {
             next = hsh((u32)seed ^ (u32)vbl_n ^ (sav_order * 40503u));
             for (int i = 0; i < sav_worlds; i++) if (next == title_cards[i].seed || next == 1234) { next++; i = -1; }
         }
-        title_begin(row == 3 ? 2 : 1, title_setup, next);
+        title_begin(title_setup, next);
     }
     title_rd = 1;
 }
 static void title_choose(int choice) {
     title_del_armed = 0;
     if (choice == 0) { sav_active = title_latest >= 0 ? title_latest : 0; sav_probe(); title_continue(); return; }
-    if (choice == 1 || choice == 2) {
-        for (int i = 0; i < sav_worlds; i++) if (!title_cards[i].saved) { title_begin(choice, i, 1234); return; }
-        if (sav_worlds == 1) { title_new_kind = choice; title_confirm_sel = 0; title_rd = 1; }
+    if (choice == 1) {
+        for (int i = 0; i < sav_worlds; i++) if (!title_cards[i].saved) { title_begin(i, 1234); return; }
+        if (sav_worlds == 1) { title_new_kind = 1; title_confirm_sel = 0; title_rd = 1; }
         else title_open_worlds();
-    } else if (choice == 3) opt_enter();
-    else if (choice == 4) { title_help = 1; help_page = 0; title_rd = 1; }
+    } else if (choice == 2) opt_enter();
+    else if (choice == 3) { title_help = 1; help_page = 0; title_rd = 1; }
     else title_open_worlds();
 }
 
@@ -6574,12 +6593,12 @@ static void title_touch(int tx, int ty) {
     }
     if (title_new_kind) {
         if (hit(12,112,232,28,tx,ty)) { title_new_kind = 0; title_rd = 1; }
-        else if (hit(12,148,232,28,tx,ty)) title_begin(title_new_kind, 0, 1234);
+        else if (hit(12,148,232,28,tx,ty)) title_begin(0, 1234);
         return;
     }
     if (title_setup >= 0) {
-        for (int i = 0; i < 4; i++) if (hit(8,28+25*i,240,24,tx,ty)) { title_row=i; title_setup_choose(i); return; }
-        if (hit(8,162,112,24,tx,ty)) title_setup_choose(4);
+        for (int i = 0; i < 3; i++) if (hit(8,28+25*i,240,24,tx,ty)) { title_row=i; title_setup_choose(i); return; }
+        if (hit(8,162,112,24,tx,ty)) title_setup_choose(3);
         return;
     }
     if (hit(8,162,112,24,tx,ty)) {
@@ -6598,7 +6617,8 @@ static void title_touch(int tx, int ty) {
         }
         return;
     }
-    for (int i=0;i<5;i++) if (hit(8,28+25*i,240,24,tx,ty)) { slot_sel=i; title_choose(i); return; }
+    int first = title_latest < 0;
+    for (int i=first;i<4;i++) if (hit(8,28+25*(i-first),240,24,tx,ty)) { slot_sel=i; title_choose(i); return; }
 }
 static void open_opts(void) { opt_ret = mode; set_mode(M_TITLE); opt_enter(); }
 static void set_mode(int m) {
@@ -7326,14 +7346,14 @@ int main(void) {
                 else if(title_new_kind){
                     if(down&(KEY_B|KEY_START)){title_new_kind=0;title_rd=1;}
                     else {if(down&(KEY_UP|KEY_DOWN))title_confirm_sel^=1;
-                        if(down&KEY_A){if(title_confirm_sel)title_begin(title_new_kind,0,1234);else title_new_kind=0;}if(down)title_rd=1;}
+                        if(down&KEY_A){if(title_confirm_sel)title_begin(0,1234);else title_new_kind=0;}if(down)title_rd=1;}
                 }else if(title_setup >= 0 || title_worlds){
-                    int count = title_setup >= 0 ? 5 : sav_worlds + 1;
+                    int count = title_setup >= 0 ? 4 : sav_worlds + 1;
                     int r = ui_rep(held,down,vbl_n),ns = title_row;
                     if(r&KEY_UP)ns=(ns+count-1)%count;if(r&KEY_DOWN)ns=(ns+1)%count;
                     if(ns!=title_row){title_row=ns;title_del_armed=0;ui_snd(UI_MOVE);title_rd=1;}
                     if(down&(KEY_B|KEY_START)){
-                        if(title_setup>=0)title_setup_choose(4);else title_worlds=0;
+                        if(title_setup>=0)title_setup_choose(3);else title_worlds=0;
                         title_del_armed=0;title_rd=1;
                     }else if(down&KEY_A){
                         if(title_setup>=0)title_setup_choose(title_row);
@@ -7341,7 +7361,8 @@ int main(void) {
                     }else if((down&KEY_X)&&title_setup<0)title_delete(title_row);
                 }else{
                     int r=ui_rep(held,down,vbl_n),ns=slot_sel;
-                    if(r&KEY_UP)ns=(ns+5)%6;if(r&KEY_DOWN)ns=(ns+1)%6;
+                    int first = title_latest < 0;
+                    if(r&KEY_UP)ns=ns<=first?4:ns-1;if(r&KEY_DOWN)ns=ns==4?first:ns+1;
                     if(ns!=slot_sel){slot_sel=ns;title_del_armed=0;ui_snd(UI_MOVE);title_rd=1;}
                     if(down&KEY_Y){title_del_armed=0;opt_enter();}
                     else if(down&KEY_A){ui_snd(UI_OK);title_choose(slot_sel);title_rd=1;}

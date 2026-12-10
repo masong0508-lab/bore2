@@ -12,7 +12,7 @@ base=$((16#$address))
 addrs=()
 for ((i=0; i<8; i++)); do addrs+=("$(printf '%x' $((base + 4*i)))"); done
 M=$(IFS=,; echo "${addrs[*]}")
-LIVE="100-103:1:-1,-1;200-203:1:-1,-1"
+LIVE="100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1"
 out=$(DBGMEM="$M" "$RUN" "$D/bore.nds" 1200 "$D/homes.ppm" "$LIVE" 2>&1 | grep '^f' | tail -1)
 if [[ -z "$out" ]]; then echo "DS HOMES FAIL: emulator returned no frames"; exit 1; fi
 read -r -a v <<< "${out#*:}"

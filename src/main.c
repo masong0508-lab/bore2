@@ -242,6 +242,8 @@ static void ovr_load(void);
 static char nh_name[18];
 static int wo_tab;
 static void worlds_go(u32 seed, int mode);
+static void city_create(void);
+static void life_enter(void);
 static void story_taxi(void);
 static void worlds_draw(void);
 static void wm_open(void);
@@ -2074,13 +2076,13 @@ static void nhood_pick(int cbx, int cby) {         // 48 lots from what is for s
 }
 static void nhood_pick_in(int cbx, int cby) {      // ... about a third empty, the rest furnished
     nh_x0 = CLAMP(cbx - NH_B / 2, 0, BM_N - NH_B); nh_y0 = CLAMP(cby - NH_B / 2, 0, BM_N - NH_B);
-    const int want_e = NH_MAX / 3, want_h = NH_MAX - want_e;
+    const int want_e = nh_first ? 0 : NH_MAX / 3, want_h = NH_MAX - want_e;
     int ne = 0, nh = 0, seen_e = 0, seen_h = 0;   // two reservoirs (a fair draw, with no list of every lot kept)
     u16 (*eb)[2] = (u16 (*)[2])(bfs_q + 4096), (*hb)[2] = eb + NH_MAX;   // (in the route queue's room, lent: nothing here looks for a route)
     for (int by = nh_y0; by < nh_y0 + NH_B; by++) for (int bx = nh_x0; bx < nh_x0 + NH_B; bx++) {
         if (!home_for_sale(bx, by)) continue;
         BInfo b; bm_block(bx, by, &b);
-        if (b.lot == LOT_EMPTY) { seen_e++; if (ne < NH_MAX) { eb[ne][0] = (u16)bx; eb[ne][1] = (u16)by; ne++; } else { int j = (int)(look_rand() % (u32)seen_e); if (j < NH_MAX) { eb[j][0] = (u16)bx; eb[j][1] = (u16)by; } } }
+        if (b.lot == LOT_EMPTY) { if (nh_first) continue; seen_e++; if (ne < NH_MAX) { eb[ne][0] = (u16)bx; eb[ne][1] = (u16)by; ne++; } else { int j = (int)(look_rand() % (u32)seen_e); if (j < NH_MAX) { eb[j][0] = (u16)bx; eb[j][1] = (u16)by; } } }
         else { seen_h++; if (nh < NH_MAX) { hb[nh][0] = (u16)bx; hb[nh][1] = (u16)by; nh++; } else { int j = (int)(look_rand() % (u32)seen_h); if (j < NH_MAX) { hb[j][0] = (u16)bx; hb[j][1] = (u16)by; } } }
     }
     int te = MIN(ne, want_e), th = MIN(nh, want_h);
@@ -2105,8 +2107,8 @@ static void nhood_open(int first) {
     if (!first && world_zone == ZONE_CITY && world_wbx >= 0) { cbx = world_wbx + sim_tile_x(&sims[player]) / BM_BLK; cby = world_wby + sim_tile_y(&sims[player]) / BM_BLK; }
     else { const Settle *cp = bm_set(bm_capital()); cbx = cp->x; cby = cp->y; }
     nh_set = bm_set_at(cbx, cby); if (nh_set == 255) nh_set = bm_capital();
-    nhood_pick(cbx, cby);
-    nh_first = first; nh_t = -1; state = ST_NHOOD;
+    nh_first = first; nhood_pick(cbx, cby);
+    nh_t = -1; state = ST_NHOOD;
 }
 static void nhood_hop(int dx, int dy) {            // the nearest lot that way (the d-pad)
     int best = -1, bs = 1 << 30;
@@ -2122,16 +2124,15 @@ static void nhood_hop(int dx, int dy) {            // the nearest lot that way (
 }
 static void nhood_update(void) {
     nh_t++;
-    if (PRESSED(PAD_CIRCLE) && !nh_first) { state = BACK_TO(); return; }
+    if (PRESSED(PAD_CIRCLE)) { if (nh_first) pause_quit(); else state = BACK_TO(); return; }
     if (!nh_first && PRESSED(PAD_TRIANGLE)) { homes_open(); hm_tab = 1; return; }   // (MY PROPERTIES)
-    if (!nh_n) { if (PRESSED(PAD_CROSS) || PRESSED(PAD_TRIANGLE) || PRESSED(PAD_CIRCLE)) state = ST_LIFE; return; }
+    if (!nh_n) return;
     if (PRESSED(PAD_LEFT)) nhood_hop(-1, 0);
     if (PRESSED(PAD_RIGHT)) nhood_hop(1, 0);
     if (PRESSED(PAD_UP)) nhood_hop(0, -1);
     if (PRESSED(PAD_DOWN)) nhood_hop(0, 1);
     if (PRESSED(PAD_L1)) nh_sel = (nh_sel + nh_n - 1) % nh_n;
     if (PRESSED(PAD_R1)) nh_sel = (nh_sel + 1) % nh_n;
-    if (nh_first && PRESSED(PAD_TRIANGLE)) { sim_note("THE MAN BASE IT IS. HOME SWEET HOME"); state = ST_LIFE; return; }   // (stay in the old place)
     if (!nh_first && PRESSED(PAD_SQUARE)) {        // go and see it first
         if (!taxi_pay()) return;
         char ad[24]; home_address(nh_bx[nh_sel], nh_by[nh_sel], ad); taxi_to_block(nh_bx[nh_sel], nh_by[nh_sel], -1, -1, ad); state = ST_LIFE; return;
@@ -2171,10 +2172,10 @@ static void nhood_draw(void) {   // the neighborhood as a 3D model on the left (
     nhs_land = gfx_bytes_used();   // (test builds: what the model took, then the whole frame, and the last frame's drops, per frame in nhs_log)
 #endif
     gfx_rect(0, 206, 320, 34, 14, 18, 28, 0);
-    ui_badge(8, 8, "THE NEIGHBORHOOD", UI_WHITE, UI_BLUE2);
+    ui_badge(8, 8, nh_first ? "FIND YOUR FIRST HOME" : "THE NEIGHBORHOOD", UI_WHITE, UI_BLUE2);
     int top = ui_window(194, 4, 122, 200, ns ? ns->name : "SAN BOREAS", IC_HOUSE);
     const int PX = 198, PW = 110;                   // the picked lot, on the right
-    if (!nh_n) { ui_wrap(PX, top + 10, PW, 4, "NO HOMES FOR SALE ROUND HERE RIGHT NOW", UI_SOFT); ui_hints(160, 212, nh_first ? "X STAY AT THE MAN BASE" : "TRI MINE|O BACK", 1); return; }
+    if (!nh_n) { ui_wrap(PX, top + 10, PW, 4, "NO HOMES FOR SALE ROUND HERE RIGHT NOW", UI_SOFT); ui_hints(160, 212, "O BACK", 1); return; }
     int i = nh_sel, empty = nh_lot[i] == LOT_EMPTY, refund = home_city ? home_paid : 0;
     sprintf(b, "LOT %d OF %d", i + 1, nh_n); ui_text(PX, top + 1, 1, b, UI_SOFT);
     ui_round(PX - 2, top + 13, PW + 4, 50, 6, UI_RGB(234, 240, 248), UI_RGB(224, 231, 240), 0);
@@ -2194,7 +2195,7 @@ static void nhood_draw(void) {   // the neighborhood as a 3D model on the left (
         ui_disc(PX + 54, ky + 3, 7, UI_RGB(236, 176, 40)); ui_text(PX + 62, ky, 1, "EMPTY", UI_INK);
     }
     if (!nh_first) snprintf(b, sizeof b, "X BUY|SQ SEE $%d|SEL LIST|TRI MINE|O BACK", taxi_fare());
-    ui_hints(160, 212, nh_first ? "DPAD PICK|X MOVE IN|TRI THE MAN BASE" : b, 1);
+    ui_hints(160, 212, nh_first ? "DPAD PICK|X BUY AND MOVE IN|O BACK" : b, 1);
 #ifdef AUTO_NHOOD
     { extern int gfx_overflow, dio_bytes0; unsigned short *l = nhs_log[nhs_n_++ & 255]; l[4] = (unsigned short)dio_bytes0; l[0] = (unsigned short)nhs_land; l[1] = (unsigned short)gfx_bytes_used(); l[2] = (unsigned short)gfx_overflow; l[3] = (unsigned short)nh_t; }
 #endif
@@ -3159,7 +3160,7 @@ static int load_game(int slot) {   // 1: the saved life is up and running
 // The three lives share a library, but each has its own save file.
 enum { SLOT_LOAD, SLOT_SAVE, SLOT_SAVE_TITLE, SLOT_WORLDS };
 static int slot_ask;   // 1: X again replaces the save in that slot, 2: SQUARE again deletes it
-static int slot_save, slot_sel, slot_back, slot_have[SAVE_SLOTS], slot_card; static SaveInfo slot_in[SAVE_SLOTS];
+static int slot_save, slot_sel, slot_back, slot_have[SAVE_SLOTS], slot_card, title_saved; static SaveInfo slot_in[SAVE_SLOTS];
 static int slots_scan(void) {
 #ifdef BORE_DC
     loading("LOOKING AT THE VMU", 50);
@@ -3176,6 +3177,7 @@ static int slots_scan(void) {
     }
     mcard_dir_keep = 0;
     slot_card = mcard_present();
+    title_saved = latest >= 0;
     life_save_order = latest < 0 ? 0 : slot_in[latest].order;
     return latest;
 }
@@ -3209,7 +3211,7 @@ static void slots_update(void) {
     if (PRESSED(PAD_SQUARE) && slot_card && slot_have[slot_sel]) {   // delete: SQUARE, then SQUARE again
         if (slot_ask != 2) { slot_ask = 2; audio_voice(VOICE_NAH); return; }
         slot_ask = 0; loading("DELETING THE SAVE", 50);
-        if (save_delete(slot_sel)) { slot_have[slot_sel] = 0; save_msg = "SAVE DELETED"; } else save_msg = save_error();
+        if (save_delete(slot_sel)) { slots_scan(); save_msg = "SAVE DELETED"; } else save_msg = save_error();
         return;
     }
     if (!PRESSED(PAD_CROSS)) return;
@@ -4230,7 +4232,8 @@ static void create_update(int steps) {
         if (prev_state == ST_LIFE) { Sim *me = &sims[player]; if (me->bore.stage != edit.stage) { me->age_days = 0; me->bday = 0; }
             TexRef te = me->bore.tex_eye, tm = me->bore.tex_mouth; me->bore = edit; me->bore.tex_eye = te; me->bore.tex_mouth = tm; look_build(&me->bore);   // (on the Bore's own faces)
             crowd_forget(CROWD_MAX + player); state = ST_LIFE; }
-        else { mode_open(); }   // (a new Bore from the title: on to PICK A MODE)
+        else if (prev_state == ST_MENU) city_create();
+        else life_enter();
         audio_voice(VOICE_YAHOO);
     }
     else { if (prev_state != ST_LIFE) new_life_slot = -1; state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU; }
@@ -5160,7 +5163,7 @@ static void title_update(void) {
 #endif
         return; }
 #endif
-    if (PRESSED(PAD_START) || PRESSED(PAD_CROSS)) { state = ST_MENU; menu_sel = 0; audio_voice(VOICE_YAHOO); }
+    if (PRESSED(PAD_START) || PRESSED(PAD_CROSS)) { slots_scan(); state = ST_MENU; menu_sel = 0; audio_voice(VOICE_YAHOO); }
 }
 #define TITLE_RES (34 * 1024)
 static void title_draw(void) {
@@ -5246,8 +5249,23 @@ static void worlds_open(int more) {   // 0: NEIGHBORHOODS, 1: the EXPANSIONS she
 #endif
 }
 static void worlds_go(u32 seed, int mode) {
-    life_seed = seed; life_mode = mode; life_started = 0; bm_gen = GEN_NEW; bm_packed = wo_packed; wo_name_for(seed); strcpy(life_cap, wo_name); start_life();
+    life_seed = seed; life_mode = mode; bm_gen = GEN_NEW; bm_packed = wo_packed; wo_name_for(seed); strcpy(life_cap, wo_name);
+    if (!life_story && (state == ST_WORLDS || state == ST_WMAKE)) {
+        if (world_backup()) { world_gen_studio(); create_open(state); }
+        else audio_voice(VOICE_NAH);
+        return;
+    }
+    life_enter();
+}
+static void life_enter(void) {
+    life_started = 0; start_life();
     cam_yaw = 2600; cam_pitch = 640; cam_dist = 1500; state = ST_LIFE; frame = 0;
+}
+static void city_create(void) {
+    life_story = 0; wo_packed = 0; wo_name[0] = 0;
+    bm_dials_default(); isl_dials_default(); pop_people = 3; pop_famsize = 1; traffic_level = 2; traffic_load(0);
+    bm_ovr_clear(); go_funds = 2; sim_season_lock = 0;
+    worlds_go(1234, 0);
 }
 // ---- CREATE A WORLD: make your own. What kind of life, then dials for the land (or the castaway's island), the map as you turn them ----
 enum { WM_START, WM_LAND, WM_SEA, WM_CLIM, WM_HILLS, WM_CAPSZ, WM_CITIES, WM_TOWNS, WM_VILS, WM_PEOPLE, WM_FAMS, WM_TRAFFIC, WM_STYLE, WM_SEASON, WM_FUNDS, WM_ISIZE, WM_ICOAST, WM_IJUNGLE, WM_IROCKS, WM_NAME, WM_SEED, WM_PLAY, WM_N };
@@ -6035,8 +6053,8 @@ static void worlds_draw(void) {
     ui_hints(160, 214, "X PLAY|TRI TOWNS|SEL NAME|L1 R1 TAB|O BACK", 1);
 }
 
-static const char *const menuNm[] = { "PLAY", "CONTINUE", "WORLDS", "CREATE A BORE", "JUKEBOX", "OPTIONS", "HOW TO PLAY" };
-#define NMENU 7
+static const char *const menuNm[] = { "CREATE A BORE", "CONTINUE", "WORLDS", "JUKEBOX", "OPTIONS", "HOW TO PLAY" };
+#define NMENU 6
 static int title_pick_empty(void) {
     slots_open(SLOT_WORLDS, ST_MENU);
     new_life_slot = -1;
@@ -6049,8 +6067,8 @@ static int title_pick_empty(void) {
 }
 static void menu_update(void) {
     title_t++;
-    if (PRESSED(PAD_UP)) menu_sel = (menu_sel + NMENU - 1) % NMENU;
-    if (PRESSED(PAD_DOWN)) menu_sel = (menu_sel + 1) % NMENU;
+    int step = PRESSED(PAD_UP) ? -1 : PRESSED(PAD_DOWN) ? 1 : 0;
+    if (step) { do menu_sel = (menu_sel + NMENU + step) % NMENU; while (menu_sel == 1 && !title_saved); }
     if (PRESSED(PAD_CIRCLE)) state = ST_TITLE;
     if (PRESSED(PAD_CROSS) || PRESSED(PAD_START)) {
         switch (menu_sel) {
@@ -6059,29 +6077,25 @@ static void menu_update(void) {
                 worlds_go(0, 0); break;   // (test builds: straight into a life, as before)
 #endif
                 if (title_pick_empty()) {
-                    life_story = 0; wo_packed = 0; wo_name[0] = 0;
-                    bm_dials_default(); isl_dials_default(); pop_people = 3; pop_famsize = 1; traffic_level = 2; traffic_load(0);
-                    bm_ovr_clear(); go_funds = 2; sim_season_lock = 0;
-                    worlds_go(1234, 0);
+                    if (!world_backup()) { state = ST_MENU; audio_voice(VOICE_NAH); break; }
+                    world_gen_studio(); create_open(ST_MENU);
                 }
                 break;
             case 1: slots_open(SLOT_LOAD, ST_MENU); break;
             case 2: slots_open(SLOT_WORLDS, ST_MENU); break;
-            case 3: if (!title_pick_empty()) break;
-                    if (!world_backup()) { state = ST_MENU; audio_voice(VOICE_NAH); break; }
-                    world_gen_studio(); create_open(ST_MENU); break;
-            case 4: prev_state = ST_MENU; state = ST_JUKEBOX; break;
-            case 5: opts_open(ST_MENU); break;
-            case 6: prev_state = ST_MENU; help_page = 0; state = ST_HELP; break;
+            case 3: prev_state = ST_MENU; state = ST_JUKEBOX; break;
+            case 4: opts_open(ST_MENU); break;
+            case 5: prev_state = ST_MENU; help_page = 0; state = ST_HELP; break;
         }
     }
 }
 static void menu_draw(void) {
     title_draw();
-    static const s8 ic[NMENU] = { IC_PLAY, IC_BOOK, IC_PIN, IC_STAR, IC_NOTE, IC_GEAR, IC_HELP };
-    ui_card(148, 40, 160, 182);
-    for (int i = 0; i < NMENU; i++) ui_button(154, 46 + i * 21, 148, 19, menuNm[i], ic[i], i == menu_sel);
-    if (!menu_sel) ui_textc(228, 201, 1, "START IN SAN BOREAS", UI_SOFT);
+    static const s8 ic[NMENU] = { IC_STAR, IC_BOOK, IC_PIN, IC_NOTE, IC_GEAR, IC_HELP };
+    ui_card(148, 40, 160, 30 + 21 * (NMENU - !title_saved));
+    for (int i = 0, y = 46; i < NMENU; i++) if (i != 1 || title_saved) {
+        ui_button(154, y, 148, 19, menuNm[i], ic[i], i == menu_sel); y += 21;
+    }
 }
 
 // ---- the loading screen: a bar and what is being made, shown before any long job (start-up, a new life, travel) ----
@@ -6356,7 +6370,7 @@ int main(void) {
             case ST_CRAFT: craft_update(); craft_draw(); break;
             case ST_CONFIRM: confirm_update(); if (state == ST_CONFIRM) confirm_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else life_draw(); break;
             case ST_NAME: name_update(); if (state == ST_NAME) name_draw(); else if (state == ST_CREATE) create_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_MAP) map_draw(); else life_draw(); break;
-            case ST_WORLDS: worlds_update(); if (state == ST_WORLDS) worlds_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else life_draw(); break;
+            case ST_WORLDS: worlds_update(); if (state == ST_WORLDS) worlds_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else if (state != ST_CREATE) life_draw(); break;
             case ST_MODE: mode_update(); if (state == ST_MODE) mode_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else life_draw(); break;
             case ST_NHED: ne_update(); if (state == ST_NHED) ne_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_CONFIRM) confirm_draw(); else life_draw(); break;
             case ST_NHOOD: nhood_update(); if (state == ST_NHOOD) nhood_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_CONFIRM) confirm_draw(); else life_draw(); break;
@@ -6374,7 +6388,7 @@ int main(void) {
             case ST_PARTY: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; ovl_leave(); state = ST_LIFE; life_draw(); if (party_go) { party_go = 0; party_begin(); } } break; }
             case ST_GOTCHI: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; if (gotchi_shelf) { gotchi_shelf = 0; crowd_reset(); wo_painted = 0; state = ST_WORLDS; } else { ovl_leave(); state = ST_LIFE; life_draw(); } } break; }
             case ST_REALM: case ST_ARCADE: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev, ag_; const char *cf_; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else if (state == ST_ARCADE && (cf_ = arcade_chain(&ag_)) && (ovl = ovl_load(cf_))) ovl->open(ag_); else { ovl = 0; ovl_leave(); state = ST_LIFE; life_draw(); } break; }   // (the arcade: the floor and the games are two files; one ends and asks for the other)
-            case ST_WMAKE: wm_update(); if (state == ST_WMAKE) wm_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_NAME) name_draw(); else life_draw(); break;
+            case ST_WMAKE: wm_update(); if (state == ST_WMAKE) wm_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_NAME) name_draw(); else if (state != ST_CREATE) life_draw(); break;
         }
 #ifdef NATIVE_PEOPLE_SMOKE
         native_people_capture(st0_);

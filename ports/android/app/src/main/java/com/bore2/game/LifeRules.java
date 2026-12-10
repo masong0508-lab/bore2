@@ -9,6 +9,9 @@ final class LifeRules {
     static final int LEASE=75, DAILY_RENT=12, LIMIT=1_000_000;
     static final int FUN_DECAY_MINUTES=120,SOCIAL_DECAY_MINUTES=180;
     static boolean isHome(int lot){return lot>=1&&lot<=5;}
+    static int starterPrice(int lot){return switch(lot){
+        case 2 -> 75; case 1 -> 100; case 3 -> 125; case 4 -> 150; case 5 -> 175; default -> 0;
+    };}
     static boolean isWork(int lot){switch(lot){case 6:case 7:case 8:case 9:case 14:case 20:case 21:case 25:case 27:case 29:case 30:case 31:return true;default:return false;}}
     static boolean isFood(int lot){switch(lot){case 6:case 7:case 10:case 15:case 21:case 25:case 30:case 31:return true;default:return false;}}
     static boolean isVenue(int lot){switch(lot){case 8:case 10:case 11:case 12:case 13:case 15:case 16:case 20:case 21:case 23:case 27:case 28:case 29:case 33:case 34:return true;default:return false;}}
@@ -64,6 +67,28 @@ final class LifeRules {
         candidates.sort(Comparator.comparingInt((Integer p)->distance(px,py,x(p),y(p))).thenComparingInt(p->p));
         int[] out=new int[Math.min(max,candidates.size())];for(int i=0;i<out.length;i++)out[i]=candidates.get(i);
         return out;
+    }
+    /** Keep the move-in listings in the capital and on blocks with residential neighbors. */
+    static int[] starterLots(int[] tiles,int cx,int cy,int radius,int capitalX,int capitalY,int max){
+        if(tiles==null||radius<1||radius>16||max<=0)return new int[0];
+        int side=2*radius+1,c=capitalX-cx+radius,r=capitalY-cy+radius;
+        if(tiles.length!=side*side||c<0||r<0||c>=side||r>=side)return new int[0];
+        int city=(tiles[r*side+c]>>>20)&255;
+        ArrayList<Integer> choices=new ArrayList<>(), quieter=new ArrayList<>();
+        for(int i=0;i<tiles.length;i++){
+            int code=tiles[i];
+            if((code&7)==0||((code>>>20)&255)!=city||((code>>>9)&255)==0||!isHome((code>>>3)&63))continue;
+            int column=i%side,row=i/side;
+            int neighbors=0;
+            for(int y=Math.max(0,row-2);y<=Math.min(side-1,row+2);y++)
+                for(int x=Math.max(0,column-2);x<=Math.min(side-1,column+2);x++)
+                    if(isHome((tiles[y*side+x]>>>3)&63))neighbors++;
+            int lot=pack(cx+column-radius,cy+row-radius);
+            if(neighbors>=3)choices.add(lot);else quieter.add(lot);
+        }
+        if(choices.isEmpty())choices=quieter;
+        choices.sort(Comparator.comparingInt((Integer p)->distance(capitalX,capitalY,x(p),y(p))).thenComparingInt(p->p));
+        return choices.stream().limit(max).mapToInt(Integer::intValue).toArray();
     }
     private LifeRules(){}
 }

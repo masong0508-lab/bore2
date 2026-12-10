@@ -74,6 +74,7 @@ static int stage_of(int age){return age<3?0:4;}
 static u32 lot_seed,lastsig; static int reset_calls,entered,placed,save_calls,save_ok,write_ok,apply_ok,spawn_calls,stopped;
 static int MW=32,MH=20,BM_N=1024; static const char *message;
 static void say(const char *s){message=s;}
+static int starter_price(const BInfo *b,int x,int y){(void)x;(void)y;return b->terrain==BT_SEA?0:100;}
 static int sav_ok(void){return save_ok;}
 static int sav_write(void){save_calls++;return write_ok;}
 static void sav_probe(void){}
@@ -149,9 +150,9 @@ if new:
 + reset();mode=M_TITLE;int oldsave=save_calls;title_choose(1);
 + CHECK(title_new_kind==1&&title_confirm_sel==0&&mode==M_TITLE&&!reset_calls,"New life keeps existing save until explicit confirmation");
 + CHECK(save_calls==oldsave&&sav_have==0,"Selecting New life never writes over a save");
-+ title_begin(1,0,5678);CHECK(mode==M_MAP&&seed==5678&&lsv_n==0&&nown==0&&lot_bx<0,"Confirmed new life clears prior edited lots and ownership in memory");
++ title_begin(0,5678);CHECK(mode==M_CAS&&seed==5678&&lsv_n==0&&nown==0&&lot_bx<0,"Confirmed new life clears prior edited lots and ownership in memory");
 + CHECK(sav_have==0&&!save_calls,"Confirmed new life still keeps old saved bytes");
-+ reset();mode=M_TITLE;sav_have=-1;title_cards[0].saved=0;title_choose(2);CHECK(mode==M_CAS&&!save_calls,"Create a Bore starts existing creator without save write");
++ reset();mode=M_TITLE;sav_have=-1;title_cards[0].saved=0;title_choose(1);CHECK(mode==M_CAS&&!save_calls,"Create a Bore starts existing creator without save write");
 + for(int who=0;who<6;who++){reset();household_sel=who;popup=7;household_choose();CHECK(ctl==who&&cur_sim==who&&!popup,"Every grown household member selectable");}
 + reset();sims[1].age=1;household_sel=1;popup=7;household_choose();CHECK(ctl==4&&cur_sim==1&&info_pg==0,"Baby is inspected without changing controlled Bore");
 + reset();household_sel=999;household_choose();CHECK(ctl==5&&cur_sim==5,"Household selection clamps after resize");

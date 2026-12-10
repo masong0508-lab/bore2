@@ -24,7 +24,7 @@ fi
 if ! OUT="$D" XTRA='-DDSTEST -DAUTOSC=41' bash "$R/tools/dsbuild/mkp.sh" >"$D/build.log" 2>&1; then
     tail -80 "$D/build.log" >&2; exit 2
 fi
-LIVE='100-103:1:-1,-1;200-203:1:-1,-1'
+LIVE='100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1'
 ROUTE="$LIVE;475-650:40:-1,-1;651-710:50:-1,-1;711-730:41:-1,-1;731-875:40:-1,-1"
 if ! RAMDUMP='450,660,900' RAMPFX="$D/ram" "$RUN" "$D/bore.nds" 940 "$D/cache.ppm" "$ROUTE" >"$D/emulate.log" 2>&1; then
     tail -80 "$D/emulate.log" >&2; exit 2

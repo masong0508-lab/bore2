@@ -45,6 +45,25 @@ def save_screen(name, snapshot):
     (OUT / (name + ".png")).write_bytes(png)
     (OUT / (name + ".xml")).write_bytes(ET.tostring(snapshot[0], encoding="utf-8"))
 
+def buy_first_home():
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        snapshot = nodes()
+        listing = next((n for n in snapshot if n.get("package") == PACKAGE and rect(n)
+                        and n.get("content-desc", "").endswith(". Review home")), None)
+        if listing is not None:
+            press(listing)
+            text_tap("Buy and move in")
+            return
+        time.sleep(.25)
+    raise AssertionError("No real home listing in Bore City")
+
+def finish_first_life():
+    text_tap("Next")
+    text_tap("Review family")
+    text_tap("Start life")
+    buy_first_home()
+
 def enter_game(*, shot=None, expected=None, resume=False):
     """Use the public title once on a cold launch. A warm resume must return directly."""
     deadline = time.monotonic() + 60
@@ -64,7 +83,7 @@ def enter_game(*, shot=None, expected=None, resume=False):
                 continue
         button = control(snapshot, "Continue")
         if button is None:
-            button = control(snapshot, "Play now")
+            button = control(snapshot, "Create a Bore")
         if button is not None:
             assert not resume, "The title interrupted a warm resume"
             if chosen is None:
@@ -74,12 +93,28 @@ def enter_game(*, shot=None, expected=None, resume=False):
                 if expected:
                     assert chosen == expected, ("Unexpected start action", chosen, expected)
                 press(button)
+                if chosen == "Create a Bore":
+                    finish_first_life()
+                    deadline = time.monotonic() + 60
         elif (chosen is not None or resume) and any(map(is_playing, snapshot)):
             return chosen
         time.sleep(.25)
     if snapshot:
         save_screen("title-timeout", snapshot)
     raise AssertionError(("Could not enter gameplay through the start screen", chosen, resume))
+
+def load_legacy_homeless_fixture():
+    """Set up the installed rental-save regression after exercising real purchase."""
+    from emulator_backup import read_preferences, write_preferences
+    adb("shell", "am", "force-stop", PACKAGE)
+    draft = read_preferences("world_preview")
+    assert draft.get("ownsHome") and draft["funds"] < 250 and draft["homeX"] >= 0, draft
+    draft.pop("ownsHome")
+    x, y = 498, 426  # the seed 1234 capital in the current world generator
+    draft.update(homeX=-1, homeY=-1, lifeX=x, lifeY=y, x=x, y=y, tileX=x*18+2, tileY=y*18+2, funds=250)
+    write_preferences("world_preview", draft)
+    adb("shell", "am", "start", "-W", "-n", PACKAGE+"/.MainActivity")
+    enter_game(expected="Continue")
 
 def open_tab(label):
     """Select a tray and wait for its own controls, before tapping any action."""
@@ -170,6 +205,7 @@ def main():
     adb("shell","settings","put","system","user_rotation","0")
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
     enter_game()
+    load_legacy_homeless_fixture()
     wait_view(False)
     scroll_tap("Character")
     # Change the real outfit spinner; cancel must leave saved appearance alone.

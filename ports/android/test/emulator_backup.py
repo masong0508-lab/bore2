@@ -267,28 +267,22 @@ def install_fixture():
 
 
 def change_life(original):
+    from emulator_life import finish_first_life
     scroll_tap("New life")
     require_game_text("Create a Bore")
-    text_tap("Next")
-    require_game_text("Family dog")
-    text_tap("Review family")
-    require_game_text("Your family")
-    text_tap("Continue")
-    require_game_text("Replace saved life?")
     assert_world(original)
-    capture("backup-replace-confirmation")
-    text_tap("Back")
-    require_game_text("Your family")
+    capture("backup-create-separate-world")
+    finish_first_life()
+    replacement = wait_for(lambda: read_preferences("world_2"),
+                           lambda data: data.get("ownsHome"), "the purchased home")
+    assert replacement["homeX"] >= 0 and 0 < replacement["funds"] < 250
     assert_world(original)
-    text_tap("Continue")
-    require_game_text("Replace saved life?")
-    text_tap("Start life")
-    replacement = wait_for(saved_world, lambda data: data.get("seed") != original["seed"],
-                           "the new life's seed")
-    assert (replacement["minute"], replacement["funds"], replacement["homeX"], replacement["skill4"]) == (600, 250, -1, 0)
     adb("shell", "am", "force-stop", PACKAGE)
-    # Set independent marker, appearance and music values while the app is
-    # stopped. All restore operations below use the real document picker.
+    # Put the second household in the fixture's restore target and leave the
+    # actual independent slot alone. The document picker still does the restore.
+    options = read_preferences("play_options")
+    options["worldSlot"] = 0
+    write_preferences("play_options", options)
     replacement.update(avatarName="Second Harbor", avatarStyle=0x10004A)
     replacement[EXTRA_KEY] = CURRENT_MARKER
     write_preferences("world_preview", replacement)

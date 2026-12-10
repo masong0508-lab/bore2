@@ -38,7 +38,7 @@ ARRAYS = ("sims", "sname", "slv", "crt", "life", "objs", "nb", "fm_stock", "fsk"
 LOG_FIELDS = ("mode", "zone", "funds", "nsim", "ctl", "popup", "travel_ui", "craft_ui",
               "farm_ui", "farm_tab", "contact_sel", "mg_ui", "hs_site", "hsel")
 CASES = ("travel-poor", "travel-paid", "craft", "farm", "contacts", "water", "air", "resume")
-BOOT_ROUTE = [key(100, 1), key(200, 1), key(400, 8), tap(440, 218, 26), tap(480, 128, 50)]
+BOOT_ROUTE = [key(100, 1), key(120, 1), key(140, 8), key(160, 1), key(200, 1), key(400, 8), tap(440, 218, 26), tap(480, 128, 50)]
 BOOT_SHOTS = [350, 560]
 RESUME_ROUTE, RESUME_SHOTS = [key(100, 1), key(105, 8)], [350]
 

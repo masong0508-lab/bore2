@@ -18,10 +18,10 @@ from ds_modal_input_check import digest, git, png_from_ppm, write_json
 
 ROOT=Path(__file__).resolve().parents[3]
 FIELDS=('mode','funds','nobj','pick','cat','bsel','bpage','buy_categories',
-        'bcat_sel','bcat_page','prot','bb_yaw','ed_lv','ctl','nsim','menu_open')
+        'bcat_sel','bcat_page','prot','bb_yaw','ed_lv','ctl','nsim','menu_open','pcx','pcy')
 def key(f,k):return f'{f}-{f+3}:{k:x}:-1,-1'
 def tap(f,x,y):return f'{f}-{f+3}:0:{x},{y}'
-ROUTE=[key(100,1),key(200,1),key(400,8),tap(440,128,74),
+ROUTE=[key(100,1),key(120,1),key(140,8),key(160,1),key(200,1),key(400,8),tap(440,128,74),
        tap(500,128,32),key(540,16),key(620,128),key(660,1),
        key(740,512),key(820,256),tap(900,128,32),key(940,32),key(980,1),
        tap(1060,128,108),key(1100,256),key(1180,2),key(1260,1),key(1340,1),
@@ -103,11 +103,11 @@ def run(build,bank,runner):
     ck(s(1140)['prot']==1 and s(1140)['bb_yaw']==base['bb_yaw'],'R turns Chair without turning camera')
     ck(s(1220)['pick']==-1 and s(1220)['mode']==2 and s(1220)['bsel']==2,'Back restores item position')
     ck(s(1300)['pick']==0 and s(1300)['prot']==0 and s(1300)['nobj']==base['nobj'],'pad selection enters clean placement without buying')
-    ck(s(1380)['funds']==3410 and s(1380)['nobj']==base['nobj']+1,'separate placement purchases one Chair for 90')
-    ck(s(1460)['pick']==-1 and s(1460)['nobj']==s(1380)['nobj'] and s(1460)['funds']==3410,'placement Back owns simultaneous confirm')
-    ck(s(1540)['mode']==1 and s(1540)['funds']==3410,'browser Back owns simultaneous confirm')
+    ck(s(1380)['funds']==base['funds']-90 and s(1380)['nobj']==base['nobj']+1,'separate placement purchases one Chair for 90')
+    ck(s(1460)['pick']==-1 and s(1460)['nobj']==s(1380)['nobj'] and s(1460)['funds']==base['funds']-90,'placement Back owns simultaneous confirm')
+    ck(s(1540)['mode']==1 and s(1540)['funds']==base['funds']-90,'browser Back owns simultaneous confirm')
     ck(s(1860)['mode']==5,'save and title completes')
-    ck(resumed[180]['mode']==1 and resumed[180]['funds']==3410 and resumed[180]['nobj']==s(1380)['nobj'],'cold process resumes purchased furniture')
+    ck(resumed[180]['mode']==1 and resumed[180]['funds']==base['funds']-90 and resumed[180]['nobj']==s(1380)['nobj'],'cold process resumes purchased furniture')
     object_states={}
     for name,frame in (('play',1380),('resume',180)):
         path=out/f'{name}-ram_{frame}.bin';data=path.read_bytes()
@@ -116,11 +116,11 @@ def run(build,bank,runner):
         compressed=gzip.compress(data,compresslevel=6,mtime=0)
         if gzip.decompress(compressed)!=data:raise ValueError('RAM evidence compression changed bytes')
         path.with_suffix('.bin.gz').write_bytes(compressed);path.unlink()
-    # Fresh starter lot places its untouched editor cursor at (6,11).
-    ck(object_states['play'][-5:]==bytes((6,11,0,0,0)),'purchased object is the selected Chair at the requested floor-plan cell')
+    ck(object_states['play'][-5:]==bytes((s(1300)['pcx'],s(1300)['pcy'],0,0,0)),
+       'purchased object is the selected Chair at the requested floor-plan cell')
     ck(object_states['play']==object_states['resume'],'cold reload preserves every placed object byte')
     for frame in (480,520,580,640,700,780,860,960,1020,1080,1140,1220,1300):
-        ck(s(frame)['funds']==3500 and s(frame)['nobj']==base['nobj'],f'browsing/selection at {frame} preserves economy')
+        ck(s(frame)['funds']==base['funds'] and s(frame)['nobj']==base['nobj'],f'browsing/selection at {frame} preserves economy')
     images=[]
     for ppm in sorted(out.glob('*.ppm')):
         png=ppm.with_suffix('.png');png_from_ppm(ppm);images.append({'file':png.name,'sha256':digest(png)})

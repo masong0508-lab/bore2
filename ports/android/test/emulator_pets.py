@@ -6,7 +6,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from emulator_life import nodes, enter_game, scroll_tap, open_tab, press, rect, state, wait_state
+from emulator_life import buy_first_home, load_legacy_homeless_fixture, nodes, enter_game, scroll_tap, open_tab, press, rect, state, wait_state
 from emulator_visual import OUT, PACKAGE, adb, set_rotation, wait_view
 
 
@@ -17,7 +17,7 @@ def launch(clear=False, title_only=False):
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
     if title_only:
         return
-    enter_game(expected="Play now" if clear else "Continue")
+    enter_game(expected="Create a Bore" if clear else "Continue")
     wait_view(False)
 
 
@@ -79,6 +79,7 @@ def run():
     result = {}
     set_rotation(0)
     launch(clear=True)
+    load_legacy_homeless_fixture()
     # A new world is first written by an action or onPause. Checkpoint
     # before opening the center so that Back can be tested against a save.
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
@@ -107,6 +108,7 @@ def run():
     result["feed"] = saved(97, "0,0,0,0,100,100,Waffles")
 
     launch(clear=True)
+    load_legacy_homeless_fixture()
     scroll_tap("Character")
     choose("Pet Center · Adopt or create a dog")
     choose("Create a dog · Free")
@@ -158,12 +160,15 @@ def run():
     time.sleep(.7)
     capture("family-review")
     choose("Start life")
+    buy_first_home()
     wait_view(False)
-    result["starting_dog"] = saved(250, "0,0,0,0,100,80,Waffles")
+    funds = state()["funds"]
+    assert 0 < funds < 250
+    result["starting_dog"] = saved(funds, "0,0,0,0,100,80,Waffles")
     time.sleep(.5)
     capture("family-live")
     launch()
-    result["starting_dog_reload"] = saved(250, "0,0,0,0,100,80,Waffles")
+    result["starting_dog_reload"] = saved(funds, "0,0,0,0,100,80,Waffles")
     (OUT / "pets.json").write_text(json.dumps(result, indent=2))
     print("Android Pet Center, care, creation and reload passed", flush=True)
 

@@ -7,7 +7,7 @@
 D=${D:-/tmp/ds83tr}; RUN=${DSRUN:-/tmp/dsrun}; R=$(cd "$(dirname "$0")/../../.." && pwd); mkdir -p "$D"
 [ "$1" = nobuild ] || OUT=$D XTRA="-DDSTEST" bash "$R/tools/dsbuild/mkp.sh" 2>&1 | grep " error"
 b=$((16#$(llvm-nm $D/bore.elf | grep " car_flt\$" | cut -d' ' -f1))); M=""; for k in 0 1 2 3 4 5 6 7; do M="$M$(printf %x $((b+4*k))),"; done
-out=$(DBGMEM=${M%,} $RUN $D/bore.nds ${FRAMES:-8000} $D/o.ppm "100-103:1:-1,-1;200-203:1:-1,-1" 2>&1 | tail -1); echo "$out"
+out=$(DBGMEM=${M%,} $RUN $D/bore.nds ${FRAMES:-8000} $D/o.ppm "100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1" 2>&1 | tail -1); echo "$out"
 set -- ${out#*:}
 echo "overlap $1  off-lane $2  junction conflict $3  held 20 s $4  car-steps $7 over $8 steps (average $(( $7 * 10 / ($8 + 1) )) tenths of a car)"
 [ "$1$2$3$4" = 0000 ] && [ "$7" -gt 0 ] && echo "TRAFFIC PASS" || { echo "TRAFFIC FAIL"; exit 1; }

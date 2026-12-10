@@ -87,7 +87,7 @@ int main(void) {
     strcpy(sname[0],"Starter");
     strcpy(sname[5],"123456789 Long Name");
     sims[5].hair=24;sims[5].shirt=2;sims[5].skin=4;sims[5].cc[2]=0x8fff;
-    redraw();CHECK(!faces&&strstr(labels,"Create a Bore")&&strstr(labels,"Play"));
+    redraw();CHECK(!faces&&strstr(labels,"Create a Bore")&&!strstr(labels,"Continue"));
     journal(0,1,c,0);
     u8 original[8192];memcpy(original,sav_sh[0],sizeof original);
     // Cold boot and a canceled creator both leave unrelated live data.
@@ -105,7 +105,7 @@ int main(void) {
     journal(1,2,c,0);redraw();CHECK(faces==1&&strstr(labels,"Next family|")&&strstr(labels,"$42|"));
     strcpy(sname[0],"Another save");
     journal(1,3,c,0);redraw();CHECK(faces==1&&strstr(labels,"Another save|"));
-    sav_have=-1;redraw();CHECK(!faces&&strstr(labels,"Play")&&!strstr(labels,"Another save"));
+    sav_have=-1;redraw();CHECK(!faces&&strstr(labels,"Create a Bore")&&!strstr(labels,"Continue")&&!strstr(labels,"Another save"));
     journal(0,4,c,0);sav_sh[0][sizeof(SavHdr)]^=1;redraw();CHECK(!faces&&strstr(labels,"Preview unavailable"));
     journal(0,5,c,1);redraw();CHECK(!faces);
     c.ctl=-1;journal(0,6,c,0);redraw();CHECK(!faces);

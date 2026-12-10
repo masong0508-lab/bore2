@@ -18,7 +18,7 @@ mem() {
     echo "${addrs[*]}"
 }
 M="$(mem isl_res 16),$(mem isl_n 16),$(mem isl_tdone 1)"
-LIVE="100-103:1:-1,-1;200-203:1:-1,-1"
+LIVE="100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1"
 out=$(DBGMEM="$M" "$RUN" "$D/bore.nds" 2500 "$D/island.ppm" "$LIVE" 2>&1 | grep '^f' | tail -1)
 echo "island interactions: $out"
 if [[ -z "$out" ]]; then echo "DS island smoke FAIL: no emulator frame data"; exit 1; fi

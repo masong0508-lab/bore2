@@ -22,7 +22,7 @@ test -x "$RUN" || { echo "Missing melonDS runner: $RUN" >&2; exit 2; }
 # varied house types, orientations, rooms, yards and street views, in both builds.
 # DS_TOUR_MID places the controlled Sim inside the house, so Cutaway and
 # Always should produce *different actual 3D frames*, not just UI text.
-LIVE='100-103:1:-1,-1;200-203:1:-1,-1'
+LIVE='100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1'
 # Six consecutive refreshes per window cover both 30-FPS presentation
 # phases at 60 Hz in the first four views. The last two extend static coverage.
 SHOTS='345,346,347,348,349,350,385,386,387,388,389,390,425,426,427,428,429,430,465,466,467,468,469,470,505,545'

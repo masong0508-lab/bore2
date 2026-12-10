@@ -50,7 +50,7 @@ public final class MainActivity extends Activity {
     private LifeDeck deck;
     private FrameLayout shell;
     private WelcomeScreen welcome;
-    private boolean starting=true,largeLabels,showHints=true;
+    private boolean starting=true,choosingHome,ownsHome,largeLabels,showHints=true;
     private SharedPreferences interfacePrefs;
     private int worldSlot;
     private WorldLaunch nextWorld;
@@ -110,6 +110,7 @@ public final class MainActivity extends Activity {
     private ResidentSchedule.Grid residentGrid,residentGridPrevious;
     private int residentGridSeed,residentGridGeneration, residentRevision=-1,residentDay=-1,residentTime=-1,residentHome=-2,residentRoommate=-2;
     private int rentedKey(){return hasHome()?LifeRules.pack(homeX,homeY):-1;}
+    private int rentAccount(){return ownsHome?-1:rentedKey();}
     private boolean hasHome(){return LifeRules.inside(homeX,homeY);}
     private boolean atHome(){return hasHome()&&lifeX==homeX&&lifeY==homeY;}
     private boolean atSelected(){return lifeX==selectedX&&lifeY==selectedY;}
@@ -129,6 +130,11 @@ public final class MainActivity extends Activity {
         worldSlot=WorldSelect.validSlot(state==null?savedSlot:state.getInt("worldSlot",savedSlot));
         prefs=worldStore(worldSlot);
         boolean newWorld=!prefs.contains("seed")&&state!=null&&state.containsKey("newWorldSeed");
+        if(!newWorld&&!prefs.contains("seed")){
+            for(int i=0;i<WorldSelect.COUNT;i++)if(worldStore(i).contains("seed")){
+                worldSlot=i;prefs=worldStore(i);break;
+            }
+        }
         lifeFiles=new LifeBackupFiles(this,prefs,new LifeBackupFiles.Host(){
             public boolean idle(){return (starting||!inInterior)&&travelRoute==null&&outdoorRoute==null&&!replacingLife;}
             public void checkpoint(){if(!starting){saveLife();saveView();}}
@@ -159,6 +165,7 @@ public final class MainActivity extends Activity {
         career.load(prefs.getString("career",""),seed,lifeDay,prefs.getInt("lastShiftDay",-1),this::actualJobSite);
         homeX=prefs.getInt("homeX",-1);homeY=prefs.getInt("homeY",-1);
         if(!hasHome()){homeX=homeY=-1;}
+        ownsHome=hasHome()&&prefs.getBoolean("ownsHome",false);
         rentDebt=LifeRules.credit(prefs.getInt("rentDebt",0),0);
         careerShifts=LifeRules.credit(prefs.getInt("careerShifts",0),0);
         trips=LifeRules.credit(prefs.getInt("trips",0),0);homeNights=LifeRules.credit(prefs.getInt("homeNights",0),0);
@@ -211,22 +218,22 @@ public final class MainActivity extends Activity {
         pane.addView(hint,new FrameLayout.LayoutParams(-1,dp(22),Gravity.BOTTOM));
         buildWalkControls();buildHomePane();buildDeck();
         setContentView(shell);shell.requestApplyInsets();
+        if(ownsHome&&atHome())world3d.openStreetView();
         showMode();refresh();
         if(atHome()&&prefs.getBoolean("insideHome",false))enterHome(prefs.getInt("roomCell",-1),prefs.getInt("roomFloor",0));
         else if(prefs.getBoolean("insideVenue",false)&&prefs.getInt("insideX",-1)==lifeX&&prefs.getInt("insideY",-1)==lifeY){
             selectedX=lifeX;selectedY=lifeY;
             enterVenue(prefs.getInt("roomCell",-1),-1,prefs.getInt("insideLot",-1),prefs.getInt("roomFloor",0));
         }
-        if(state!=null && state.getBoolean("live",false)){
-            enterGame();
-            if(newWorld)saveView();
-        }
+        if(newWorld){choosingHome=true;showWelcome();showStarterHomes();}
+        else if(state!=null&&state.getBoolean("live",false)&&prefs.contains("seed"))enterGame();
         else showWelcome();
-        if(savedSlot!=worldSlot)interfacePrefs.edit().putInt("worldSlot",worldSlot).apply();
+        if(!choosingHome&&savedSlot!=worldSlot)interfacePrefs.edit().putInt("worldSlot",worldSlot).apply();
     }
     @Override protected void onSaveInstanceState(Bundle state){
         WorldLaunch launch=nextWorld;
-        state.putBoolean("live",!starting||launch!=null);
+        if(launch==null&&choosingHome)launch=new WorldLaunch(worldSlot,seed,playerName,appearance,dog);
+        state.putBoolean("live",!starting||launch!=null&&launch.name()==null);
         state.putInt("worldSlot",launch==null?worldSlot:launch.slot());
         if(launch!=null&&launch.name()!=null){
             state.putInt("newWorldSeed",launch.seed());
@@ -247,7 +254,7 @@ public final class MainActivity extends Activity {
         root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         welcome=new WelcomeScreen(this,existing,playerName,
                 weekdayName()+"  "+clock(minute)+"   ·   $"+funds+"   ·   "+(hasHome()?"Home in San Boreas":"San Boreas"),
-                appearance,dog,this::enterGame,this::showWorlds,this::createFamily,this::saveFiles,this::settings);
+                appearance,dog,existing?this::enterGame:this::createFamily,this::showWorlds,this::saveFiles,this::settings);
         welcome.setClickable(true);welcome.setFocusable(true);
         shell.addView(welcome,new FrameLayout.LayoutParams(-1,-1));
         welcome.requestFocus();
@@ -269,14 +276,12 @@ public final class MainActivity extends Activity {
         if(slot==worldSlot){enterGame();return;}
         launchWorld(new WorldLaunch(slot,0,null,null,null));
     }
-    private void createWorld(int slot,boolean generated,boolean customize){
+    private void createWorld(int slot,boolean generated){
         if(replacingLife||!starting||worldStore(slot).contains("seed"))return;
         int worldSeed=generated?freshWorldSeed():WorldSelect.STARTER_SEED;
-        if(customize){
-            new FamilyCreator(this,false,(name,style,pet)->{
-                if(!worldStore(slot).contains("seed"))launchWorld(new WorldLaunch(slot,worldSeed,name,style,pet));
-            }).show();
-        }else launchWorld(new WorldLaunch(slot,worldSeed,"Bore",AvatarStyle.defaults(),null));
+        new FamilyCreator(this,false,(name,style,pet)->{
+            if(!worldStore(slot).contains("seed"))launchWorld(new WorldLaunch(slot,worldSeed,name,style,pet));
+        }).show();
     }
     private int freshWorldSeed(){
         java.util.Random random=new java.util.Random();
@@ -309,25 +314,8 @@ public final class MainActivity extends Activity {
         lifeFiles.show();
     }
     private void createFamily(){
-        if(replacingLife)return;
-        new FamilyCreator(this,prefs.contains("seed"),(name,style,pet)->{
-            if(replacingLife||isFinishing()||isDestroyed())return;
-            if(walkMode)endWalkMode(false);
-            if(inInterior){if(interiorView.busy())interiorView.cancel();roomFloor=0;leaveHome();}
-            playerName=name;appearance=style;
-            world3d.appearance(appearance);interiorView.appearance(appearance);
-            newLife(pet);enterGame();saveLife();saveView();
-            notice("Welcome to San Boreas, "+playerName+"!");
-        }).show();
-    }
-    private void newLife(FamilyDog firstDog){
-            if(inInterior)leaveHome();
-            serial++;meshX=meshY=meshRevision=requestX=requestY=-1;seed=(int)System.nanoTime();generation=9;resetNative();
-            cx=capitalX;cy=capitalY;selectedX=cx;selectedY=cy;
-            lifeX=cx;lifeY=cy;resetOutdoorPosition();weekday=0;minute=600;funds=250;energy=food=100;fun=social=50;sessions=0;
-            dog=firstDog;radius=8;in3d=world3d.available();
-            lifeDay=0;walkRemainder=0;career.reset();meetup=null;meetupsDone=0;lastRoute=new int[0];savedDecor="";homeDecor=null;household.clear();supplies.clear();care.clear();homeX=homeY=-1;rentDebt=careerShifts=trips=homeNights=0;
-            java.util.Arrays.fill(skills,0);contacts.load("");world3d.residentSeed(seed);world3d.resetCamera();refresh();saveLife();
+        for(int i=0;i<WorldSelect.COUNT;i++)if(!worldStore(i).contains("seed")){createWorld(i,false);return;}
+        showWorlds();
     }
     private void layoutPanes(Configuration config){
         boolean wide=config.orientation==Configuration.ORIENTATION_LANDSCAPE;
@@ -436,7 +424,7 @@ public final class MainActivity extends Activity {
         crowdButton=addButton(preferences,crowdMotion?"Crowds: moving":"Crowds: still",this::toggleCrowds);
         addButton(preferences,"How to play",this::help);
         LinearLayout session=deck.row(4);
-        addButton(session,"New life",this::createFamily);
+        addButton(session,"New life",()->{toTitle();if(starting)createFamily();});
         addButton(session,"Save and title",this::toTitle);
         deck.largerLabels(largeLabels);
     }
@@ -542,7 +530,7 @@ public final class MainActivity extends Activity {
     }
     private void help(){
         String[] chapters={"Settle in","Move around","Look after yourself","Meet people and pets","Save your life"};
-        String[] pages={"Use the gold suggestion on Live to find a home. Pick one nearby, travel there, then review the lease before you move in. Find work in My day.",
+        String[] pages={"Create your Bore and buy a home in Bore City. Use Home on Live to go inside, and My day to find work and activities.",
                 "Tap a lot, then Travel here. Pinch to zoom or drag to orbit. Walk mode lets you tap clear ground. Places brings you back to your location.",
                 "Tap a need to see ways to improve it. In a room, choose a station. My day has work, meals, time controls and the activity calendar.",
                 "Open People to meet locals, call contacts or visit Pet Center. Your dog’s portrait opens care. The journal keeps track of your household and plans.",
@@ -689,7 +677,7 @@ public final class MainActivity extends Activity {
         fun=LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
         social=LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
         lifeDay=LifeRules.credit(lifeDay,days);weekday=(weekday+days)%7;minute=total%1440;
-        int[] bill=household.rent(funds,rentDebt,days,rentedKey());funds=bill[0];rentDebt=bill[1];
+        int[] bill=household.rent(funds,rentDebt,days,rentAccount());funds=bill[0];rentDebt=bill[1];
     }
     private void notice(String message){Toast.makeText(this,message,Toast.LENGTH_SHORT).show();}
     private void tripPreview(){
@@ -899,7 +887,7 @@ public final class MainActivity extends Activity {
             info.append("\n\nNo local land route from here. Select the venue to plan a trip in stages.");
         }else{
             int cost=LifeRules.travelEnergy(route.length),elapsed=LifeRules.travelMinutes(route.length);
-            ActivityOpening.Arrival arrival=ActivityOpening.arrival(weekday,minute,route.length,funds,energy,rentDebt,rentedKey(),household);
+            ActivityOpening.Arrival arrival=ActivityOpening.arrival(weekday,minute,route.length,funds,energy,rentDebt,rentAccount(),household);
             info.append("\n\n");
             if(route.length==0)info.append("Already at this venue");
             else info.append("Route now: ").append(route.length).append(" blocks · ").append(elapsed).append(" min · ").append(cost).append(" energy");
@@ -931,11 +919,35 @@ public final class MainActivity extends Activity {
     }
     private void homeTour(){
         int[] places=LifeRules.nearby(tiles,cx,cy,radius,lifeX,lifeY,LifeRules.HOMES,12);
-        new HomeTour(this,funds,places,lifeX,lifeY,weekday,(x,y)->{
+        new HomeTour(this,funds,places,lifeX,lifeY,weekday,false,(x,y)->{
             if(inInterior||travelRoute!=null||outdoorRoute!=null||hasHome())return;
             selectedX=x;selectedY=y;deck.select(0);updateDetails();
             if(atSelected())homeAction();else tripPreview();
+        },null).show();
+    }
+    private void showStarterHomes(){
+        final int range=16;
+        int x=NeighborhoodWindow.mapCenter(capitalX,range),y=NeighborhoodWindow.mapCenter(capitalY,range);
+        int[] lots=LifeRules.starterLots(NativeWorld.tiles(x,y,range),x,y,range,capitalX,capitalY,24);
+        new HomeTour(this,funds,lots,capitalX,capitalY,weekday,true,this::reviewStarterHome,()->{
+            choosingHome=false;
+            recreate();
         }).show();
+    }
+    private void reviewStarterHome(int x,int y){
+        int price=LifeRules.starterPrice(lotAtKey(LifeRules.pack(x,y)));
+        if(!choosingHome||price<=0||price>funds){showStarterHomes();return;}
+        new AlertDialog.Builder(this).setTitle("Buy this home?")
+                .setMessage(placeName(NativeWorld.describe(x,y,weekday))+"\n\n$"+price+" to buy  ·  $"+(funds-price)+" left")
+                .setNegativeButton("Back",(d,i)->showStarterHomes()).setOnCancelListener(d->showStarterHomes())
+                .setPositiveButton("Buy and move in",(d,i)->{
+                    if(!choosingHome||prefs.contains("seed")||funds<price)return;
+                    choosingHome=false;ownsHome=true;funds-=price;
+                    homeX=lifeX=selectedX=x;homeY=lifeY=selectedY=y;cx=x;cy=y;
+                    resetOutdoorPosition();world3d.openStreetView();refresh();enterGame();
+                    interfacePrefs.edit().putInt("worldSlot",worldSlot).apply();
+                    notice("Welcome home, "+playerName+"!");
+                }).show();
     }
     private void homeAction(){
         if(atHome()){enterHome(-1);return;}
@@ -947,7 +959,7 @@ public final class MainActivity extends Activity {
                 .setMessage("$"+LifeRules.LEASE+" to move in, then $"+LifeRules.DAILY_RENT+" per game day. You’ll have $"+(funds-LifeRules.LEASE)+" left."+(dog==null?"":" "+dog.name+" will move in with you."))
                 .setPositiveButton("Move in",(d,i)->{
                     if(lifeX!=x||lifeY!=y||funds<LifeRules.LEASE||rentDebt>0)return;
-                    funds-=LifeRules.LEASE;homeX=x;homeY=y;savedDecor="";homeDecor=null;household.clear();meetup=null;supplies.moveHome();care.clear();updateDetails();saveLife();notice("Welcome home");
+                    funds-=LifeRules.LEASE;homeX=x;homeY=y;ownsHome=false;savedDecor="";homeDecor=null;household.clear();meetup=null;supplies.moveHome();care.clear();updateDetails();saveLife();notice("Welcome home");
                 }).setNegativeButton("Cancel",null).show();return;
         }
         if(!hasHome()){homeTour();return;}
@@ -1171,7 +1183,7 @@ public final class MainActivity extends Activity {
         if(!interiorCurrent()||!atHome()||decorating||interiorView.busy()){notice("Finish your current action first");return;}
         String pet=dog==null?"":"Family dog · "+dog.summary()+"\n"+dog.needs()+"\n";
         if(household.member()<0){
-            String reason=buildingPlan.count()<2?"A shared home needs a second floor with another bed.":rentDebt>0?"Settle overdue rent before inviting someone.":"Invite a nearby friend with a relationship of at least 30. A roommate contributes $4 toward the daily $12 rent.";
+            String reason=buildingPlan.count()<2?"A shared home needs a second floor with another bed.":rentDebt>0?"Settle overdue rent before inviting someone.":"Invite a nearby friend with a relationship of at least 30."+(ownsHome?"":" A roommate contributes $4 toward the daily $12 rent.");
             new AlertDialog.Builder(this).setTitle("Household").setMessage((dog==null?"You live alone.\n":pet)+"Daily rent: $12\n\n"+reason)
                 .setPositiveButton(buildingPlan.count()>=2&&rentDebt==0?"Invite roommate":"Close",(d,i)->{if(buildingPlan.count()>=2&&rentDebt==0)chooseRoommate();})
                 .setNegativeButton("Cancel",null).show();return;
@@ -1326,7 +1338,7 @@ public final class MainActivity extends Activity {
     }
     private int[] streetResidents(int x,int y){
         ResidentSchedule.Grid grid=residentGridAt(x,y,8);
-        return grid==null?new int[0]:grid.streetActors(seed,x,y,2,weekday,minute,rentedKey(),household.member(),16);
+        return grid==null?new int[0]:grid.streetActors(seed,x,y,3,weekday,minute,rentedKey(),household.member(),16);
     }
     private void updateStreetResidents(){
         if(!in3d||inInterior||!currentScene())return;
@@ -1629,7 +1641,7 @@ public final class MainActivity extends Activity {
     }
     private String waitPreview(int elapsed){
         int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);
-        int[] bill=household.rent(funds,rentDebt,(minute+elapsed)/1440,rentedKey());
+        int[] bill=household.rent(funds,rentDebt,(minute+elapsed)/1440,rentAccount());
         int cashPaid=funds-bill[0],funCost=fun-LifeRules.needAfterTime(fun,minute,elapsed,LifeRules.FUN_DECAY_MINUTES);
         int socialCost=social-LifeRules.needAfterTime(social,minute,elapsed,LifeRules.SOCIAL_DECAY_MINUTES);
         boolean showRentDue=bill[1]>0&&(cashPaid>0||bill[1]!=rentDebt);
@@ -1877,7 +1889,7 @@ public final class MainActivity extends Activity {
                 int item=items.get(i);if(item<0){eatPreparedMeal();return;}
                 int left=supplies.buy(lot,item,funds,minute,hasHome());
                 if(left<0){notice("Purchase unavailable: check hours, money, stock or ownership");return;}
-                funds=left;advanceTime(15);updateDetails();saveLife();notice(item==HomeSupplies.GROCERIES?"Groceries added":"Upgrade installed at your leased home");
+                funds=left;advanceTime(15);updateDetails();saveLife();notice(item==HomeSupplies.GROCERIES?"Groceries added":"Upgrade installed at home");
             }).setNegativeButton("Cancel",null).show();
     }
     private String activityDetails(int[] v){
@@ -1972,6 +1984,7 @@ public final class MainActivity extends Activity {
              .putInt("supplyStock",supplies.stock()).putInt("furnitureUpgrades",supplies.upgrades()).putInt("upgradeHome",rentedKey())
              .putString("homeCare",care.save(seed,rentedKey(),household.member())).putInt("homeDirt",care.dirt());
         if(dog==null)e.remove(FamilyDog.KEY);else e.putString(FamilyDog.KEY,dog.save(seed));
+        if(ownsHome)e.putBoolean(LifeBackup.HOME_OWNERSHIP,true);else e.remove(LifeBackup.HOME_OWNERSHIP);
         for(int i=0;i<skills.length;i++)e.putInt("skill"+i,skills[i]);e.apply();
     }
     private void updateDetails(){
@@ -1984,7 +1997,7 @@ public final class MainActivity extends Activity {
         lifeStatus.setText(String.format(java.util.Locale.US,"%s %02d:%02d · $%d · Energy %d\nFood %d · Fun %d · Social %d\n%s · %s %d\n%s · Shifts %d · Trips %d",
             day,minute/60,minute%60,funds,energy,food,fun,social,
             atSelected()?playerName+" · Here":playerName+" · Out in town",SKILL_NAMES[best],skills[best],
-            !hasHome()?"Find a home":(atHome()?"At home":"Home rented")+(rentDebt>0?" · Rent due $"+rentDebt:""),careerShifts,trips));
+            !hasHome()?"Find a home":(atHome()?"At home":ownsHome?"Home owned":"Home rented")+(rentDebt>0?" · Rent due $"+rentDebt:""),careerShifts,trips));
         if(meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED){
             int ready=meetupConversationMinute(meetup);
             lifeStatus.append("\nMeetup: "+resident(meetup.contact).name+" · "+(meetup.day==lifeDay?"Today ":"Tomorrow ")+clock(meetup.start)+
@@ -1992,7 +2005,7 @@ public final class MainActivity extends Activity {
         }
         if(career.employed())lifeStatus.append("\nCareer: "+career.rank()+" · "+career.shifts()+" shifts");
         if(supplies.stock()>0||supplies.upgrades()>0)lifeStatus.append("\nGroceries: "+supplies.stock()+" · Home upgrades: "+Integer.bitCount(supplies.upgrades())+"/3");
-        if(household.member()>=0)lifeStatus.append("\nRoommate: "+resident(household.member()).name+" · Rent $"+household.dailyRent(rentedKey())+"/day");
+        if(household.member()>=0)lifeStatus.append("\nRoommate: "+resident(household.member()).name+(ownsHome?"":" · Rent $"+household.dailyRent(rentedKey())+"/day"));
         if(inInterior&&interiorPlan!=null&&!interiorPlan.commercial)interiorView.companion(dog);
         petBadge.setVisibility(dog==null?View.GONE:View.VISIBLE);
         if(dog!=null){

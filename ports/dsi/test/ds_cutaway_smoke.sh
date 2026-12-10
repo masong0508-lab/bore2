@@ -19,7 +19,7 @@ PY
 )
 rm -f "$D/bore.sav"
 DBGMEM="$M" "$RUN" "$D/bore.nds" 900 "$D/cutaway.ppm" \
-    '100-103:1:-1,-1;200-203:1:-1,-1' '450,650,850' >"$D/emulate.log" 2>&1
+    '100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1' '450,650,850' >"$D/emulate.log" 2>&1
 python3 - "$D" <<'PY'
 from pathlib import Path
 import json,re,sys

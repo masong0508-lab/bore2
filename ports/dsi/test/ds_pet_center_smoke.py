@@ -10,13 +10,13 @@ from ds_modal_input_check import png_from_ppm
 from ds_play_flow_check import key, tap, decode_save
 
 A,B,SEL,START,RIGHT,LEFT,UP,DOWN,R,L,X,Y=(1<<i for i in range(12))
-paid=[key(100,A),key(200,A),key(330,START),tap(400,128,146),key(470,RIGHT),
+paid=[key(100,A),key(120,A),key(140,START),key(160,A),key(200,A),key(330,START),tap(400,128,146),key(470,RIGHT),
       key(530,A),key(595,B),key(660,X),key(710,RIGHT),key(765,B),
       tap(830,200,177),tap(890,200,177),tap(950,184,137),
       key(1050,START),tap(1120,128,146),key(1180,UP),key(1240,A),
       key(1310,START),tap(1370,100,26),tap(1430,128,50),key(1490,Y),key(1550,UP),
       key(1610,A),key(1680,B),key(1750,START),tap(1810,218,26),tap(1870,128,122)]
-custom=[tap(100,128,90),key(160,A),tap(225,192,142),
+custom=[tap(100,128,40),key(160,A),tap(225,192,142),
         key(280,LEFT),key(330,DOWN),key(380,RIGHT),tap(430,230,122),
         key(480,X),key(530,SEL),key(580,A),key(630,RIGHT),key(680,A),
         tap(730,139,106),key(780,START),key(845,A),key(900,Y),
@@ -100,14 +100,14 @@ def run(build):
             check('Browse and cancel confirmation',s[500]['pet_draft']=='Penny' and s[560]['pet_page']==3 and s[630]['pet_page']==1)
             check('Cancel restores advertised dog',s[745]['look']==[2,1,0] and s[795]['look']==[1,1,0])
             check('Repeat tap on Review cannot confirm',s[870]['pet_page']==s[920]['pet_page']==3)
-            check('Browsing never spends money',all(v['funds']==3500 and not v['dog_have'] for f,v in s.items() if f<=920))
+            check('Browsing never spends money',all(v['funds']==s[300]['funds'] and not v['dog_have'] for f,v in s.items() if f<=920))
             check('Pay $150 once and keep furniture intact',s[1010]['dog_name']=='Penny' and s[1010]['dog_have']==1 and
-                  s[1010]['nobj']==s[300]['nobj'] and s[1010]['funds']==3350 and not s[1010]['popup'])
+                  s[1010]['nobj']==s[300]['nobj'] and s[1010]['funds']==s[300]['funds']-150 and not s[1010]['popup'])
             check('Home now opens care',s[1155]['popup']==4 and s[1215]['action_sel']==2)
-            check('Feed for $5',s[1275]['funds']==3345 and s[1275]['dog.6']==100)
-            check('People shortcut and full dog guard',s[1520]['popup']==s[1650]['popup']==4 and s[1650]['funds']==3345)
+            check('Feed for $5',s[1275]['funds']==s[300]['funds']-155 and s[1275]['dog.6']==100)
+            check('People shortcut and full dog guard',s[1520]['popup']==s[1650]['popup']==4 and s[1650]['funds']==s[300]['funds']-155)
             check('Saved paid adoption',s[2050]['mode']==5 and s[2050]['sav_have']>=0)
-            verify_resume('paid-resume',sav,'Penny',[1,1,0],3345,100)
+            verify_resume('paid-resume',sav,'Penny',[1,1,0],s[300]['funds']-155,100)
         else:
             s=replay(title,custom,[195,255,460,505,756,815,875,930,990,1040,1090,1150,1220,1350,1550,1900],sav)
             check('Create a Bore opens Create a Dog',s[255]['pet_is_cas'] and s[255]['pet_page']==2)
@@ -116,9 +116,9 @@ def run(build):
             check('Resident name untouched',s[195]['sname']==s[875]['sname']!=s[875]['dog_name'])
             check('Remove confirmation defaults to keep on B',s[990]['pet_page']==4 and s[1040]['pet_page']==2 and s[1090]['dog_have'])
             check('Done page retains dog and accepts family',s[1150]['cas_step']==5 and s[1220]['cas_pop']==3 and s[1350]['mode']==0)
-            check('Starter dog is free in Live',s[1550]['mode']==1 and s[1550]['dog_have'] and s[1550]['funds']==3500)
+            check('Starter dog is free in Live',s[1550]['mode']==1 and s[1550]['dog_have'] and 0 < s[1550]['funds'] < s[1350]['funds'])
             check('Saved custom dog',s[1900]['mode']==5 and s[1900]['sav_have']>=0)
-            verify_resume('custom-resume',sav,'Ash',[5,1,2],3500,80)
+            verify_resume('custom-resume',sav,'Ash',[5,1,2],s[1550]['funds'],80)
     result['passed']=all(c['passed'] for c in result['checks'])
     (folder/'results.json').write_text(json.dumps(result,indent=2))
     print('Pet Center',sum(c['passed'] for c in result['checks']),'/',len(result['checks']))

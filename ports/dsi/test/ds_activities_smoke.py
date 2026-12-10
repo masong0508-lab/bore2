@@ -28,7 +28,7 @@ from verify_packaged_music import verify_ds
 # once, check a refused second shift, then deliberately confirm resignation.
 A, B, SELECT, START, DOWN, R, L, X = 1, 2, 4, 8, 128, 256, 512, 1024
 ROUTE = [
-    key(100, A), key(200, A), key(400, START), tap(440, 158, 26), tap(480, 128, 50),
+    key(100, A), key(120, A), key(140, START), key(160, A), key(200, A), key(400, START), tap(440, 158, 26), tap(480, 128, 50),
     key(540, DOWN), tap(600, 100, 32), key(680, START), tap(720, 128, 50),
     tap(800, 100, 144), key(860, A), tap(940, 100, 144), key(1000, B),
     tap(1080, 100, 120), key(1160, START), tap(1200, 128, 50), key(1280, A),
@@ -175,8 +175,9 @@ def evaluate(states, count, out):
         checks.append({"name": label, "passed": bool(ok)})
 
     s = states
+    balance = s[300]["funds"]
     check("New life enters Live with starting cash and no job",
-          s[300]["funds"] == 3500 and not s[300]["job"] and not s[300]["shifts"])
+          0 < balance < 6500 and not s[300]["job"] and not s[300]["shifts"])
     check("Both activities retain live mode and the selected bank",
           all(v["mode"] == 1 and not v["menu_open"] and v["mus_ok"] == 1
               and v["mus_n"] == count for v in s.values()))
@@ -185,18 +186,18 @@ def evaluate(states, count, out):
     check("Down highlights the second job without accepting",
           s[570]["action_sel"] == 1 and not s[570]["job"])
     check("Touch hires first job and returns to Live without charging",
-          s[640]["job"] == 1 and not s[640]["jobui"] and s[640]["funds"] == 3500)
+          s[640]["job"] == 1 and not s[640]["jobui"] and s[640]["funds"] == balance)
     check("Career opens shift controls", s[760]["jobui"] == 1 and s[760]["action_sel"] == 0)
     check("Quit opens confirmation focused on Keep",
           all(s[f]["jobui"] == 2 and s[f]["job"] == 1 and s[f]["action_sel"] == 0
               for f in (830, 970, 1400)))
     check("A on Keep and B on confirmation return to shift controls",
           all(s[f]["jobui"] == 1 and s[f]["action_sel"] == 0 and
-              s[f]["career"] == s[760]["career"] and s[f]["funds"] == 3500 for f in (900, 1040)))
+              s[f]["career"] == s[760]["career"] and s[f]["funds"] == balance for f in (900, 1040)))
     check("Reading Career pauses ordinary simulation",
           all(s[f]["pacing"] == s[760]["pacing"] for f in (830, 900, 970, 1040)))
     check("First work shift pays $80 and records exactly one shift",
-          s[1120]["job"] == 1 and not s[1120]["jobui"] and s[1120]["funds"] == 3580 and
+          s[1120]["job"] == 1 and not s[1120]["jobui"] and s[1120]["funds"] == balance + 80 and
           s[1120]["worked"] == 1 and s[1120]["shifts"] == 1)
     check("Shift advances six hours plus at most one normal clock minute",
           s[1120]["minutes"] - s[1040]["minutes"] in (360, 361))
@@ -210,7 +211,7 @@ def evaluate(states, count, out):
           s[1480]["jobui"] == 2 and s[1480]["job"] == 1 and s[1480]["action_sel"] == 1)
     check("Confirming Quit leaves earned wages and history unchanged",
           not s[1560]["jobui"] and not s[1560]["job"] and
-          all(s[f]["funds"] == 3580 and s[f]["shifts"] == 1 for f in SHOTS if f >= 1560))
+          all(s[f]["funds"] == balance + 80 and s[f]["shifts"] == 1 for f in SHOTS if f >= 1560))
     music = [s[f] for f in SHOTS if 1680 <= f <= 2700]
     check("Jukebox shows the classic library, starting at the first row",
           all(v["juke"] and not v["jobui"] for v in music) and not s[1680]["juke_archive"]

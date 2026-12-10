@@ -10,7 +10,7 @@ RUN=${DSRUN:-/tmp/dsrun}
 test -x "$RUN" && test -s "$D/bore.nds"
 S="$D/title_delete.sav"
 rm -f "$S"
-LIVE="100-103:1:-1,-1;200-203:1:-1,-1"
+LIVE="100-103:1:-1,-1;120-123:1:-1,-1;140-143:8:-1,-1;160-163:1:-1,-1;200-203:1:-1,-1"
 MENU="128,180"
 MAKE="$LIVE;400-403:0:$MENU;440-443:0:128,74;500-503:0:115,88;540-542:1:-1,-1;600-603:8:-1,-1;640-643:0:$MENU;660-663:0:218,26;680-683:0:128,50"
 BORE_SAV="$S" "$RUN" "$D/bore.nds" 760 "$D/title_save.ppm" "$MAKE" >/dev/null 2>&1
@@ -37,7 +37,7 @@ sys.path.insert(0, sys.argv[1])
 from ds_play_flow_check import text_rows
 from ds_modal_input_check import png_from_ppm
 p = Path(sys.argv[2])
-assert text_rows(p, 28, 25, 5), "Title rows vanished during the first Delete confirmation toast"
+assert text_rows(p, 28, 25, 4), "Title rows vanished during the first Delete confirmation toast"
 png_from_ppm(p)
 PY
 # A real second touch, separated by a release, confirms the operation.

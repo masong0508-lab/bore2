@@ -24,7 +24,7 @@ import static com.bore2.game.LifeDeck.*;
 final class WorldSelect {
     static final int COUNT=3, STARTER_SEED=1234;
     record Slot(boolean saved,String name,int day,int funds){}
-    interface Create { void start(int slot,boolean generated,boolean customize); }
+    interface Create { void start(int slot,boolean generated); }
 
     private final Activity owner;
     private final Slot[] slots;
@@ -126,8 +126,7 @@ final class WorldSelect {
         choices.addView(generated,block(8));
         choices.check(original.getId());
         body.addView(choices);
-        body.addView(button("Play",GOLD,()->start(slot,generated.isChecked(),false)),block(14));
-        body.addView(button("Create a Bore",TEAL,()->start(slot,generated.isChecked(),true)),block(8));
+        body.addView(button("Create a Bore",GOLD,()->start(slot,generated.isChecked())),block(14));
     }
 
     private RadioButton choice(String title,String detail){
@@ -141,9 +140,9 @@ final class WorldSelect {
         return choice;
     }
 
-    private void start(int slot,boolean generated,boolean customize){
+    private void start(int slot,boolean generated){
         if(!dialog.isShowing())return;
-        dialog.dismiss();create.start(slot,generated,customize);
+        dialog.dismiss();create.start(slot,generated);
     }
     private LinearLayout body(){
         LinearLayout body=column();

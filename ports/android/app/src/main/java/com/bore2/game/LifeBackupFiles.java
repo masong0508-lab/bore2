@@ -122,7 +122,7 @@ final class LifeBackupFiles {
     private void confirm(Map<String,Object> snapshot) {
         if(!ready())return;
         int minute=(Integer)snapshot.get("minute"),homeX=(Integer)snapshot.get("homeX"),homeY=(Integer)snapshot.get("homeY");
-        String home=homeX<0?"No rented home":"Home at "+homeX+", "+homeY;
+        String home=homeX<0?"No home":"Home at "+homeX+", "+homeY;
         FamilyDog dog=FamilyDog.load((String)snapshot.get(FamilyDog.KEY),(Integer)snapshot.get("seed"));
         String text=snapshot.get("avatarName")+"\nDay "+((Integer)snapshot.get("lifeDay")+1)+" · "+
             String.format(Locale.ROOT,"%02d:%02d",minute/60,minute%60)+"\nFunds $"+snapshot.get("funds")+

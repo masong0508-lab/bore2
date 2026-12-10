@@ -2,11 +2,11 @@
 
 ## Start or continue
 
-Choose **Play** for the starter household in San Boreas, or **Create a Bore** to use the character creator. Choose a home on the neighborhood map, then press **A** or tap the selected lot to enter it. **Continue** opens the most recently saved life at its saved location.
+Choose **Create a Bore**, set up your resident, and choose a vacant home near the center of Bore City. Check the asking price and your funds, then press **A** or tap **Buy** to purchase it and move in. **Continue** appears after your first save and opens the most recently saved life.
 
 The top screen previews the saved resident, household funds, day and time. If you back out of the creator or first home selection, Continue still shows the previous life. If you saved mid-walk, tap a new destination after loading to resume walking.
 
-Open **Worlds** to choose another saved life or an empty slot. For a new world, choose **San Boreas** or **New map**, then **Play** or **Create a Bore**. **Game → Save and title** saves that household in its own slot.
+Open **Worlds** to choose another saved life or an empty slot. For a new world, choose **San Boreas** or **New map**, then **Create a Bore**. **Game → Save and title** saves that household in its own slot.
 
 Three worlds are available with a 512 Kbit (64 KiB) EEPROM or a supported flash save chip of at least 512 KiB. If your emulator or flashcart offers a save type setting, choose **EEPROM 512 Kbit**. An 8 KiB EEPROM supports one world. A larger existing save may also keep the device in single-world mode so that save can still be loaded. Starting a replacement life on single-world storage asks for confirmation.
 

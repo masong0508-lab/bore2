@@ -106,7 +106,7 @@ def set_rotation(rotation):
 def check_title(orientation):
     from emulator_life import control, nodes, rect
     deadline = time.monotonic() + 45
-    actions = ("Play now", "Worlds", "Create a Bore", "Life saves", "Settings")
+    actions = ("Create a Bore", "Worlds", "Life saves", "Settings")
     while time.monotonic() < deadline:
         try:
             snapshot = nodes()
@@ -157,7 +157,7 @@ def check_pause():
     text_tap("How to play")
     text_tap("Settle in")
     topic = nodes()
-    assert any("lease" in n.get("text", "") for n in topic), "Help did not show the selected topic"
+    assert any("Bore City" in n.get("text", "") for n in topic), "Help did not show the selected topic"
     save_screen("pause-help", topic)
     text_tap("Got it")
     text_tap("Menu")
@@ -204,7 +204,7 @@ def check_tray(orientation):
 
 def check_worlds():
     from emulator_backup import click, read_preferences, require_game_text, ui_node, wait_for
-    from emulator_life import enter_game, nodes, save_screen, scroll_tap, text_tap
+    from emulator_life import enter_game, finish_first_life, nodes, save_screen, scroll_tap, text_tap
 
     def title():
         text_tap("Menu")
@@ -226,11 +226,12 @@ def check_worlds():
     click(world_button("Create world 2"))
     click(require_game_text("New map"))
     save_screen("world-setup", nodes())
-    text_tap("Play")
+    text_tap("Create a Bore")
+    finish_first_life()
     generated = wait_for(lambda: read_preferences("world_2"),
                          lambda save: save.get("seed") != 1234 and save.get("radius") == 8,
                          "generated world save")
-    assert generated["worldGeneration"] == 9 and generated["funds"] == 250, generated
+    assert generated["worldGeneration"] == 9 and 0 < generated["funds"] < 250 and generated["ownsHome"], generated
     wait_view(False)
     assert read_preferences("world_preview") == original, "New world changed the original save"
 
@@ -239,7 +240,7 @@ def check_worlds():
     enter_game(expected="Continue")
     wait_view(False)
     scroll_tap("Life goals")
-    require_game_text("0 of 6 goals complete")
+    require_game_text("1 of 6 goals complete")
     save_screen("life-goals", nodes())
     text_tap("Keep playing")
     assert read_preferences("play_options")["worldSlot"] == 1, "Continue lost the selected world"
@@ -266,7 +267,7 @@ def main():
     set_rotation(1)
     check_title("landscape")
     set_rotation(0)
-    enter_game(expected="Play now")
+    enter_game(expected="Create a Bore")
     check_pause()
     box,xml=wait_view(False)
     time.sleep(2)

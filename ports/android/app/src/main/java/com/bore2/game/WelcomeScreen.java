@@ -28,7 +28,7 @@ final class WelcomeScreen extends FrameLayout {
     private final boolean saved;
 
     WelcomeScreen(Context ctx,boolean hasSave,String name,String summary,AvatarStyle style,FamilyDog dog,
-                  Runnable play,Runnable worlds,Runnable create,Runnable restore,Runnable settings){
+                  Runnable play,Runnable worlds,Runnable restore,Runnable settings){
         super(ctx);
         saved=hasSave;
         setClickable(true);
@@ -75,12 +75,15 @@ final class WelcomeScreen extends FrameLayout {
             family.setPadding(dp(3),0,dp(3),dp(9));
             menu.addView(family);
         }else{
-            TextView objective=label("First goal · Lease a home",14,0xffb5eddb,true);
+            TextView objective=label("Buy your first home in Bore City",14,0xffb5eddb,true);
             objective.setPadding(dp(4),0,0,dp(8));
             menu.addView(objective);
         }
-        menu.addView(action(saved?"Continue":"Play now",0,GOLD,NAVY,play),new LinearLayout.LayoutParams(-1,-2));
-        pair(menu,action("Worlds",4,TEAL,IVORY,worlds),action("Create a Bore",1,0xff24485b,IVORY,create));
+        menu.addView(action(saved?"Continue":"Create a Bore",0,GOLD,NAVY,play),new LinearLayout.LayoutParams(-1,-2));
+        Button worldsButton=action("Worlds",4,TEAL,IVORY,worlds);
+        LinearLayout.LayoutParams worldsRow=new LinearLayout.LayoutParams(-1,-2);
+        worldsRow.topMargin=dp(7);
+        menu.addView(worldsButton,worldsRow);
         pair(menu,action("Life saves",2,NAVY,IVORY,restore),action("Settings",3,NAVY,IVORY,settings));
     }
 

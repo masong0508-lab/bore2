@@ -1,22 +1,22 @@
-# BORE 2 Android (0.48)
+# BORE 2 Android (0.49)
 
 ## Start a life in San Boreas
 
-Pick **Play now** to settle in San Boreas or **Continue** to return to your latest world. **Worlds** has three separate saves. In an empty slot, choose **San Boreas** for the original town or **New map** to generate a different town, then choose **Play**. Choose **Create a Bore** there to customize your resident and add a dog before playing. Use **Save and title** to return to the world list while keeping your progress.
+Choose **Create a Bore** and design your resident. You can add a dog before choosing a home. Review the price and balance, then choose **Buy and move in** to begin on a residential street in Bore City. **Continue** appears after that first purchase is saved. **Worlds** has three separate saves. In an empty slot, choose **San Boreas** or **New map**, then **Create a Bore**.
 
-Start by leasing a home. **My day → Life goals** shows progress across six milestones and can take you to rentals, workplaces, and activities. **Life saves** exports or restores the selected world.
+**My day → Life goals** shows progress across six milestones. **Life saves** exports or restores the selected world.
 
 Your portrait opens the journal. Tap Energy, Food, Fun or Social to choose care. The gold button on Live suggests an action based on the selected lot, your household and your needs. Use the route preview to see the arrival time and energy cost before setting off.
 
 | Tab | Things to do |
 | --- | --- |
-| Live | Find a place, travel, lease a home, enter a building or edit your character |
+| Live | Find a place, travel, visit home, enter a building or edit your character |
 | Places | Explore the map, adjust zoom, inspect a lot or return to your location |
 | My day | Check work, activities, goals, meals and time controls |
 | People | Meet locals, visit contacts, open Pet Center or check your family |
 | Game | Save, export, choose music, change settings or return to the title |
 
-To find your first home, tap the gold suggestion or **Home**. Pick a listing to preview the trip. Check the arrival time, then choose **Leave now**. When you arrive, review the lease and tap **Move in**. A lease costs $75 plus $12 per game day. You can visit without renting. After moving in, tap **Home** to step inside.
+After moving in, tap **Home** to step inside. Existing rental agreements keep their original terms. A lease costs $75 plus $12 per game day.
 
 Inside a building, the controls switch to that room’s stations, stairs and available actions. Use **Menu** for the journal, saving, music, settings or help. **Save and title** keeps your progress.
 

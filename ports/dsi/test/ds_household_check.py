@@ -21,7 +21,7 @@ from ds_modal_input_check import digest, git, png_from_ppm, write_json
 ROOT = Path(__file__).resolve().parents[3]
 key, tap = flow.key, flow.tap
 RUNS = {
-    'seed': {'frames': 600, 'route': [key(100, 1), key(200, 1), key(350, 8),
+    'seed': {'frames': 600, 'route': [key(100, 1), key(120, 1), key(140, 8), key(160, 1), key(200, 1), key(350, 8),
              tap(390, 218, 26), tap(430, 128, 122)], 'shots': [80, 300, 550], 'ram': [550]},
     'care': {'frames': 1160, 'route': [key(100, 1), key(105, 8), key(220, 8), key(760, 8),
              tap(820, 98, 26), tap(860, 128, 50), key(940, 2), key(980, 8),

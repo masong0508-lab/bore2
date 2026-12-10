@@ -14,7 +14,7 @@ import android.widget.TextView;
 
 import static com.bore2.game.LifeDeck.*;
 
-/** Guided rentals use the actual neighborhood and directions to the selected lot. */
+/** Listings for the actual lots around the household or a starting town. */
 final class HomeTour {
     interface Visit {void preview(int x,int y);}
     private final Context context;
@@ -27,26 +27,32 @@ final class HomeTour {
         if(strong)t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }
-    HomeTour(Context c,int cash,int[] places,int fromX,int fromY,int day,Visit visit){
+    HomeTour(Context c,int cash,int[] places,int fromX,int fromY,int day,boolean purchase,Visit visit,Runnable back){
         context=c;
         list=new LinearLayout(c);list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(12),dp(6),dp(12),0);
         ScrollView scroll=new ScrollView(c);scroll.addView(list);
-        dialog=new AlertDialog.Builder(c).setTitle("Find your first home").setView(scroll)
-            .setNegativeButton("Back",null).create();
-        list.addView(label("$"+LifeRules.LEASE+" to move in   ·   $"+LifeRules.DAILY_RENT+" per day",GOLD,16,true));
-        TextView hint=label(cash<LifeRules.LEASE?"You have $"+cash+". You can still visit before you rent.":
+        dialog=new AlertDialog.Builder(c).setTitle(purchase?"Homes in Bore City":"Find your first home").setView(scroll)
+            .setNegativeButton("Back",(d,w)->{if(back!=null)back.run();}).create();
+        if(back!=null)dialog.setOnCancelListener(d->back.run());
+        list.addView(label(purchase?"Household funds · $"+cash:
+                "$"+LifeRules.LEASE+" to move in   ·   $"+LifeRules.DAILY_RENT+" per day",GOLD,16,true));
+        TextView hint=label(purchase?"Choose a home for your household.":cash<LifeRules.LEASE?"You have $"+cash+". You can still visit before you rent.":
                 "You’ll have $"+(cash-LifeRules.LEASE)+" after moving in. Pick a home to preview the trip.",MUTED,14,false);
         hint.setPadding(0,dp(5),0,dp(10));list.addView(hint);
         int total=0;
         for(int place:places){
             int x=LifeRules.x(place),y=LifeRules.y(place);
-            int[] path=fromX==x&&fromY==y?new int[0]:NativeWorld.route(fromX,fromY,x,y);
-            if(!LifeRules.validRoute(fromX,fromY,x,y,path))continue;
+            int[] path=purchase||fromX==x&&fromY==y?new int[0]:NativeWorld.route(fromX,fromY,x,y);
+            if(!purchase&&!LifeRules.validRoute(fromX,fromY,x,y,path))continue;
             int floors=Math.max(1,NativeWorld.storeys(x,y));
             String title=NativeWorld.describe(x,y,day).split("[|\n]",2)[0].trim();
-            String info=floors+(floors==1?" floor":" floors")+"  ·  "+(path.length==0?"You’re here":
+            int[] tile=purchase?NativeWorld.tiles(x,y,1):null;
+            int price=tile!=null&&tile.length==9?LifeRules.starterPrice((tile[4]>>>3)&63):0;
+            if(purchase&&(price==0||price>cash))continue;
+            String info=floors+(floors==1?" floor":" floors")+"  ·  "+(purchase?"$"+price:path.length==0?"You’re here":
                 LifeRules.travelMinutes(path.length)+" min  ·  "+LifeRules.travelEnergy(path.length)+" energy");
+            String action=purchase?"Review home":path.length==0?"Review lease":"Preview trip";
             LinearLayout card=new LinearLayout(c);card.setGravity(Gravity.CENTER_VERTICAL);
             card.setPadding(dp(6),dp(9),dp(10),dp(9));
             card.setBackground(round(CARD,dp(13)));
@@ -54,16 +60,17 @@ final class HomeTour {
             LinearLayout words=new LinearLayout(c);words.setOrientation(LinearLayout.VERTICAL);
             words.setPadding(dp(9),0,0,0);
             words.addView(label(title,INK,16,true));words.addView(label(info,MUTED,13,false));
-            words.addView(label(path.length==0?"Review lease":"Preview trip",MINT,13,true));
+            words.addView(label(action,MINT,13,true));
             card.addView(words,new LinearLayout.LayoutParams(0,-2,1));
             card.setFocusable(true);
             card.setOnClickListener(v->{dialog.dismiss();visit.preview(x,y);});
-            card.setContentDescription(title+". "+info+(path.length==0?". Review lease":". Preview trip"));
+            card.setContentDescription(title+". "+info+". "+action);
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
             params.bottomMargin=dp(7);list.addView(card,params);
             if(++total==8)break;
         }
-        if(total==0)list.addView(label("No reachable rentals here. Return to your location in Places and try again.",INK,15,true));
+        if(total==0)list.addView(label(purchase?"No homes in this price range.":
+                "No reachable rentals here. Return to your location in Places and try again.",INK,15,true));
     }
     void show(){dialog.show();}
 

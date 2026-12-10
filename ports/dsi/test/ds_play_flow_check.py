@@ -47,7 +47,7 @@ def tap(frame, x, y):
 RUNS = {
     "play": {
         "frames": 4320,
-        "route": [key(100, 1), key(200, 1), key(1300, 8), key(1380, 0x10), key(1420, 1),
+        "route": [key(100, 1), key(120, 1), key(140, 8), key(160, 1), key(200, 1), key(1300, 8), key(1380, 0x10), key(1420, 1),
                   key(1500, 0x80), key(1540, 1), key(1600, 8), key(1640, 0x20), tap(1680, 128, 122),
                   key(1780, 8), key(1860, 8), tap(1900, 38, 26), tap(1940, 128, 122), key(2020, 2),
                   key(2100, 8), tap(2140, 218, 26), tap(2180, 128, 74), tap(2220, 24, 108),
@@ -55,7 +55,7 @@ RUNS = {
                   tap(2460, 152, 67), tap(2500, 152, 67), key(2580, 2),
                   key(3880, 8), tap(3920, 218, 26), tap(3960, 128, 98), key(4040, 2),
                   key(4080, 8), tap(4120, 218, 26), tap(4160, 128, 122)],
-        "shots": [80, 160, 300, 1260, 1340, 1400, 1460, 1580, 1740, 1780, 1781, 1782, 1820,
+        "shots": [80, 145, 180, 300, 1260, 1340, 1400, 1460, 1580, 1740, 1780, 1781, 1782, 1820,
                   1980, 2020, 2021, 2022, 2060,
                   2260, 2380, 2540, 2640, 3840, 4000, 4300],
         "ram": [300, 1260, 1340, 1580, 1740, 1780, 1781, 1782, 1980, 2020, 2021, 2022,
@@ -506,7 +506,7 @@ def evaluate(states, ram, saves, count):
     check("selected soundtrack is active in every captured native state",
           all(states[name][frame]["mus_n"] == count and states[name][frame]["mus_ok"] == 1
               for name, spec in RUNS.items() for frame in spec["shots"]))
-    check("New life enters Map then Live through actual controls", p[80]["mode"] == 5 and p[160]["mode"] == 0 and p[300]["mode"] == 1)
+    check("New life opens the creator, lists homes and enters Live after purchase", p[80]["mode"] == 5 and p[145]["mode"] == 4 and p[180]["mode"] == 0 and p[300]["mode"] == 1 and 0 < p[300]["funds"] < p[180]["funds"])
     check("new-life defaults are 96 minutes/day, normal needs and menu pause",
           all(p[300][n] == v for n, v in {"o_day": 4, "o_need": 2, "o_pause": 1, "o_pacing": 1, "speed": 1, "o_spd": 0}.items()))
     elapsed = p[1260]["active_ticks"] - p[300]["active_ticks"]
@@ -601,7 +601,7 @@ def verify(build):
     unchanged = unchanged and digest(Path(manifest["bank_path"])) == manifest["bank_sha256"]
     checks.append({"check": "ROM, ELF, source and selected bank match the pinned replay inputs", "passed": unchanged})
     checks.append({"check": "canceling New life and inspecting Continue never rewrites the save", "passed": (e / "resume.sav").read_bytes() == (e / "play.sav").read_bytes()})
-    for filename, y, step, rows, x, width in (("play_80.ppm", 28, 25, 5, 12, 145),
+    for filename, y, step, rows, x, width in (("play_80.ppm", 28, 25, 3, 12, 145),
                                             ("play_1340.ppm", 38, 24, 4, 12, 145),
                                             ("family_360.ppm", 20, 24, 6, 38, 175),
                                             ("travel_1000.ppm", 20, 24, 6, 38, 175)):

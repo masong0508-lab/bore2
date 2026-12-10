@@ -235,7 +235,7 @@ def main():
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
         result["pid"] = process_id()
         bind_music_process(result["pid"])
-        result["title_action"] = enter_game(shot="compat-title", expected="Play now")
+        result["title_action"] = enter_game(shot="compat-title", expected="Create a Bore")
         wait_view(False)
         result["phase"] = "settle viewport"
         box, xml = stable_view(bounds, read_log=raw_music_log,
