@@ -18,6 +18,8 @@ public final class PlayerContinuityViewTest implements InteriorView.Listener {
     private final List<Arrival> arrivals=new ArrayList<>();
     private final List<String> messages=new ArrayList<>();
     private final InteriorView view;
+    private int visits;
+    @Override public void visitDog(){visits++;}
 
     private PlayerContinuityViewTest(int cell){
         SystemClock.now=1000;Log.movement.clear();
@@ -171,6 +173,34 @@ public final class PlayerContinuityViewTest implements InteriorView.Listener {
               "resident handoff did not complete exactly one player action "+t.arrivals);
         check(!t.view.busy()&&t.view.callbackCount()==0,"resident handoff left idle work");
     }
+    private static void dogAtHome(){
+        PlayerContinuityViewTest t=new PlayerContinuityViewTest(PLAYER);
+        InteriorPlan room=building.floor(0);
+        t.view.companion(FamilyDog.adoptable(1));
+        Canvas start=t.draw();
+        int dest=t.target();int[] trail=t.route();
+        t.view.use(InteriorPlan.HOBBY);t.view.advance(350);
+        Canvas mid=t.draw();t.view.focus(false);t.silent(1300,"dog at home");
+        t.view.focus(true);samePosition(mid,t.draw(),"dog walk resumed");
+        t.view.advance(2500);
+        Canvas end=t.draw();
+        check(t.view.cell()==dest&&t.arrivals.size()==1&&t.visits==0,"dog interfered with desk route");
+        int last=trail[trail.length-2];
+        check(room.canStep(dest,last),"dog landed across wall");
+        float x=playerX(start)+(last%18-PLAYER%18)*end.tile;
+        float y=playerY(start)+(last/18-PLAYER/18)*end.tile;
+        t.view.onTouchEvent(new android.view.MotionEvent(x,y));
+        check(t.visits==1&&!t.view.busy(),"tap on trailing dog did not open care");
+        t.view.setDecorating(true);t.draw();
+        t.view.onTouchEvent(new android.view.MotionEvent(x,y));
+        check(t.visits==1,"dog intercepted decorating");
+        t.view.setDecorating(false);
+        t.view.companion(null);t.draw();
+        t.view.onTouchEvent(new android.view.MotionEvent(x,y));
+        check(t.visits==1&&t.view.busy(),"old dog hit area blocked normal walking");
+        t.view.advance(1000);
+        check(t.view.cell()==last,"walkable tile changed after dog left");
+    }
     public static void main(String[] args){
         int[] raw=Arrays.stream(args).mapToInt(Integer::parseInt).toArray();
         building=BuildingPlan.create(raw,SEED^HOME,2,false);
@@ -178,7 +208,7 @@ public final class PlayerContinuityViewTest implements InteriorView.Listener {
         for(int kind=0;kind<3;kind++)interruptedRoute(kind);
         combinedSignals();dialogRequest();zeroLengthRequest();
         for(int kind=0;kind<5;kind++){cancelledRoute(kind,false);cancelledRoute(kind,true);}
-        staleFrame();residentHandoff();
+        staleFrame();residentHandoff();dogAtHome();
         System.out.println("Player continuity PASS: "+checks+" checks; frozen position/cell/callbacks/actions, frame-bounded resume, dialog requests, cancellation and resident handoff");
     }
 }

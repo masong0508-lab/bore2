@@ -23,6 +23,27 @@ STEP_MS = 145
 HOBBY = 2
 
 
+def desk_start(f):
+    # A real floor tile far from every usable side of the desk. The original
+    # six steps could end before Android finished opening its first dialog.
+    # Manhattan distance is a lower bound; the game still routes around walls.
+    targets = [c for c in f["stations"][HOBBY] if c >= 0]
+    floor = set(f["walkable"])
+    assert targets and set(targets) <= floor
+    def distance(cell):
+        return min(abs(cell % 18 - t % 18) + abs(cell // 18 - t // 18) for t in targets)
+    choices = floor - {f["entry"], f["stairs"]}
+    cell = max(sorted(choices), key=distance)
+    assert distance(cell) * STEP_MS >= 1500, ("insufficient travel time", cell, targets)
+    return cell, distance(cell)
+
+
+def tap_desk_then_music(adb, desk, music):
+    # Both coordinates were read before the route. Avoid a second host round
+    # trip while moving, preserving the real APK's touch and focus handling.
+    adb("shell", "input tap %d %d && input tap %d %d" % (*desk, *music))
+
+
 def fixture(output):
     # Keep the established continuity fixture file/schema intact. The new check
     # retains its own source manifest and reuses the same native generated home.
@@ -35,6 +56,7 @@ def fixture(output):
         hashes[str(path.relative_to(ROOT))] = sha256(path)
     selected["tested_sources_modified"] |= bool(subprocess.check_output(
         ["git", "status", "--porcelain", "--untracked-files=all", "--", *hashes], cwd=ROOT).strip())
+    selected["desk_start"], selected["desk_min_steps"] = desk_start(selected)
     write_json(output / "player-continuity-fixture.json", selected)
     return selected
 
@@ -147,7 +169,7 @@ def native(f, output, results, apk):
               "funds": 317, "energy": 100, "food": 35, "fun": 70, "social": 70, "skill3": 17,
               "supplyStock": 1, "roommate": -1, "household": "", "contacts": "", "homeDirt": 6,
               "homeCare": f'1,{f["seed"]},{f["home"]},-1,6,100,100,0,0,0',
-              "view3d": True, "crowdMotion": False, "insideHome": True, "roomFloor": 0, "roomCell": f["player"]}
+              "view3d": True, "crowdMotion": False, "insideHome": True, "roomFloor": 0, "roomCell": f["desk_start"]}
     write_preferences("world_preview", values)
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
     enter_game()
@@ -189,12 +211,12 @@ def native(f, output, results, apk):
                    coordinates_from_single_snapshot=True)
 
     with player_trace(output, adb) as (wait, read, marker):
-        adb("shell", "input", "tap", *map(str, hobby_point))
-        adb("shell", "input", "tap", *map(str, music_point))
+        tap_desk_then_music(adb, hobby_point, music_point)
         # No UI dump, screenshot, preference read, sleep or log wait separates
         # the two taps. The captured pause event proves the route was still live.
         paused = wait("paused")
         active, remaining = paused_route(paused, before["roomCell"])
+        assert paused[0]["steps"] >= f["desk_min_steps"], paused
         modal = until(nodes, lambda ns: button(ns, "Close") is not None
                       and any(n.get("content-desc") == "Music volume" for n in ns), "Music dialog owns focus")
         close_point = center(bounds(button(modal, "Close")))

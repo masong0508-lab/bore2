@@ -8,9 +8,8 @@ import android.view.View;
 
 /** Companion portrait. The small HUD icon redraws only on demand. */
 final class DogPreview extends View {
-    private final Paint pixels=new Paint(0);
     private final Paint background=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final DogPortrait art=new DogPortrait();
+    private final DogSprite sprite=new DogSprite();
     private final Runnable tick=this::invalidate;
     private FamilyDog dog;
 
@@ -76,21 +75,7 @@ final class DogPreview extends View {
         }
         background.setColor(0xff1d3438);
         c.drawOval(cx-14*scale,cy+14*scale,cx+14*scale,cy+18*scale,background);
-        art.render(dog.breed,dog.coat,dog.collar,dog.trait,dog.food,dog.happiness,
-                large?SystemClock.uptimeMillis():0);
-        // Integer edges keep the sprite crisp even at fractional display densities.
-        float left=cx-DogPortrait.WIDTH*scale*.5f,top=cy-DogPortrait.HEIGHT*scale*.5f;
-        for(int y=0;y<DogPortrait.HEIGHT;y++){
-            int row=y*DogPortrait.WIDTH;
-            int y0=Math.round(top+y*scale),y1=Math.round(top+(y+1)*scale);
-            for(int x=0;x<DogPortrait.WIDTH;){
-                int start=x,color=art.pixels[row+x++];
-                while(x<DogPortrait.WIDTH&&art.pixels[row+x]==color)x++;
-                if(color==0)continue;
-                pixels.setColor(color);
-                c.drawRect(Math.round(left+start*scale),y0,Math.round(left+x*scale),y1,pixels);
-            }
-        }
+        sprite.draw(c,dog,cx,cy,scale,large?SystemClock.uptimeMillis():0);
         if(large&&visible())postDelayed(tick,90);
     }
 }

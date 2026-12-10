@@ -1,4 +1,4 @@
-# BORE 2 Android (0.45)
+# BORE 2 Android (0.46)
 
 ## Start a life in San Boreas
 
@@ -14,18 +14,24 @@ Your portrait opens the journal. Tap Energy, Food, Fun or Social to choose care.
 | People | Meet locals, visit contacts, open Pet Center or check your family |
 | Game | Save, export, choose music, change settings or return to the title |
 
+To find your first home, tap the gold suggestion or **Home**. Pick a listing to preview the trip. Check the arrival time, then choose **Leave now**. When you arrive, review the lease and tap **Move in**. A lease costs $75 plus $12 per game day. You can visit without renting. After moving in, tap **Home** to step inside.
+
 Inside a building, the controls switch to that room’s stations, stairs and available actions. Use **Menu** for the journal, saving, music, settings or help. **Save and title** keeps your progress.
 
 
 ## Pet Center
 
-Open **Pet Center** in the activity controls, at home, or from **Character**. Meet six dogs and review the $150 adoption before confirming. **Create a dog** lets you name a companion and choose a breed, coat, collar and temperament for free. You can keep one dog per family.
+Open **People → Pet Center**, use the **Pet Center** button at home, or visit from **Character**. Meet six dogs and review the $150 adoption before confirming. **Create a dog** lets you name a companion and choose a breed, coat, collar and temperament for free. You can keep one dog per family.
 
-Tap the small portrait to reopen care. Play takes 15 game minutes and improves your resident’s Fun and Social. Feeding costs $3 when your dog is hungry. You can edit your dog without resetting its needs. The Life saves export includes your dog's name, appearance and needs. Earlier pet-free backups still load.
+At home, your dog follows you between furniture stations. Tap the dog or its small portrait to reopen care. Your dog steps aside when you decorate. Outdoors, the portrait keeps care within reach. Play takes 15 game minutes and improves your resident’s Fun and Social. Feeding costs $3 when your dog is hungry. You can edit your dog without resetting its needs. The Life saves export includes your dog's name, appearance and needs. Earlier pet-free backups still load.
+
+## Keep your family when changing installations
+
+Test builds can have different signing certificates. Before uninstalling, leave the building, finish your trip and use **Life saves → Export life**. Save the file in Downloads and verify it is there. On a new installation choose **Life saves** from the title and select that file. If you have already started a life, use **Game → Life saves → Restore life**.
 
 ## Music
 
-Open **Music → Toukebox → Choose track** and scroll to the last entry for
+Open **Game → Music → Toukebox → Choose track** and scroll to the last entry for
 **YOU'RE A WINNER V9** by DIPPINN CORPORATIONS. The standard APK contains
 127 tracks. The candidate contains 128 and keeps Duck & Cover immediately
 before Winner. Both editions retain the original Winner at ID 34 and the

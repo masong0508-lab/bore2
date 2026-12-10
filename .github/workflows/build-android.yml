@@ -229,10 +229,39 @@ jobs:
           path: android-render-evidence/
           if-no-files-found: warn
 
-  render-qa:
+  render-suites:
+    name: Android render / ${{ matrix.suite }}
     needs: bootstrap
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: movement
+            checks: >-
+              /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_player_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk || failed=1;
+          - suite: residents
+            checks: >-
+              /usr/bin/python3 ports/android/test/emulator_ai_venue.py --apk /tmp/bore-apk/BORE2-Android.apk || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_ai_agenda.py --apk /tmp/bore-apk/BORE2-Android.apk || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_ai_care.py --apk /tmp/bore-apk/BORE2-Android.apk || failed=1;
+          - suite: interface
+            checks: >-
+              /usr/bin/python3 ports/android/test/emulator_visual.py || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_backup.py || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_activity_wait.py || failed=1;
+          # Music deliberately reopens the household and career saved by Life.
+          - suite: life-music
+            checks: >-
+              /usr/bin/python3 ports/android/test/emulator_life.py &&
+              /usr/bin/python3 ports/android/test/emulator_music.py || failed=1;
+          - suite: routines
+            checks: >-
+              /usr/bin/python3 ports/android/test/emulator_ai.py || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_ai_planning.py || failed=1;
+              /usr/bin/python3 ports/android/test/emulator_gl_failure.py || failed=1;
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -246,7 +275,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           sudo apt-get update
           sudo apt-get install -y python3-pil
-      - name: Capture native portrait, orbit and landscape rendering
+      - name: Run installed APK checks for ${{ matrix.suite }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -254,27 +283,39 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # Continue independent checks after a failure, but fail the matrix leg.
           script: >-
-            adb install -r /tmp/bore-apk/BORE2-Android.apk
-            && /usr/bin/python3 ports/android/test/emulator_ai_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
-            && /usr/bin/python3 ports/android/test/emulator_player_continuity.py --apk /tmp/bore-apk/BORE2-Android.apk
-            && /usr/bin/python3 ports/android/test/emulator_ai_venue.py --apk /tmp/bore-apk/BORE2-Android.apk
-            && /usr/bin/python3 ports/android/test/emulator_ai_agenda.py --apk /tmp/bore-apk/BORE2-Android.apk
-            && /usr/bin/python3 ports/android/test/emulator_ai_care.py --apk /tmp/bore-apk/BORE2-Android.apk
-            && /usr/bin/python3 ports/android/test/emulator_backup.py
-            && /usr/bin/python3 ports/android/test/emulator_activity_wait.py
-            && /usr/bin/python3 ports/android/test/emulator_visual.py
-            && /usr/bin/python3 ports/android/test/emulator_life.py
-            && /usr/bin/python3 ports/android/test/emulator_music.py
-            && /usr/bin/python3 ports/android/test/emulator_ai.py
-            && /usr/bin/python3 ports/android/test/emulator_ai_planning.py
-            && /usr/bin/python3 ports/android/test/emulator_gl_failure.py
+            adb install -r /tmp/bore-apk/BORE2-Android.apk &&
+            ( failed=0; ${{ matrix.checks }} exit "$failed" )
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BORE2-android-render-part-${{ matrix.suite }}
+          path: android-render-evidence/
+          if-no-files-found: error
+
+  render-qa:
+    needs: render-suites
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: BORE2-android-render-part-*
+          merge-multiple: true
+          path: android-render-evidence/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: BORE2-android-render-evidence
           path: android-render-evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
+      - name: Require every emulator suite to pass
+        if: always()
+        env:
+          SUITES_RESULT: ${{ needs.render-suites.result }}
+        run: test "$SUITES_RESULT" = success
 
   compatibility:
     name: API ${{ matrix.api }} / ${{ matrix.pages }}-byte pages

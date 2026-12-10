@@ -6,7 +6,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from emulator_life import nodes, enter_game, scroll_tap, open_tab
+from emulator_life import nodes, enter_game, scroll_tap, open_tab, press, rect, state, wait_state
 from emulator_visual import OUT, PACKAGE, adb, set_rotation, wait_view
 
 
@@ -116,6 +116,36 @@ def run():
     result["create"] = saved(250, "0,0,0,0,100,80,Waffles")
     launch()
     result["created_reload"] = saved(250, "0,0,0,0,100,80,Waffles")
+    # A new household can preview the first lease, back out of the trip,
+    # go through with it, and meet its companion in the real generated home.
+    scroll_tap("Home")
+    time.sleep(.6)
+    capture("rentals")
+    homes = [n for n in nodes() if n.get("content-desc", "").endswith(". Preview trip")
+             and n.get("clickable") == "true" and rect(n)]
+    assert homes, "No reachable rental in the starting neighborhood"
+    press(homes[0])
+    time.sleep(.6)
+    capture("trip")
+    choose("Stay here")
+    assert state()["funds"] == 250 and state().get("trips", 0) == 0
+    choose("Preview route and arrival time")
+    choose("Leave now")
+    wait_state(lambda data: data.get("trips") == 1)
+    scroll_tap("Home")
+    time.sleep(.6)
+    capture("lease")
+    choose("Move in")
+    wait_state(lambda data: data.get("homeX", -1) >= 0 and data["funds"] == 175)
+    scroll_tap("Home")
+    time.sleep(.7)
+    capture("home")
+    assert any(n.get("text") == "Exit home" for n in nodes()), "Home did not open"
+    result["at_home"] = state()["funds"]
+    choose("Menu")
+    time.sleep(.6)
+    capture("pause")
+    choose("Resume")
     launch(clear=True, title_only=True)
     choose("Create a Bore")
     time.sleep(.7)

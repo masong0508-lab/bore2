@@ -10,7 +10,7 @@ import java.util.Arrays;
 
 /** Interactive cutaway home. Only walkable routes can trigger furniture actions. */
 final class InteriorView extends View {
-    interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);}
+    interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);default void visitDog(){}}
     static final int WALK=-1,EXIT=-2,UP=-3,DOWN=-4,TALK=-5;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Listener listener;
@@ -252,6 +252,46 @@ final class InteriorView extends View {
     private int[] route(int cell){return crowd==null?plan.route(at,cell):crowd.route(at,cell);}
     private boolean decorating;
     private int selected=-1,theme,upgrades,dirt;
+    private FamilyDog dog;
+    private DogSprite dogSprite;
+    private int dogCell=-1,paintedDog=-1;
+    void companion(FamilyDog pet){
+        if(dog==pet)return;
+        dog=pet;
+        if(dog==null)dogCell=paintedDog=-1;
+        else if(dogSprite==null)dogSprite=new DogSprite();
+        invalidate();
+    }
+    private boolean safeForDog(int cell,int ahead){
+        if(cell<0||cell==ahead||!plan.canStep(at,cell))return false;
+        if(crowd!=null&&!crowd.clear(cell))return false;
+        if(moving!=null)for(int k=0;k<=moving.hops();k++)if(moving.cellAt(k)==cell)return false;
+        return true;
+    }
+    // Step into the tile the owner just vacated. The dog never reserves a tile,
+    // blocks a doorway, or occupies a resident's path. In a tight corner wait
+    // out of the way until the next step opens up a space.
+    private void drawDog(Canvas c,boolean walking,float phase,long now){
+        if(dog==null||plan.commercial||decorating)return;
+        int ahead=walking?path[index]:-1;
+        if(!safeForDog(dogCell,ahead)){
+            dogCell=-1;
+            for(int d=0;d<4;d++){
+                int other=InteriorPlan.neighbor(at,d);
+                if(!safeForDog(other,ahead))continue;
+                dogCell=other;
+                if(other!=landing&&other!=plan.entry)break;
+            }
+        }
+        if(dogCell<0)return;
+        float t=walking?Math.min(1f,playerElapsed()/(float)STEP_MS):0;
+        float x=X(dogCell%18+.5f+(at%18-dogCell%18)*t);
+        float y=Y(dogCell/18+.55f+(at/18-dogCell/18)*t);
+        paint.setColor(0x49262424);paint.setStyle(Paint.Style.FILL);
+        c.drawOval(x-.34f*tile,y+.26f*tile,x+.32f*tile,y+.39f*tile,paint);
+        dogSprite.draw(c,dog,x,y-Math.abs(phase)*.07f*tile,tile/DogPortrait.WIDTH,now);
+        if(!busy())paintedDog=dogCell;
+    }
     void setDirt(int value){dirt=Math.max(0,Math.min(100,value));invalidate();}
     void setUpgrades(int mask){upgrades=mask&7;invalidate();}
     void setTheme(int value){theme=value;invalidate();}
@@ -294,7 +334,7 @@ final class InteriorView extends View {
         setContentDescription("Home cutaway. Tap a floor tile to walk or furniture to interact.");
     }
     void open(InteriorPlan p,int saved,int stair){
-        clearPlayerAction();clearMotion();plan=p;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;motionCounter=0;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;landing=stair;at=p.walkable(saved)?saved:p.entry;
+        clearPlayerAction();clearMotion();dogCell=paintedDog=-1;plan=p;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;motionCounter=0;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;landing=stair;at=p.walkable(saved)?saved:p.entry;
         setContentDescription(p.commercial?"Venue cutaway. Tap a floor tile or service station.":"Home cutaway. Tap a floor tile to walk or furniture to interact.");
         lo=18;hi=-1;top=18;bottom=-1;
         for(int i=0;i<InteriorPlan.N;i++)if(p.floor(i)){lo=Math.min(lo,i%18);hi=Math.max(hi,i%18);top=Math.min(top,i/18);bottom=Math.max(bottom,i/18);}
@@ -307,7 +347,7 @@ final class InteriorView extends View {
         removeCallbacks(tick);pending=null;path=null;index=0;action=WALK;targetPerson=-1;playerPausedElapsed=-1;stopPose();
     }
     void cancel(){clearPlayerAction();updateMotion();}
-    void close(){clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
+    void close(){companion(null);clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
     void use(int kind){
         if(plan==null||kind<0||kind>=plan.actionCount())return;
         if(decorating){selected=kind;listener.message(plan.labelAt(kind)+" selected");invalidate();return;}
@@ -356,6 +396,7 @@ final class InteriorView extends View {
         while(path!=null&&now-started>=STEP_MS){
             int next=path[index];
             if(!plan.canStep(at,next)||(crowd!=null&&!crowd.canStep(at,next))){cancel();listener.message("Path blocked");return;}
+            if(dog!=null)dogCell=at;
             at=next;index++;started+=STEP_MS;
             if(index==path.length){finish();return;}
         }
@@ -414,7 +455,7 @@ final class InteriorView extends View {
         }
     }
     @Override protected void onDraw(Canvas c){
-        paintedResidentCount=0;
+        paintedResidentCount=0;paintedDog=-1;
         c.drawColor(0xff223335);if(plan==null)return;
         float pad=Math.max(10,getResources().getDisplayMetrics().density*12);
         tile=Math.min((getWidth()-pad*2)/(hi-lo+1f),(getHeight()-pad*2)/(bottom-top+1f));
@@ -463,6 +504,7 @@ final class InteriorView extends View {
             phase=(float)Math.sin((index+t)*Math.PI);
         }
         long now=SystemClock.uptimeMillis();
+        drawDog(c,walking,phase,now);
         if(!decorating&&crowd!=null)for(int i=0;i<crowd.size();i++){
             int cell=crowd.cell(i),mode=IndoorPose.IDLE,face=1;
             float x=cell%18+.5f,y=cell/18+.5f,wave=0f;
@@ -550,6 +592,10 @@ final class InteriorView extends View {
         }
         for(int i=0;i<paintedResidentCount;i++){
             if(cell==paintedResidentCells[i]&&crowd.index(paintedResidentIds[i])>=0){requestAction(TALK,paintedResidentIds[i]);return true;}
+        }
+        if(dog!=null&&cell==paintedDog&&!busy()&&!plan.commercial&&
+                Math.abs(event.getX()-X(cell%18+.5f))<tile*.4f&&Math.abs(event.getY()-Y(cell/18+.55f))<tile*.4f){
+            listener.visitDog();return true;
         }
         if(plan.occupied[cell]>=0)use(plan.occupied[cell]);
         else if(crowd!=null&&!crowd.clear(cell))listener.message("No clear path");

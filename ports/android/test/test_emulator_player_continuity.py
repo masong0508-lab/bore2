@@ -3,7 +3,8 @@
 import copy
 import unittest
 
-from emulator_player_continuity import completed_route, expected_hobby, paused_route, player_events
+from emulator_player_continuity import (completed_route, desk_start, expected_hobby, paused_route,
+                                        player_events, tap_desk_then_music)
 
 
 MARKER = "player-continuity-test"
@@ -17,6 +18,19 @@ TRACE = """  100.000  100  100 D Bore2AI: player-continuity-test
 
 
 class PlayerTraceTest(unittest.TestCase):
+    def test_desk_fixture_uses_real_clear_tile_far_from_both_targets(self):
+        f = dict(stations=[[], [], [-1, 195, 176, -1]], walkable=[170, 176, 195, 277, 296, 297],
+                 entry=277, stairs=296)
+        self.assertEqual(desk_start(f), (297, 12))
+        f["walkable"].remove(297)
+        with self.assertRaisesRegex(AssertionError, "insufficient travel time"):
+            desk_start(f)
+
+    def test_both_real_taps_use_one_ordered_shell_command(self):
+        commands = []
+        tap_desk_then_music(lambda *args: commands.append(args), (261, 461), (281, 46))
+        self.assertEqual(commands, [("shell", "input tap 261 461 && input tap 281 46")])
+
     def test_complete_pause_with_frame_quantization(self):
         events = player_events(TRACE, MARKER)
         self.assertEqual([row["event"] for row in events], ["start", "paused", "resumed", "arrived"])

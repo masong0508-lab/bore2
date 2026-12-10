@@ -189,7 +189,18 @@ def check_tray(orientation):
                        for n in snapshot), ("missing resident need", tab, need)
         assert any(n.get("content-desc", "").startswith("San Boreas 3D neighborhood.") and
                    rect(n) for n in snapshot), ("world disappeared", orientation, tab)
-        save_screen(orientation + "-tray-" + tab.lower().replace(" ", "-"), snapshot)
+        stem = orientation + "-tray-" + tab.lower().replace(" ", "-")
+        save_screen(stem, snapshot)
+        # A centered TextView can keep its label and touch area on screen
+        # while scrolling custom icon art outside the view. Check pixels too.
+        with Image.open(OUT / (stem + ".png")) as screen:
+            for node in snapshot:
+                if node.get("text") not in TABS or node.get("package") != PACKAGE:
+                    continue
+                x, y, right, bottom = rect(node)
+                icon = screen.crop((x, y, right, (y+bottom)//2)).convert("RGB")
+                assert sum(r>100 and g>120 and b>60 for r,g,b in icon.getdata())>=5, (
+                    "Tab icon missing", orientation, tab, node.get("text"))
 
 def main():
     from emulator_life import enter_game

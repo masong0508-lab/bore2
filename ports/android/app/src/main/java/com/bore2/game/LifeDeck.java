@@ -137,18 +137,23 @@ final class LifeDeck extends LinearLayout {
         final int kind;final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);final Path path=new Path();
         Tab(Context c,int k){
             super(c);kind=k;setAllCaps(false);setMinWidth(0);setMinimumWidth(0);setMinHeight(0);
-            setMinimumHeight(0);setTextSize(12);setPadding(0,dp(23),0,0);setSingleLine();
+            setMinimumHeight(0);setTextSize(12);setPadding(0,dp(23),0,0);
+            // TextView.setSingleLine gives centered text a very wide scrolling
+            // layout. Keep the icon, highlight and label in one coordinate space.
+            setMaxLines(1);setHorizontallyScrolling(false);setEllipsize(TextUtils.TruncateAt.END);
             setGravity(Gravity.CENTER);setTypeface(Typeface.DEFAULT_BOLD);setStateListAnimator(null);
             setBackgroundColor(0);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
         }
         @Override protected void onDraw(Canvas c){
             float u=getResources().getDisplayMetrics().density;
+            c.save();c.translate(getScrollX(),getScrollY());
             if(isSelected()||isPressed()||isFocused()){
                 p.setStyle(Paint.Style.FILL);p.setColor(isPressed()?TEAL:0xff233f53);
                 c.drawRoundRect(2*u,2*u,getWidth()-2*u,getHeight()-2*u,13*u,13*u,p);
             }
+            c.restore();
             super.onDraw(c);
-            c.save();c.translate(getWidth()/2f,15*u);c.scale(u,u);
+            c.save();c.translate(getScrollX()+getWidth()/2f,getScrollY()+15*u);c.scale(u,u);
             p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.85f);p.setColor(getCurrentTextColor());
             path.rewind();
             if(kind==0){
