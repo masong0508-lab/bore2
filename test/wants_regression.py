@@ -57,7 +57,7 @@ int main(void) {
     puts("PS1/Dreamcast: fallback, duplicate rewards, fear, skill threshold and baby passed"); return 0;
 }
 """
-ds_enums = "\n".join(re.findall(r"enum \{ (?:WN_NONE|FR_NONE)[^\n]+", ds))
+ds_enums = "\n".join(re.findall(r"enum \{ (?:WN_NONE|FR_NONE|GOAL_SLEEP)[^\n]+", ds))
 ds_life = re.search(r"typedef struct \{ u8 job, lvl, prog, strike, fear, worked, wk\[3\];[^\n]+", ds).group()
 ds_stubs = """
 #define SIM_MAX 6
@@ -67,6 +67,9 @@ static Sim sims[SIM_MAX]; static int nsim=2,ctl,minutes,life_ver,funds, dog_have
 static struct { int hun; } dog;
 static int fm_n[4],fm_hens,fm_cows,stock[6],dtr[SIM_MAX]; static u16 isl_secrets;
 static Life life[SIM_MAX];
+static u8 life_goal_flags;
+static int lot_bx, lot_by;
+static int is_home(int x, int y) { return x == 1 && y == 1; }
 static int stage_of(int a) { return a < 3 ? 0 : a < 6 ? 1 : a < 13 ? 2 : a < 18 ? 3 : a < 60 ? 4 : 5; }
 static int fm_have(int k) { return stock[k]; }
 static int known_friends;
@@ -99,6 +102,10 @@ int main(void) {
     L->wk[0]=L->wk[1]=WN_EAT; L->wk[2]=0; L->pts=7400; funds=0; life_ev(0,WN_EAT,0);
     assert(L->pts==7700 && funds==250 && !L->wk[0] && !L->wk[1]);
     L->wk[0]=WN_CASH; L->wa[0]=1000; life_ev(0,WN_CASH,0); assert(L->wk[0]==WN_CASH);
+    life_ev(0,WN_SLEEP,0); assert(!life_goal_flags);
+    lot_bx=lot_by=1; life_ev(0,WN_SLEEP,0); assert(life_goal_flags==GOAL_SLEEP);
+    life_ev(0,WN_VISIT,0); life_ev(0,WN_OUTING,0); life_ev(0,WN_PAID,0); life_ev(0,WN_TOWNFRIEND,0);
+    assert(life_goal_flags==(GOAL_SLEEP|GOAL_VISIT|GOAL_OUTING|GOAL_PAY|GOAL_FRIEND));
     life_fear(-1,FR_BAD); life_fear(SIM_MAX,FR_BAD);
     L->fear=FR_BAD; life_tick(); assert(L->fear!=FR_BAD && L->fear!=FR_DEMOTE);
     L->wk[1]=255; life_tick(); assert(L->wk[1]<WN_N);

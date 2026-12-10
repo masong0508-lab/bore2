@@ -226,6 +226,7 @@ static int film_go(int kind, int back);
 static void life_draw(void);
 static void menu_bg(int live);
 static void slots_open(int saving, int back);
+static void pause_quit(void);
 static int map_bus, map_t;   // the map is the bus map (a stop on the street): fare and wait before departure
 static void wo_name_for(u32 seed);   // (THE WORLDS: a set world's capital is named for it)
 static void worlds_open(int more);
@@ -254,6 +255,9 @@ static void homes_open(void);
 static int hm_tab;                         // HOMES: 0 for sale, 1 MY PROPERTIES
 static int nh_pending;                // a new life has begun: the neighborhood opens on its first frame
 static u32 life_seed;                 // the world the next new life is made in (0: fresh dice)
+static int life_slot = -1, new_life_slot = -1;
+static u32 life_save_order;
+static SaveInfo life_save_info;
 static char life_cap[18];             // ... and its capital's name, if the player gave it one
 static int life_story, sp_sel = 1, sc_t, goals_old, sp_join;   // the story the next new life is in (0: none); the STORY MISSIONS pick; the card's clock; GOALS showing THE STORY SO FAR
 static int life_mode, mode_pending;   // 0 SAN BOREAS, 1 CASTAWAY (they begin on the island), 2 RAGS TO RICHES ($1,000 to start)
@@ -430,6 +434,8 @@ static void feed_draw(int y) {   // the notifications stack on the left, newest 
 #endif
 static void start_life(void) {
     if (life_started) return;
+    life_slot = new_life_slot; new_life_slot = -1;
+    memset(&life_save_info, 0, sizeof life_save_info);
     loading("MAKING A NEW LIFE", 20);
     {   // a new world: SAN BOREAS from fresh dice (the land, the towns, every building and room), and its 874 households
         u32 seed = look_rand() * 2654435761u ^ ((u32)VSync(-1) * 40503u) ^ ((u32)frame * 2246822519u); if (!seed) seed = 1;
@@ -3128,8 +3134,9 @@ static int save_game(int slot) {
     loading("SAVING YOUR GAME", 50);
     SaveInfo in; memset(&in, 0, sizeof in);
     strncpy(in.name, sims[player].bore.last, NAME_LEN - 1); in.day = (u16)day_count; in.nsims = (u8)nsims; in.zone = (u8)world_zone; in.cash = (s32)cash;
+    in.order = life_save_order + 1;
     save_set_info(&in);
-    if (save_write(slot, save_body)) { char t[32]; sprintf(t, "GAME SAVED IN SLOT %d", slot + 1); sim_note(t); audio_voice(VOICE_WIN); return 1; }
+    if (save_write(slot, save_body)) { life_slot = slot; life_save_order = in.order; life_save_info = in; sim_note("WORLD SAVED"); audio_voice(VOICE_WIN); return 1; }
     sim_note(save_error()); audio_voice(VOICE_NAH); return 0;
 }
 static int load_game(int slot) {   // 1: the saved life is up and running
@@ -3140,28 +3147,59 @@ static int load_game(int slot) {   // 1: the saved life is up and running
     citizens_init();
     if (world_zone != ZONE_HOME) citizens_enter(world_zone);
     if (world_zone == ZONE_CITY) far_reset();
-    life_started = 1; save_msg = 0;
+    life_started = 1; save_msg = 0; life_slot = slot; nh_pending = mode_pending = 0;
+    memset(&life_save_info, 0, sizeof life_save_info);
+    save_info(slot, &life_save_info);
     cam_yaw = 2600; cam_pitch = 640; cam_dist = 1500; frame = 0;
     sim_note("WELCOME BACK");
     game_music_check();
     rts_pending = sim_rt && !sim_rt_now();   // (REAL TIME with no clock set since the console came on: IS IT STILL ...?)
     return 1;
 }
-// the slot list: three lives on the card (SAVE GAME picks where, CONTINUE picks which)
+// The three lives share a library, but each has its own save file.
+enum { SLOT_LOAD, SLOT_SAVE, SLOT_SAVE_TITLE, SLOT_WORLDS };
 static int slot_ask;   // 1: X again replaces the save in that slot, 2: SQUARE again deletes it
 static int slot_save, slot_sel, slot_back, slot_have[SAVE_SLOTS], slot_card; static SaveInfo slot_in[SAVE_SLOTS];
-static void slots_open(int saving, int back) {
+static int slots_scan(void) {
 #ifdef BORE_DC
     loading("LOOKING AT THE VMU", 50);
 #else
     loading("LOOKING AT THE MEMORY CARD", 50);
 #endif
-    slot_save = saving; slot_back = back; slot_sel = 0; save_msg = 0; slot_ask = 0;
-    mcard_dir_keep = 0; slot_have[0] = save_info(0, &slot_in[0]);   // (the card's directory read once for all three)
-    mcard_dir_keep = 1; for (int i = 1; i < SAVE_SLOTS; i++) slot_have[i] = save_info(i, &slot_in[i]);
+    int latest = -1;
+    mcard_dir_keep = 0;
+    for (int i = 0; i < SAVE_SLOTS; i++) {
+        int ok = save_info(i, &slot_in[i]);
+        slot_have[i] = ok ? 1 : mcard_last_err == MC_NOFILE ? 0 : -1;
+        if (ok && (latest < 0 || (s32)(slot_in[i].order - slot_in[latest].order) > 0)) latest = i;
+        mcard_dir_keep = 1;
+    }
     mcard_dir_keep = 0;
     slot_card = mcard_present();
-    if (!saving) for (int i = 0; i < SAVE_SLOTS; i++) if (slot_have[i]) { slot_sel = i; break; }
+    life_save_order = latest < 0 ? 0 : slot_in[latest].order;
+    return latest;
+}
+static int slot_writable(int slot) {
+    return !slot_have[slot] || (slot == life_slot && slot_have[slot] == 1 &&
+           !memcmp(&life_save_info, &slot_in[slot], sizeof life_save_info));
+}
+static void slots_open(int mode, int back) {
+    int latest = slots_scan();
+    slot_save = mode; slot_back = back; save_msg = 0; slot_ask = 0;
+    slot_sel = life_slot >= 0 && (mode != SLOT_LOAD || slot_have[life_slot] == 1) ? life_slot : latest >= 0 ? latest : 0;
+    if (life_slot < 0 && (mode == SLOT_SAVE || mode == SLOT_SAVE_TITLE)) {
+        for (int i = 0; i < SAVE_SLOTS; i++) if (!slot_have[i]) { slot_sel = i; break; }
+    }
+    if (mode == SLOT_LOAD && back == ST_MENU) {
+        if (latest >= 0) {
+            slot_sel = latest;
+            if (load_game(latest)) { state = ST_LIFE; return; }
+        } else if (slot_card) save_msg = "NO SAVED LIFE YET";
+    }
+    if (mode == SLOT_SAVE_TITLE && life_slot >= 0 && slot_card && slot_writable(life_slot)) {
+        if (save_game(life_slot)) { pause_quit(); return; }
+        save_msg = save_error();
+    }
     state = ST_SLOTS;
 }
 static void slots_update(void) {
@@ -3175,28 +3213,34 @@ static void slots_update(void) {
         return;
     }
     if (!PRESSED(PAD_CROSS)) return;
+    if (slot_save == SLOT_WORLDS && !slot_card) { new_life_slot = -1; mode_open(); return; }
 #ifdef BORE_DC
     if (!slot_card) { save_msg = "NO VMU IN CONTROLLER A"; audio_voice(VOICE_NAH); slot_card = mcard_present(); return; }
 #else
     if (!slot_card) { save_msg = "NO MEMORY CARD IN SLOT 1"; audio_voice(VOICE_NAH); slot_card = mcard_present(); return; }
 #endif
-    if (slot_save) {
-        if (slot_have[slot_sel] && slot_ask != 1) { slot_ask = 1; return; }   // (a slot in use: X again to replace it)
-        slot_ask = 0; save_game(slot_sel); state = ST_LIFE; return;
+    if (slot_save == SLOT_SAVE || slot_save == SLOT_SAVE_TITLE) {
+        if (!slot_writable(slot_sel) && slot_ask != 1) { slot_ask = 1; return; }
+        slot_ask = 0;
+        if (save_game(slot_sel)) { if (slot_save == SLOT_SAVE_TITLE) pause_quit(); else state = ST_LIFE; }
+        else save_msg = save_error();
+        return;
     }
     slot_ask = 0;
-    if (!slot_have[slot_sel]) { save_msg = "NOTHING SAVED IN THAT SLOT YET"; audio_voice(VOICE_NAH); return; }
+    if (slot_save == SLOT_WORLDS && !slot_have[slot_sel]) { new_life_slot = slot_sel; mode_open(); return; }
+    if (slot_have[slot_sel] != 1) { save_msg = "NO READABLE LIFE HERE"; audio_voice(VOICE_NAH); return; }
     if (load_game(slot_sel)) state = ST_LIFE;
     else { audio_voice(VOICE_NAH); state = ST_SLOTS; if (!life_started) slot_back = ST_MENU; }
 }
 static void slots_draw(void) {
     if (slot_back == ST_MENU || (slot_back == ST_OPTS && opt_back == ST_MENU)) title_draw(); else menu_bg(0);
-    int top = ui_window(40, 40, 240, 152, slot_save ? "SAVE GAME" : "CONTINUE", IC_BOOK);
+    int saving = slot_save == SLOT_SAVE || slot_save == SLOT_SAVE_TITLE;
+    int top = ui_window(40, 40, 240, 152, saving ? "SAVE WORLD" : "WORLDS", IC_BOOK);
     for (int i = 0; i < SAVE_SLOTS; i++) {
         int y = top + 4 + i * 30; char t[40], u[40];
         ui_round(48, y, 224, 26, 4, i == slot_sel ? UI_HILITE : UI_PANEL, i == slot_sel ? UI_HILITE : UI_PANEL, 0);
-        if (slot_have[i]) { sprintf(t, "%d. THE %s FAMILY", i + 1, slot_in[i].name); sprintf(u, "DAY %d   %d BORES   $%d", slot_in[i].day + 1, slot_in[i].nsims, (int)slot_in[i].cash); }
-        else { sprintf(t, "%d. EMPTY", i + 1); strcpy(u, slot_save ? "FREE: YOUR LIFE CAN GO HERE" : "FREE: NO LIFE SAVED HERE YET"); }
+        if (slot_have[i] == 1) { sprintf(t, "WORLD %d  %s", i + 1, slot_in[i].name); sprintf(u, "DAY %d   %d BORES   $%d", slot_in[i].day + 1, slot_in[i].nsims, (int)slot_in[i].cash); }
+        else { sprintf(t, "WORLD %d", i + 1); strcpy(u, slot_card && slot_have[i] ? "SAVE UNAVAILABLE" : "EMPTY WORLD"); }
         ui_text(56, y + 3, 1, t, UI_INK); ui_text(56, y + 14, 1, u, UI_SOFT);
     }
 #ifdef BORE_DC
@@ -3205,7 +3249,9 @@ static void slots_draw(void) {
     const char *m = slot_ask == 1 ? "REPLACE THIS SAVE? X AGAIN TO REPLACE" : slot_ask == 2 ? "DELETE THIS SAVE? SQUARE AGAIN" : save_msg ? save_msg : !slot_card ? "NO MEMORY CARD IN SLOT 1" : "";
 #endif
     ui_textc(160, top + 98, 1, m, slot_ask || (save_msg && strcmp(save_msg, "SAVE DELETED")) || !slot_card ? UI_BADT : UI_SOFT);
-    ui_hints(160, top + 112, slot_ask ? (slot_ask == 1 ? "X REPLACE|O NO" : "SQ DELETE|O NO") : slot_have[slot_sel] ? (slot_save ? "X SAVE|SQ DELETE|O BACK" : "X LOAD|SQ DELETE|O BACK") : (slot_save ? "X SAVE|O BACK" : "X LOAD|O BACK"), 1);
+    ui_hints(160, top + 112, slot_ask ? (slot_ask == 1 ? "X REPLACE|O NO" : "SQ DELETE|O NO") :
+             saving ? "X SAVE|O BACK" : slot_have[slot_sel] == 1 ? "X PLAY|SQ DELETE|O BACK" :
+             slot_card && slot_have[slot_sel] < 0 ? "SQ DELETE|O BACK" : slot_save == SLOT_WORLDS ? "X CREATE|O BACK" : "O BACK", 1);
 }
 #ifdef AUTO_STREAM
 static void stream_tick(void) {   // (test builds: a streamed song from the first second of a life, for an audio capture)
@@ -3525,8 +3571,8 @@ static void le_tick(void) {
 #endif
 }
 #endif
-static const char *const pauseNm[] = { "RESUME", "BORE PANEL", "BUILD MODE", "KINGDOM MODE", "BOREAGOTCHI", "SUPERSTAR BAND", "PET CENTER", "CREATE A BORE", "ADD A BORE", "OPTIONS", "HOW TO PLAY", "SAVE GAME", "NEW LIFE", "QUIT TO TITLE" };
-#define NPAUSE 14  // (calls, parties, the map, travel, jobs, homes, the people, music and the goals are on the phone: SELECT)
+static const char *const pauseNm[] = { "RESUME", "BORE PANEL", "BUILD MODE", "KINGDOM MODE", "BOREAGOTCHI", "SUPERSTAR BAND", "PET CENTER", "CREATE A BORE", "ADD A BORE", "OPTIONS", "HOW TO PLAY", "SAVE GAME", "LIFE GOALS", "SAVE AND TITLE", "QUIT TO TITLE" };
+#define NPAUSE 15
 static void homes_open(void);
 #ifdef AUTO_PARTY
 int ap_frames, ap_vs, ap_cpu;
@@ -3556,8 +3602,8 @@ static void party_begin(void) {   // the list is made (PARTY.OVL): the party sta
 #ifdef AUTO_PARTY
 void party_begin_t(void) { party_begin(); }
 #endif
-static void pause_new_life(void) { life_started = 0; start_life(); state = ST_LIFE; }
 static void pause_quit(void) { audio_jukebox_stop(); life_started = 0; state = ST_TITLE; title_music_resume(); look_release(&title_bore); look_default(&title_bore); look_random(&title_bore); }
+static void pause_new_life(void) { new_life_slot = -1; life_started = 0; start_life(); state = ST_LIFE; }
 void gotchi_pause_open(void) {
     if (!gotchi_any()) { sim_note("NO BOREAGOTCHI YET: $5000 AT ELECTRONICS SHOPS. HERE IS THE GUIDE"); sim_want_gotchi = 4; state = ST_LIFE; return; }
     sim_want_gotchi = 1; state = ST_LIFE;
@@ -3586,14 +3632,15 @@ static void pause_update(void) {
                      break;
             case 9: opts_open(ST_PAUSE); break;
             case 10: prev_state = ST_PAUSE; help_page = 0; state = ST_HELP; break;
-            case 11: slots_open(1, ST_PAUSE); break;
-            case 12: confirm_open("A NEW LIFE?", "THIS LIFE ENDS HERE, AND A NEW ONE BEGINS IN A NEW WORLD. ANYTHING NOT SAVED IS LOST. SAVE FIRST FROM THE PAUSE MENU IF YOU WANT TO COME BACK TO IT.", pause_new_life); break;
-            case 13: confirm_open("QUIT TO THE TITLE?", "ANYTHING NOT SAVED SINCE YOUR LAST SAVE IS LOST.", pause_quit); break;
+            case 11: slots_open(SLOT_SAVE, ST_PAUSE); break;
+            case 12: prev_state = ST_PAUSE; goals_old = 1; state = ST_STORY; break;
+            case 13: slots_open(SLOT_SAVE_TITLE, ST_PAUSE); break;
+            case 14: confirm_open("QUIT TO THE TITLE?", "ANYTHING NOT SAVED SINCE YOUR LAST SAVE IS LOST.", pause_quit); break;
         }
     }
 }
 static void pause_draw(void) {   // one short column: the game itself (the rest of life is on the phone)
-    static const s8 ic[NPAUSE] = { IC_PLAY, IC_ARROW, IC_HAMMER, IC_SPROUT, IC_HEART, IC_NOTE, IC_HEART, IC_STAR, IC_ADD, IC_GEAR, IC_HELP, IC_BOOK, IC_SPROUT, IC_DOOR };
+    static const s8 ic[NPAUSE] = { IC_PLAY, IC_ARROW, IC_HAMMER, IC_SPROUT, IC_HEART, IC_NOTE, IC_HEART, IC_STAR, IC_ADD, IC_GEAR, IC_HELP, IC_BOOK, IC_TICK, IC_BOOK, IC_DOOR };
     menu_bg(0);
     int top = ui_window(70, 8, 180, 224, "PAUSED", IC_PAUSE);
     for (int i = 0; i < NPAUSE; i++) ui_button(78, top + i * 13, 164, 12, pauseNm[i], ic[i], i == menu_sel);
@@ -3666,7 +3713,7 @@ static void phone_update(void) {
         case PH_FAMILY: ph_fam = 1; ph_fsel = player; break;
         case PH_ADOPT: state = ST_LIFE; sim_cell(2); break;
         case PH_MUSIC: prev_state = ST_LIFE; state = ST_JUKEBOX; break;
-        case PH_GOALS: state = ST_STORY; break;
+        case PH_GOALS: goals_old = 0; state = ST_STORY; break;
         case PH_TEXT: state = ST_LIFE; if (!sim_cell(3)) audio_voice(VOICE_NAH); break;
         case PH_PHOTO: state = ST_LIFE; sim_cell(4); break;
         case PH_GAMES: state = ST_LIFE; if (!sim_cell(5)) audio_voice(VOICE_NAH); break;
@@ -3831,16 +3878,16 @@ static void story_draw(void) {   // the goals of this life, ticked off as they a
     sprintf(isl, "SAIL TO %s", world_zone_name(ZONE_ISLAND));
     enum { NG = 8 };
     struct { const char *txt; int done; } g[NG] = {
-        { "EARN A PAYCHECK (PHONE, JOBS)", story_paid > 0 },
+        { "MOVE INTO A HOME", home_city },
+        { "EARN A PAYCHECK", story_paid > 0 },
+        { "CHAT WITH NEIGHBORS 5 TIMES", story_talks >= 5 },
         { isl, story_visit[1] },
-        { "GET PROMOTED TWICE", job_level >= 2 },
         { "SEE THE DESERT TOWN", story_visit[2] },
-        { "MAKE FRIENDS: CHAT 5 TIMES", story_talks >= 5 },
+        { "GET PROMOTED TWICE", job_level >= 2 },
         { "SAVE UP $20000", cash >= 20000 },
-        { "BUY A HOME (PHONE, HOMES)", home_city },
         { "FIND THE ISLAND'S 8 SECRETS", isl_secret_count() >= SEC_N },
     };
-    int top = ui_window(30, 10, 260, 220, "THE STORY SO FAR", IC_BOOK), done = 0;
+    int top = ui_window(30, 10, 260, 220, "LIFE GOALS", IC_BOOK), done = 0;
     for (int i = 0; i < NG; i++) {
         int y = top + 2 + i * 20, d = g[i].done;
         ui_round(38, y, 244, 18, 6, d ? UI_RGB(234, 249, 234) : UI_WHITE, d ? UI_RGB(212, 238, 212) : UI_PANEL, 0);
@@ -4186,7 +4233,7 @@ static void create_update(int steps) {
         else { mode_open(); }   // (a new Bore from the title: on to PICK A MODE)
         audio_voice(VOICE_YAHOO);
     }
-    else state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU;
+    else { if (prev_state != ST_LIFE) new_life_slot = -1; state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU; }
 }
 #ifndef CAS_RES
 #define CAS_RES (21 * 1024)
@@ -5143,13 +5190,15 @@ static void title_draw(void) {
     }
     if (logo && !((const LogoR *)logo_buf())[0].w) logo = 0;
 #endif
-    for (int i = 0; logo && i < LOGO_N; i++) {   // the BORE 2 logo (tools/make_logo.py), drawn at 6/5 size
-        int x = 70 + LOGO_R[i].x * 6 / 5, y = 4 + LOGO_R[i].y * 6 / 5;
-        int w = 70 + (LOGO_R[i].x + LOGO_R[i].w) * 6 / 5 - x, h = 4 + (LOGO_R[i].y + LOGO_R[i].h) * 6 / 5 - y;
+    int logo_x = state == ST_MENU ? 12 : 70, logo_y = state == ST_MENU ? 35 : 4;
+    int logo_scale = state == ST_MENU ? 4 : 6;
+    for (int i = 0; logo && i < LOGO_N; i++) {
+        int x = logo_x + LOGO_R[i].x * logo_scale / 5, y = logo_y + LOGO_R[i].y * logo_scale / 5;
+        int w = logo_x + (LOGO_R[i].x + LOGO_R[i].w) * logo_scale / 5 - x, h = logo_y + (LOGO_R[i].y + LOGO_R[i].h) * logo_scale / 5 - y;
         gfx_rect_c(x, y, w < 1 ? 1 : w, h < 1 ? 1 : h, LOGO_P[LOGO_R[i].c], 0);
     }
-    if (logo) { int w = gfx_text_w(1, "DIPPINN PRODUCTIONS"); gfx_text_raw(161 - w / 2, 113, 1, "DIPPINN PRODUCTIONS", 40, 30, 30); }
-    if (logo) gfx_textc(160, 112, 1, "DIPPINN PRODUCTIONS", 230, 230, 236);
+    if (logo && state == ST_TITLE) { int w = gfx_text_w(1, "DIPPINN PRODUCTIONS"); gfx_text_raw(161 - w / 2, 113, 1, "DIPPINN PRODUCTIONS", 40, 30, 30); }
+    if (logo && state == ST_TITLE) gfx_textc(160, 112, 1, "DIPPINN PRODUCTIONS", 230, 230, 236);
     if (state == ST_TITLE) {   // readable control prompt, without the oversized "VOXEL LIFE IN 3D" ribbon
         gfx_rect(100, 208, 120, 21, 12, 16, 25, 0);
 #ifdef BORE_DC
@@ -5363,7 +5412,7 @@ static void mode_update(void) {
     md_t++;
     if (PRESSED(PAD_UP)) md_sel = (md_sel + 2) % 3;
     if (PRESSED(PAD_DOWN)) md_sel = (md_sel + 1) % 3;
-    if (PRESSED(PAD_CIRCLE)) { sim_want_dog = 0; state = ST_MENU; return; }   // discard a new family's queued Pet Center visit
+    if (PRESSED(PAD_CIRCLE)) { sim_want_dog = 0; new_life_slot = -1; state = ST_MENU; return; }
     if (PRESSED(PAD_CROSS) || PRESSED(PAD_START)) {
         if (md_sel == 0) worlds_open(0); else if (md_sel == 1) wm_open_mode(0); else worlds_open(1);
     }
@@ -5986,9 +6035,19 @@ static void worlds_draw(void) {
     ui_hints(160, 214, "X PLAY|TRI TOWNS|SEL NAME|L1 R1 TAB|O BACK", 1);
 }
 
-static const char *const menuNm[] = { "STORY MODE", "CONTINUE", "CREATE A BORE", "JUKEBOX", "OPTIONS", "HOW TO PLAY" };
-static const char *const menuBlurb[] = { "START A BRAND NEW LIFE IN SAN BOREAS", "", "DREAM UP SOMEBODY NEW, HEAD TO TOE", "PUT ON A SONG. ALL 52 OF THEM", "SOUND, CAMERA, PICTURE AND SPEED", "HOW EVERYTHING WORKS, WITH PICTURES" };
-#define NMENU 6
+static const char *const menuNm[] = { "PLAY", "CONTINUE", "WORLDS", "CREATE A BORE", "JUKEBOX", "OPTIONS", "HOW TO PLAY" };
+static const char *const menuBlurb[] = { "SETTLE IN SAN BOREAS", "RETURN TO YOUR SAVED LIFE", "PLAY OR CREATE A WORLD", "MAKE YOUR OWN RESIDENT", "PLAY THE SOUNDTRACK", "SOUND, CAMERA AND SPEED", "CONTROLS AND LIFE TIPS" };
+#define NMENU 7
+static int title_pick_empty(void) {
+    slots_open(SLOT_WORLDS, ST_MENU);
+    new_life_slot = -1;
+    if (slot_card) {
+        for (int i = 0; i < SAVE_SLOTS; i++) if (!slot_have[i]) { new_life_slot = i; return 1; }
+        save_msg = "CHOOSE AN EXISTING WORLD OR FREE A SLOT";
+        return 0;
+    }
+    return 1;
+}
 static void menu_update(void) {
     title_t++;
     if (PRESSED(PAD_UP)) menu_sel = (menu_sel + NMENU - 1) % NMENU;
@@ -6000,23 +6059,30 @@ static void menu_update(void) {
 #if defined(AUTO_PKLIFE) || defined(AUTO_CITY) || defined(AUTO_PARTY) || defined(AUTO_PLACES) || defined(AUTO_TOUR) || defined(AUTO_SCENE) || defined(AUTO_PHONE) || defined(AUTO_ISLE) || defined(AUTO_HOME) || defined(AUTO_GROW) || defined(AUTO_SAVE) || defined(AUTO_TOWER) || defined(AUTO_FLOAT) || defined(AUTO_STREAM)
                 worlds_go(0, 0); break;   // (test builds: straight into a life, as before)
 #endif
-                mode_open(); break;
-            case 1: slots_open(0, ST_MENU); break;
-            case 2: if (!world_backup()) { audio_voice(VOICE_NAH); break; } world_gen_studio(); create_open(ST_MENU); break;
-            case 3: prev_state = ST_MENU; state = ST_JUKEBOX; break;
-            case 4: opts_open(ST_MENU); break;
-            case 5: prev_state = ST_MENU; help_page = 0; state = ST_HELP; break;
+                if (title_pick_empty()) {
+                    life_story = 0; wo_packed = 0; wo_name[0] = 0;
+                    bm_dials_default(); isl_dials_default(); pop_people = 3; pop_famsize = 1; traffic_level = 2; traffic_load(0);
+                    bm_ovr_clear(); go_funds = 2; sim_season_lock = 0;
+                    worlds_go(1234, 0);
+                }
+                break;
+            case 1: slots_open(SLOT_LOAD, ST_MENU); break;
+            case 2: slots_open(SLOT_WORLDS, ST_MENU); break;
+            case 3: if (!title_pick_empty()) break;
+                    if (!world_backup()) { state = ST_MENU; audio_voice(VOICE_NAH); break; }
+                    world_gen_studio(); create_open(ST_MENU); break;
+            case 4: prev_state = ST_MENU; state = ST_JUKEBOX; break;
+            case 5: opts_open(ST_MENU); break;
+            case 6: prev_state = ST_MENU; help_page = 0; state = ST_HELP; break;
         }
     }
 }
 static void menu_draw(void) {
     title_draw();
-    static const s8 ic[NMENU] = { IC_PLAY, IC_BOOK, IC_STAR, IC_NOTE, IC_GEAR, IC_HELP };
-    ui_card(92, 56, 136, 154);
-    for (int i = 0; i < NMENU; i++) ui_button(98, 62 + i * 20, 124, 17, menuNm[i], ic[i], i == menu_sel);
-    const char *t = menuBlurb[menu_sel];
-    if (menu_sel == 1) t = "PICK UP RIGHT WHERE YOU LEFT OFF";
-    ui_wrapc(96, 184, 128, 2, t, UI_SOFT);   // (on the card, two lines at most)
+    static const s8 ic[NMENU] = { IC_PLAY, IC_BOOK, IC_PIN, IC_STAR, IC_NOTE, IC_GEAR, IC_HELP };
+    ui_card(148, 40, 160, 182);
+    for (int i = 0; i < NMENU; i++) ui_button(154, 46 + i * 21, 148, 19, menuNm[i], ic[i], i == menu_sel);
+    ui_wrapc(154, 198, 148, 2, menuBlurb[menu_sel], UI_SOFT);
 }
 
 // ---- the loading screen: a bar and what is being made, shown before any long job (start-up, a new life, travel) ----
@@ -6295,7 +6361,7 @@ int main(void) {
             case ST_MODE: mode_update(); if (state == ST_MODE) mode_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else life_draw(); break;
             case ST_NHED: ne_update(); if (state == ST_NHED) ne_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_CONFIRM) confirm_draw(); else life_draw(); break;
             case ST_NHOOD: nhood_update(); if (state == ST_NHOOD) nhood_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_CONFIRM) confirm_draw(); else life_draw(); break;
-            case ST_SLOTS: slots_update(); if (state == ST_SLOTS) slots_draw(); else if (state == ST_LIFE) life_draw(); else if (state == ST_MENU) menu_draw(); else pause_draw(); break;
+            case ST_SLOTS: slots_update(); if (state == ST_SLOTS) slots_draw(); else if (state == ST_LIFE) life_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_TITLE) title_draw(); else pause_draw(); break;
             case ST_PHONE: phone_update(); if (state == ST_PHONE) phone_draw(); else life_draw(); break;
             case ST_SPICK: spick_update(); if (state == ST_SPICK) { if (sp_join) life_draw(); else title_draw(); ui_dim(); story_pick_draw(sp_sel, sc_t, sp_join); } else if (state == ST_WORLDS) worlds_draw(); else life_draw(); break;
             case ST_SCARD: scard_update(); if (state == ST_SCARD) scard_draw(); else life_draw(); break;

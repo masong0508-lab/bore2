@@ -13,6 +13,7 @@
 #include <vector>
 #include "NDS.h"
 #include "NDSCart.h"
+#include "NDSCart/CartRetail.h"
 #include "GPU.h"
 #include "Platform.h"
 #include "Args.h"
@@ -103,10 +104,23 @@ int main(int argc, char** argv) {
   std::ifstream in(argv[1], std::ios::binary); std::vector<u8> rom((std::istreambuf_iterator<char>(in)), {});
   NDSArgs args; args.JIT = std::nullopt;
   NDS& nds = *new NDS(std::move(args));
-  std::optional<melonDS::NDSCart::NDSCartArgs> cargs; const char* savp = getenv("BORE_SAV");   // BORE_SAV=file: a 8 KB EEPROM save kept in that file between runs (for testing the game's saving)
-  if (savp) { melonDS::NDSCart::NDSCartArgs a; a.SRAMLength = 8192; a.SRAM = std::make_unique<u8[]>(8192); memset(a.SRAM.get(), 0xFF, 8192); std::ifstream sf(savp, std::ios::binary); if (sf) sf.read((char*)a.SRAM.get(), 8192); cargs = std::move(a); }
+  std::optional<melonDS::NDSCart::NDSCartArgs> cargs;
+  const char* savp = getenv("BORE_SAV");
+  bool largeSave = getenv("BORE_EEPROM_64K") != nullptr;
+  if (savp && !largeSave) { melonDS::NDSCart::NDSCartArgs a; a.SRAMLength = 8192; a.SRAM = std::make_unique<u8[]>(8192); memset(a.SRAM.get(), 0xFF, 8192); std::ifstream sf(savp, std::ios::binary); if (sf) sf.read((char*)a.SRAM.get(), 8192); cargs = std::move(a); }
   auto cart = NDSCart::ParseROM(rom.data(), rom.size(), nullptr, std::move(cargs));
   if (!cart) { fprintf(stderr, "bad rom\n"); return 2; }
+  if (largeSave) {
+    // Provide the larger EEPROM without changing the release ROM's game code.
+    auto params = cart->GetROMParams();
+    params.SaveMemType = 3;
+    constexpr u32 size = 65536;
+    auto bytes = std::make_unique<u8[]>(size);
+    memset(bytes.get(), 0xFF, size);
+    if (savp) { std::ifstream sf(savp, std::ios::binary); if (sf) sf.read((char*)bytes.get(), size); }
+    cart = std::make_unique<NDSCart::CartRetail>(cart->GetROM(), cart->GetROMLength(), cart->ID(),
+                                               false, params, std::move(bytes), size, nullptr);
+  }
   nds.SetNDSCart(std::move(cart));
   nds.Reset(); nds.SetupDirectBoot(argv[1]);
   if (const char* rt = getenv("RTCNOW")) {   // RTCNOW=1: the clock chip set to the host's local time (as melonDS's own front end does); RTCNOW="2026-11-01 21:41": that time

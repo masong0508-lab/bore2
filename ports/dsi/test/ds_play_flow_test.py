@@ -63,6 +63,8 @@ static int mode,lot_bx,lot_by,sel_x,sel_y,nsim,ctl,cur_sim,home_bx,home_by,nb_ok
 static int nown,lsv_n,lsv_next,cur_set,map_x0,map_y0,dirty,forced,pick,ne_on,menu_open,popup,jobui,juke,travel_ui,craft_ui,farm_ui;
 static int cam_drag,cam_free,drag,drag_card,move_obj,life_ver,ui_ver,action_sel,household_sel,help_page,title_help,title_new_kind,title_confirm_sel,buy_categories;
 static int sav_have,slot_sel,title_rd,info_pg,ed_lv,LV,pcx,pcy,tool,pal,minutes,funds,held,down;
+static int sav_worlds=1, sav_active, title_latest, title_worlds, title_setup;
+static struct { int saved; } title_cards[3];
 static int title_del_armed,isl_wood,isl_stone,isl_leaves,isl_spear,isl_shells,isl_food,isl_secrets,st_days,st_born,st_died,rt_jump;
 static u8 csx[6][8]; enum { NHAIRD=26,BEARDV=0 };
 #define CLAMP(v,a,b) ((v)<(a)?(a):(v)>(b)?(b):(v))
@@ -75,6 +77,8 @@ static void say(const char *s){message=s;}
 static int sav_ok(void){return save_ok;}
 static int sav_write(void){save_calls++;return write_ok;}
 static void sav_probe(void){}
+static void title_scan(void){}
+static void title_open_worlds(void){title_worlds=1;}
 static int sav_apply(void){return apply_ok;}
 static void ui_snd(int n){(void)n;}
 static void gf_stop(void){stopped++;}
@@ -96,7 +100,6 @@ static void lot_enter(int x,int y){lot_bx=x;lot_by=y;entered++;}
 static void place_sims(void){placed++;for(int i=0;i<nsim;i++){slv[i]=0;sims[i].x=16+i*16;sims[i].y=160;sims[i].act=-1;sims[i].act_left=0;}}
 static void lot_reset(void){reset_calls++;nsim=3;ctl=cur_sim=0;memset(sims,0,sizeof sims);memset(sname,0,sizeof sname);}
 
-static void new_household(void);
 static void live_clear_panels(void){menu_open=popup=jobui=juke=travel_ui=craft_ui=farm_ui=0;cam_drag=0;}
 static void lot_go(int x,int y){lot_save();lot_enter(x,y);place_sims();city_spawn();nb_ok=1;live_clear_panels();set_mode(M_LIVE);life_ver++;}
 static void build_apply(int cell){int x=cell%GN,y=cell/GN;if(LV)uflr[LV-1][y][x]=(u8)pal;else flr[y][x]=(u8)pal;ui_ver++;}
@@ -110,7 +113,7 @@ static void reset(void){
  nb_ok=1;zone=Z_CITY;seed=1234;frames=10;bm_gen=8;nown=3;lsv_n=4;lsv_next=1;cur_set=1;ne_on=0;
  minutes=700;funds=3500;menu_open=popup=jobui=juke=travel_ui=craft_ui=farm_ui=0;
  cam_drag=drag=drag_card=0;move_obj=pick=-1;ed_lv=LV=2;pcx=4;pcy=5;tool=0;pal=3;terrain=0;
- sav_have=0;slot_sel=0;title_new_kind=title_help=title_confirm_sel=0;save_ok=write_ok=apply_ok=1;reset_calls=entered=placed=save_calls=spawn_calls=0;
+ sav_have=0;slot_sel=0;title_cards[0].saved=1;title_new_kind=title_help=title_confirm_sel=0;save_ok=write_ok=apply_ok=1;reset_calls=entered=placed=save_calls=spawn_calls=0;
  memset(flr,0,sizeof flr);memset(uflr,0,sizeof uflr);memset(sims,0,sizeof sims);
  for(int i=0;i<6;i++){sprintf(sname[i],"Family%d",i);sims[i].age=20+i;sims[i].need[0]=33+i;sims[i].x=41+i;slv[i]=(u8)(i%4);}
 }
@@ -146,9 +149,9 @@ if new:
 + reset();mode=M_TITLE;int oldsave=save_calls;title_choose(1);
 + CHECK(title_new_kind==1&&title_confirm_sel==0&&mode==M_TITLE&&!reset_calls,"New life keeps existing save until explicit confirmation");
 + CHECK(save_calls==oldsave&&sav_have==0,"Selecting New life never writes over a save");
-+ title_begin(1);CHECK(mode==M_MAP&&lsv_n==0&&nown==0&&lot_bx<0,"Confirmed new life clears prior edited lots and ownership in memory");
++ title_begin(1,0,5678);CHECK(mode==M_MAP&&seed==5678&&lsv_n==0&&nown==0&&lot_bx<0,"Confirmed new life clears prior edited lots and ownership in memory");
 + CHECK(sav_have==0&&!save_calls,"Confirmed new life still keeps old saved bytes");
-+ reset();mode=M_TITLE;sav_have=-1;title_choose(2);CHECK(mode==M_CAS&&!save_calls,"Create a Bore starts existing creator without save write");
++ reset();mode=M_TITLE;sav_have=-1;title_cards[0].saved=0;title_choose(2);CHECK(mode==M_CAS&&!save_calls,"Create a Bore starts existing creator without save write");
 + for(int who=0;who<6;who++){reset();household_sel=who;popup=7;household_choose();CHECK(ctl==who&&cur_sim==who&&!popup,"Every grown household member selectable");}
 + reset();sims[1].age=1;household_sel=1;popup=7;household_choose();CHECK(ctl==4&&cur_sim==1&&info_pg==0,"Baby is inspected without changing controlled Bore");
 + reset();household_sel=999;household_choose();CHECK(ctl==5&&cur_sim==5,"Household selection clamps after resize");

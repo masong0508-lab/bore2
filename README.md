@@ -45,7 +45,9 @@ The run also uploads **BORE2-base** (no packs) and individual `BORE2-pack-*` pat
 The checked-in [disc/BORE2.chd](disc/BORE2.chd) is a historical snapshot last rebuilt in `ccdc33d` on October 27, 2026.
 Source changes do not replace that file automatically; use the successful workflow artifacts for subsequent fixes and content.
 
-STORY MODE opens PICK A WORLD: RANDOM WORLD (fresh dice), three set worlds (MAPLE SHORES, SUNNY HOLLOW, PINE BAY: the same map every
+On PlayStation and Dreamcast, **Play** starts a household in San Boreas. **Continue** opens the most recently saved life. **Worlds** shows three independent slots on the memory card or VMU. Pick a saved slot to play it or an empty slot to choose its world and game mode. From **Pause**, open **Life Goals** to see your progress or choose **Save and Title** to save and return to the title screen. See the [DS/DSi play guide](docs/DS_PLAY_GUIDE.md#start-or-continue) for the handheld flow and its save storage options.
+
+An empty slot under **Worlds** opens the mode picker. SAN BOREAS opens PICK A WORLD: RANDOM WORLD (fresh dice), three set worlds (MAPLE SHORES, SUNNY HOLLOW, PINE BAY: the same map every
 time, the capital named for the world), CREATE A WORLD (its own screen: pick the LIFE (SAN BOREAS, CASTAWAY or RAGS TO RICHES), the LAND (MAINLAND, ISLANDS, ONE BIG ISLAND, CONTINENT, LAKES), SEA level, CLIMATE (desert to jungle), HILLS (flat to mountains), the CAPITAL SIZE (tiny to giant), how many CITIES (0-8), TOWNS (0-20) and VILLAGES (0-32), up to 61 places, PEOPLE (few to PACKED: up to 1,748 households, twice the usual 874), HOUSEHOLDS (small to huge families), how built up, the capital's name and the map number; for a castaway, the island's SIZE, COAST, JUNGLE and HILLS too. The map redraws as you turn each dial; SQUARE is SURPRISE ME, START plays. Saves keep the dials: version 9), CASTAWAY ISLAND (the family begins
 stranded on the island), and MISSIONS, PACKS (RAGS TO RICHES: $1,000 and no home; the expansion packs say COMING SOON). TRIANGLE
 switches TOWNS between ROOMY (parks, green gaps, towns far apart) and PACKED (built up, towns close together, as before).

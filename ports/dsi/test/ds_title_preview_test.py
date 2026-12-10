@@ -48,7 +48,8 @@ for name in ('Sim', 'SavHdr', 'SavCore', 'TitlePreview'):
 
 code += r'''
 static u8 sav_sh[2][SAV_MAX],sav_raw[65536],crt[64*6];
-static int SAV_STRIDE=4096,sav_have=-1,o_c24;
+static int SAV_STRIDE=4096,sav_have=-1,sav_active,o_c24,sav_worlds=1,sav_type=2;
+enum {DS_WORLD_EEPROM=10880};
 static Sim sims[SIM_MAX];
 static char sname[SIM_MAX][20];
 enum {FS_HEAD,FS_BODY,FS_NUM,TXT,AL_C,EX_NEU};
@@ -63,7 +64,7 @@ static void record(const char *s) {strcat(labels,s);strcat(labels,"|");}
 #define draw_portrait(x,y,z,m,h,e) do {faces++;shown=*(m);} while (0)
 '''
 code += '\n'.join(function(name) for name in (
-    'crc32b', 'rle', 'unrle', 'sav_valid', 'clk', 'title_preview', 'draw_title_preview'))
+    'crc32b', 'rle', 'unrle', 'sav_bytes', 'sav_valid', 'clk', 'title_preview', 'draw_title_preview'))
 code += r'''
 static int checks;
 #define CHECK(condition) do { checks++;if(!(condition)){fprintf(stderr,"FAIL %s\n",#condition);return 1;} } while(0)
@@ -86,7 +87,7 @@ int main(void) {
     strcpy(sname[0],"Starter");
     strcpy(sname[5],"123456789 Long Name");
     sims[5].hair=24;sims[5].shirt=2;sims[5].skin=4;sims[5].cc[2]=0x8fff;
-    redraw();CHECK(!faces&&strstr(labels,"Create a Bore")&&strstr(labels,"New life"));
+    redraw();CHECK(!faces&&strstr(labels,"Create a Bore")&&strstr(labels,"Play"));
     journal(0,1,c,0);
     u8 original[8192];memcpy(original,sav_sh[0],sizeof original);
     // Cold boot and a canceled creator both leave unrelated live data.
@@ -104,7 +105,7 @@ int main(void) {
     journal(1,2,c,0);redraw();CHECK(faces==1&&strstr(labels,"Next family|")&&strstr(labels,"$42|"));
     strcpy(sname[0],"Another save");
     journal(1,3,c,0);redraw();CHECK(faces==1&&strstr(labels,"Another save|"));
-    sav_have=-1;redraw();CHECK(!faces&&strstr(labels,"New life")&&!strstr(labels,"Another save"));
+    sav_have=-1;redraw();CHECK(!faces&&strstr(labels,"Play")&&!strstr(labels,"Another save"));
     journal(0,4,c,0);sav_sh[0][sizeof(SavHdr)]^=1;redraw();CHECK(!faces&&strstr(labels,"Preview unavailable"));
     journal(0,5,c,1);redraw();CHECK(!faces);
     c.ctl=-1;journal(0,6,c,0);redraw();CHECK(!faces);

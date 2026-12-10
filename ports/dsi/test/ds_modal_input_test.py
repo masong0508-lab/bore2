@@ -229,7 +229,8 @@ static void menu_choices(void) {
         if(item==DM_TITLE)CHECK(mode==M_TITLE,"Save and title reachable");
         if(item==DM_CAREER)CHECK(jobui,"Career reachable");
         if(item==DM_MUSIC)CHECK(juke,"Jukebox reachable");
-        if(item==DM_LIFE)CHECK(info_pg==1,"Life goals directly reachable");
+        if(item==DM_LIFE)CHECK(info_pg==1,"Wants and career directly reachable");
+        if(item==DM_GOALS)CHECK(info_pg==4,"Life goals directly reachable");
         if(item==DM_NEEDS)CHECK(info_pg==0,"Needs directly reachable");
         if(item==DM_TRAITS)CHECK(info_pg==2,"Traits directly reachable");
         if(item==DM_WISH)CHECK(info_pg==3,"Lifetime wish directly reachable");

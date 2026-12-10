@@ -2,11 +2,13 @@
 
 ## Start or continue
 
-Choose **New life** for the starter household, or **Create a Bore** to use the character creator. Choose a home on the neighborhood map, then press **A** or tap the selected lot to enter it. **Continue** loads an existing save directly into its saved location.
+Choose **Play** for the starter household in San Boreas, or **Create a Bore** to use the character creator. Choose a home on the neighborhood map, then press **A** or tap the selected lot to enter it. **Continue** opens the most recently saved life at its saved location.
 
 The top screen previews the saved resident, household funds, day and time. If you back out of the creator or first home selection, Continue still shows the previous life. If you saved mid-walk, tap a new destination after loading to resume walking.
 
-The game has one saved life. Starting a replacement life asks first when a save already exists; saving that new life replaces the previous one. Keep a backup of the cartridge or emulator save if you want to retain both.
+Open **Worlds** to choose another saved life or an empty slot. For a new world, choose **San Boreas** or **New map**, then **Play** or **Create a Bore**. **Game → Save and title** saves that household in its own slot.
+
+Three worlds are available with a 512 Kbit (64 KiB) EEPROM or a supported flash save chip of at least 512 KiB. If your emulator or flashcart offers a save type setting, choose **EEPROM 512 Kbit**. An 8 KiB EEPROM supports one world. A larger existing save may also keep the device in single-world mode so that save can still be loaded. Starting a replacement life on single-world storage asks for confirmation.
 
 ## Name your resident
 
@@ -22,10 +24,12 @@ Tap the world to walk. Tap a person or an object to open its available interacti
 | --- | --- |
 | Home | Resume, Furnish, Build, Neighborhood, Adoption Center or Dog care |
 | People | Household, Needs, Life goals, Traits, Lifetime wish |
-| Activities | Career, Contacts, Games, Jukebox |
+| Activities | Career, Contacts, Games, Jukebox, Wants and career |
 | Game | Save, Settings, How to play, Save and title |
 
 **People → Household** lets you inspect a resident or choose who to play as. Babies can be inspected, but cannot be directly controlled. The small household portraits remain available in the world view. The other People entries open their named information page directly.
+
+**People → Life goals** tracks choosing a home, sleeping at home, earning a paycheck, visiting another lot, making a town friend and taking a local outing.
 
 Use **Cam** for camera touch controls. L/R turns the live view, X/Y zooms, and Select changes follow/free camera. An open menu owns these buttons; they do not also move the camera.
 

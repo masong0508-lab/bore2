@@ -15,7 +15,7 @@ int  rle_pack(const void *p, int n, u8 *out, int cap);   // sv_rle's packing, in
 int  rle_unpack(const u8 *in, void *p, int n);           // ... and back: the packed bytes used                               // the save cannot be used (it says so when the read is done)
 
 #define SAVE_SLOTS 3
-typedef struct { char name[NAME_LEN]; u16 day; u8 nsims, zone; s32 cash; } SaveInfo;   // what the slot list shows
+typedef struct { char name[NAME_LEN]; u16 day; u8 nsims, zone; s32 cash; u32 order; } SaveInfo;
 void save_set_info(const SaveInfo *i);            // (before save_write)
 int  save_info(int slot, SaveInfo *out);          // 1: a save of this version is in that slot
 int  save_write(int slot, void (*body)(void));    // 1: saved

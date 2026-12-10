@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Replay three independent worlds on the release ROM with a 64 KiB EEPROM."""
+from pathlib import Path
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import zlib
+
+from ds_play_flow_check import MAGIC, key, tap, unrle
+
+
+def run(build, runner):
+    evidence = build / "play-flow"
+    card = evidence / "worlds-64k.sav"
+    card.unlink(missing_ok=True)
+    fields = ("mode", "seed", "sav_active", "home_bx", "info_pg", "title_setup")
+    symbols = {}
+    for line in (evidence / "symbols.txt").read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 4 and parts[-1] in fields:
+            symbols[parts[-1]] = parts[0]
+    env = {name: value for name, value in os.environ.items() if name not in ("POKE", "DBGPC", "RTCNOW")}
+    env.update(BORE_SAV=str(card), BORE_EEPROM_64K="1", DBGMEMSHOTS="1",
+               DBGMEM=",".join(symbols[name] for name in fields))
+
+    def replay(name, route, frames, shots):
+        prefix = evidence / name
+        with prefix.with_suffix(".log").open("w") as log:
+            subprocess.run([runner, build / "bore.nds", str(frames), prefix.with_suffix(".ppm"),
+                            ";".join(route), ",".join(map(str, shots))],
+                           env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=120)
+        return {int(match[1]): dict(zip(fields, map(int, match[2].split())))
+                for match in re.finditer(r"^f(\d+):((?: -?\d+)+)$",
+                                         prefix.with_suffix(".log").read_text(), re.MULTILINE)}
+
+    def save_at(frame):
+        return [key(frame, 8), tap(frame + 45, 218, 26), tap(frame + 90, 128, 122)]
+
+    def world_at(frame, row):
+        return [tap(frame, 196, 173), tap(frame + 65, 220, 40 + 25 * row)]
+
+    created = replay("worlds-create", [key(160, 1), key(260, 1), key(400, 8), tap(440, 98, 26),
+                     tap(480, 128, 98), key(520, 2), *save_at(580), *world_at(800, 1),
+                     tap(930, 124, 65), tap(990, 124, 90), key(1110, 1), *save_at(1250),
+                     *world_at(1490, 2), tap(1630, 124, 65), tap(1690, 124, 90),
+                     key(1810, 1), *save_at(1960)], 2190, [500, 915, 1600, 2160])
+    assert created[500]["info_pg"] == 4 and created[500]["home_bx"] >= 0, "Life Goals did not open after move-in"
+    assert [created[f]["title_setup"] for f in (915, 1600)] == [1, 2], "Empty worlds did not enter setup"
+    assert created[2160]["mode"] == 5, "Save and title did not return to the title"
+    data = card.read_bytes()
+    assert len(data) == 65536, "Expected 64 KiB EEPROM"
+    entries = []
+    for slot, offset in enumerate((0, 10880, 21760)):
+        magic, order, crc, length, raw_length = struct.unpack_from("<5I", data, offset)
+        assert magic == MAGIC and order == slot + 1 and 0 < length <= 10860, f"Missing World {slot + 1} journal"
+        compressed = data[offset + 20:offset + 20 + length]
+        assert zlib.crc32(compressed) == crc, f"World {slot + 1} journal CRC"
+        entries.append({"slot": slot, "order": order, "seed": struct.unpack_from("<i", unrle(compressed, raw_length))[0]})
+    assert entries[0]["seed"] == 1234 and len({entry["seed"] for entry in entries}) == 3, "World seeds must remain distinct"
+    newest = replay("worlds-continue", [key(160, 1)], 390, [300])[300]
+    oldest = replay("worlds-select", world_at(160, 0), 390, [360])[360]
+    for loaded, expected in ((newest, entries[2]), (oldest, entries[0])):
+        assert loaded["mode"] == 1 and loaded["home_bx"] >= 0, "Expected to continue at the saved home"
+        assert (loaded["sav_active"], loaded["seed"]) == (expected["slot"], expected["seed"]), "Loaded the wrong world"
+    assert card.read_bytes() == data, "Loading a world changed another saved life"
+    (evidence / "worlds-results.json").write_text(json.dumps({"worlds": entries, "continue": newest, "world_selection": oldest}, indent=2) + "\n")
+    print("DS WORLDS PASS: three independent journals, Life Goals, latest Continue and older world selection")
+
+
+if __name__ == "__main__":
+    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())

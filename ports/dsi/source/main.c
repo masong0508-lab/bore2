@@ -909,6 +909,8 @@ typedef struct { u8 job, lvl, prog, strike, fear, worked, wk[3]; s16 wa[3]; u16 
 typedef struct { s16 bx, by; int x, y, tx, ty; u8 skin, hair, shirt, on; } Ghost;
 #define GH_MAX 4
 static Life life[SIM_MAX]; static Ghost gh[GH_MAX]; static int ngh, gh_next;
+enum { GOAL_SLEEP = 1, GOAL_VISIT = 2, GOAL_OUTING = 4, GOAL_PAY = 8, GOAL_FRIEND = 16 };
+static u8 life_goal_flags;
 static int life_ver, info_pg, jobui, juke, dog_have, roof_st, up_st;
 static int juke_archive, area_context;
 static struct { int x, y, tx, ty, wx, wy, hun, fx, fz; } dog;
@@ -3654,6 +3656,17 @@ static void life_gain(int i, int k) {
 }
 static void life_ev(int i, int ev, int arg) {
     (void)arg; if (i < 0 || i >= nsim || ev <= WN_NONE || ev >= WN_N) return;
+    if (i == ctl) {
+        int goal = 0;
+        switch (ev) {
+            case WN_SLEEP: if (is_home(lot_bx, lot_by)) goal = GOAL_SLEEP; break;
+            case WN_VISIT: goal = GOAL_VISIT; break;
+            case WN_OUTING: goal = GOAL_OUTING; break;
+            case WN_PAID: goal = GOAL_PAY; break;
+            case WN_TOWNFRIEND: goal = GOAL_FRIEND; break;
+        }
+        if (goal && !(life_goal_flags & goal)) { life_goal_flags |= goal; life_ver++; }
+    }
     Life *L = &life[i]; int paid = 0;
     for (int k = 0; k < 3; k++) if (L->wk[k] == ev) {
         if (ev == WN_CASH && (L->wa[k] <= 0 || funds < L->wa[k])) continue;
@@ -3672,7 +3685,7 @@ static void life_tick(void) {
         if (L->fear >= FR_N || (!L->job && (L->fear == FR_BAD || L->fear == FR_DEMOTE))) { L->fear = 0; life_ver++; }
         if (!L->fear) fear_roll(i); }
 }
-static void life_reset(void) { memset(crt, 0, sizeof crt); memset(cits, 0, sizeof cits); popup = contact_sel = 0; memset(life, 0, sizeof life); memset(gh, 0, sizeof gh); ngh = gh_next = 0; pet_assign(pet_roster[0]); pet_page=pet_is_cas=pet_typing=0; dog_have = 0; dog.hun = 80; life_ver++; roof_st = up_st = 0; jobui = juke = 0; info_pg = 0; }
+static void life_reset(void) { memset(crt, 0, sizeof crt); memset(cits, 0, sizeof cits); popup = contact_sel = 0; memset(life, 0, sizeof life); memset(gh, 0, sizeof gh); ngh = gh_next = 0; life_goal_flags = 0; pet_assign(pet_roster[0]); pet_page=pet_is_cas=pet_typing=0; dog_have = 0; dog.hun = 80; life_ver++; roof_st = up_st = 0; jobui = juke = 0; info_pg = 0; }
 static void flow_row(int y, const char *label, int selected);
 static void flow_back_button(void);
 
@@ -3893,6 +3906,24 @@ static void life_panel(void) {   // the top screen's second page: job, aspiratio
     { const TrState *tt = &dtr[cur_sim]; if (tt->wish) { char n[26]; trg_title(n, tr_wish_name[tt->wish], 26); sprintf(t, "Wish: %s", n); text_box(11, 163, 138, 12, FS_BODY, TXT, AL_L, t); }   // (D73) the wish and the first traits
       { char u[60]; u[0] = 0; for (int k = 0, c = 0; k < TR_SLOTS && c < 3; k++) if (tt->tid[k]) { char n[20]; trg_title(n, trg_tname(tt->tid[k]), 20); if (c) strcat(u, ", "); strcat(u, n); c++; } text_box(11, 174, 236, 9, FS_SMALL, C15(24, 28, 31), AL_L, u); } }
 }
+static void life_goals_panel(void) {
+    static const char *const names[] = {"Choose a home", "Sleep at home", "Earn a paycheck",
+        "Visit another lot", "Make a town friend", "Take a local outing"};
+    int paid = !!(life_goal_flags & GOAL_PAY), done = 0;
+    for (int i = 0; i < nsim; i++) if (life[i].shifts) paid = 1;
+    int friend = (life_goal_flags & GOAL_FRIEND) || contact_count(1) > 0;
+    int goals[] = {home_bx >= 0, !!(life_goal_flags & GOAL_SLEEP), paid,
+        !!(life_goal_flags & GOAL_VISIT), friend, !!(life_goal_flags & GOAL_OUTING)};
+    panel(6,72,244,114,"Life goals");
+    for (int i = 0; i < 6; i++) {
+        int y = 89 + i * 12;
+        rect(12,y+2,7,7,goals[i]?C15(9,27,14):C15(15,18,22));
+        text_box(24,y,214,11,FS_BODY,TXT,AL_L,names[i]); done += goals[i];
+    }
+    char text[25]; snprintf(text,sizeof text,"%d of 6 complete",done);
+    text_box(12,164,232,16,FS_BODY,TXT,AL_L,text);
+    rect(132,169,103,5,PANB); rect(132,169,103*done/6,5,C15(9,27,14));
+}
 static u16 offbuf[256 * 192] __attribute__((aligned(32)));   // (D37) a 2D screen is drawn here and copied over in one go: no half-drawn screen is ever shown
 static int ob_owner;   // 1: offbuf holds the Live HUD (so only the bands it used need clearing); anything else that shows a whole screen sets it to 0
 static void off_show(u16 *dst) { DC_FlushRange(offbuf, sizeof offbuf); dmaCopy(offbuf, dst, sizeof offbuf); scr = dst; ob_owner = 0; }
@@ -3935,7 +3966,7 @@ static void draw_top_status(void) {   // the top screen while you live: the sim'
         face(8, 8, 56, m);
         panel(70, 6, 180, 60, sname[cur_sim]);
         text_box(76, 26, 36, 9, FS_BODY, TXT, AL_L, "Mood"); sprintf(t, "%s %d", STGN[stage_of(m->age)], m->age); text_box(184, 26, 64, 9, FS_BODY, C15(31, 31, 20), AL_R, t);
-        if (info_pg == 1) { status_vals(0); life_panel(); return; }
+        if (info_pg == 1 || info_pg == 4) { status_vals(0); if (info_pg == 1) life_panel(); else life_goals_panel(); return; }
         panel(6, 72, 244, 114, "Needs");
         if (zone == Z_ISLAND) { int n = 0; for (int k = 0; k < SEC_N; k++) n += (isl_secrets >> k) & 1; sprintf(t, "W%d S%d L%d Food %d  %d/8", isl_wood, isl_stone, isl_leaves, isl_food, n); text_box(66, 74, 180, 14, FS_BODY, C15(31, 31, 20), AL_R, t); }   // (D37: wood, stone, leaves, food, secrets)
         static const int order[6] = { 0, 1, 2, 3, 4, 5 };
@@ -4456,8 +4487,11 @@ static void sim_die(int k) {
     if (ctl == k) ctl = 0; else if (ctl > k) ctl--; if (stage_of(sims[ctl].age) == 0) for (int i = 0; i < nsim; i++) if (stage_of(sims[i].age) > 0) { ctl = i; break; }
     cur_sim = ctl; memset(ilim, 0, sizeof ilim); ui_ver++; }
 
-// ---- saving: the cartridge's save chip. Squeezed to fit any 8 KB EEPROM: two copies (A/B, 4 KB each) so a power cut mid-save never loses the older one. The lot you are on always goes first; older lots are dropped if there is no room.
-static int SAV_STRIDE = 4096;   // one copy's room: half the chip (4 KB on an 8 KB chip, 32 KB on a 64 KB chip)
+// ---- saving: independent worlds, each with its own A/B journal when space permits.
+// World 1 keeps both legacy offsets on a 64 KiB EEPROM.
+enum { DS_WORLDS = 3, DS_WORLD_EEPROM = 10880 };
+static int SAV_STRIDE = 4096, sav_worlds = 1, sav_active;
+static u32 sav_order;
 #define SAV_MAGIC 0x53325242u   // "BR2S"
 typedef struct { u32 magic, seq, crc, clen, rawlen; } SavHdr;
 typedef struct { int seed, minutes, funds, nsim, ctl, cur_sim, cur_set, lot_bx, lot_by; u8 opt[40]; int nlots, days, born, died; } SavCore;
@@ -4468,18 +4502,77 @@ static u32 crc32b(const u8 *p, int n) { u32 c = 0xFFFFFFFFu; while (n--) { c ^= 
 static int rle(const u8 *p, int n, u8 *o, int mx) { int w = 0; for (int i = 0; i < n;) { if (w + 2 > mx) return -1; if (p[i]) { o[w++] = p[i++]; } else { int r = 0; while (i < n && !p[i] && r < 255) { i++; r++; } o[w++] = 0; o[w++] = (u8)r; } } return w; }
 static int unrle(const u8 *p, int n, u8 *o, int mx) { int w = 0; for (int i = 0; i < n;) { if (p[i]) { if (w >= mx) return -1; o[w++] = p[i++]; } else { if (i + 1 >= n) return -1; int r = p[i + 1]; if (w + r > mx) return -1; while (r--) o[w++] = 0; i += 2; } } return w; }
 static int sav_ok(void) { if (sav_type == -2) { sysSetCardOwner(true); int t = cardEepromGetType(); sav_type = (t == 2 || t == 3) ? t : -1; } return sav_type > 0; }
-static int sav_valid(int k) { SavHdr h; memcpy(&h, sav_sh[k], sizeof h); return h.magic == SAV_MAGIC && h.clen > 0 && h.clen <= (u32)(k == 0 ? 2 * SAV_STRIDE : SAV_STRIDE) - sizeof h && h.rawlen <= sizeof sav_raw && crc32b(sav_sh[k] + sizeof h, h.clen) == h.crc; }
-static void sav_size(void) {   // is it an 8 KB or a 64 KB chip? A 8 KB chip repeats itself at 8192, so write one byte there and see whether address 0 changes (then put both back)
-    static int done; if (done) return; done = 1; SAV_STRIDE = 4096; if (sav_type == 3) { SAV_STRIDE = 32768; return; }
-    u8 a, b, t; cardReadEeprom(0, &a, 1, sav_type); cardReadEeprom(8192, &b, 1, sav_type); t = (u8)(a ^ 0x5A);
-    cardWriteEeprom(8192, &t, 1, sav_type); u8 r; cardReadEeprom(0, &r, 1, sav_type); cardWriteEeprom(8192, &b, 1, sav_type);
-    if (r == a) { u8 c; cardReadEeprom(8192, &c, 1, sav_type); if (c == b) SAV_STRIDE = 32768; }
+static int sav_copies(void) { return sav_type == 3 && sav_worlds == 1 ? 1 : 2; }
+static int sav_bytes(int k) {
+    if (sav_worlds > 1) return sav_type == 3 ? SAV_MAX : DS_WORLD_EEPROM;
+    return k == 0 ? 2 * SAV_STRIDE : SAV_STRIDE;
 }
-static void sav_probe(void) {   // read both copies, find the newest good one
-    sav_have = -1; sav_seq = 0; if (!sav_ok()) return; sav_size();
-    for (int k = 0; k < (sav_type == 3 ? 1 : 2); k++) { cardReadEeprom((u32)(k * SAV_STRIDE), sav_sh[k], (u32)(k == 0 ? 2 * SAV_STRIDE : SAV_STRIDE), sav_type); if (sav_valid(k)) { SavHdr h; memcpy(&h, sav_sh[k], sizeof h); if (sav_have < 0 || (int)h.seq > sav_seq) { sav_have = k; sav_seq = (int)h.seq; } } }
-    st_days = st_born = st_died = 0;
-    if (sav_have >= 0) { SavHdr h; memcpy(&h, sav_sh[sav_have], sizeof h); if (unrle(sav_sh[sav_have] + sizeof h, (int)h.clen, sav_raw, (int)sizeof sav_raw) == (int)h.rawlen && h.rawlen >= sizeof(SavCore)) { SavCore c; memcpy(&c, sav_raw, sizeof c); st_days = c.days; st_born = c.born; st_died = c.died; } }
+static u32 sav_addr(int k) {
+    if (sav_worlds > 1 && sav_type == 3) return (u32)(k * DS_WORLDS + sav_active) * SAV_MAX;
+    return (u32)(k * SAV_STRIDE + sav_active * DS_WORLD_EEPROM);
+}
+static int sav_valid(int k) { SavHdr h; memcpy(&h, sav_sh[k], sizeof h); return h.magic == SAV_MAGIC && h.clen > 0 && h.clen <= (u32)sav_bytes(k) - sizeof h && h.rawlen <= sizeof sav_raw && crc32b(sav_sh[k] + sizeof h, h.clen) == h.crc; }
+static void sav_read_journal(void) {
+    sav_have = -1; sav_seq = 0;
+    for (int k = 0; k < sav_copies(); k++) {
+        cardReadEeprom(sav_addr(k), sav_sh[k], (u32)sav_bytes(k), sav_type);
+        if (!sav_valid(k)) continue;
+        SavHdr h; memcpy(&h, sav_sh[k], sizeof h);
+        if (sav_have < 0 || (int)(h.seq - (u32)sav_seq) > 0) { sav_have = k; sav_seq = (int)h.seq; }
+    }
+}
+static void sav_size(void) {
+    static int done;
+    if (done) return;
+    done = 1;
+    if (sav_type == 3) {
+        SAV_STRIDE = 32768;
+        if (cardEepromGetSize() >= 6 * SAV_MAX) sav_worlds = DS_WORLDS;
+        return;
+    }
+    // An 8 KiB EEPROM mirrors every 8 KiB. Probe the header only when both
+    // addresses agree and neither is the start of a valid journal entry.
+    SavHdr first, mirror;
+    cardReadEeprom(0, (u8 *)&first, sizeof first, sav_type);
+    cardReadEeprom(32768, (u8 *)&mirror, sizeof mirror, sav_type);
+    if (!memcmp(&first, &mirror, sizeof first)) {
+        if (first.magic == SAV_MAGIC) return;
+        u8 first_byte = (u8)first.magic, marker = first_byte ^ 0x5A, r;
+        cardWriteEeprom(32768, &marker, 1, sav_type);
+        cardReadEeprom(0, &r, 1, sav_type);
+        cardWriteEeprom(32768, &first_byte, 1, sav_type);
+        if (r != first_byte) return;
+    }
+    SAV_STRIDE = 32768;
+    sav_read_journal();
+    // Also recognize a former 8 KiB save expanded by an emulator. Its B copy
+    // lives at 4096. Move it to the new B location before using the other slots.
+    SavHdr small;
+    cardReadEeprom(4096, sav_buf, 4096, sav_type);
+    memcpy(&small, sav_buf, sizeof small);
+    if (small.magic == SAV_MAGIC && small.clen && small.clen <= 4096 - sizeof small &&
+        small.rawlen <= sizeof sav_raw && crc32b(sav_buf + sizeof small, small.clen) == small.crc &&
+        (sav_have < 0 || (int)(small.seq - (u32)sav_seq) > 0)) {
+        int n = (int)sizeof small + small.clen;
+        for (int o = (int)sizeof small; o < n;) {
+            int len = 64 - (o & 63); if (len > n - o) len = n - o;
+            cardWriteEeprom(32768 + (u32)o, sav_buf + o, (u32)len, sav_type); o += len;
+        }
+        cardWriteEeprom(32768, sav_buf, sizeof small, sav_type);
+        cardReadEeprom(32768, sav_sh[1], (u32)n, sav_type);
+        if (memcmp(sav_sh[1], sav_buf, (size_t)n)) { SAV_STRIDE = 4096; return; }
+        sav_have = 1; sav_seq = (int)small.seq;
+    }
+    if (sav_have >= 0) {
+        SavHdr h; memcpy(&h, sav_sh[sav_have], sizeof h);
+        if (h.clen > DS_WORLD_EEPROM - sizeof h) return; // keep a large legacy world at full size
+    }
+    sav_worlds = DS_WORLDS;
+}
+static void sav_probe(void) {
+    sav_have = -1; sav_seq = 0;
+    if (!sav_ok()) return;
+    sav_size(); sav_read_journal();
 }
 typedef struct { Life life[SIM_MAX]; Ghost gh[GH_MAX]; u8 ngh, dog, hun, pad; } LifeSave;
 typedef struct { u8 b[28]; u16 w[10]; u16 sk[SIM_MAX]; } FarmSave;   // (D38) the farm: 'FM' block
@@ -4493,6 +4586,7 @@ static void fm_unpack(const FarmSave *f) { memcpy(fm_n, f->b, 4); memcpy(fm_g, f
 static int sav_pack(int big) {   // returns the packed size in sav_buf (header included), or 0 if even the basics do not fit
     if (lot_bx >= 0) lot_save();
     SavCore c; memset(&c, 0, sizeof c); c.opt[39] = 0x5E; c.opt[38] = bm_gen >= 7 ? bm_gen : 0;
+    c.opt[37] = 0x4C; c.opt[36] = life_goal_flags;
 #ifdef DS_OLDSAVE
     c.opt[38] = 0;   // (test builds: write the save as a d78 did, to see it load as a world of version 3)
 #endif
@@ -4504,7 +4598,8 @@ static int sav_pack(int big) {   // returns the packed size in sav_buf (header i
     PUT(&c, (int)sizeof c); PUT(sname, (int)sizeof sname); PUT(sims, (int)sizeof sims); PUT(crt, (int)sizeof crt);
     static u8 mgbuf[MGBUF_N]; int mgsz = mg_pack(mgbuf);   // (D48: the mini-games' blocks, as big as they are)
     int pet_space=dog_have?PET_SAVE_BYTES+2:0;
-    int budget = (big ? 2 * SAV_STRIDE : SAV_STRIDE) - (int)sizeof(SavHdr) - (4 + nown * 4) - (4 + (int)sizeof(LifeSave)) - (4 + NOPT - OPT_OLD) - 8 - (4 + SIM_MAX) - 20 - (4 + (int)sizeof(FarmSave)) - mgsz - DS_PACING_SAVE_SIZE - pet_space, base = n, best = n, nl = 0, cl = rle(r, n, sav_buf + sizeof(SavHdr), budget); if (cl < 0) return 0;
+    int capacity = sav_worlds > 1 ? sav_bytes(0) : big ? 2 * SAV_STRIDE : SAV_STRIDE;
+    int budget = capacity - (int)sizeof(SavHdr) - (4 + nown * 4) - (4 + (int)sizeof(LifeSave)) - (4 + NOPT - OPT_OLD) - 8 - (4 + SIM_MAX) - 20 - (4 + (int)sizeof(FarmSave)) - mgsz - DS_PACING_SAVE_SIZE - pet_space, base = n, best = n, nl = 0, cl = rle(r, n, sav_buf + sizeof(SavHdr), budget); if (cl < 0) return 0;
     int order[LSV_N], no = 0; for (int i = 0; i < lsv_n; i++) if (lsv[i].bx == lot_bx && lsv[i].by == lot_by) order[no++] = i; for (int i = 0; i < lsv_n; i++) if (!(lsv[i].bx == lot_bx && lsv[i].by == lot_by)) order[no++] = i;
     for (int q = 0; q < no; q++) { const LotSave *L = &lsv[order[q]]; int m = n; SavLot h = { (s16)L->bx, (s16)L->by, (s16)L->pcx, (s16)L->pcy, (s16)L->dcx, (s16)L->dcy, (u16)(L->nobj | (L->roof << 12) | (L->up << 14)) };
         int nup = L->hasup ? L->up : 0; if (nup > UPN) nup = UPN; if (nup) h.nobj |= 0x800;   // (D36) its upper storeys follow
@@ -4532,25 +4627,29 @@ static int sav_pack(int big) {   // returns the packed size in sav_buf (header i
         best+=nbytes;
     }
     cl = rle(r, best, sav_buf + sizeof(SavHdr), budget + 4 + nown * 4 + 4 + (int)sizeof(LifeSave) + 4 + NOPT - OPT_OLD + 8 + 4 + SIM_MAX + 20 + 4 + (int)sizeof(FarmSave) + mgsz + DS_PACING_SAVE_SIZE + pet_space); if (cl < 0) return 0;
-    SavHdr h = { SAV_MAGIC, (u32)(sav_seq + 1), crc32b(sav_buf + sizeof(SavHdr), cl), (u32)cl, (u32)best }; memcpy(sav_buf, &h, sizeof h); return (int)sizeof h + cl;
+    SavHdr h = { SAV_MAGIC, (sav_worlds > 1 ? sav_order : (u32)sav_seq) + 1, crc32b(sav_buf + sizeof(SavHdr), cl), (u32)cl, (u32)best }; memcpy(sav_buf, &h, sizeof h); return (int)sizeof h + cl;
 }
 static int sav_write(void) {
     if (!sav_ok()) return 0;
     int big = o_smax || sav_type == 3, oldbig = 0; if (sav_have == 0) { SavHdr o; memcpy(&o, sav_sh[0], sizeof o); oldbig = o.clen > (u32)SAV_STRIDE - sizeof o; }
-    int n = sav_pack(big); if (!n) return 0; int k = (big || oldbig || sav_type == 3) ? 0 : (sav_have == 0 ? 1 : 0), hs = (int)sizeof(SavHdr);   // a big copy fills the whole chip, so it (and the write after it) lives in copy A
-    if (sav_type == 3) { cardEepromSectorErase(0); memset(sav_sh[0], 0xFF, (size_t)SAV_STRIDE * 2); }
-    for (int o = hs; o < n; o += 64) { int l = n - o < 64 ? n - o : 64; if (memcmp(sav_buf + o, sav_sh[k] + o, (size_t)l)) cardWriteEeprom((u32)(k * SAV_STRIDE + o), sav_buf + o, (u32)l, sav_type); }
-    cardWriteEeprom((u32)(k * SAV_STRIDE), sav_buf, (u32)hs, sav_type);   // the header goes last: until it lands the old copy is still the good one
+    int n = sav_pack(big); if (!n) return 0;
+    int k = sav_worlds == 1 && (big || oldbig) ? 0 : sav_have == 0 ? 1 : 0, hs = (int)sizeof(SavHdr);
+    u32 addr = sav_addr(k);
+    if (sav_type == 3) { cardEepromSectorErase(addr); memset(sav_sh[k], 0xFF, (size_t)sav_bytes(k)); }
+    for (int o = hs; o < n;) {
+        int len = 64 - (o & 63); if (len > n - o) len = n - o;
+        if (memcmp(sav_buf + o, sav_sh[k] + o, (size_t)len)) cardWriteEeprom(addr + (u32)o, sav_buf + o, (u32)len, sav_type);
+        o += len;
+    }
+    cardWriteEeprom(addr, sav_buf, (u32)hs, sav_type);   // the other copy remains valid until this header lands
     memcpy(sav_sh[k], sav_buf, (size_t)n);
-    static u8 chk[SAV_MAX]; cardReadEeprom((u32)(k * SAV_STRIDE), chk, (u32)n, sav_type);
+    static u8 chk[SAV_MAX]; cardReadEeprom(addr, chk, (u32)n, sav_type);
     if (memcmp(chk, sav_buf, (size_t)n)) {
-        /* Refresh the journal after a failed write without replacing live
-         * progress with the older copy's title-screen preview counters. */
-        int days = st_days, born = st_born, died = st_died;
-        sav_probe(); st_days = days; st_born = born; st_died = died;
+        sav_probe();
         return 0;
     }
-    sav_have = k; sav_seq++; return 1;
+    SavHdr saved; memcpy(&saved, sav_buf, sizeof saved);
+    sav_have = k; sav_seq = (int)saved.seq; sav_order = saved.seq; return 1;
 }
 /* Old default pacing migrates once; deliberate old short/long choices stay. */
 static void pacing_load_options(const unsigned char *old, const unsigned char *extra, int extra_n) {
@@ -4592,6 +4691,7 @@ static int sav_apply(void) {   // 1 = loaded
     n += mg_unpack(sav_raw + n, rl - n);   // (D44 on; before: none of it)
     town_legacy = c.opt[39] != 0x5E; seed = c.seed; bm_gen = c.opt[38]>=7&&c.opt[38]<=BM_GEN_CURRENT ? c.opt[38] : 3; bm_new((u32)seed); pop_build(); cur_set = c.cur_set >= 0 && c.cur_set < BM_N * BM_N ? c.cur_set : bm_capital();
     st_days = c.days; st_born = c.born; st_died = c.died; minutes = c.minutes; funds = c.funds; nsim = c.nsim; ctl = c.ctl; cur_sim = c.cur_sim >= 0 && c.cur_sim < nsim ? c.cur_sim : ctl;
+    life_goal_flags = c.opt[37] == 0x4C ? c.opt[36] & (GOAL_SLEEP | GOAL_VISIT | GOAL_OUTING | GOAL_PAY | GOAL_FRIEND) : 0;
     pacing_load_options(c.opt, ox_have ? ox : 0, ox_n);
     pacing_reset(); n+=ds_pacing_restore(&live_pacing, sav_raw + n, rl - n, o_day);
     pet_assign(dog_have?pet_read(sav_raw+n,rl-n):pet_roster[0]);
@@ -5926,6 +6026,10 @@ static void cas_top(void) {   // the top screen's overlay: the name, and (Traits
     if (cas_step == CS_TRAITS) tp_top();
 }
 static int slot_sel = 1, title_help, title_new_kind, title_confirm_sel;
+static int title_worlds, title_row, title_setup = -1, title_generated;
+typedef struct { char name[20]; int funds, days; u32 seed; u8 saved; } WorldCard;
+static WorldCard title_cards[DS_WORLDS];
+static int title_latest = -1;
 static unsigned int title_del_stamp;
 static unsigned char title_del_armed;
 #define TITLE_DELETE_CONFIRM_FRAMES 180u
@@ -6011,7 +6115,7 @@ static const OpD OPD[] = {
     { "Clock", "Show the time with 12 or 24 hours." }, { "Game speed", "Fast-forward: speeds up walking, actions, the game clock and need decay together." }, { "Day length", "Real minutes per game day at 1x. Default 96 min: one game minute takes 4 real seconds. DS clock overrides this." },
     { "Real time", "Follows the DS date and clock. Resumes at the real time after menus; need loss is much slower." },
     { "Pause in menus", "On pauses Live panels and building. Off lets them run. Settings always pauses. DS clock catches up on resume." }, { "Boreagotchi time", "Game clock. LIVE keeps real time. Off pauses the pets." },
-    { "Autosave", "Saves the game when a day ends." }, { "Save space", "Safe is the normal size. Max uses more of the save chip." },
+    { "Autosave", "Saves the world when a day ends." }, { "Save space", "Max uses more room on single-world chips only." },
     { "@Save now", "Writes your game to the save chip right now." }, { "@Reset all", "Puts every option back how it was. Tap twice." },
     { "Cheat traits", "Very strong traits for slots 7 to 10. No medals or high scores while one is on." },
     { "Frame rate", "Steady 30 is smooth. Up to 60 is faster when it can be." }, { "Turbo CPU", "Auto uses the fast processor of a DSi." },
@@ -6206,16 +6310,16 @@ static void draw_logo(int x0, int y0, int num, int den) {   // the BORE 2 logo, 
 }
 // Use the journal copy selected by Continue, even after leaving a new
 // creator or backing out of the first map. Never load a world to preview it.
-typedef struct { Sim resident; char name[20]; int funds, days, minutes; } TitlePreview;
+typedef struct { Sim resident; char name[20]; int funds, days, minutes; u32 seed; } TitlePreview;
 static const TitlePreview *title_preview(void) {
     static TitlePreview saved;
     static SavHdr last;
-    static int slot = -1;
+    static int slot = -1, world = -1;
     if (sav_have < 0 || sav_have > 1) { slot = -1; return NULL; }
     SavHdr h;
     memcpy(&h, sav_sh[sav_have], sizeof h);
     // Navigation redraws the title repeatedly. Decode once per journal entry.
-    if (slot == sav_have && !memcmp(&last, &h, sizeof h)) return &saved;
+    if (world == sav_active && slot == sav_have && !memcmp(&last, &h, sizeof h)) return &saved;
     slot = -1;
     if (!sav_valid(sav_have) ||
         h.rawlen < sizeof(SavCore) + sizeof sname + sizeof sims + sizeof crt ||
@@ -6231,9 +6335,29 @@ static const TitlePreview *title_preview(void) {
     Sim *m = &saved.resident;
     memcpy(m, names + sizeof sname + c.ctl * sizeof *m, sizeof *m);
     if (m->skin >= 6 || m->hcol >= 6 || m->shirt >= 6) return NULL;
-    saved.funds = c.funds; saved.days = c.days; saved.minutes = c.minutes;
-    last = h; slot = sav_have;
+    saved.funds = c.funds; saved.days = c.days; saved.minutes = c.minutes; saved.seed = (u32)c.seed;
+    last = h; slot = sav_have; world = sav_active;
     return &saved;
+}
+static void title_scan(void) {
+    title_latest = -1; sav_order = 0; sav_active = 0;
+    memset(title_cards, 0, sizeof title_cards);
+    for (int i = 0; i < sav_worlds; i++) {
+        sav_active = i; sav_probe();
+        if (sav_have < 0) continue;
+        WorldCard *card = &title_cards[i]; card->saved = 1;
+        const TitlePreview *p = title_preview();
+        if (p) {
+            memcpy(card->name, p->name, sizeof card->name);
+            card->days = p->days; card->funds = p->funds; card->seed = p->seed;
+        }
+        if (title_latest < 0 || (int)((u32)sav_seq - sav_order) > 0) {
+            title_latest = i; sav_order = (u32)sav_seq;
+        }
+    }
+    sav_active = title_latest >= 0 ? title_latest : 0; sav_probe();
+    title_worlds = 0; title_setup = -1;
+    slot_sel = title_latest >= 0 ? 0 : 1; title_rd = 1;
 }
 static void draw_title_preview(void) {
     const TitlePreview *p = title_preview();
@@ -6244,8 +6368,8 @@ static void draw_title_preview(void) {
             text_box(16, 128, 224, 16, FS_BODY, TXT, AL_C, "Choose Continue to try loading.");
         } else {
             panel(8, 64, 240, 120, "Start your first life");
-            text_box(16, 91, 224, 16, FS_HEAD, TXT, AL_C, "New life");
-            text_box(16, 107, 224, 14, FS_BODY, TXT, AL_C, "Move in with a starter household.");
+            text_box(16, 91, 224, 16, FS_HEAD, TXT, AL_C, "Play");
+            text_box(16, 107, 224, 14, FS_BODY, TXT, AL_C, "First goal: choose a home.");
             text_box(16, 135, 224, 16, FS_HEAD, TXT, AL_C, "Create a Bore");
             text_box(16, 151, 224, 14, FS_BODY, TXT, AL_C, "Name and style your own resident.");
         }
@@ -6272,17 +6396,38 @@ static void draw_title(void) {
     off_show(hud); scr = offbuf;
     if(title_help){help_draw();off_show(scr_sub);return;}
     backdrop();text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Your life in BORE 2");
-    if(title_new_kind){
+    if (title_setup >= 0) {
+        text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Create world");
+        static const char *const options[] = {"San Boreas", "New map", "Play", "Create a Bore"};
+        for (int i = 0; i < 4; i++) flow_row(28 + 25*i, options[i], title_row == i);
+        text_box(200, 31 + title_generated*25, 36, 17, FS_BODY, TXT, AL_C, "Set");
+        chip(8,162,112,24,"Back",title_row == 4);
+    } else if (title_worlds) {
+        text_box(8,3,240,20,FS_HEAD,TXT,AL_L,"Worlds");
+        for (int i = 0; i < sav_worlds; i++) {
+            char name[32]; WorldCard *card = &title_cards[i];
+            snprintf(name,sizeof name,"World %d   %.19s",i+1,card->saved ? card->name : "Empty");
+            flow_row(28+25*i,name,title_row==i);
+            chip(192,30+25*i,54,20,card->saved ? "Play" : "Create",0);
+        }
+        if (sav_worlds == 1) text_fit(12,119,FS_BODY,232,TXT,"One world on this save chip.");
+        if (title_row < sav_worlds && title_cards[title_row].saved) {
+            char details[36]; WorldCard *card = &title_cards[title_row];
+            snprintf(details,sizeof details,"Day %d   $%d",card->days+1,card->funds);
+            text_fit(12,140,FS_BODY,232,TXT,details);
+        }
+        chip(8,162,112,24,title_del_armed?"Confirm delete":"Delete world",title_del_armed);
+        chip(136,162,112,24,"Back",title_row == sav_worlds);
+    } else if(title_new_kind){
         text_box(12,28,232,20,FS_HEAD,TXT,AL_L,"Start a new life?");
         ui_wrap(12,55,232,11,4,FS_BODY,TXT,"Your saved life stays for now. Saving or autosaving the new life will replace it.");
         chip(12,112,232,28,"Keep saved life",title_confirm_sel==0);
         chip(12,148,232,28,"Start new life",title_confirm_sel==1);
     }else{
-        static const char *const names[5]={"Continue","New life","Create a Bore","Settings","How to play"};
+        static const char *const names[5]={"Continue","Play","Create a Bore","Settings","How to play"};
         for(int i=0;i<5;i++){flow_row(28+25*i,names[i],slot_sel==i);if(i==0&&sav_have<0)text_fit(150,36,FS_SMALL,90,C15(20,23,27),"No save yet");}
         chip(8,162,112,24,title_del_armed?"Confirm delete":"Delete save",title_del_armed);
-        text_fit(128,165,FS_SMALL,120,TXT,"Pad: select A: open");
-        text_fit(128,179,FS_SMALL,120,TXT,"Y: settings");
+        chip(136,162,112,24,"Worlds",slot_sel == 5);
     }
     if(msg_t>0)toast(128,16,msg);
     off_show(scr_sub);
@@ -6290,13 +6435,18 @@ static void draw_title(void) {
 #include "ds_games.c"   // (D44) the PS1's mini-games
 #include "ds_trgame.h"  // (D73) the traits: who has which, the counters, the save block
 #include "ds_trui.h"    // (D73) the trait and wish pickers, the traits page
-static void new_household(void) {
+static void new_household(u32 new_seed) {
     pacing_reset();
     zone = 0; isl_wood = isl_stone = isl_leaves = isl_spear = isl_shells = 0; isl_food = 3; isl_secrets = 0; farm_reset();
-    if (bm_gen != BM_GEN_CURRENT) { bm_gen = BM_GEN_CURRENT; seed = seed * 1103515245u + 12345 + minutes; town_legacy = 0; bm_new((u32)seed); pop_build(); lsv_n = 0; lsv_next = 0; cur_set = bm_capital(); town_pick(cur_set); }   // (D79: a new life after an old save is a new world of the plan)
+    if (bm_gen != BM_GEN_CURRENT || (u32)seed != new_seed) {
+        bm_gen = BM_GEN_CURRENT; seed = (int)new_seed; town_legacy = 0;
+        bm_new(new_seed); pop_build();
+    }
+    cur_set = bm_capital(); town_pick(cur_set); map_x0 = map_y0 = -1;
     minutes = 11 * 60 + 40; lsv_n = lsv_next = 0; live_clear_panels();
     st_days = st_born = st_died = 0; nown = 0; home_bx = home_by = -1; funds = 3500; life_reset(); rt_jump = 1; mg_reset();
-    lot_seed = (u32)minutes * 7919u + 17; lot_reset(); lot_bx = -1; lot_by = -1; Sim *m = &sims[0]; m->skin = (u8)(minutes % 6); m->hair = (u8)(minutes % NHAIRD); m->hcol = (u8)(minutes % 6); m->shirt = (u8)(minutes % 6); m->beard = BEARDV; m->fc = 0;
+    lot_seed = (u32)minutes * 7919u + 17; memset(sims, 0, sizeof sims); memset(sname, 0, sizeof sname);
+    lot_reset(); lot_bx = -1; lot_by = -1; Sim *m = &sims[0]; m->skin = (u8)(minutes % 6); m->hair = (u8)(minutes % NHAIRD); m->hcol = (u8)(minutes % 6); m->shirt = (u8)(minutes % 6); m->beard = BEARDV; m->fc = 0;
     for (int q = 0; q < PMN; q++) m->pm[q] = 50; m->cc[0] = m->cc[1] = m->cc[2] = 0; memset(csx, 0, sizeof csx); trg_begin();
 }
 static void live_clear_panels(void) {
@@ -6307,7 +6457,8 @@ static int map_navigation_back(int down) {
     if (!(down & (KEY_B | KEY_START))) return 0;
     if (ne_on) { ne_on = 0; return 1; }
     live_clear_panels();
-    set_mode(lot_bx >= 0 ? M_LIVE : M_TITLE);
+    if (lot_bx >= 0) set_mode(M_LIVE);
+    else { set_mode(M_TITLE); title_scan(); }
     ui_snd(UI_BACK);
     return 1;
 }
@@ -6322,7 +6473,7 @@ static void map_visit(void) {
     life_ver++;
 }
 static int title_continue(void) {
-    if (sav_have < 0) { say("No saved life yet. Choose New life."); return 0; }
+    if (sav_have < 0) { say("No saved life yet. Choose Play."); return 0; }
     if (!sav_apply()) { say("Could not load. Your save is kept."); return 0; }
     live_clear_panels();
     if (lot_bx >= 0) { city_spawn(); nb_ok = 1; set_mode(M_LIVE); }
@@ -6333,7 +6484,7 @@ static int title_continue(void) {
 static int menu_save_title(void) {
     if (!sav_ok()) { menu_open = 1; say("No save chip. Your life is still open."); return 0; }
     if (lot_bx < 0 || !sav_write()) { menu_open = 1; say("Save failed. Your life is still open."); return 0; }
-    live_clear_panels(); set_mode(M_TITLE); sav_probe(); slot_sel = 0; title_rd = 1;
+    live_clear_panels(); set_mode(M_TITLE); title_scan();
     return 1;
 }
 static int editor_controls(int down) {
@@ -6349,21 +6500,69 @@ static int editor_controls(int down) {
     }
     return down;
 }
-static void title_begin(int kind) {
+static void title_begin(int kind, int slot, u32 new_seed) {
     title_new_kind = title_help = 0; title_del_armed = 0;
-    new_household();
+    sav_active = slot; sav_probe();
+    title_worlds = 0; title_setup = -1;
+    new_household(new_seed);
     if (kind == 2) { cas_enter(); set_mode(M_CAS); }
     else set_mode(M_MAP);
-    slot_sel = sav_have >= 0 ? 0 : 1;
+    slot_sel = title_latest >= 0 ? 0 : 1;
+}
+static void title_open_worlds(void) {
+    title_worlds = 1; title_setup = -1;
+    title_row = title_latest >= 0 ? title_latest : 0; title_rd = 1;
+}
+static void title_open_world(int slot) {
+    title_del_armed = 0;
+    if (title_cards[slot].saved) {
+        sav_active = slot; sav_probe();
+        if (title_continue()) title_worlds = 0;
+        else { sav_active = title_latest >= 0 ? title_latest : 0; sav_probe(); }
+    } else { title_setup = slot; title_generated = title_row = 0; }
+    title_rd = 1;
+}
+static void title_setup_choose(int row) {
+    if (row < 2) title_generated = row;
+    else if (row == 4) { title_row = title_setup; title_setup = -1; }
+    else {
+        u32 next = 1234;
+        if (title_generated) {
+            next = hsh((u32)seed ^ (u32)vbl_n ^ (sav_order * 40503u));
+            for (int i = 0; i < sav_worlds; i++) if (next == title_cards[i].seed || next == 1234) { next++; i = -1; }
+        }
+        title_begin(row == 3 ? 2 : 1, title_setup, next);
+    }
+    title_rd = 1;
 }
 static void title_choose(int choice) {
     title_del_armed = 0;
-    if (choice == 0) { title_continue(); return; }
+    if (choice == 0) { sav_active = title_latest >= 0 ? title_latest : 0; sav_probe(); title_continue(); return; }
     if (choice == 1 || choice == 2) {
-        if (sav_have >= 0) { title_new_kind = choice; title_confirm_sel = 0; title_rd = 1; }
-        else title_begin(choice);
+        for (int i = 0; i < sav_worlds; i++) if (!title_cards[i].saved) { title_begin(choice, i, 1234); return; }
+        if (sav_worlds == 1) { title_new_kind = choice; title_confirm_sel = 0; title_rd = 1; }
+        else title_open_worlds();
     } else if (choice == 3) opt_enter();
     else if (choice == 4) { title_help = 1; help_page = 0; title_rd = 1; }
+    else title_open_worlds();
+}
+
+static void title_delete(int slot) {
+    if (slot < 0 || slot >= sav_worlds || !title_cards[slot].saved || !sav_ok()) {
+        title_del_armed = 0; say("No saved life to delete"); return;
+    }
+    if (!ds_confirm_twice((u32)vbl_n, &title_del_stamp, &title_del_armed, TITLE_DELETE_CONFIRM_FRAMES)) {
+        say("Tap Delete again to confirm"); title_rd = 1; return;
+    }
+    int library = title_worlds;
+    sav_active = slot;
+    u8 zero[sizeof(SavHdr)] = {0};
+    for (int k = 0; k < sav_copies(); k++) cardWriteEeprom(sav_addr(k),zero,sizeof zero,sav_type);
+    // The old 8 KiB B header may remain inside a migrated large EEPROM.
+    if (!slot && sav_type == 2 && SAV_STRIDE == 32768) cardWriteEeprom(4096,zero,sizeof zero,sav_type);
+    title_del_armed = 0; title_scan();
+    if (library) title_open_worlds();
+    say(title_cards[slot].saved ? "Delete failed" : "Saved life deleted");
 }
 
 static void title_touch(int tx, int ty) {
@@ -6375,19 +6574,30 @@ static void title_touch(int tx, int ty) {
     }
     if (title_new_kind) {
         if (hit(12,112,232,28,tx,ty)) { title_new_kind = 0; title_rd = 1; }
-        else if (hit(12,148,232,28,tx,ty)) title_begin(title_new_kind);
+        else if (hit(12,148,232,28,tx,ty)) title_begin(title_new_kind, 0, 1234);
+        return;
+    }
+    if (title_setup >= 0) {
+        for (int i = 0; i < 4; i++) if (hit(8,28+25*i,240,24,tx,ty)) { title_row=i; title_setup_choose(i); return; }
+        if (hit(8,162,112,24,tx,ty)) title_setup_choose(4);
         return;
     }
     if (hit(8,162,112,24,tx,ty)) {
-        if (sav_have < 0 || !sav_ok()) { title_del_armed = 0; say("No saved life to delete"); return; }
-        if (!ds_confirm_twice((u32)vbl_n, &title_del_stamp, &title_del_armed, TITLE_DELETE_CONFIRM_FRAMES)) {
-            say("Tap Delete save again to confirm"); title_rd = 1; return;
-        }
-        u8 z[sizeof(SavHdr)]; memset(z,0,sizeof z);
-        for (int k=0;k<2;k++) { cardWriteEeprom((u32)(k*SAV_STRIDE),z,sizeof z,sav_type); memset(sav_sh[k],0,sizeof z); }
-        sav_have=-1; sav_seq=0; title_del_armed=0; slot_sel=1; title_rd=1; say("Saved life deleted"); return;
+        title_delete(title_worlds ? title_row : title_latest); return;
     }
     title_del_armed = 0;
+    if (hit(136,162,112,24,tx,ty)) {
+        if (title_worlds) { title_worlds = 0; title_rd = 1; } else title_open_worlds();
+        return;
+    }
+    if (title_worlds) {
+        for (int i = 0; i < sav_worlds; i++) if (hit(8,28+25*i,240,24,tx,ty)) {
+            title_row = i; title_rd = 1;
+            if (tx >= 192) title_open_world(i);
+            return;
+        }
+        return;
+    }
     for (int i=0;i<5;i++) if (hit(8,28+25*i,240,24,tx,ty)) { slot_sel=i; title_choose(i); return; }
 }
 static void open_opts(void) { opt_ret = mode; set_mode(M_TITLE); opt_enter(); }
@@ -6415,8 +6625,8 @@ static void menu_do(int k) {
     else if (k == DM_MUSIC) juke = 1;
     else if (k == DM_HOUSEHOLD) { household_sel = cur_sim >= 0 && cur_sim < nsim ? cur_sim : ctl; popup=7; }
     else if (k == DM_HELP) { help_page=0; popup=8; }
-    else if (k == DM_LIFE || k == DM_NEEDS || k == DM_TRAITS || k == DM_WISH) {
-        info_pg = k==DM_NEEDS ? 0 : k==DM_LIFE ? 1 : k==DM_TRAITS ? 2 : 3; life_ver++;
+    else if (k == DM_LIFE || k == DM_NEEDS || k == DM_TRAITS || k == DM_WISH || k == DM_GOALS) {
+        info_pg = k==DM_NEEDS ? 0 : k==DM_LIFE ? 1 : k==DM_TRAITS ? 2 : k==DM_WISH ? 3 : 4; life_ver++;
     }
 }
 static void popup_pick(int k) {   // (D82) a button of the thing's popup (touch, and the island test): what it offers, done
@@ -7044,7 +7254,7 @@ int main(void) {
 #ifdef DS_AT_BX
     sel_x = DS_AT_BX; sel_y = DS_AT_BY;   // (test builds: the lot the shot rig starts on)
 #endif
-    lot_reset(); funds = 3500; sims[0].skin = 2; sims[0].hair = 4; sims[0].hcol = 0; sims[0].shirt = 0; mode = M_TITLE; sav_probe(); slot_sel = sav_have >= 0 ? 0 : 1; lcdMainOnTop(); hud_clear();
+    lot_reset(); funds = 3500; sims[0].skin = 2; sims[0].hair = 4; sims[0].hcol = 0; sims[0].shirt = 0; mode = M_TITLE; title_scan(); lcdMainOnTop(); hud_clear();
     int yaw = 0, dist = 13000, frames = 0, dirty = 1; unsigned lastsig = 0; int lastmode = -1;
 #ifdef DSTEST
     TIMER_DATA(0) = 0; TIMER_DATA(1) = 0; TIMER_CR(1) = TIMER_ENABLE | TIMER_CASCADE; TIMER_CR(0) = TIMER_ENABLE | TIMER_DIV_1;
@@ -7116,10 +7326,22 @@ int main(void) {
                 else if(title_new_kind){
                     if(down&(KEY_B|KEY_START)){title_new_kind=0;title_rd=1;}
                     else {if(down&(KEY_UP|KEY_DOWN))title_confirm_sel^=1;
-                        if(down&KEY_A){if(title_confirm_sel)title_begin(title_new_kind);else title_new_kind=0;}if(down)title_rd=1;}
+                        if(down&KEY_A){if(title_confirm_sel)title_begin(title_new_kind,0,1234);else title_new_kind=0;}if(down)title_rd=1;}
+                }else if(title_setup >= 0 || title_worlds){
+                    int count = title_setup >= 0 ? 5 : sav_worlds + 1;
+                    int r = ui_rep(held,down,vbl_n),ns = title_row;
+                    if(r&KEY_UP)ns=(ns+count-1)%count;if(r&KEY_DOWN)ns=(ns+1)%count;
+                    if(ns!=title_row){title_row=ns;title_del_armed=0;ui_snd(UI_MOVE);title_rd=1;}
+                    if(down&(KEY_B|KEY_START)){
+                        if(title_setup>=0)title_setup_choose(4);else title_worlds=0;
+                        title_del_armed=0;title_rd=1;
+                    }else if(down&KEY_A){
+                        if(title_setup>=0)title_setup_choose(title_row);
+                        else if(title_row<sav_worlds)title_open_world(title_row);else{title_worlds=0;title_rd=1;}
+                    }else if((down&KEY_X)&&title_setup<0)title_delete(title_row);
                 }else{
                     int r=ui_rep(held,down,vbl_n),ns=slot_sel;
-                    if(r&KEY_UP)ns=(ns+4)%5;if(r&KEY_DOWN)ns=(ns+1)%5;
+                    if(r&KEY_UP)ns=(ns+5)%6;if(r&KEY_DOWN)ns=(ns+1)%6;
                     if(ns!=slot_sel){slot_sel=ns;title_del_armed=0;ui_snd(UI_MOVE);title_rd=1;}
                     if(down&KEY_Y){title_del_armed=0;opt_enter();}
                     else if(down&KEY_A){ui_snd(UI_OK);title_choose(slot_sel);title_rd=1;}
@@ -7142,7 +7364,7 @@ int main(void) {
         } else if (mode == M_CAS) {
             int redraw = cas_controls(held,down,tp.px,tp.py) || forced;
             if (redraw || cas_drag) { draw_cas(); scr = hud; cas_top(); }
-            if (cas_done) { int dn = cas_done; cas_done = 0; if (dn == 2) set_mode(M_TITLE); else { cas_name(); tp_commit(); set_mode(M_MAP); } dirty = 1; }
+            if (cas_done) { int dn = cas_done; cas_done = 0; if (dn == 2) { set_mode(M_TITLE); title_scan(); } else { cas_name(); tp_commit(); set_mode(M_MAP); } dirty = 1; }
             { int td, ty; cas_cam(&td, &ty); if (cas_step == CS_LOOKS && td > 10000) td += (cas_mult - 1) * 3000; int d1 = td - cas_cd, d2 = ty - cas_cy; cas_cd += d1 / 5 + (d1 > 0) - (d1 < 0); cas_cy += d2 / 5 + (d2 > 0) - (d2 < 0); }
             yaw = sinLerp(frames * 70) / 2; pitch = 0; dist = cas_cd;
         } else if (mode == M_MAP) {

@@ -16,7 +16,7 @@ if ! python3 - "$RUN" <<'PY'
 from pathlib import Path
 import sys
 p = Path(sys.argv[1]).read_bytes()
-raise SystemExit(not all(k in p for k in (b'RAMDUMP', b'DBGMEMSHOTS')))
+raise SystemExit(not all(k in p for k in (b'RAMDUMP', b'DBGMEMSHOTS', b'BORE_EEPROM_64K')))
 PY
 then
     "${CXX:-g++}" -std=c++17 -O2 -DARCHITECTURE_x86_64=1 -DGDBSTUB_ENABLED \
@@ -51,3 +51,4 @@ replay family
 cp "$E/family.sav" "$E/travel.sav"
 replay travel
 python3 "$R/ports/dsi/test/ds_play_flow_check.py" verify "$D"
+python3 "$R/ports/dsi/test/ds_worlds_smoke.py" "$D" "$RUN"
