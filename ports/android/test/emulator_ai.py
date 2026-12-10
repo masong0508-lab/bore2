@@ -82,7 +82,7 @@ def care_state(world, selected):
 def run_native(selected, output, results):
     # Existing utilities only execute their main functions under __main__.
     from emulator_backup import read_preferences, write_preferences
-    from emulator_life import nodes, scroll_tap, text_tap
+    from emulator_life import enter_game, nodes, scroll_tap, text_tap
     from emulator_visual import adb, set_rotation
 
     package = "com.bore2.game"
@@ -113,7 +113,7 @@ def run_native(selected, output, results):
 
     def launch():
         adb("shell", "am", "start", "-W", "-n", package + "/.MainActivity")
-        wait_for(nodes, lambda ns: any(n.get("text", "").startswith("BORE 2") for n in ns), "game title")
+        enter_game()
 
     def install(day, minute, dirt, energy, food):
         adb("shell", "am", "force-stop", package)

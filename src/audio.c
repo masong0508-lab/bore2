@@ -232,18 +232,18 @@ static const struct { u16 send, iir, wall, comb1, comb2; } revFx[5] = {
     { 0x2A00, 0x6D80, 0xA400, 0x6600, 0xB400 },   // BIG SPACE
     { 0x3000, 0x5800, 0x9C00, 0x7000, 0xAE00 },   // CAVE (long and dark)
 };
-static int rev_ready;
-static void reverb_set(int fx) {
-    if (!rev_ready) {   // the work area starts silent
-        static u32 zero[256];
-        for (int a = REV_ADDR; a < 0x80000; a += sizeof zero) {
-            // REV_SIZE is a multiple of the 64-byte transfer size, not 1 KiB.
-            int remain = 0x80000 - a;
-            spu_write(a, zero, remain < (int)sizeof zero ? remain : (int)sizeof zero);
-        }
-        SPU_REVERB_ADDR = getSPUAddr(REV_ADDR);
-        rev_ready = 1;
+// Clear the room effect once while the existing disc buffer is still idle.
+// This avoids reserving an extra KiB for silence on the stock PlayStation.
+// Never run during music or DJ playback because both use this buffer.
+static void clear_reverb(void) {
+    memset(seqbuf, 0, 2048);
+    for (int a = REV_ADDR; a < 0x80000; a += 2048) {
+        int remain = 0x80000 - a;
+        spu_write(a, seqbuf, remain < 2048 ? remain : 2048);
     }
+    SPU_REVERB_ADDR = getSPUAddr(REV_ADDR);
+}
+static void reverb_set(int fx) {
     fx %= 5;
     for (int i = 0; i < 32; i++) {
         u16 v = revRoom[i];
@@ -875,6 +875,7 @@ void audio_film_end(void) {   // the film is over (or skipped): everything stops
 
 void audio_init(void) {
     SpuInit();
+    clear_reverb();
     spu_ok = 1;
     SpuSetCommonMasterVolume(master_v, master_v);
     music_silence();

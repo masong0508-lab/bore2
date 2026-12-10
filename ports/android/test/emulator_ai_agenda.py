@@ -140,8 +140,8 @@ def outside_seed(f, day, minute, appointment=False):
 
 
 def native(f, output, results, apk):
-    from emulator_backup import is_game_title, read_preferences, start_game, write_preferences
-    from emulator_life import nodes, scroll_tap, tap, text_tap
+    from emulator_backup import read_preferences, start_game, write_preferences
+    from emulator_life import is_playing, nodes, scroll_tap, tap, text_tap
     from emulator_visual import PACKAGE, adb, set_rotation
 
     verify_package(f, results, apk, adb, PACKAGE)
@@ -177,7 +177,7 @@ def native(f, output, results, apk):
         original = checkpoint()
         assert original.keys() == set(f["save_keys"]), ("incomplete initial save", original.keys() ^ set(f["save_keys"]))
         assert_save(values, {k: original[k] for k in values})
-        start_game()
+        start_game(resume=True)
         return original
 
     def details(name, case):
@@ -192,10 +192,10 @@ def native(f, output, results, apk):
         text_tap("Back")
         dialog("Your contacts")
         text_tap("Close")
-        until(nodes, lambda ns: any(is_game_title(n) for n in ns), "closed details")
+        until(nodes, lambda ns: any(map(is_playing, ns)), "closed details")
         state = checkpoint()
         assert_save(previous, state)
-        start_game()
+        start_game(resume=True)
         capture(label, nodes(), state)
 
     busy = install(outside_seed(f, 2, 717))
@@ -203,8 +203,7 @@ def native(f, output, results, apk):
     assert_save(busy, world())
     capture("working", ui, busy)
     cancel_details("busy-cancelled", busy)
-    # Reopen the outdoor controls from the top, even if the contacts list left
-    # its ScrollView near the bottom. Wait sits above Contacts.
+    # Cold-load the saved life, then switch from Live to the My day tray.
     adb("shell", "am", "force-stop", PACKAGE)
     start_game()
     scroll_tap("Wait")
@@ -221,10 +220,10 @@ def native(f, output, results, apk):
     ui = dialog("Wes Brook · Active")
     require_lines(ui, "How is your day?")
     text_tap("Goodbye")
-    until(nodes, lambda ns: any(is_game_title(n) for n in ns), "cancelled call")
+    until(nodes, lambda ns: any(map(is_playing, ns)), "cancelled call")
     cancelled = checkpoint()
     assert_save(lunch, cancelled)
-    start_game()
+    start_game(resume=True)
     capture("lunch-cancelled", nodes(), cancelled)
 
     before = install(outside_seed(f, 2, 760))

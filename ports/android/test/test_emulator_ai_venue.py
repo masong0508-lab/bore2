@@ -171,17 +171,28 @@ class NativeGateTest(unittest.TestCase):
     def test_duplicate_outdoor_button_is_ignored(self):
         room, outdoor = "[0,460][100,504]", "[0,800][100,844]"
         ns = list(ET.fromstring(f"""<root>
-          <node class="android.widget.Button" text="Meet locals" enabled="true" bounds="{outdoor}"/>
           <node content-desc="Venue cutaway. Tap a floor tile or service station." bounds="[0,50][320,460]"/>
-          <node class="android.widget.Button" text="Meet locals" enabled="true" bounds="{room}"/>
-          <node class="android.widget.ScrollView" bounds="[0,630][320,940]"/>
+          <node class="android.widget.ScrollView" bounds="[0,460][320,630]">
+            <node class="android.widget.Button" text="Meet locals" enabled="true" bounds="{room}"/>
+            <node class="android.widget.Button" text="Exit building" enabled="true" bounds="[0,510][100,554]"/>
+          </node>
+          <node class="android.widget.ScrollView" bounds="[0,630][320,940]">
+            <node class="android.widget.Button" text="Meet locals" enabled="true" bounds="{outdoor}"/>
+          </node>
         </root>""").iter("node"))
 
         def bounds(node):
             return tuple(map(int, node.get("bounds").strip("[]").replace("][", ",").split(",")))
 
         self.assertEqual(room_control(ns, "Meet locals", bounds), (0, 460, 100, 504))
-        self.assertIsNone(room_control([n for n in ns if n.get("bounds") != room], "Meet locals", bounds))
+        exit_button = next(n for n in ns if n.get("text") == "Exit building")
+        exit_button.set("text", "Downstairs")
+        self.assertEqual(room_control(ns, "Meet locals", bounds), (0, 460, 100, 504))
+        exit_button.set("text", "Live")
+        self.assertIsNone(room_control(ns, "Meet locals", bounds))
+        exit_button.set("text", "Exit building")
+        next(n for n in ns if n.get("bounds") == room).set("enabled", "false")
+        self.assertIsNone(room_control(ns, "Meet locals", bounds))
 
     def test_provenance_requires_real_match_and_clean_sources(self):
         package, commit = "com.bore2.game", "1" * 40

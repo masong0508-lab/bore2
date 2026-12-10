@@ -1,0 +1,19 @@
+<resources>
+    <style name="BoreTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#102338</item>
+        <item name="android:statusBarColor">#102338</item>
+        <item name="android:navigationBarColor">#102338</item>
+        <item name="android:colorAccent">#7CE0C6</item>
+        <item name="android:alertDialogTheme">@style/BoreDialog</item>
+    </style>
+    <style name="BoreDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/life_dialog</item>
+        <item name="android:colorBackground">#102338</item>
+        <item name="android:colorAccent">#7CE0C6</item>
+        <item name="android:textColorPrimary">#FFF5DE</item>
+        <item name="android:textColorSecondary">#BAD4DD</item>
+        <item name="android:colorButtonNormal">#254459</item>
+        <item name="android:windowMinWidthMinor">92%</item>
+        <item name="android:windowMinWidthMajor">66%</item>
+    </style>
+</resources>

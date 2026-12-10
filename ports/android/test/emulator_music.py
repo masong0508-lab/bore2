@@ -3,7 +3,7 @@
 import json, re, time
 import xml.etree.ElementTree as ET
 from emulator_visual import adb, OUT, PACKAGE, set_rotation
-from emulator_life import nodes, text_tap
+from emulator_life import enter_game, nodes, scroll_tap, text_tap
 from emulator_log import LiveLog, require_healthy_app
 
 _music_capture = None
@@ -63,16 +63,7 @@ def progress(track,after=0):
     raise AssertionError('No non-silent sequencer output advancing through AudioTrack: '+str(track)+'\n'+music_log())
 
 def open_music():
-    for _ in range(8):
-        for n in nodes():
-            if n.get('text')=='Music':
-                b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
-                if len(b)==4 and b[2]>b[0] and b[3]>b[1]:
-                    adb('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2));return
-        # Scroll only the controls pane; do not drag the rendered neighborhood.
-        raw=adb('shell','wm','size').decode();w,h=map(int,re.findall(r'(\d+)x(\d+)',raw)[-1])
-        adb('shell','input','swipe',str(w*3//4),str(h*9//10),str(w*3//4),str(h*3//5),'350')
-    raise AssertionError('Music control unavailable')
+    scroll_tap("Music")
 
 def wait_preference(key,value):
     deadline=time.monotonic()+10
@@ -89,6 +80,7 @@ def main():
     adb('shell','am','force-stop',PACKAGE);set_rotation(0);start_music_log()
     adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
     bind_music_process(adb('shell','pidof',PACKAGE).strip())
+    enter_game(expected="Continue")
     first=progress(1)
     match=re.search(r'catalog count=(\d+) archive=(\d+)',music_log());assert match,music_log()
     count,archive=map(int,match.groups());assert count in (127,128) and archive==74,(count,archive)
@@ -136,7 +128,9 @@ def main():
     require_healthy_app(music_log())
     adb('shell','am','force-stop',PACKAGE);start_music_log()
     adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
-    bind_music_process(adb('shell','pidof',PACKAGE).strip());restored=progress(last)
+    bind_music_process(adb('shell','pidof',PACKAGE).strip())
+    enter_game(expected="Continue")
+    restored=progress(last)
     assert int(prefs('soundtrack')['volume'])==volume,'music volume was not restored'
     open_music();(OUT/'music-player.png').write_bytes(adb('exec-out','screencap','-p'))
     if count==128:

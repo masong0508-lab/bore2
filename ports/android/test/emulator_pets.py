@@ -6,15 +6,18 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from emulator_life import nodes
+from emulator_life import nodes, enter_game, scroll_tap, open_tab
 from emulator_visual import OUT, PACKAGE, adb, set_rotation, wait_view
 
 
-def launch(clear=False):
+def launch(clear=False, title_only=False):
     adb("shell", "am", "force-stop", PACKAGE)
     if clear:
         adb("shell", "pm", "clear", PACKAGE)
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    if title_only:
+        return
+    enter_game(expected="Play now" if clear else "Continue")
     wait_view(False)
 
 
@@ -81,7 +84,7 @@ def run():
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     result["start"] = saved(250, None)
     launch()
-    choose("Pet Center")
+    scroll_tap("Pet Center")
     time.sleep(.7)
     capture("center")
     choose("Review adoption · $150")
@@ -94,17 +97,17 @@ def run():
     result["adoption"] = saved(100, "0,0,0,0,100,80,Waffles")
     launch()
     result["reload"] = saved(100, "0,0,0,0,100,80,Waffles")
-    choose("Pet Center")
+    scroll_tap("Pet Center")
     time.sleep(.7)
     capture("care")
     choose("Play · 15 min")
     result["play"] = saved(100, "0,0,0,0,94,100,Waffles")
-    choose("Pet Center")
+    scroll_tap("Pet Center")
     choose("Feed · $3")
     result["feed"] = saved(97, "0,0,0,0,100,100,Waffles")
 
     launch(clear=True)
-    choose("Character")
+    scroll_tap("Character")
     choose("Pet Center · Adopt or create a dog")
     choose("Create a dog · Free")
     time.sleep(.7)
@@ -113,6 +116,24 @@ def run():
     result["create"] = saved(250, "0,0,0,0,100,80,Waffles")
     launch()
     result["created_reload"] = saved(250, "0,0,0,0,100,80,Waffles")
+    launch(clear=True, title_only=True)
+    choose("Create a Bore")
+    time.sleep(.7)
+    capture("family-new")
+    choose("Next")
+    choose("Add dog · Free")
+    time.sleep(.7)
+    capture("family-dog")
+    choose("Review family")
+    time.sleep(.7)
+    capture("family-review")
+    choose("Start life")
+    wait_view(False)
+    result["starting_dog"] = saved(250, "0,0,0,0,100,80,Waffles")
+    time.sleep(.5)
+    capture("family-live")
+    launch()
+    result["starting_dog_reload"] = saved(250, "0,0,0,0,100,80,Waffles")
     (OUT / "pets.json").write_text(json.dumps(result, indent=2))
     print("Android Pet Center, care, creation and reload passed", flush=True)
 

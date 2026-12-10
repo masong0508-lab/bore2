@@ -175,7 +175,7 @@ def check_active_time(start, end, expected_ms):
 
 def native(f, output, results, apk):
     from emulator_backup import bounds, read_preferences, write_preferences
-    from emulator_life import nodes, tap, text_tap
+    from emulator_life import enter_game, nodes, tap, text_tap
     from emulator_visual import PACKAGE, adb, set_rotation
 
     # Never clear or seed a physical device, even if a debuggable package is installed.
@@ -205,8 +205,9 @@ def native(f, output, results, apk):
     def world():
         return read_preferences("world_preview")
 
-    def launch():
+    def launch(*, resume=False):
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        enter_game(resume=resume)
         results["native_runtime_executed"] = True
         until(nodes, lambda ns: any(n.get("text", "") == "Home care" for n in ns), "restored home controls")
 
@@ -373,7 +374,7 @@ def native(f, output, results, apk):
                                                      "enabled": enabled, "cancel_save_unchanged": True}
 
     # Reuse the queue household's exhausted non-roommate contact.
-    launch()
+    launch(resume=True)
     contact_detail("daily-limit", contact_name, 60, False, "Daily conversation limit reached.", False)
     install(meal=True, contact_record="60,5,1,470,2")
     contact_detail("cooldown", contact_name, 60, False, "Conversation cooldown until 08:20.", False)

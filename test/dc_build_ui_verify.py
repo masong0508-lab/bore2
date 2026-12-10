@@ -68,7 +68,7 @@ def verify(out):
         fail("selected catalog has no song count")
     count = int(match[1])
     override = source["selected_override"]
-    if count != (127 if override else 126):
+    if count != (128 if override else 127):
         fail(f"unexpected selected soundtrack count {count}")
     if override:
         for name in ("SONGS.BIN", "songs.inc"):

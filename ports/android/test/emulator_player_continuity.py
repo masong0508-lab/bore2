@@ -120,7 +120,7 @@ def player_trace(output, adb):
 
 def native(f, output, results, apk):
     from emulator_backup import bounds, read_preferences, write_preferences
-    from emulator_life import nodes
+    from emulator_life import enter_game, nodes
     from emulator_visual import PACKAGE, adb, set_rotation
 
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
@@ -150,6 +150,7 @@ def native(f, output, results, apk):
               "view3d": True, "crowdMotion": False, "insideHome": True, "roomFloor": 0, "roomCell": f["player"]}
     write_preferences("world_preview", values)
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    enter_game()
     results["native_runtime_executed"] = True
     until(nodes, lambda ns: any(n.get("text") == "Home care" for n in ns), "restored player test home")
 
@@ -164,8 +165,8 @@ def native(f, output, results, apk):
         (output / ("player-continuity-" + label + "-ui.xml")).write_bytes(ET.tostring(snapshot[0]))
         (output / ("player-continuity-" + label + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))
 
-    # The home-pane controls stay outside the lower scrolling panel. Expose
-    # Music first, then derive BOTH touch coordinates from one idle snapshot.
+    # Music stays in the room header. Expose Desk in the tray first,
+    # then derive BOTH touch coordinates from one idle snapshot.
     snapshot = None
     for attempt in range(7):
         snapshot = nodes()

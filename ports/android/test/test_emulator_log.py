@@ -173,7 +173,7 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
         # Exercise the device script and its real log matcher on a host without
         # Pillow, ADB, or timed sleeps. Only the device-facing inputs are faked.
         visual = SimpleNamespace(adb=None, OUT=None, PACKAGE=PACKAGE, set_rotation=None)
-        life = SimpleNamespace(nodes=None, text_tap=None)
+        life = SimpleNamespace(nodes=None, text_tap=None, scroll_tap=None, enter_game=lambda **kwargs: None)
         spec = importlib.util.spec_from_file_location(
             "emulator_music", pathlib.Path(__file__).with_name("emulator_music.py"))
         music = importlib.util.module_from_spec(spec)

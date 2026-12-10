@@ -97,7 +97,7 @@ def until(read, predicate, label, timeout=35):
 
 def native(f, output, results):
     from emulator_backup import read_preferences, write_preferences
-    from emulator_life import nodes, scroll_tap, tap, text_tap
+    from emulator_life import enter_game, nodes, scroll_tap, tap, text_tap
     from emulator_visual import PACKAGE, adb, set_rotation
 
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
@@ -113,7 +113,7 @@ def native(f, output, results):
 
     def launch():
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
-        until(nodes, lambda ns: any(n.get("text", "").startswith("BORE 2") for n in ns), "loaded game")
+        enter_game()
 
     def shot(name):
         (output / (name + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))

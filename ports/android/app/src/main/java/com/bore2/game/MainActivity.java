@@ -32,7 +32,7 @@ import java.util.concurrent.Executors;
 /** Mobile neighborhood life: native world generation, local travel, housing and venue gameplay. */
 public final class MainActivity extends Activity {
     private static final int MAP_SIZE=1024;
-    private static final int BG=Color.rgb(23,32,34), INK=Color.rgb(236,242,236);
+    private static final int BG=LifeDeck.NIGHT, INK=LifeDeck.INK;
     private SharedPreferences prefs;
     private LifeBackupFiles lifeFiles;
     private boolean replacingLife;
@@ -42,7 +42,14 @@ public final class MainActivity extends Activity {
     private FamilyDog dog;
     private DogPreview petBadge;
     private Button homePetButton;
-    private TextView title,detail,hint,lifeStatus;
+    private TextView title,hint,lifeStatus,dayHeading,peopleHeading;
+    private String selectedDescription="";
+    private Button nextStep;
+    private LifeDeck deck;
+    private FrameLayout shell;
+    private WelcomeScreen welcome;
+    private boolean starting=true,largeLabels,showHints=true;
+    private SharedPreferences interfacePrefs;
     private LinearLayout root,panel;
     private FrameLayout pane;
     private MapView map;
@@ -114,8 +121,8 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         prefs=getSharedPreferences("world_preview",MODE_PRIVATE);
         lifeFiles=new LifeBackupFiles(this,prefs,new LifeBackupFiles.Host(){
-            public boolean idle(){return !inInterior&&travelRoute==null&&outdoorRoute==null&&!replacingLife;}
-            public void checkpoint(){saveLife();saveView();}
+            public boolean idle(){return (starting||!inInterior)&&travelRoute==null&&outdoorRoute==null&&!replacingLife;}
+            public void checkpoint(){if(!starting){saveLife();saveView();}}
             public void suppressWorldSaves(boolean value){replacingLife=value;}
             public void reloadLife(){recreate();}
         });
@@ -156,9 +163,15 @@ public final class MainActivity extends Activity {
         if(meetup!=null&&(meetup.contact==rentedKey()||meetup.contact==household.member()))meetup=null;
         meetupsDone=LifeRules.credit(prefs.getInt("meetupsDone",0),0);
 
+        interfacePrefs=getSharedPreferences("play_options",MODE_PRIVATE);
+        largeLabels=interfacePrefs.getBoolean("large",false);
+        showHints=interfacePrefs.getBoolean("hints",true);
+        shell=new FrameLayout(this);
+        shell.setBackgroundColor(BG);
         root=new LinearLayout(this);
+        shell.addView(root,new FrameLayout.LayoutParams(-1,-1));
         root.setBackgroundColor(BG);
-        root.setOnApplyWindowInsetsListener((v,insets)->{
+        shell.setOnApplyWindowInsetsListener((v,insets)->{
             if(Build.VERSION.SDK_INT>=30){
                 android.graphics.Insets p=insets.getInsets(WindowInsets.Type.systemBars());
                 v.setPadding(p.left,p.top,p.right,p.bottom);
@@ -166,7 +179,7 @@ public final class MainActivity extends Activity {
                                insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
             return insets;
         });
-        panel=new LinearLayout(this);
+        deck=new LifeDeck(this);panel=deck;
         panel.setOrientation(LinearLayout.VERTICAL);panel.setBackgroundColor(BG);
         pane=new FrameLayout(this);
         pane.setBackgroundColor(Color.rgb(174,196,204));
@@ -174,10 +187,9 @@ public final class MainActivity extends Activity {
         // the two pane layout parameters, not the Activity or GL renderer.
         root.addView(pane);root.addView(panel);
         layoutPanes(getResources().getConfiguration());
-        title=new TextView(this);title.setTextSize(18);title.setTextColor(INK);
-        title.setPadding(dp(12),dp(8),dp(12),dp(2));panel.addView(title);
-        hint=new TextView(this);hint.setTextColor(Color.rgb(180,201,190));hint.setTextSize(12);
-        hint.setPadding(dp(12),0,dp(12),dp(6));panel.addView(hint);
+        hint=new TextView(this);hint.setTextColor(INK);hint.setTextSize(11);hint.setGravity(Gravity.CENTER);
+        hint.setBackgroundColor(0xdd102338);hint.setPadding(dp(4),0,dp(4),0);
+        hint.setMaxLines(1);hint.setEllipsize(android.text.TextUtils.TruncateAt.END);
         world3d=new WorldView3D(this,(x,y,tx,ty,ox,oy,id)->{
             if(inInterior||travelRoute!=null||!in3d||!currentScene()||id!=meshRevision||ox!=meshX||oy!=meshY)return;
             if(walkMode){walkTo(tx,ty);return;}
@@ -187,88 +199,77 @@ public final class MainActivity extends Activity {
         map=new MapView();
         pane.addView(world3d,new FrameLayout.LayoutParams(-1,-1));
         pane.addView(map,new FrameLayout.LayoutParams(-1,-1));
-        buildWalkControls();buildHomePane();
-        ScrollView scroll=new ScrollView(this);
-        scroll.setFillViewport(false);
-        panel.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout lower=new LinearLayout(this);
-        lower.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(lower,new ScrollView.LayoutParams(-1,-2));
-        LinearLayout primary=new LinearLayout(this);primary.setGravity(Gravity.CENTER);
-        lower.addView(primary,new LinearLayout.LayoutParams(-1,-2));
-        travelButton=addButton(primary,"Travel here",this::visitSelected);
-        addButton(primary,"Home",this::homeAction);
-        addButton(primary,"Find places",this::showFinder);
-        addButton(primary,"Enter",this::enterSelected);
-        addButton(primary,"Character",this::showCharacterEditor);
-        detail=new TextView(this);detail.setTextSize(14);detail.setTextColor(INK);
-        detail.setMinLines(2);detail.setPadding(dp(12),dp(6),dp(12),dp(4));
-        lower.addView(detail,new LinearLayout.LayoutParams(-1,-2));
-        lifeStatus=new TextView(this);lifeStatus.setTextSize(12);lifeStatus.setTextColor(INK);
-        LinearLayout statusRow=new LinearLayout(this);statusRow.setGravity(Gravity.CENTER_VERTICAL);
-        lower.addView(statusRow,new LinearLayout.LayoutParams(-1,-2));
-        lifeStatus.setPadding(dp(12),0,dp(12),dp(4));
-        statusRow.addView(lifeStatus,new LinearLayout.LayoutParams(0,-2,1));
-        petBadge=new DogPreview(this);petBadge.setVisibility(View.GONE);
-        petBadge.setOnClickListener(v->showPetCenter());
-        statusRow.addView(petBadge,new LinearLayout.LayoutParams(dp(56),dp(56)));
-        LinearLayout first=new LinearLayout(this);first.setGravity(Gravity.CENTER);
-        lower.addView(first,new LinearLayout.LayoutParams(-1,-2));
-        modeButton=addButton(first,in3d?"Map":"3D",()->{
-            if(!world3d.available())return;
-            in3d=!in3d;showMode();if(in3d)requestScene();else map.invalidate();
-        });
-        addButton(first,"Zoom −",()->{if(in3d)world3d.zoomBy(1.22f);else{radius=Math.min(16,radius+2);refresh();}});
-        addButton(first,"Zoom +",()->{if(in3d)world3d.zoomBy(.82f);else{radius=Math.max(4,radius-2);refresh();}});
-        addButton(first,"Center lot",()->{cx=selectedX;cy=selectedY;refresh();});
-        LinearLayout second=new LinearLayout(this);second.setGravity(Gravity.CENTER);
-        lower.addView(second,new LinearLayout.LayoutParams(-1,-2));
-        addButton(second,"Capital",()->{cx=capitalX;cy=capitalY;selectedX=cx;selectedY=cy;refresh();});
-        dayButton=addButton(second,"Sleep",()->{if(atHome())enterHome(-1);else notice("Travel home and use the bed");});
-        addButton(second,"Life saves",()->lifeFiles.show(),true);
-        addButton(second,"New life",()->new AlertDialog.Builder(this).setTitle("Start a new life?")
-            .setMessage("This replaces your current world, home, pets, savings and progress on this device.")
-            .setPositiveButton("Start over",(dialog,which)->newLife()).setNegativeButton("Keep playing",null).show());
-        LinearLayout play=new LinearLayout(this);play.setGravity(Gravity.CENTER);
-        lower.addView(play,new LinearLayout.LayoutParams(-1,-2));
-        addButton(play,"Activities",this::showActivities);
-        addButton(play,"Rest 1h",this::rest);
-        addButton(play,"Wait",this::showWait,true);
-        addButton(play,"Meet locals",this::showLocals);
-        addButton(play,"Pet Center",this::showPetCenter,true);
-        LinearLayout work=new LinearLayout(this);work.setGravity(Gravity.CENTER);
-        lower.addView(work,new LinearLayout.LayoutParams(-1,-2));
-        addButton(work,"Work shift",this::workShift);
-        addButton(work,"Career",this::showCareer);
-        addButton(work,"Eat / cook",()->{if(atHome())enterHome(-1);else eatMeal();});
-        addButton(work,"My location",()->{cx=lifeX;cy=lifeY;selectedX=lifeX;selectedY=lifeY;refresh();});
-        LinearLayout progress=new LinearLayout(this);progress.setGravity(Gravity.CENTER);
-        lower.addView(progress,new LinearLayout.LayoutParams(-1,-2));
-        addButton(progress,"Contacts",this::showContactList);
-        addButton(progress,"Life goals",this::showGoals);
-        musicButton(progress,"Music",this::showMusic);
-        crowdButton=addButton(progress,crowdMotion?"Crowds: moving":"Crowds: still",this::toggleCrowds);
-        setContentView(root);root.requestApplyInsets();showMode();refresh();
+        pane.addView(hint,new FrameLayout.LayoutParams(-1,dp(22),Gravity.BOTTOM));
+        buildWalkControls();buildHomePane();buildDeck();
+        setContentView(shell);shell.requestApplyInsets();
+        showMode();refresh();
         if(atHome()&&prefs.getBoolean("insideHome",false))enterHome(prefs.getInt("roomCell",-1),prefs.getInt("roomFloor",0));
         else if(prefs.getBoolean("insideVenue",false)&&prefs.getInt("insideX",-1)==lifeX&&prefs.getInt("insideY",-1)==lifeY){
             selectedX=lifeX;selectedY=lifeY;
             enterVenue(prefs.getInt("roomCell",-1),-1,prefs.getInt("insideLot",-1),prefs.getInt("roomFloor",0));
         }
+        if(state!=null && state.getBoolean("live",false))enterGame();
+        else showWelcome();
     }
-    private void newLife(){
+    @Override protected void onSaveInstanceState(Bundle state){
+        state.putBoolean("live",!starting);super.onSaveInstanceState(state);
+    }
+    private void showWelcome(){
+        boolean existing=prefs.contains("seed");
+        starting=true;
+        if(welcome!=null)shell.removeView(welcome);
+        root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        welcome=new WelcomeScreen(this,existing,playerName,
+                weekdayName()+"  "+clock(minute)+"   ·   $"+funds+"   ·   "+(hasHome()?"Home in San Boreas":"San Boreas"),
+                appearance,dog,this::enterGame,this::createFamily,this::saveFiles,this::settings);
+        welcome.setClickable(true);welcome.setFocusable(true);
+        shell.addView(welcome,new FrameLayout.LayoutParams(-1,-1));
+        welcome.requestFocus();
+        world3d.setCrowdActive(false);interiorView.setActive(false);
+    }
+    private void enterGame(){
+        if(replacingLife)return;
+        starting=false;
+        if(welcome!=null){shell.removeView(welcome);welcome=null;}
+        root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        deck.select(0);showMode();updateDetails();
+        if(in3d&&!inInterior)requestScene();
+        if(inInterior||!prefs.contains("seed"))saveLife();
+    }
+    private void saveFiles(){
+        if(starting&&!prefs.contains("seed")){lifeFiles.restoreOnly();return;}
+        lifeFiles.show();
+    }
+    private void createFamily(){
+        if(replacingLife)return;
+        new FamilyCreator(this,prefs.contains("seed"),(name,style,pet)->{
+            if(replacingLife||isFinishing()||isDestroyed())return;
+            if(walkMode)endWalkMode(false);
+            if(inInterior){if(interiorView.busy())interiorView.cancel();roomFloor=0;leaveHome();}
+            playerName=name;appearance=style;
+            world3d.appearance(appearance);interiorView.appearance(appearance);
+            newLife(pet);enterGame();saveLife();saveView();
+            notice("Welcome to San Boreas, "+playerName+"!");
+        }).show();
+    }
+    private void newLife(FamilyDog firstDog){
             if(inInterior)leaveHome();
             serial++;meshX=meshY=meshRevision=requestX=requestY=-1;seed=(int)System.nanoTime();generation=9;resetNative();
             cx=capitalX;cy=capitalY;selectedX=cx;selectedY=cy;
             lifeX=cx;lifeY=cy;resetOutdoorPosition();weekday=0;minute=600;funds=250;energy=food=100;fun=social=50;sessions=0;
-            dog=null;
+            dog=firstDog;radius=8;in3d=world3d.available();
             lifeDay=0;walkRemainder=0;career.reset();meetup=null;meetupsDone=0;lastRoute=new int[0];savedDecor="";homeDecor=null;household.clear();supplies.clear();care.clear();homeX=homeY=-1;rentDebt=careerShifts=trips=homeNights=0;
             java.util.Arrays.fill(skills,0);contacts.load("");world3d.residentSeed(seed);world3d.resetCamera();refresh();saveLife();
     }
     private void layoutPanes(Configuration config){
         boolean wide=config.orientation==Configuration.ORIENTATION_LANDSCAPE;
         root.setOrientation(wide?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);
-        pane.setLayoutParams(wide?new LinearLayout.LayoutParams(0,-1,3):new LinearLayout.LayoutParams(-1,0,3));
-        panel.setLayoutParams(wide?new LinearLayout.LayoutParams(0,-1,2):new LinearLayout.LayoutParams(-1,0,2));
+        int side=Math.min(408,Math.max(266,Math.round(config.screenWidthDp*.41f)));
+        int height=Math.min(318,Math.max(300,Math.round(config.screenHeightDp*.43f)));
+        if(config.screenHeightDp<550)height=Math.min(height,Math.round(config.screenHeightDp*.53f));
+        if(config.screenWidthDp<540)side=Math.max(230,config.screenWidthDp/2);
+        pane.setLayoutParams(wide?new LinearLayout.LayoutParams(0,-1,1):new LinearLayout.LayoutParams(-1,0,1));
+        panel.setLayoutParams(wide?new LinearLayout.LayoutParams(dp(side),-1):new LinearLayout.LayoutParams(-1,dp(height)));
     }
     @Override public void onConfigurationChanged(Configuration config){
         super.onConfigurationChanged(config);
@@ -282,7 +283,7 @@ public final class MainActivity extends Activity {
     private Button addButton(LinearLayout row,String label,Runnable action,boolean keepWalkMode){
         Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(12);
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
-        row.addView(b,new LinearLayout.LayoutParams(0,dp(44),1));
+        LifeDeck.tile(row,b,LifeDeck.CARD);
         b.setOnClickListener(v->{
             if(replacingLife)return;
             if(travelRoute!=null&&b!=travelButton){notice("Finish or cancel your trip first");return;}
@@ -299,6 +300,194 @@ public final class MainActivity extends Activity {
         });
         return b;
     }
+    private String weekdayName(){
+        return new String[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}[weekday];
+    }
+    private void buildDeck(){
+        lifeStatus=new TextView(this);
+        petBadge=deck.badge;petBadge.setOnClickListener(v->showPetCenter());
+        deck.portrait.setOnClickListener(v->journal());deck.menu.setOnClickListener(v->pauseMenu());
+        deck.resident.setOnClickListener(v->journal());
+        for(int i=0;i<4;i++){final int need=i;deck.onNeed(i,()->careOptions(need));}
+        title=new TextView(this);title.setTextColor(INK);title.setTextSize(12);
+        title.setMaxLines(2);title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.setPadding(dp(10),dp(3),dp(10),dp(3));title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setBackground(LifeDeck.round(0xe3102338,dp(12)));title.setOnClickListener(v->locationCard());
+        FrameLayout.LayoutParams chip=new FrameLayout.LayoutParams(-1,dp(44),Gravity.TOP|Gravity.LEFT);
+        chip.setMargins(dp(5),dp(4),dp(132),0);pane.addView(title,chip);
+        nextStep=addButton(deck.row(0),"Find your first home",this::guideAction);
+        LifeDeck.skin(nextStep,LifeDeck.GOLD,BG);
+        LinearLayout primary=deck.row(0);
+        travelButton=addButton(primary,"Travel here",this::visitSelected);
+        addButton(primary,"Home",this::homeAction);
+        addButton(primary,"Find places",this::showFinder);
+        LinearLayout quick=deck.row(0);
+        addButton(quick,"Enter",this::enterSelected);
+        addButton(quick,"Character",this::showCharacterEditor);
+        modeButton=addButton(quick,in3d?"Map":"3D",this::switchMap);
+        deck.heading(1,"Explore San Boreas");
+        LinearLayout places=deck.row(1);
+        addButton(places,"My location",()->{cx=lifeX;cy=lifeY;selectedX=cx;selectedY=cy;refresh();deck.select(0);});
+        addButton(places,"Center lot",()->{cx=selectedX;cy=selectedY;refresh();deck.select(0);});
+        addButton(places,"Capital",()->{cx=capitalX;cy=capitalY;selectedX=cx;selectedY=cy;refresh();deck.select(0);});
+        LinearLayout zoom=deck.row(1);
+        addButton(zoom,"Zoom −",()->{if(in3d)world3d.zoomBy(1.22f);else{radius=Math.min(16,radius+2);refresh();}});
+        addButton(zoom,"Zoom +",()->{if(in3d)world3d.zoomBy(.82f);else{radius=Math.max(4,radius-2);refresh();}});
+        otherMode=addButton(zoom,"Map",this::switchMap);
+        LinearLayout visit=deck.row(1);
+        addButton(visit,"Find places",()->{deck.select(0);showFinder();});
+        addButton(visit,"Lot details",this::locationCard);
+        dayHeading=deck.heading(2,"Plan your day");
+        LinearLayout time=deck.row(2);
+        addButton(time,"Activities",this::showActivities);
+        addButton(time,"Rest 1h",this::rest);
+        addButton(time,"Wait",this::showWait,true);
+        LinearLayout work=deck.row(2);
+        addButton(work,"Career",this::showCareer);
+        addButton(work,"Work shift",this::workShift);
+        addButton(work,"Life goals",this::showGoals);
+        LinearLayout meals=deck.row(2);
+        addButton(meals,"Eat / cook",this::mealAction);
+        dayButton=addButton(meals,"Sleep",this::goSleep);
+        addButton(meals,"Calendar",()->showActivityCalendar(false));
+        peopleHeading=deck.heading(3,"Your neighborhood");
+        LinearLayout socialRow=deck.row(3);
+        addButton(socialRow,"Meet locals",this::showLocals);
+        addButton(socialRow,"Contacts",this::showContactList);
+        LinearLayout family=deck.row(3);
+        addButton(family,"Character",this::showCharacterEditor);
+        LifeDeck.skin(addButton(family,"Pet Center",this::showPetCenter,true),LifeDeck.TEAL,INK);
+        addButton(deck.row(3),"Household journal",this::journal,true);
+        deck.heading(4,"Game and preferences");
+        LinearLayout files=deck.row(4);
+        musicButton(files,"Music",this::showMusic);
+        addButton(files,"Life saves",this::saveFiles,true);
+        addButton(files,"Save now",this::checkpoint);
+        LinearLayout preferences=deck.row(4);
+        addButton(preferences,"Settings",this::settings);
+        crowdButton=addButton(preferences,crowdMotion?"Crowds: moving":"Crowds: still",this::toggleCrowds);
+        addButton(preferences,"How to play",this::help);
+        LinearLayout session=deck.row(4);
+        addButton(session,"New life",this::createFamily);
+        addButton(session,"Save and title",this::toTitle);
+        deck.largerLabels(largeLabels);
+    }
+    private Button otherMode;
+    private void switchMap(){
+        if(!world3d.available())return;
+        in3d=!in3d;showMode();if(in3d)requestScene();else map.invalidate();
+    }
+    private void mealAction(){if(atHome())enterHome(-1);else eatMeal();}
+    private void goSleep(){
+        if(atHome())enterHome(-1);
+        else if(hasHome()){deck.select(0);homeAction();}
+        else notice("Choose Home on Live to find a bed of your own");
+    }
+    private void updateGuide(){
+        dayHeading.setText(career.employed()?career.rank()+"  ·  "+career.shifts()+" shifts":"Plan your day  ·  "+sessions+" activities");
+        peopleHeading.setText(dog==null?"Your neighborhood":dog.name+"  ·  "+dog.needs());
+        if(travelRoute!=null)return;
+        String next=LifePrompt.label(prompt(),dog==null?"":dog.name);
+        nextStep.setText(next);
+        int tone=atSelected()?LifeDeck.CARD:LifeDeck.TEAL;
+        if(!Integer.valueOf(tone).equals(travelButton.getTag())){
+            LifeDeck.skin(travelButton,tone,INK);travelButton.setTag(tone);
+        }
+    }
+    private int prompt(){
+        return LifePrompt.pick(atSelected(),atHome(),hasHome(),LifeRules.isHome(selectedLot()),
+                funds>=LifeRules.LEASE&&rentDebt==0,energy,food,fun,social,dog==null?100:dog.food,
+                career.employed(),meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED);
+    }
+    private void guideAction(){
+        switch(prompt()){
+            case LifePrompt.TRAVEL:tripPreview();break;
+            case LifePrompt.FIND_HOME:findPlaces(LifeRules.HOMES);break;
+            case LifePrompt.MOVE_IN:case LifePrompt.HOME:homeAction();break;
+            case LifePrompt.WORK:findPlaces(LifeRules.WORK);break;
+            case LifePrompt.PET:showPetCenter();break;
+            case LifePrompt.FRIENDS:showLocals();break;
+            case LifePrompt.PLAN:showMeetup();break;
+            case LifePrompt.REST:careOptions(0);break;
+            case LifePrompt.MEAL:careOptions(1);break;
+            case LifePrompt.PLAY:case LifePrompt.CALENDAR:showActivityCalendar(false);break;
+            default:showGoals();
+        }
+    }
+    private void locationCard(){
+        new AlertDialog.Builder(this).setTitle(atSelected()?"Your location":"Selected destination")
+            .setMessage(selectedDescription+"\n\n"+(atSelected()?"You’re here.":LifeRules.distance(lifeX,lifeY,selectedX,selectedY)+" blocks from you."))
+            .setPositiveButton("Close",null).show();
+    }
+    private void careOptions(int index){
+        if(travelRoute!=null||outdoorRoute!=null){notice("Finish moving before choosing an activity");return;}
+        if(inInterior){
+            String[] ways={"Use a bed or sofa at home, or rest at a venue.","Cook at your kitchen or visit a food counter.",
+                    "Try a hobby station, a local activity or a game with your dog.","Talk to someone nearby or call a friend from home."};
+            new AlertDialog.Builder(this).setTitle(LifeDeck.NEEDS[index]).setMessage(ways[index])
+                .setPositiveButton("Got it",null).show();return;
+        }
+        int[] values={energy,food,fun,social};
+        String[][] choices={{"Rest for one hour","Go home","Find a home"},{"Eat or cook","Find food and groceries"},
+                {"Local activities","Activity calendar","Pet Center"},{"Meet locals","Contacts","Pet Center"}};
+        new AlertDialog.Builder(this).setTitle(LifeDeck.NEEDS[index]+"  ·  "+values[index]+"/100")
+            .setItems(choices[index],(d,i)->{
+                if(walkMode)endWalkMode(true);
+                deck.select(0);
+                if(index==0){if(i==0)rest();else if(i==1)homeAction();else findPlaces(LifeRules.HOMES);}
+                else if(index==1){if(i==0)mealAction();else findPlaces(LifeRules.FOOD);}
+                else if(i==2)showPetCenter();
+                else if(index==2){if(i==0)showActivities();else showActivityCalendar(false);}
+                else if(i==0)showLocals();else showContactList();
+            }).setNegativeButton("Back",null).show();
+    }
+    private void journal(){
+        if(travelRoute!=null)return;
+        new AlertDialog.Builder(this).setTitle(playerName+"  ·  Day "+(lifeDay+1)).setMessage(lifeStatus.getText())
+            .setPositiveButton("Close",null).setNeutralButton("Life goals",(d,i)->showGoals()).show();
+    }
+    private void checkpoint(){
+        if(travelRoute!=null||outdoorRoute!=null||(inInterior&&interiorView.busy())){notice("Finish moving before saving");return;}
+        saveLife();saveView();notice("Life saved");
+    }
+    private void toTitle(){
+        if(travelRoute!=null||outdoorRoute!=null||(inInterior&&(decorating||interiorView.busy()))){
+            notice("Finish moving or decorating before leaving");return;
+        }
+        if(walkMode)endWalkMode(true);
+        saveLife();saveView();showWelcome();
+    }
+    private void pauseMenu(){
+        if(travelRoute!=null||outdoorRoute!=null){notice("Finish or stop moving first");return;}
+        new AlertDialog.Builder(this).setTitle("San Boreas  ·  "+weekdayName()+" "+clock(minute))
+            .setItems(new String[]{"Resume","Resident journal","Save now","Music","Settings","How to play","Save and title"},
+            (d,i)->{switch(i){case 1:journal();break;case 2:checkpoint();break;case 3:showMusic();break;
+                case 4:settings();break;case 5:help();break;case 6:toTitle();break;}})
+            .setNegativeButton("Back",null).show();
+    }
+    private void settings(){
+        new AlertDialog.Builder(this).setTitle("Settings")
+            .setMultiChoiceItems(new String[]{"Show camera tips","Larger dashboard labels","Music playback"},
+                new boolean[]{showHints,largeLabels,soundtrack.enabled()},(d,i,value)->{
+                    if(i==0){showHints=value;hint.setVisibility((showHints||!in3d)&&!inInterior?View.VISIBLE:View.GONE);}
+                    if(i==1){largeLabels=value;deck.largerLabels(value);}
+                    if(i==2)soundtrack.setEnabled(value);
+                    interfacePrefs.edit().putBoolean("hints",showHints).putBoolean("large",largeLabels).apply();
+                }).setPositiveButton("Done",null).setNeutralButton("Music",(d,i)->showMusic()).show();
+    }
+    private void help(){
+        String[] chapters={"Settle in","Move around","Look after yourself","Meet people and pets","Save your life"};
+        String[] pages={"Use the gold suggestion on Live to find a home. Pick one nearby, travel there, then review the lease before you move in. Find work in My day.",
+                "Tap a lot, then Travel here. Pinch to zoom or drag to orbit. Walk mode lets you tap clear ground. Places brings you back to your location.",
+                "Tap a need to see ways to improve it. In a room, choose a station. My day has work, meals, time controls and the activity calendar.",
+                "Open People to meet locals, call contacts or visit Pet Center. Your dog’s portrait opens care. The journal keeps track of your household and plans.",
+                "Use Game to save or export your life. Save and title returns here. To start over, review your new family and confirm before replacing the saved life."};
+        new AlertDialog.Builder(this).setTitle("How to play").setItems(chapters,(d,i)->
+            new AlertDialog.Builder(this).setTitle(chapters[i]).setMessage(pages[i])
+                .setPositiveButton("Got it",null).setNegativeButton("Topics",(a,b)->help()).show())
+            .setNegativeButton("Close",null).show();
+    }
+
     private void resetNative(){
         cachedOutdoorMap=null;cachedOutdoorX=cachedOutdoorY=-1;
         residentGrid=residentGridPrevious=null;
@@ -310,23 +499,30 @@ public final class MainActivity extends Activity {
     private int sceneCenterX(){return NeighborhoodWindow.sceneCenter(cx,lifeX,walkMode);}
     private int sceneCenterY(){return NeighborhoodWindow.sceneCenter(cy,lifeY,walkMode);}
     private boolean currentScene(){return meshRevision==serial&&meshSeed==seed&&meshX==sceneCenterX()&&meshY==sceneCenterY();}
-    private void updateTitle(){title.setText("BORE 2  /  SAN BOREAS   "+(walkMode?lifeX:cx)+", "+(walkMode?lifeY:cy));}
-    private void toggleCrowds(){crowdMotion=!crowdMotion;crowdButton.setText(crowdMotion?"Crowds: moving":"Crowds: still");world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);interiorView.setMotionEnabled(crowdMotion);saveLife();}
+    private void updateTitle(){
+        String place=selectedDescription.split("\n",2)[0];
+        title.setText((atSelected()?"Here  ·  ":LifeRules.distance(lifeX,lifeY,selectedX,selectedY)+" blocks  ·  ")+place);
+    }
+    private void toggleCrowds(){crowdMotion=!crowdMotion;crowdButton.setText(crowdMotion?"Crowds: moving":"Crowds: still");world3d.setCrowdActive(resumed&&!starting&&in3d&&!inInterior&&crowdMotion);interiorView.setMotionEnabled(crowdMotion);saveLife();}
     private void showMode(){
         updateTitle();
-        world3d.setCrowdActive(resumed&&in3d&&!inInterior&&crowdMotion);
-        interiorView.setActive(resumed&&inInterior);
+        world3d.setCrowdActive(resumed&&!starting&&in3d&&!inInterior&&crowdMotion);
+        interiorView.setActive(resumed&&!starting&&inInterior);
         interiorView.setMotionEnabled(crowdMotion);
+        deck.room(inInterior);title.setVisibility(inInterior?View.GONE:View.VISIBLE);
+        hint.setVisibility((showHints||!in3d)&&!inInterior?View.VISIBLE:View.GONE);
         walkButton.setVisibility(in3d&&!inInterior?View.VISIBLE:View.GONE);
         walkControls.setVisibility(walkMode&&!inInterior?View.VISIBLE:View.GONE);
         if(inInterior){world3d.setVisibility(View.GONE);map.setVisibility(View.GONE);homePane.setVisibility(View.VISIBLE);hint.setText(interiorPlan.commercial?"Venue · walk to a service station":"Home · tap a floor tile or use furniture");return;}
         homePane.setVisibility(View.GONE);
         world3d.setVisibility(in3d?View.VISIBLE:View.GONE);map.setVisibility(in3d?View.GONE:View.VISIBLE);
         modeButton.setText(in3d?"Map":"3D");
-        modeButton.setEnabled(world3d.available());
+        modeButton.setEnabled(world3d.available());otherMode.setEnabled(world3d.available());
+        otherMode.setText(in3d?"Map":"3D");
         hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":!in3d?"Drag to explore · Tap a lot · Center lot to travel":
                 currentScene()?
                 "Drag to orbit · Pinch to zoom · Tap a lot":"Loading 3D neighborhood…");
+        if(!world3d.available())hint.setText("3D scene unavailable — map remains usable");
         world3d.select(selectedX,selectedY);
     }
     private void refresh(){
@@ -464,6 +660,28 @@ public final class MainActivity extends Activity {
         int[] bill=household.rent(funds,rentDebt,days,rentedKey());funds=bill[0];rentDebt=bill[1];
     }
     private void notice(String message){Toast.makeText(this,message,Toast.LENGTH_SHORT).show();}
+    private void tripPreview(){
+        if(atSelected()||travelRoute!=null)return;
+        final int x=selectedX,y=selectedY;
+        if(!NativeWorld.canVisit(lifeX,lifeY)||!NativeWorld.canVisit(x,y)){
+            notice("Choose a land lot or walk off the bridge first");return;
+        }
+        int[] route=NativeWorld.route(lifeX,lifeY,x,y);
+        if(!LifeRules.validRoute(lifeX,lifeY,x,y,route)||route.length==0){
+            notice("No local route. Try a nearer lot or a bridge.");return;
+        }
+        int minutes=LifeRules.travelMinutes(route.length),cost=LifeRules.travelEnergy(route.length);
+        String arrival=clock((minute+minutes)%1440)+(minute+minutes>=1440?" next day":"");
+        String destination=selectedDescription.split("\n",2)[0];
+        AlertDialog.Builder plan=new AlertDialog.Builder(this).setTitle(destination)
+            .setMessage(route.length+" blocks · "+minutes+" minutes · Arrive "+arrival+
+                "\nEnergy cost "+cost+" · You have "+energy+(energy<cost?"\nRest before traveling.":""))
+            .setNegativeButton("Stay here",null);
+        if(energy>=cost)plan.setPositiveButton("Leave now",(d,i)->{
+            if(!inInterior&&travelRoute==null&&selectedX==x&&selectedY==y)visitSelected();
+        });
+        plan.show();
+    }
     private void visitSelected(){
         if(travelRoute!=null){cancelTravel(true);return;}
         if(!NativeWorld.canVisit(lifeX,lifeY)){notice("Walk off the bridge onto land before starting a longer trip");return;}
@@ -479,7 +697,7 @@ public final class MainActivity extends Activity {
         travelRoute=route;travelIndex=0;travelCost=cost;travelElapsed=elapsed;
         lastRoute=new int[blocks+1];lastRoute[0]=LifeRules.pack(lifeX,lifeY);
         System.arraycopy(route,0,lastRoute,1,blocks);
-        travelButton.setText("Cancel trip");stepTravel();
+        deck.select(0);travelButton.setText("Cancel trip");stepTravel();
     }
     private void stepTravel(){
         if(travelRoute==null)return;
@@ -487,6 +705,7 @@ public final class MainActivity extends Activity {
         travelIndex=Math.min(n,travelIndex+Math.max(1,(n+23)/24));
         int x=visualX(),y=visualY();
         world3d.player(x,y);map.invalidate();
+        nextStep.setText("Traveling  ·  "+travelIndex+" / "+n+" blocks   ·   "+travelElapsed+" min");
         lifeStatus.setText("Traveling · "+travelIndex+"/"+n+" blocks\n"+travelElapsed+" game minutes · "+travelCost+" energy");
         if(travelIndex<n){travelHandler.postDelayed(travelTick,115);return;}
         lifeX=x;lifeY=y;resetOutdoorPosition();energy=clamp100(energy-travelCost);food=clamp100(food-travelElapsed/30);
@@ -503,18 +722,19 @@ public final class MainActivity extends Activity {
     private void buildWalkControls(){
         walkButton=new Button(this);walkButton.setAllCaps(false);walkButton.setText("Walk mode");walkButton.setTextSize(12);
         FrameLayout.LayoutParams toggle=new FrameLayout.LayoutParams(dp(122),dp(44),Gravity.TOP|Gravity.RIGHT);
+        LifeDeck.skin(walkButton,0xe3102338,INK);
         toggle.setMargins(0,dp(4),dp(4),0);pane.addView(walkButton,toggle);
         walkButton.setOnClickListener(v->{if(!inInterior&&travelRoute==null)toggleWalk();});
         walkControls=new LinearLayout(this);walkControls.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout.LayoutParams pad=new FrameLayout.LayoutParams(-1,dp(48),Gravity.BOTTOM);
-        pane.addView(walkControls,pad);
+        pad.bottomMargin=dp(22);pane.addView(walkControls,pad);
         directionButton("North",0,-1);directionButton("West",-1,0);directionButton("East",1,0);directionButton("South",0,1);
         walkControls.setVisibility(View.GONE);
     }
     private void directionButton(String label,int dx,int dy){
         Button b=new Button(this);b.setText(label);b.setTextSize(12);b.setAllCaps(false);
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
-        walkControls.addView(b,new LinearLayout.LayoutParams(0,-1,1));
+        LifeDeck.skin(b,LifeDeck.TEAL,INK);walkControls.addView(b,new LinearLayout.LayoutParams(0,-1,1));
         b.setOnClickListener(v->{if(walkMode&&outdoorRoute==null)walkTo(tileX+dx,tileY+dy,true);});
     }
     private void resetOutdoorPosition(){tileX=lifeX*18+2;tileY=lifeY*18+2;}
@@ -756,7 +976,11 @@ public final class MainActivity extends Activity {
     private void buildHomePane(){
         homePane=new LinearLayout(this);homePane.setOrientation(LinearLayout.VERTICAL);homePane.setBackgroundColor(BG);
         roomCaption=new TextView(this);roomCaption.setTextColor(INK);roomCaption.setTextSize(13);
-        roomCaption.setGravity(Gravity.CENTER);roomCaption.setPadding(dp(8),dp(5),dp(8),dp(4));homePane.addView(roomCaption);
+        roomCaption.setGravity(Gravity.CENTER);roomCaption.setPadding(dp(8),dp(5),dp(8),dp(4));LinearLayout roomHeading=new LinearLayout(this);
+        roomHeading.setGravity(Gravity.CENTER_VERTICAL);homePane.addView(roomHeading);
+        roomHeading.addView(roomCaption,new LinearLayout.LayoutParams(0,-2,1));
+        Button topMusic=musicButton(roomHeading,"Music",this::showMusic);
+        topMusic.setLayoutParams(new LinearLayout.LayoutParams(dp(77),dp(44)));
         interiorView=new InteriorView(this,new InteriorView.Listener(){
             @Override public void arrived(int action,int cell){interiorArrived(action,cell);}
             @Override public void message(String message){notice(message);}
@@ -764,17 +988,17 @@ public final class MainActivity extends Activity {
             @Override public void talkResident(int key){if(interiorCurrent()&&interiorView.nearResident(key))showConversation(resident(key));}
         });
         interiorView.appearance(appearance);homePane.addView(interiorView,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout row=new LinearLayout(this);homePane.addView(row);
-        LinearLayout row2=new LinearLayout(this);homePane.addView(row2);
+        LinearLayout row=new LinearLayout(this);deck.room.addView(row);
+        LinearLayout row2=new LinearLayout(this);deck.room.addView(row2);
         for(int k=0;k<InteriorPlan.COUNT;k++){
             final int slot=k;roomButtons[k]=homeButton(k<3?row:row2,"",()->interiorView.use(slot));
         }
         exitRoomButton=homeButton(row2,"Exit home",interiorView::exit);
-        stairsRow=new LinearLayout(this);homePane.addView(stairsRow);
+        stairsRow=new LinearLayout(this);deck.room.addView(stairsRow);
         downstairsButton=homeButton(stairsRow,"Downstairs",()->changeFloor(-1));
         upstairsButton=homeButton(stairsRow,"Upstairs",()->changeFloor(1));
         stairsRow.setVisibility(View.GONE);
-        decorRow=new LinearLayout(this);homePane.addView(decorRow);
+        decorRow=new LinearLayout(this);deck.room.addView(decorRow);
         decorateButton=homeButton(decorRow,"Decorate home",()->setDecorating(!decorating));
         householdButton=homeButton(decorRow,"Household",this::showHousehold);
         careButton=homeButton(decorRow,"Home care",this::showHomeCare);
@@ -783,12 +1007,13 @@ public final class MainActivity extends Activity {
         themeButton=homeButton(decorRow,"Room style",this::chooseRoomStyle);
         resetRoomButton=homeButton(decorRow,"Reset room",this::confirmRoomReset);
         decorRow.setVisibility(View.GONE);
+        LifeDeck.skin(exitRoomButton,LifeDeck.TEAL,INK);
         pane.addView(homePane,new FrameLayout.LayoutParams(-1,-1));homePane.setVisibility(View.GONE);
     }
     private Button homeButton(LinearLayout row,String title,Runnable action){
         Button b=new Button(this);b.setAllCaps(false);b.setText(title);b.setTextSize(12);
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
-        row.addView(b,new LinearLayout.LayoutParams(0,dp(44),1));b.setOnClickListener(v->{if(inInterior)action.run();});return b;
+        LifeDeck.tile(row,b,LifeDeck.CARD);b.setOnClickListener(v->{if(inInterior)action.run();});return b;
     }
     private void enterHome(int saved){enterHome(saved,0);}
     private void enterHome(int saved,int floor){
@@ -1032,9 +1257,12 @@ public final class MainActivity extends Activity {
         saveLife();
     }
     @Override public void onBackPressed(){
+        if(starting){super.onBackPressed();return;}
+        if(travelRoute!=null){cancelTravel(true);return;}
+        if(deck.goBack())return;
         if(walkMode){endWalkMode(true);return;}
         if(inInterior){if(decorating){setDecorating(false);return;}if(interiorView.busy()){interiorView.cancel();saveLife();}else if(roomFloor>0)changeFloor(-1);else interiorView.exit();return;}
-        super.onBackPressed();
+        pauseMenu();
     }
     private MobileContacts.Resident resident(int key){return new MobileContacts.Resident(seed,key);}
     private ResidentSchedule.Grid residentGridAt(int x,int y,int margin){
@@ -1646,7 +1874,7 @@ public final class MainActivity extends Activity {
         notice(NativeWorld.activityText(v[1],1)+(connection==null?"":" · "+resident(connection.key()).name+" joined · +"+connection.gain()+" relationship"));
     }
     private void saveLife(){
-        if(replacingLife)return;
+        if(replacingLife||starting)return;
         SharedPreferences.Editor e=prefs.edit().putInt("seed",seed).putInt("worldGeneration",generation).putInt("lifeX",lifeX).putInt("lifeY",lifeY)
              .putInt("day",weekday).putInt("minute",minute).putInt("walkRemainder",walkRemainder).putInt("funds",funds).putInt("energy",energy)
              .putInt("fun",fun).putInt("social",social).putInt("food",food).putInt("sessions",sessions)
@@ -1668,13 +1896,15 @@ public final class MainActivity extends Activity {
     }
     private void updateDetails(){
         String text=NativeWorld.describe(selectedX,selectedY,weekday);
-        detail.setText(text+"\nBlock "+selectedX+", "+selectedY+"  ·  Seed "+Long.toString(seed & 0xffffffffL));
+        selectedDescription=text;updateTitle();
+        deck.show(appearance,playerName+(atSelected()?" · Here":""),weekdayName()+"  "+clock(minute),funds,energy,food,fun,social);
+        updateGuide();
         int best=0;for(int i=1;i<skills.length;i++)if(skills[i]>skills[best])best=i;
         String day=new String[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}[weekday];
         lifeStatus.setText(String.format(java.util.Locale.US,"%s %02d:%02d · $%d · Energy %d\nFood %d · Fun %d · Social %d\n%s · %s %d\n%s · Shifts %d · Trips %d",
             day,minute/60,minute%60,funds,energy,food,fun,social,
-            atSelected()?playerName+" · Here":playerName+": "+lifeX+", "+lifeY,SKILL_NAMES[best],skills[best],
-            !hasHome()?"Find a home":(atHome()?"At home":"Home "+homeX+", "+homeY)+(rentDebt>0?" · Rent due $"+rentDebt:""),careerShifts,trips));
+            atSelected()?playerName+" · Here":playerName+" · Out in town",SKILL_NAMES[best],skills[best],
+            !hasHome()?"Find a home":(atHome()?"At home":"Home rented")+(rentDebt>0?" · Rent due $"+rentDebt:""),careerShifts,trips));
         if(meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED){
             int ready=meetupConversationMinute(meetup);
             lifeStatus.append("\nMeetup: "+resident(meetup.contact).name+" · "+(meetup.day==lifeDay?"Today ":"Tomorrow ")+clock(meetup.start)+
@@ -1689,16 +1919,16 @@ public final class MainActivity extends Activity {
             petBadge.setContentDescription("Open Pet Center for "+dog.name);
             lifeStatus.append("\n"+dog.name+" · "+dog.needs()+(dog.food<10?" · Hungry":""));
         }
-        map.setContentDescription("San Boreas map. Selected lot: "+text);
-        world3d.setContentDescription("San Boreas 3D neighborhood. Selected lot: "+text);
+        map.setContentDescription("San Boreas map. Selected lot: "+text+" · Block "+selectedX+", "+selectedY);
+        world3d.setContentDescription("San Boreas 3D neighborhood. Selected lot: "+text+" · Block "+selectedX+", "+selectedY);
         if(inInterior&&interiorPlan!=null&&!interiorPlan.commercial)interiorView.setDirt(care.dirt());
         world3d.setClock(minute);world3d.playerTile(tileX,tileY,0);world3d.select(selectedX,selectedY);updateStreetResidents();updateIndoorResidents();map.invalidate();
     }
     @Override protected void onResume(){
         super.onResume();resumed=true;
         if(soundtrack!=null)soundtrack.resume();
-        if(interiorView!=null){interiorView.setMotionEnabled(crowdMotion);interiorView.setActive(inInterior);}
-        if(world3d!=null){world3d.onResume();world3d.setCrowdActive(in3d&&!inInterior&&crowdMotion);if(in3d){requestScene();world3d.requestRender();}}
+        if(interiorView!=null){interiorView.setMotionEnabled(crowdMotion);interiorView.setActive(!starting&&inInterior);}
+        if(world3d!=null){world3d.onResume();world3d.setCrowdActive(!starting&&in3d&&!inInterior&&crowdMotion);if(in3d){requestScene();world3d.requestRender();}}
     }
     @Override public void onTopResumedActivityChanged(boolean isTopResumedActivity){
         if(Build.VERSION.SDK_INT>=29)super.onTopResumedActivityChanged(isTopResumedActivity);
@@ -1712,12 +1942,12 @@ public final class MainActivity extends Activity {
         if(soundtrack!=null)soundtrack.pause();
         resumed=false;if(world3d!=null)world3d.setCrowdActive(false);
         if(interiorView!=null)interiorView.setActive(false);
-        cancelTravel(false);if(walkMode)endWalkMode(false);if(inInterior)interiorView.cancel();saveLife();
-        saveView();
+        cancelTravel(false);if(walkMode)endWalkMode(false);if(inInterior)interiorView.cancel();
+        if(!starting){saveLife();saveView();}
         if(world3d!=null)world3d.onPause();super.onPause();
     }
     private void saveView(){
-        if(replacingLife)return;
+        if(replacingLife||starting)return;
         prefs.edit().putInt("seed",seed).putInt("worldGeneration",generation).putInt("x",cx).putInt("y",cy)
              .putInt("radius",radius).putBoolean("weekend",weekday==5).putBoolean("view3d",in3d).apply();
     }

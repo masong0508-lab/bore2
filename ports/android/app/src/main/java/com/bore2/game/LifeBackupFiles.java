@@ -38,6 +38,7 @@ final class LifeBackupFiles {
     LifeBackupFiles(Activity owner,SharedPreferences prefs,Host host) {
         this.owner=owner;this.prefs=prefs;this.host=host;
     }
+    void restoreOnly(){if(ready())pick(IMPORT);}
     void show() {
         if(!ready())return;
         dialog=new AlertDialog.Builder(owner).setTitle("Life saves")

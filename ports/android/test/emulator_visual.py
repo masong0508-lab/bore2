@@ -103,11 +103,107 @@ def set_rotation(rotation):
     (OUT/"rotation-settings.txt").write_bytes(adb("shell","settings","get","system","user_rotation"))
     raise AssertionError("Emulator display did not rotate to requested orientation; see rotation diagnostics")
 
+def check_title(orientation):
+    from emulator_life import control, nodes, rect
+    deadline = time.monotonic() + 45
+    actions = ("Play now", "Create a Bore", "Life saves", "Settings")
+    while time.monotonic() < deadline:
+        try:
+            snapshot = nodes()
+        except (subprocess.CalledProcessError, ET.ParseError):
+            time.sleep(.3)
+            continue
+        artwork = next((rect(n) for n in snapshot if n.get("package") == PACKAGE and
+                        n.get("content-desc", "").startswith("BORE 2. San Boreas harbor")), None)
+        if artwork and all(control(snapshot, label) is not None for label in actions):
+            assert control(snapshot, "Continue") is None, "Empty save offered Continue"
+            positions = [rect(control(snapshot, label)) for label in actions]
+            for i, (x, y, right, bottom) in enumerate(positions):
+                for a, b, c, d in positions[:i]:
+                    assert right <= a or bottom <= b or c <= x or d <= y, ("overlapping title controls", positions)
+            capture("title-" + orientation, artwork, ET.tostring(snapshot[0]))
+            return
+        time.sleep(.25)
+    raise AssertionError(("Missing harbor artwork or start controls", orientation))
+
+def check_settings(large):
+    """Change a visible setting on the title, then change it back from pause."""
+    from emulator_life import nodes, save_screen, text_tap
+    text_tap("Settings")
+    choices = {"Show camera tips": "true", "Larger dashboard labels": str(large).lower(), "Music playback": "true"}
+    for stage in ("before", "after"):
+        snapshot = nodes()
+        observed = {n.get("text"): n.get("checked") for n in snapshot if n.get("checkable") == "true"}
+        assert observed == choices, ("settings", stage, choices, observed)
+        if stage == "before":
+            text_tap("Larger dashboard labels")
+            choices["Larger dashboard labels"] = str(not large).lower()
+    save_screen("pause-settings" if large else "title-settings", snapshot)
+    text_tap("Done")
+
+def check_pause():
+    from emulator_life import enter_game, nodes, save_screen, state, text_tap
+    before = state()
+    text_tap("Menu")
+    snapshot = nodes()
+    labels = {n.get("text") for n in snapshot}
+    assert {"Resume", "Resident journal", "Save now", "Music", "Settings", "How to play", "Save and title"} <= labels, labels
+    save_screen("pause", snapshot)
+    text_tap("Resume")
+    wait_view(False)
+    text_tap("Menu")
+    check_settings(True)
+    text_tap("Menu")
+    text_tap("How to play")
+    text_tap("Settle in")
+    topic = nodes()
+    assert any("lease" in n.get("text", "") for n in topic), "Help did not show the selected topic"
+    save_screen("pause-help", topic)
+    text_tap("Got it")
+    text_tap("Menu")
+    text_tap("Save and title")
+    enter_game(shot="title-saved", expected="Continue")
+    wait_view(False)
+    after = state()
+    for key in ("seed", "worldGeneration", "lifeX", "lifeY", "minute", "day", "funds", "energy", "food", "social", "fun"):
+        assert before[key] == after[key], ("menu changed life", key, before[key], after[key])
+
+def check_tray(orientation):
+    """Reach every outdoor tray through the actual tab bar, with the scene visible."""
+    from emulator_life import TABS, open_tab, rect, save_screen
+    for tab in ("Places", "My day", "People", "Game", "Live"):
+        snapshot = open_tab(tab)
+        labels = {node.get("text") for node in snapshot if node.get("package") == PACKAGE
+                  and node.get("clickable") == "true" and rect(node)}
+        assert set(TABS) <= labels, ("missing outdoor tabs", orientation, tab, labels)
+        expected = TABS[tab][0]
+        assert expected in labels, ("missing tray action", tab, expected, labels)
+        hidden = {items[0] for name, items in TABS.items() if name != tab}
+        assert not (hidden & labels), ("inactive tray still visible", tab, hidden & labels)
+        selected = {node.get("text") for node in snapshot if node.get("selected") == "true"
+                    and node.get("text") in TABS}
+        assert selected == {tab}, ("incorrect selected tab", tab, selected)
+        for need in ("Energy", "Food", "Fun", "Social"):
+            assert any(n.get("clickable") == "true" and rect(n) and
+                       re.match(need + r" (?:100|[0-9]{1,2}) of 100\b", n.get("content-desc", ""))
+                       for n in snapshot), ("missing resident need", tab, need)
+        assert any(n.get("content-desc", "").startswith("San Boreas 3D neighborhood.") and
+                   rect(n) for n in snapshot), ("world disappeared", orientation, tab)
+        save_screen(orientation + "-tray-" + tab.lower().replace(" ", "-"), snapshot)
+
 def main():
+    from emulator_life import enter_game
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","pm","clear",PACKAGE)
     set_rotation(0)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    check_title("portrait")
+    check_settings(False)
+    set_rotation(1)
+    check_title("landscape")
+    set_rotation(0)
+    enter_game(expected="Play now")
+    check_pause()
     box,xml=wait_view(False)
     time.sleep(2)
     a=capture("portrait",box,xml)
@@ -122,10 +218,12 @@ def main():
     changed=sum(max(pixel)>12 for pixel in diff.getdata())/(160*120)
     assert changed>.04,("orbit did not visibly move the scene",changed)
     print("orbit changed pixel fraction",round(changed,3))
+    check_tray("portrait")
     set_rotation(1)
     box,xml=wait_view(True)
     time.sleep(2)
     capture("landscape",box,xml)
+    check_tray("landscape")
     set_rotation(0)
     box,xml=wait_view(False)
     time.sleep(1)

@@ -10,7 +10,7 @@ import uuid
 import xml.etree.ElementTree as ET
 import zlib
 
-from emulator_life import scroll_tap, text_tap
+from emulator_life import enter_game, is_playing, open_tab, scroll_tap, text_tap
 from emulator_visual import OUT, PACKAGE, adb, set_rotation
 
 
@@ -76,17 +76,13 @@ def is_picker(node):
     return node.get("package", "").endswith(".documentsui")
 
 
-def is_game_title(node):
-    return node.get("package") == PACKAGE and node.get("text", "").startswith("BORE 2  /  SAN BOREAS")
-
-
 def require_game_text(fragment):
     return ui_node(lambda node: node.get("package") == PACKAGE and fragment in node.get("text", ""),
                    fragment)
 
 
 def open_life_action(action):
-    ui_node(is_game_title, "the game")
+    ui_node(is_playing, "the game")
     scroll_tap("Life saves")
     text_tap(action)
 
@@ -110,12 +106,12 @@ def open_downloads():
 
 def cancel_picker():
     for _ in range(4):
-        page = ui_node(lambda node: is_game_title(node) or is_picker(node), "game or document picker")
-        if is_game_title(page):
+        page = ui_node(lambda node: is_playing(node) or is_picker(node), "game or document picker")
+        if is_playing(page):
             return
         # The first Back can dismiss a keyboard or the location drawer.
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    ui_node(is_game_title, "the game after cancelling the document picker")
+    ui_node(is_playing, "the game after cancelling the document picker")
 
 
 def filename_field(name):
@@ -225,9 +221,9 @@ def assert_world(expected):
     assert not differences, differences
 
 
-def start_game():
+def start_game(*, resume=False):
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
-    ui_node(is_game_title, "the game after launch")
+    enter_game(resume=resume)
 
 
 def capture(name):
@@ -249,21 +245,28 @@ def install_fixture():
     original = wait_for(saved_world, lambda data: len(data) == 61, "60 saved world keys and the unrelated marker")
     for key, value in WORLD.items():
         assert original[key] == value, (key, original[key], value)
-    start_game()
+    start_game(resume=True)
     require_game_text("Harbor Sage · Here")
     return original
 
 
 def change_life(original):
-    panel = ui_node(lambda node: node.get("package") == PACKAGE and node.get("class") == "android.widget.ScrollView",
-                    "the game controls")
-    x, y, right, bottom = bounds(panel)
-    center = (x + right) // 2
-    height = bottom - y
-    adb("shell", "input", "swipe", str(center), str(y + height // 8),
-        str(center), str(bottom - height // 8), "220")
     scroll_tap("New life")
-    text_tap("Start over")
+    require_game_text("Create a Bore")
+    text_tap("Next")
+    require_game_text("Family dog")
+    text_tap("Review family")
+    require_game_text("Your family")
+    text_tap("Continue")
+    require_game_text("Replace saved life?")
+    assert_world(original)
+    capture("backup-replace-confirmation")
+    text_tap("Back")
+    require_game_text("Your family")
+    assert_world(original)
+    text_tap("Continue")
+    require_game_text("Replace saved life?")
+    text_tap("Start life")
     replacement = wait_for(saved_world, lambda data: data.get("seed") != original["seed"],
                            "the new life's seed")
     assert (replacement["minute"], replacement["funds"], replacement["homeX"], replacement["skill4"]) == (600, 250, -1, 0)
@@ -338,6 +341,7 @@ def main(results):
     restore_preview()
     assert_world(replacement)
     text_tap("Replace life")
+    open_tab("Live")
     require_game_text("Harbor Sage · Here")
     expected = dict(original)
     expected[EXTRA_KEY] = CURRENT_MARKER

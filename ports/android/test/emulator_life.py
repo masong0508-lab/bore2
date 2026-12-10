@@ -3,10 +3,106 @@
 import re, subprocess, time
 import xml.etree.ElementTree as ET
 from emulator_visual import adb, wait_view, OUT, PACKAGE
+from emulator_evidence import launcher_anr_close_button
+
+# The outdoor action groups are real buttons in the lower tray. Keep dialog
+# controls separate: e.g. "Wait" also confirms a duration in a modal.
+TABS = {
+    "Live": ("Home", "Find places", "Enter", "Character", "Travel here", "Walk mode", "Stop walking"),
+    "Places": ("Center lot", "3D", "Map", "Zoom −", "Zoom +", "Capital", "My location"),
+    "My day": ("Wait", "Activities", "Rest 1h", "Work shift", "Career", "Eat / cook", "Sleep", "Life goals"),
+    "People": ("Meet locals", "Contacts", "Pet Center"),
+    "Game": ("Music", "Life saves", "New life", "Crowds: moving", "Crowds: still",
+             "Save now", "Save and title", "Settings", "How to play"),
+}
 
 def nodes():
     adb("shell","uiautomator","dump","/sdcard/bore-life-ui.xml")
     return list(ET.fromstring(adb("exec-out","cat","/sdcard/bore-life-ui.xml")).iter("node"))
+
+def rect(node):
+    box = tuple(map(int, re.findall(r"-?\d+", node.get("bounds", ""))))
+    if len(box) == 4 and box[2] > box[0] >= 0 and box[3] > box[1] >= 0:
+        return box
+
+def control(snapshot, label):
+    return next((n for n in snapshot if n.get("package") == PACKAGE and
+                 n.get("text", "").casefold() == label.casefold() and rect(n)
+                 and n.get("clickable") == "true" and n.get("enabled") == "true"), None)
+
+def press(node):
+    x, y, right, bottom = rect(node)
+    adb("shell", "input", "tap", str((x+right)//2), str((y+bottom)//2))
+
+def is_playing(node):
+    # An upstairs save restores without a street exit until the player descends.
+    return (node.get("package") == PACKAGE and node.get("clickable") == "true"
+            and node.get("text") in ("Live", "Exit home", "Exit building", "Downstairs") and bool(rect(node)))
+
+def save_screen(name, snapshot):
+    png = adb("exec-out", "screencap", "-p")
+    assert png.startswith(b"\x89PNG\r\n\x1a\n"), name
+    (OUT / (name + ".png")).write_bytes(png)
+    (OUT / (name + ".xml")).write_bytes(ET.tostring(snapshot[0], encoding="utf-8"))
+
+def enter_game(*, shot=None, expected=None, resume=False):
+    """Use the public title once on a cold launch. A warm resume must return directly."""
+    deadline = time.monotonic() + 60
+    snapshot = []
+    chosen = None
+    while time.monotonic() < deadline:
+        try:
+            snapshot = nodes()
+        except (ET.ParseError, subprocess.CalledProcessError):
+            time.sleep(.3)
+            continue
+        if snapshot:
+            close = launcher_anr_close_button(snapshot[0])
+            if close:
+                save_screen("launcher-anr-title", snapshot)
+                adb("shell", "input", "tap", *map(str, close))
+                continue
+        button = control(snapshot, "Continue")
+        if button is None:
+            button = control(snapshot, "Play now")
+        if button is not None:
+            assert not resume, "The title interrupted a warm resume"
+            if chosen is None:
+                if shot:
+                    save_screen(shot, snapshot)
+                chosen = button.get("text")
+                if expected:
+                    assert chosen == expected, ("Unexpected start action", chosen, expected)
+                press(button)
+        elif (chosen is not None or resume) and any(map(is_playing, snapshot)):
+            return chosen
+        time.sleep(.25)
+    if snapshot:
+        save_screen("title-timeout", snapshot)
+    raise AssertionError(("Could not enter gameplay through the start screen", chosen, resume))
+
+def open_tab(label):
+    """Select a tray and wait for its own controls, before tapping any action."""
+    if label not in TABS:
+        raise ValueError("Unknown tray " + label)
+    deadline = time.monotonic() + 25
+    tapped = False
+    while time.monotonic() < deadline:
+        try:
+            snapshot = nodes()
+        except (ET.ParseError, subprocess.CalledProcessError):
+            time.sleep(.25)
+            continue
+        tab = control(snapshot, label)
+        if tab is not None and all(control(snapshot, name) is not None for name in TABS):
+            if tab.get("selected") == "true":
+                return snapshot
+            if not tapped:
+                press(tab)
+                tapped = True
+                continue
+        time.sleep(.25)
+    raise AssertionError(("Navigation did not select the requested tab", label))
 
 def tap(predicate,label):
     deadline=time.monotonic()+25
@@ -25,15 +121,24 @@ def tap(predicate,label):
 
 def text_tap(text):return tap(lambda s:s.casefold()==text.casefold(),text)
 def scroll_tap(text):
-    """Find an actual control in the lower panel without assuming screen size."""
+    """Use the matching outdoor tab, scrolling the controls pane on small screens."""
+    tab = next((name for name, labels in TABS.items() if text in labels), None)
+    if tab is None:
+        raise ValueError("Unknown tray action " + text)
+    snapshot = open_tab(tab)
     for _ in range(6):
-        snapshot=nodes()
-        if any(n.get("text","").casefold()==text.casefold() for n in snapshot):
-            return text_tap(text)
-        panel=next(n for n in snapshot if n.get("class")=="android.widget.ScrollView")
-        x,y,X,Y=map(int,re.findall(r"\d+",panel.get("bounds","")))
+        item = control(snapshot, text)
+        if item is not None:
+            press(item)
+            return item.get("text")
+        panel=next((n for n in snapshot if n.get("package")==PACKAGE
+                    and n.get("class")=="android.widget.ScrollView" and rect(n)),None)
+        if panel is None: break
+        x,y,X,Y=rect(panel)
         adb("shell","input","swipe",str((x+X)//2),str(y+(Y-y)*4//5),str((x+X)//2),str(y+(Y-y)//5),"400")
-    raise AssertionError("Could not scroll to "+text)
+        snapshot=nodes()
+    raise AssertionError(("Could not find enabled action on tab",text,tab))
+
 def state():
     raw=adb("shell","run-as",PACKAGE,"cat","shared_prefs/world_preview.xml")
     return {n.get("name"):int(n.get("value")) for n in ET.fromstring(raw) if n.tag=="int"}
@@ -64,13 +169,14 @@ def main():
     adb("shell","pm","clear",PACKAGE)
     adb("shell","settings","put","system","user_rotation","0")
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     wait_view(False)
-    text_tap("Character")
+    scroll_tap("Character")
     # Change the real outfit spinner; cancel must leave saved appearance alone.
     tap(lambda s:s=="Teal","top color")
     text_tap("Red")
     text_tap("Cancel")
-    text_tap("Character")
+    scroll_tap("Character")
     tap(lambda s:s=="Teal","cancel retained original top")
     text_tap("Red")
     text_tap("Save appearance")
@@ -79,26 +185,27 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game(shot="title-continue", expected="Continue")
     wait_view(False)
     assert state()["avatarStyle"]==customized["avatarStyle"],"outfit not restored"
-    text_tap("Character")
+    scroll_tap("Character")
     assert any(n.get("text")=="Red" for n in nodes()),"editor did not restore saved outfit"
     text_tap("Cancel")
     print("Android real UI character appearance save and reload PASS")
-    text_tap("Find places")
+    scroll_tap("Find places")
     text_tap("Homes to rent")
     label=tap(lambda s:"blocks away" in s,"generated home listing")
     distance=int(re.search(r"(\d+) blocks away",label).group(1))
     if distance:
-        text_tap("Travel here")
+        scroll_tap("Travel here")
         wait_state(lambda s:s.get("trips",0)>=1)
         wait_view(False)
-    text_tap("Home")
+    scroll_tap("Home")
     text_tap("Move in")
     leased=wait_state(lambda s:s.get("homeX",-1)>=0)
     assert leased["homeX"]==leased["lifeX"] and leased["homeY"]==leased["lifeY"],leased
     assert leased["funds"]==175,leased
-    text_tap("Home")
+    scroll_tap("Home")
     original_decor=wait_decor(lambda s:s.startswith("1,"))
     text_tap("Household")
     assert any("You live alone" in n.get("text","") for n in nodes()),"new home has unexpected roommate"
@@ -125,6 +232,7 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     # Relaunch must restore the interior and its last committed walking cell.
     deadline=time.monotonic()+35
     while time.monotonic()<deadline:
@@ -141,11 +249,11 @@ def main():
     wait_state(lambda s:s.get("roomCell",0)==-1)
     wait_view(False)
     (OUT/"life-exterior-return.png").write_bytes(adb("exec-out","screencap","-p"))
-    text_tap("Walk mode")
+    scroll_tap("Walk mode")
     started=wait_state(lambda s:s.get("tileX",-1)>=0 and s.get("tileY",-1)>=0)
     scroll_tap("Wait")
     text_tap("Cancel")
-    walk_ui={n.get("text","") for n in nodes()}
+    walk_ui={n.get("text","") for n in open_tab("Live")}
     assert {"Stop walking","East"}<=walk_ui,"canceling a wait exited Walk mode"
     assert state()==started,"canceling a wait in Walk mode changed saved life"
     # The home arrival spawns on the street/yard strip at local (2,2),
@@ -159,24 +267,25 @@ def main():
     assert walked["walkRemainder"]==total%1200,walked
     assert walked["lifeX"]==walked["tileX"]//18 and walked["lifeY"]==walked["tileY"]//18,walked
     (OUT/"life-outdoor-walk.png").write_bytes(adb("exec-out","screencap","-p"))
-    text_tap("Stop walking")
+    scroll_tap("Stop walking")
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     wait_view(False)
     restored=state()
     for k in ("tileX","tileY","lifeX","lifeY","minute","funds","walkRemainder"):
         assert restored[k]==walked[k],(k,restored,walked)
     print("Android real UI outdoor step and relaunch PASS",restored)
-    text_tap("Find places")
+    scroll_tap("Find places")
     text_tap("Food and groceries")
     label=tap(lambda s:"blocks away" in s,"food venue listing")
     distance=int(re.search(r"(\d+) blocks away",label).group(1))
     if distance:
-        text_tap("Travel here")
+        scroll_tap("Travel here")
         wait_state(lambda s:s.get("trips",0)>restored["trips"])
         wait_view(False)
-    text_tap("Enter")
+    scroll_tap("Enter")
     entered=wait_state(lambda s:s.get("insideLot",-1) in (6,7,10,15,21,25,30,31) and s.get("roomCell",-1)>=0)
     assert entered["funds"]==restored["funds"],entered
     text_tap("Order meal")
@@ -199,6 +308,7 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     deadline=time.monotonic()+35
     while time.monotonic()<deadline:
         if any(n.get("text")=="Exit building" for n in nodes()):break
@@ -211,16 +321,16 @@ def main():
     wait_state(lambda s:s.get("roomCell",0)==-1)
     wait_view(False)
     print("Android real UI venue counter service and reload PASS",served)
-    text_tap("Find places")
+    scroll_tap("Find places")
     text_tap("Tall buildings")
     label=tap(lambda s:"floors" in s and "blocks away" in s,"multi-storey public building")
     distance=int(re.search(r"(\d+) blocks away",label).group(1))
     before=state()
     if distance:
-        text_tap("Travel here")
+        scroll_tap("Travel here")
         wait_state(lambda s:s.get("trips",0)>before["trips"])
         wait_view(False)
-    text_tap("Enter")
+    scroll_tap("Enter")
     ground=wait_state(lambda s:s.get("insideLot",-1) in (14,15) and s.get("roomFloor",-1)==0)
     text_tap("Upstairs")
     upstairs=wait_state(lambda s:s.get("roomFloor")==1)
@@ -230,6 +340,7 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     deadline=time.monotonic()+35
     while time.monotonic()<deadline:
         if any(n.get("text")=="Downstairs" for n in nodes()):break
@@ -245,13 +356,13 @@ def main():
     wait_state(lambda s:s.get("roomFloor",0)==-1 and s.get("roomCell",0)==-1)
     wait_view(False)
     print("Android real UI aligned stair transition and upper floor reload PASS",upstairs)
-    text_tap("Home")
+    scroll_tap("Home")
     prev=state()
     if prev["lifeX"]!=prev["homeX"] or prev["lifeY"]!=prev["homeY"]:
-        text_tap("Travel here")
+        scroll_tap("Travel here")
         wait_state(lambda s:s["lifeX"]==s["homeX"] and s["lifeY"]==s["homeY"])
         wait_view(False)
-    text_tap("Home")
+    scroll_tap("Home")
     before_cook=wait_state(lambda s:s.get("insideLot",-1) in (1,2,3,4,5) and s.get("roomFloor")==0)
     text_tap("Kitchen")
     pantry=wait_state(lambda s:s.get("supplyStock")==2)
@@ -275,6 +386,7 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     deadline=time.monotonic()+35
     while time.monotonic()<deadline:
         if any(n.get("text")=="Home care" for n in nodes()):break
@@ -293,7 +405,7 @@ def main():
     text_tap("Exit home")
     wait_state(lambda s:s.get("roomCell",0)==-1)
     wait_view(False)
-    text_tap("Find places")
+    scroll_tap("Find places")
     # Return to the same nearest food shop already verified as a retail lot.
     # A substring match in the mixed workplace list can select another venue.
     text_tap("Food and groceries")
@@ -302,12 +414,12 @@ def main():
     target=(entered["insideX"],entered["insideY"])
     print("Career fixture destination:",label,"expected",target,flush=True)
     if distance:
-        text_tap("Travel here")
+        scroll_tap("Travel here")
         wait_state(lambda s:s.get("trips",0)>ready["trips"])
         wait_view(False)
     arrived=state()
     assert (arrived["lifeX"],arrived["lifeY"])==target,("Wrong retail destination",label,arrived,target)
-    text_tap("Enter")
+    scroll_tap("Enter")
     hired_at=wait_state(lambda s:s.get("insideLot",-1)==6 and s.get("roomFloor")==0)
     assert (hired_at["insideX"],hired_at["insideY"])==target,hired_at
     text_tap("Work counter")
@@ -319,6 +431,7 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     text_tap("Work counter")
     time.sleep(1)
     after=state()
@@ -353,6 +466,7 @@ def main():
     adb("shell","input","keyevent","3")
     adb("shell","am","force-stop",PACKAGE)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     wait_view(False)
     restored_wait=state()
     for key in ("minute","day","lifeDay","energy","food","fun","social","funds","rentDebt","lifeX","lifeY","homeDirt"):
@@ -368,6 +482,7 @@ def main():
     subprocess.run(["adb","shell","-T","run-as",PACKAGE,"tee","shared_prefs/world_preview.xml"],
         input=ET.tostring(snapshot,encoding="utf-8",xml_declaration=True),stdout=subprocess.DEVNULL,check=True,timeout=45)
     adb("shell","am","start","-W","-n",PACKAGE+"/.MainActivity")
+    enter_game()
     wait_view(False)
     scroll_tap("Wait")
     midnight_label=next(n.get("text","") for n in nodes() if n.get("text","").startswith("15 minutes · 00:05"))

@@ -190,6 +190,7 @@ def main():
     # Host rejection-gate tests need only the standard library. Emulator jobs
     # install Pillow before entering the real screenshot/device path.
     from PIL import ImageChops
+    from emulator_life import enter_game
     from emulator_visual import adb, OUT, bounds, capture, set_rotation, wait_view
     from emulator_music import music_log, raw_music_log, progress, start_music_log, bind_music_process, stop_music_log
     result = {"result": "FAIL", "phase": "device", "scope": "native scene, sequenced AudioTrack, background/foreground"}
@@ -221,6 +222,7 @@ def main():
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
         result["pid"] = process_id()
         bind_music_process(result["pid"])
+        result["title_action"] = enter_game(shot="compat-title", expected="Play now")
         wait_view(False)
         result["phase"] = "settle viewport"
         box, xml = stable_view(bounds, read_log=raw_music_log,
@@ -265,6 +267,7 @@ def main():
         assert last[0] == 1, "unexpected track switch"
         result["phase"] = "resume"
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        enter_game(resume=True)
         box, xml = wait_view(False)
         capture("compat-resumed-world", box, xml)
         resumed = progress(1, last[1])

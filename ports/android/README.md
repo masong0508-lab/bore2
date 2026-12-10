@@ -1,4 +1,21 @@
-# BORE 2 Android (0.44)
+# BORE 2 Android (0.45)
+
+## Start a life in San Boreas
+
+Pick **Play now** for a quick start or **Continue** for your saved life. **Create a Bore** takes you through appearance, an optional dog and a family review. You can step back without losing your choices. Replacing a saved family requires a separate confirmation. **Life saves** handles export and restore.
+
+Your portrait opens the journal. Tap Energy, Food, Fun or Social to choose care. The gold button on Live suggests an action based on the selected lot, your household and your needs. Use the route preview to see the arrival time and energy cost before setting off.
+
+| Tab | Things to do |
+| --- | --- |
+| Live | Find a place, travel, lease a home, enter a building or edit your character |
+| Places | Explore the map, adjust zoom, inspect a lot or return to your location |
+| My day | Check work, activities, goals, meals and time controls |
+| People | Meet locals, visit contacts, open Pet Center or check your family |
+| Game | Save, export, choose music, change settings or return to the title |
+
+Inside a building, the controls switch to that room’s stations, stairs and available actions. Use **Menu** for the journal, saving, music, settings or help. **Save and title** keeps your progress.
+
 
 ## Pet Center
 

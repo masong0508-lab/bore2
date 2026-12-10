@@ -4,7 +4,7 @@
 import subprocess
 import xml.etree.ElementTree as ET
 
-from emulator_life import nodes, scroll_tap, state, tap, text_tap, wait_state
+from emulator_life import enter_game, nodes, scroll_tap, state, tap, text_tap, wait_state
 from emulator_visual import OUT, PACKAGE, adb, set_rotation
 
 
@@ -31,6 +31,7 @@ def install_fixture(day=0, minute=465):
         stdout=subprocess.DEVNULL, check=True, timeout=45,
     )
     adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    enter_game()
 
 
 def closed_workshop():

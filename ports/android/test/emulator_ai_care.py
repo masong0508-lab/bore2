@@ -152,8 +152,8 @@ def verify_device(f, results, apk, adb, package):
 
 
 def native(f, output, results, apk):
-    from emulator_backup import click, is_game_title, read_preferences, start_game, ui_node, write_preferences
-    from emulator_life import nodes, scroll_tap, text_tap
+    from emulator_backup import click, read_preferences, start_game, ui_node, write_preferences
+    from emulator_life import is_playing, nodes, scroll_tap, text_tap
     from emulator_visual import PACKAGE, adb, set_rotation
 
     verify_device(f, results, apk, adb, PACKAGE)
@@ -173,7 +173,7 @@ def native(f, output, results, apk):
     def capture(label, ui=None):
         state = saved(CAPTURES[label])
         if ui is None:
-            ui = until(nodes, lambda ns: any(is_game_title(n) for n in ns), label)
+            ui = until(nodes, lambda ns: any(map(is_playing, ns)), label)
         text = lines(ui)
         assert set(PANELS.get(label, ())) <= set(text), (label, text)
         stem = "care-" + label
@@ -197,7 +197,7 @@ def native(f, output, results, apk):
         start_game()
         results["native_runtime_executed"] = True
         pause(state)
-        start_game()
+        start_game(resume=True)
         capture(label)
 
     def wait(minutes, end_label, preview=None):

@@ -293,21 +293,24 @@ def room_control(ns, label, bounds):
     view = cutaway(ns)
     if view is None or not (box := bounds(view)):
         return None
-    # Portrait layout puts the room button rows just below the cutaway. The
-    # lower outdoor ScrollView may contain a button with exactly the same text.
-    outdoor_top = min((b[1] for n in ns if n.get("class") == "android.widget.ScrollView"
-                       and (b := bounds(n)) and b[1] >= box[3]), default=None)
-    if outdoor_top is None:
-        return None
-    matches = [b for n in ns if n.get("text") == label and n.get("class") == "android.widget.Button"
-               and n.get("enabled") == "true" and (b := bounds(n)) and box[3] <= b[1] < b[3] <= outdoor_top]
+    # Only a room's tray contains the street exit or stairs. Outdoor actions
+    # can have exactly the same names but must never satisfy this test.
+    matches = []
+    for panel in ns:
+        if panel.get("class") != "android.widget.ScrollView" or not (area := bounds(panel)) or area[1] < box[3]:
+            continue
+        room = list(panel.iter("node"))
+        if not any(n.get("text") in ("Exit building", "Downstairs") for n in room):
+            continue
+        matches.extend(b for n in room if n.get("text") == label and n.get("class") == "android.widget.Button"
+                       and n.get("enabled") == "true" and (b := bounds(n)) and area[1] <= b[1] < b[3] <= area[3])
     assert len(matches) <= 1, ("ambiguous room control", label, matches)
     return matches[0] if matches else None
 
 
 def native(f, output, results, apk):
     from emulator_backup import bounds, read_preferences, write_preferences
-    from emulator_life import nodes, tap, text_tap
+    from emulator_life import enter_game, nodes, tap, text_tap
     from emulator_visual import PACKAGE, adb, set_rotation
 
     verify_package(f, results, apk, adb, PACKAGE)
@@ -336,6 +339,7 @@ def native(f, output, results, apk):
 
     def launch(venue, floor, cell, minute, phase, initial=None):
         adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        enter_game()
         results["native_runtime_executed"] = True
         room(venue, floor)
         state = saved(phase, floor, cell, minute)
