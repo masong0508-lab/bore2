@@ -81,6 +81,22 @@ def require_game_text(fragment):
                    fragment)
 
 
+def require_live_details(life):
+    # All three fields must be on the same gameplay screen. A resident name
+    # in the title card or the restore preview alone cannot satisfy this.
+    hour, minute = divmod(life["minute"], 60)
+    day = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")[life["day"]]
+    expected = {life["avatarName"], f"{day} {hour:02}:{minute:02}", f"${life['funds']}"}
+
+    def visible(raw):
+        nodes = [n for n in ET.fromstring(raw).iter("node")
+                 if n.get("package") == PACKAGE and bounds(n)]
+        labels = {" ".join(n.get("text", "").split()) for n in nodes}
+        return any(map(is_playing, nodes)) and expected <= labels
+
+    wait_for(dump_ui, visible, "resident, day, time and funds " + str(sorted(expected)))
+
+
 def open_life_action(action):
     ui_node(is_playing, "the game")
     scroll_tap("Life saves")
@@ -246,7 +262,7 @@ def install_fixture():
     for key, value in WORLD.items():
         assert original[key] == value, (key, original[key], value)
     start_game(resume=True)
-    require_game_text("Harbor Sage · Here")
+    require_live_details(original)
     return original
 
 
@@ -278,7 +294,7 @@ def change_life(original):
     write_preferences("world_preview", replacement)
     write_preferences("soundtrack", NEW_MUSIC)
     start_game()
-    require_game_text("Second Harbor · Here")
+    require_live_details(replacement)
     return replacement
 
 
@@ -342,7 +358,7 @@ def main(results):
     assert_world(replacement)
     text_tap("Replace life")
     open_tab("Live")
-    require_game_text("Harbor Sage · Here")
+    require_live_details(original)
     expected = dict(original)
     expected[EXTRA_KEY] = CURRENT_MARKER
     assert_world(expected)
@@ -352,7 +368,7 @@ def main(results):
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     adb("shell", "am", "force-stop", PACKAGE)
     start_game()
-    require_game_text("Harbor Sage · Here")
+    require_live_details(expected)
     assert_world(expected)
     assert read_preferences("soundtrack") == NEW_MUSIC
     capture("backup-cold-relaunch")

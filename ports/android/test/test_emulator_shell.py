@@ -79,6 +79,22 @@ class Shell(unittest.TestCase):
             self.game.enter_game(resume=True)
         self.assertFalse(any(args[1] == "input" for args in self.inputs))
 
+    def test_backup_recognizes_only_live_resident_clock_and_funds_together(self):
+        visual = SimpleNamespace(adb=self.adb, OUT=self.out, PACKAGE=PACKAGE, set_rotation=None)
+        with patch.dict(sys.modules, emulator_visual=visual, emulator_life=self.game):
+            spec = importlib.util.spec_from_file_location("emulator_backup", Path(__file__).with_name("emulator_backup.py"))
+            backup = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(backup)
+        labels = ["Live", "Harbor Sage", "Fri  17:35", "$317"]
+        self.screens = [[button(text, i) for i, text in enumerate(labels)]]
+        backup.require_live_details(backup.WORLD)
+        for missing in labels:
+            with self.subTest(missing=missing):
+                backup.time = SimpleNamespace(monotonic=iter((0, 1, 31)).__next__, sleep=lambda _: None)
+                self.screens = [[button(text, i) for i, text in enumerate(labels) if text != missing]]
+                with self.assertRaisesRegex(AssertionError, "resident, day, time and funds"):
+                    backup.require_live_details(backup.WORLD)
+
     def test_switch_to_each_public_group_then_use_the_action(self):
         for i, (tab, action) in enumerate((("Live", "Find places"), ("Places", "3D"),
                                           ("My day", "Wait"), ("People", "Pet Center"), ("Game", "Music"))):

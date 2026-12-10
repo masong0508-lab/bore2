@@ -182,6 +182,10 @@ def diagnostics(prefix):
     ):
         try:
             (OUT / (prefix + suffix)).write_bytes(adb(*command))
+        except subprocess.TimeoutExpired as error:
+            # Keep the original launch/test error if the emulator drops ADB.
+            print("Device stopped responding during diagnostics:", error, flush=True)
+            break
         except (subprocess.CalledProcessError, OSError) as error:
             print("Optional diagnostic unavailable:", suffix, error, flush=True)
 
@@ -213,6 +217,15 @@ def main():
         measured.update(platform_info(measured["api_raw"], measured["page_size_raw"], measured["abi"],
                                       measured["expected_api"], measured["expected_page_size"]))
         (OUT / "compat-device.json").write_text(json.dumps(measured, indent=2) + "\n")
+        if measured["page_size_bytes"] == 16384:
+            # The experimental image signals boot completion while the
+            # launcher and Google services are still handling first boot.
+            # Verify the system UI responds before timing the app launch.
+            result["phase"] = "first boot"
+            adb("shell", "am", "wait-for-broadcast-idle", timeout=120)
+            adb("shell", "uiautomator", "dump", "/sdcard/bore-compat-ready.xml")
+            (OUT / "compat-before-launch.xml").write_bytes(
+                adb("exec-out", "cat", "/sdcard/bore-compat-ready.xml"))
         (OUT / "compat-memory-before-launch.txt").write_bytes(adb("shell", "cat", "/proc/meminfo"))
         result["phase"] = "launch"
         adb("shell", "am", "force-stop", PACKAGE)
@@ -284,10 +297,10 @@ def main():
         result["error"] = str(error)
         raise
     finally:
+        (OUT / "compat-results.json").write_text(json.dumps(result, indent=2) + "\n")
         stop_music_log()
         (OUT / "compat-music-logcat.txt").write_text(music_log())
         diagnostics("compat-final" if result["result"] == "PASS" else "compat-failure")
-        (OUT / "compat-results.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
 if __name__ == "__main__":
