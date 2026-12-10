@@ -3,6 +3,7 @@
 # tests and app health checks on these exact release binaries.
 set -euo pipefail
 log_dir=${BORE_VISUAL_DIR:?}
+mkdir -p "$log_dir"
 adb logcat -b main -b system -b crash -v threadtime '*:I' > "$log_dir/platform.log" 2>&1 &
 logger_pid=$!
 finish_trace() {

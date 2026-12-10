@@ -330,12 +330,18 @@ jobs:
             target: google_apis
             pages: 4096
             ram: 2048M
+            gpu: swiftshader_indirect
+            check: adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_compat.py
           - api: 35
             target: google_apis_ps16k
             pages: 16384
             # This experimental image's first-boot services also triggered
             # lmkd kills with 4 GiB. Public Ubuntu runners have 16 GB RAM.
             ram: 6144M
+            # Use the same ANGLE backend as the signed release checks.
+            # The indirect backend lost the emulator during title rendering.
+            gpu: swangle
+            check: bash .github/scripts/android-release-playback.sh
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -361,8 +367,8 @@ jobs:
           arch: x86_64
           ram-size: ${{ matrix.ram }}
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: adb install -r /tmp/bore-apk/BORE2-Android.apk && /usr/bin/python3 ports/android/test/emulator_compat.py
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          script: ${{ matrix.check }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

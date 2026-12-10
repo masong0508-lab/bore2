@@ -40,4 +40,8 @@ The host suite covers 720 dog combinations, 4,096 combinations of life suggestio
 
 [Standard Android workflow](https://github.com/masong0508-lab/bore2/actions/runs/48614808290) · [Full-content workflow](https://github.com/masong0508-lab/bore2/actions/runs/48614808839)
 
-The device checks use emulators. Physical phone performance and battery life have not been measured.
+Both packages passed the Android 7 compatibility checks. On Android 11, each passed creation, adoption, care, moving in, furnishing, travel, jobs, resident routines, the document picker and soundtrack playback. The file tests exported a life, checked cancellation and rejection of a damaged file, and verified the restored resident, funds, home and skills after a restart.
+
+The original build runs above failed their Android 15 compatibility job. The emulator stopped responding around title launch with the indirect graphics backend. [Four independent Android 15 checks on the signed APKs](https://github.com/masong0508-lab/bore2/actions/runs/48619102867) passed with ANGLE. Each job verified the APK digest before installation, measured the page size, started a life through the title, rendered and orbited the world, verified sound playback, went to the background and resumed in the same process. Both APKs passed with 4,096 and 16,384 byte pages. Subsequent Android 15 builds use this graphics configuration for the emulator.
+
+The device checks use x86-64 emulators. Physical phone performance and battery life have not been measured.
