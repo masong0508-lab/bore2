@@ -4,20 +4,39 @@
 
 Source is published on main as [`079e77fbd060fd6cafd61f5c647f0455190dd775`](https://github.com/masong0508-lab/bore2/commit/079e77fbd060fd6cafd61f5c647f0455190dd775), tree `b1fa03854023f05784e248503916db9a28669e9f`, following Android 0.43. The full 66-command portable console gate and the final focused host checks pass. The [independent source review](console-clarity/2026-12-09/source-review/whole-branch-review.md) found no blocking, high or medium finding.
 
-All six new native UI replays pass, and the [independent native evidence audit](console-clarity/2026-12-09/native-audit/NATIVE_RELEASE_AUDIT.md) reproduces their results. The standard 126-track console package is verified and delivered: all six normal workflows and eight jobs passed without retries. The candidate console builds and native checks pass; the candidate workflow's existing Android gameplay/render job is still pending.
+All six new native UI replays pass, and the [independent native evidence audit](console-clarity/2026-12-09/native-audit/NATIVE_RELEASE_AUDIT.md) reproduces their results. Both console archives are verified and delivered. All seven required workflows and all 17 jobs passed on their first attempt, with no failures or retries. The normal 126-track bank and separate 127-track candidate remain separately packaged.
 
 This pass improves the existing PS1, Dreamcast and DS/DSi ports. It preserves gameplay content, save formats, world generation and music selection. Android application code is unchanged.
 
-## Standard console package
+## Verified console packages
 
-`BORE2-Console-Ports-2026-12-09-079e77f.zip` contains the PS1 full installed-pack CHD, the DS ROM, and a Dreamcast GDI with all three referenced tracks. Every playable file matches its collected artifact hash. Both the DS embedded bank and the Dreamcast packaged bank were checked after staging. The archive passed ZIP CRC and member-hash verification before delivery.
+Both packages contain the PS1 full installed-pack CHD, the DS ROM, and a Dreamcast GDI with all three referenced tracks, plus concise play/save instructions and a file/job manifest. Every playable file matches its collected artifact hash. The staged DS embedded banks and Dreamcast packaged banks were checked. Both archives passed ZIP CRC and member-hash verification before delivery.
 
-- Size: 58,480,562 bytes.
-- Archive SHA-256: `9f2c7e3bdd8974a1f1dad1148832144358c623fe95d37b715a17f960ea91510d`.
-- [Package record](console-clarity/2026-12-09/packages/standard-126-package.json), [file/job manifest](console-clarity/2026-12-09/packages/standard-126-manifest.json), and [play/save instructions](console-clarity/2026-12-09/packages/standard-126-README.txt).
-- [Exact-source normal workflow records](console-clarity/2026-12-09/ci-normal.json).
+| Variant | Delivered archive | Size |
+| --- | --- | ---: |
+| Standard, 126 tracks | `BORE2-Console-Ports-2026-12-09-079e77f.zip` | 58,480,562 bytes |
+| Separate 127-track candidate | `BORE2-Console-Ports-127-Track-Candidate-2026-12-09-079e77f.zip` | 59,442,258 bytes |
 
-The separate 127-track candidate keeps its own identity and package; its final workflow acceptance is still pending.
+- Standard archive SHA-256: `9f2c7e3bdd8974a1f1dad1148832144358c623fe95d37b715a17f960ea91510d`. [Package record](console-clarity/2026-12-09/packages/standard-126-package.json) · [File/job manifest](console-clarity/2026-12-09/packages/standard-126-manifest.json) · [Play/save instructions](console-clarity/2026-12-09/packages/standard-126-README.txt).
+- Candidate archive SHA-256: `cb4611c166a1f8c69cd98e17d815c8684f9728883739d7cf7a5e68acff5dcb0e`. [Package record](console-clarity/2026-12-09/packages/candidate-127-package.json) · [File/job manifest](console-clarity/2026-12-09/packages/candidate-127-manifest.json) · [Play/save instructions](console-clarity/2026-12-09/packages/candidate-127-README.txt).
+
+The 127-track edition retains its candidate label. These console/native/source checks do not close every broader historical soundtrack or listening acceptance item. Both editions retain the existing gameplay content and save formats.
+
+## Completed CI
+
+All runs below used application source `079e77fbd060fd6cafd61f5c647f0455190dd775`, attempt 1, and completed successfully. The later release-record commits change documentation and evidence only.
+
+| Workflow | Run | Successful jobs |
+| --- | --- | ---: |
+| PS1 build and People UI | [48429930463](https://github.com/masong0508-lab/bore2/actions/runs/48429930463) | 3 |
+| DS / DSi | [48429930665](https://github.com/masong0508-lab/bore2/actions/runs/48429930665) | 1 |
+| Dreamcast | [48429930532](https://github.com/masong0508-lab/bore2/actions/runs/48429930532) | 1 |
+| PS1 camera/visual QA | [48429930551](https://github.com/masong0508-lab/bore2/actions/runs/48429930551) | 1 |
+| PS1 continuous traversal | [48429930614](https://github.com/masong0508-lab/bore2/actions/runs/48429930614) | 1 |
+| PS1 historical memory cards | [48429930528](https://github.com/masong0508-lab/bore2/actions/runs/48429930528) | 1 |
+| Full-content candidate, including existing Android integration | [48429930678](https://github.com/masong0508-lab/bore2/actions/runs/48429930678) | 9 |
+
+The collection checks 20 artifact ZIPs against their API byte counts and SHA-256 digests, safely extracts them, and binds each artifact ID/name/digest to its actual producing-job upload log. All 17 complete job logs are preserved in compressed form. [Final collection](console-clarity/2026-12-09/final-collection.json) · [Upload provenance](console-clarity/2026-12-09/upload-proofs.json) · [Job-log index](console-clarity/2026-12-09/ci-logs/index.json) · [Release audit](console-clarity/2026-12-09/release-audit.json).
 
 ## PS1 and Dreamcast: People
 
@@ -88,4 +107,4 @@ The normal PS1 production ELF retains **20,708 bytes** for SDK heap and CPU stac
 
 Normal PS1, Dreamcast and DS workflows retain the 126-track bank. The existing full-content workflow separately builds and checks the 127-track candidate from the same source. Both selections must pass the new native UI gates; all pre-existing required gates remain enabled. Stock PS1 native builds must retain the 16,384-byte minimum heap/stack headroom.
 
-Native replay results, source/artifact identities and the verified standard archive are recorded above. The final candidate workflow and archive record will be added after that last gate completes. Physical console testing, enhanced DSi testing, a full UI tour and general FPS claims remain outside these scoped checks. The broader QA-011 interface audit is not closed by this pass.
+Native replay results, source/artifact identities, full workflow completion and both verified archives are recorded above. Physical console testing, enhanced DSi testing, a full UI tour and general FPS claims remain outside these scoped checks. The broader QA-011 interface audit is not closed by this pass.

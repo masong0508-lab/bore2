@@ -1,0 +1,4014 @@
+{
+  "schema": "bore2-console-clarity-collection-v1",
+  "repository": "masong0508-lab/bore2",
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "source_tree": "b1fa03854023f05784e248503916db9a28669e9f",
+  "collection_root": "/workspace/scratch/afa59f52f896/console-clarity-release/ci",
+  "status": "complete",
+  "ci_gate_passed": true,
+  "artifact_identity_gate_passed": true,
+  "run_count": 7,
+  "job_count": 17,
+  "artifact_count": 20,
+  "playable_variant_count": 6,
+  "new_native_evidence_count": 6,
+  "full_job_log_count": 17,
+  "runs": [
+    {
+      "id": 48429930463,
+      "name": "build",
+      "workflow_path": ".github/workflows/build.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_ids": [
+        148753484755,
+        148753485174,
+        148754400272
+      ],
+      "api_record": {
+        "path": "run-48429930463-final.json",
+        "bytes": 12810,
+        "sha256": "419e003eed3a485e35469f7b0fc5645bd5e0b1089a6efac891abac153a969e0d"
+      }
+    },
+    {
+      "id": 48429930665,
+      "name": "build-ds",
+      "workflow_path": ".github/workflows/build-ds.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930665",
+      "job_ids": [
+        148753485168
+      ],
+      "api_record": {
+        "path": "run-48429930665-final.json",
+        "bytes": 12816,
+        "sha256": "3a3917c1fccfee8ce1a977f3ccc9fb680858ecb68a834d9b22b64bc564f53e36"
+      }
+    },
+    {
+      "id": 48429930532,
+      "name": "build-dreamcast",
+      "workflow_path": ".github/workflows/build-dreamcast.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930532",
+      "job_ids": [
+        148753483831
+      ],
+      "api_record": {
+        "path": "run-48429930532-final.json",
+        "bytes": 12830,
+        "sha256": "cee731d620cbbf435ac75aeb6a4ddd3d0c4ac38465ff2993de8c6e295ff329ec"
+      }
+    },
+    {
+      "id": 48429930551,
+      "name": "ps1-camera-visual-qa",
+      "workflow_path": ".github/workflows/ps1-camera-visual-qa.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930551",
+      "job_ids": [
+        148753485820
+      ],
+      "api_record": {
+        "path": "run-48429930551-final.json",
+        "bytes": 12839,
+        "sha256": "cb703fa385175355f66be8c84f1fc333fdc30b4d1db0573c27cb9fef4f0aea38"
+      }
+    },
+    {
+      "id": 48429930614,
+      "name": "ps1-stream-motion-qa",
+      "workflow_path": ".github/workflows/ps1-stream-motion-qa.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930614",
+      "job_ids": [
+        148753485279
+      ],
+      "api_record": {
+        "path": "run-48429930614-final.json",
+        "bytes": 12839,
+        "sha256": "6a7801bbbfb31154c6cf6882e6e6f7fab7966368ad7cca83a1e3beaa760ae41d"
+      }
+    },
+    {
+      "id": 48429930528,
+      "name": "ps1-save-compat-qa",
+      "workflow_path": ".github/workflows/ps1-save-compat-qa.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930528",
+      "job_ids": [
+        148753484847
+      ],
+      "api_record": {
+        "path": "run-48429930528-final.json",
+        "bytes": 12835,
+        "sha256": "2c9579d7736e1347f428ed0c2a4cbb176a5ffd7f004f487520498a5d8267eb3b"
+      }
+    },
+    {
+      "id": 48429930678,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "workflow_path": ".github/workflows/toukebox-integration.yml",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_ids": [
+        148753484008,
+        148754749447,
+        148754749467,
+        148754749501,
+        148754749606,
+        148754750319,
+        148756569106,
+        148756569170,
+        148756569335
+      ],
+      "api_record": {
+        "path": "run-48429930678-final.json",
+        "bytes": 13052,
+        "sha256": "cac145997f193a1a8edc8a7f1e4182d3b2b844efa0f95c6478623c1fe8bec7c3"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": 148753484755,
+      "run_id": 48429930463,
+      "run_attempt": 1,
+      "name": "disc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:09Z",
+      "completed_at": "2026-12-09T23:25:42Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463/job/148753484755",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:12Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:12Z",
+          "completed_at": "2026-12-09T23:23:26Z"
+        },
+        {
+          "name": "Install the PS1 compiler and PSn00bSDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:26Z",
+          "completed_at": "2026-12-09T23:23:50Z"
+        },
+        {
+          "name": "Build the disc",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:50Z",
+          "completed_at": "2026-12-09T23:25:05Z"
+        },
+        {
+          "name": "Require room for the SDK heap and render stack on a stock PS1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:25:05Z",
+          "completed_at": "2026-12-09T23:25:05Z"
+        },
+        {
+          "name": "Memory report (what the game's RAM goes on)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:25:05Z",
+          "completed_at": "2026-12-09T23:25:06Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:25:06Z",
+          "completed_at": "2026-12-09T23:25:07Z"
+        },
+        {
+          "name": "Name the files for release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:25:07Z",
+          "completed_at": "2026-12-09T23:25:07Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:25:07Z",
+          "completed_at": "2026-12-09T23:25:15Z"
+        },
+        {
+          "name": "Upload the base disc (no packs)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:25:15Z",
+          "completed_at": "2026-12-09T23:25:17Z"
+        },
+        {
+          "name": "Upload the full disc (every pack)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:25:17Z",
+          "completed_at": "2026-12-09T23:25:20Z"
+        },
+        {
+          "name": "Upload pack KINGDOM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:25:20Z",
+          "completed_at": "2026-12-09T23:25:21Z"
+        },
+        {
+          "name": "Upload pack ARCADE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:25:21Z",
+          "completed_at": "2026-12-09T23:25:23Z"
+        },
+        {
+          "name": "Upload pack GOTCHI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T23:25:23Z",
+          "completed_at": "2026-12-09T23:25:24Z"
+        },
+        {
+          "name": "Upload pack SUPER",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T23:25:24Z",
+          "completed_at": "2026-12-09T23:25:26Z"
+        },
+        {
+          "name": "Upload pack PRISON",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T23:25:26Z",
+          "completed_at": "2026-12-09T23:25:27Z"
+        },
+        {
+          "name": "Upload pack PARTY",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T23:25:27Z",
+          "completed_at": "2026-12-09T23:25:29Z"
+        },
+        {
+          "name": "Upload pack SPACE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T23:25:29Z",
+          "completed_at": "2026-12-09T23:25:30Z"
+        },
+        {
+          "name": "Upload pack DOG",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T23:25:30Z",
+          "completed_at": "2026-12-09T23:25:31Z"
+        },
+        {
+          "name": "Upload pack DJ",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T23:25:31Z",
+          "completed_at": "2026-12-09T23:25:32Z"
+        },
+        {
+          "name": "Upload pack PARADISE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T23:25:32Z",
+          "completed_at": "2026-12-09T23:25:34Z"
+        },
+        {
+          "name": "Upload pack FARM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-09T23:25:34Z",
+          "completed_at": "2026-12-09T23:25:35Z"
+        },
+        {
+          "name": "Upload pack SKYSEA",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-09T23:25:35Z",
+          "completed_at": "2026-12-09T23:25:36Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:25:36Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48,
+          "started_at": "2026-12-09T23:25:40Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49,
+          "started_at": "2026-12-09T23:25:40Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930463-0005.json",
+        "bytes": 18578,
+        "sha256": "5aad4f204bbc5767b03b2ea875862d9d179ff081df8ec4ad29750c07b4ada07a"
+      },
+      "log": {
+        "path": "logs/148753484755.log",
+        "bytes": 89767,
+        "sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+      }
+    },
+    {
+      "id": 148753485174,
+      "run_id": 48429930463,
+      "run_attempt": 1,
+      "name": "Generated-world map/lot coherence",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:09Z",
+      "completed_at": "2026-12-09T23:24:43Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463/job/148753485174",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:10Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:21Z"
+        },
+        {
+          "name": "Verify the PS1 SDK heap and render-stack memory gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:21Z",
+          "completed_at": "2026-12-09T23:23:21Z"
+        },
+        {
+          "name": "Verify native Build Mode hint bounds and controller glyphs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:21Z",
+          "completed_at": "2026-12-09T23:23:25Z"
+        },
+        {
+          "name": "Verify People directory navigation and real-font bounds on both consoles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:23:25Z",
+          "completed_at": "2026-12-09T23:23:30Z"
+        },
+        {
+          "name": "Verify exact one-pass population location totals",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:23:30Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify trait-adjusted taxi affordability and exact payment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify safe household arrival without duplicate or blocked cells",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify far terrain cache and fine/coarse coverage",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify compact rendering cache equivalence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify mutually exclusive terrain cache ownership",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify real traffic parking across world-window rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:33Z"
+        },
+        {
+          "name": "Verify safe shaped garden borders and access gaps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T23:23:33Z",
+          "completed_at": "2026-12-09T23:23:33Z"
+        },
+        {
+          "name": "Verify shared river, causeway and courtyard surfaces",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T23:23:33Z",
+          "completed_at": "2026-12-09T23:23:33Z"
+        },
+        {
+          "name": "Verify regional road continuity, usable farm frontage and actual lot access",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T23:23:33Z",
+          "completed_at": "2026-12-09T23:23:34Z"
+        },
+        {
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T23:23:34Z",
+          "completed_at": "2026-12-09T23:23:35Z"
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T23:23:35Z",
+          "completed_at": "2026-12-09T23:23:35Z"
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T23:23:35Z",
+          "completed_at": "2026-12-09T23:23:35Z"
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T23:23:35Z",
+          "completed_at": "2026-12-09T23:23:35Z"
+        },
+        {
+          "name": "Verify terrain editor capacity, edge coordinates and undo",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T23:23:35Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify contextual resident dialogue and bounded activity poses",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify classic music rotation and hidden archive indexing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify restored dog goals, mastery rewards and pack-card bounds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Reject malformed and cross-pack patches without changing the image",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify frame ownership and safe cache replacement",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Check that the audit cannot silently pass on bad output",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify PS1 lens/dolly parallax and unchanged first-person and Dreamcast views",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify whole-house LOD hysteresis and moving camera stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify shared capped roof profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Verify lossless roof cache packing and streaming shifts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify compact L-house skyline geometry cache",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify near/far house footprint edges match generated inclusive walls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify pending-house proxy and prioritized roof handoff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify bounded audio transfers and stop acknowledgements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify physical venue and transport access policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify local venue consequences and same-block contact selection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 38,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify 54 distinct contextual arrangements and exact source notes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 39,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify living calendar and older music bank fallback",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify all 96 local activities and completion gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Verify contextual music routing and transition stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:23:37Z"
+        },
+        {
+          "name": "Build and audit 10 MiB-plus new calendar score on each format",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-09T23:23:37Z",
+          "completed_at": "2026-12-09T23:24:24Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-12-09T23:24:24Z",
+          "completed_at": "2026-12-09T23:24:25Z"
+        },
+        {
+          "name": "Verify shared social activity costs and eligibility",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-12-09T23:24:25Z",
+          "completed_at": "2026-12-09T23:24:25Z"
+        },
+        {
+          "name": "Verify everyday goals and aspiration rewards",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46,
+          "started_at": "2026-12-09T23:24:25Z",
+          "completed_at": "2026-12-09T23:24:25Z"
+        },
+        {
+          "name": "Verify speed-bounded skate chase camera focus",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-12-09T23:24:25Z",
+          "completed_at": "2026-12-09T23:24:25Z"
+        },
+        {
+          "name": "Verify actual PS1 and Dreamcast skate braking and rail direction",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48,
+          "started_at": "2026-12-09T23:24:25Z",
+          "completed_at": "2026-12-09T23:24:26Z"
+        },
+        {
+          "name": "Verify real near/far projections and cached sprites share the camera lens",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49,
+          "started_at": "2026-12-09T23:24:26Z",
+          "completed_at": "2026-12-09T23:24:38Z"
+        },
+        {
+          "name": "Compare real lot walls, doors, drives and map/far footprints",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 50,
+          "started_at": "2026-12-09T23:24:38Z",
+          "completed_at": "2026-12-09T23:24:40Z"
+        },
+        {
+          "name": "Keep seed-by-seed evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 51,
+          "started_at": "2026-12-09T23:24:40Z",
+          "completed_at": "2026-12-09T23:24:41Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 102,
+          "started_at": "2026-12-09T23:24:41Z",
+          "completed_at": "2026-12-09T23:24:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 103,
+          "started_at": "2026-12-09T23:24:41Z",
+          "completed_at": "2026-12-09T23:24:41Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930463-0005.json",
+        "bytes": 18578,
+        "sha256": "5aad4f204bbc5767b03b2ea875862d9d179ff081df8ec4ad29750c07b4ada07a"
+      },
+      "log": {
+        "path": "logs/148753485174.log",
+        "bytes": 175208,
+        "sha256": "6f55d5e422f9d3fc39d81befe1ac8e165c0c4cdd545f9cf8d17f991592c978e9"
+      }
+    },
+    {
+      "id": 148754400272,
+      "run_id": 48429930463,
+      "run_attempt": 1,
+      "name": "Stock PS1 People directory controls and layout",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:24:45Z",
+      "completed_at": "2026-12-09T23:26:23Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463/job/148754400272",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:24:45Z",
+          "completed_at": "2026-12-09T23:24:46Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:24:46Z",
+          "completed_at": "2026-12-09T23:24:56Z"
+        },
+        {
+          "name": "Restore PS1 compiler and OpenBIOS emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:24:56Z",
+          "completed_at": "2026-12-09T23:25:13Z"
+        },
+        {
+          "name": "Verify People pages, detail rows and Back or Start on a stock PS1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:25:13Z",
+          "completed_at": "2026-12-09T23:26:20Z"
+        },
+        {
+          "name": "Preserve source-pinned PS1 People directory evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:26:20Z",
+          "completed_at": "2026-12-09T23:26:21Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:26:21Z",
+          "completed_at": "2026-12-09T23:26:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:26:21Z",
+          "completed_at": "2026-12-09T23:26:21Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930463-0005.json",
+        "bytes": 18578,
+        "sha256": "5aad4f204bbc5767b03b2ea875862d9d179ff081df8ec4ad29750c07b4ada07a"
+      },
+      "log": {
+        "path": "logs/148754400272.log",
+        "bytes": 24848,
+        "sha256": "03f87caae9cff3810487aae1190690137d6cc3bfa8cea074b1a05a822bcf78d8"
+      }
+    },
+    {
+      "id": 148753485168,
+      "run_id": 48429930665,
+      "run_attempt": 1,
+      "name": "rom",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:09Z",
+      "completed_at": "2026-12-09T23:30:40Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930665/job/148753485168",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:11Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:11Z",
+          "completed_at": "2026-12-09T23:23:20Z"
+        },
+        {
+          "name": "Verify exclusive modal input and restored live camera controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:20Z",
+          "completed_at": "2026-12-09T23:23:21Z"
+        },
+        {
+          "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:21Z",
+          "completed_at": "2026-12-09T23:23:21Z"
+        },
+        {
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:23:21Z",
+          "completed_at": "2026-12-09T23:23:22Z"
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:23:22Z",
+          "completed_at": "2026-12-09T23:23:22Z"
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:23:22Z",
+          "completed_at": "2026-12-09T23:23:22Z"
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:23:22Z",
+          "completed_at": "2026-12-09T23:23:22Z"
+        },
+        {
+          "name": "Verify terrain editor capacity, edge coordinates and undo",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:23:22Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Verify contextual resident dialogue and bounded activity poses",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Verify classic music rotation and hidden archive indexing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Reject truncated or reordered soundtrack candidates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Verify frame ownership and safe cache replacement",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test DS neighborhood viewport (host C99)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test exact traffic broadphase and conservative camera culling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test planned DS building shells against playable lot dimensions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test shared capped roof profiles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test DS floor and roof geometry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test building-local cutaways across detached upper storeys",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Test continuous pool deck coordinates across neighborhood previews",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:23Z"
+        },
+        {
+          "name": "Unit test temporal screenshot flicker detector",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-09T23:23:23Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Test handheld and console aspiration regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify bounded audio transfers and stop acknowledgements",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify physical venue and transport access policy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify local venue consequences and same-block contact selection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify 54 distinct contextual arrangements and exact source notes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify living calendar and older music bank fallback",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify all 96 local activities and completion gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify contextual music routing and transition stability",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify shared social activity costs and eligibility",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify DS persistent contacts and collision handling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify stable resident routines and streaming fringe",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify clear arrival cells and shared water rectangles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Test DS safe deletion confirmation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Test DS furniture reachability and boundary walls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Test DS outing approaches at both venue edges",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Tools (clang, lld, python)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 38,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:30Z"
+        },
+        {
+          "name": "Get the saved DS toolchain (branch ds-toolchain)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 39,
+          "started_at": "2026-12-09T23:23:30Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Build the ROM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:24:28Z"
+        },
+        {
+          "name": "Emulate D78 and D82 saves with the current ROM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41,
+          "started_at": "2026-12-09T23:24:28Z",
+          "completed_at": "2026-12-09T23:25:26Z"
+        },
+        {
+          "name": "Upload historical DS save regression logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42,
+          "started_at": "2026-12-09T23:25:26Z",
+          "completed_at": "2026-12-09T23:25:27Z"
+        },
+        {
+          "name": "Emulate purchase, save/load and job gameplay",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43,
+          "started_at": "2026-12-09T23:25:27Z",
+          "completed_at": "2026-12-09T23:25:37Z"
+        },
+        {
+          "name": "Verify modal camera ownership using the built DS release ROM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44,
+          "started_at": "2026-12-09T23:25:37Z",
+          "completed_at": "2026-12-09T23:25:55Z"
+        },
+        {
+          "name": "Preserve source-pinned DS modal input and screen evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45,
+          "started_at": "2026-12-09T23:25:55Z",
+          "completed_at": "2026-12-09T23:25:57Z"
+        },
+        {
+          "name": "Emulate safe title-screen save deletion",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46,
+          "started_at": "2026-12-09T23:25:57Z",
+          "completed_at": "2026-12-09T23:26:01Z"
+        },
+        {
+          "name": "Emulate stairs and island interaction suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47,
+          "started_at": "2026-12-09T23:26:01Z",
+          "completed_at": "2026-12-09T23:26:25Z"
+        },
+        {
+          "name": "Emulate furnished-home interaction routes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48,
+          "started_at": "2026-12-09T23:26:25Z",
+          "completed_at": "2026-12-09T23:26:46Z"
+        },
+        {
+          "name": "Audit generated DS homes, stairs, access and room geometry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49,
+          "started_at": "2026-12-09T23:26:46Z",
+          "completed_at": "2026-12-09T23:27:13Z"
+        },
+        {
+          "name": "Emulate skate plaza geometry, riding, FPS and polygon budget",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 50,
+          "started_at": "2026-12-09T23:27:13Z",
+          "completed_at": "2026-12-09T23:27:33Z"
+        },
+        {
+          "name": "Emulate reverse-stick braking and rail direction in all four directions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 51,
+          "started_at": "2026-12-09T23:27:33Z",
+          "completed_at": "2026-12-09T23:27:53Z"
+        },
+        {
+          "name": "Decode native cached character packets and verify exact geometry costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 52,
+          "started_at": "2026-12-09T23:27:53Z",
+          "completed_at": "2026-12-09T23:28:20Z"
+        },
+        {
+          "name": "Upload DS character-cache regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 53,
+          "started_at": "2026-12-09T23:28:20Z",
+          "completed_at": "2026-12-09T23:28:21Z"
+        },
+        {
+          "name": "Upload DS controller regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 54,
+          "started_at": "2026-12-09T23:28:21Z",
+          "completed_at": "2026-12-09T23:28:22Z"
+        },
+        {
+          "name": "Upload DS skate regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 55,
+          "started_at": "2026-12-09T23:28:22Z",
+          "completed_at": "2026-12-09T23:28:23Z"
+        },
+        {
+          "name": "Capture generated-house roof and cutaway atlas at native DS resolution",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 56,
+          "started_at": "2026-12-09T23:28:23Z",
+          "completed_at": "2026-12-09T23:29:14Z"
+        },
+        {
+          "name": "Verify upstairs stairwell roofs with native camera rotations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 57,
+          "started_at": "2026-12-09T23:29:14Z",
+          "completed_at": "2026-12-09T23:29:51Z"
+        },
+        {
+          "name": "Verify detached-building cutaways with native camera continuity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 58,
+          "started_at": "2026-12-09T23:29:51Z",
+          "completed_at": "2026-12-09T23:30:10Z"
+        },
+        {
+          "name": "Upload native detached-building cutaway evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 59,
+          "started_at": "2026-12-09T23:30:10Z",
+          "completed_at": "2026-12-09T23:30:11Z"
+        },
+        {
+          "name": "Upload native stairwell roof regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 60,
+          "started_at": "2026-12-09T23:30:11Z",
+          "completed_at": "2026-12-09T23:30:12Z"
+        },
+        {
+          "name": "Upload native DS visual atlas",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 61,
+          "started_at": "2026-12-09T23:30:12Z",
+          "completed_at": "2026-12-09T23:30:14Z"
+        },
+        {
+          "name": "Upload DS gameplay screenshot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 62,
+          "started_at": "2026-12-09T23:30:14Z",
+          "completed_at": "2026-12-09T23:30:15Z"
+        },
+        {
+          "name": "Emulate paid caf\u00e9 outings from both venue sidewalks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 63,
+          "started_at": "2026-12-09T23:30:15Z",
+          "completed_at": "2026-12-09T23:30:34Z"
+        },
+        {
+          "name": "Preserve DS venue approach and completion evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 64,
+          "started_at": "2026-12-09T23:30:34Z",
+          "completed_at": "2026-12-09T23:30:35Z"
+        },
+        {
+          "name": "Name it",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 65,
+          "started_at": "2026-12-09T23:30:35Z",
+          "completed_at": "2026-12-09T23:30:35Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 66,
+          "started_at": "2026-12-09T23:30:35Z",
+          "completed_at": "2026-12-09T23:30:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 132,
+          "started_at": "2026-12-09T23:30:37Z",
+          "completed_at": "2026-12-09T23:30:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 133,
+          "started_at": "2026-12-09T23:30:38Z",
+          "completed_at": "2026-12-09T23:30:38Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930665-0007.json",
+        "bytes": 13822,
+        "sha256": "6ae3be2a2f03270ff123aaa35dac68a4be6ea21e64fec1817300b6577f348501"
+      },
+      "log": {
+        "path": "logs/148753485168.log",
+        "bytes": 392443,
+        "sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+      }
+    },
+    {
+      "id": 148753483831,
+      "run_id": 48429930532,
+      "run_attempt": 1,
+      "name": "disc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:10Z",
+      "completed_at": "2026-12-09T23:37:39Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930532/job/148753483831",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:11Z",
+          "completed_at": "2026-12-09T23:23:13Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:13Z",
+          "completed_at": "2026-12-09T23:23:25Z"
+        },
+        {
+          "name": "Verify native Build Mode hint bounds and controller glyphs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:25Z",
+          "completed_at": "2026-12-09T23:23:32Z"
+        },
+        {
+          "name": "Verify People directory navigation and real-font bounds on both consoles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:32Z",
+          "completed_at": "2026-12-09T23:23:39Z"
+        },
+        {
+          "name": "Verify exact one-pass population location totals",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:23:39Z",
+          "completed_at": "2026-12-09T23:23:40Z"
+        },
+        {
+          "name": "Verify analog axes and existing controller button packets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:23:40Z",
+          "completed_at": "2026-12-09T23:23:40Z"
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:23:40Z",
+          "completed_at": "2026-12-09T23:23:40Z"
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:23:40Z",
+          "completed_at": "2026-12-09T23:23:41Z"
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:23:41Z",
+          "completed_at": "2026-12-09T23:23:41Z"
+        },
+        {
+          "name": "Verify contextual resident dialogue and bounded activity poses",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:23:41Z",
+          "completed_at": "2026-12-09T23:23:41Z"
+        },
+        {
+          "name": "Verify frame ownership and safe cache replacement",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:23:41Z",
+          "completed_at": "2026-12-09T23:23:41Z"
+        },
+        {
+          "name": "Verify real near/far projection and positive clipped terrain depth",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:23:41Z",
+          "completed_at": "2026-12-09T23:23:57Z"
+        },
+        {
+          "name": "Verify lossless roof cache packing and streaming shifts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:23:57Z",
+          "completed_at": "2026-12-09T23:23:57Z"
+        },
+        {
+          "name": "Verify classic rotation and preserved archive IDs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T23:23:57Z",
+          "completed_at": "2026-12-09T23:23:57Z"
+        },
+        {
+          "name": "Verify standard-button translation and trigger chords",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T23:23:57Z",
+          "completed_at": "2026-12-09T23:23:57Z"
+        },
+        {
+          "name": "Tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T23:23:57Z",
+          "completed_at": "2026-12-09T23:24:30Z"
+        },
+        {
+          "name": "Install pinned PS1 compiler for the isolation check",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T23:24:30Z",
+          "completed_at": "2026-12-09T23:24:34Z"
+        },
+        {
+          "name": "Record the PS1 loadable image before the Dreamcast build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T23:24:34Z",
+          "completed_at": "2026-12-09T23:25:34Z"
+        },
+        {
+          "name": "Get the saved Dreamcast toolchain (branch dc-toolchain)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T23:25:34Z",
+          "completed_at": "2026-12-09T23:25:39Z"
+        },
+        {
+          "name": "Build the disc",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T23:25:39Z",
+          "completed_at": "2026-12-09T23:27:04Z"
+        },
+        {
+          "name": "Require the PS1 loadable image to remain unchanged",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T23:27:04Z",
+          "completed_at": "2026-12-09T23:28:02Z"
+        },
+        {
+          "name": "Verify People pages, detail rows and Back or Start in Flycast",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-09T23:28:02Z",
+          "completed_at": "2026-12-09T23:30:14Z"
+        },
+        {
+          "name": "Preserve source-pinned Dreamcast People directory evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-09T23:30:14Z",
+          "completed_at": "2026-12-09T23:30:17Z"
+        },
+        {
+          "name": "Capture native Dreamcast title in Flycast",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:30:17Z",
+          "completed_at": "2026-12-09T23:30:38Z"
+        },
+        {
+          "name": "Upload native Dreamcast title regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T23:30:38Z",
+          "completed_at": "2026-12-09T23:30:40Z"
+        },
+        {
+          "name": "Emulate full Dreamcast story film plus START-to-skip route",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T23:30:40Z",
+          "completed_at": "2026-12-09T23:33:21Z"
+        },
+        {
+          "name": "Preserve native Dreamcast film and skip evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T23:33:21Z",
+          "completed_at": "2026-12-09T23:33:22Z"
+        },
+        {
+          "name": "Validate real Dreamcast Build Mode with trigger chords in Flycast",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-09T23:33:22Z",
+          "completed_at": "2026-12-09T23:35:28Z"
+        },
+        {
+          "name": "Preserve native Dreamcast Build Mode visuals and controller state",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-09T23:35:28Z",
+          "completed_at": "2026-12-09T23:35:30Z"
+        },
+        {
+          "name": "Verify controller-driven taxi fares in Flycast",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-09T23:35:30Z",
+          "completed_at": "2026-12-09T23:37:30Z"
+        },
+        {
+          "name": "Preserve Dreamcast taxi replay evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-09T23:37:30Z",
+          "completed_at": "2026-12-09T23:37:32Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-09T23:37:32Z",
+          "completed_at": "2026-12-09T23:37:35Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 64,
+          "started_at": "2026-12-09T23:37:35Z",
+          "completed_at": "2026-12-09T23:37:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 65,
+          "started_at": "2026-12-09T23:37:35Z",
+          "completed_at": "2026-12-09T23:37:35Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930532-0011.json",
+        "bytes": 7349,
+        "sha256": "fd4f385f83459e218ee426eec4adc197723137453b32b0d19877e3582e8431ad"
+      },
+      "log": {
+        "path": "logs/148753483831.log",
+        "bytes": 176735,
+        "sha256": "b53e8d931a5a110ad63373cb50a98655ed29cb6935894e14799e8590abba248d"
+      }
+    },
+    {
+      "id": 148753485820,
+      "run_id": 48429930551,
+      "run_attempt": 1,
+      "name": "ps1-camera",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:09Z",
+      "completed_at": "2026-12-09T23:30:44Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930551/job/148753485820",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:11Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:11Z",
+          "completed_at": "2026-12-09T23:23:20Z"
+        },
+        {
+          "name": "Host camera tests (old, corrected, Dreamcast)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:20Z",
+          "completed_at": "2026-12-09T23:23:20Z"
+        },
+        {
+          "name": "Restore legal PS1 compiler and headless emulator with OpenBIOS",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:20Z",
+          "completed_at": "2026-12-09T23:23:38Z"
+        },
+        {
+          "name": "Capture native PS1 title and verify it really reaches the title scene",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:23:38Z",
+          "completed_at": "2026-12-09T23:25:00Z"
+        },
+        {
+          "name": "Preserve native title screenshots and verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:25:00Z",
+          "completed_at": "2026-12-09T23:25:01Z"
+        },
+        {
+          "name": "Capture actual PS1 story-film cuts and native subtitles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:25:01Z",
+          "completed_at": "2026-12-09T23:26:23Z"
+        },
+        {
+          "name": "Preserve story-film visual QA evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:26:23Z",
+          "completed_at": "2026-12-09T23:26:24Z"
+        },
+        {
+          "name": "Capture native PS1 close-home lens comparison",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:26:24Z",
+          "completed_at": "2026-12-09T23:29:11Z"
+        },
+        {
+          "name": "Preserve lens comparison screenshots and emulator evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:29:11Z",
+          "completed_at": "2026-12-09T23:29:12Z"
+        },
+        {
+          "name": "Capture real PS1 house geometry through moving orbit and dolly",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:29:12Z",
+          "completed_at": "2026-12-09T23:30:41Z"
+        },
+        {
+          "name": "Upload native moving-house screenshots and results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:30:41Z",
+          "completed_at": "2026-12-09T23:30:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:30:42Z",
+          "completed_at": "2026-12-09T23:30:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T23:30:42Z",
+          "completed_at": "2026-12-09T23:30:42Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930551-0007.json",
+        "bytes": 3512,
+        "sha256": "c4f40e777a13af5d9a509b005965272610420d7dfd1dcb822ff7c0c4b55b5d68"
+      },
+      "log": {
+        "path": "logs/148753485820.log",
+        "bytes": 34349,
+        "sha256": "9e470d7dc6d88d783325ac150ae26bb0a388e27e77255b808449c97373f6df5f"
+      }
+    },
+    {
+      "id": 148753485279,
+      "run_id": 48429930614,
+      "run_attempt": 1,
+      "name": "stock-city",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:09Z",
+      "completed_at": "2026-12-09T23:26:13Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930614/job/148753485279",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:11Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:11Z",
+          "completed_at": "2026-12-09T23:23:24Z"
+        },
+        {
+          "name": "Verify the PS1 SDK heap and render-stack memory gate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:24Z",
+          "completed_at": "2026-12-09T23:23:25Z"
+        },
+        {
+          "name": "Verify lossless roof cache packing and streaming shifts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:25Z",
+          "completed_at": "2026-12-09T23:23:27Z"
+        },
+        {
+          "name": "Verify actual fare traits against the console map purchase handler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:23:27Z",
+          "completed_at": "2026-12-09T23:23:27Z"
+        },
+        {
+          "name": "Restore PS1 compiler and OpenBIOS emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:23:27Z",
+          "completed_at": "2026-12-09T23:23:53Z"
+        },
+        {
+          "name": "Measure default-timing continuous city replay and temporal flashes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:23:53Z",
+          "completed_at": "2026-12-09T23:25:10Z"
+        },
+        {
+          "name": "Preserve compact traversal evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:25:10Z",
+          "completed_at": "2026-12-09T23:25:12Z"
+        },
+        {
+          "name": "Verify controller-driven taxi fares on a stock PS1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:25:12Z",
+          "completed_at": "2026-12-09T23:26:10Z"
+        },
+        {
+          "name": "Preserve PS1 taxi replay evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:26:10Z",
+          "completed_at": "2026-12-09T23:26:11Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T23:26:11Z",
+          "completed_at": "2026-12-09T23:26:11Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T23:26:11Z",
+          "completed_at": "2026-12-09T23:26:11Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930614-0005.json",
+        "bytes": 3093,
+        "sha256": "65b53e7a5ba96043309c80de70496e50ab7e4b567cb25e7e0b78019f5884a854"
+      },
+      "log": {
+        "path": "logs/148753485279.log",
+        "bytes": 38158,
+        "sha256": "0e43896ebb8d6404cf10b8c81b6bff7af0e240e8f7c6575bf1e13fbefd198355"
+      }
+    },
+    {
+      "id": 148753484847,
+      "run_id": 48429930528,
+      "run_attempt": 1,
+      "name": "historical-cards",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:09Z",
+      "completed_at": "2026-12-09T23:25:41Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930528/job/148753484847",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:10Z",
+          "completed_at": "2026-12-09T23:23:11Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:11Z",
+          "completed_at": "2026-12-09T23:23:20Z"
+        },
+        {
+          "name": "Restore legal PS1 SDK and headless OpenBIOS emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:20Z",
+          "completed_at": "2026-12-09T23:23:50Z"
+        },
+        {
+          "name": "Check real PS1 v40, v41, and v53 memory-card saves",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:50Z",
+          "completed_at": "2026-12-09T23:25:39Z"
+        },
+        {
+          "name": "Upload historical save regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:25:39Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:25:40Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:25:40Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930528-0005.json",
+        "bytes": 2136,
+        "sha256": "728fa8d5174c2c9eef8b600f49b8634225fc08ca563df34f88ec6ea9440a1463"
+      },
+      "log": {
+        "path": "logs/148753484847.log",
+        "bytes": 26766,
+        "sha256": "9c542c3c441a28658310dc480e729f623a69a88be08c3250bfeb216029ba7af2"
+      }
+    },
+    {
+      "id": 148753484008,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "native-banks",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:23:10Z",
+      "completed_at": "2026-12-09T23:25:19Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148753484008",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:23:11Z",
+          "completed_at": "2026-12-09T23:23:13Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:23:13Z",
+          "completed_at": "2026-12-09T23:23:36Z"
+        },
+        {
+          "name": "Require complete game ancestry, never audio-only main",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:23:36Z",
+          "completed_at": "2026-12-09T23:23:40Z"
+        },
+        {
+          "name": "Verify People directory navigation and real-font bounds on both consoles",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:23:40Z",
+          "completed_at": "2026-12-09T23:23:47Z"
+        },
+        {
+          "name": "Verify exact one-pass population location totals",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:23:47Z",
+          "completed_at": "2026-12-09T23:23:48Z"
+        },
+        {
+          "name": "Verify exclusive DS modal input and restored live camera controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:23:48Z",
+          "completed_at": "2026-12-09T23:23:48Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:23:48Z",
+          "completed_at": "2026-12-09T23:23:53Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:23:53Z",
+          "completed_at": "2026-12-09T23:23:53Z"
+        },
+        {
+          "name": "Run python -m pip install numpy scipy soundfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:23:53Z",
+          "completed_at": "2026-12-09T23:24:05Z"
+        },
+        {
+          "name": "Prepare current GBA music",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:24:05Z",
+          "completed_at": "2026-12-09T23:24:07Z"
+        },
+        {
+          "name": "Build full baseline and stage source imports",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:24:07Z",
+          "completed_at": "2026-12-09T23:24:59Z"
+        },
+        {
+          "name": "Refresh compatible tracks without discarding any content",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:24:59Z",
+          "completed_at": "2026-12-09T23:25:12Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:25:12Z",
+          "completed_at": "2026-12-09T23:25:16Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:25:16Z",
+          "completed_at": "2026-12-09T23:25:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T23:25:16Z",
+          "completed_at": "2026-12-09T23:25:16Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T23:25:16Z",
+          "completed_at": "2026-12-09T23:25:16Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T23:25:16Z",
+          "completed_at": "2026-12-09T23:25:16Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148753484008.log",
+        "bytes": 205392,
+        "sha256": "71f9876107c2acee374afafd2978eb6c625ea2a2fa09784071740bc68f726c27"
+      }
+    },
+    {
+      "id": 148754749447,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "ps1-runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:25:22Z",
+      "completed_at": "2026-12-09T23:29:00Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148754749447",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:25:23Z",
+          "completed_at": "2026-12-09T23:25:26Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:25:26Z",
+          "completed_at": "2026-12-09T23:25:43Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:25:43Z",
+          "completed_at": "2026-12-09T23:25:48Z"
+        },
+        {
+          "name": "Restore PS1 compiler and OpenBIOS emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:25:48Z",
+          "completed_at": "2026-12-09T23:26:32Z"
+        },
+        {
+          "name": "Verify stock PS1 People controls and layout with the 127-track bank",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:26:32Z",
+          "completed_at": "2026-12-09T23:27:37Z"
+        },
+        {
+          "name": "Preserve source-pinned full-bank PS1 People evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:27:37Z",
+          "completed_at": "2026-12-09T23:27:40Z"
+        },
+        {
+          "name": "Replay real stock-RAM PS1 world with integrated 127-track bank",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:27:40Z",
+          "completed_at": "2026-12-09T23:28:55Z"
+        },
+        {
+          "name": "Preserve runtime evidence even on failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:28:55Z",
+          "completed_at": "2026-12-09T23:28:58Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T23:28:58Z",
+          "completed_at": "2026-12-09T23:28:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T23:28:58Z",
+          "completed_at": "2026-12-09T23:28:58Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148754749447.log",
+        "bytes": 39289,
+        "sha256": "d03212b18d641f05f11bff31ddf31e00d2adb39464773ed3eef1dcfb2ab89f05"
+      }
+    },
+    {
+      "id": 148754749467,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "ds-disc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:25:22Z",
+      "completed_at": "2026-12-09T23:27:48Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148754749467",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:25:23Z",
+          "completed_at": "2026-12-09T23:25:24Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:25:24Z",
+          "completed_at": "2026-12-09T23:25:29Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:25:29Z",
+          "completed_at": "2026-12-09T23:25:31Z"
+        },
+        {
+          "name": "Install DS tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:25:31Z",
+          "completed_at": "2026-12-09T23:25:38Z"
+        },
+        {
+          "name": "Run tools/dsbuild/restore.sh",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:25:38Z",
+          "completed_at": "2026-12-09T23:25:40Z"
+        },
+        {
+          "name": "Compile full DS game with validated 127 slots",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:25:40Z",
+          "completed_at": "2026-12-09T23:26:58Z"
+        },
+        {
+          "name": "Verify modal camera ownership using the built 127-track DS release ROM",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:26:58Z",
+          "completed_at": "2026-12-09T23:27:17Z"
+        },
+        {
+          "name": "Preserve source-pinned full-bank DS modal input evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:27:17Z",
+          "completed_at": "2026-12-09T23:27:20Z"
+        },
+        {
+          "name": "Emulate paid caf\u00e9 outings with the selected 127-track bank",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:27:20Z",
+          "completed_at": "2026-12-09T23:27:42Z"
+        },
+        {
+          "name": "Preserve full-bank DS venue replay evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:27:42Z",
+          "completed_at": "2026-12-09T23:27:43Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:27:43Z",
+          "completed_at": "2026-12-09T23:27:46Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-09T23:27:46Z",
+          "completed_at": "2026-12-09T23:27:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-09T23:27:46Z",
+          "completed_at": "2026-12-09T23:27:46Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148754749467.log",
+        "bytes": 136328,
+        "sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+      }
+    },
+    {
+      "id": 148754749501,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "dreamcast-disc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:25:22Z",
+      "completed_at": "2026-12-09T23:30:10Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148754749501",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:25:23Z",
+          "completed_at": "2026-12-09T23:25:24Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:25:24Z",
+          "completed_at": "2026-12-09T23:25:39Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:25:39Z",
+          "completed_at": "2026-12-09T23:25:42Z"
+        },
+        {
+          "name": "Verify controller packets and packaged-bank validation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:25:42Z",
+          "completed_at": "2026-12-09T23:25:42Z"
+        },
+        {
+          "name": "Restore Dreamcast tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:25:42Z",
+          "completed_at": "2026-12-09T23:26:00Z"
+        },
+        {
+          "name": "Compile and verify the full-content Dreamcast disc",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:26:00Z",
+          "completed_at": "2026-12-09T23:27:38Z"
+        },
+        {
+          "name": "Verify People controls and layout in Flycast with the 127-track bank",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:27:38Z",
+          "completed_at": "2026-12-09T23:30:02Z"
+        },
+        {
+          "name": "Preserve source-pinned full-bank Dreamcast People evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:30:02Z",
+          "completed_at": "2026-12-09T23:30:04Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:30:04Z",
+          "completed_at": "2026-12-09T23:30:07Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T23:30:07Z",
+          "completed_at": "2026-12-09T23:30:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T23:30:08Z",
+          "completed_at": "2026-12-09T23:30:08Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148754749501.log",
+        "bytes": 146705,
+        "sha256": "2888cf2aa6914e60a7b06a094d36194fa4531c9aa4fb89004b21f591b2d87624"
+      }
+    },
+    {
+      "id": 148754749606,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "ps1-disc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:25:22Z",
+      "completed_at": "2026-12-09T23:27:25Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148754749606",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:25:23Z",
+          "completed_at": "2026-12-09T23:25:24Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:25:24Z",
+          "completed_at": "2026-12-09T23:25:36Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:25:36Z",
+          "completed_at": "2026-12-09T23:25:39Z"
+        },
+        {
+          "name": "Install PS1 SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:25:39Z",
+          "completed_at": "2026-12-09T23:26:03Z"
+        },
+        {
+          "name": "Compile full game and verify selected bank",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:26:03Z",
+          "completed_at": "2026-12-09T23:27:20Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:27:20Z",
+          "completed_at": "2026-12-09T23:27:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:27:23Z",
+          "completed_at": "2026-12-09T23:27:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:27:23Z",
+          "completed_at": "2026-12-09T23:27:23Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148754749606.log",
+        "bytes": 53995,
+        "sha256": "63d476b3c6cbac5187c941d33e282beb158c2bee5bbf6136e10ee2bf926dc45c"
+      }
+    },
+    {
+      "id": 148754750319,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "android / bootstrap",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:25:22Z",
+      "completed_at": "2026-12-09T23:28:32Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148754750319",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:25:23Z",
+          "completed_at": "2026-12-09T23:25:27Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:25:27Z",
+          "completed_at": "2026-12-09T23:25:43Z"
+        },
+        {
+          "name": "Verify connected trail masks and generated world boundaries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:25:43Z",
+          "completed_at": "2026-12-09T23:25:47Z"
+        },
+        {
+          "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:25:47Z",
+          "completed_at": "2026-12-09T23:25:47Z"
+        },
+        {
+          "name": "Verify indexed highway lookup against the original linear scan",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:25:47Z",
+          "completed_at": "2026-12-09T23:25:47Z"
+        },
+        {
+          "name": "Verify indexed settlement lookup and original ID tie priority",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:25:47Z",
+          "completed_at": "2026-12-09T23:25:47Z"
+        },
+        {
+          "name": "Verify window bounds and tile encoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:25:47Z",
+          "completed_at": "2026-12-09T23:25:47Z"
+        },
+        {
+          "name": "Exercise actual BORE 2 world generator through Android bridge",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:25:47Z",
+          "completed_at": "2026-12-09T23:25:48Z"
+        },
+        {
+          "name": "Test roof footprint union and exact geometry edges",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:25:48Z",
+          "completed_at": "2026-12-09T23:25:48Z"
+        },
+        {
+          "name": "Test shared landscape plans and local resident preferences",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T23:25:48Z",
+          "completed_at": "2026-12-09T23:25:48Z"
+        },
+        {
+          "name": "Test exact street, river and mega-plaza surface routing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T23:25:48Z",
+          "completed_at": "2026-12-09T23:25:48Z"
+        },
+        {
+          "name": "Test generated 3D scene geometry and bounds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:25:48Z",
+          "completed_at": "2026-12-09T23:25:50Z"
+        },
+        {
+          "name": "Test world-edge scene origins and walking masks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:25:50Z",
+          "completed_at": "2026-12-09T23:25:52Z"
+        },
+        {
+          "name": "Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T23:25:52Z",
+          "completed_at": "2026-12-09T23:25:52Z"
+        },
+        {
+          "name": "Verify mobile life rules and resident geometry (JDK only)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T23:25:52Z",
+          "completed_at": "2026-12-09T23:26:00Z"
+        },
+        {
+          "name": "Keep residents visible during native scene swaps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T23:26:00Z",
+          "completed_at": "2026-12-09T23:26:01Z"
+        },
+        {
+          "name": "Verify household arrivals through the production action clock",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T23:26:01Z",
+          "completed_at": "2026-12-09T23:26:03Z"
+        },
+        {
+          "name": "Verify bounded resident map reuse through the production Activity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T23:26:03Z",
+          "completed_at": "2026-12-09T23:26:05Z"
+        },
+        {
+          "name": "Verify bounded resident snapshot queries",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T23:26:05Z",
+          "completed_at": "2026-12-09T23:26:05Z"
+        },
+        {
+          "name": "Verify player walk suspension and resident continuity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T23:26:05Z",
+          "completed_at": "2026-12-09T23:26:11Z"
+        },
+        {
+          "name": "Verify player continuity fixtures and native evidence checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T23:26:11Z",
+          "completed_at": "2026-12-09T23:26:16Z"
+        },
+        {
+          "name": "Verify interrupted indoor movement with the production view",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-09T23:26:16Z",
+          "completed_at": "2026-12-09T23:26:21Z"
+        },
+        {
+          "name": "Verify native continuity trace parsing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-09T23:26:21Z",
+          "completed_at": "2026-12-09T23:26:21Z"
+        },
+        {
+          "name": "Verify venue fixtures and native roster evidence parsing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T23:26:21Z",
+          "completed_at": "2026-12-09T23:26:23Z"
+        },
+        {
+          "name": "Verify generated contact agendas and native evidence checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T23:26:23Z",
+          "completed_at": "2026-12-09T23:26:25Z"
+        },
+        {
+          "name": "Verify generated household arrivals and native evidence checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T23:26:25Z",
+          "completed_at": "2026-12-09T23:26:31Z"
+        },
+        {
+          "name": "Test score playback, audio focus, library IDs and safe renderer failure",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T23:26:31Z",
+          "completed_at": "2026-12-09T23:26:32Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-09T23:26:32Z",
+          "completed_at": "2026-12-09T23:26:37Z"
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-09T23:26:37Z",
+          "completed_at": "2026-12-09T23:26:52Z"
+        },
+        {
+          "name": "Set up Android SDK command-line tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30,
+          "started_at": "2026-12-09T23:26:52Z",
+          "completed_at": "2026-12-09T23:26:57Z"
+        },
+        {
+          "name": "Install pinned Android SDK and NDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-12-09T23:26:57Z",
+          "completed_at": "2026-12-09T23:27:14Z"
+        },
+        {
+          "name": "Assemble playable Android candidate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-12-09T23:27:14Z",
+          "completed_at": "2026-12-09T23:28:13Z"
+        },
+        {
+          "name": "Verify the bank inside the APK and render every score",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-12-09T23:28:13Z",
+          "completed_at": "2026-12-09T23:28:14Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34,
+          "started_at": "2026-12-09T23:28:14Z",
+          "completed_at": "2026-12-09T23:28:17Z"
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 66,
+          "started_at": "2026-12-09T23:28:17Z",
+          "completed_at": "2026-12-09T23:28:29Z"
+        },
+        {
+          "name": "Post Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 67,
+          "started_at": "2026-12-09T23:28:29Z",
+          "completed_at": "2026-12-09T23:28:29Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 68,
+          "started_at": "2026-12-09T23:28:29Z",
+          "completed_at": "2026-12-09T23:28:29Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 69,
+          "started_at": "2026-12-09T23:28:29Z",
+          "completed_at": "2026-12-09T23:28:29Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148754750319.log",
+        "bytes": 120851,
+        "sha256": "d0dc6e521426600dfef9ca47c10a18fe92675e245a718c2cc9f9f45d4cf0d0d6"
+      }
+    },
+    {
+      "id": 148756569106,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "android / API 24 / 4096-byte pages",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:28:35Z",
+      "completed_at": "2026-12-09T23:31:00Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148756569106",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:28:35Z",
+          "completed_at": "2026-12-09T23:28:37Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:28:37Z",
+          "completed_at": "2026-12-09T23:28:46Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:28:46Z",
+          "completed_at": "2026-12-09T23:28:47Z"
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:28:47Z",
+          "completed_at": "2026-12-09T23:28:59Z"
+        },
+        {
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:28:59Z",
+          "completed_at": "2026-12-09T23:30:57Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:30:57Z",
+          "completed_at": "2026-12-09T23:30:58Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:30:58Z",
+          "completed_at": "2026-12-09T23:30:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:30:58Z",
+          "completed_at": "2026-12-09T23:30:58Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148756569106.log",
+        "bytes": 48678,
+        "sha256": "6742b2866d6c5863059d2552a04191e78afb9f109168aad40422f3e48b3babea"
+      }
+    },
+    {
+      "id": 148756569170,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "android / API 35 / 16384-byte pages",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:28:35Z",
+      "completed_at": "2026-12-09T23:31:28Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148756569170",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:28:36Z",
+          "completed_at": "2026-12-09T23:28:39Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:28:39Z",
+          "completed_at": "2026-12-09T23:28:52Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:28:52Z",
+          "completed_at": "2026-12-09T23:28:56Z"
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:28:56Z",
+          "completed_at": "2026-12-09T23:29:24Z"
+        },
+        {
+          "name": "Check native load, world rendering and audio lifecycle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:29:24Z",
+          "completed_at": "2026-12-09T23:31:23Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:31:23Z",
+          "completed_at": "2026-12-09T23:31:25Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:31:25Z",
+          "completed_at": "2026-12-09T23:31:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:31:25Z",
+          "completed_at": "2026-12-09T23:31:25Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148756569170.log",
+        "bytes": 53319,
+        "sha256": "2cc12dd849c2bd8b309602f668181837308674c8c558cab717627fc514513209"
+      }
+    },
+    {
+      "id": 148756569335,
+      "run_id": 48429930678,
+      "run_attempt": 1,
+      "name": "android / render-qa",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:28:35Z",
+      "completed_at": "2026-12-09T23:56:49Z",
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678/job/148756569335",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:28:35Z",
+          "completed_at": "2026-12-09T23:28:38Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:28:38Z",
+          "completed_at": "2026-12-09T23:28:42Z"
+        },
+        {
+          "name": "Run actions/download-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:28:42Z",
+          "completed_at": "2026-12-09T23:28:44Z"
+        },
+        {
+          "name": "Enable hardware-accelerated Android emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:28:44Z",
+          "completed_at": "2026-12-09T23:28:54Z"
+        },
+        {
+          "name": "Capture native portrait, orbit and landscape rendering",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:28:54Z",
+          "completed_at": "2026-12-09T23:56:45Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:56:45Z",
+          "completed_at": "2026-12-09T23:56:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T23:56:47Z",
+          "completed_at": "2026-12-09T23:56:47Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T23:56:47Z",
+          "completed_at": "2026-12-09T23:56:47Z"
+        }
+      ],
+      "job_api_record": {
+        "path": "jobs-48429930678-0022.json",
+        "bytes": 30056,
+        "sha256": "7fe180bf27047b5c2151d10e22532fa8c6d87b4afea24a4488d00f48adc99d13"
+      },
+      "log": {
+        "path": "logs/148756569335.log",
+        "bytes": 80449,
+        "sha256": "81b8c30df76c7cad123764ca3992bb476e181ef5f95f2bbf86b4bebe69985a18"
+      }
+    }
+  ],
+  "required_artifact_names": [
+    "BORE2-DS-full-content-unverified-candidate",
+    "BORE2-Dreamcast-full-content-candidate",
+    "BORE2-PS1-full-content-unverified-candidate",
+    "BORE2_release",
+    "bore2_dc_disc",
+    "bore2_dc_full_bank_people_native",
+    "bore2_dc_people_native",
+    "bore2_disc",
+    "bore2_ds_full_bank_modal_input_native",
+    "bore2_ds_modal_input_native",
+    "bore2_dsi_rom",
+    "bore2_ps1_full_bank_people_native",
+    "bore2_ps1_people_native",
+    "full-content-127-bank-candidate",
+    "memreport"
+  ],
+  "artifacts": [
+    {
+      "id": 16345198849,
+      "name": "bore2_ps1_historical_memory_cards",
+      "role": "existing-regression-evidence",
+      "run_id": 48429930528,
+      "producing_job_id": 148753484847,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 46662,
+      "archive_sha256": "b66842c34be918f2a5c97cd271b575f4ace3241aa4ceeaf520eff03c7ed3e25d",
+      "archive_path": "downloads/16345198849-bore2_ps1_historical_memory_cards.zip",
+      "extracted_directory": "extracted/16345198849-bore2_ps1_historical_memory_cards",
+      "member_count": 26,
+      "receipt": {
+        "path": "receipts/16345198849.json",
+        "bytes": 5290,
+        "sha256": "2ccd78efa28babe958fb81d17dc0fabdf056ead45930a968894fa4bf16686a1a"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16345198849.json",
+        "bytes": 783,
+        "sha256": "a944b90a1fea742d5e9b54a391b036782a62e47f1faf06bd3b7833084cecc7ca"
+      },
+      "upload_proof": {
+        "job_id": 148753484847,
+        "artifact_name": "bore2_ps1_historical_memory_cards",
+        "artifact_sha256": "b66842c34be918f2a5c97cd271b575f4ace3241aa4ceeaf520eff03c7ed3e25d",
+        "log_path": "logs/148753484847.log",
+        "line": 291,
+        "log_sha256": "9c542c3c441a28658310dc480e729f623a69a88be08c3250bfeb216029ba7af2"
+      }
+    },
+    {
+      "id": 16345408618,
+      "name": "bore2_ds_full_bank_outing_native",
+      "role": "existing-regression-evidence",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749467,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 45638,
+      "archive_sha256": "1c4776adce598ded36e0bed044a814340d17fcfc1e068046c759071ef518726a",
+      "archive_path": "downloads/16345408618-bore2_ds_full_bank_outing_native.zip",
+      "extracted_directory": "extracted/16345408618-bore2_ds_full_bank_outing_native",
+      "member_count": 5,
+      "receipt": {
+        "path": "receipts/16345408618.json",
+        "bytes": 1480,
+        "sha256": "4bc12fed9b28a0a3076e44a22286507c3f43cec5b23e29415d93e0e688dae32b"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16345408618.json",
+        "bytes": 782,
+        "sha256": "db6d364413cd90890f1f2a6782ba07f32934ea0c27a2360e45f81c8c595f1609"
+      },
+      "upload_proof": {
+        "job_id": 148754749467,
+        "artifact_name": "bore2_ds_full_bank_outing_native",
+        "artifact_sha256": "1c4776adce598ded36e0bed044a814340d17fcfc1e068046c759071ef518726a",
+        "log_path": "logs/148754749467.log",
+        "line": 1609,
+        "log_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+      }
+    },
+    {
+      "id": 16345623359,
+      "name": "bore2_ds_full_bank_modal_input_native",
+      "role": "native-evidence",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749467,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 8039818,
+      "archive_sha256": "dbea4cd57bce2a0227f428a59ff0dbd7db84cedd035d725089124477eb3ecdcf",
+      "archive_path": "downloads/16345623359-bore2_ds_full_bank_modal_input_native.zip",
+      "extracted_directory": "extracted/16345623359-bore2_ds_full_bank_modal_input_native",
+      "member_count": 57,
+      "receipt": {
+        "path": "receipts/16345623359.json",
+        "bytes": 10858,
+        "sha256": "4cf9e66dd81b4c06654d124024133b2bd34d11d52247df1694b43a6d83a24000"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16345623359.json",
+        "bytes": 789,
+        "sha256": "2e50315e80f7bae3faaa7f61429472a85bf39b756fcc528a0d2bddceec0f3506"
+      },
+      "upload_proof": {
+        "job_id": 148754749467,
+        "artifact_name": "bore2_ds_full_bank_modal_input_native",
+        "artifact_sha256": "dbea4cd57bce2a0227f428a59ff0dbd7db84cedd035d725089124477eb3ecdcf",
+        "log_path": "logs/148754749467.log",
+        "line": 1571,
+        "log_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+      },
+      "platform": "ds",
+      "variant": "candidate",
+      "bank_tracks": 127,
+      "native_result": {
+        "path": "extracted/16345623359-bore2_ds_full_bank_modal_input_native/results.json",
+        "bytes": 9157,
+        "sha256": "1c09bff384559bf147c7961d2ee29184da519df65ed44744b320b7e7f5dcffa3"
+      }
+    },
+    {
+      "id": 16345973788,
+      "name": "bore2_ds_modal_input_native",
+      "role": "native-evidence",
+      "run_id": 48429930665,
+      "producing_job_id": 148753485168,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 8308865,
+      "archive_sha256": "04f42e3f975c8ccfb82148af03ff5be53a6ca60f58bb40f3d133cc85b644c3ef",
+      "archive_path": "downloads/16345973788-bore2_ds_modal_input_native.zip",
+      "extracted_directory": "extracted/16345973788-bore2_ds_modal_input_native",
+      "member_count": 57,
+      "receipt": {
+        "path": "receipts/16345973788.json",
+        "bytes": 10828,
+        "sha256": "07c73e9ae7db3f3cea2b1d120a9504f0ffc8a59b25802155155f9350f4311d43"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16345973788.json",
+        "bytes": 779,
+        "sha256": "e347c5f71afbd6483d50b5a3c523ac27025348edbb68511ad0c4c33e33bc6079"
+      },
+      "upload_proof": {
+        "job_id": 148753485168,
+        "artifact_name": "bore2_ds_modal_input_native",
+        "artifact_sha256": "04f42e3f975c8ccfb82148af03ff5be53a6ca60f58bb40f3d133cc85b644c3ef",
+        "log_path": "logs/148753485168.log",
+        "line": 1813,
+        "log_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+      },
+      "platform": "ds",
+      "variant": "normal",
+      "bank_tracks": 126,
+      "native_result": {
+        "path": "extracted/16345973788-bore2_ds_modal_input_native/results.json",
+        "bytes": 9157,
+        "sha256": "3087ff39c9c317fb25a891d51ec58b0b68d6dcada2cb27dc33c47c695a902fc6"
+      }
+    },
+    {
+      "id": 16346283376,
+      "name": "memreport",
+      "role": "build-support",
+      "run_id": 48429930463,
+      "producing_job_id": 148753484755,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 1177,
+      "archive_sha256": "1c8cb4d3abea768cba07940898503ff8fc458a8242fa90e82af1214b306681d9",
+      "archive_path": "downloads/16346283376-memreport.zip",
+      "extracted_directory": "extracted/16346283376-memreport",
+      "member_count": 1,
+      "receipt": {
+        "path": "receipts/16346283376.json",
+        "bytes": 695,
+        "sha256": "3c335d1c646a1459ab140888f93de377e25e5683a50f4f863499ddbb0e04393a"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16346283376.json",
+        "bytes": 758,
+        "sha256": "eb111d2bb55775127a18f1027aedb410b1863909e3b9c9b25a4c6fb74479e63b"
+      },
+      "upload_proof": {
+        "job_id": 148753484755,
+        "artifact_name": "memreport",
+        "artifact_sha256": "1c8cb4d3abea768cba07940898503ff8fc458a8242fa90e82af1214b306681d9",
+        "log_path": "logs/148753484755.log",
+        "line": 679,
+        "log_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+      }
+    },
+    {
+      "id": 16346457104,
+      "name": "world-coherence-audit",
+      "role": "existing-regression-evidence",
+      "run_id": 48429930463,
+      "producing_job_id": 148753485174,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 446,
+      "archive_sha256": "7a8b180494f8b2969cd8aac5f011aac1f643b11fc717f20b15e662527ccac65a",
+      "archive_path": "downloads/16346457104-world-coherence-audit.zip",
+      "extracted_directory": "extracted/16346457104-world-coherence-audit",
+      "member_count": 1,
+      "receipt": {
+        "path": "receipts/16346457104.json",
+        "bytes": 745,
+        "sha256": "1e8423b83104fdf0bf9a380149c16bf1566e8150c1d104c224c9b1ffd7810535"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16346457104.json",
+        "bytes": 769,
+        "sha256": "8cec65b20deeefc03c9ec42094990e7af894eaeb8bcb6a0a42575a065350c0b8"
+      },
+      "upload_proof": {
+        "job_id": 148753485174,
+        "artifact_name": "world-coherence-audit",
+        "artifact_sha256": "7a8b180494f8b2969cd8aac5f011aac1f643b11fc717f20b15e662527ccac65a",
+        "log_path": "logs/148753485174.log",
+        "line": 2064,
+        "log_sha256": "6f55d5e422f9d3fc39d81befe1ac8e165c0c4cdd545f9cf8d17f991592c978e9"
+      }
+    },
+    {
+      "id": 16346507444,
+      "name": "bore2_dsi_rom",
+      "role": "playable-package",
+      "run_id": 48429930665,
+      "producing_job_id": 148753485168,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 13132730,
+      "archive_sha256": "2fa6592a6928718153a8e7417172145a09018cf30c95bcc586d9027be9ee7f94",
+      "archive_path": "downloads/16346507444-bore2_dsi_rom.zip",
+      "extracted_directory": "extracted/16346507444-bore2_dsi_rom",
+      "member_count": 1,
+      "receipt": {
+        "path": "receipts/16346507444.json",
+        "bytes": 723,
+        "sha256": "195f6ca36372bc792cf9113b7add837cc166e79f91b8085457e609f7f844b8bc"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16346507444.json",
+        "bytes": 766,
+        "sha256": "ddba30fee4e43e3f045a83493fc7059c604e00efb3f7af3f83f68b15836f1f34"
+      },
+      "upload_proof": {
+        "job_id": 148753485168,
+        "artifact_name": "bore2_dsi_rom",
+        "artifact_sha256": "2fa6592a6928718153a8e7417172145a09018cf30c95bcc586d9027be9ee7f94",
+        "log_path": "logs/148753485168.log",
+        "line": 4918,
+        "log_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+      },
+      "platform": "ds",
+      "variant": "normal",
+      "bank_tracks": 126
+    },
+    {
+      "id": 16346796927,
+      "name": "bore2_ps1_people_native",
+      "role": "native-evidence",
+      "run_id": 48429930463,
+      "producing_job_id": 148754400272,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 1321435,
+      "archive_sha256": "d6dc0663f652df24e779cc6c522467b243d1f07ab0e4d3cbce2650ff94ce2894",
+      "archive_path": "downloads/16346796927-bore2_ps1_people_native.zip",
+      "extracted_directory": "extracted/16346796927-bore2_ps1_people_native",
+      "member_count": 22,
+      "receipt": {
+        "path": "receipts/16346796927.json",
+        "bytes": 4666,
+        "sha256": "4ea3fcb1b45c0c8fb6ad343cc1634a764fb404961ca9d9a68c81d80f452ad6b1"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16346796927.json",
+        "bytes": 775,
+        "sha256": "e6000153d21fbfa9fe008cfdce2ebcd5880764af2725cad5799b8b9c74fe50e1"
+      },
+      "upload_proof": {
+        "job_id": 148754400272,
+        "artifact_name": "bore2_ps1_people_native",
+        "artifact_sha256": "d6dc0663f652df24e779cc6c522467b243d1f07ab0e4d3cbce2650ff94ce2894",
+        "log_path": "logs/148754400272.log",
+        "line": 290,
+        "log_sha256": "03f87caae9cff3810487aae1190690137d6cc3bfa8cea074b1a05a822bcf78d8"
+      },
+      "platform": "ps1",
+      "variant": "normal",
+      "bank_tracks": 126,
+      "native_result": {
+        "path": "extracted/16346796927-bore2_ps1_people_native/people_results.json",
+        "bytes": 8542,
+        "sha256": "4d5981ce8863e99022615a790f161f36eb66cb7655f76f231963b8d2d96d8733"
+      }
+    },
+    {
+      "id": 16346822043,
+      "name": "BORE2-PS1-full-content-unverified-candidate",
+      "role": "playable-package",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749606,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 51017112,
+      "archive_sha256": "be331abf331b75bc20856c603317cccb084b79865f245aae9600401ed770db10",
+      "archive_path": "downloads/16346822043-BORE2-PS1-full-content-unverified-candidate.zip",
+      "extracted_directory": "extracted/16346822043-BORE2-PS1-full-content-unverified-candidate",
+      "member_count": 16,
+      "receipt": {
+        "path": "receipts/16346822043.json",
+        "bytes": 3736,
+        "sha256": "88a921fd661bb2f3fc32281fa2890bd9c5da2fc22621b79035d6a3dad7defe15"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16346822043.json",
+        "bytes": 796,
+        "sha256": "1812c9fc5ba6054998ab7d1bf6599f28f2ed005fc138ecb7a2aff70f97722070"
+      },
+      "upload_proof": {
+        "job_id": 148754749606,
+        "artifact_name": "BORE2-PS1-full-content-unverified-candidate",
+        "artifact_sha256": "be331abf331b75bc20856c603317cccb084b79865f245aae9600401ed770db10",
+        "log_path": "logs/148754749606.log",
+        "line": 629,
+        "log_sha256": "63d476b3c6cbac5187c941d33e282beb158c2bee5bbf6136e10ee2bf926dc45c"
+      },
+      "platform": "ps1",
+      "variant": "candidate",
+      "bank_tracks": 127
+    },
+    {
+      "id": 16346992188,
+      "name": "BORE2-Dreamcast-full-content-candidate",
+      "role": "playable-package",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749501,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 25760742,
+      "archive_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da",
+      "archive_path": "downloads/16346992188-BORE2-Dreamcast-full-content-candidate.zip",
+      "extracted_directory": "extracted/16346992188-BORE2-Dreamcast-full-content-candidate",
+      "member_count": 7,
+      "receipt": {
+        "path": "receipts/16346992188.json",
+        "bytes": 2032,
+        "sha256": "646f837dd59116d4541ae4d36657604aac806e0e2b4064273f2ed1a6d1a26b8e"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16346992188.json",
+        "bytes": 791,
+        "sha256": "e5e9a517817a42aecbfff231ab1b03c425cdc80193d2c9d62b24313ab7acaee1"
+      },
+      "upload_proof": {
+        "job_id": 148754749501,
+        "artifact_name": "BORE2-Dreamcast-full-content-candidate",
+        "artifact_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da",
+        "log_path": "logs/148754749501.log",
+        "line": 1784,
+        "log_sha256": "2888cf2aa6914e60a7b06a094d36194fa4531c9aa4fb89004b21f591b2d87624"
+      },
+      "platform": "dreamcast",
+      "variant": "candidate",
+      "bank_tracks": 127
+    },
+    {
+      "id": 16347073009,
+      "name": "full-content-127-bank-candidate",
+      "role": "build-support",
+      "run_id": 48429930678,
+      "producing_job_id": 148753484008,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 43576609,
+      "archive_sha256": "ad3be766c6296a4a0ad999501acaa5fc344511777793675ccb356b88708c29ee",
+      "archive_path": "downloads/16347073009-full-content-127-bank-candidate.zip",
+      "extracted_directory": "extracted/16347073009-full-content-127-bank-candidate",
+      "member_count": 11,
+      "receipt": {
+        "path": "receipts/16347073009.json",
+        "bytes": 2790,
+        "sha256": "ac54da78a89180b9dc7c0e00153733429c98265fa9003330ba1b089b584162aa"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347073009.json",
+        "bytes": 784,
+        "sha256": "80066860a47c387be8441098cc16953a58b0390901e704460870436d9d6d9fac"
+      },
+      "upload_proof": {
+        "job_id": 148753484008,
+        "artifact_name": "full-content-127-bank-candidate",
+        "artifact_sha256": "ad3be766c6296a4a0ad999501acaa5fc344511777793675ccb356b88708c29ee",
+        "log_path": "logs/148753484008.log",
+        "line": 2083,
+        "log_sha256": "71f9876107c2acee374afafd2978eb6c625ea2a2fa09784071740bc68f726c27"
+      }
+    },
+    {
+      "id": 16347177882,
+      "name": "BORE2_release",
+      "role": "playable-package",
+      "run_id": 48429930463,
+      "producing_job_id": 148753484755,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 50198619,
+      "archive_sha256": "bc451a27c8d5b273e33dfadcf4a4a117db733235470c501bde6743431c40b505",
+      "archive_path": "downloads/16347177882-BORE2_release.zip",
+      "extracted_directory": "extracted/16347177882-BORE2_release",
+      "member_count": 14,
+      "receipt": {
+        "path": "receipts/16347177882.json",
+        "bytes": 3159,
+        "sha256": "0cdd0356ffb7a628b03be1ace4f91ab2cee194e281ce256182b9dd6eb14a87c2"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347177882.json",
+        "bytes": 766,
+        "sha256": "8f0f0c63dd5f885de9ce0dd336b814a2d70bf80ad1fa2d761113676cf86dc23d"
+      },
+      "upload_proof": {
+        "job_id": 148753484755,
+        "artifact_name": "BORE2_release",
+        "artifact_sha256": "bc451a27c8d5b273e33dfadcf4a4a117db733235470c501bde6743431c40b505",
+        "log_path": "logs/148753484755.log",
+        "line": 1092,
+        "log_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+      },
+      "platform": "ps1",
+      "variant": "normal",
+      "bank_tracks": 126
+    },
+    {
+      "id": 16347263013,
+      "name": "bore2_ps1_full_bank_people_native",
+      "role": "native-evidence",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749447,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 1319742,
+      "archive_sha256": "e16b1a815f24829377abcd10b55220429300c1b5f9305649f78b420797855cf9",
+      "archive_path": "downloads/16347263013-bore2_ps1_full_bank_people_native.zip",
+      "extracted_directory": "extracted/16347263013-bore2_ps1_full_bank_people_native",
+      "member_count": 22,
+      "receipt": {
+        "path": "receipts/16347263013.json",
+        "bytes": 4696,
+        "sha256": "194236e2824164cd581614aca65ff49ea931af2e593a970ec74de47c23cf7585"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347263013.json",
+        "bytes": 785,
+        "sha256": "914ea9284cd33750557706a6285d98ccfaf83be03aca30a506fa57110014347c"
+      },
+      "upload_proof": {
+        "job_id": 148754749447,
+        "artifact_name": "bore2_ps1_full_bank_people_native",
+        "artifact_sha256": "e16b1a815f24829377abcd10b55220429300c1b5f9305649f78b420797855cf9",
+        "log_path": "logs/148754749447.log",
+        "line": 311,
+        "log_sha256": "d03212b18d641f05f11bff31ddf31e00d2adb39464773ed3eef1dcfb2ab89f05"
+      },
+      "platform": "ps1",
+      "variant": "candidate",
+      "bank_tracks": 127,
+      "native_result": {
+        "path": "extracted/16347263013-bore2_ps1_full_bank_people_native/people_results.json",
+        "bytes": 8542,
+        "sha256": "24cc5caeb2d7be1ae4a06300963b9c397d4ccaddc5ff69783077757e951a1a0f"
+      }
+    },
+    {
+      "id": 16347317428,
+      "name": "bore2_ps1_stock_stream_motion",
+      "role": "existing-regression-evidence",
+      "run_id": 48429930614,
+      "producing_job_id": 148753485279,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 11204448,
+      "archive_sha256": "819135b0cedac101e123bf624b005ff496591a84a8cd9e1978b4a23e73499fc8",
+      "archive_path": "downloads/16347317428-bore2_ps1_stock_stream_motion.zip",
+      "extracted_directory": "extracted/16347317428-bore2_ps1_stock_stream_motion",
+      "member_count": 237,
+      "receipt": {
+        "path": "receipts/16347317428.json",
+        "bytes": 46615,
+        "sha256": "49d5c428fd47562813dcd181feb1f5d02303149071fb9efc8bce3b12a5da9847"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347317428.json",
+        "bytes": 782,
+        "sha256": "8bf9c2007613cc4fc806201d41a1097cea93e758d9ced1622aba8218800c7dc7"
+      },
+      "upload_proof": {
+        "job_id": 148753485279,
+        "artifact_name": "bore2_ps1_stock_stream_motion",
+        "artifact_sha256": "819135b0cedac101e123bf624b005ff496591a84a8cd9e1978b4a23e73499fc8",
+        "log_path": "logs/148753485279.log",
+        "line": 473,
+        "log_sha256": "0e43896ebb8d6404cf10b8c81b6bff7af0e240e8f7c6575bf1e13fbefd198355"
+      }
+    },
+    {
+      "id": 16347497304,
+      "name": "bore2_disc",
+      "role": "build-support",
+      "run_id": 48429930463,
+      "producing_job_id": 148753484755,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 27568776,
+      "archive_sha256": "7579f791dde3088da989c7442381eb1c177fd22ca06bb97d5b44b711f27a18f1",
+      "archive_path": "downloads/16347497304-bore2_disc.zip",
+      "extracted_directory": "extracted/16347497304-bore2_disc",
+      "member_count": 5,
+      "receipt": {
+        "path": "receipts/16347497304.json",
+        "bytes": 1408,
+        "sha256": "fe867f285ca9d94c6cf0ae78c2a7fbeb504bd20bff19286bc931e17124cb12f3"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347497304.json",
+        "bytes": 763,
+        "sha256": "53764ec6c976d278f9c2653a563439071cad0a8627a839710d019d5c3cb44662"
+      },
+      "upload_proof": {
+        "job_id": 148753484755,
+        "artifact_name": "bore2_disc",
+        "artifact_sha256": "7579f791dde3088da989c7442381eb1c177fd22ca06bb97d5b44b711f27a18f1",
+        "log_path": "logs/148753484755.log",
+        "line": 733,
+        "log_sha256": "50bff722aa842e6206fb7562f92f8ce81523ff3d97a05c7dd283b150cd13ac3b"
+      }
+    },
+    {
+      "id": 16347528042,
+      "name": "bore2_dc_full_bank_people_native",
+      "role": "native-evidence",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749501,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 2657720,
+      "archive_sha256": "e37b44ef26e948c33d6f53b42597067a82860ec8f44e11d7a5ef1d8cc22ff7c8",
+      "archive_path": "downloads/16347528042-bore2_dc_full_bank_people_native.zip",
+      "extracted_directory": "extracted/16347528042-bore2_dc_full_bank_people_native",
+      "member_count": 21,
+      "receipt": {
+        "path": "receipts/16347528042.json",
+        "bytes": 4414,
+        "sha256": "7d293aad0c3bf6adeb89652e888fb52654c6aa504d6afd8ec2ddca1ed8326417"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347528042.json",
+        "bytes": 784,
+        "sha256": "7caf01c112867bede58e2629718288a8d478bc159792380bc15bb873694e0e94"
+      },
+      "upload_proof": {
+        "job_id": 148754749501,
+        "artifact_name": "bore2_dc_full_bank_people_native",
+        "artifact_sha256": "e37b44ef26e948c33d6f53b42597067a82860ec8f44e11d7a5ef1d8cc22ff7c8",
+        "log_path": "logs/148754749501.log",
+        "line": 1750,
+        "log_sha256": "2888cf2aa6914e60a7b06a094d36194fa4531c9aa4fb89004b21f591b2d87624"
+      },
+      "platform": "dreamcast",
+      "variant": "candidate",
+      "bank_tracks": 127,
+      "native_result": {
+        "path": "extracted/16347528042-bore2_dc_full_bank_people_native/people_results.json",
+        "bytes": 8689,
+        "sha256": "ebdb2ac74719da06a3ce1ccbc09d0e61a6902f64a585e66ebb99019eb4120b90"
+      }
+    },
+    {
+      "id": 16347592384,
+      "name": "BORE2-DS-full-content-unverified-candidate",
+      "role": "playable-package",
+      "run_id": 48429930678,
+      "producing_job_id": 148754749467,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 13380037,
+      "archive_sha256": "18312ec58087bb75b1e99da808fbaee2a356272b2e57e7bb50053a72f6bef410",
+      "archive_path": "downloads/16347592384-BORE2-DS-full-content-unverified-candidate.zip",
+      "extracted_directory": "extracted/16347592384-BORE2-DS-full-content-unverified-candidate",
+      "member_count": 2,
+      "receipt": {
+        "path": "receipts/16347592384.json",
+        "bytes": 1020,
+        "sha256": "02aa6e692bdde5fdcda7f80ad3eb27f8541902046fce7dcc066537ac93054dcf"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347592384.json",
+        "bytes": 795,
+        "sha256": "79e9176a9471956f7e982a228d774b691bc41ed603461e8c39e8ff9da25fe157"
+      },
+      "upload_proof": {
+        "job_id": 148754749467,
+        "artifact_name": "BORE2-DS-full-content-unverified-candidate",
+        "artifact_sha256": "18312ec58087bb75b1e99da808fbaee2a356272b2e57e7bb50053a72f6bef410",
+        "log_path": "logs/148754749467.log",
+        "line": 1637,
+        "log_sha256": "adcb032433a5a5dd7f9c0f12501d80e0d27d800a08bee59ae17cfc40cebcbcdf"
+      },
+      "platform": "ds",
+      "variant": "candidate",
+      "bank_tracks": 127
+    },
+    {
+      "id": 16347601966,
+      "name": "bore2_ds_oldsave_compatibility",
+      "role": "existing-regression-evidence",
+      "run_id": 48429930665,
+      "producing_job_id": 148753485168,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 7841,
+      "archive_sha256": "cad959e14d78de0a1afd4f3950425c1188bb42dc7dbcf0743dbd69ce8f6bc951",
+      "archive_path": "downloads/16347601966-bore2_ds_oldsave_compatibility.zip",
+      "extracted_directory": "extracted/16347601966-bore2_ds_oldsave_compatibility",
+      "member_count": 9,
+      "receipt": {
+        "path": "receipts/16347601966.json",
+        "bytes": 2361,
+        "sha256": "0b5644db68c52e405827dc1128e08e6675c3af1b9e1a646c45e80530ba45c265"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347601966.json",
+        "bytes": 779,
+        "sha256": "ed439fdce1b8afe2ee91ce4637ee0405376b348f14114dac1f86405112de8eac"
+      },
+      "upload_proof": {
+        "job_id": 148753485168,
+        "artifact_name": "bore2_ds_oldsave_compatibility",
+        "artifact_sha256": "cad959e14d78de0a1afd4f3950425c1188bb42dc7dbcf0743dbd69ce8f6bc951",
+        "log_path": "logs/148753485168.log",
+        "line": 1772,
+        "log_sha256": "6bc411e3d723e19a71274ff70707289700c040f6fc5049713d14627e73760a73"
+      }
+    },
+    {
+      "id": 16347640309,
+      "name": "bore2_dc_people_native",
+      "role": "native-evidence",
+      "run_id": 48429930532,
+      "producing_job_id": 148753483831,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 2651354,
+      "archive_sha256": "b4cc9af5ca059e59764836ff5dd82e0f836fd749860d6ad4eaee3dfebff6a20f",
+      "archive_path": "downloads/16347640309-bore2_dc_people_native.zip",
+      "extracted_directory": "extracted/16347640309-bore2_dc_people_native",
+      "member_count": 21,
+      "receipt": {
+        "path": "receipts/16347640309.json",
+        "bytes": 4384,
+        "sha256": "69f0d7409898d3b8276148b5b28532f113f75a32320a719e5362390b448caa9d"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16347640309.json",
+        "bytes": 774,
+        "sha256": "45799d72195456e4e450f9d619d140dc44754ee8ca23f2a3f6ec1f6cd427a98c"
+      },
+      "upload_proof": {
+        "job_id": 148753483831,
+        "artifact_name": "bore2_dc_people_native",
+        "artifact_sha256": "b4cc9af5ca059e59764836ff5dd82e0f836fd749860d6ad4eaee3dfebff6a20f",
+        "log_path": "logs/148753483831.log",
+        "line": 1955,
+        "log_sha256": "b53e8d931a5a110ad63373cb50a98655ed29cb6935894e14799e8590abba248d"
+      },
+      "platform": "dreamcast",
+      "variant": "normal",
+      "bank_tracks": 126,
+      "native_result": {
+        "path": "extracted/16347640309-bore2_dc_people_native/people_results.json",
+        "bytes": 8689,
+        "sha256": "71157c210f05093d4549854548b1103f5b90db1feea27bb8377e19c698541e36"
+      }
+    },
+    {
+      "id": 16348470047,
+      "name": "bore2_dc_disc",
+      "role": "playable-package",
+      "run_id": 48429930532,
+      "producing_job_id": 148753483831,
+      "producing_run_attempt": 1,
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "archive_bytes": 25428387,
+      "archive_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f",
+      "archive_path": "downloads/16348470047-bore2_dc_disc.zip",
+      "extracted_directory": "extracted/16348470047-bore2_dc_disc",
+      "member_count": 6,
+      "receipt": {
+        "path": "receipts/16348470047.json",
+        "bytes": 1618,
+        "sha256": "8cee6128801859bd3aed2cfc16d9b25341497e82b135a8acb131875791b09b25"
+      },
+      "api_metadata": {
+        "path": "artifact-metadata/16348470047.json",
+        "bytes": 766,
+        "sha256": "d1fa196ec7b64672f3189c9f41d094bdaa853d953b3d385cf51d958b50369610"
+      },
+      "upload_proof": {
+        "job_id": 148753483831,
+        "artifact_name": "bore2_dc_disc",
+        "artifact_sha256": "72d33c66e83a69030b8de2a9d2130efe5d5d6771090701cb58f318912fa7e83f",
+        "log_path": "logs/148753483831.log",
+        "line": 2123,
+        "log_sha256": "b53e8d931a5a110ad63373cb50a98655ed29cb6935894e14799e8590abba248d"
+      },
+      "platform": "dreamcast",
+      "variant": "normal",
+      "bank_tracks": 126
+    }
+  ],
+  "failure_records": [],
+  "retry_records": [],
+  "scope": "CI completion and artifact identity. Independent source, state, byte-linkage, visual and delivery audits remain coordinator-owned. Normal126 and candidate127 are separate packages. Android candidate gates passed but no Android APK is selected for this console delivery.",
+  "exclude_from_publication": [
+    "download-references/"
+  ]
+}

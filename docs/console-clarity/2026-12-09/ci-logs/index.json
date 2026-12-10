@@ -1,6 +1,6 @@
 {
   "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
-  "status": "completed jobs so far; final candidate job pending",
+  "status": "complete; all17 required job logs preserved",
   "logs": [
     {
       "job_id": 148753483831,
@@ -97,6 +97,12 @@
       "path": "ci-logs/148756569170.log.gz",
       "uncompressed_sha256": "2cc12dd849c2bd8b309602f668181837308674c8c558cab717627fc514513209",
       "gzip_sha256": "d60bd6001571584edd95dcb7227253174a421e7e9aaa72bb59cde8ab0f7472f3"
+    },
+    {
+      "job_id": 148756569335,
+      "path": "ci-logs/148756569335.log.gz",
+      "uncompressed_sha256": "81b8c30df76c7cad123764ca3992bb476e181ef5f95f2bbf86b4bebe69985a18",
+      "gzip_sha256": "0c03d9517ffdf5b3a2a2b74c85e1f346c1a3cda0657d29f1b0aa790a99071976"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Console Clarity Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make existing console interfaces easier to read and operate, and reduce repeated population work when opening People.
 
@@ -68,5 +68,5 @@
 - [x] Wire focused host/native gates and upload matching evidence in normal and candidate workflows; keep existing tests and memory checks.
 - [x] Run the applicable portable checks, review both task diffs and then obtain one independent whole-branch review. Resolve blocking findings before publication.
 - [x] Commit source; fetch main, integrate any intervening verified work, and publish as an authorized fast-forward.
-- [ ] Verify exact-source normal PS1/DC/DS and candidate jobs, inspect affected native captures, and retain run/artifact/hash evidence. Diagnose any actual failure before retrying.
-- [ ] Package playable console files with source/verification notes, preserve separate candidate labeling, and deliver only the builds whose identity and checks have been verified.
+- [x] Verify exact-source normal PS1/DC/DS and candidate jobs, inspect affected native captures, and retain run/artifact/hash evidence. Diagnose any actual failure before retrying.
+- [x] Package playable console files with source/verification notes, preserve separate candidate labeling, and deliver only the builds whose identity and checks have been verified.

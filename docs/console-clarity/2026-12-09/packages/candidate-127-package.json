@@ -1,0 +1,12 @@
+{
+  "variant": "candidate-127",
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "file": "BORE2-Console-Ports-127-Track-Candidate-2026-12-09-079e77f.zip",
+  "bytes": 59442258,
+  "sha256": "cb4611c166a1f8c69cd98e17d815c8684f9728883739d7cf7a5e68acff5dcb0e",
+  "manifest_sha256": "f7cdab3ac06458cbb621d58466e752333896f3931ea7e0cc5398ea054a241af2",
+  "playable_files": 6,
+  "required_workflows": 7,
+  "successful_jobs": 17,
+  "status": "PASS"
+}

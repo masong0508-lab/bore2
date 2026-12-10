@@ -1,0 +1,231 @@
+{
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "source_tree": "b1fa03854023f05784e248503916db9a28669e9f",
+  "variant": "candidate-127",
+  "soundtrack_tracks": 127,
+  "files": [
+    {
+      "path": "PS1/BORE2-full.chd",
+      "bytes": 25497429,
+      "sha256": "70d0532a3cc45e6c8a1e2ab9a662c97c96bdaf5831381d9b5c05345a124be205",
+      "source_artifact_id": 16346822043,
+      "source_artifact_name": "BORE2-PS1-full-content-unverified-candidate",
+      "source_member": "build/BORE2.chd",
+      "workflow_run_id": 48429930678,
+      "source_archive_sha256": "be331abf331b75bc20856c603317cccb084b79865f245aae9600401ed770db10"
+    },
+    {
+      "path": "DS/BORE2-DS-079e77f.nds",
+      "bytes": 22938112,
+      "sha256": "4d9b94cd00584ab48c403d1266cd79f927db5413e82a8da5a56403511310c86d",
+      "source_artifact_id": 16347592384,
+      "source_artifact_name": "BORE2-DS-full-content-unverified-candidate",
+      "source_member": "out/bore.nds",
+      "workflow_run_id": 48429930678,
+      "source_archive_sha256": "18312ec58087bb75b1e99da808fbaee2a356272b2e57e7bb50053a72f6bef410"
+    },
+    {
+      "path": "Dreamcast/bore2_dc.gdi",
+      "bytes": 83,
+      "sha256": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+      "source_artifact_id": 16346992188,
+      "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+      "source_member": "ports/dreamcast/obj/bore2_dc.gdi",
+      "workflow_run_id": 48429930678,
+      "source_archive_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da"
+    },
+    {
+      "path": "Dreamcast/track01.bin",
+      "bytes": 614400,
+      "sha256": "c3845d8a25c6ced8096e8a4a890169ccd8918cfe1a948430a006325ea379c7d7",
+      "source_artifact_id": 16346992188,
+      "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+      "source_member": "ports/dreamcast/obj/track01.bin",
+      "workflow_run_id": 48429930678,
+      "source_archive_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da"
+    },
+    {
+      "path": "Dreamcast/track02.raw",
+      "bytes": 705600,
+      "sha256": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+      "source_artifact_id": 16346992188,
+      "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+      "source_member": "ports/dreamcast/obj/track02.raw",
+      "workflow_run_id": 48429930678,
+      "source_archive_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da"
+    },
+    {
+      "path": "Dreamcast/track03.bin",
+      "bytes": 28338176,
+      "sha256": "b652e34df3a72016c2b7af349afd9d03b66fae0f48c42b5bf86635fe00358d34",
+      "source_artifact_id": 16346992188,
+      "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+      "source_member": "ports/dreamcast/obj/track03.bin",
+      "workflow_run_id": 48429930678,
+      "source_archive_sha256": "e26d247136594d839893fe90b93037ed5d5c626dd3bcac1f06bb44c45ed425da"
+    }
+  ],
+  "ds_release_rom_matches_native_replay": true,
+  "dreamcast_all_referenced_tracks_present": true,
+  "dreamcast_packaged_soundtrack_verified": true,
+  "candidate_ps1_audit": "https://github.com/masong0508-lab/bore2/blob/main/docs/console-clarity/2026-12-09/candidate-ps1-audit.json",
+  "release_note": "https://github.com/masong0508-lab/bore2/blob/main/docs/CONSOLE_CLARITY_2026-12-09.md",
+  "full_workflow_acceptance": "PASS: all seven required normal/candidate workflows and 17 jobs",
+  "verification_jobs": [
+    {
+      "run_id": 48429930463,
+      "workflow": ".github/workflows/build.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_id": 148753484755,
+      "job_name": "disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930463,
+      "workflow": ".github/workflows/build.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_id": 148753485174,
+      "job_name": "Generated-world map/lot coherence",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930463,
+      "workflow": ".github/workflows/build.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930463",
+      "job_id": 148754400272,
+      "job_name": "Stock PS1 People directory controls and layout",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930665,
+      "workflow": ".github/workflows/build-ds.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930665",
+      "job_id": 148753485168,
+      "job_name": "rom",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930532,
+      "workflow": ".github/workflows/build-dreamcast.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930532",
+      "job_id": 148753483831,
+      "job_name": "disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930551,
+      "workflow": ".github/workflows/ps1-camera-visual-qa.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930551",
+      "job_id": 148753485820,
+      "job_name": "ps1-camera",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930614,
+      "workflow": ".github/workflows/ps1-stream-motion-qa.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930614",
+      "job_id": 148753485279,
+      "job_name": "stock-city",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930528,
+      "workflow": ".github/workflows/ps1-save-compat-qa.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930528",
+      "job_id": 148753484847,
+      "job_name": "historical-cards",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148753484008,
+      "job_name": "native-banks",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148754749447,
+      "job_name": "ps1-runtime",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148754749467,
+      "job_name": "ds-disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148754749501,
+      "job_name": "dreamcast-disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148754749606,
+      "job_name": "ps1-disc",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148754750319,
+      "job_name": "android / bootstrap",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148756569106,
+      "job_name": "android / API 24 / 4096-byte pages",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148756569170,
+      "job_name": "android / API 35 / 16384-byte pages",
+      "conclusion": "success",
+      "attempt": 1
+    },
+    {
+      "run_id": 48429930678,
+      "workflow": ".github/workflows/toukebox-integration.yml",
+      "run_url": "https://github.com/masong0508-lab/bore2/actions/runs/48429930678",
+      "job_id": 148756569335,
+      "job_name": "android / render-qa",
+      "conclusion": "success",
+      "attempt": 1
+    }
+  ],
+  "scope": "Separate 127-track soundtrack recovery candidate. New console UI/native/source checks pass; candidate labeling and broader acceptance boundaries are retained.",
+  "readme_sha256": "56c474a8f37c908b2b5760158951574b3640aa7db544b19dc836abd714a49d1e"
+}

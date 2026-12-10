@@ -2,7 +2,7 @@
 
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).
 
-**Console clarity (2026-12-09):** [Verified PS1/Dreamcast People layout and controls, one-pass location totals, DS modal camera ownership, and clearer planned-pack pages](docs/CONSOLE_CLARITY_2026-12-09.md). The standard console package is verified; the separate candidate's final integration check is still running.
+**Console clarity (2026-12-09):** [Verified PS1/Dreamcast People layout and controls, one-pass location totals, DS modal camera ownership, and clearer planned-pack pages](docs/CONSOLE_CLARITY_2026-12-09.md). The standard 126-track and separate 127-track console packages pass their scoped checks; all seven source-pinned workflows are green.
 
 **Android 0.43 (2026-12-09):** [Player walks pause behind dialogs, resident queries skip unreachable homes, and both APK variants pass installed gameplay and compatibility verification](docs/ANDROID_AI_2026-12-09_043.md). Export the current life before replacing an APK; the release record explains the new signing certificates and restore steps.
 

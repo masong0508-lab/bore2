@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "source_tree": "b1fa03854023f05784e248503916db9a28669e9f",
+  "workflows": 7,
+  "jobs": 17,
+  "attempts_per_run": 1,
+  "failures": [],
+  "retries": [],
+  "artifact_archives_verified": 20,
+  "native_sets_verified": 6,
+  "native_captures_reverified": 82,
+  "ram_snapshots_reverified": 20,
+  "original_captures_visually_inspected": 17,
+  "playable_console_variants": 6,
+  "packages": [
+    {
+      "variant": "standard-126",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "file": "BORE2-Console-Ports-2026-12-09-079e77f.zip",
+      "bytes": 58480562,
+      "sha256": "9f2c7e3bdd8974a1f1dad1148832144358c623fe95d37b715a17f960ea91510d",
+      "manifest_sha256": "35609e1ce2815093f541d607ddc8f8d90831a923cf65b935f4358467de4fa40f",
+      "playable_files": 6,
+      "required_workflows": 6,
+      "successful_jobs": 8,
+      "status": "PASS"
+    },
+    {
+      "variant": "candidate-127",
+      "source_commit": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+      "file": "BORE2-Console-Ports-127-Track-Candidate-2026-12-09-079e77f.zip",
+      "bytes": 59442258,
+      "sha256": "cb4611c166a1f8c69cd98e17d815c8684f9728883739d7cf7a5e68acff5dcb0e",
+      "manifest_sha256": "f7cdab3ac06458cbb621d58466e752333896f3931ea7e0cc5398ea054a241af2",
+      "playable_files": 6,
+      "required_workflows": 7,
+      "successful_jobs": 17,
+      "status": "PASS"
+    }
+  ],
+  "final_collection_sha256": "82014aa2381e36ec42bfb9b980f86f72e2f34ef14931cee5d606d3f5f493d2a0",
+  "native_audit_sha256": "0e32ac901eb45dedd0c37ba3922d70c238944150b2934bc780d95ecf4cb4e204",
+  "limits": "Native emulator and host evidence. Instrumented People images are distinct from release PS1/DC images; DS release ROM hashes match native replays. No physical FPS, enhanced DSi or whole-interface certification. The127-track edition retains candidate labeling."
+}
