@@ -1,0 +1,219 @@
+{
+  "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+  "all_workflows_passed": true,
+  "all_jobs_passed": true,
+  "workflow_count": 7,
+  "job_count": 17,
+  "workflows": [
+    {
+      "id": 48469613946,
+      "name": "BORE 2 full-content soundtrack integration candidate",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469613946",
+      "created_at": "2026-12-10T04:07:52Z",
+      "updated_at": "2026-12-10T04:42:14Z",
+      "jobs": [
+        {
+          "id": 148890212783,
+          "name": "native-banks",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148891259022,
+          "name": "ps1-runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148891259593,
+          "name": "ds-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148891259862,
+          "name": "ps1-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148891259901,
+          "name": "dreamcast-disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148891260294,
+          "name": "android / bootstrap",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148892584182,
+          "name": "android / API 24 / 4096-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148892584197,
+          "name": "android / API 35 / 16384-byte pages",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        },
+        {
+          "id": 148892584242,
+          "name": "android / render-qa",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469613946
+        }
+      ]
+    },
+    {
+      "id": 48469612093,
+      "name": "ps1-camera-visual-qa",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612093",
+      "created_at": "2026-12-10T04:07:51Z",
+      "updated_at": "2026-12-10T04:14:51Z",
+      "jobs": [
+        {
+          "id": 148890205987,
+          "name": "ps1-camera",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612093
+        }
+      ]
+    },
+    {
+      "id": 48469612203,
+      "name": "ps1-save-compat-qa",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612203",
+      "created_at": "2026-12-10T04:07:51Z",
+      "updated_at": "2026-12-10T04:10:23Z",
+      "jobs": [
+        {
+          "id": 148890204130,
+          "name": "historical-cards",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612203
+        }
+      ]
+    },
+    {
+      "id": 48469612048,
+      "name": "ps1-stream-motion-qa",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612048",
+      "created_at": "2026-12-10T04:07:51Z",
+      "updated_at": "2026-12-10T04:11:24Z",
+      "jobs": [
+        {
+          "id": 148890203902,
+          "name": "stock-city",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612048
+        }
+      ]
+    },
+    {
+      "id": 48469611985,
+      "name": "build-ds",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469611985",
+      "created_at": "2026-12-10T04:07:51Z",
+      "updated_at": "2026-12-10T04:19:03Z",
+      "jobs": [
+        {
+          "id": 148890203941,
+          "name": "rom",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469611985
+        }
+      ]
+    },
+    {
+      "id": 48469612000,
+      "name": "build-dreamcast",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612000",
+      "created_at": "2026-12-10T04:07:51Z",
+      "updated_at": "2026-12-10T04:23:31Z",
+      "jobs": [
+        {
+          "id": 148890203962,
+          "name": "disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612000
+        }
+      ]
+    },
+    {
+      "id": 48469612044,
+      "name": "build",
+      "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612044",
+      "created_at": "2026-12-10T04:07:51Z",
+      "updated_at": "2026-12-10T04:12:21Z",
+      "jobs": [
+        {
+          "id": 148890204095,
+          "name": "Generated-world map/lot coherence",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612044
+        },
+        {
+          "id": 148890207981,
+          "name": "disc",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612044
+        },
+        {
+          "id": 148891382988,
+          "name": "Stock PS1 People directory controls and layout",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48469612044
+        }
+      ]
+    }
+  ]
+}

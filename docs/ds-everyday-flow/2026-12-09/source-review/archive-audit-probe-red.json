@@ -1,0 +1,55 @@
+{
+  "auditor_sha256": "daff97a29d976f2ecbc706b399c65c6c92f51bae5ef48f421f4a7546eacb47b8",
+  "source_commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+  "scope": "Private mutations; original evidence and tracked source were not edited",
+  "tests": [
+    {
+      "mutation": "wrong_symbol_size",
+      "exit_code": 0,
+      "audit_result": {
+        "passed": true,
+        "scope": "Read-only audit of relocated catalog/services/household native CI evidence.\n\nChecks exact source/build/bank identities, fixed capture recipes, decoded RAM,\nfixtures, screenshots and save receipts. Does not rerun the emulator or change\nrecorded CI paths. The maintained native gates remain the gameplay acceptance.",
+        "kind": "services",
+        "commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+        "evidence": "/tmp/bore2-audit-review-83kd86st",
+        "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "tracks": 126,
+        "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+        "source_files": 253,
+        "native_checks": 250,
+        "screenshots_checked": 63,
+        "ram_captures_checked": 63,
+        "fixtures_reconstructed": 7
+      }
+    },
+    {
+      "mutation": "duplicated_refusal_case",
+      "exit_code": 0,
+      "audit_result": {
+        "passed": true,
+        "scope": "Read-only audit of relocated catalog/services/household native CI evidence.\n\nChecks exact source/build/bank identities, fixed capture recipes, decoded RAM,\nfixtures, screenshots and save receipts. Does not rerun the emulator or change\nrecorded CI paths. The maintained native gates remain the gameplay acceptance.",
+        "kind": "services",
+        "commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+        "evidence": "/tmp/bore2-audit-review-_w20rwzo",
+        "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "tracks": 126,
+        "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+        "source_files": 253,
+        "native_checks": 250,
+        "screenshots_checked": 63,
+        "ram_captures_checked": 63,
+        "fixtures_reconstructed": 7
+      }
+    },
+    {
+      "mutation": "wrong_result_rom",
+      "exit_code": 1,
+      "audit_result": {
+        "passed": false,
+        "error": "Result identity differs: rom_sha256"
+      }
+    }
+  ]
+}

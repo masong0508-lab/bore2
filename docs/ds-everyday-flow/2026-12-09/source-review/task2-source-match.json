@@ -1,0 +1,9 @@
+{
+  "captured_checkout_commit": "917f5a71f7d0982f970a763ab934c4cfd9036d87",
+  "captured_tracked_worktree_status": "M ports/dsi/source/main.c\n M ports/dsi/test/ds_modal_input_test.py",
+  "verified_commit": "7560a0a51ee218a93215a1e2519f7f56ea61566c",
+  "manifest_sha256": "c6db62611b90f0bf495dab46f7c76e3bb038f58e8de5cf0504ab9ae7f280d582",
+  "matched_source_files": 253,
+  "mismatches": [],
+  "method": "SHA256 of git show VERIFIED_COMMIT:PATH equals every captured source_sha256 entry; no manifest identity was rewritten"
+}

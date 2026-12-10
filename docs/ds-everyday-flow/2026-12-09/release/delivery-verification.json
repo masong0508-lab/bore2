@@ -1,0 +1,33 @@
+{
+  "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+  "files": [
+    {
+      "file": "BORE2-DS-2026-12-09-793b412.nds",
+      "bytes": 22550016,
+      "sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+      "saved": true,
+      "identity_recorded": true
+    },
+    {
+      "file": "BORE2-DS-127-Track-Candidate-2026-12-09-793b412.nds",
+      "bytes": 22945280,
+      "sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39",
+      "saved": true,
+      "identity_recorded": true
+    },
+    {
+      "file": "BORE2-Console-Ports-2026-12-09-793b412.zip",
+      "bytes": 58485155,
+      "sha256": "02f2526b649c9ada2b9c100c76b0bf8de22117535918f89f13d52cca877c42d6",
+      "saved": true,
+      "identity_recorded": true
+    },
+    {
+      "file": "BORE2-Console-Ports-127-Track-Candidate-2026-12-09-793b412.zip",
+      "bytes": 59449130,
+      "sha256": "91271c7c501e234c33b4e145e92659310a02d0292f8c2cb7edfa92747c64d4b5",
+      "saved": true,
+      "identity_recorded": true
+    }
+  ]
+}

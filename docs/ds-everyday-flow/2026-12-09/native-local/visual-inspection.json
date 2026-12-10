@@ -1,0 +1,56 @@
+{
+  "source": "42c34df1f92e36e508f61f64900d2e80b0523927",
+  "method": "images inspected with view_image; claims limited to depicted layouts",
+  "captures": [
+    {
+      "file": "normal/catalog-flow/play_480.png",
+      "sha256": "8681790bba77492f1a273ae11de40fe2bb8f6ee07e53fe24b5f0bed98d2cc7fa",
+      "observation": "Five Furnish item rows, category header, prices, and paging controls are readable; upper screen retains the 3D home."
+    },
+    {
+      "file": "normal/play-flow/family_360.png",
+      "sha256": "39b9660df0f0489d95062da0867f4497a33a119d6e2feb1700a080b39a4f6b37",
+      "observation": "All six named household rows fit, including the baby inspection row and adult control selection."
+    },
+    {
+      "file": "normal/services/travel-poor_780.png",
+      "sha256": "0e36871710f41eb6637b75fd594edbc162e063c83e7f8924745b793c712cca40",
+      "observation": "Travel displays the selected destination, $35 fare, $34 funds and insufficient-money reason without overlap."
+    },
+    {
+      "file": "normal/services/craft_1060.png",
+      "sha256": "a850ee0cce92567e1ff1958d6c8915a352e7c27ccfff8148ab29eaf68a727574",
+      "observation": "Craft page 2 retains the Raft selection and explains that the raft is already on shore."
+    },
+    {
+      "file": "normal/services/farm_1060.png",
+      "sha256": "fcb137748dc094859bc0403ddf5453ad61fef8d8b4b84467348da0e62e3bec63",
+      "observation": "Farm page 2 retains Collect farm income and visibly explains that nothing new is ready."
+    },
+    {
+      "file": "normal/household/care_900.png",
+      "sha256": "58f6307d8dae10061d76e9a5bc2c674570d1fb5c402db7897d75a62834c355a8",
+      "observation": "Household panel contains readable resident rows while native state confirms paused care and unchanged controlled actor."
+    },
+    {
+      "file": "candidate/catalog-flow/play_480.png",
+      "sha256": "8681790bba77492f1a273ae11de40fe2bb8f6ee07e53fe24b5f0bed98d2cc7fa",
+      "observation": "The separate candidate build retains the readable five-row Furnish browser, visible prices and page controls."
+    },
+    {
+      "file": "candidate/play-flow/play_2540.png",
+      "sha256": "2854bbc1fdebf26adc622d552fbb5167e378d8408e86156b5c060049aa684c28",
+      "observation": "TIME settings show independent Day length, Game speed, Needs speed and Pause in menus, with readable timing guidance."
+    },
+    {
+      "file": "candidate/services/travel-poor_780.png",
+      "sha256": "0e36871710f41eb6637b75fd594edbc162e063c83e7f8924745b793c712cca40",
+      "observation": "Candidate Travel preserves the visible selected fare and insufficient-money explanation."
+    },
+    {
+      "file": "candidate/household/resume_320.png",
+      "sha256": "1be5111f2a9f47f1e2ed0af6d72f86d782d8de6c3d51e30bc31d9487178b4bb8",
+      "observation": "Candidate cold-loaded Household is readable and retains all three resident rows; paused exact state is verified independently."
+    }
+  ]
+}

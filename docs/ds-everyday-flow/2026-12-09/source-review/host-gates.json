@@ -1,0 +1,295 @@
+{
+  "source_head": "42c34df1f92e36e508f61f64900d2e80b0523927",
+  "checked_at_utc": "2026-12-10T03:59:21.651932+00:00",
+  "checks": [
+    {
+      "name": "Verify DS clock pace, need decay, menu pause and save migration",
+      "command": "python3 ports/dsi/test/ds_pacing_test.py",
+      "exit_code": 0,
+      "seconds": 0.42,
+      "log": "host-gates/01.log"
+    },
+    {
+      "name": "Verify DS navigation, household preservation and safe return paths",
+      "command": "python3 ports/dsi/test/ds_play_flow_test.py",
+      "exit_code": 0,
+      "seconds": 0.313,
+      "log": "host-gates/02.log"
+    },
+    {
+      "name": "Verify DS furniture browsing, prices and placement input ownership",
+      "command": "python3 ports/dsi/test/ds_catalog_test.py --sanitize",
+      "exit_code": 0,
+      "seconds": 0.539,
+      "log": "host-gates/03.log"
+    },
+    {
+      "name": "Verify reachable household care and interruption-safe action effects",
+      "command": "python3 ports/dsi/test/ds_household_care_test.py\npython3 ports/dsi/test/ds_action_integrity_test.py\n",
+      "exit_code": 0,
+      "seconds": 1.297,
+      "log": "host-gates/04.log"
+    },
+    {
+      "name": "Verify physical service pages, Contacts and vehicle-site access",
+      "command": "python3 ports/dsi/test/ds_services_test.py",
+      "exit_code": 0,
+      "seconds": 0.335,
+      "log": "host-gates/05.log"
+    },
+    {
+      "name": "Keep active DS progress intact after cartridge save readback fails",
+      "command": "python3 ports/dsi/test/ds_save_failure_test.py",
+      "exit_code": 0,
+      "seconds": 0.123,
+      "log": "host-gates/06.log"
+    },
+    {
+      "name": "Verify exclusive modal input and restored live camera controls",
+      "command": "python3 ports/dsi/test/ds_modal_input_test.py",
+      "exit_code": 0,
+      "seconds": 0.22,
+      "log": "host-gates/07.log"
+    },
+    {
+      "name": "Verify vehicle footprints and non-wrapping traffic rebases",
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/vehicle_stability_test.c -o /tmp/vehicle_stability && /tmp/vehicle_stability",
+      "exit_code": 0,
+      "seconds": 0.115,
+      "log": "host-gates/08.log"
+    },
+    {
+      "name": "Verify connected trail masks and generated world boundaries",
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/trail_test.c -o /tmp/trail_test && /tmp/trail_test\ncc -O2 -std=gnu11 -Iports/host/shim -Isrc test/trail_world_test.c src/bigmap.c -o /tmp/trail_world_test && /tmp/trail_world_test\n",
+      "exit_code": 0,
+      "seconds": 1.257,
+      "log": "host-gates/09.log"
+    },
+    {
+      "name": "Verify continuous terrain, flat lot pads and sculpt falloff",
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/landscape_test.c -o /tmp/landscape_test && /tmp/landscape_test",
+      "exit_code": 0,
+      "seconds": 0.26,
+      "log": "host-gates/10.log"
+    },
+    {
+      "name": "Verify indexed highway lookup against the original linear scan",
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/road_index_test.c -o /tmp/road_index_test && /tmp/road_index_test",
+      "exit_code": 0,
+      "seconds": 0.14,
+      "log": "host-gates/11.log"
+    },
+    {
+      "name": "Verify indexed settlement lookup and original ID tie priority",
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test",
+      "exit_code": 0,
+      "seconds": 0.162,
+      "log": "host-gates/12.log"
+    },
+    {
+      "name": "Verify terrain editor capacity, edge coordinates and undo",
+      "command": "cc -O2 -std=gnu11 -Iports/host/shim -Isrc test/terrain_editor_test.c src/bigmap.c -o /tmp/terrain_editor_test && /tmp/terrain_editor_test",
+      "exit_code": 0,
+      "seconds": 1.014,
+      "log": "host-gates/13.log"
+    },
+    {
+      "name": "Verify contextual resident dialogue and bounded activity poses",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -DARM9 -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life",
+      "exit_code": 0,
+      "seconds": 0.048,
+      "log": "host-gates/14.log"
+    },
+    {
+      "name": "Verify classic music rotation and hidden archive indexing",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library && /tmp/music_library",
+      "exit_code": 0,
+      "seconds": 0.075,
+      "log": "host-gates/15.log"
+    },
+    {
+      "name": "Reject truncated or reordered soundtrack candidates",
+      "command": "python3 test/test_soundtrack_preservation.py",
+      "exit_code": 0,
+      "seconds": 0.073,
+      "log": "host-gates/16.log"
+    },
+    {
+      "name": "Verify frame ownership and safe cache replacement",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/frame_render_policy_test.c -o /tmp/frame_policy && /tmp/frame_policy",
+      "exit_code": 0,
+      "seconds": 0.063,
+      "log": "host-gates/17.log"
+    },
+    {
+      "name": "Test DS neighborhood viewport (host C99)",
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_mapview_test.c -o /tmp/ds_mapview_test && /tmp/ds_mapview_test",
+      "exit_code": 0,
+      "seconds": 0.038,
+      "log": "host-gates/18.log"
+    },
+    {
+      "name": "Test exact traffic broadphase and conservative camera culling",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Wno-misleading-indentation ports/dsi/test/ds_city_budget_test.c -lm -o /tmp/ds_city_budget_test && /tmp/ds_city_budget_test",
+      "exit_code": 0,
+      "seconds": 0.118,
+      "log": "host-gates/19.log"
+    },
+    {
+      "name": "Test planned DS building shells against playable lot dimensions",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc -Iports/dsi/source ports/dsi/test/ds_lot_shell_test.c -o /tmp/ds_lot_shell && /tmp/ds_lot_shell",
+      "exit_code": 0,
+      "seconds": 0.059,
+      "log": "host-gates/20.log"
+    },
+    {
+      "name": "Test shared landscape plans and local resident preferences",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/neighborhood_life_test.c -o /tmp/neighborhood_life && /tmp/neighborhood_life",
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "host-gates/21.log"
+    },
+    {
+      "name": "Test shared capped roof profiles",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Isrc test/roof_profile_test.c -o /tmp/roof_profile && /tmp/roof_profile",
+      "exit_code": 0,
+      "seconds": 0.038,
+      "log": "host-gates/22.log"
+    },
+    {
+      "name": "Test DS floor and roof geometry",
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_render_geom_test.c -o /tmp/ds_render_geom_test && /tmp/ds_render_geom_test",
+      "exit_code": 0,
+      "seconds": 0.106,
+      "log": "host-gates/23.log"
+    },
+    {
+      "name": "Test building-local cutaways across detached upper storeys",
+      "command": "python3 ports/dsi/test/ds_cutaway_test.py",
+      "exit_code": 0,
+      "seconds": 0.148,
+      "log": "host-gates/24.log"
+    },
+    {
+      "name": "Test continuous pool deck coordinates across neighborhood previews",
+      "command": "python3 ports/dsi/test/ds_pool_deck_test.py",
+      "exit_code": 0,
+      "seconds": 0.074,
+      "log": "host-gates/25.log"
+    },
+    {
+      "name": "Unit test temporal screenshot flicker detector",
+      "command": "python3 ports/dsi/test/ds_temporal_flicker.py --self-test",
+      "exit_code": 0,
+      "seconds": 0.212,
+      "log": "host-gates/26.log"
+    },
+    {
+      "name": "Test handheld and console aspiration regressions",
+      "command": "python3 test/wants_regression.py",
+      "exit_code": 0,
+      "seconds": 0.15,
+      "log": "host-gates/27.log"
+    },
+    {
+      "name": "Verify bounded audio transfers and stop acknowledgements",
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/audio_slice_test.c -o /tmp/audio_slice_test && /tmp/audio_slice_test",
+      "exit_code": 0,
+      "seconds": 0.039,
+      "log": "host-gates/28.log"
+    },
+    {
+      "name": "Verify physical venue and transport access policy",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/world_access_test.c -o /tmp/world_access_test && /tmp/world_access_test",
+      "exit_code": 0,
+      "seconds": 0.054,
+      "log": "host-gates/29.log"
+    },
+    {
+      "name": "Verify local venue consequences and same-block contact selection",
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/outing_links_test.c -o /tmp/outing_links_test && /tmp/outing_links_test",
+      "exit_code": 0,
+      "seconds": 0.035,
+      "log": "host-gates/30.log"
+    },
+    {
+      "name": "Verify 54 distinct contextual arrangements and exact source notes",
+      "command": "python3 test/living_score_test.py",
+      "exit_code": 0,
+      "seconds": 0.119,
+      "log": "host-gates/31.log"
+    },
+    {
+      "name": "Verify living calendar and older music bank fallback",
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/living_calendar_test.c -o /tmp/living_calendar_test && /tmp/living_calendar_test",
+      "exit_code": 0,
+      "seconds": 0.044,
+      "log": "host-gates/32.log"
+    },
+    {
+      "name": "Verify all 96 local activities and completion gates",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/outings_test.c -o /tmp/outings_test && /tmp/outings_test",
+      "exit_code": 0,
+      "seconds": 0.049,
+      "log": "host-gates/33.log"
+    },
+    {
+      "name": "Verify contextual music routing and transition stability",
+      "command": "cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/scene_music_test.c -o /tmp/scene_music_test && /tmp/scene_music_test",
+      "exit_code": 0,
+      "seconds": 0.048,
+      "log": "host-gates/34.log"
+    },
+    {
+      "name": "Verify shared social activity costs and eligibility",
+      "command": "cc -std=c99 -Wall -Wextra -Werror test/social_activity_test.c -o /tmp/social_activity_test && /tmp/social_activity_test",
+      "exit_code": 0,
+      "seconds": 0.039,
+      "log": "host-gates/35.log"
+    },
+    {
+      "name": "Verify DS persistent contacts and collision handling",
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_contacts_test.c -o /tmp/ds_contacts_test && /tmp/ds_contacts_test",
+      "exit_code": 0,
+      "seconds": 0.045,
+      "log": "host-gates/36.log"
+    },
+    {
+      "name": "Verify stable resident routines and streaming fringe",
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_cit_routine_test.c -o /tmp/ds_cit_routine_test && /tmp/ds_cit_routine_test",
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "host-gates/37.log"
+    },
+    {
+      "name": "Verify clear arrival cells and shared water rectangles",
+      "command": "cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/arrival_plan_test.c -o /tmp/arrival_plan && /tmp/arrival_plan\ncc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/world_surface_test.c -o /tmp/world_surface && /tmp/world_surface\n",
+      "exit_code": 0,
+      "seconds": 0.259,
+      "log": "host-gates/38.log"
+    },
+    {
+      "name": "Test DS safe deletion confirmation",
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_confirm_test.c -o /tmp/ds_confirm_test && /tmp/ds_confirm_test",
+      "exit_code": 0,
+      "seconds": 0.038,
+      "log": "host-gates/39.log"
+    },
+    {
+      "name": "Test DS furniture reachability and boundary walls",
+      "command": "cc -std=c99 -Wall -Wextra -Werror ports/dsi/test/ds_action_spots_test.c -o /tmp/ds_action_spots_test && /tmp/ds_action_spots_test",
+      "exit_code": 0,
+      "seconds": 0.07,
+      "log": "host-gates/40.log"
+    },
+    {
+      "name": "Test DS outing approaches at both venue edges",
+      "command": "python3 ports/dsi/test/ds_outing_approach_test.py",
+      "exit_code": 0,
+      "seconds": 0.109,
+      "log": "host-gates/41.log"
+    }
+  ],
+  "passed": 41,
+  "total": 41
+}

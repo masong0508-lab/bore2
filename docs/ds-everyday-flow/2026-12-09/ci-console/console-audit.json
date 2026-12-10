@@ -1,0 +1,353 @@
+{
+  "result": "PASS",
+  "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+  "source_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e",
+  "normal_console_workflows": [
+    {
+      "id": 48469612044,
+      "name": "build",
+      "workflow": ".github/workflows/build.yml",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612044",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48469612000,
+      "name": "build-dreamcast",
+      "workflow": ".github/workflows/build-dreamcast.yml",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612000",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48469612093,
+      "name": "ps1-camera-visual-qa",
+      "workflow": ".github/workflows/ps1-camera-visual-qa.yml",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612093",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48469612203,
+      "name": "ps1-save-compat-qa",
+      "workflow": ".github/workflows/ps1-save-compat-qa.yml",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612203",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 48469612048,
+      "name": "ps1-stream-motion-qa",
+      "workflow": ".github/workflows/ps1-stream-motion-qa.yml",
+      "url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612048",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "owned_console_jobs": [
+    {
+      "run_id": 48469612044,
+      "job_id": 148890204095,
+      "name": "Generated-world map/lot coherence",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 54
+    },
+    {
+      "run_id": 48469612044,
+      "job_id": 148890207981,
+      "name": "disc",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 26
+    },
+    {
+      "run_id": 48469612044,
+      "job_id": 148891382988,
+      "name": "Stock PS1 People directory controls and layout",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 7
+    },
+    {
+      "run_id": 48469612000,
+      "job_id": 148890203962,
+      "name": "disc",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 35
+    },
+    {
+      "run_id": 48469612093,
+      "job_id": 148890205987,
+      "name": "ps1-camera",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 14
+    },
+    {
+      "run_id": 48469612203,
+      "job_id": 148890204130,
+      "name": "historical-cards",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 7
+    },
+    {
+      "run_id": 48469612048,
+      "job_id": 148890203902,
+      "name": "stock-city",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 12
+    },
+    {
+      "run_id": 48469613946,
+      "job_id": 148891259022,
+      "name": "ps1-runtime",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 10
+    },
+    {
+      "run_id": 48469613946,
+      "job_id": 148891259862,
+      "name": "ps1-disc",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 8
+    },
+    {
+      "run_id": 48469613946,
+      "job_id": 148891259901,
+      "name": "dreamcast-disc",
+      "attempt": 1,
+      "conclusion": "success",
+      "steps_verified": 13
+    }
+  ],
+  "owned_jobs": 10,
+  "failed_steps": [],
+  "retries": [],
+  "collected_artifacts": [
+    {
+      "artifact_id": 16365699102,
+      "artifact_name": "bore2_ps1_full_bank_people_native",
+      "workflow_run_id": 48469613946,
+      "archive_bytes": 1319710,
+      "archive_sha256": "6004213bda20354f4227ae5e2a4ed9ad36c7e5e41bc550c331f25114448cf72f"
+    },
+    {
+      "artifact_id": 16365117748,
+      "artifact_name": "BORE2_release",
+      "workflow_run_id": 48469612044,
+      "archive_bytes": 50198987,
+      "archive_sha256": "db15ad4c213da6bd51bf856485d1bbd9bffda9e69602d2092fdba605ae768b29"
+    },
+    {
+      "artifact_id": 16366820051,
+      "artifact_name": "bore2_dc_build_mode_ux",
+      "workflow_run_id": 48469612000,
+      "archive_bytes": 55126302,
+      "archive_sha256": "6d773665a5d45ed1034e2bb4a70af62ebca9e1149963b891e8b63a3c92880b7e"
+    },
+    {
+      "artifact_id": 16364519554,
+      "artifact_name": "BORE2-PS1-full-content-unverified-candidate",
+      "workflow_run_id": 48469613946,
+      "archive_bytes": 51016951,
+      "archive_sha256": "d783d9de779efa828d782f12bb5b40035aabf3b8c2e3a4a220c56184b7706dc2"
+    },
+    {
+      "artifact_id": 16366645443,
+      "artifact_name": "BORE2-Dreamcast-full-content-candidate",
+      "workflow_run_id": 48469613946,
+      "archive_bytes": 25760475,
+      "archive_sha256": "9178ba93325ee746e2d74addef2e6c635cc6142f6ce2f0e9a3312af4a382f076"
+    },
+    {
+      "artifact_id": 16365658613,
+      "artifact_name": "memreport",
+      "workflow_run_id": 48469612044,
+      "archive_bytes": 1179,
+      "archive_sha256": "85333caf9f53cc32a05b641552fcabed63807479944c5d471ec7bc533056b668"
+    },
+    {
+      "artifact_id": 16364404785,
+      "artifact_name": "bore2_ps1_people_native",
+      "workflow_run_id": 48469612044,
+      "archive_bytes": 1321550,
+      "archive_sha256": "2c97b8dc0d3d81341449ece74eafabce4a90641d642d42b454716ff2efa35e5b"
+    },
+    {
+      "artifact_id": 16366490592,
+      "artifact_name": "bore2_dc_disc",
+      "workflow_run_id": 48469612000,
+      "archive_bytes": 25428244,
+      "archive_sha256": "001e4c930fb0512ea33a24c11c353edcd339fc7623970024206f0cb896e2dd6a"
+    },
+    {
+      "artifact_id": 16365835022,
+      "artifact_name": "bore2_ps1_historical_memory_cards",
+      "workflow_run_id": 48469612203,
+      "archive_bytes": 46717,
+      "archive_sha256": "06d3664d06182162fb10eee557bfe2bd959ef131fe57b217624742171db2c372"
+    },
+    {
+      "artifact_id": 16366675214,
+      "artifact_name": "bore2_dc_full_bank_build_mode_ux",
+      "workflow_run_id": 48469613946,
+      "archive_bytes": 55644218,
+      "archive_sha256": "e5fc3e6843f2e99f45f0ac690fbc3ee9f4ae268d19677cf8960581e7d3841e95"
+    },
+    {
+      "artifact_id": 16364793259,
+      "artifact_name": "bore2_disc",
+      "workflow_run_id": 48469612044,
+      "archive_bytes": 27568566,
+      "archive_sha256": "33b4c7ec87cec65fb626a7e97ca71d76e6e4b9e9f69c8b5902afa20d8dfaf282"
+    },
+    {
+      "artifact_id": 16366241476,
+      "artifact_name": "bore2_dc_full_bank_people_native",
+      "workflow_run_id": 48469613946,
+      "archive_bytes": 2657363,
+      "archive_sha256": "4c90825ea943272f754c783182912a72de443c01d31ee7fac1edf7cf45124225"
+    },
+    {
+      "artifact_id": 16365532957,
+      "artifact_name": "bore2_dc_people_native",
+      "workflow_run_id": 48469612000,
+      "archive_bytes": 2653726,
+      "archive_sha256": "6d9b43809691cbd0740d7f5b6726e9ba2e523ca6f816ba2a7225b406b167b2c1"
+    }
+  ],
+  "collected_artifact_count": 13,
+  "shared_candidate_bank_artifact": 16364159731,
+  "native_evidence_sets": 6,
+  "native_captures_verified": 76,
+  "native_ram_snapshots": 16,
+  "native_ram_bytes": 239075328,
+  "original_captures_visually_inspected": 16,
+  "audit_reports": {
+    "candidate-dc-build": {
+      "result": "PASS",
+      "sha256": "a133af892093d39b80498e74a5bf9abc468763b40c05752ce74ecca8f7a2fdc2"
+    },
+    "normal-dc-build": {
+      "result": "PASS",
+      "sha256": "87db1ee900775fac89c2ac591a2af2d87cbf656c0c13023ec793fd967ad7d173"
+    },
+    "normal-ps1-release": {
+      "result": "PASS",
+      "sha256": "7b2719ae7e18a856210d183921800cecb9f4f06ed5d4df466b714bcfc1c9daeb"
+    },
+    "normal-dc-people": {
+      "result": "PASS",
+      "sha256": "a1fdfd60a1e79efa3c34d2072b50d4ed33494755eabefc2b5634a380ce820260"
+    },
+    "candidate-ps1-people": {
+      "result": "PASS",
+      "sha256": "b56fe3e9c443897dc78a69ee318a7f3ae7d97c18fa886199e60a8e193bfb5322"
+    },
+    "normal-ps1-people": {
+      "result": "PASS",
+      "sha256": "9062cd34b8bd98e046ad722272ebd6991bf6e2647b3ad477b449428eece5566e"
+    },
+    "candidate-dc-release": {
+      "result": "PASS",
+      "sha256": "c74b39befbc1f8dda424cb643d19a993605e97baca6db8eece05a3a89b060a1b"
+    },
+    "candidate-dc-people": {
+      "result": "PASS",
+      "sha256": "ad823c1241abffbdc6655281f9b688ffbb063b00120e76c8ce7a2645cc2d001b"
+    },
+    "normal-dc-release": {
+      "result": "PASS",
+      "sha256": "fa9e059eb3a673e953c72c2d3c7c63ee9540fd2f14818e1b28e6d315da58400c"
+    },
+    "candidate-ps1-release": {
+      "result": "PASS",
+      "sha256": "e4b9ea4b436e04b6bcb6b752e61ca8ae04ab0c2f91f069eaa21565172be842c3"
+    }
+  },
+  "stock_ps1_memory": {
+    "normal_production_bytes_free": 20788,
+    "candidate_production_bytes_free": 20692,
+    "normal_people_fixture_bytes_free": 17124,
+    "candidate_people_fixture_bytes_free": 17028,
+    "required_free_bytes": 16384
+  },
+  "historical_ps1_saves": [
+    {
+      "result": "PASS",
+      "old_version": 53,
+      "old_save_wrote": true,
+      "old_home": [
+        415,
+        479
+      ],
+      "loaded": {
+        "save_ver": 53,
+        "state": 3,
+        "cash": 54321,
+        "home_city": 1,
+        "home_bx": 415,
+        "home_by": 479,
+        "nsims": 3,
+        "job_level": 2
+      },
+      "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+      "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+    },
+    {
+      "result": "PASS",
+      "old_version": 41,
+      "old_save_wrote": true,
+      "old_home": [
+        415,
+        479
+      ],
+      "loaded": {
+        "save_ver": 41,
+        "state": 3,
+        "cash": 54321,
+        "home_city": 1,
+        "home_bx": 415,
+        "home_by": 479,
+        "nsims": 3,
+        "job_level": 2
+      },
+      "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+      "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+    },
+    {
+      "result": "PASS",
+      "old_version": 40,
+      "old_save_wrote": true,
+      "old_home": [
+        415,
+        479
+      ],
+      "loaded": {
+        "save_ver": 40,
+        "state": 3,
+        "cash": 54321,
+        "home_city": 1,
+        "home_bx": 415,
+        "home_by": 479,
+        "nsims": 3,
+        "job_level": 2
+      },
+      "environment": "DuckStation/OpenBIOS, real historical memory-card image",
+      "note": "Test fixture compares current-RAM loaded values against historical fixture, not a physical memory-card test."
+    }
+  ],
+  "package_inputs_sha256": "371d70d1aa0f486b1d6219b52fc233848acc8cae690e8d7e5de0c6bca65a4e94",
+  "scope": "All owned normal/candidate PS1 and Dreamcast jobs and playable identities passed. Root separately gates all DS and candidate Android jobs before package delivery. Native evidence is scoped to emulator fixtures; no physical-console or whole-game FPS certification. Candidate PS1 raw disc/production ELF and all People instrumented binaries are not exported, so their stated CI evidence boundaries remain."
+}

@@ -1,0 +1,153 @@
+{
+  "passed": true,
+  "verdict": "APPROVED for the exact four delivery files below",
+  "scope": "Final byte, inventory, manifest, instructions and completed-CI receipt review; no build or emulator rerun",
+  "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+  "source_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e",
+  "ci": {
+    "workflows": 7,
+    "jobs": 17,
+    "successful_steps": 375,
+    "all_success": true,
+    "workflow_attempt": 1,
+    "canonical_receipt_sha256": "4dacf749aa5742402af11ad4f12e6579da2d243bd5a668b50b8652bdfa4bc399",
+    "independent_workflows_sha256": "c0cecd68f801c5f84b837cf23d16e5588d64dc5313094bc189ba818de7f0d009",
+    "independent_candidate_jobs_sha256": "e913f3ee7e399f5bea3af120869b5316ee83b6950fa25c23ff6f515a616fbc05"
+  },
+  "release_input_sha256": "6e8a6ce950011cdce45516a6024bc3ea6f335d16e8e02595eb14b1d45db98564",
+  "guide_sha256": "dc45d5760e6cee3c60fe1a07609c76dad286132d0d78f13cad808ac74d0fb36b",
+  "editions": {
+    "normal": {
+      "tracks": 126,
+      "zip_entries": 9,
+      "playable_members": [
+        {
+          "path": "PS1/BORE2-full.chd",
+          "bytes": 25091070,
+          "sha256": "d16de155b149d7bfce3d22c988f360deee254b907bc48568008ad89ca3a3af26",
+          "source_artifact_id": 16365117748
+        },
+        {
+          "path": "Dreamcast/bore2_dc.gdi",
+          "bytes": 83,
+          "sha256": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+          "source_artifact_id": 16366490592
+        },
+        {
+          "path": "Dreamcast/track01.bin",
+          "bytes": 614400,
+          "sha256": "053e1b1ce5dcc8c6ed1fc0285ccb08a9ea79385630b709b5731af8149c06c917",
+          "source_artifact_id": 16366490592
+        },
+        {
+          "path": "Dreamcast/track02.raw",
+          "bytes": 705600,
+          "sha256": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+          "source_artifact_id": 16366490592
+        },
+        {
+          "path": "Dreamcast/track03.bin",
+          "bytes": 27846656,
+          "sha256": "5e7bb414a22332ff9c9b687e02d87d843b3f79ba22f97d4036e780de1d09cf0b",
+          "source_artifact_id": 16366490592
+        },
+        {
+          "path": "DS/BORE2-DS-793b412.nds",
+          "bytes": 22550016,
+          "sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+          "source_artifact_id": 16364839545
+        }
+      ],
+      "gdi_references": [
+        "Dreamcast/track01.bin",
+        "Dreamcast/track02.raw",
+        "Dreamcast/track03.bin"
+      ],
+      "standalone_equals_zip_rom": true,
+      "manifest_sha256": "c933b2eb3689e78754e275f401e2b7e450271f617ae40d7dde096e1e37cded55",
+      "readme_sha256": "879cedc6e916e7542e582e90e805618bd050f9e8d01784b1d4a51fbc438f4148",
+      "guide_sha256": "dc45d5760e6cee3c60fe1a07609c76dad286132d0d78f13cad808ac74d0fb36b"
+    },
+    "candidate": {
+      "tracks": 127,
+      "zip_entries": 9,
+      "playable_members": [
+        {
+          "path": "PS1/BORE2-full.chd",
+          "bytes": 25497221,
+          "sha256": "e24589f9da4c3b22e7ec6c31f22c53dec46df5ba2222e1eb772d5783e1b1c9e5",
+          "source_artifact_id": 16364519554
+        },
+        {
+          "path": "Dreamcast/bore2_dc.gdi",
+          "bytes": 83,
+          "sha256": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+          "source_artifact_id": 16366645443
+        },
+        {
+          "path": "Dreamcast/track01.bin",
+          "bytes": 614400,
+          "sha256": "26d29ca892fe4ad8f2fc8b1ad21852f1942edce0dec0e390531903ab4565360f",
+          "source_artifact_id": 16366645443
+        },
+        {
+          "path": "Dreamcast/track02.raw",
+          "bytes": 705600,
+          "sha256": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+          "source_artifact_id": 16366645443
+        },
+        {
+          "path": "Dreamcast/track03.bin",
+          "bytes": 28338176,
+          "sha256": "81d8991f9c5438c7dda9838f4c4184701954e5a9b9a8d1ce47f5dd70911b26f3",
+          "source_artifact_id": 16366645443
+        },
+        {
+          "path": "DS/BORE2-DS-793b412.nds",
+          "bytes": 22945280,
+          "sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39",
+          "source_artifact_id": 16366010361
+        }
+      ],
+      "gdi_references": [
+        "Dreamcast/track01.bin",
+        "Dreamcast/track02.raw",
+        "Dreamcast/track03.bin"
+      ],
+      "standalone_equals_zip_rom": true,
+      "manifest_sha256": "85218f678bceb521d268091d11a542ff18dbc88e551cbf5c5f3eeb970deb3c56",
+      "readme_sha256": "921fc0c6cb8777c69e826a69355f04399c8a300c7a5b66f0e9578e86ed8da6df",
+      "guide_sha256": "dc45d5760e6cee3c60fe1a07609c76dad286132d0d78f13cad808ac74d0fb36b"
+    }
+  },
+  "outputs": [
+    {
+      "edition": "normal",
+      "kind": "package",
+      "path": "/workspace/scratch/afa59f52f896/deliverables/bore2-ds-everyday-flow/BORE2-Console-Ports-2026-12-09-793b412.zip",
+      "bytes": 58485155,
+      "sha256": "02f2526b649c9ada2b9c100c76b0bf8de22117535918f89f13d52cca877c42d6"
+    },
+    {
+      "edition": "normal",
+      "kind": "rom",
+      "path": "/workspace/scratch/afa59f52f896/deliverables/bore2-ds-everyday-flow/BORE2-DS-2026-12-09-793b412.nds",
+      "bytes": 22550016,
+      "sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c"
+    },
+    {
+      "edition": "candidate",
+      "kind": "package",
+      "path": "/workspace/scratch/afa59f52f896/deliverables/bore2-ds-everyday-flow/BORE2-Console-Ports-127-Track-Candidate-2026-12-09-793b412.zip",
+      "bytes": 59449130,
+      "sha256": "91271c7c501e234c33b4e145e92659310a02d0292f8c2cb7edfa92747c64d4b5"
+    },
+    {
+      "edition": "candidate",
+      "kind": "rom",
+      "path": "/workspace/scratch/afa59f52f896/deliverables/bore2-ds-everyday-flow/BORE2-DS-127-Track-Candidate-2026-12-09-793b412.nds",
+      "bytes": 22945280,
+      "sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39"
+    }
+  ]
+}

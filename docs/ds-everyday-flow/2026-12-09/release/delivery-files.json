@@ -1,0 +1,310 @@
+[
+  {
+    "edition": "normal",
+    "tracks": 126,
+    "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+    "package": {
+      "file": "BORE2-Console-Ports-2026-12-09-793b412.zip",
+      "bytes": 58485155,
+      "sha256": "02f2526b649c9ada2b9c100c76b0bf8de22117535918f89f13d52cca877c42d6"
+    },
+    "rom": {
+      "file": "BORE2-DS-2026-12-09-793b412.nds",
+      "bytes": 22550016,
+      "sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c"
+    },
+    "manifest": {
+      "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "edition": "Standard 126-track edition",
+      "music_tracks": 126,
+      "release_date": "2026-12-09",
+      "same_game_content": true,
+      "ci_workflows": [
+        {
+          "id": 48469613946,
+          "name": "BORE 2 full-content soundtrack integration candidate",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469613946"
+        },
+        {
+          "id": 48469612093,
+          "name": "ps1-camera-visual-qa",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612093"
+        },
+        {
+          "id": 48469612203,
+          "name": "ps1-save-compat-qa",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612203"
+        },
+        {
+          "id": 48469612048,
+          "name": "ps1-stream-motion-qa",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612048"
+        },
+        {
+          "id": 48469611985,
+          "name": "build-ds",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469611985"
+        },
+        {
+          "id": 48469612000,
+          "name": "build-dreamcast",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612000"
+        },
+        {
+          "id": 48469612044,
+          "name": "build",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612044"
+        }
+      ],
+      "files": [
+        {
+          "bytes": 25091070,
+          "sha256": "d16de155b149d7bfce3d22c988f360deee254b907bc48568008ad89ca3a3af26",
+          "source_artifact_id": 16365117748,
+          "source_artifact_name": "BORE2_release",
+          "source_member": "BORE2-full.chd",
+          "workflow_run_id": 48469612044,
+          "source_archive_sha256": "db15ad4c213da6bd51bf856485d1bbd9bffda9e69602d2092fdba605ae768b29",
+          "package_path": "PS1/BORE2-full.chd",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 126
+        },
+        {
+          "bytes": 83,
+          "sha256": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+          "source_artifact_id": 16366490592,
+          "source_artifact_name": "bore2_dc_disc",
+          "source_member": "bore2_dc.gdi",
+          "workflow_run_id": 48469612000,
+          "source_archive_sha256": "001e4c930fb0512ea33a24c11c353edcd339fc7623970024206f0cb896e2dd6a",
+          "package_path": "Dreamcast/bore2_dc.gdi",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 126
+        },
+        {
+          "bytes": 614400,
+          "sha256": "053e1b1ce5dcc8c6ed1fc0285ccb08a9ea79385630b709b5731af8149c06c917",
+          "source_artifact_id": 16366490592,
+          "source_artifact_name": "bore2_dc_disc",
+          "source_member": "track01.bin",
+          "workflow_run_id": 48469612000,
+          "source_archive_sha256": "001e4c930fb0512ea33a24c11c353edcd339fc7623970024206f0cb896e2dd6a",
+          "package_path": "Dreamcast/track01.bin",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 126
+        },
+        {
+          "bytes": 705600,
+          "sha256": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+          "source_artifact_id": 16366490592,
+          "source_artifact_name": "bore2_dc_disc",
+          "source_member": "track02.raw",
+          "workflow_run_id": 48469612000,
+          "source_archive_sha256": "001e4c930fb0512ea33a24c11c353edcd339fc7623970024206f0cb896e2dd6a",
+          "package_path": "Dreamcast/track02.raw",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 126
+        },
+        {
+          "bytes": 27846656,
+          "sha256": "5e7bb414a22332ff9c9b687e02d87d843b3f79ba22f97d4036e780de1d09cf0b",
+          "source_artifact_id": 16366490592,
+          "source_artifact_name": "bore2_dc_disc",
+          "source_member": "track03.bin",
+          "workflow_run_id": 48469612000,
+          "source_archive_sha256": "001e4c930fb0512ea33a24c11c353edcd339fc7623970024206f0cb896e2dd6a",
+          "package_path": "Dreamcast/track03.bin",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 126
+        },
+        {
+          "package_path": "DS/BORE2-DS-793b412.nds",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 126,
+          "bytes": 22550016,
+          "sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+          "source_artifact_id": 16364839545,
+          "source_artifact_name": "bore2_dsi_rom",
+          "source_member": "bore2_dsi_793b412.nds",
+          "workflow_run_id": 48469611985,
+          "source_archive_sha256": "350afe55974b5d1a788ac5f7af2f5e4f666705a697722c3a4e61871b7d1b9c44"
+        }
+      ]
+    }
+  },
+  {
+    "edition": "candidate",
+    "tracks": 127,
+    "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+    "package": {
+      "file": "BORE2-Console-Ports-127-Track-Candidate-2026-12-09-793b412.zip",
+      "bytes": 59449130,
+      "sha256": "91271c7c501e234c33b4e145e92659310a02d0292f8c2cb7edfa92747c64d4b5"
+    },
+    "rom": {
+      "file": "BORE2-DS-127-Track-Candidate-2026-12-09-793b412.nds",
+      "bytes": 22945280,
+      "sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39"
+    },
+    "manifest": {
+      "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "edition": "Separate 127-track candidate",
+      "music_tracks": 127,
+      "release_date": "2026-12-09",
+      "same_game_content": true,
+      "ci_workflows": [
+        {
+          "id": 48469613946,
+          "name": "BORE 2 full-content soundtrack integration candidate",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469613946"
+        },
+        {
+          "id": 48469612093,
+          "name": "ps1-camera-visual-qa",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612093"
+        },
+        {
+          "id": 48469612203,
+          "name": "ps1-save-compat-qa",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612203"
+        },
+        {
+          "id": 48469612048,
+          "name": "ps1-stream-motion-qa",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612048"
+        },
+        {
+          "id": 48469611985,
+          "name": "build-ds",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469611985"
+        },
+        {
+          "id": 48469612000,
+          "name": "build-dreamcast",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612000"
+        },
+        {
+          "id": 48469612044,
+          "name": "build",
+          "head_sha": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/masong0508-lab/bore2/actions/runs/48469612044"
+        }
+      ],
+      "files": [
+        {
+          "bytes": 25497221,
+          "sha256": "e24589f9da4c3b22e7ec6c31f22c53dec46df5ba2222e1eb772d5783e1b1c9e5",
+          "source_artifact_id": 16364519554,
+          "source_artifact_name": "BORE2-PS1-full-content-unverified-candidate",
+          "source_member": "build/BORE2.chd",
+          "workflow_run_id": 48469613946,
+          "source_archive_sha256": "d783d9de779efa828d782f12bb5b40035aabf3b8c2e3a4a220c56184b7706dc2",
+          "package_path": "PS1/BORE2-full.chd",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 127
+        },
+        {
+          "bytes": 83,
+          "sha256": "fce09ae929eb5d9308d5a22a2dfc6bbc3329406663197e176a0663c7b93c9c7a",
+          "source_artifact_id": 16366645443,
+          "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+          "source_member": "ports/dreamcast/obj/bore2_dc.gdi",
+          "workflow_run_id": 48469613946,
+          "source_archive_sha256": "9178ba93325ee746e2d74addef2e6c635cc6142f6ce2f0e9a3312af4a382f076",
+          "package_path": "Dreamcast/bore2_dc.gdi",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 127
+        },
+        {
+          "bytes": 614400,
+          "sha256": "26d29ca892fe4ad8f2fc8b1ad21852f1942edce0dec0e390531903ab4565360f",
+          "source_artifact_id": 16366645443,
+          "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+          "source_member": "ports/dreamcast/obj/track01.bin",
+          "workflow_run_id": 48469613946,
+          "source_archive_sha256": "9178ba93325ee746e2d74addef2e6c635cc6142f6ce2f0e9a3312af4a382f076",
+          "package_path": "Dreamcast/track01.bin",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 127
+        },
+        {
+          "bytes": 705600,
+          "sha256": "bbbf3baab8a5dc22f0ccabe9c9e753a0ec5a58713d6eab66ea37813498a1625a",
+          "source_artifact_id": 16366645443,
+          "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+          "source_member": "ports/dreamcast/obj/track02.raw",
+          "workflow_run_id": 48469613946,
+          "source_archive_sha256": "9178ba93325ee746e2d74addef2e6c635cc6142f6ce2f0e9a3312af4a382f076",
+          "package_path": "Dreamcast/track02.raw",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 127
+        },
+        {
+          "bytes": 28338176,
+          "sha256": "81d8991f9c5438c7dda9838f4c4184701954e5a9b9a8d1ce47f5dd70911b26f3",
+          "source_artifact_id": 16366645443,
+          "source_artifact_name": "BORE2-Dreamcast-full-content-candidate",
+          "source_member": "ports/dreamcast/obj/track03.bin",
+          "workflow_run_id": 48469613946,
+          "source_archive_sha256": "9178ba93325ee746e2d74addef2e6c635cc6142f6ce2f0e9a3312af4a382f076",
+          "package_path": "Dreamcast/track03.bin",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 127
+        },
+        {
+          "package_path": "DS/BORE2-DS-793b412.nds",
+          "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+          "music_tracks": 127,
+          "bytes": 22945280,
+          "sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39",
+          "source_artifact_id": 16366010361,
+          "source_artifact_name": "BORE2-DS-full-content-unverified-candidate",
+          "source_member": "out/bore.nds",
+          "workflow_run_id": 48469613946,
+          "source_archive_sha256": "295a287fccea9551ddaabb9bdb07f62cee2d7fc33713a24ca38624f818a510ff"
+        }
+      ]
+    }
+  }
+]

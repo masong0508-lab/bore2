@@ -2,6 +2,8 @@
 
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).
 
+**DS everyday play and console stability (2026-12-09):** [Readable Furnish and service screens, housemate care, safer actions, and PS1/Dreamcast cancellation](docs/DS_EVERYDAY_FLOW_2026-12-09.md). The [DS play guide](docs/DS_PLAY_GUIDE.md) covers the 96-minute default, independent need decay, menu pause and continuing an existing save. [Release evidence and download hashes](docs/ds-everyday-flow/2026-12-09/release/README.md) identify the tested builds.
+
 **Console clarity (2026-12-09):** [Verified PS1/Dreamcast People layout and controls, one-pass location totals, DS modal camera ownership, and clearer planned-pack pages](docs/CONSOLE_CLARITY_2026-12-09.md). The standard 126-track and separate 127-track console packages pass their scoped checks; all seven source-pinned workflows are green.
 
 **Android 0.43 (2026-12-09):** [Player walks pause behind dialogs, resident queries skip unreachable homes, and both APK variants pass installed gameplay and compatibility verification](docs/ANDROID_AI_2026-12-09_043.md). Export the current life before replacing an APK; the release record explains the new signing certificates and restore steps.
@@ -21,6 +23,8 @@ The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by t
 choose the latest successful run on `main`, and download **BORE2-full** under Artifacts. Unzip it and open `BORE2-full.chd` in
 DuckStation (File > Start File). Turn on *Settings > Console > Enable 8MB RAM* for the bigger world: the game finds the extra RAM
 by itself, and still runs on a normal 2 MB PlayStation.
+
+**Current DS download:** open [the DS build workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build-ds.yml), choose the latest successful run on `main`, and download **bore2_dsi_rom**. Keep your existing `.sav` when replacing the ROM; the [DS guide](docs/DS_PLAY_GUIDE.md) explains controls, time settings and save naming.
 
 For a real PlayStation or PCSX-ReARMed, burn or open `bore2.cue` + `bore2.bin` from `cmake --build build --target iso`.
 The same successful workflow publishes **bore2_disc** for that CUE/BIN set. Check the run's commit against the change you want to play.

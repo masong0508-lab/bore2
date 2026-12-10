@@ -1,0 +1,47 @@
+{
+  "auditor_sha256": "65aea08f59fa3735b3667cbda408921336ccea994736ecb729a85e43be62d80e",
+  "source_commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+  "scope": "Private mutations; original evidence and tracked source were not edited",
+  "tests": [
+    {
+      "mutation": "wrong_symbol_size",
+      "exit_code": 1,
+      "audit_result": {
+        "passed": false,
+        "error": "Manifest symbol inventory/address/size differs from supplied ELF"
+      }
+    },
+    {
+      "mutation": "duplicated_refusal_case",
+      "exit_code": 1,
+      "audit_result": {
+        "passed": false,
+        "error": "Evidence refusal cases failed/missing"
+      }
+    },
+    {
+      "mutation": "string_refusal_pass",
+      "exit_code": 1,
+      "audit_result": {
+        "passed": false,
+        "error": "Evidence refusal cases failed/missing"
+      }
+    },
+    {
+      "mutation": "string_refusal_rejected",
+      "exit_code": 1,
+      "audit_result": {
+        "passed": false,
+        "error": "Evidence refusal cases failed/missing"
+      }
+    },
+    {
+      "mutation": "wrong_result_rom",
+      "exit_code": 1,
+      "audit_result": {
+        "passed": false,
+        "error": "Result identity differs: rom_sha256"
+      }
+    }
+  ]
+}

@@ -51,6 +51,13 @@ export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
 bash test/dc_build_ui_smoke.sh "$PWD/out-full-dc-build-ux"
 ```
 
-The local development environment had no Flycast runner/core or Dreamcast compiler. Its attempted native command stopped with `DC BUILD FAIL: no Flycast emulator` before building or replaying. Native results therefore remain a CI acceptance requirement; the host results above do not claim native or physical-console proof.
+The local development environment had no Flycast runner/core or Dreamcast compiler. Its initial attempted native command stopped before building or replaying. The required native acceptance subsequently passed in CI for published source `793b412f879082cecc29408dbf0e7f7c14a34ac6`, for both the normal 126-track and separate 127-track editions.
+
+| Edition | Workflow run | Native Build evidence artifact |
+| --- | ---: | ---: |
+| Normal 126 tracks | 48469612000 | 16366820051 |
+| Candidate 127 tracks | 48469613946 | 16366675214 |
+
+The archived source, controller input, six complete RAM snapshots and fifteen captures per edition were independently revalidated. Held A plus B and held A plus Start each reached Live while retaining $15,000, world stamp 155, and the full ground/floor/wall hashes and roof settings. These are emulator results. The [console release audit](ds-everyday-flow/2026-12-09/ci-console/console-audit.md) records source, playable-image and bank identities, together with the scope of the instrumented fixture.
 
 For review, retain `build_ux_results.json`, `source-start.json`, `symbols.txt`, all `build_*_ram.bin`, screenshots, logs and routes, plus the retained ELF, GDI, its three track files and selected `content/SONGS.BIN`, `content/songs.inc` and `content/selection.sha256`. The JSON records each file's digest and size. Physical-console performance and broad interrupted-action rewards are outside this change.

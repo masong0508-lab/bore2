@@ -1,0 +1,312 @@
+{
+  "passed": true,
+  "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+  "source_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e",
+  "same_tree_as_local_tested_commit": true,
+  "scope": "Exact-source DS CI artifact collection and read-only independent archive audit; no product mutations or native reruns during this task. Candidate overall Android/console status is outside this DS-only report.",
+  "variants": {
+    "normal": {
+      "job_id": 148890203941,
+      "run_id": 48469611985,
+      "job_conclusion": "success",
+      "successful_steps": 82,
+      "job_steps": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/metadata/ds-job-steps-final.json",
+      "job_steps_sha256": "0995bf8f2f00a0ef3361df5ca13244e8c2126217e62b2eda63586ea3bbe6f022",
+      "job_log": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/metadata/ds-job-final.log",
+      "job_log_sha256": "31257525ff5efe8c8b33a5a31eef191dcb2bf8a0ae65d66dfa487cd383d69e3f",
+      "native_audits": {
+        "catalog": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/normal/catalog.json",
+          "audit_sha256": "822ac6529ad1018240e87bf05f9d4698125794d761f55c2bc699c4bb73a200e7",
+          "checks": 34,
+          "screenshots": 22,
+          "ram_captures": 2
+        },
+        "services": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/normal/services.json",
+          "audit_sha256": "61e4bff0ef94de7e82903f923ee9d48bfd94ecf65b54dc3544d3b1bb1188543a",
+          "checks": 250,
+          "screenshots": 63,
+          "ram_captures": 63
+        },
+        "household": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/normal/household.json",
+          "audit_sha256": "61a5a85be6cc1a10b2bf673fa75e2cb94d14efe2687c684e4ff2deff0cefd83d",
+          "checks": 46,
+          "screenshots": 14,
+          "ram_captures": 11
+        },
+        "play-flow": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/normal/play-flow.json",
+          "audit_sha256": "aeccd356e08d7b4e9cd926d336b5b441d75a10e2943061d6be335ee5e2f4bcda",
+          "checks": 65,
+          "screenshots": 54,
+          "ram_captures": 40
+        },
+        "modal": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/normal/modal.json",
+          "audit_sha256": "82f3b109370a43f673a1df61d37ee185e272f60bc91d720035fa6ce8f88429b0",
+          "checks": 70,
+          "screenshots": 18,
+          "ram_captures": 9
+        }
+      },
+      "native_checks": 465,
+      "screenshots_checked": 171,
+      "ram_captures_checked": 125,
+      "artifacts": [
+        {
+          "id": 16365394033,
+          "name": "bore2_ds_catalog_native",
+          "archive_bytes": 3537123,
+          "archive_sha256": "de1de2b81ef0675067ed7c79358064b48e76136986e687c29ce105c981643cac",
+          "files": 60,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_ds_catalog_native.json",
+          "receipt_sha256": "9ac74ff42e25d61de4abc0c0173f3ec7b2ad957ae2fc97af6299f7ca7333e6f1"
+        },
+        {
+          "id": 16365143229,
+          "name": "bore2_ds_household_native",
+          "archive_bytes": 10718392,
+          "archive_sha256": "00eb8c41d18974d0e94e373d126db74b0945588c5a43cbc170366d5c5bf77edd",
+          "files": 65,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_ds_household_native.json",
+          "receipt_sha256": "6a5ac299982c16ab6f8f3f84a02ca7b8821bdbe345588d3ad62b2a9672dc96bb"
+        },
+        {
+          "id": 16365576381,
+          "name": "bore2_ds_modal_input_native",
+          "archive_bytes": 8930443,
+          "archive_sha256": "53b37a13659247c7f764fde8a9891a11fa6456c41e0999df7e0b78953d1b152f",
+          "files": 58,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_ds_modal_input_native.json",
+          "receipt_sha256": "d4d4ac7a179def2ca724064213b87f132aef84fb0d02a47e6a873376fa60360d"
+        },
+        {
+          "id": 16365212828,
+          "name": "bore2_ds_oldsave_compatibility",
+          "archive_bytes": 7766,
+          "archive_sha256": "9a2e40fe110fbea6b86be6e86285cd693528dd758b55562d2f74697b4c591266",
+          "files": 9,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_ds_oldsave_compatibility.json",
+          "receipt_sha256": "ab2c71936820ca2249cbac129e52f74e6f0040842113aea5854abfdcc22386fa"
+        },
+        {
+          "id": 16365723906,
+          "name": "bore2_ds_play_flow_native",
+          "archive_bytes": 34956100,
+          "archive_sha256": "ea8d67a561a252b716cc5ca7a34f90a15978cea4fb6b52fbefb120bfdf66fdac",
+          "files": 191,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_ds_play_flow_native.json",
+          "receipt_sha256": "4408aa68616efee06fe641d231da2e48ef23ffea436b08599c52434172a7051a"
+        },
+        {
+          "id": 16364662883,
+          "name": "bore2_ds_services_native",
+          "archive_bytes": 50843191,
+          "archive_sha256": "9222e40afe6d8a64539d587d88384f1740877af7bd248980ca8e164b2cea8e0e",
+          "files": 274,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_ds_services_native.json",
+          "receipt_sha256": "e6f2b423c975431ec0c1098f549f50109fe9120243ffb3cb861a5af3d9519c03"
+        },
+        {
+          "id": 16364839545,
+          "name": "bore2_dsi_rom",
+          "archive_bytes": 13139191,
+          "archive_sha256": "350afe55974b5d1a788ac5f7af2f5e4f666705a697722c3a4e61871b7d1b9c44",
+          "files": 1,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_dsi_rom.json",
+          "receipt_sha256": "ad2b828133b428a7ace54eb7c15a1e29b39f8acffe07c496cefc458c8d99bacc"
+        }
+      ]
+    },
+    "candidate": {
+      "job_id": 148891259593,
+      "run_id": 48469613946,
+      "job_conclusion": "success",
+      "successful_steps": 21,
+      "job_steps": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/metadata/ds-job-steps-final.json",
+      "job_steps_sha256": "a88ee8f9316d99c9af00b96f189eae32bfb3dae192369a07d93b6ffc6e2cf0c7",
+      "job_log": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/metadata/ds-job-final.log",
+      "job_log_sha256": "5c3742900e95505f9ddb2257e1b2c4e66e01cc409cb4ead562e281fb6ca472ce",
+      "native_audits": {
+        "catalog": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/candidate/catalog.json",
+          "audit_sha256": "2265fefa9a4d346db0d3237e8a9a0eaaf478a96f16790f60c9c05478205b9c79",
+          "checks": 34,
+          "screenshots": 22,
+          "ram_captures": 2
+        },
+        "services": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/candidate/services.json",
+          "audit_sha256": "6c07df3ceb3f81241f1e91c935d2edccd00fbb28bc922ba8d3f9823b268eed1e",
+          "checks": 250,
+          "screenshots": 63,
+          "ram_captures": 63
+        },
+        "household": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/candidate/household.json",
+          "audit_sha256": "1fd41f09d71b23a1626b79e17ba6946d8c96d4a0b84cb8f95f52f918ccf32703",
+          "checks": 46,
+          "screenshots": 14,
+          "ram_captures": 11
+        },
+        "play-flow": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/candidate/play-flow.json",
+          "audit_sha256": "0dca395bb6dcd1b10e86740f1c9cdc8657429de694b60052828f05776e1e660e",
+          "checks": 65,
+          "screenshots": 54,
+          "ram_captures": 40
+        },
+        "modal": {
+          "audit_file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/candidate/modal.json",
+          "audit_sha256": "13eb58c0c1d56181462946d73708e5b245ad09caafdb51a408ba0eebae911fce",
+          "checks": 70,
+          "screenshots": 18,
+          "ram_captures": 9
+        }
+      },
+      "native_checks": 465,
+      "screenshots_checked": 171,
+      "ram_captures_checked": 125,
+      "artifacts": [
+        {
+          "id": 16366010361,
+          "name": "BORE2-DS-full-content-unverified-candidate",
+          "archive_bytes": 13387094,
+          "archive_sha256": "295a287fccea9551ddaabb9bdb07f62cee2d7fc33713a24ca38624f818a510ff",
+          "files": 2,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/BORE2-DS-full-content-unverified-candidate.json",
+          "receipt_sha256": "1198ba701289fc4d0474981f3a97b47a51a6c2339321cbfaca865c430330267b"
+        },
+        {
+          "id": 16366130092,
+          "name": "bore2_ds_full_bank_catalog_native",
+          "archive_bytes": 3471934,
+          "archive_sha256": "4e6bc370dfc000f4bc3769f7bb44f5876aa1dd196e4e89289f36bf232776c6b8",
+          "files": 60,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/bore2_ds_full_bank_catalog_native.json",
+          "receipt_sha256": "04e971ca8cf3ba8ae392a09f6a26895631079f53f67ad67419f499e5de2dcdfd"
+        },
+        {
+          "id": 16365786182,
+          "name": "bore2_ds_full_bank_household_native",
+          "archive_bytes": 10362501,
+          "archive_sha256": "382b2882e5fb4f98c1574b142b1106ce70677c46fd8369d1c755d6edb147a2eb",
+          "files": 65,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/bore2_ds_full_bank_household_native.json",
+          "receipt_sha256": "86f2a887c6c6c288cee1ac8df29e0e8f19ea3c886de6e754eed030fac70f74a2"
+        },
+        {
+          "id": 16365219416,
+          "name": "bore2_ds_full_bank_modal_input_native",
+          "archive_bytes": 8627880,
+          "archive_sha256": "219d835ff5fc2a61327daefec441021c0b2aac917e7921b13fedad8ff0c697a6",
+          "files": 58,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/bore2_ds_full_bank_modal_input_native.json",
+          "receipt_sha256": "6e2f5cf8679ad4cd3a193fb006ae5846145860dda5d945f8aee6d945eb61fe74"
+        },
+        {
+          "id": 16365960202,
+          "name": "bore2_ds_full_bank_play_flow_native",
+          "archive_bytes": 33784429,
+          "archive_sha256": "99e54fcc86bd9547d36aa32d5da255e87576fa7abf35d73bae3f6007af92d6cb",
+          "files": 191,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/bore2_ds_full_bank_play_flow_native.json",
+          "receipt_sha256": "9e5c3084a34516f7a4013f9cde16159866f2833f333c3dcb3e1b8bc7c28aa355"
+        },
+        {
+          "id": 16365394825,
+          "name": "bore2_ds_full_bank_services_native",
+          "archive_bytes": 52949520,
+          "archive_sha256": "73611b8571d75a4201cd1f25a185dc77c393c9f4faee9bc7baf21bf392a5b2dd",
+          "files": 274,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/bore2_ds_full_bank_services_native.json",
+          "receipt_sha256": "c3fe4515e6599d8c5d95513553fe825b749564121ce77a79a3c242b1a5e2c0c2"
+        },
+        {
+          "id": 16364159731,
+          "name": "full-content-127-bank-candidate",
+          "archive_bytes": 43576609,
+          "archive_sha256": "095f9aac26b6dd2f23e75397b9e20feff2352ca4ad97d1a447df043c214915a2",
+          "files": 11,
+          "receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/full-content-127-bank-candidate.json",
+          "receipt_sha256": "74734f7ac6a37b6dd3d28c52b27a2fece22fc6029be2d34062b2ae677ebd8c81"
+        }
+      ]
+    }
+  },
+  "rom_inputs": {
+    "normal": {
+      "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "source_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e",
+      "rom_path": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/extracted/bore2_dsi_rom/bore2_dsi_793b412.nds",
+      "rom_bytes": 22550016,
+      "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+      "artifact_id": 16364839545,
+      "artifact_name": "bore2_dsi_rom",
+      "run_id": 48469611985,
+      "job_id": 148890203941,
+      "archive_bytes": 13139191,
+      "archive_sha256": "350afe55974b5d1a788ac5f7af2f5e4f666705a697722c3a4e61871b7d1b9c44",
+      "collection_receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/normal/receipts/bore2_dsi_rom.json",
+      "bank_tracks": 126,
+      "bank_path": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/handheld/dsmusic.bin",
+      "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+      "same_bytes_as_local_tested_rom": true,
+      "local_tested_commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+      "local_tested_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e"
+    },
+    "candidate": {
+      "source_commit": "793b412f879082cecc29408dbf0e7f7c14a34ac6",
+      "source_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e",
+      "rom_path": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/extracted/BORE2-DS-full-content-unverified-candidate/out/bore.nds",
+      "rom_bytes": 22945280,
+      "rom_sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39",
+      "artifact_id": 16366010361,
+      "artifact_name": "BORE2-DS-full-content-unverified-candidate",
+      "run_id": 48469613946,
+      "job_id": 148891259593,
+      "archive_bytes": 13387094,
+      "archive_sha256": "295a287fccea9551ddaabb9bdb07f62cee2d7fc33713a24ca38624f818a510ff",
+      "collection_receipt": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/receipts/BORE2-DS-full-content-unverified-candidate.json",
+      "bank_tracks": 127,
+      "bank_path": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ci-artifacts/candidate/extracted/full-content-127-bank-candidate/port-candidate/ds/dsmusic.bin",
+      "bank_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+      "same_bytes_as_local_tested_rom": true,
+      "local_tested_commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+      "local_tested_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e"
+    }
+  },
+  "historical_audit": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/historical-save-audit.json",
+  "elf_comparisons": [
+    "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/normal-elf-comparison.json",
+    "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/candidate-elf-comparison.json"
+  ],
+  "visual_inspection": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/ds-ci-audit/visual-inspection.json",
+  "audit_helpers": [
+    {
+      "file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/audit_ds_evidence.py",
+      "sha256": "65aea08f59fa3735b3667cbda408921336ccea994736ecb729a85e43be62d80e"
+    },
+    {
+      "file": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/audit_modal_evidence.py",
+      "sha256": "5780bd2027d795f68233dd9d6457ed6abaf1d6b0b749bec8deb5ae27e8297237"
+    },
+    {
+      "file": "/workspace/scratch/afa59f52f896/bore2/docs/ds-play-flow/2026-12-09/release/audit_native_artifact.py",
+      "sha256": "97daebd83e57d546665cba0c1d71ff4ec34cbe1c13999f58ff0cc03f726f6780"
+    },
+    {
+      "file": "/workspace/scratch/afa59f52f896/bore2/docs/console-clarity/2026-12-09/source-review/collect_artifact.py",
+      "sha256": "17ebaccdbfbbc60ff3d97de9e0851f98bdb66504847c2b7807f60edb9f6dd9b9"
+    }
+  ],
+  "limits": [
+    "8 KiB emulator EEPROM only; no physical DS/cartridge or 64 KiB flash validation.",
+    "Deterministic disclosed save fixtures exercise service and care cases; pristine new-game routes and ordinary controls are retained separately.",
+    "Native evidence is scoped to the specified replay routes and captured frames; it is not an exhaustive long-session or hardware soak test.",
+    "Historical compatibility artifact archives instrumented logs/saves, not the instrumented or historical ROM executables."
+  ],
+  "tracked_worktree_status": ""
+}

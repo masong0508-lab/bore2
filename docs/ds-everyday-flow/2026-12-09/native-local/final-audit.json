@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "source_commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+  "source_tree": "77bbc162bd3e765c84e886ebc0f47324ec88e23e",
+  "source_files_verified": 316,
+  "all_steps_passed": 19,
+  "tracked_checkout_clean": true,
+  "same_source_before_after": true,
+  "banks": [
+    {
+      "bank": "normal",
+      "tracks": 126,
+      "checks": {
+        "play-flow": 65,
+        "modal-input": 70,
+        "catalog-flow": 34,
+        "services": 250,
+        "household": 46
+      },
+      "build": {
+        "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+        "rom_bytes": 22550016,
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "elf_bytes": 1466064,
+        "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+        "embedded": {
+          "offset": 1244160,
+          "bytes": 21305856
+        }
+      }
+    },
+    {
+      "bank": "candidate",
+      "tracks": 127,
+      "checks": {
+        "play-flow": 65,
+        "modal-input": 70,
+        "catalog-flow": 34,
+        "services": 250,
+        "household": 46
+      },
+      "build": {
+        "rom_sha256": "68f56edfc12d348e5a2f7dedc6fc86f601e0903eda0b18cb2c691067b86f8d39",
+        "rom_bytes": 22945280,
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "elf_bytes": 1466064,
+        "bank_sha256": "9c130429a3edb8e41e4102c614e5f44933a038bde468ce273ed8cf91d49d480b",
+        "embedded": {
+          "offset": 1244160,
+          "bytes": 21701120
+        }
+      }
+    }
+  ],
+  "visual_captures_inspected": 10,
+  "suite_sha256": "f2252b59bf8236963b57e3675278bda663dbf61dda5c89e01d049b698955f6fe",
+  "visual_inspection_sha256": "3f4777d78f0f49397fa5fa8d960a7918ad97b4dcabb3f5cf1d7bc01f80c29670",
+  "scope": "Local emulator/8KiB EEPROM. Release-ROM input for play/UI/care; separate maintained instrumented ROMs for historical saves and island/stairs."
+}

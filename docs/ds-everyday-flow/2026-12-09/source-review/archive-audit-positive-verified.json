@@ -1,0 +1,66 @@
+{
+  "auditor_sha256": "65aea08f59fa3735b3667cbda408921336ccea994736ecb729a85e43be62d80e",
+  "scope": "Read-only corrected-auditor acceptance of frozen normal evidence; no emulator run",
+  "results": [
+    {
+      "kind": "catalog",
+      "exit_code": 0,
+      "report": {
+        "passed": true,
+        "scope": "Read-only audit of relocated catalog/services/household native CI evidence.\n\nChecks exact source/build/bank identities, fixed capture recipes, decoded RAM,\nfixtures, screenshots and save receipts. Does not rerun the emulator or change\nrecorded CI paths. The maintained native gates remain the gameplay acceptance.",
+        "kind": "catalog",
+        "commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+        "evidence": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/local-native/42c34df1f92e/normal/catalog-flow",
+        "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "tracks": 126,
+        "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+        "source_files": 248,
+        "native_checks": 34,
+        "screenshots_checked": 22,
+        "ram_captures_checked": 2,
+        "fixtures_reconstructed": 0
+      }
+    },
+    {
+      "kind": "services",
+      "exit_code": 0,
+      "report": {
+        "passed": true,
+        "scope": "Read-only audit of relocated catalog/services/household native CI evidence.\n\nChecks exact source/build/bank identities, fixed capture recipes, decoded RAM,\nfixtures, screenshots and save receipts. Does not rerun the emulator or change\nrecorded CI paths. The maintained native gates remain the gameplay acceptance.",
+        "kind": "services",
+        "commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+        "evidence": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/local-native/42c34df1f92e/normal/services",
+        "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "tracks": 126,
+        "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+        "source_files": 253,
+        "native_checks": 250,
+        "screenshots_checked": 63,
+        "ram_captures_checked": 63,
+        "fixtures_reconstructed": 7
+      }
+    },
+    {
+      "kind": "household",
+      "exit_code": 0,
+      "report": {
+        "passed": true,
+        "scope": "Read-only audit of relocated catalog/services/household native CI evidence.\n\nChecks exact source/build/bank identities, fixed capture recipes, decoded RAM,\nfixtures, screenshots and save receipts. Does not rerun the emulator or change\nrecorded CI paths. The maintained native gates remain the gameplay acceptance.",
+        "kind": "household",
+        "commit": "42c34df1f92e36e508f61f64900d2e80b0523927",
+        "evidence": "/workspace/scratch/afa59f52f896/bore2/.bore2-generated/ds-next-flow/local-native/42c34df1f92e/normal/household",
+        "rom_sha256": "fdc9cbc0e9669c238c5e6908c87e5ccba3a23964de33ae8aa8218f11ecb7678c",
+        "elf_sha256": "c7581e18ddfced6e93ab369f97b85c143977b24b8d88cf585bdb41878e17d42b",
+        "tracks": 126,
+        "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+        "source_files": 252,
+        "native_checks": 46,
+        "screenshots_checked": 14,
+        "ram_captures_checked": 11,
+        "fixtures_reconstructed": 1
+      }
+    }
+  ]
+}
