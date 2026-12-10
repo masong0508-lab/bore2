@@ -29,7 +29,7 @@ if ! cmake --build "$CURRENT" --target iso_lite -j 4 >"$OUT/build-current.log" 2
     tail -100 "$OUT/build-current.log" >&2; exit 2
 fi
 test -s "$CURRENT/bore2_lite.cue" && test -s "$CURRENT/bore2.elf" || exit 2
-printf '1500 start\n1560 shot\n1600 down\n1640 shot\n1680 b\n1800 shot\n1860 b\n2100 shot\n2800 shot\n' >"$OUT/load.route"
+cp "$ROOT/test/oldsave_load.txt" "$OUT/load.route"
 printf '2500 shot\n' >"$OUT/write.route"
 
 run_native() {
