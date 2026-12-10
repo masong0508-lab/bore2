@@ -146,8 +146,9 @@ jobs:
       - name: Test score playback, audio focus, library IDs and safe renderer failure
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
-          javac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/MusicLibrary.java" "$J/RenderFailure.java" "$J/AudioFocusRecovery.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java ports/android/test/AudioFocusRecoveryTest.java
+          javac -Xlint:all -d /tmp/bore-audio "$J/SequencedMusic.java" "$J/StudioMixer.java" "$J/StudioProfiles.java" ports/android/test/StudioMixerTest.java ports/android/test/StudioRendererTest.java "$J/MusicLibrary.java" "$J/RenderFailure.java" "$J/AudioFocusRecovery.java" ports/android/test/SequencedMusicTest.java ports/android/test/MusicLibraryTest.java ports/android/test/RenderFailureTest.java ports/android/test/AudioFocusRecoveryTest.java
           java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest
+          java -cp /tmp/bore-audio com.bore2.game.StudioMixerTest
           java -cp /tmp/bore-audio com.bore2.game.MusicLibraryTest
           java -cp /tmp/bore-audio com.bore2.game.RenderFailureTest
           java -cp /tmp/bore-audio com.bore2.game.AudioFocusRecoveryTest
@@ -181,6 +182,7 @@ jobs:
           if [ -n "${{ inputs.bank-artifact }}" ]; then BANK=candidate-package/port-candidate/ds/dsmusic.bin; fi
           python3 tools/verify_packaged_music.py android "$BANK" ports/android/app/build/outputs/apk/debug/app-debug.apk
           java -cp /tmp/bore-audio com.bore2.game.SequencedMusicTest "$BANK"
+          java -cp /tmp/bore-audio com.bore2.game.StudioRendererTest "$BANK"
           mkdir android-package
           python3 tools/verify_android_package.py ports/android/app/build/outputs/apk/debug/app-debug.apk --json android-package/native-alignment.json
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -P 16 4 ports/android/app/build/outputs/apk/debug/app-debug.apk

@@ -169,11 +169,12 @@ class LiveLogTest(unittest.TestCase):
 
 
 class MusicLifecycleEvidenceTest(unittest.TestCase):
-    def run_music(self, reports, background_pid=b"2135", count=127):
+    def run_music(self, reports, background_pid=b"2135", count=127, mode_fault=None):
         # Exercise the device script and its real log matcher on a host without
         # Pillow, ADB, or timed sleeps. Only the device-facing inputs are faked.
         visual = SimpleNamespace(adb=None, OUT=None, PACKAGE=PACKAGE, set_rotation=None)
-        life = SimpleNamespace(nodes=None, text_tap=None, scroll_tap=None, enter_game=lambda **kwargs: None)
+        life = SimpleNamespace(nodes=None, text_tap=None, scroll_tap=None, enter_game=lambda **kwargs: None,
+                               press=lambda node: tap(node["text"]), rect=lambda n: (0,0,400,600))
         spec = importlib.util.spec_from_file_location(
             "emulator_music", pathlib.Path(__file__).with_name("emulator_music.py"))
         music = importlib.util.module_from_spec(spec)
@@ -186,6 +187,15 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
         elapsed = 0
         home_presses = 0
         pending = iter(())
+        picker = False
+        scrolled = False
+        choices = ("Studio stereo", "Headphones", "Device spatial", "Classic")
+        outputs = ("stereo", "headphones", "fallback", "classic")
+        labels = ("Studio stereo", "Headphone surround · stereo", "Android spatial · stereo fallback", "Classic stereo")
+
+        def route(mode, position):
+            output = "spatial51" if mode_fault == "wrong route" and mode == 2 else outputs[mode]
+            event(f"mix mode={mode} output={output} channels=2 rate=48000 rendered={position}")
 
         def event(message):
             raw.append(row(2135, "BoreMusic", message))
@@ -197,10 +207,16 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
         def start_log():
             raw.clear()
             event(f"catalog count={count} archive=74")
+            event("loaded track=" + settings["track"] + " name=TEST")
+            route(0 if mode_fault == "not restored" else int(settings.get("mixMode",0)), 0)
             report(settings["track"])
 
         def adb(*args):
-            nonlocal home_presses
+            nonlocal home_presses, scrolled
+            if args[:3] == ("shell", "input", "swipe"):
+                scrolled = True
+            if args == ("exec-out", "screencap", "-p"):
+                return b"picker" if picker else b"player"
             if args == ("shell", "input", "keyevent", "3"):
                 home_presses += 1
             if args == ("shell", "pidof", PACKAGE):
@@ -221,7 +237,22 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
             pending = iter(reports.get("after " + action, ()))
 
         def tap(label):
-            if label == "Music archive":
+            nonlocal picker, scrolled
+            if label == "Sound mode":
+                picker, scrolled = True, False
+            elif label in choices:
+                self.assertTrue(picker)
+                picker = False
+                mode = choices.index(label)
+                settings["mixMode"] = str(mode)
+                position = {2:100000,3:200000,1:300000}[mode]
+                if mode_fault == "restart":
+                    event("loaded track=1 name=TEST")
+                report(1, position, position-1000)
+                route(mode, 0 if mode_fault == "rewind" else position)
+                if mode_fault != "stalled":
+                    report(1, position+80000, position+75000)
+            elif label == "Music archive":
                 settings["track"] = "52"
                 report(52)
             elif label == "Toukebox":
@@ -249,6 +280,14 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
                 publish("Portrait")
 
         slider = {"text": "RESORT", "content-desc": "Music volume", "bounds": "[0,0][400,100]"}
+        def snapshot():
+            mode = int(settings.get("mixMode",0))
+            if picker:
+                return [{"class":"android.widget.ScrollView", "scrollable":"true"}] + [
+                    {"text":name,"checked":str(mode==idx).lower()} for idx,name in enumerate(choices)
+                    if idx < 3 or scrolled]
+            return [slider, {"text":"YOU'RE A WINNER V9"}, {"text":"DUCK & COVER"},
+                    {"text":"Sound mode"}, {"text":labels[mode]}, {"text":"Music archive"}, {"text":"Choose track"}]
         capture = SimpleNamespace(text=lambda: process_log("".join(raw), PACKAGE, 2135))
         clock = SimpleNamespace(monotonic=lambda: elapsed, sleep=sleep)
         with tempfile.TemporaryDirectory() as temp:
@@ -257,10 +296,21 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
                     music, adb=adb, OUT=out, start_music_log=start_log, _music_capture=capture,
                     bind_music_process=lambda pid: None, open_music=lambda: None,
                     prefs={"soundtrack": settings, "world_preview": world}.__getitem__,
-                    set_rotation=rotate, text_tap=tap, nodes=lambda: [slider, {"text": "YOU'RE A WINNER V9"},
-                                                           {"text": "DUCK & COVER"}], time=clock):
+                    set_rotation=rotate, text_tap=tap, nodes=snapshot, time=clock):
                 music.main()
+            self.assertEqual((out/"music-modes.png").read_bytes(), b"picker")
             return json.loads((out/"music-results.json").read_text())
+
+    def test_audio_mode_sequence_and_restore(self):
+        reports = {"after Play": [(178176, 10000, 4000)], "after Rotate": [(267264, 98000, 4000)]}
+        result = self.run_music(reports)
+        self.assertEqual(list(result["modes"]), ["stereo","fallback","classic","headphones"])
+        self.assertEqual(result["restored_mode"], "headphones")
+        for fault, message in (("wrong route","Missing audio route"), ("rewind","Song rewound"),
+                               ("stalled","No non-silent sequencer"), ("restart","restarted the song"),
+                               ("not restored","headphones not applied")):
+            with self.subTest(fault=fault), self.assertRaisesRegex(AssertionError, message):
+                self.run_music(reports, mode_fault=fault)
 
     def test_play_rejects_progress_retained_from_before_pause(self):
         with self.assertRaisesRegex(AssertionError, "No non-silent sequencer output"):

@@ -592,50 +592,12 @@ public final class MainActivity extends Activity {
         in3d=false;showMode();hint.setText("3D scene unavailable — map remains usable");
     }
     private void showMusic(){
-        LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);body.setPadding(dp(16),dp(8),dp(16),dp(8));
-        TextView now=new TextView(this);now.setTextSize(16);body.addView(now);
-        TextView status=new TextView(this);status.setTextSize(13);status.setPadding(0,dp(8),0,dp(8));body.addView(status);
-        LinearLayout transport=new LinearLayout(this);body.addView(transport);
-        Button previous=musicButton(transport,"Previous",()->soundtrack.skip(-1));
-        Button play=musicButton(transport,"Pause",()->soundtrack.setEnabled(!soundtrack.enabled()));
-        Button next=musicButton(transport,"Next",()->soundtrack.skip(1));
-        LinearLayout library=new LinearLayout(this);body.addView(library);
-        Button normal=musicButton(library,"Toukebox",()->soundtrack.setArchive(false));
-        Button archive=musicButton(library,"Music archive",()->soundtrack.setArchive(true));
-        Button browse=musicButton(body,"Choose track",this::chooseMusic);
-        TextView volume=new TextView(this);body.addView(volume);
-        android.widget.SeekBar slider=new android.widget.SeekBar(this);slider.setMax(100);slider.setProgress(soundtrack.volume());slider.setContentDescription("Music volume");body.addView(slider);
-        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(android.widget.SeekBar bar,int value,boolean user){if(user)soundtrack.setVolume(value);}
-            public void onStartTrackingTouch(android.widget.SeekBar bar){}
-            public void onStopTrackingTouch(android.widget.SeekBar bar){}
-        });
-        Runnable refresh=()->{
-            SequencedMusic.Catalog c=soundtrack.catalog();boolean ready=c!=null;
-            now.setText(ready?c.name(soundtrack.track())+"\n"+c.artist(soundtrack.track()):"BORE 2 soundtrack");
-            status.setText(soundtrack.status()+(ready?" · "+MusicLibrary.size(c.count(),soundtrack.archive())+" tracks"+(soundtrack.archive()?" in archive":" in Toukebox"):""));
-            play.setText(soundtrack.enabled()?"Pause":"Play");volume.setText("Music volume: "+soundtrack.volume()+"%");
-            previous.setEnabled(ready);play.setEnabled(ready);next.setEnabled(ready);browse.setEnabled(ready);
-            normal.setEnabled(ready&&soundtrack.archive());archive.setEnabled(ready&&!soundtrack.archive());
-        };
-        ScrollView scroll=new ScrollView(this);scroll.addView(body,new ScrollView.LayoutParams(-1,-2));
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Music").setView(scroll).setPositiveButton("Close",null).create();
-        dialog.setOnDismissListener(d->soundtrack.onChanged(null));soundtrack.onChanged(refresh);refresh.run();dialog.show();
+        MusicPanel.show(this,soundtrack);
     }
     private Button musicButton(LinearLayout row,String label,Runnable action){
         Button button=addButton(row,label,action);
         if(row.getOrientation()==LinearLayout.VERTICAL)button.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(44)));
         button.setOnClickListener(v->action.run());return button;
-    }
-    private void chooseMusic(){
-        SequencedMusic.Catalog c=soundtrack.catalog();if(c==null)return;
-        boolean archive=soundtrack.archive();int count=MusicLibrary.size(c.count(),archive);
-        String[] names=new String[count];
-        for(int i=0;i<count;i++){int id=MusicLibrary.index(c.count(),archive,i);names[i]=c.name(id)+"\n"+c.artist(id);}
-        new AlertDialog.Builder(this).setTitle(archive?"Music archive":"Toukebox")
-            .setSingleChoiceItems(names,MusicLibrary.position(c.count(),archive,soundtrack.track()),(dialog,which)->{
-                soundtrack.select(MusicLibrary.index(c.count(),archive,which));dialog.dismiss();
-            }).setNegativeButton("Back",null).show();
     }
     private void advanceTime(int elapsed){
         elapsed=Math.max(0,elapsed);

@@ -1,4 +1,4 @@
-# BORE 2 Android (0.46)
+# BORE 2 Android (0.47)
 
 ## Start a life in San Boreas
 
@@ -18,6 +18,21 @@ To find your first home, tap the gold suggestion or **Home**. Pick a listing to 
 
 Inside a building, the controls switch to that room’s stations, stairs and available actions. Use **Menu** for the journal, saving, music, settings or help. **Save and title** keeps your progress.
 
+
+## Music and headphone playback
+
+Open **Game → Music** or use the indoor menu. **Choose track** lets you search by title or artist within the current set. Select **Sound mode** during a song to compare mixes. Your selection is saved on this device.
+
+| Sound mode | When to use it |
+| --- | --- |
+| Device spatial | Leave the phone’s spatial audio enabled. On Android 13 or later, the player checks the current route and offers six channels to the system when supported. The output line shows 5.1 or stereo fallback. |
+| Headphones | Switch off other surround effects to hear the built-in stereo headphone mix with short room reflections, crossfeed and a centered low end. |
+| Studio stereo | Use this for ordinary speakers or headphones with no added room sound. |
+| Classic | Play the original score with the legacy interpolation and level balance. |
+
+The first run picks Device spatial if the route advertises support, otherwise Studio stereo. The 5.1 signal is an upmix of the score. The phone handles virtualization. The game does not encode Atmos or change phone settings.
+
+The new modes use a 48 kHz band-limited renderer and per-song gain, tone and width settings with linked peak control. Thirty arrangements have corresponding studio references. Other scores use their measured balance and a common tonal curve. The compact score bank still supplies the notes and samples. No network or separate album is needed.
 
 ## Pet Center
 

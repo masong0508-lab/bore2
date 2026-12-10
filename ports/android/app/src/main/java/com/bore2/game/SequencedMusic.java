@@ -134,6 +134,13 @@ public final class SequencedMusic {
         return new Player(song, sampleRate);
     }
 
+    /** Keep the score and clock with band-limited sample playback and studio instrument levels. */
+    public static Player newStudioPlayer(Song song, int sampleRate) {
+        Player player = newPlayer(song, sampleRate);
+        player.setStudio(true);
+        return player;
+    }
+
     public static final class Catalog {
         private final byte[] directory;
         private final Entry[] entries;
@@ -162,6 +169,31 @@ public final class SequencedMusic {
         public long loopTick() { return entry.loopTick; }
     }
 
+    // Instrument slots match the native score_mix_trim() tables. Applying them
+    // to studio voices only keeps Classic and live mode changes independent.
+    private static final int[][] BALANCE = {
+        {131, 133, 126, 130, 127, 120, 137, 132, 125, 124, 129, 132, 128, 130, 122}, // 3
+        {128, 143, 126, 135, 143, 126, 123, 133, 135, 116, 134, 129, 131, 132, 139, 130, 124}, // 19
+        {131, 140, 141, 126, 134, 115, 129, 126, 137, 141, 129, 138, 139, 137, 122}, // 31
+        {130, 136, 132, 134, 129, 128, 124, 131, 124, 128, 124, 122, 122, 128, 129, 127, 128, 128, 128, 138, 134, 125, 123, 135, 115, 134, 126, 124, 136}, // 32
+        {130, 131, 134, 129, 123, 125, 124, 125, 121, 122, 125, 124, 131, 134, 133, 132, 135, 135, 136, 132}, // 35
+        {128, 128, 125, 128, 128, 124, 125, 128, 136, 132, 129, 128, 128, 134, 125}, // 47
+        {128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 128, 135, 135}, // 127
+    };
+
+    private static int[] instrumentBalance(Song song) {
+        switch (song.entry.paged ? 127 : song.index) {
+            case 3: return BALANCE[0];
+            case 19: return BALANCE[1];
+            case 31: return BALANCE[2];
+            case 32: return BALANCE[3];
+            case 35: return BALANCE[4];
+            case 47: return BALANCE[5];
+            case 127: return BALANCE[6];
+            default: return null;
+        }
+    }
+
     /** Always loops its validated sequence; discard it to stop or change songs. */
     public static final class Player {
         private final Song song;
@@ -170,27 +202,55 @@ public final class SequencedMusic {
         private final short[][] voices = new short[10][];
         private final int[] positions = new int[10], fractions = new int[10];
         private final int[] wholeSteps = new int[10], fractionalSteps = new int[10];
+        private final int[] balance;
+        private final float[] trims = new float[10];
         private final int[] leftGains = new int[10], rightGains = new int[10];
         private int sequencePosition, leadPage;
         private final short[][] leadPcm;
+        private Studio studio;
+        private boolean useStudio;
         private long tick, tickRemainder, nextTick, framesRendered, loopsCompleted;
 
         private Player(Song song, int sampleRate) {
             this.song = song; this.sampleRate = sampleRate;
+            balance = instrumentBalance(song);
             leadPcm = song.lead == null ? null : new short[2][(LEAD_BYTES - 4) * 2];
             tickDenominator = sampleRate * TIMER_DENOMINATOR;
             nextTick = delta();
         }
 
+        /** Audio thread only, between blocks. Reuse the voices at their exact current phase. */
+        public void setStudio(boolean enabled) {
+            if (enabled == useStudio) return;
+            if (enabled) {
+                if (studio == null) studio = new Studio(sampleRate);
+                studio.active = 0;
+                Arrays.fill(studio.left, 0);
+                Arrays.fill(studio.right, 0);
+                for (int i = 0; i < voices.length; i++) if (voices[i] != null)
+                    studio.change(i, wholeSteps[i] * sampleRate + fractionalSteps[i]);
+            }
+            useStudio = enabled;
+        }
+
         /**
-         * Fills dst[0..frames*2) with signed interleaved stereo. Notes are linearly
-         * interpolated at their stored Hz, independently of callback/video timing.
+         * Fills dst[0..frames*2) with signed interleaved stereo. Classic uses linear
+         * interpolation. Studio uses a windowed sinc and short voice transitions.
          * Fixed 1/4 mix headroom precedes the linear master 0..100 and saturation.
          * Muting still advances all voices and the exact rational sequence clock.
          */
         public void render(short[] destination, int frames, int volume) {
             if (destination == null || frames < 0 || frames > destination.length / 2
                     || volume < 0 || volume > 100) throw new IllegalArgumentException("Invalid PCM buffer, frames or volume");
+            if (useStudio) {
+                float scale = volume / (127f * 127f * 4f * 100f);
+                for (int frame = 0; frame < frames; frame++) {
+                    while (nextTick <= tick) event();
+                    studio.mix(this, destination, frame * 2, scale);
+                    advanceClock();
+                }
+                return;
+            }
             for (int frame = 0, output = 0; frame < frames; frame++) {
                 while (nextTick <= tick) event();
                 long left = 0, right = 0;
@@ -205,17 +265,25 @@ public final class SequencedMusic {
                         left += (long) value * leftGains[voice];
                         right += (long) value * rightGains[voice];
                     }
-                    int fraction = fractions[voice] + fractionalSteps[voice];
-                    if (fraction >= sampleRate) { fraction -= sampleRate; position++; }
-                    fractions[voice] = fraction;
-                    positions[voice] = position + wholeSteps[voice];
+                    advanceVoice(voice, position);
                 }
                 destination[output++] = saturate(left * volume / (127L * 127L * 4L * 100L));
                 destination[output++] = saturate(right * volume / (127L * 127L * 4L * 100L));
-                framesRendered++;
-                tickRemainder += TIMER_NUMERATOR;
-                if (tickRemainder >= tickDenominator) { tickRemainder -= tickDenominator; tick++; }
+                advanceClock();
             }
+        }
+
+        private void advanceVoice(int voice, int position) {
+            int fraction = fractions[voice] + fractionalSteps[voice];
+            if (fraction >= sampleRate) { fraction -= sampleRate; position++; }
+            fractions[voice] = fraction;
+            positions[voice] = position + wholeSteps[voice];
+        }
+
+        private void advanceClock() {
+            framesRendered++;
+            tickRemainder += TIMER_NUMERATOR;
+            if (tickRemainder >= tickDenominator) { tickRemainder -= tickDenominator; tick++; }
         }
 
         public long framesRendered() { return framesRendered; }
@@ -229,6 +297,7 @@ public final class SequencedMusic {
             } else if (event == 0xfe) {
                 // The marker is retained for byte-exact loop offsets.
             } else if ((event & 0x80) != 0) {
+                if (useStudio && voices[event & 15] != null) studio.change(event & 15, 0);
                 voices[event & 15] = null;
             } else {
                 int voice = event & 15, instrument = sequence[sequencePosition++] & 255;
@@ -245,7 +314,10 @@ public final class SequencedMusic {
                 }
                 positions[voice] = fractions[voice] = 0;
                 wholeSteps[voice] = hz / sampleRate; fractionalSteps[voice] = hz % sampleRate;
+                trims[voice] = balance != null && instrument < balance.length
+                        ? balance[instrument] * (1f / 128f) : 1f;
                 leftGains[voice] = volume * (127 - pan); rightGains[voice] = volume * pan;
+                if (useStudio) studio.change(voice, hz);
             }
             nextTick += delta();
         }
@@ -254,6 +326,120 @@ public final class SequencedMusic {
             long value = 0; int part;
             while ((part = song.sequence[sequencePosition++] & 255) == 255) value += 254;
             return value + part;
+        }
+    }
+
+    /** Shared Q14 polyphase filters. Only the coefficient index is quantized.
+     * Playback positions retain their exact rational phase. */
+    private static final class Kernel {
+        static final int PHASES = 256, UNITY = 1 << 14, FULL = 16;
+        private static final Kernel[] filters = new Kernel[FULL + 1];
+        final int radius, taps;
+        final short[] weights;
+
+        // Construct only the possible rate bands, and only before playback.
+        // At 48 kHz this needs six tables (16 to 24 taps), shared across songs.
+        static synchronized Kernel[] prepare(int outputRate) {
+            for (int i = band(outputRate, 65000); i <= FULL; i++)
+                if (filters[i] == null) filters[i] = new Kernel(i);
+            return filters;
+        }
+        static int band(int rate, int hz) {
+            return hz <= rate ? FULL : Math.max(2, rate * FULL / hz);
+        }
+        Kernel(int band) {
+            radius = (8 * FULL + band - 1) / band;
+            taps = radius * 2;
+            double cutoff = band == FULL ? 1 : .90 * band / FULL;
+            weights = new short[(PHASES + 1) * taps];
+            double[] row = new double[taps];
+            for (int phase = 0; phase <= PHASES; phase++) {
+                double total = 0;
+                for (int j = 0; j < taps; j++) {
+                    double x = Math.PI * (j + 1 - radius - phase / (double) PHASES);
+                    double window = .42 + .5 * Math.cos(x / radius) + .08 * Math.cos(2 * x / radius);
+                    row[j] = window * (x == 0 ? cutoff : Math.sin(cutoff * x) / x);
+                    total += row[j];
+                }
+                // Force exactly unity DC gain at every fractional position.
+                int start = phase * taps, remainder = UNITY;
+                for (int j = 0; j < taps; j++) {
+                    weights[start + j] = (short) Math.round(row[j] * UNITY / total);
+                    remainder -= weights[start + j];
+                }
+                int center = start + radius - (phase < PHASES / 2 ? 1 : 0);
+                weights[center] = (short) (weights[center] + remainder);
+                int bound = 0;
+                for (int j = 0; j < taps; j++) bound += Math.abs((int) weights[start + j]);
+                if (bound >= 65536) throw new AssertionError("FIR accumulator overflow");
+            }
+        }
+        float sample(short[] pcm, int position, int phase) {
+            int first = position + 1 - radius, offset = phase * taps, sum = 0;
+            if (first >= 0 && first + taps <= pcm.length) {
+                for (int n = 0; n < taps; n++) sum += pcm[first + n] * weights[offset + n];
+            } else {
+                // Repeat the boundary sample. Never read into an adjacent note or lead page.
+                for (int n = 0; n < taps; n++)
+                    sum += pcm[Math.max(0, Math.min(first + n, pcm.length - 1))] * weights[offset + n];
+            }
+            return sum * (1f / UNITY);
+        }
+    }
+
+    private static final class Studio {
+        final int rate;
+        final Kernel[] filters, voice = new Kernel[10];
+        final float[] ramp;
+        final int[] age = new int[10];
+        final float[] left = new float[10], right = new float[10];
+        final float[] fromLeft = new float[10], fromRight = new float[10];
+        int active;
+
+        Studio(int rate) {
+            this.rate = rate;
+            filters = Kernel.prepare(rate);
+            // Half a millisecond. Start on the scheduled frame and retain the
+            // outgoing stereo value even when a lead buffer is reused.
+            ramp = new float[(rate + 1000) / 2000];
+            for (int j = 0; j < ramp.length; j++)
+                ramp[j] = (float) (.5 - .5 * Math.cos(Math.PI * (j + 1) / ramp.length));
+        }
+        void change(int i, int hz) {
+            if (hz > 0) voice[i] = filters[Kernel.band(rate, hz)];
+            fromLeft[i] = left[i]; fromRight[i] = right[i];
+            age[i] = 0;
+            active |= 1 << i;
+        }
+        void mix(Player player, short[] dst, int at, float scale) {
+            float l = 0, r = 0;
+            for (int mask = active; mask != 0; mask &= mask - 1) {
+                int i = Integer.numberOfTrailingZeros(mask);
+                short[] pcm = player.voices[i];
+                int pos = player.positions[i];
+                float a = 0, b = 0;
+                if (pcm != null) {
+                    if (pos < pcm.length) {
+                        int phase = (player.fractions[i] * Kernel.PHASES + rate / 2) / rate;
+                        float x = voice[i].sample(pcm, pos, phase) * player.trims[i];
+                        a = x * player.leftGains[i]; b = x * player.rightGains[i];
+                        player.advanceVoice(i, pos);
+                    } else {
+                        player.voices[i] = null;
+                        change(i, 0);
+                    }
+                }
+                if (age[i] < ramp.length) {
+                    float t = ramp[age[i]++];
+                    a = fromLeft[i] + (a - fromLeft[i]) * t;
+                    b = fromRight[i] + (b - fromRight[i]) * t;
+                    if (age[i] == ramp.length && player.voices[i] == null) active &= ~(1 << i);
+                }
+                left[i] = a; right[i] = b;
+                l += a; r += b;
+            }
+            dst[at] = saturate(Math.round(l * scale));
+            dst[at + 1] = saturate(Math.round(r * scale));
         }
     }
 

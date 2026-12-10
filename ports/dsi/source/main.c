@@ -1082,12 +1082,15 @@ static void mus_stop(void) {
 static u32 mus_ld_off, mus_ld_len;   // the song being read off the cartridge, a slice a pass (D77)
 static void mus_psg_off(void) { for (int i = 0; i < 4; i++) vset(i, 0, 0); }
 #include "ds_music_pages.h"
+#include "ds_score_mix.h"
+static unsigned mus_mix_cursor;
 static int mus_start(int n) {   // D77: silence everything, then read the song a slice at a time (mus_tick): the whole read (up to 300 KB, a good half second on a cartridge) used to freeze the loop, and the click's square-wave voice rang on for all of it
     mus_stop(); mus_ld = -1; if (mus_ok != 1 || n < 0 || n >= mus_n) return 0;
     const u8 *e = mus_e(n); u32 pos = rd32(e), len = rd32(e + 4), seq = rd32(e+24), tbl = rd32(e+8), smp = rd32(e+12), sz = rd32(e+16);
     unsigned ni=(unsigned)e[28]|(unsigned)e[29]<<8;
     if (len > MUS_BUFSZ || !len || (pos & 511) || pos > mus_size || ((len+511)&~511u) > mus_size-pos || !seq || seq > tbl || tbl > smp || smp > len || sz > len-smp || rd32(e+20) >= seq || !ni || ni>32 || ni*8u>smp-tbl || !mus_pages_start(e)) {mus_ok=0;return 0;}
     mus_psg_off(); mus_ld = n; mus_ld_off = 0; mus_ld_len = (len + 511) & ~511u; if (mus_ld_len > MUS_BUFSZ) mus_ld_len = MUS_BUFSZ;
+    mus_mix_cursor = 0;
     mus_laps = 0; mus_cur = n; return 1;
 }
 static void mus_tick(void) {   // once a frame: load the next slice of a song being read; then the volume as it is now, and has the song played through (Auto: on to the next)?
@@ -1101,6 +1104,11 @@ static void mus_tick(void) {   // once a frame: load the next slice of a song be
     if (mus_ld >= 0) {
         const u8 *e = mus_e(mus_ld); u32 n = mus_ld_len - mus_ld_off; if (n > 16 * 512) n = 16 * 512;
         cart_read(mus_base + rd32(e) + mus_ld_off, mus_buf + mus_ld_off, n); mus_ld_off += n;
+        unsigned bytes = rd32(e + 24);
+        if (mus_mix_cursor < bytes &&
+            !ds_mix_slice(mus_buf, &mus_mix_cursor, mus_ld_off, bytes, e[28], mus_ld, mus_n)) {
+            mus_ok = 0; mus_cur = mus_ld = -1; return;
+        }
         if (mus_ld_off >= mus_ld_len) {
             DC_FlushRange(mus_buf, mus_ld_len);
             mus_ctl.seq = (u32)mus_buf; mus_ctl.tbl = (u32)mus_buf + rd32(e + 8); mus_ctl.smp = (u32)mus_buf + rd32(e + 12); mus_ctl.loop_off = rd32(e + 20);

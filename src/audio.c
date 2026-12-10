@@ -1,12 +1,13 @@
 // audio.c - the voices and the jukebox, both on the SPU (the PS1 sound chip).
 // The jukebox plays SEQUENCES: every song is its note events plus small instrument samples (tools/build_music.py runs the GBA game's
-// own XM converter, so the notes, volumes and pans are the GBA version's). One song's samples sit in sound memory; a 480 Hz timer
+// own XM converter, with the runtime mix applied to its original levels and pans). One song's samples sit in sound memory; a 480 Hz timer
 // interrupt walks the rows and keys the notes on, so the chip does all the playing and the timing never depends on the frame rate.
 #include "audio.h"
 #include <psxspu.h>
 #include <psxcd.h>
 #include <hwregs_c.h>
 #include "songs.inc"
+#include "score_mix.h"
 #include "scene_music.h"
 #include "living_calendar.h"
 #include "audio_slice.h"
@@ -93,7 +94,9 @@ typedef struct {
 typedef struct {
     volatile int on;
     const SeqHeader *sq;
-    const u8 *order, *bus, *ev, *body;
+    const u8 *order, *ev, *body;
+    u16 bus[14];                              // seven pan positions per side, including gain above byte range
+    u8 trim[32];                              // Q7 gain per instrument
     const u16 *rows, *vt, *pitch;
     const u32 *patoff, *smpoff;
     int ord, row, loop_ord, end_ord, base;     // where it is; the order it loops to and the one it ends on (an excerpt); its samples in sound memory
@@ -162,6 +165,7 @@ static void deck_row(int di) {
             }
         }
         int ch = voice_for(di, tch);
+        vol = (vol * d->trim[in] + 64) >> 7;
         int vl = (vol * d->bus[bus] * music_vol) >> 9, vr = (vol * d->bus[7 + bus] * music_vol) >> 9;
         if (bvs != 256) { vl = vl * bvs >> 8; vr = vr * bvs >> 8; }   // the GBA's level: vol x bus / 2
         if (vl > 0x3fff) vl = 0x3fff; if (vr > 0x3fff) vr = 0x3fff;
@@ -255,13 +259,23 @@ static void reverb_set(int fx) {
     SPU_CTRL |= 0x80;
 }
 
-static int deck_setup(Deck *d, const u8 *b, int base, int dj) {   // a song's sequence block (BSQ2: packed by tools/pack_songs.py) ready on a deck
+static int deck_setup(Deck *d, const u8 *b, int base, int dj, int song) {   // a song's sequence block (BSQ2: packed by tools/pack_songs.py) ready on a deck
     const SeqHeader *sq = (const SeqHeader *)b;
     if (sq->magic != 0x32515342) return 0;
     d->on = 0; d->pending = 0; d->sq = sq; d->dec.ring = SEQ_RING(d == &dk[1]);
     d->order = b + sq->o_order; d->rows = (const u16 *)(b + sq->o_rows); d->patoff = (const u32 *)(b + sq->o_patoff);
     d->vt = (const u16 *)(b + sq->o_vt); d->pitch = (const u16 *)(b + sq->o_pitch); d->smpoff = (const u32 *)(b + sq->o_smpoff);
-    d->bus = b + sq->o_bus; d->ev = b + sq->o_ev;
+    d->ev = b + sq->o_ev;
+    // Prepare each deck independently, outside the timer interrupt. Keep
+    // the bank immutable and leave live volume, band and DJ fades downstream.
+    const u8 *pan = b + sq->o_bus;
+    for (int bus = 0; bus < 7; ++bus) {
+        int l = pan[bus], r = pan[7 + bus];
+        score_mix_bus(song, NSONGS, bus, &l, &r);
+        d->bus[bus] = (u16)l;
+        d->bus[7 + bus] = (u16)r;
+    }
+    for (int in = 0; in < 32; ++in) d->trim[in] = (u8)score_mix_trim(song, NSONGS, in);
     { const u32 *x = (const u32 *)(b + sq->pad); d->body = b + x[1]; d->body_len = x[2];   // the intro's and the loop's packed notes
       if (sq->loop && !dj) seqdec_start(&d->dec, d->ev, x[0]); else seqdec_start(&d->dec, d->body, d->body_len); }
     d->ord = dj ? (int)sq->loop : 0; d->row = 0; d->laps = 0; d->bars = 0; d->act = 0;
@@ -412,7 +426,7 @@ static void area_load_step(void) {
     unsigned off,n;int phase=audio_slice_next(&area_load,&off,&n);
     if(phase==AU_SLICE_DONE) {
         area_load_song=-1;
-        if(!deck_setup(&dk[0],(const u8 *)seqbuf,song_base,0)) {cur_song=-1;return;}
+        if(!deck_setup(&dk[0],(const u8 *)seqbuf,song_base,0,i)) {cur_song=-1;return;}
         reverb_set(songs[i].fx);play_frames=0;dk[0].gain=256;dk[0].on=1;return;
     }
     // One bounded synchronous transfer, never leave the drive busy across
@@ -452,7 +466,7 @@ void audio_jukebox_play(int i) {
     }
     // the sequence
     if ((int)sidx[i].seq_sectors * 2048 > 36864 || !cd_read(sidx[i].sector, (int)sidx[i].seq_sectors, seqbuf)) return;
-    if (!deck_setup(&dk[0], (const u8 *)seqbuf, song_base, 0)) return;
+    if (!deck_setup(&dk[0], (const u8 *)seqbuf, song_base, 0, i)) return;
     play_frames = 0; cur_song = i;
     reverb_set(songs[i].fx);
     dk[0].gain = 256; dk[0].on = 1;
@@ -519,7 +533,7 @@ static void dj_pump(void) {
         else { spu_write(ld.addr, DJ_STAGE, ld.n * 2048); ld.addr += ld.n * 2048; ld.sec += ld.n; ld.left -= ld.n; }
         if (ld.left <= 0) {
             int base = d ? song_base + DJ_SLOT : song_base;
-            if (!deck_setup(&dk[d], buf, base, 1)) { ld.busy = 0; dj_st[d] = 0; return; }
+            if (!deck_setup(&dk[d], buf, base, 1, i)) { ld.busy = 0; dj_st[d] = 0; return; }
             if (dk[d].loop_ord + ld.bars < dk[d].end_ord) dk[d].end_ord = dk[d].loop_ord + ld.bars;
             dk[d].gain = 0; ld.busy = 0; dj_st[d] = 2; return;
         }

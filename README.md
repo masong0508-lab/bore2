@@ -1,10 +1,12 @@
 # BORE 2 (PlayStation)
 
-**San Boreas, dogs and music · December 10, 2026**
+**San Boreas · In-game soundtrack update · December 10, 2026**
+
+The jukebox and in-game score now use song-specific gain and stereo placement on PlayStation, Dreamcast, DS/DSi and Android. The six featured arrangements and Winner V9 also use individual instrument levels. The changes apply automatically. On Android use **Game → Music → Sound mode** to compare Studio stereo, Headphones, Device spatial and Classic. [How the mixes work](docs/GAME_SOUNDTRACK_047.md)
 
 - On DS and DSi, [create a dog with your family or visit the Adoption Center](docs/DS_PLAY_GUIDE.md#bring-a-dog-home). The adoption screen shows the remaining balance before you pay.
 - On the full PlayStation and Dreamcast discs, open **Pause → Pet Center**. You can also opt in on the **Your Family** card in Create a Bore with Square on PlayStation or X on Dreamcast. At move-in you can meet six dogs, adopt one for $150 or create one for free. An existing pet keeps its place in the family.
-- On [Android 0.46](ports/android/README.md), tap **Create a Bore** to make a resident and a family dog. In a saved life use **People → Pet Center**. Tap the gold suggestion on **Live** to find a home and preview your trip. See [the Android release notes](docs/ANDROID_SAN_BOREAS_046.md) before changing installations.
+- On [Android 0.47](ports/android/README.md), tap **Create a Bore** to make a resident and a family dog. In a saved life use **People → Pet Center**. Tap the gold suggestion on **Live** to find a home and preview your trip. See [the Android release notes](docs/ANDROID_SAN_BOREAS_046.md) before changing installations.
 - **You’re a Winner V9** by Dippinn Corporations joins the original song on all four platforms. It closes the 127-track standard soundtrack and the 128-track candidate. The candidate keeps **Duck & Cover** in its previous slot.
 
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).

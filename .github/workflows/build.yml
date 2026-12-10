@@ -18,6 +18,17 @@ jobs:
         run: bash test/console_cancel_test.sh
       - name: Verify console action completion, interruptions, desk access and outings
         run: bash test/console_action_test.sh
+      - name: Exercise native music levels, pans, loops and DJ fades on both console paths
+        run: |
+          for port in ps1 dreamcast; do
+            flags=()
+            if [[ "$port" == dreamcast ]]; then
+              flags=(-DBORE_DC -include ports/dreamcast/dc_shared_pre.h -include ports/dreamcast/dc_audio_pre.h)
+            fi
+            cc -std=gnu99 -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections \
+              -Iports/dreamcast/psx -Isrc -Iassets "${flags[@]}" test/native_audio_mix_test.c -o /tmp/native_mix
+            /tmp/native_mix assets/SONGS.BIN
+          done
       - name: Verify pet adoption, family creation, existing pets and fee confirmation
         run: bash test/console_pet_test.sh
       - name: Verify People directory navigation and real-font bounds on both consoles
@@ -111,6 +122,9 @@ jobs:
           python3 tools/neighborhood_music.py both assets /tmp/bore-content
           python3 tools/preserve_soundtrack.py baseline /tmp/bore-content
           python3 test/test_soundtrack_preservation.py
+          cc -std=gnu99 -O2 -ffunction-sections -fdata-sections -Wl,--gc-sections \
+            -Iports/dreamcast/psx -Isrc -I/tmp/bore-content test/native_audio_mix_test.c -o /tmp/native_mix
+          /tmp/native_mix /tmp/bore-content/SONGS.BIN
       - uses: actions/upload-artifact@v4
         with:
           name: neighborhood-content-manifest
