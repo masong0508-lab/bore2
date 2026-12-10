@@ -182,7 +182,7 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
             spec.loader.exec_module(music)
 
         raw = []
-        settings = {"track": "1", "enabled": "true", "volume": "33"}
+        settings = {"enabled": "true", "volume": "33"}
         world = {"seed": "2222"}
         elapsed = 0
         home_presses = 0
@@ -207,9 +207,10 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
         def start_log():
             raw.clear()
             event(f"catalog count={count} archive=74")
-            event("loaded track=" + settings["track"] + " name=TEST")
+            track = settings.get("track", "1")
+            event("loaded track=" + track + " name=TEST")
             route(0 if mode_fault == "not restored" else int(settings.get("mixMode",0)), 0)
-            report(settings["track"])
+            report(track)
 
         def adb(*args):
             nonlocal home_presses, scrolled

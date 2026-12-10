@@ -62,9 +62,16 @@ class QueueTapPlanTest(unittest.TestCase):
 
     def test_action_cannot_fit_or_calibration_is_inconsistent(self):
         with self.assertRaisesRegex(AssertionError, "no time"):
-            queue_tap_plan([172, 173, 174, 175], 4, 119, observed_ms=600)
+            queue_tap_plan([172, 173, 174, 175], 4, 119, observed_ms=685)
         with self.assertRaisesRegex(AssertionError, "calibration"):
             queue_tap_plan([172, 173, 174, 175], 250, 119, observed_ms=260)
+
+    def test_late_observation_can_still_hit_the_visible_waypoint(self):
+        # Full-bank run 48639829959 observed calibration 21 ms after the
+        # midpoint send time, with 99 ms left before the waypoint changed.
+        plan = queue_tap_plan([172, 173, 174, 175], 4, 147, observed_ms=558)
+        self.assertEqual(plan["tapped_cell"], 174)
+        self.assertEqual(plan["planned_send_ms"], 558)
 
 
 if __name__ == "__main__":

@@ -159,8 +159,9 @@ def queue_tap_plan(path, sent_ms, queued_elapsed_ms, observed_ms):
     # Allow one 80 ms drawing callback for the new waypoint to have been painted.
     center = (len(path) - 2) * 320
     window = [center - 160 + 80, center + 160]
-    send = sum(window) // 2 - offset
-    assert observed_ms <= send, ("no time to aim second tap on this transit", observed_ms, send, window, offset)
+    # A late observation can still hit the same waypoint before it changes.
+    send = max(observed_ms, sum(window) // 2 - offset)
+    assert send + offset < window[1], ("no time to aim second tap on this transit", observed_ms, send, window, offset)
     return {"tapped_cell": path[-2], "input_offset_ms": offset, "expected_painted_window_ms": window,
             "planned_send_ms": send}
 

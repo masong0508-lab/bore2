@@ -107,7 +107,8 @@ def check_modes(first):
         option = panel_item(name)
         before = music_log()
         press(option)
-        assert wait_preference('mixMode',mode)['track'] == '1'
+        # A fresh install plays track 1 before writing a track preference.
+        assert wait_preference('mixMode',mode).get('track', '1') == '1'
         panel_item(status)
         # A progress line between the tap and the worker's mode change is
         # insufficient. Require new non-silent frames after the mode report.
