@@ -6,7 +6,9 @@ a complete RAM snapshot. Check music commands against the actual selected
 bank and ARM7 acknowledgement in addition to the visible selection.
 """
 import argparse
+from functools import lru_cache
 import gzip
+import tempfile
 import hashlib
 import os
 from pathlib import Path
@@ -72,6 +74,61 @@ def read_symbols(elf, out):
     return symbols
 
 
+@lru_cache(maxsize=1)
+def mix_settings():
+    """Read the calibration data without invoking the ARM9 loader or mixer."""
+    source = r"""
+#include <stdio.h>
+#include "score_mix.h"
+int main(void) {
+    for (int id=0; id<128; ++id) {
+        printf("%u %u", (unsigned)score_mix_rows[id].ds, (unsigned)score_mix_rows[id].width);
+        for (int inst=0; inst<32; ++inst) printf(" %d",score_mix_trim(id,128,inst));
+        puts("");
+    }
+    return 0;
+}
+"""
+    with tempfile.TemporaryDirectory() as work:
+        exe = Path(work) / "score-settings"
+        subprocess.run(["cc", "-std=c99", "-I", str(ROOT / "src"), "-x", "c", "-", "-o", str(exe)],
+                       input=source, text=True, check=True)
+        return [list(map(int, line.split())) for line in
+                subprocess.check_output([str(exe)], text=True).splitlines()]
+
+
+def expected_mix(block, size, track, count):
+    """Walk a complete score independently of the game's sliced cartridge reads.
+
+    Only the two note fields change. Compare the entire block, including all
+    samples, deltas, note numbers, event flags, loops and padding, against RAM.
+    """
+    volume, width, *trim = mix_settings()[127 if track == count - 1 else track]
+    at = 0
+    while at < size:
+        while at < size and block[at] == 255:
+            at += 1
+        if at + 2 > size:
+            break
+        event = block[at + 1]
+        at += 2
+        if event == 255 and at == size:
+            return
+        if event == 254 or 128 <= event < 138:
+            continue
+        if (event & ~64) >= 10 or at + 5 > size:
+            break
+        inst, _, _, v, pan = block[at:at + 5]
+        scaled = (v * volume * trim[inst] + 8192) // 16384
+        if scaled > 102:
+            scaled = 102 + ((scaled - 102) * 3 + 4) // 8
+        distance = (abs(pan - 64) * width + 64) // 128
+        block[at + 3] = max(int(v > 0), min(127, scaled))
+        block[at + 4] = max(0, min(127, 64 + (distance if pan >= 64 else -distance)))
+        at += 5
+    raise ValueError(f"Invalid score in track {track}")
+
+
 def read_ram(data, symbols, bank):
     if len(data) != 0x400000:
         raise ValueError("Expected complete 4 MiB DS memory")
@@ -94,6 +151,8 @@ def read_ram(data, symbols, bank):
     if 0 <= s["mus_cur"] < struct.unpack_from("<I", bank, 4)[0]:
         start, length = struct.unpack_from("<II", bank, 16 + 96 * s["mus_cur"])
         expected = bytearray(bank[start:start + length])
+        size = struct.unpack_from("<I", bank, 16 + 96 * s["mus_cur"] + 24)[0]
+        expected_mix(expected, size, s["mus_cur"], struct.unpack_from("<I", bank, 4)[0])
         if bank[16 + 96 * s["mus_cur"] + 31] == 96:
             # The two resident lead slots rotate as ARM7 plays. Both should
             # be filled at these checkpoints, well outside a refill window.
@@ -163,7 +222,7 @@ def evaluate(states, count, out):
     last = count
     for frame, song in ((1960, 2), (2440, 53), (3280, 52), (3520, 127), (3760, last)):
         v = s[frame]
-        check(f"Song {song} has the exact bank payload at frame {frame}",
+        check(f"Song {song} has the exact mixed bank payload at frame {frame}",
               v["o_song"] == song and v["mus_cur"] == song - 1 and v.get("selected_bytes_loaded"))
         check(f"ARM7 acknowledges and runs song {song} at frame {frame}",
               v["mus_cur"] == song - 1 and v["mus_armed"] == v["running"] == 1 and
