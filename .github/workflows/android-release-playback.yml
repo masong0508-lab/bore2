@@ -1,0 +1,83 @@
+name: Android release playback
+# Recheck the distributed APKs without generating another signing certificate.
+# Update the source, run IDs and digests together for each published pair.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-release-playback.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  playback:
+    name: Android 15 / ${{ matrix.app.tracks }} tracks / ${{ matrix.device.pages }} bytes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        app:
+          - tracks: 127
+            run: 48614808290
+            sha: 179d024850c6ec8e94dd6aae479e5cbe0d2b2240076a33505bdef2e57131a223
+          - tracks: 128
+            run: 48614808839
+            sha: 6bd1260f283ec71090f6650c131b57e7fdcdd4a8c497914c60d3adfa74a3f4c0
+        device:
+          - {target: google_apis, pages: 4096}
+          - {target: google_apis_ps16k, pages: 16384}
+    env:
+      SOURCE: 2b0a9ba8a90617425098024552ba0c0c599a4939
+      BORE_EXPECT_API: 35
+      BORE_EXPECT_PAGE_SIZE: ${{ matrix.device.pages }}
+      BORE_VISUAL_DIR: android-compat-evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: BORE2-Android-candidate
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.app.run }}
+          path: /tmp/bore-apk
+      - name: Verify the exact signed release
+        run: |
+          mkdir -p "$BORE_VISUAL_DIR"
+          test "$(cat /tmp/bore-apk/source-commit.txt)" = "$SOURCE"
+          echo "${{ matrix.app.sha }}  /tmp/bore-apk/BORE2-Android.apk" | sha256sum -c -
+          cp /tmp/bore-apk/{source-commit.txt,apk.sha256} "$BORE_VISUAL_DIR/"
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+      - name: Verify native rendering, audio and same-process resume with OpenGL ES
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: ${{ matrix.device.target }}
+          arch: x86_64
+          cores: 4
+          ram-size: 8192M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
+          script: >-
+            adb install -r /tmp/bore-apk/BORE2-Android.apk &&
+            /usr/bin/python3 -u ports/android/test/emulator_compat.py
+      - name: Verify the expected soundtrack played
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          report = json.loads(pathlib.Path("android-compat-evidence/compat-results.json").read_text())
+          assert report["result"] == "PASS" and report["bank_count"] == ${{ matrix.app.tracks }}
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-playback-${{ matrix.app.tracks }}-${{ matrix.device.pages }}
+          path: android-compat-evidence/
+          if-no-files-found: error
