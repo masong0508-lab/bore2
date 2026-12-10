@@ -64,7 +64,7 @@ jobs:
           cores: 2
           ram-size: 6144M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swangle -no-snapshot -noaudio -no-boot-anim
           # A first-boot system_server crash can kill ADB before the app has
           # launched. Retain a host-side trace even if diagnostics cannot run.
           script: >-

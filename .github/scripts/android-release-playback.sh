@@ -9,11 +9,12 @@ finish_trace() {
     kill "$logger_pid" 2>/dev/null || true
     wait "$logger_pid" 2>/dev/null || true
     free -m > "$log_dir/host-memory.txt"
+    sudo journalctl -k -b --no-pager | grep -Ei "qemu|oom-killer|out of memory|kvm.*error" > "$log_dir/emulator-kernel.txt" || true
 }
 trap finish_trace EXIT
 # Stand up the device before installing. Both supported Android 15 emulator
 # images run first-boot work after sys.boot_completed is delivered.
-sleep 65
+sleep 35
 timeout 15 adb shell getprop sys.boot_completed | grep -q '^1'
 timeout 15 adb shell pidof system_server
 timeout 15 adb shell input keyevent KEYCODE_WAKEUP
