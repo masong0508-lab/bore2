@@ -10,7 +10,7 @@ if [ "$1" != nobuild ]; then
   OUT=$D/act XTRA="-DDSTEST -DDS_ACT_TEST" bash $R/tools/dsbuild/mkp.sh 2>&1 | grep " error"
   OUT=$D/isl XTRA="-DDSTEST -DDS_ISL_TEST" bash $R/tools/dsbuild/mkp.sh 2>&1 | grep " error"
 fi
-L="100-103:0:212,140;200-203:1:-1,-1"
+L="100-103:1:-1,-1;200-203:1:-1,-1"
 out=$(DBGMEM=$(mem $D/act act_res 256),$(mem $D/act act_done 1) $RUN $D/act/bore.nds 9000 $D/act/o.ppm "$L" 2>&1 | tail -1); set -- ${out#*:}
 A=("$@"); echo "act: done ${A[256]}"
 r3=""; r4=""; r2=""; for ((i=0;i<256;i++)); do case ${A[$i]} in 3) r3="$r3 $i";; 4) r4="$r4 $i";; 2|5) r2="$r2 $i";; esac; done

@@ -43,6 +43,12 @@ jobs:
         run: bash test/pop_counts_where_test.sh
       - name: Verify exclusive DS modal input and restored live camera controls
         run: python3 ports/dsi/test/ds_modal_input_test.py
+      - name: Verify DS clock pace, need decay, menu pause and save migration
+        run: python3 ports/dsi/test/ds_pacing_test.py
+      - name: Verify DS navigation, household preservation and safe return paths
+        run: python3 ports/dsi/test/ds_play_flow_test.py
+      - name: Keep active DS progress intact after cartridge save readback fails
+        run: python3 ports/dsi/test/ds_save_failure_test.py
       - uses: actions/checkout@v4
         with:
           repository: masong0508-lab/bore-gba
@@ -148,6 +154,18 @@ jobs:
         with:
           name: bore2_ds_full_bank_modal_input_native
           path: out/modal-input/
+          if-no-files-found: warn
+      - name: Verify playable flow, adjustable time and cold Continue in the full-bank DS ROM
+        timeout-minutes: 12
+        run: |
+          export BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds"
+          DSRUN=/tmp/dsrun bash ports/dsi/test/ds_play_flow_smoke.sh "$PWD/out"
+      - name: Preserve source-pinned full-bank DS play flow and pacing evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_play_flow_native
+          path: out/play-flow/
           if-no-files-found: warn
       - name: Emulate paid café outings with the selected 127-track bank
         timeout-minutes: 8

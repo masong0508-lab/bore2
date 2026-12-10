@@ -26,3 +26,4 @@ build_ra/
 
 .bore2-generated/
 __pycache__/
+.worktrees/

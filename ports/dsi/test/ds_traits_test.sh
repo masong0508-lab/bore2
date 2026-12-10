@@ -10,7 +10,7 @@ gcc -O1 -w -I"$R/src" -o "$T/dstt" "$R/ports/dsi/test/ds_traits_test.c" || exit 
 [ -x /tmp/dsrun ] || { echo "no /tmp/dsrun: host part only"; exit 0; }
 OUT=$T/b XTRA="-DDSTEST -DAUTO_SCENE=140" bash "$R/tools/dsbuild/mkp.sh" >/dev/null 2>&1 || { echo "build failed"; exit 1; }
 sym() { llvm-nm "$T/b/bore.elf" | grep " $1\$" | cut -d' ' -f1; }
-L="100-103:0:212,140;200-203:1:-1,-1"
+L="100-103:1:-1,-1;200-203:1:-1,-1"
 rm -f "$T/n.sav"
 M=$(sym test_sres),$(sym trg_sig)
 a=$(BORE_SAV=$T/n.sav DBGMEM=$M /tmp/dsrun "$T/b/bore.nds" 700 "$T/o.ppm" "$L;385-388:c00:-1,-1" 2>&1 | tail -1)

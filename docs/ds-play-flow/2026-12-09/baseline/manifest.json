@@ -1,0 +1,50 @@
+{
+  "base_commit": "434d318f26441d770b0e27d91eb500ad812df0c6",
+  "matching_previous_game_source": "079e77fbd060fd6cafd61f5c647f0455190dd775",
+  "rom_sha256": "748a6bbe307fc43b6e73bbb06c9b834efcd34423ef5995f6e46f6d10db89532c",
+  "elf_sha256": "244738381ba808b807d2be787b102a5a065a572dc575daa955f4e30af38e2f7c",
+  "issue": "Map Start unexpectedly regenerates the active world",
+  "route": "100-103:0:212,140;200-203:1:-1,-1;400-403:8:-1,-1;450-453:0:157,75;500-503:8:-1,-1",
+  "before": {
+    "mode": 0,
+    "seed": 1234,
+    "nown": 1,
+    "lsv_n": 0,
+    "lot_bx": 500,
+    "lot_by": 424,
+    "minutes": 708,
+    "menu_open": 0,
+    "o_spd": 0,
+    "vbl_n": 476,
+    "speed": 1
+  },
+  "after": {
+    "mode": 0,
+    "seed": 233192306,
+    "nown": 0,
+    "lsv_n": 0,
+    "lot_bx": -1,
+    "lot_by": 424,
+    "minutes": 708,
+    "menu_open": 0,
+    "o_spd": 0,
+    "vbl_n": 576,
+    "speed": 1
+  },
+  "captures": [
+    {
+      "frame": 480,
+      "file": "map-start-480.png",
+      "ppm_sha256": "520c5d773f403a4a7a3bfbbfe89396e48ad95c9081e00f4c13d207fd9fe8155f",
+      "png_sha256": "a4d1adff286f61171da486bf6fe87aa3dfa72ae85a0e324e70ba0b415affb1d7",
+      "same_rgb": true
+    },
+    {
+      "frame": 580,
+      "file": "map-start-580.png",
+      "ppm_sha256": "cbd8ecc5fc4538d26c90513ce4973ab0db6532a74ae0c84034191e9a31d621bf",
+      "png_sha256": "689019303ee829f54327835029533f82d69a7c350e77aaf447f2b2f62a0facee",
+      "same_rgb": true
+    }
+  ]
+}

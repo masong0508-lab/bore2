@@ -1,0 +1,619 @@
+{
+  "passed": true,
+  "method": "release ROM, actual controller/stylus input, no POKE or game test hooks",
+  "commit": "83788c3ef58d3690a287aed60647e2e49081d6f4",
+  "rom_sha256": "054a2f2a4e2c1df39abe5a513f106729e13472cb08a81b2acd73c57372332544",
+  "elf_sha256": "498a5f7d4d64425e2870206053c139184d0c5655d40058945c981280ec963d53",
+  "bank_tracks": 126,
+  "bank_sha256": "c19f4ffe57a795b001648dbc42fd2143cffdc9bd34ef4c60d3c42a38bf0dafb2",
+  "save_scope": "8 KiB EEPROM; physical cartridges and 64 KiB flash are outside this replay",
+  "checks": [
+    {
+      "check": "all exact-frame telemetry and RAM exist",
+      "passed": true,
+      "detail": {
+        "telemetry": [],
+        "ram": []
+      }
+    },
+    {
+      "check": "every native RAM snapshot agrees with exact-frame telemetry",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "check": "selected soundtrack is active in every captured native state",
+      "passed": true
+    },
+    {
+      "check": "New life enters Map then Live through actual controls",
+      "passed": true
+    },
+    {
+      "check": "new-life defaults are 96 minutes/day, normal needs and menu pause",
+      "passed": true
+    },
+    {
+      "check": "default game minute takes 240 active ticks",
+      "passed": true,
+      "detail": {
+        "elapsed_ticks": 960,
+        "accounted_clock_ticks": 960
+      }
+    },
+    {
+      "check": "Home/People/Household are named modal routes",
+      "passed": true
+    },
+    {
+      "check": "switching menu tabs and opening Household keeps simulation paused",
+      "passed": true
+    },
+    {
+      "check": "Household pad selection controls the second member",
+      "passed": true
+    },
+    {
+      "check": "play Map Start has a first Live transition in its declared window",
+      "passed": true,
+      "detail": {
+        "window": [
+          1780,
+          1781,
+          1782
+        ],
+        "selected_frame": 1780
+      }
+    },
+    {
+      "check": "play Map Start returns before any simulation advance",
+      "passed": true,
+      "detail": {
+        "before_frame": 1740,
+        "return_frame": 1780
+      }
+    },
+    {
+      "check": "play Map Start preserves every member position, floor and persisted progress",
+      "passed": true
+    },
+    {
+      "check": "play Map B has a first Live transition in its declared window",
+      "passed": true,
+      "detail": {
+        "window": [
+          2020,
+          2021,
+          2022
+        ],
+        "selected_frame": 2020
+      }
+    },
+    {
+      "check": "play Map B returns before any simulation advance",
+      "passed": true,
+      "detail": {
+        "before_frame": 1980,
+        "return_frame": 2020
+      }
+    },
+    {
+      "check": "play Map B preserves every member position, floor and persisted progress",
+      "passed": true
+    },
+    {
+      "check": "family Map Start has a first Live transition in its declared window",
+      "passed": true,
+      "detail": {
+        "window": [
+          940,
+          941,
+          942
+        ],
+        "selected_frame": 940
+      }
+    },
+    {
+      "check": "family Map Start returns before any simulation advance",
+      "passed": true,
+      "detail": {
+        "before_frame": 900,
+        "return_frame": 940
+      }
+    },
+    {
+      "check": "family Map Start preserves every member position, floor and persisted progress",
+      "passed": true
+    },
+    {
+      "check": "family Map B has a first Live transition in its declared window",
+      "passed": true,
+      "detail": {
+        "window": [
+          1220,
+          1221,
+          1222
+        ],
+        "selected_frame": 1220
+      }
+    },
+    {
+      "check": "family Map B returns before any simulation advance",
+      "passed": true,
+      "detail": {
+        "before_frame": 1180,
+        "return_frame": 1220
+      }
+    },
+    {
+      "check": "family Map B preserves every member position, floor and persisted progress",
+      "passed": true
+    },
+    {
+      "check": "Time settings opens from Game and uses retained defaults",
+      "passed": true
+    },
+    {
+      "check": "Time speed change updates the HUD speed",
+      "passed": true
+    },
+    {
+      "check": "day/needs controls are independent and retain menu pause",
+      "passed": true
+    },
+    {
+      "check": "Settings always pauses the active clock",
+      "passed": true
+    },
+    {
+      "check": "192-minute day has 480 active ticks per game minute",
+      "passed": true
+    },
+    {
+      "check": "Needs Off leaves all six need values unchanged while live time advances",
+      "passed": true
+    },
+    {
+      "check": "Game Help opens and Save and title returns to title",
+      "passed": true
+    },
+    {
+      "check": "New life with a save asks first and B keeps the title",
+      "passed": true
+    },
+    {
+      "check": "Continue resumes saved lot/control directly in Live",
+      "passed": true
+    },
+    {
+      "check": "cold Continue retains every saved member value and exact position/floor",
+      "passed": true
+    },
+    {
+      "check": "cold Continue retains custom pacing preferences",
+      "passed": true
+    },
+    {
+      "check": "pristine cold load pauses before any simulation advance and restores both timing phases",
+      "passed": true,
+      "detail": {
+        "saved_ticks": 2651,
+        "saved_remainder": 377,
+        "resumed_delta": 0,
+        "accounted_delta": 0
+      }
+    },
+    {
+      "check": "six-member cold load pauses before any simulation advance and restores both timing phases",
+      "passed": true,
+      "detail": {
+        "saved_ticks": 3007,
+        "saved_remainder": 253,
+        "resumed_delta": 0,
+        "accounted_delta": 0
+      }
+    },
+    {
+      "check": "settings inspection after cold load remains paused",
+      "passed": true
+    },
+    {
+      "check": "six-member fixture loads with nonzero control upstairs",
+      "passed": true
+    },
+    {
+      "check": "Household reaches all six rows",
+      "passed": true
+    },
+    {
+      "check": "baby selection inspects without taking control",
+      "passed": true
+    },
+    {
+      "check": "pad returns control/inspection to the upstairs adult",
+      "passed": true
+    },
+    {
+      "check": "six-member save/title succeeds",
+      "passed": true
+    },
+    {
+      "check": "cold Continue restores all six exact positions/floors and all persisted household values",
+      "passed": true
+    },
+    {
+      "check": "Map travel reaches another actual lot",
+      "passed": true
+    },
+    {
+      "check": "travel keeps six members, identities, needs, traits and control",
+      "passed": true
+    },
+    {
+      "check": "travel returns home and restores the stored floor/furniture structure",
+      "passed": true
+    },
+    {
+      "check": "Household still displays all members after return",
+      "passed": true
+    },
+    {
+      "check": "travel result writes a valid save and returns to title",
+      "passed": true
+    },
+    {
+      "check": "ROM, ELF, source and selected bank match the pinned replay inputs",
+      "passed": true
+    },
+    {
+      "check": "canceling New life and inspecting Continue never rewrites the save",
+      "passed": true
+    },
+    {
+      "check": "all named rows render text in play_80.ppm",
+      "passed": true
+    },
+    {
+      "check": "all named rows render text in play_1340.ppm",
+      "passed": true
+    },
+    {
+      "check": "all named rows render text in family_360.ppm",
+      "passed": true
+    },
+    {
+      "check": "all named rows render text in travel_1000.ppm",
+      "passed": true
+    },
+    {
+      "check": "fixture origin and exact initialized save are preserved",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted play 1260 minute_ticks",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted play 1780 seed",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted play 1580 ctl",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted play 2540 o_need",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted resume 150 title_new_kind",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted resume 280 active_ticks",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted family 480 ctl",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects corrupted travel 500 nsim",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects lost upstairs state",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects lost cold-load position",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects lost cold-load trait_events",
+      "passed": true
+    },
+    {
+      "check": "verifier rejects lost cold-load wishes_done",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    {
+      "ppm": "play_80.ppm",
+      "png": "play_80.png",
+      "sha256": "7148285d88bd7391e4f695a460584c387bd0e67b24d036dba699996f0f701bbc"
+    },
+    {
+      "ppm": "play_160.ppm",
+      "png": "play_160.png",
+      "sha256": "e2e259c7b4f7f4473a7b61fc486b62794ddc1f2907f39918925e857a63ba64d3"
+    },
+    {
+      "ppm": "play_300.ppm",
+      "png": "play_300.png",
+      "sha256": "3929521765c199cae827024446c538f6e341a0cf4f573ac7c5a12755c7da60ed"
+    },
+    {
+      "ppm": "play_1260.ppm",
+      "png": "play_1260.png",
+      "sha256": "6fa3313ff34af5d3ca5f3f499926ce9c038ba87209abb34ae96a127dd9f78062"
+    },
+    {
+      "ppm": "play_1340.ppm",
+      "png": "play_1340.png",
+      "sha256": "d9af4de982f8a03a82bfe91ccd3e80a1a34f947e819c1716a5e3c88544002128"
+    },
+    {
+      "ppm": "play_1400.ppm",
+      "png": "play_1400.png",
+      "sha256": "48e6a28cb7d7399bc450dc148edc37928310f672e292df6ee5e1afcb88914476"
+    },
+    {
+      "ppm": "play_1460.ppm",
+      "png": "play_1460.png",
+      "sha256": "6167f6004f09e56336831373b2fe0289db102de643009a0edb6dd1b92285fa03"
+    },
+    {
+      "ppm": "play_1580.ppm",
+      "png": "play_1580.png",
+      "sha256": "92997b039eff05ec1d082f2d1b45888c581183e5cfb6474e4994e4041dd0f25f"
+    },
+    {
+      "ppm": "play_1740.ppm",
+      "png": "play_1740.png",
+      "sha256": "96dee72f47385355d0f7d745831d97f0274e4b42e73f51fbb83401987c2a55fe"
+    },
+    {
+      "ppm": "play_1780.ppm",
+      "png": "play_1780.png",
+      "sha256": "860188fbf25b9598ac6067c0f85e0880e9ea76dfc6ad316d3c715862011461ba"
+    },
+    {
+      "ppm": "play_1781.ppm",
+      "png": "play_1781.png",
+      "sha256": "5ace42b0b1d13f6f001050f5b906ff25f34514da71e0dcf1d3399e87088bc78e"
+    },
+    {
+      "ppm": "play_1782.ppm",
+      "png": "play_1782.png",
+      "sha256": "5ace42b0b1d13f6f001050f5b906ff25f34514da71e0dcf1d3399e87088bc78e"
+    },
+    {
+      "ppm": "play_1820.ppm",
+      "png": "play_1820.png",
+      "sha256": "92b4a0555e1c44d9ca45c75649db798f19b1f56f306e2e095bc41a781e4025be"
+    },
+    {
+      "ppm": "play_1980.ppm",
+      "png": "play_1980.png",
+      "sha256": "fed03f3f41c3e72965c753cc161c5945d530429e3560739b4a811ec9c891f37d"
+    },
+    {
+      "ppm": "play_2020.ppm",
+      "png": "play_2020.png",
+      "sha256": "57c62dc0830d339573905e84513dc3238dac209fb25d55bf0221feb790133fcd"
+    },
+    {
+      "ppm": "play_2021.ppm",
+      "png": "play_2021.png",
+      "sha256": "6c1846570e36376c270039db4506b234722eab42a2868f572e1b10365a75b215"
+    },
+    {
+      "ppm": "play_2022.ppm",
+      "png": "play_2022.png",
+      "sha256": "6c1846570e36376c270039db4506b234722eab42a2868f572e1b10365a75b215"
+    },
+    {
+      "ppm": "play_2060.ppm",
+      "png": "play_2060.png",
+      "sha256": "de3dfa7734efc8aa0e8c3b5a9c16b84d82e93c36b23493b6d69c184ae8ae765a"
+    },
+    {
+      "ppm": "play_2260.ppm",
+      "png": "play_2260.png",
+      "sha256": "ef96fb131255a26372dcbc537f27bc59ac06ddd7c06acd4f70fbdb50da73c2f6"
+    },
+    {
+      "ppm": "play_2380.ppm",
+      "png": "play_2380.png",
+      "sha256": "0fd2cc0b145e575e64009a1fc8c91a22455424a6252719726fa867adbf2faac5"
+    },
+    {
+      "ppm": "play_2540.ppm",
+      "png": "play_2540.png",
+      "sha256": "2715023283ce35a41935f24865cb5907194321e7df878c8178d08d3f39e30346"
+    },
+    {
+      "ppm": "play_2640.ppm",
+      "png": "play_2640.png",
+      "sha256": "cb073e69989334b3a7b569b22755b8207ca8245c28008b1e0f21dd85659bc0c1"
+    },
+    {
+      "ppm": "play_3840.ppm",
+      "png": "play_3840.png",
+      "sha256": "28216bae679381be71cb53f6c7fbc9faea168d683f8e42418db396e784b31eb2"
+    },
+    {
+      "ppm": "play_4000.ppm",
+      "png": "play_4000.png",
+      "sha256": "79f9dd76cc9aa7c5dfdf03c31cff512d9de2f429454b34f0b681a7fc084b6c8a"
+    },
+    {
+      "ppm": "play_4300.ppm",
+      "png": "play_4300.png",
+      "sha256": "38a3907c98b5555cae510d0e9f97f82f46cc3b90da80fcc2a124e013f976bbf5"
+    },
+    {
+      "ppm": "resume_80.ppm",
+      "png": "resume_80.png",
+      "sha256": "479e4a8a5c6d1fbdaa1bf1c7264b3fffbf03d4e9b9f723b8fe62b86c9d9db1b0"
+    },
+    {
+      "ppm": "resume_150.ppm",
+      "png": "resume_150.png",
+      "sha256": "6b254efc20c92f84d4fc45feb4cafef217cec01b10acf2357a371348fb999cd4"
+    },
+    {
+      "ppm": "resume_200.ppm",
+      "png": "resume_200.png",
+      "sha256": "12a518c21713e6fd86026c3ae06d3333c21435d65a28fcbca38df617f903c765"
+    },
+    {
+      "ppm": "resume_280.ppm",
+      "png": "resume_280.png",
+      "sha256": "f3af2a71afc95c1244f3eaf756f6eb5cfe0654beedaf8f36de163762702a2191"
+    },
+    {
+      "ppm": "resume_500.ppm",
+      "png": "resume_500.png",
+      "sha256": "ab31bd26139ee7900f347ee1cdf5b38378d296312fbc683fb4b7263fc1c2bbce"
+    },
+    {
+      "ppm": "resume_580.ppm",
+      "png": "resume_580.png",
+      "sha256": "ab31bd26139ee7900f347ee1cdf5b38378d296312fbc683fb4b7263fc1c2bbce"
+    },
+    {
+      "ppm": "family_80.ppm",
+      "png": "family_80.png",
+      "sha256": "479e4a8a5c6d1fbdaa1bf1c7264b3fffbf03d4e9b9f723b8fe62b86c9d9db1b0"
+    },
+    {
+      "ppm": "family_200.ppm",
+      "png": "family_200.png",
+      "sha256": "941095860d51f484c63d62adc1f99b8b3b657c5ea1fe63438b789f6dfbb4f20f"
+    },
+    {
+      "ppm": "family_360.ppm",
+      "png": "family_360.png",
+      "sha256": "6b54c8f70bf1c32589b299d5b1e6002387210833e7b7c2bccbedd76c240c5e93"
+    },
+    {
+      "ppm": "family_480.ppm",
+      "png": "family_480.png",
+      "sha256": "544132abe8324e4955510b180a665d8d69a183967929c6458e5815796e4a0b0f"
+    },
+    {
+      "ppm": "family_720.ppm",
+      "png": "family_720.png",
+      "sha256": "c3b09afa66f7fdd6769e9bf7bfd7209dce3aca41edd777ecc5d3da006e2e1425"
+    },
+    {
+      "ppm": "family_900.ppm",
+      "png": "family_900.png",
+      "sha256": "e3050eab082c5f0158495ac786a216211bc8bbff9de52795465c6c02d36a384a"
+    },
+    {
+      "ppm": "family_940.ppm",
+      "png": "family_940.png",
+      "sha256": "7a3cb80a2d93177920fd16eed96eb41c7cfb80ba152afacc64320dc82f1d3ffa"
+    },
+    {
+      "ppm": "family_941.ppm",
+      "png": "family_941.png",
+      "sha256": "926f083c740284a00551aa02bfbe8de056ba5a17994ea4ca8eb3709fe2ce3537"
+    },
+    {
+      "ppm": "family_942.ppm",
+      "png": "family_942.png",
+      "sha256": "0312b78530cedaad39a6a068e48466461e229576ee6d2569d49b4a78ff212ad5"
+    },
+    {
+      "ppm": "family_1000.ppm",
+      "png": "family_1000.png",
+      "sha256": "72303f476753d05ad1472a908e2b215936e85e84c398246380b692f53a5e4bb4"
+    },
+    {
+      "ppm": "family_1180.ppm",
+      "png": "family_1180.png",
+      "sha256": "96dee72f47385355d0f7d745831d97f0274e4b42e73f51fbb83401987c2a55fe"
+    },
+    {
+      "ppm": "family_1220.ppm",
+      "png": "family_1220.png",
+      "sha256": "860188fbf25b9598ac6067c0f85e0880e9ea76dfc6ad316d3c715862011461ba"
+    },
+    {
+      "ppm": "family_1221.ppm",
+      "png": "family_1221.png",
+      "sha256": "5ace42b0b1d13f6f001050f5b906ff25f34514da71e0dcf1d3399e87088bc78e"
+    },
+    {
+      "ppm": "family_1222.ppm",
+      "png": "family_1222.png",
+      "sha256": "4a7abaeaa88923567ffa0ba25cd165cf6e81ba2e13aaa5bdb634a00feafbcaba"
+    },
+    {
+      "ppm": "family_1280.ppm",
+      "png": "family_1280.png",
+      "sha256": "810220c6f71c8fadd1728a3af946c8664e031eafecdd0473bff29ee087444f2f"
+    },
+    {
+      "ppm": "family_1520.ppm",
+      "png": "family_1520.png",
+      "sha256": "ab7daa8e487c6102d2191a00b6d36679a04bd480e20365b016e42f71c6e80652"
+    },
+    {
+      "ppm": "travel_180.ppm",
+      "png": "travel_180.png",
+      "sha256": "6b421bac5085edb28b22781ad491aa92f1bc4a6a97325948245073bc351cb420"
+    },
+    {
+      "ppm": "travel_340.ppm",
+      "png": "travel_340.png",
+      "sha256": "069ea52b1fa7a437686f438ff61156732c92d0eb742f6608c95d442bfe37df45"
+    },
+    {
+      "ppm": "travel_500.ppm",
+      "png": "travel_500.png",
+      "sha256": "c0c4013734a0b2f0ef44217999618e6a843db1fe27530cf790240813087bd0af"
+    },
+    {
+      "ppm": "travel_660.ppm",
+      "png": "travel_660.png",
+      "sha256": "b0db31aa76b30712bef4e3388b42eb50bf5d271ab4906314a3ea9dda8c0e0466"
+    },
+    {
+      "ppm": "travel_820.ppm",
+      "png": "travel_820.png",
+      "sha256": "58e996dfb999577bf5cba833bfc1d1ad9faf66740563f06c5e0c8cd2904eb864"
+    },
+    {
+      "ppm": "travel_1000.ppm",
+      "png": "travel_1000.png",
+      "sha256": "36ca41b2756e4aa5dd3ac0c594ac159fbf88bd5441b64360667c0b6ba2c001e0"
+    },
+    {
+      "ppm": "travel_1280.ppm",
+      "png": "travel_1280.png",
+      "sha256": "0dac36b4efaba9615c4dc3f2980499baa99017c66974ed63f478e18143bf8589"
+    }
+  ],
+  "save_sha256": {
+    "play": "5f4cc5dca32c3a1c1f644bf4aeecb9d36f97a5c164dba6a77f5617db2b3430a1",
+    "resume": "5f4cc5dca32c3a1c1f644bf4aeecb9d36f97a5c164dba6a77f5617db2b3430a1",
+    "family": "1d740803150613cc1334e725bba51e83ad73541f2cd59407c52cb3c7e910ce04",
+    "travel": "2ad53d0ead9a02db56a36cf04a5bebbd4d06ee1cc3ac904c24802877f455161f"
+  }
+}

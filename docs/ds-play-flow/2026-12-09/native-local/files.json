@@ -1,0 +1,90 @@
+{
+  "source_checkpoint": "83788c3ef58d3690a287aed60647e2e49081d6f4",
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 1138,
+      "sha256": "77c88360171bd8f038be5546d4a0e39fd132281a0be5945e3d8f07d609927780"
+    },
+    {
+      "file": "candidate-manifest.json",
+      "bytes": 32551,
+      "sha256": "37c04f75409cffd554e2ec7bd8d0ed444f7d3d8164e274fc831542d82ebdf789"
+    },
+    {
+      "file": "candidate-ram-archive.json",
+      "bytes": 8953,
+      "sha256": "bb491ef369da5fda5c1724daf2ee3359f9c51e708f1ee09076410098d4ee638f"
+    },
+    {
+      "file": "candidate-results.json",
+      "bytes": 17712,
+      "sha256": "13e6130f30115cda728a95c5a03a3e3b56e240b8b9203cf9db66efbbacc762be"
+    },
+    {
+      "file": "candidate-states.json.gz",
+      "bytes": 8271,
+      "sha256": "ab0c131a36ae26ac6d6261c979abf52b2af627948808719f6a20c3c2212d4a21"
+    },
+    {
+      "file": "existing-native-results.json",
+      "bytes": 376,
+      "sha256": "abd99b6f1dd3410c10406673d865f7085b7d3c771b232cb7ab131b459adb6763"
+    },
+    {
+      "file": "fixture-household.png",
+      "bytes": 6420,
+      "sha256": "39b9660df0f0489d95062da0867f4497a33a119d6e2feb1700a080b39a4f6b37"
+    },
+    {
+      "file": "home-menu.png",
+      "bytes": 5356,
+      "sha256": "042f0588406a777badcd711b3fd511e8e7b9328aef473c97b019acd703e643b1"
+    },
+    {
+      "file": "instrumented-native-results.json",
+      "bytes": 4180,
+      "sha256": "be8dd852cc998e07cb79b67648effaac09a5aa93bce81384102abee35ccb734b"
+    },
+    {
+      "file": "native-verifier-review.md",
+      "bytes": 10580,
+      "sha256": "fcc885a79d3e2c5a5c99538c1927520660d8eaaa423882d4c8baad4eafd86e7e"
+    },
+    {
+      "file": "normal-manifest.json",
+      "bytes": 32514,
+      "sha256": "3dbe5cf513c4c05c7d872f37e8fc5fe10db26dc194e91cedf3517d479113dba0"
+    },
+    {
+      "file": "normal-ram-archive.json",
+      "bytes": 8953,
+      "sha256": "60ef74df48ad668cb61172d03d021cb062a794897f5ad6c9e7403531ba244599"
+    },
+    {
+      "file": "normal-results.json",
+      "bytes": 17712,
+      "sha256": "19388cf13d49828d9e2e702bc937b1a6e8887d337b755386864c24413d21aaee"
+    },
+    {
+      "file": "normal-states.json.gz",
+      "bytes": 8270,
+      "sha256": "cba6d2615121289a74ffc41e29f92792df844c8a04c5013d805841b5a73a9eab"
+    },
+    {
+      "file": "social-actions.png",
+      "bytes": 5194,
+      "sha256": "c87c8dbad26f72c682f32e9124feea91e5973e98e56333e70296d601243c7e85"
+    },
+    {
+      "file": "task-3-native-report.md",
+      "bytes": 13630,
+      "sha256": "fb41cf0e501525249ac9f363f43286a32a73481f0e9702766e700c194b9e7692"
+    },
+    {
+      "file": "time-settings.png",
+      "bytes": 7516,
+      "sha256": "2854bbc1fdebf26adc622d552fbb5167e378d8408e86156b5c060049aa684c28"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "gate": "purchase-career-save",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "gate": "delete",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "gate": "modal",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "gate": "oldsave-d78",
+    "exit_code": 0,
+    "passed": true
+  },
+  {
+    "gate": "oldsave-d82",
+    "exit_code": 0,
+    "passed": true
+  }
+]

@@ -13,7 +13,7 @@ sym() { llvm-nm "$ELF" | grep " $1\$" | cut -d' ' -f1; }
 OS=$(sym o_song); OM=$(sym o_msrc); MH=$(sym mus_hello)
 [ -z "$OS" ] && { echo "no o_song symbol in $ELF"; exit 2; }
 CH=0,1,2,3,4,5,6,7,14,15
-GO="100-103:0:212,140;200-203:1:-1,-1;300-303:1:-1,-1;400-403:1:-1,-1"
+GO="100-103:1:-1,-1;200-203:1:-1,-1;300-303:1:-1,-1;400-403:1:-1,-1"
 SW=150,300,450,600,750,900
 P=""; n=5; for f in ${SW//,/ }; do P="$P,$f:$OS:$(printf %x $n)"; n=$((n+7)); done; P=${P#,}
 rm -f $D/m.sav

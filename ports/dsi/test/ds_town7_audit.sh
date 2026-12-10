@@ -16,7 +16,7 @@ fi
 sym() { llvm-nm "$D/bore.elf" | grep " $1\$" | cut -d' ' -f1; }
 mk() { b=$((16#$1)); n=$2; o=""; for ((k=0;k<n;k++)); do o="$o$(printf %x $((b+4*k))),"; done; echo ${o%,}; }
 M="$(mk $(sym t7a) 9),$(mk $(sym t7a_n) 30),$(mk $(sym t7a_at) 16),$(mk $(sym t7b) 12),$(mk $(sym t7b_at) 24),$(mk $(sym t7b_fill) 1),$(mk $(sym t7b_fn) 1),$(mk $(sym t7h) 5)"
-L="100-103:0:212,140;200-203:1:-1,-1"
+L="100-103:1:-1,-1;200-203:1:-1,-1"
 out=$(DBGMEM="$M" "${DSRUN:-/tmp/dsrun}" "$D/bore.nds" "${FRAMES:-2400}" "$D/o.ppm" "$L" 2>&1 | tail -1)
 echo "$out"
 set -- ${out#*:}

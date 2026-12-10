@@ -12,7 +12,10 @@ RUN=${DSRUN:-/tmp/dsrun}
 LABEL=${LABEL:-legacy}
 SAVE=${SAVE:-"$NEW_DIR/oldsave-$LABEL.sav"}
 LOG=${LOG:-"$NEW_DIR/oldsave-$LABEL"}
-ROUTE='100-103:0:212,140;200-203:1:-1,-1'
+# The historical writer keeps its original title. The current reader resumes
+# the existing saved life directly through its visible Continue entry.
+OLD_ROUTE='100-103:0:212,140;200-203:1:-1,-1'
+NEW_ROUTE='100-103:1:-1,-1'
 
 command -v llvm-nm >/dev/null || { echo "OLDSAVE FAIL: missing llvm-nm" >&2; exit 2; }
 test -x "$RUN" || { echo "OLDSAVE FAIL: missing emulator $RUN" >&2; exit 2; }
@@ -40,9 +43,9 @@ addresses() {
     printf '%s,%s,%s\n' "$status" "$traits" "$gen"
 }
 run_rom() {
-    local dir=$1 keys=$2 log=$3 mem=$4 output
+    local dir=$1 keys=$2 log=$3 mem=$4 route=$5 output
     if ! DBGMEM="$mem" BORE_SAV="$SAVE" "$RUN" "$dir/bore.nds" 700 \
-        "$NEW_DIR/oldsave-$LABEL.ppm" "$ROUTE;$keys" >"$log" 2>&1; then
+        "$NEW_DIR/oldsave-$LABEL.ppm" "$route;$keys" >"$log" 2>&1; then
         echo "OLDSAVE FAIL: emulator failed ($dir)" >&2
         tail -40 "$log" >&2
         return 1
@@ -57,9 +60,9 @@ run_rom() {
 
 old_mem=$(addresses "$OLD_DIR")
 new_mem=$(addresses "$NEW_DIR")
-old_frame=$(run_rom "$OLD_DIR" '385-388:c00:-1,-1' "$LOG-old.log" "$old_mem")
+old_frame=$(run_rom "$OLD_DIR" '385-388:c00:-1,-1' "$LOG-old.log" "$old_mem" "$OLD_ROUTE")
 test -s "$SAVE" || { echo "OLDSAVE FAIL: historical ROM did not write a save" >&2; exit 1; }
-new_frame=$(run_rom "$NEW_DIR" '385-388:200:-1,-1' "$LOG-new.log" "$new_mem")
+new_frame=$(run_rom "$NEW_DIR" '385-388:200:-1,-1' "$LOG-new.log" "$new_mem" "$NEW_ROUTE")
 
 # Frame telemetry: fNNN: test_sres trg_sig bm_gen. 301 is successful
 # historical write; 401 is successful load by the new ROM.

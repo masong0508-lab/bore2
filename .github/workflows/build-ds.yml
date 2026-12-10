@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Verify DS clock pace, need decay, menu pause and save migration
+        run: python3 ports/dsi/test/ds_pacing_test.py
+      - name: Verify DS navigation, household preservation and safe return paths
+        run: python3 ports/dsi/test/ds_play_flow_test.py
+      - name: Keep active DS progress intact after cartridge save readback fails
+        run: python3 ports/dsi/test/ds_save_failure_test.py
       - name: Verify exclusive modal input and restored live camera controls
         run: python3 ports/dsi/test/ds_modal_input_test.py
       - name: Verify vehicle footprints and non-wrapping traffic rebases
@@ -150,6 +156,16 @@ jobs:
         with:
           name: bore2_ds_modal_input_native
           path: out/modal-input/
+          if-no-files-found: warn
+      - name: Verify playable flow, adjustable time and cold Continue in the DS release ROM
+        timeout-minutes: 12
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_play_flow_smoke.sh "$PWD/out"
+      - name: Preserve source-pinned DS play flow and pacing evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_play_flow_native
+          path: out/play-flow/
           if-no-files-found: warn
       - name: Emulate safe title-screen save deletion
         timeout-minutes: 6

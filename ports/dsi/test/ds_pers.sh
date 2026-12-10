@@ -9,7 +9,7 @@
 ROM=${1:-/tmp/ds76t/bore.nds}; ELF=${2:-/tmp/ds76t/bore.elf}; D=$(dirname $ROM)
 sym() { llvm-nm "$ELF" | grep " $1\$" | cut -d' ' -f1; }
 M=$(sym test_sres),$(sym pers_sig),$(sym pers_dist),$(sym pers_dup)
-L="100-103:0:212,140;200-203:1:-1,-1"
+L="100-103:1:-1,-1;200-203:1:-1,-1"
 rm -f $D/n.sav
 run() { BORE_SAV=$D/n.sav DBGMEM=$M /tmp/dsrun $ROM 700 $D/o.ppm "$L;385-388:$1:-1,-1" 2>&1 | tail -1; }
 a=$(run 200); echo "24 same-name townies (L): $a"

@@ -25,7 +25,7 @@ addresses += [symbols["ds_outing_result"] + index * 4 for index in range(40)]
 print(",".join(f"{address:x}" for address in addresses))
 PY
 )
-ROUTE='100-103:0:212,140;200-203:1:-1,-1'
+ROUTE='100-103:1:-1,-1;200-203:1:-1,-1'
 if ! DBGMEM="$DBGMEM" timeout 240 "$RUN" "$OUT/bore.nds" 1000 "$OUT/outing.ppm" "$ROUTE" >"$OUT/emulate.log" 2>&1; then
     tail -80 "$OUT/emulate.log" >&2
     exit 2

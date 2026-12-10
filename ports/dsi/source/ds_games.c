@@ -2189,25 +2189,35 @@ static void gt_furn(int cd) {   // 90 open the basket, 91 the Toy Box, 92 the Bl
     if (cd == 94) { if (funds < 5) { say("Not enough funds"); return; } funds -= 5; say(gt_house(ctl, 0)); } else if (cd == 95) say(gt_house(ctl, 1)); else say(gt_house(ctl, 2)); life_ver++; }
 
 // ---- the Games menu: what the Menu's Games chip opens ----
-static void gm_open(void) { mg_ui = 5; mg_ver++; }
+static int gm_sel;
+static void gm_open(void) { gm_sel=0; mg_ui = 5; mg_ver++; }
 static void gm_top(void) {
     scr = offbuf; rect(0, 0, 256, 192, K8(22, 12, 52)); panel(8, 8, 240, 176, "Games");
-    text_fit(18, 40, 1, 224, TXT, "Skateboard: ride it, do tricks."); text(18, 56, 1, C15(20, 24, 28), has_board ? (on_board ? "You are riding it." : "You have a board.") : "Buy one: Buy > Skate.");
+    text_fit(18, 40, 1, 224, TXT, "Skateboard: ride it, do tricks."); text_fit(18, 56, 1, 224, C15(20, 24, 28), has_board ? (on_board ? "You are riding it." : "You have a board.") : "Find one: Furnish > Skate.");
     text_fit(18, 84, 1, 224, TXT, "Boreagotchi: a pet on a keychain."); char b[40]; Toy *t = gtoy_of(ctl); sprintf(b, t ? "%d creatures. Level %d." : "A toy costs $5000.", t ? gcount(t) : 0, t ? glevel(t) : 0); text(18, 100, 1, C15(20, 24, 28), b);
-    text(18, 128, 1, TXT, "Arcade and prizes: in town."); text(18, 142, 1, TXT, "Underworld: Menu > Heist.");
+    text(18, 128, 1, TXT, "Arcade and prizes: in town."); text(18, 142, 1, TXT, "Underworld: visit a venue in town.");
 }
 static void gm_bottom(void) { scr = offbuf; rect(0, 0, 256, 192, K8(22, 12, 52)); rect(0, 0, 256, 16, K8(60, 30, 110)); ctext(128, 4, 1, K8(90, 230, 240), "GAMES");
-    chip(14, 30, 228, 50, on_board ? "Get off the board" : has_board ? "Ride the board" : "Skateboard (none yet)", on_board); chip(14, 92, 228, 50, "Boreagotchi", 0); chip(14, 154, 228, 28, "Back", 0); }
+    chip(14, 30, 228, 50, on_board ? "Get off the board" : has_board ? "Ride the board" : "Skateboard (none yet)", gm_sel==0); chip(14, 92, 228, 50, "Boreagotchi", gm_sel==1); chip(14, 154, 228, 28, "Back", gm_sel==2); }
 static void gm_frame(int down, int tx, int ty) {
-    int td = down & KEY_TOUCH; if (down & KEY_B) { mg_ui = 0; mg_ver++; return; }
-    if (!td) return;
-    if (hit(14, 30, 228, 50, tx, ty)) { mg_ui = 0; mg_ver++; if (on_board) skate_off(); else if (has_board) skate_on(); else say("Buy a skateboard (Buy > Skate)"); }
-    else if (hit(14, 92, 228, 50, tx, ty)) gt_open();
-    else if (hit(14, 154, 228, 28, tx, ty)) { mg_ui = 0; mg_ver++; } }
+    if(down&(KEY_B|KEY_START)){mg_ui=0;mg_ver++;return;}
+    if(down&KEY_UP){gm_sel=(gm_sel+2)%3;mg_ver++;}
+    if(down&KEY_DOWN){gm_sel=(gm_sel+1)%3;mg_ver++;}
+    int choose=(down&KEY_A)!=0;
+    if(down&KEY_TOUCH){
+        if(hit(14,30,228,50,tx,ty)){gm_sel=0;choose=1;}
+        else if(hit(14,92,228,50,tx,ty)){gm_sel=1;choose=1;}
+        else if(hit(14,154,228,28,tx,ty)){gm_sel=2;choose=1;}
+    }
+    if(!choose)return;
+    if(gm_sel==0){mg_ui=0;mg_ver++;if(on_board)skate_off();else if(has_board)skate_on();else say("Get a board: Furnish > Skate");}
+    else if(gm_sel==1)gt_open();
+    else {mg_ui=0;mg_ver++;}
+}
 
 // ---- the shell: which mini-game has the screens ----
 static unsigned mg_sig(void) { return (unsigned)(mg_ver * 131 + mg_ui * 7); }
-static unsigned mg_bsig(void) { return mg_ui == 6 ? fight_bsig() : mg_ui == 3 ? (unsigned)(30 + hp * 5 + hsel * 11) : mg_ui == 4 ? gt_bsig() + 77 : mg_ui == 5 ? 5 : ar_bsig(); }
+static unsigned mg_bsig(void) { return mg_ui == 6 ? fight_bsig() : mg_ui == 3 ? (unsigned)(30 + hp * 5 + hsel * 11) : mg_ui == 4 ? gt_bsig() + 77 : mg_ui == 5 ? 5 + gm_sel * 31 : ar_bsig(); }
 static void mg_top(void) { if (mg_ui == 6) fight_top(); else if (mg_ui == 3) hs_top(); else if (mg_ui == 4) gt_top(); else if (mg_ui == 5) gm_top(); else ar_top(); }
 static void mg_bottom(void) { if (mg_ui == 6) fight_bottom(); else if (mg_ui == 3) hs_bottom(); else if (mg_ui == 4) gt_bottom(); else if (mg_ui == 5) gm_bottom(); else ar_bottom(); }
 static void mg_frame(int held, int down, int steps, int tx, int ty) { if (mg_ui == 6) fight_frame(held, down, steps, tx, ty); else if (mg_ui == 3) hs_frame(held, down, steps, tx, ty); else if (mg_ui == 4) gt_frame(held, down, steps, tx, ty); else if (mg_ui == 5) gm_frame(down, tx, ty); else ar_frame(held, down, steps, tx, ty); }

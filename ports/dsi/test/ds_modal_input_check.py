@@ -17,29 +17,33 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[3]
 FIELDS = (
-    "mode", "menu_open", "menu_sel", "popup", "jobui", "juke", "travel_ui",
+    "mode", "menu_open", "menu_sel", "menu_tab", "popup", "jobui", "juke", "travel_ui",
     "craft_ui", "farm_ui", "mg_ui", "opt_on", "on_board", "cam_on", "cam_pan",
     "cam_free", "cam_drag", "cam_lx", "cam_ly", "live_yaw", "yaw_t",
     "live_pitch", "live_dist", "camx", "camz", "minutes", "vbl_n", "mus_n", "mus_ok",
+    "o_pause", "live_pacing",
 )
 CAMERA = ("live_yaw", "yaw_t", "live_pitch", "live_dist", "camx", "camz", "cam_on", "cam_pan", "cam_free")
 OTHER_MODALS = ("popup", "jobui", "juke", "travel_ui", "craft_ui", "farm_ui", "mg_ui", "opt_on")
-MENU_FRAMES = {530: 0, 570: 12, 630: 0, 690: 3, 750: 0, 810: 0, 870: 0, 930: 0, 990: 0, 1050: 0}
+MENU_FRAMES = {530: (0, 0), 570: (0, 1), 630: (0, 0), 690: (1, 0),
+               750: (0, 0), 810: (1, 0), 870: (0, 0), 930: (0, 0),
+               990: (0, 0), 1050: (0, 0)}
 SHOTS = (450, *MENU_FRAMES, 1110, 1200, 1290, 1350, 1410, 1500, 1590)
-RAM_FRAMES = (450, 1050, 1110, 1200, 1290, 1410, 1500, 1590)
+RAM_FRAMES = (450, 530, 1050, 1110, 1200, 1290, 1410, 1500, 1590)
 ROUTE = ";".join((
-    "100-103:0:212,140", "200-203:1:-1,-1",  # existing Title -> Map -> Live route
+    "100-103:1:-1,-1", "200-203:1:-1,-1",  # visible New life -> Map -> Live
     "360-365:0:77,178", "400-405:4:-1,-1",  # Cam, then freeze follow with Select
     "480-485:8:-1,-1",  # open Menu while the camera tool is active
-    "540-545:40:-1,-1", "600-605:80:-1,-1", "660-665:20:-1,-1", "720-725:10:-1,-1",
-    "780-785:200:-1,-1", "840-845:100:-1,-1", "900-905:4:-1,-1",
+    "540-545:80:-1,-1", "600-605:40:-1,-1", "660-665:10:-1,-1", "720-725:20:-1,-1",
+    "780-785:100:-1,-1", "840-845:200:-1,-1", "900-905:4:-1,-1",
     "960-965:400:-1,-1", "1020-1025:800:-1,-1",  # all modal camera keys separately
-    "1080-1139:0:157,111",  # Menu -> Job; keep the stylus down across its boundary
-    "1140-1159:2:157,111", "1160-1179:0:160,110",  # Back closes with held touch; no stale drag
+    "1060-1065:0:158,26",  # Activities tab
+    "1080-1139:0:128,50",  # Career row; keep the stylus down across its boundary
+    "1140-1159:2:128,50", "1160-1179:0:131,49",  # Back closes with held touch; no stale drag
     "1230-1249:0:100,80", "1250-1269:0:120,90",  # a fresh live drag must work
     "1320-1325:400:-1,-1",  # live X zoom must work
-    "1380-1439:0:128,185",  # visible Menu touch works while Cam remains active; keep held
-    "1440-1459:8:128,185", "1460-1479:0:120,90",  # Start close ignores held drag
+    "1380-1439:0:128,180",  # visible Menu touch works while Cam remains active; keep held
+    "1440-1459:8:128,180", "1460-1479:0:120,90",  # Start close ignores held drag
     "1530-1549:0:100,80", "1550-1569:0:120,90",  # another fresh drag works
 ))
 
@@ -137,9 +141,9 @@ def evaluate(states, count):
     base = states[450]
     check("entered Live with selected camera tool and fixed free camera", base["mode"] == 1 and base["cam_on"] == 1 and base["cam_free"] == 1)
     check("selected soundtrack is initialized in the running ROM", all(states[f]["mus_ok"] == 1 and states[f]["mus_n"] == count for f in SHOTS))
-    for frame, selection in MENU_FRAMES.items():
+    for frame, (tab, selection) in MENU_FRAMES.items():
         state = states[frame]
-        check(f"Menu owns frame {frame}", state["mode"] == 1 and state["menu_open"] == 1 and state["menu_sel"] == selection and not any(state[name] for name in OTHER_MODALS))
+        check(f"Menu owns frame {frame}", state["mode"] == 1 and state["menu_open"] == 1 and state["menu_sel"] == selection and state["menu_tab"] == tab and not any(state[name] for name in OTHER_MODALS))
         check(f"camera values/preferences unchanged at Menu frame {frame}", all(state[name] == base[name] for name in CAMERA))
         check(f"drag suspended at Menu frame {frame}", state["cam_drag"] == 0)
     job = states[1110]
@@ -158,7 +162,9 @@ def evaluate(states, count):
     final = states[1590]
     check("fresh drag still works after Start close", final["live_yaw"] > start_closed["live_yaw"] and final["yaw_t"] == final["live_yaw"] and final["live_pitch"] > start_closed["live_pitch"] and final["live_dist"] == start_closed["live_dist"])
     check("camera preference and live mode survive the full replay", all(states[f]["mode"] == 1 and states[f]["cam_on"] == 1 and states[f]["cam_free"] == 1 and not states[f]["on_board"] for f in SHOTS))
-    check("simulation time advances while Menu owns input", states[1050]["minutes"] > base["minutes"])
+    check("menus pause the clock and active simulation by default",
+          all(states[f]["o_pause"] == 1 and states[f]["minutes"] == states[530]["minutes"]
+              and states[f]["live_pacing"] == states[530]["live_pacing"] for f in MENU_FRAMES))
     return checks
 
 
@@ -168,7 +174,10 @@ def png_from_ppm(path):
     if not data.startswith(header) or len(data) != len(header) + 256 * 384 * 3:
         raise ValueError(f"Invalid native screenshot {path.name}")
     pixels = data[len(header):]
-    if len(set(pixels[-256 * 192 * 3:])) < 20:
+    # Flat menus legitimately use a small palette. Count complete RGB colors,
+    # rather than channel values (a blue UI may reuse the same few intensities).
+    lower = pixels[-256 * 192 * 3:]
+    if len({lower[i:i + 3] for i in range(0, len(lower), 3)}) < 3:
         raise ValueError(f"Blank native lower-screen capture {path.name}")
 
     def chunk(kind, payload):
@@ -220,10 +229,10 @@ def verify(build):
 def self_test():
     base = dict.fromkeys(FIELDS, 0)
     base.update(mode=1, cam_on=1, cam_free=1, live_yaw=4096, yaw_t=4096,
-                live_pitch=4300, live_dist=12000, minutes=700, mus_n=126, mus_ok=1)
-    states = {frame: dict(base, minutes=700 + frame // 60) for frame in SHOTS}
-    for frame, selection in MENU_FRAMES.items():
-        states[frame].update(menu_open=1, menu_sel=selection)
+                live_pitch=4300, live_dist=12000, minutes=700, mus_n=126, mus_ok=1, o_pause=1, live_pacing=480)
+    states = {frame: dict(base) for frame in SHOTS}
+    for frame, (tab, selection) in MENU_FRAMES.items():
+        states[frame].update(menu_open=1, menu_sel=selection, menu_tab=tab)
     states[1110]["jobui"] = 1
     for frame in (1290, 1350, 1410, 1500, 1590):
         states[frame].update(live_yaw=5296, yaw_t=5296, live_pitch=4600, cam_drag=3 if frame in (1290, 1350, 1590) else 0)
@@ -235,7 +244,7 @@ def self_test():
         raise AssertionError("valid synthetic replay was rejected")
     mutations = ((750, "live_yaw", 4216), (1110, "jobui", 0), (1200, "cam_drag", 3),
                  (1290, "live_yaw", 4096), (1350, "live_dist", 12000),
-                 (1410, "menu_open", 0), (1500, "live_pitch", 4900), (1050, "minutes", states[450]["minutes"]),
+                 (1410, "menu_open", 0), (1500, "live_pitch", 4900), (1050, "live_pacing", states[530]["live_pacing"] + 1),
                  (930, "mus_n", 127))
     for frame, field, value in mutations:
         broken = copy.deepcopy(states)

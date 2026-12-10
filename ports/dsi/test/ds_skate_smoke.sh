@@ -23,7 +23,7 @@ M="$(sym fps_now),$(sym polys_last),$(sym on_board),$(sym sk_x3),$(sym sk_z3)"
 # AUTOSC=41 activates the actual skate plaza on the first Live frame.
 # Hold screen-up to accelerate,
 # steer, ollie over nearby obstacles and push off again.
-LIVE='100-103:0:212,140;200-203:1:-1,-1'
+LIVE='100-103:1:-1,-1;200-203:1:-1,-1'
 ROUTE="$LIVE;475-650:40:-1,-1;651-710:50:-1,-1;711-730:41:-1,-1;731-875:40:-1,-1"
 if ! DBGMEM="$M" "$RUN" "$D/bore.nds" 940 "$D/skate.ppm" "$ROUTE" "520,720,900" >"$D/skate.log" 2>&1; then
     echo "Skate emulator failed:" >&2

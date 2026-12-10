@@ -1,0 +1,92 @@
+{
+  "source_commit": "d4bd5b725fe892126fd5d46c351850115a44d62d",
+  "passed": true,
+  "gates": [
+    {
+      "gate": "island",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "78c6d55e0945143adca3a17d21cba123a0bed0b3a9be7c9a3163d1304dcefd28"
+    },
+    {
+      "gate": "homes",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "8ece7d9babf46fa6bfcb8251b99defccc59152e068a34fdad9147a02ae72ff5c"
+    },
+    {
+      "gate": "town-audit",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "4f2d09ce328a46c43901e6d6ef2b15f79c0ca22d36593f671b9d9eb0ed471b7b"
+    },
+    {
+      "gate": "skate",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "f99637652b55c56c7dc26816d458e21544b27da60e5bb9bac313ff6fe5e0052c"
+    },
+    {
+      "gate": "skate-controls",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "e2d04b843843ea43fffc2b6e32410ff5ceed2ab4b2c30f332193dcfc3362a721"
+    },
+    {
+      "gate": "sim-cache",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "24fd9e3fa1f1dd52095761e1081c591f933efa97e9e6140980d8932f994084c2"
+    },
+    {
+      "gate": "visual-atlas",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "7f2f450335a2e6167df3a97367e0054c8a429d194dbce3a0692ec3123280a3f3"
+    },
+    {
+      "gate": "roof-stairs",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "354211d1cf1f80e8b08df232c95704db5c5441408a1c100f8a5ac9c67fe3ca86"
+    },
+    {
+      "gate": "cutaway",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "fdd383ceef89aafb87d45b3dc75c5bdce1ed6d46696a2dc00f56433e0e07392b"
+    },
+    {
+      "gate": "outing",
+      "exit_code": 0,
+      "passed": true,
+      "log_sha256": "3634f135f4b19a2ec08c5e611b42fdd3c9fa5b68d86cd2eb6125bf5b20a5d9bb"
+    }
+  ],
+  "rom_elf_sha256": {
+    "town-audit/bore.elf": "b6c14a275122a7c9ee4450896e4f7e882ad4bb0254508763cd1bae6cfe1a26dc",
+    "town-audit/bore.nds": "203457f05cbed25e994e8dcfda3bf706a341e633938c15e10c7ec5fbf8bc30ee",
+    "island/bore.elf": "d97077d4f27cdf7a53aa525eb47a414e4dd9b19a9e6b39bedb09aeade6f5fa17",
+    "island/bore.nds": "74eaf0293b005cdceabe8545025d5ca3927bd916a1927561757bad41ef3211b0",
+    "skate/bore.elf": "12dff5b08d0278ed4ffc1867859d558b4fff508ee7ec3b2fb6836dc01d042047",
+    "skate/bore.nds": "4aae4f0a8b29498d93932c8a62eb409601803655cecef786347fe6b1e2445cfa",
+    "skate-controls/bore.elf": "b94f08b38ab47a0ca7909553f3fcbf1ff7a1086382f777ea2e40af18eb78dafc",
+    "skate-controls/bore.nds": "95ee4fa6c4208f64c59359de111ea65590e0b59e8679d39bf398b809e720462c",
+    "cutaway/bore.elf": "daff9c46e54dcc6738696cabefdb422f73e74449b11a69b13097be2cc947e474",
+    "cutaway/bore.nds": "960f71797b56ed20a29383e8ae10f02090909689c38c74658f1e7eb9a31bca26",
+    "outing/bore.elf": "ded92c6d07d8bbd9cee0df0da00852700d6f7282df86bdb31dce6596dbf47899",
+    "outing/bore.nds": "76df2470e96018db793d6dc69dd3404b42288fbf057765cbe2dea11f2b1f57e6",
+    "sim-cache/bore.elf": "12dff5b08d0278ed4ffc1867859d558b4fff508ee7ec3b2fb6836dc01d042047",
+    "sim-cache/bore.nds": "4aae4f0a8b29498d93932c8a62eb409601803655cecef786347fe6b1e2445cfa",
+    "homes/bore.elf": "101ff74b7f35be650aa6819d2f325bde8f7d13875a09e5f34811ae52d1043c9b",
+    "homes/bore.nds": "e66a0ae3ace27463bd6d783fb84865697490eb47478ad878d2d65e0e76ae2754",
+    "roof-stairs/rom-legacy/bore.elf": "5e411ffb64247ee520098d5f77d5e9b6408ffae5e765d2bc52cee368216f6539",
+    "roof-stairs/rom-legacy/bore.nds": "78d70ee1f3a6623fc25b11b1ec05e2151e260239292467c9efb0e9fc1314f4cb",
+    "roof-stairs/rom-current/bore.elf": "56e49b8e63b62cdd6467b37f079069143150ee1a85b6976b8d6782c00e23aa1f",
+    "roof-stairs/rom-current/bore.nds": "a2e02bde9c0043d3035e48d0aac7ada0da47aeb17a1093707cebad3d3311d650",
+    "visual-atlas/rom-always/bore.elf": "ab22106053df7dbb250b29a7670a9a432ea7fa436f369e3d4e4b0f384ae6dd38",
+    "visual-atlas/rom-always/bore.nds": "46e5830350f3e1026bbbb4a7de83ee4b6645283d4bf7b94273948897719312a8",
+    "visual-atlas/rom-cutaway/bore.elf": "109e21c874899d724cc17fee2b3922e3767c6e2dcba9716c31f69bcb88b1a4f6",
+    "visual-atlas/rom-cutaway/bore.nds": "514bda851ee92adec6e05419944885e1f7e1727fedeabc0d8a3c80d28c9cfa47"
+  }
+}

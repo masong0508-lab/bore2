@@ -5,13 +5,14 @@
 # distinct taps inside three seconds do erase both save headers.
 set -euo pipefail
 D=${1:-out}
+R=$(cd "$(dirname "$0")/../../.." && pwd)
 RUN=${DSRUN:-/tmp/dsrun}
 test -x "$RUN" && test -s "$D/bore.nds"
 S="$D/title_delete.sav"
 rm -f "$S"
-LIVE="100-103:0:212,140;200-203:1:-1,-1"
-MENU="128,185"
-MAKE="$LIVE;400-403:0:$MENU;440-443:0:43,75;500-503:0:115,88;540-542:1:-1,-1;600-603:0:88,8;640-643:0:$MENU;680-683:0:215,75"
+LIVE="100-103:1:-1,-1;200-203:1:-1,-1"
+MENU="128,180"
+MAKE="$LIVE;400-403:0:$MENU;440-443:0:128,74;500-503:0:115,88;540-542:1:-1,-1;600-603:8:-1,-1;640-643:0:$MENU;660-663:0:218,26;680-683:0:128,50"
 BORE_SAV="$S" "$RUN" "$D/bore.nds" 760 "$D/title_save.ppm" "$MAKE" >/dev/null 2>&1
 check() {
     python3 - "$S" "$1" <<'PY'
@@ -24,10 +25,22 @@ assert has_save == (sys.argv[2] == "present"), "unexpected save journal: present
 PY
 }
 check present
+cp "$S" "$D/title_before_delete.sav"
 # One accidental press must not change the persisted EEPROM.
-BORE_SAV="$S" "$RUN" "$D/bore.nds" 260 "$D/title_one_tap.ppm" "140-142:0:175,140" >/dev/null 2>&1
+BORE_SAV="$S" "$RUN" "$D/bore.nds" 260 "$D/title_one_tap.ppm" "140-142:0:64,174" >/dev/null 2>&1
 check present
+cmp "$S" "$D/title_before_delete.sav"
+python3 - "$R/ports/dsi/test" "$D/title_one_tap.ppm" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from ds_play_flow_check import text_rows
+from ds_modal_input_check import png_from_ppm
+p = Path(sys.argv[2])
+assert text_rows(p, 28, 25, 5), "Title rows vanished during the first Delete confirmation toast"
+png_from_ppm(p)
+PY
 # A real second touch, separated by a release, confirms the operation.
-BORE_SAV="$S" "$RUN" "$D/bore.nds" 260 "$D/title_two_taps.ppm" "140-142:0:175,140;164-166:0:175,140" >/dev/null 2>&1
+BORE_SAV="$S" "$RUN" "$D/bore.nds" 260 "$D/title_two_taps.ppm" "140-142:0:64,174;164-166:0:64,174" >/dev/null 2>&1
 check absent
-echo "DS DELETE SAFETY PASS: single tap preserved save; second tap erased it"
+echo "DS DELETE SAFETY PASS: single tap preserved every save byte and all title rows; second tap erased it"

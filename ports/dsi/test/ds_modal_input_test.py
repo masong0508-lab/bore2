@@ -69,9 +69,10 @@ enum { KEY_A=1, KEY_B=2, KEY_SELECT=4, KEY_START=8, KEY_RIGHT=16,
        KEY_X=1024, KEY_Y=2048, KEY_TOUCH=4096 };
 enum { M_MAP, M_LIVE, M_BUY, M_BUILD, M_CAS, M_TITLE };
 enum { UI_OK, UI_BACK, UI_MOVE, WN_PET, WN_FUN, WN_PETFEED, EV_CARES,
-       ID_STAIRS=99, UPN=3, GN=13, SLC=18, WHF=100, CITN=4,
+       ID_STAIRS=99, UPN=3, GN=13, SLC=18, WHF=100, CITN=4,JOBN=6,
        FS_BODY, TXT, AL_C, PANB, PANH };
 #define MIN(a,b) ((a)<(b)?(a):(b))
+#define CLAMP(v,a,b) ((v)<(a)?(a):(v)>(b)?(b):(v))
 #define C15(r,g,b) ((r)|((g)<<5)|((b)<<10))
 #ifdef DSTEST
 #define TEST_ZOOM_STEP 120
@@ -84,23 +85,28 @@ typedef struct { int x,y,tx,ty,act,act_left,act_amt,face,act_obj,age,need[6]; } 
 typedef struct { int x,y,id,lv,rot; } Obj;
 typedef struct { int x,y,visible; } Cit;
 static Sim sims[6]; static Obj objs[4]; static Cit cits[CITN];
+typedef struct {int job,lvl,prog,strike;} Life; static Life life[6];
+static int job_taken,job_worked;
 static struct { int x,y,hun; } dog;
 static int slv[6], uflr[UPN][GN][GN];
-static int mode, opt_on, opt_ret, menu_open, menu_sel, popup, popup_i, popup_n;
+static int mode, opt_on, opt_ret, menu_open, menu_sel, menu_tab, popup, popup_i, popup_n, action_sel, household_sel, help_page;
 static int popup_code[8], soc_pick[8]; static const char *popup_lab[8];
 static int jobui, juke, juke_pg, travel_ui, craft_ui, farm_ui, mg_ui, on_board;
 static int cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int live_yaw,yaw_t,live_pitch,live_dist;
-static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed;
-static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,soc_page;
+static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd;
+static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
 static unsigned vbl_n;
+static int hit(int x,int y,int w,int h,int tx,int ty);
 static int crt[64], contact_total, call_count, touch_kind, menu_action, move_sounds;
 static int skate_calls,skate_held,skate_down,skate_steps,mg_calls,mg_held,mg_down,mg_steps,mg_tx,mg_ty,mg_closes;
 static int juke_archive_calls,juke_skip_calls,toolbar_prompts,option_keeps_live;
-static int picked_obj, popup_picks;
+static int picked_obj, popup_picks, social_total, social_action, gm_sel, has_board, mg_ver;
 static int contact_count(int friends) { (void)friends; return contact_total; }
 static int ds_contact_slot(const int *contacts,int i) { (void)contacts; return i>=0&&i<contact_total?i:-1; }
 static void contacts_call(void) { call_count++; popup=0; }
+static void job_take(int n){job_taken=n+1;life[ctl].job=n+1;}
+static void job_work(void){job_worked++;}
 static void job_touch(int x,int y) { (void)x; (void)y; touch_kind=1; jobui=0; }
 static void juke_touch(int x,int y) { (void)x; (void)y; touch_kind=2; juke=0; }
 static void travel_touch(int x,int y) { (void)x; (void)y; touch_kind=3; travel_ui=0; }
@@ -120,9 +126,11 @@ static void life_ev(int a,int b,int c) { (void)a; (void)b; (void)c; }
 static void trg_ev(int a,int b) { (void)a; (void)b; }
 static void set_mode(int m) { if(!(option_keeps_live&&m==M_TITLE))mode=m; menu_action=m; }
 static void opt_enter(void) { opt_on=1; }
-static void gm_open(void) { mg_ui=5; }
+static void gt_open(void) { mg_ui=4; }
+static void skate_on(void) { on_board=1; }
 static int sav_ok(void) { return 1; }
 static int sav_write(void) { menu_action=100; return 1; }
+static int menu_save_title(void) { mode=M_TITLE; return 1; }
 static void sav_probe(void) {}
 static void skate_off(void) { on_board=0; }
 static void popup_pick(int n) { popup_picks=n+1; popup=0; }
@@ -131,9 +139,9 @@ static int ds_stairs_points(int x,int y,int rot,int lv,int maxlv,int up,int gn,i
     *fx=*fy=*gx=*gy=*to=0; return 1;
 }
 static int obj_solid(int x,int y) { (void)x; (void)y; return 0; }
-static int soc_list(int target) { (void)target; return 8; }
-static void start_soc(int i,int target,int action) { (void)i; (void)target; (void)action; }
-static int stage_of(int age) { (void)age; return 4; }
+static int soc_list(int target) { (void)target; return social_total; }
+static void start_soc(int i,int target,int action) { (void)i; (void)target; social_action=action; }
+static int stage_of(int age) { return age<3?0:4; }
 static int pick_cell_h(int x,int y,int h,int *cx,int *cy) { (void)x; (void)y; (void)h; *cx=*cy=4; return 1; }
 static int fdiv(int a,int b) { return a>=0?a/b:-((-a+b-1)/b); }
 static int cit_vis(const Cit *c) { return c->visible; }
@@ -157,32 +165,32 @@ static Camera camera(void) { return (Camera){{live_yaw,yaw_t,live_pitch,live_dis
 static int same_camera(Camera a) { Camera b=camera(); return !memcmp(&a,&b,sizeof a); }
 static void reset(void) {
     mode=M_LIVE; opt_on=0; opt_ret=-1; menu_open=popup=jobui=juke=travel_ui=craft_ui=farm_ui=mg_ui=on_board=0;
-    menu_sel=0; popup_i=0; popup_n=2; cam_on=1; cam_pan=0; cam_free=1; cam_drag=0; cam_lx=100;cam_ly=80;
+    menu_sel=menu_tab=action_sel=household_sel=help_page=0; popup_i=0; popup_n=2; cam_on=1; cam_pan=0; cam_free=1; cam_drag=0; cam_lx=100;cam_ly=80;
     live_yaw=yaw_t=5000;live_pitch=4500;live_dist=10000;camx=400;camz=700;cam_deff=9000;
-    cur_sim=ctl=0;nsim=3;info_pg=life_ver=ui_ver=contact_sel=0;speed=1;
-    dog_have=0;funds=3500;nobj=LV=mark_x=mark_y=mark_t=pick=lot_bx=soc_page=0;vbl_n=10;
-    memset(sims,0,sizeof sims);memset(objs,0,sizeof objs);memset(cits,0,sizeof cits);memset(slv,0,sizeof slv);
+    cur_sim=ctl=0;nsim=3;info_pg=life_ver=ui_ver=contact_sel=0;speed=1;o_spd=0;
+    dog_have=0;funds=3500;nobj=1;LV=mark_x=mark_y=mark_t=pick=lot_bx=lot_by=sel_x=sel_y=soc_page=0;vbl_n=10;
+    memset(life,0,sizeof life);job_taken=job_worked=0;memset(sims,0,sizeof sims);memset(objs,0,sizeof objs);memset(cits,0,sizeof cits);memset(slv,0,sizeof slv);
     for(int i=0;i<nsim;i++){sims[i].x=sims[i].y=160;sims[i].age=30;}
     contact_total=12;call_count=touch_kind=menu_action=move_sounds=0;
     skate_calls=skate_held=skate_down=skate_steps=mg_calls=mg_held=mg_down=mg_steps=mg_tx=mg_ty=mg_closes=0;
-    juke_archive_calls=juke_skip_calls=toolbar_prompts=option_keeps_live=popup_picks=0;picked_obj=-1;
+    juke_archive_calls=juke_skip_calls=toolbar_prompts=option_keeps_live=popup_picks=0;picked_obj=-1;social_total=8;social_action=-1;gm_sel=has_board=mg_ver=0;for(int k=0;k<8;k++)soc_pick[k]=k+40;
 }
 static int dispatch(int held,int down,int x,int y) { int forced=0; return live_controls(held,down,3,x,y,&forced); }
 static void modal(int k) {
     switch(k){case 0:menu_open=1;break;case 1:popup=1;break;case 2:popup=2;break;
     case 3:popup=3;break;case 4:popup=4;break;case 5:popup=5;break;case 6:popup=6;break;
     case 7:jobui=1;break;case 8:juke=1;break;case 9:travel_ui=1;break;
-    case 10:craft_ui=1;break;case 11:farm_ui=1;break;case 12:mg_ui=1;break;case 13:opt_on=1;break;}
+    case 10:craft_ui=1;break;case 11:farm_ui=1;break;case 12:mg_ui=1;break;case 13:opt_on=1;break;case 14:popup=7;break;case 15:popup=8;break;}
 }
 static void exclusive_modals(void) {
     static const int keys[]={KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_L,KEY_R,KEY_SELECT,KEY_X,KEY_Y};
-    for(int m=0;m<14;m++) for(unsigned k=0;k<sizeof keys/sizeof keys[0];k++) {
+    for(int m=0;m<16;m++) for(unsigned k=0;k<sizeof keys/sizeof keys[0];k++) {
         reset();modal(m);Camera c=camera();cam_drag=3;
         dispatch(keys[k],keys[k],120,90);
         char label[96];snprintf(label,sizeof label,"modal %d owns camera key 0x%x",m,keys[k]);
         CHECK(same_camera(c),label);CHECK(cam_drag==0,"modal clears suspended drag");
     }
-    for(int m=0;m<14;m++) {
+    for(int m=0;m<16;m++) {
         reset();modal(m);cam_drag=3;Camera c=camera();
         dispatch(KEY_TOUCH,0,180,130);
         CHECK(same_camera(c),"modal blocks held stylus drag");CHECK(cam_drag==0,"held modal drag reset");
@@ -190,30 +198,33 @@ static void exclusive_modals(void) {
     }
 }
 static void menu_choices(void) {
-    for(int use_pad=0;use_pad<2;use_pad++) for(int item=0;item<=12;item++) {
-        if(item==10||item==11)continue;
-        reset();menu_open=1;menu_sel=item;Camera c=camera();
-        int x=item==12?185:41+(item%4)*58,y=item==12?48:75+(item/4)*36;
-        int held=KEY_L|KEY_UP|KEY_X|KEY_SELECT;
+    for(int use_pad=0;use_pad<2;use_pad++) for(int tab=0;tab<4;tab++) for(int row=0;row<DS_MENU_COUNT[tab];row++) {
+        reset();menu_open=1;menu_tab=tab;menu_sel=row;Camera c=camera();int item=ds_menu_action(tab,row);
+        int x=100,y=50+row*24;int held=KEY_UP|KEY_X|KEY_SELECT;
         int down=use_pad?KEY_A:KEY_TOUCH;
         int remaining=dispatch(held|down,down,x,y);
-        CHECK(!menu_open,"menu choice closes Menu with camera tool selected");
+        CHECK(!menu_open,"named menu choice closes Menu with camera tool selected");
         CHECK(same_camera(c),"menu choice preserves all camera preferences and values");
         CHECK(!use_pad||!(remaining&KEY_A),"Menu consumes A for existing debug hooks");
-        if(item==0)CHECK(mode==M_BUY,"Buy reachable");
-        if(item==1)CHECK(mode==M_BUILD,"Build reachable");
-        if(item==2)CHECK(mode==M_MAP,"Map reachable");
-        if(item==3)CHECK(menu_action==100,"Save reachable");
-        if(item==4)CHECK(opt_on,"Options reachable");
-        if(item==5)CHECK(mode==M_TITLE,"Title reachable");
-        if(item==6)CHECK(jobui,"Job reachable");
-        if(item==7)CHECK(juke,"Songs reachable");
-        if(item==8)CHECK(info_pg==1,"Life reachable");
-        if(item==9)CHECK(mg_ui==5,"Games reachable");
-        if(item==12)CHECK(popup==6&&contact_sel==0,"Contacts reachable");
+        if(item==DM_FURNISH)CHECK(mode==M_BUY,"Furnish reachable");
+        if(item==DM_BUILD)CHECK(mode==M_BUILD,"Build reachable");
+        if(item==DM_MAP)CHECK(mode==M_MAP,"Neighborhood reachable");
+        if(item==DM_SAVE)CHECK(menu_action==100,"Save reachable");
+        if(item==DM_SETTINGS)CHECK(opt_on,"Settings reachable");
+        if(item==DM_TITLE)CHECK(mode==M_TITLE,"Save and title reachable");
+        if(item==DM_CAREER)CHECK(jobui,"Career reachable");
+        if(item==DM_MUSIC)CHECK(juke,"Jukebox reachable");
+        if(item==DM_LIFE)CHECK(info_pg==1,"Life goals directly reachable");
+        if(item==DM_NEEDS)CHECK(info_pg==0,"Needs directly reachable");
+        if(item==DM_TRAITS)CHECK(info_pg==2,"Traits directly reachable");
+        if(item==DM_WISH)CHECK(info_pg==3,"Lifetime wish directly reachable");
+        if(item==DM_GAMES)CHECK(mg_ui==5,"Games reachable");
+        if(item==DM_CONTACTS)CHECK(popup==6&&contact_sel==0,"Contacts reachable");
+        if(item==DM_HOUSEHOLD)CHECK(popup==7,"Household reachable");
+        if(item==DM_HELP)CHECK(popup==8,"Help reachable");
     }
-    reset();menu_open=1;option_keeps_live=1;Camera c=camera();
-    dispatch(KEY_RIGHT|KEY_UP|KEY_X|KEY_SELECT|KEY_TOUCH,KEY_TOUCH,41,111);
+    reset();menu_open=1;menu_tab=3;option_keeps_live=1;Camera c=camera();
+    dispatch(KEY_RIGHT|KEY_UP|KEY_X|KEY_SELECT|KEY_TOUCH,KEY_TOUCH,100,74);
     CHECK(opt_on&&same_camera(c),"Options ownership also holds when mode remains Live");
 }
 static void transitions(void) {
@@ -244,7 +255,7 @@ static void transitions(void) {
     CHECK(popup==1&&same_camera(c),"touch opening interaction owns same-frame buttons");
     reset();menu_open=1;c=camera();
     dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,250,190);
-    CHECK(!menu_open&&same_camera(c),"outside Menu tap closes without camera fallthrough");
+    CHECK(menu_open&&same_camera(c),"outside named controls stays in Menu without camera fallthrough");
     reset();cam_on=0;c=camera();
     dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,14,14);
     CHECK(mode==M_MAP&&same_camera(c),"direct Map touch stops live camera on the leaving frame");
@@ -258,19 +269,19 @@ static void transitions(void) {
         CHECK(touch_kind==m-6,"modal touch goes to existing screen handler");
         CHECK(same_camera(c),"modal touch closing frame owns pad");
     }
-    reset();popup=1;c=camera();dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,80,132);
+    reset();popup=1;c=camera();dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,80,50);
     CHECK(popup_picks==1&&!popup&&same_camera(c),"object action touch works with active camera preference");
     reset();popup=6;c=camera();dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,220,28);
     CHECK(!popup&&same_camera(c),"Contacts close touch owns camera keys");
 }
 static void navigation(void) {
     reset();menu_open=1;Camera c=camera();
-    dispatch(KEY_RIGHT,KEY_RIGHT,0,0);CHECK(menu_sel==1,"Menu Right selection");
-    dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(menu_sel==5,"Menu Down selection");
-    dispatch(KEY_LEFT,KEY_LEFT,0,0);CHECK(menu_sel==4,"Menu Left selection");
-    dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==0,"Menu Up selection");
-    dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==12,"Menu reaches Contacts chip");
-    CHECK(same_camera(c)&&move_sounds==5,"Menu navigation only moves focus");
+    dispatch(KEY_RIGHT,KEY_RIGHT,0,0);CHECK(menu_tab==1&&menu_sel==0,"Menu Right section");
+    dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(menu_sel==1,"Menu Down row");
+    dispatch(KEY_LEFT,KEY_LEFT,0,0);CHECK(menu_tab==0&&menu_sel==1,"Menu Left section");
+    dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==0,"Menu Up row");
+    dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==3,"Menu wraps four Home rows");
+    CHECK(same_camera(c),"Menu navigation only moves focus");
     reset();popup=6;c=camera();
     dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(contact_sel==1,"Contacts Down");
     dispatch(KEY_RIGHT,KEY_RIGHT,0,0);CHECK(contact_sel==6,"Contacts next page");
@@ -290,7 +301,43 @@ static void navigation(void) {
     dispatch(KEY_LEFT,KEY_LEFT,0,0);CHECK(cur_sim==0,"traits page Left changes member");
     travel_ui=1;dispatch(KEY_RIGHT,KEY_RIGHT,0,0);CHECK(cur_sim==0,"modal prevents trait-page member switching");
 }
+static void action_lists(void) {
+    reset();popup=1;popup_n=8;action_sel=7;Camera c=camera();
+    dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(action_sel==0,"Object list wraps last action");
+    dispatch(KEY_RIGHT,KEY_RIGHT,0,0);CHECK(action_sel==5,"Object next page selects first visible action");
+    dispatch(KEY_TOUCH,KEY_TOUCH,100,146);CHECK(!popup_picks&&popup==1,"Blank paged row does not execute an action");
+    dispatch(KEY_UP,KEY_UP,0,0);CHECK(action_sel==4,"Object previous row crosses page boundary");
+    dispatch(KEY_A|KEY_X,KEY_A,0,0);CHECK(popup_picks==5&&!popup&&same_camera(c),"A executes selected object action without camera movement");
+    reset();popup=1;popup_i=3;nobj=1;dispatch(KEY_A,KEY_A,0,0);
+    CHECK(!popup&&!popup_picks,"Removed object cannot execute a stale action");
+    reset();popup=1;popup_n=2;action_sel=7;dispatch(KEY_A,KEY_A,0,0);
+    CHECK(popup_picks==2&&!popup,"Shrunken object action list clamps selection");
+    reset();popup=2;popup_i=1;action_sel=6;c=camera();dispatch(KEY_A|KEY_Y,KEY_A,0,0);
+    CHECK(social_action==46&&!popup&&same_camera(c),"Selected social action uses current available-action mapping");
+    reset();popup=3;social_total=0;dispatch(KEY_A,KEY_A,0,0);
+    CHECK(!popup&&social_action==-1,"Unavailable resident closes social actions safely");
+    reset();popup=7;nsim=6;household_sel=5;sims[5].age=24;c=camera();dispatch(KEY_A|KEY_X,KEY_A,0,0);
+    CHECK(ctl==5&&cur_sim==5&&!popup&&same_camera(c),"Household pad choice owns closing frame");
+    reset();popup=8;c=camera();dispatch(KEY_RIGHT|KEY_X,KEY_RIGHT,0,0);
+    CHECK(help_page==1&&same_camera(c),"Help page navigation owns camera keys");
+    dispatch(KEY_START|KEY_TOUCH,KEY_START|KEY_TOUCH,100,50);
+    CHECK(!popup&&same_camera(c),"Help closes before same-frame touch");
+    reset();jobui=1;c=camera();dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(action_sel==1,"Career pad chooses next job");
+    dispatch(KEY_A|KEY_X,KEY_A,0,0);CHECK(job_taken==2&&!jobui&&same_camera(c),"Career A takes selected job without camera fallthrough");
+    jobui=1;action_sel=0;dispatch(KEY_A,KEY_A,0,0);CHECK(job_worked==1&&!jobui,"Career A begins current job shift");
+    jobui=1;action_sel=1;dispatch(KEY_A,KEY_A,0,0);CHECK(!life[ctl].job&&!jobui,"Career quit selection reachable");
+    reset();gm_open();gm_frame(KEY_DOWN,0,0);CHECK(gm_sel==1&&mg_ui==5,"Games pad selection");
+    gm_frame(KEY_A,0,0);CHECK(mg_ui==4,"Games A opens Boreagotchi");
+    gm_open();has_board=1;gm_frame(KEY_A,0,0);CHECK(on_board&&!mg_ui,"Games A rides owned board");
+    gm_open();gm_frame(KEY_START|KEY_A,0,0);CHECK(!mg_ui,"Games Start consumes simultaneous A");
+    reset();gm_open();gm_frame(KEY_TOUCH,100,170);CHECK(!mg_ui,"Games touch Back remains reachable");
+}
 static void live_and_other_owners(void) {
+    reset();cam_on=0;
+    dispatch(KEY_TOUCH,KEY_TOUCH,48,179);CHECK(speed==2&&o_spd==1,"HUD speed updates saved preference");
+    production_apply_speed();CHECK(speed==2,"unrelated option refresh retains HUD speed");
+    dispatch(KEY_TOUCH,KEY_TOUCH,48,179);CHECK(speed==3&&o_spd==2,"HUD reaches 3x with matching saved preference");
+    dispatch(KEY_TOUCH,KEY_TOUCH,48,179);CHECK(speed==1&&o_spd==0,"HUD returns to 1x with matching saved preference");
     reset();production_camera_toolbar();CHECK(toolbar_prompts==1,"live camera toolbar restored");
     dispatch(KEY_L,KEY_L,0,0);CHECK(yaw_t==5000-4096,"live L quarter turn");
     dispatch(KEY_R,KEY_R,0,0);CHECK(yaw_t==5000,"live R quarter turn");
@@ -326,7 +373,7 @@ static void live_and_other_owners(void) {
     dispatch(KEY_TOUCH,0,220,140);CHECK(same_camera(c),"minigame closure cannot resume an old drag");
 }
 int main(void) {
-    exclusive_modals();menu_choices();transitions();navigation();live_and_other_owners();
+    exclusive_modals();menu_choices();transitions();navigation();action_lists();live_and_other_owners();
     printf("DS modal input: %d checks, %d failures\n",checks,failures);
     if(failures)return 1;
     puts("DS MODAL INPUT PASS: production dispatcher, touch/menu actions, Contacts, toolbar, transitions, camera, traits, skate and minigame ownership");
@@ -334,9 +381,16 @@ int main(void) {
 }
 """
 
-unit = STUBS + "\n".join(function(name) for name in ("hit", "open_opts", "menu_do", "contacts_clamp", "contacts_touch"))
+main_source=source
+source=(ROOT/'ports/dsi/source/ds_games.c').read_text()
+games_code=function('gm_open')+'\n'+function('gm_frame')
+source=main_source
+unit = STUBS + games_code + '\n#include "' + str(ROOT / 'ports/dsi/source/ds_menu.h') + '"\n'
+unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_keys", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
 unit += "\n" + predicate + "\n" + function("live_touch") + "\n" + dispatcher
-unit += "\nstatic void production_camera_toolbar(void) {\n" + toolbar + "\n}\n" + TESTS
+unit += "\nstatic void production_camera_toolbar(void) {\n" + toolbar + "\n}\n"
+speed_assignment = re.search(r"speed = o_spd \+ 1;", function("apply_opts"))[0]
+unit += "static void production_apply_speed(void) {" + speed_assignment + "}\n" + TESTS
 with tempfile.TemporaryDirectory(prefix="bore2-ds-modal-") as temporary:
     cfile = Path(temporary) / "test.c"
     binary = cfile.with_suffix("")

@@ -1,0 +1,202 @@
+[
+  {
+    "file": "family-ram_1180.bin.gz",
+    "raw_sha256": "2830e7fb91f4ebb950f8f8f201e2c9030a846ce072ef2271e8493325017a2359",
+    "compressed_sha256": "223ee500a985f3cc95461339250a876d1f2a0abbc0eb889f8579f98941001845"
+  },
+  {
+    "file": "family-ram_1220.bin.gz",
+    "raw_sha256": "f32e139d732ef2e6feee5cf2120a3e8ad493b34f2c724c5da4cf6cb69c6b0e08",
+    "compressed_sha256": "639767be79c784e2c01ece9012be37a59c41a2784508cf336e8a7083f714ed17"
+  },
+  {
+    "file": "family-ram_1221.bin.gz",
+    "raw_sha256": "c13ab102ec4c81d3dde54b35c3a37599104da591606c34fc1a3360fe53d15412",
+    "compressed_sha256": "7298786ad53eebf695be9a3258ed45e151f0b7063fdcf5cfabf2838306b8dc55"
+  },
+  {
+    "file": "family-ram_1222.bin.gz",
+    "raw_sha256": "16c542e138eee00501e02bbddfaef4ec100e3aa3f2923c426580d9529701e1a3",
+    "compressed_sha256": "d62d05238523fa588c769c16a493e1f8a8b06d392cfd84ecb620a8d9fc721300"
+  },
+  {
+    "file": "family-ram_1520.bin.gz",
+    "raw_sha256": "5eef142d7c0fe0493fc738129c3946476eaf7b939ed58634b3202cebc2d9db84",
+    "compressed_sha256": "108cdf22d45d263a403a5bcb10beb01f25f1041a2cd6a30b98ad7a0f705babc9"
+  },
+  {
+    "file": "family-ram_200.bin.gz",
+    "raw_sha256": "51508bbae667dfa107ca844d2657e3cf2a76bf4005503ebf170a9e232eeec06e",
+    "compressed_sha256": "4018f68d89339441888f7aec1328a0e3040e103a9ba22e97075c6a5d4290cfc8"
+  },
+  {
+    "file": "family-ram_360.bin.gz",
+    "raw_sha256": "ca0d7371d61379e2b139d8661e3b16355337e73710fd87518cd8bb1cdaa421a7",
+    "compressed_sha256": "ed5ef1c1280281c16d9354c7128ae08173ef0ff581662d817ab30b9bc45efa4b"
+  },
+  {
+    "file": "family-ram_480.bin.gz",
+    "raw_sha256": "12cf5f31b695742c37e1732bcccf75280a54cdbd9dd7198a9767cfae734f4c05",
+    "compressed_sha256": "7ea67c5542f59a7cf1efd79d99e997c9d5ab615c47177ac9d172514e4b20fcb6"
+  },
+  {
+    "file": "family-ram_720.bin.gz",
+    "raw_sha256": "0831d61f3b4903cd58a7bc1c62790e0e1b2971e425882e7e20ec41fc550fb2f1",
+    "compressed_sha256": "3b870b546b99ccf84b220076403c01c5f8594604d685f764f763b8dcfb92e7b3"
+  },
+  {
+    "file": "family-ram_900.bin.gz",
+    "raw_sha256": "9426e132884e61cedf2939c1256596e03f4a24e80d3bcef5fe48e63859795b79",
+    "compressed_sha256": "a6509979cbb6398e67700b54b339fffb57dc74ab218fab6d7e06fcb669c1a593"
+  },
+  {
+    "file": "family-ram_940.bin.gz",
+    "raw_sha256": "053b59238710526c91452f0a573dba75051206bf3397edacb69da9d17233ca4c",
+    "compressed_sha256": "a5126aaeab18a5eb903630928b24e53fd9765dd39d16b54b51a92751c6f3142f"
+  },
+  {
+    "file": "family-ram_941.bin.gz",
+    "raw_sha256": "5461fdfd89a8b0394cee7a37123eaad4b1ef64f30a0dae1a192bea79ae5519b1",
+    "compressed_sha256": "ebff1f41d2a5a218cd3695e0b338622bd69037a295edc805c2a2ba3968d3697c"
+  },
+  {
+    "file": "family-ram_942.bin.gz",
+    "raw_sha256": "8e02d79006941d25821e6d4373efa988f7ea7b04508c33d3c209a6bb843f4c5a",
+    "compressed_sha256": "9cd072f63ed49da293e09a0ccb64298e008d6cbf599ae10e6ba6668418bfc51b"
+  },
+  {
+    "file": "play-ram_1260.bin.gz",
+    "raw_sha256": "1d2c7f97ef270499cf2332f27a6685b8fb44c6edba82ac15951b5812a2ff3f19",
+    "compressed_sha256": "600a03364e487f8a7029fc2093b8b29ef8bfdcb0e24d279a78a1a6f0d2253034"
+  },
+  {
+    "file": "play-ram_1340.bin.gz",
+    "raw_sha256": "89591290b183282a9691c69a4f1bbecf298318ed2d241eb33037dc2eb54cb7e5",
+    "compressed_sha256": "843b4364485fb55550ff1afae1ed96af9315881ac094139c8894cd3e1dfc1048"
+  },
+  {
+    "file": "play-ram_1580.bin.gz",
+    "raw_sha256": "96907fccc8348aa9e64514e49cac024653089fbf44d903353b4091890bb507de",
+    "compressed_sha256": "a71236ded12ae82bb579edae9aa7c058adf04da40920200e76cc58c299a49cc9"
+  },
+  {
+    "file": "play-ram_1740.bin.gz",
+    "raw_sha256": "f3d60d31ddfe67f7ad126c580e6d46093584d88b7246cabbd3b9bf38359ad747",
+    "compressed_sha256": "c3bcdc698188ad8cb02288fbbb275a8bf8b4a11210988d723c7152997a19f932"
+  },
+  {
+    "file": "play-ram_1780.bin.gz",
+    "raw_sha256": "1f0ff383e332be49ef2ee3e78281d05bd1093fc8376814d7169191ce31ed1a3e",
+    "compressed_sha256": "311e71fb86713e0dd8aa6694ece0a3737d83d21ee9b19952e2e8d104f9c07379"
+  },
+  {
+    "file": "play-ram_1781.bin.gz",
+    "raw_sha256": "fe2f87508f36cd8b54c76db41eeba0dddbedf01d9aa6358ae6d3e6872da534f8",
+    "compressed_sha256": "0d4ba7ec22cc387e9db7042f6d040479fca562514cf12520cd02d96f537a3f77"
+  },
+  {
+    "file": "play-ram_1782.bin.gz",
+    "raw_sha256": "aa4306e085790fd8248fffcdacb34b6f4c34d8bf4f012e652a95dd034ae33d88",
+    "compressed_sha256": "42cdbe4de9dba85328bbd2ed4feb0641a981a448f5fc5c0e9728c7f9e9da01b1"
+  },
+  {
+    "file": "play-ram_1980.bin.gz",
+    "raw_sha256": "fe6e1c110ed014ea65665244d7338bfca1f090cf72d2f05dade30ced7ef5fb9c",
+    "compressed_sha256": "5b795118b1840053a6e5954b57e57c317256dc7ea83b5f4c059d7b82f74990ec"
+  },
+  {
+    "file": "play-ram_2020.bin.gz",
+    "raw_sha256": "0d6bd238e13b4a42c8b862ccc496c44936f31baf1a528c2fa7465a413761776f",
+    "compressed_sha256": "6aa897894f939950761460c23b171bebc1b5cb0a81296740e0c42c4acda8b3dc"
+  },
+  {
+    "file": "play-ram_2021.bin.gz",
+    "raw_sha256": "c57a91099a0252a2c29aa2f919350cc9ac205ba70ea87384e70c76ca4dcae8c2",
+    "compressed_sha256": "0e0268fbe7f3918b1a3e94ac9a57e2a1364c16a5b70c76d87b75ffbb8374f4a2"
+  },
+  {
+    "file": "play-ram_2022.bin.gz",
+    "raw_sha256": "105ac3241b71d5eddeb518d612585a2125a9344ab02c8bb104b8c061f13b8353",
+    "compressed_sha256": "23d7808e135ec6fa6d58866e191aee9476fdd74487fb19ece7ec4227111853b4"
+  },
+  {
+    "file": "play-ram_2540.bin.gz",
+    "raw_sha256": "572eebc4ae218aa9e9220b88b7cbe6e0b11757dd442e76bd1671c74d3adc2751",
+    "compressed_sha256": "071a163b7d690c56033a914b0ea7c6a0ad57d6d60da40e0d7cd5676ed2006b6c"
+  },
+  {
+    "file": "play-ram_2640.bin.gz",
+    "raw_sha256": "b59d41960001dc2f8e6d0066f0f5182a49c4542036e0df54da41f0dd142f6bb0",
+    "compressed_sha256": "80143a0aa92a37b318c64b33271767395654bccd2db0e83763b62c241fd3c039"
+  },
+  {
+    "file": "play-ram_300.bin.gz",
+    "raw_sha256": "b164a0f37164dfc30b74eddfd5f3f2261946667d12dd49e94236936e02229136",
+    "compressed_sha256": "c0460d1ed89b9d808406e961a7eb649ab77df31882dfb4dee59ae40404fb27e7"
+  },
+  {
+    "file": "play-ram_3840.bin.gz",
+    "raw_sha256": "43e91f546cd5dbc6a7d7e55dc74d13f419245ea242563cdc66f70d653899c755",
+    "compressed_sha256": "a8a98e72f4da21d2956f3002a36b684557e5e8efad3f6aaab454939751b8fd61"
+  },
+  {
+    "file": "play-ram_4300.bin.gz",
+    "raw_sha256": "13b484bc7ec2f901e1a7fc3af928035a3300b07e1b17a827334a9adb9ebb5950",
+    "compressed_sha256": "4e6dc86a8921e4cc9da1ef41c7dbe82e33a40b06b6718dfbffecbb61abfddf6c"
+  },
+  {
+    "file": "resume-ram_150.bin.gz",
+    "raw_sha256": "20b86bab8cb235f4040052331603d0d08414eb6ea7b094fd539db9087fcc68e0",
+    "compressed_sha256": "3dfb1c27e6146c02a2c64a046b5966c905bbb4bd371f4061685927769e1ad95c"
+  },
+  {
+    "file": "resume-ram_280.bin.gz",
+    "raw_sha256": "c8cd77c8c840bfd3c98dc725b94443fae575e7c4c980378dd28d79394924da01",
+    "compressed_sha256": "7460259539959df75c3a03220c849533c7e8ac87b793e05201087f78a3310e42"
+  },
+  {
+    "file": "resume-ram_500.bin.gz",
+    "raw_sha256": "677bf54ce57a54175ae2b434cb84e355e55d891811d9a3ec56de37a4796f2127",
+    "compressed_sha256": "a7a1938ab80c7d2411fe9ada23f02b6135eac77ff3f224138fed4a02ce557740"
+  },
+  {
+    "file": "resume-ram_580.bin.gz",
+    "raw_sha256": "eb811575e6dc1a3403e63d897dc5384d22240bd76ad56a3ef72d772597b0df5b",
+    "compressed_sha256": "a9313501a15b2e0549a2bfa08e67f48deda394ac7ff272e0eeed87ed77c27b72"
+  },
+  {
+    "file": "travel-ram_1000.bin.gz",
+    "raw_sha256": "418d514124eb882f97c165f4bf546a63f7d5cefa25959d6b3a72b1a8fb4811c2",
+    "compressed_sha256": "6adec209a58069055d83d577f05e91255d343c575ba3b568a327c102d064bea7"
+  },
+  {
+    "file": "travel-ram_1280.bin.gz",
+    "raw_sha256": "a00597eb8a812d07562c1e850843bae34a2da1b67b8cb009af6f6e7d69b1a680",
+    "compressed_sha256": "597cb8d07fadabf30bf930b1652e285c180e0e3117e4ef85e8e2804fa898989c"
+  },
+  {
+    "file": "travel-ram_180.bin.gz",
+    "raw_sha256": "1d59efbb9b1ac85cfecccbd9aa8045357a4ff4db9b17058c73a5824c1ea99ef3",
+    "compressed_sha256": "851f489e1ab60b5f09de4325e376b27c9ff873cd55853c33495e48b74d77a954"
+  },
+  {
+    "file": "travel-ram_340.bin.gz",
+    "raw_sha256": "134cf02b5ef0f668148151e3761c335509c08a284f75c2cb5cec9d9c521ac219",
+    "compressed_sha256": "55d50cbd8bac12a2f1501713e993684fa055198c48cab5b28189a9c489ecb3c1"
+  },
+  {
+    "file": "travel-ram_500.bin.gz",
+    "raw_sha256": "c5b05efb0a906f5978ce1c1aa52e3de48d3689038e8f93e2cf9498b9d7d67d8c",
+    "compressed_sha256": "00e5fff93b8f5f463592d3bd551904bb058d4272833517c9adb26c70ab9b2a2c"
+  },
+  {
+    "file": "travel-ram_660.bin.gz",
+    "raw_sha256": "be5ff3b9b883829021baa778f781e93c08df88d016b1bc1b7a1d7ca5515cfc5d",
+    "compressed_sha256": "f36daba85e581ad292780f6df7842c9503c1e20fbe103b1eb2931379932bc843"
+  },
+  {
+    "file": "travel-ram_820.bin.gz",
+    "raw_sha256": "3ac52f8519162263484070755d9ff3650965dc330a405b40474ee1e2bf3f6aa1",
+    "compressed_sha256": "b5fb9ed2d3112cce85eb158b130b1bdb333b9127f0715b588f1458e16a510d32"
+  }
+]
