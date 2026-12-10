@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   push:
     paths:
+      # These share the fixed retail RAM budget with the taxi replay.
+      - "src/audio.c"
+      - "src/lead_pages.h"
+      - "src/music_library.h"
+      - "tools/winner_v9.py"
       - "src/world.c"
       - "src/roof_height_cache.h"
       - "test/roof_height_cache_test.c"
