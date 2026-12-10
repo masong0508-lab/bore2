@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/android-release-playback.yml']
+    paths: ['.github/workflows/android-release-playback.yml', '.github/scripts/android-release-playback.sh']
 permissions:
   contents: read
   actions: read
@@ -61,13 +61,14 @@ jobs:
           api-level: 35
           target: ${{ matrix.device.target }}
           arch: x86_64
-          cores: 4
-          ram-size: 8192M
+          cores: 2
+          ram-size: 6144M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          # A first-boot system_server crash can kill ADB before the app has
+          # launched. Retain a host-side trace even if diagnostics cannot run.
           script: >-
-            adb install -r /tmp/bore-apk/BORE2-Android.apk &&
-            /usr/bin/python3 -u ports/android/test/emulator_compat.py
+            bash .github/scripts/android-release-playback.sh
       - name: Verify the expected soundtrack played
         run: |
           python3 - <<'PY'
