@@ -1,0 +1,55 @@
+{
+  "source_commit": "b3d368233f55f60037a24ac062e1cc179f0d3d13",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4755,
+      "sha256": "f76dca8a8618bfe31d5a08034b6b8ba82e732aa937842dd87e8a342c2f975020"
+    },
+    {
+      "path": "artifact-receipts.json",
+      "bytes": 126377,
+      "sha256": "4b12183af0c38f86eaf2b352096be3e49e4a67df3da15b93981171761e1f6459"
+    },
+    {
+      "path": "audit_native_artifact.py",
+      "bytes": 8380,
+      "sha256": "97daebd83e57d546665cba0c1d71ff4ec34cbe1c13999f58ff0cc03f726f6780"
+    },
+    {
+      "path": "ci-elf-comparison.json",
+      "bytes": 1262,
+      "sha256": "e14dd31c8cb172f00156db3fd083c2bb656c18cf49339f94a28d9b4b2768676d"
+    },
+    {
+      "path": "ci-status.json",
+      "bytes": 58026,
+      "sha256": "0cada23c2762d48b315b1dd5ff4356a9ecb01e9f98ed2f6b6bf52983b515c25e"
+    },
+    {
+      "path": "final-artifact-audit.json",
+      "bytes": 3662,
+      "sha256": "b5ba728b6c3900c2b077176315d2f22f145e0fca247ba3b294c8b03aa923fb08"
+    },
+    {
+      "path": "final-release-review.md",
+      "bytes": 10709,
+      "sha256": "02afda13560da4057a9ff683dfd9a76e80e6795dd59d6ed52f6b5d8c6068b5af"
+    },
+    {
+      "path": "native-ci-records.json.gz",
+      "bytes": 55570,
+      "sha256": "3f3398bd62e1b5c2bef3dedcda72fc664c83049af38f2cfb91393d826283ef02"
+    },
+    {
+      "path": "package-manifest.json",
+      "bytes": 577,
+      "sha256": "83cb2df4cc0faf51b85fccd0e77c1bde7df20c95c6160905a70f2e69dbab9a45"
+    },
+    {
+      "path": "source-publication.json",
+      "bytes": 682,
+      "sha256": "da5aee2f7ad5c682f8f78715ac0e7a790ec5d9e16d70198c62a4f6b5f9334e40"
+    }
+  ]
+}

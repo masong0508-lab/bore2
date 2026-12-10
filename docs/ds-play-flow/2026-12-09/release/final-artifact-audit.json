@@ -1,0 +1,112 @@
+{
+  "source_commit": "b3d368233f55f60037a24ac062e1cc179f0d3d13",
+  "scope": "Independent read-only API/archive/extracted-member and final ROM-copy audit",
+  "passed": true,
+  "artifacts": [
+    {
+      "edition": "normal",
+      "artifact_id": 16356054799,
+      "artifact_name": "bore2_dsi_rom",
+      "workflow_run_id": 48450493140,
+      "archive_bytes": 13133387,
+      "archive_sha256": "51de3575e9ddc0f395c66f0233f72e14f3a7b89e7fb83e85230fe645b519231f",
+      "members_verified": 1,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "normal",
+      "artifact_id": 16355739269,
+      "artifact_name": "bore2_ds_play_flow_native",
+      "workflow_run_id": 48450493140,
+      "archive_bytes": 34727986,
+      "archive_sha256": "0f9ff9e1271217d31efe45514c3d9c9e5b690a304db9d3e83e33feea006fc9ae",
+      "members_verified": 191,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "normal",
+      "artifact_id": 16356133799,
+      "artifact_name": "bore2_ds_modal_input_native",
+      "workflow_run_id": 48450493140,
+      "archive_bytes": 8890297,
+      "archive_sha256": "532cd57706a7636290bb092fd6fcb7e5c09b2a159efe4b38e0a69b5244c3275c",
+      "members_verified": 58,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "normal",
+      "artifact_id": 16356891222,
+      "artifact_name": "bore2_ds_oldsave_compatibility",
+      "workflow_run_id": 48450493140,
+      "archive_bytes": 7842,
+      "archive_sha256": "2826d2c82ee6221a84a09560dbc76cf8da26e2c97abc444caf133eac13c9af08",
+      "members_verified": 9,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "candidate",
+      "artifact_id": 16356224190,
+      "artifact_name": "BORE2-DS-full-content-unverified-candidate",
+      "workflow_run_id": 48450493148,
+      "archive_bytes": 13381441,
+      "archive_sha256": "d10039e93ad0004ea14df733b94974c6ebcf1eaceb19e27727c7071d3e46713c",
+      "members_verified": 2,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "candidate",
+      "artifact_id": 16356473315,
+      "artifact_name": "bore2_ds_full_bank_modal_input_native",
+      "workflow_run_id": 48450493148,
+      "archive_bytes": 8592370,
+      "archive_sha256": "d85ae30e711fb444c7650cbe9e116e5aefeb32640e6bde2d3f7ffc4ce9e3d725",
+      "members_verified": 58,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "candidate",
+      "artifact_id": 16357381644,
+      "artifact_name": "bore2_ds_full_bank_play_flow_native",
+      "workflow_run_id": 48450493148,
+      "archive_bytes": 33567228,
+      "archive_sha256": "61526e2c14b438a6eb8a8f8d2bcf164f29684cf6f023f36760820b130c44e8dd",
+      "members_verified": 191,
+      "passed": true,
+      "failures": []
+    },
+    {
+      "edition": "candidate",
+      "artifact_id": 16357425034,
+      "artifact_name": "full-content-127-bank-candidate",
+      "workflow_run_id": 48450493148,
+      "archive_bytes": 43576609,
+      "archive_sha256": "d2c76619e838d7320984d125facf87e11a4945f5a5c9c6d476b5f0698a7133f1",
+      "members_verified": 11,
+      "passed": true,
+      "failures": []
+    }
+  ],
+  "delivery_copies": [
+    {
+      "edition": "normal",
+      "file": "BORE2-DS-2026-12-09-b3d3682.nds",
+      "bytes": 22544384,
+      "sha256": "054a2f2a4e2c1df39abe5a513f106729e13472cb08a81b2acd73c57372332544",
+      "matches_ci_bytes": true
+    },
+    {
+      "edition": "candidate",
+      "file": "BORE2-DS-127-Track-Candidate-2026-12-09-b3d3682.nds",
+      "bytes": 22939648,
+      "sha256": "cd895efc2b7d219c452f8b2ab2187e08d213413da5edee72ba4065c55e99deb4",
+      "matches_ci_bytes": true
+    }
+  ],
+  "failures": []
+}

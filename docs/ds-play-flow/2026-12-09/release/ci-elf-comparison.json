@@ -1,0 +1,45 @@
+{
+  "local_elf_sha256": "498a5f7d4d64425e2870206053c139184d0c5655d40058945c981280ec963d53",
+  "ci_elf_sha256": "ba68c90ba28178e3be38a1bc780333a89d4275fa72c5be8ecd9cf0e58a7ebec8",
+  "load_segments_equal": true,
+  "local_load_segments": [
+    {
+      "vaddr": 33554432,
+      "paddr": 33554432,
+      "file_bytes": 1193044,
+      "memory_bytes": 1193044,
+      "flags": 7,
+      "alignment": 65536,
+      "sha256": "92f167b90ebcafaeb588b34172e5b4bf52ea0dbf3eb463d045089355db6e3410"
+    },
+    {
+      "vaddr": 16777472,
+      "paddr": 34747476,
+      "file_bytes": 10820,
+      "memory_bytes": 10820,
+      "flags": 7,
+      "alignment": 65536,
+      "sha256": "68d5f0e6ee6c8249e890c3b2a2d23159d3161f205a148d5bb782e139652f3905"
+    }
+  ],
+  "ci_load_segments": [
+    {
+      "vaddr": 33554432,
+      "paddr": 33554432,
+      "file_bytes": 1193044,
+      "memory_bytes": 1193044,
+      "flags": 7,
+      "alignment": 65536,
+      "sha256": "92f167b90ebcafaeb588b34172e5b4bf52ea0dbf3eb463d045089355db6e3410"
+    },
+    {
+      "vaddr": 16777472,
+      "paddr": 34747476,
+      "file_bytes": 10820,
+      "memory_bytes": 10820,
+      "flags": 7,
+      "alignment": 65536,
+      "sha256": "68d5f0e6ee6c8249e890c3b2a2d23159d3161f205a148d5bb782e139652f3905"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "source_commit": "b3d368233f55f60037a24ac062e1cc179f0d3d13",
+  "files": [
+    {
+      "filename": "BORE2-DS-2026-12-09-b3d3682.nds",
+      "bytes": 22544384,
+      "sha256": "054a2f2a4e2c1df39abe5a513f106729e13472cb08a81b2acd73c57372332544",
+      "bank_tracks": 126,
+      "ci_artifact_id": 16356054799
+    },
+    {
+      "filename": "BORE2-DS-127-Track-Candidate-2026-12-09-b3d3682.nds",
+      "bytes": 22939648,
+      "sha256": "cd895efc2b7d219c452f8b2ab2187e08d213413da5edee72ba4065c55e99deb4",
+      "bank_tracks": 127,
+      "ci_artifact_id": 16356224190
+    }
+  ]
+}

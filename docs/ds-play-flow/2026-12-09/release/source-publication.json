@@ -1,0 +1,12 @@
+{
+  "repository": "masong0508-lab/bore2",
+  "published_source": "b3d368233f55f60037a24ac062e1cc179f0d3d13",
+  "published_parent": "434d318f26441d770b0e27d91eb500ad812df0c6",
+  "reviewed_local_checkpoint": "6aa3588eda03a000e38461adbb5b1590deb4c0b7",
+  "tree": "4ba377c8127bd6876f7885a71761337632eaa338",
+  "reviewed_and_published_trees_identical": true,
+  "source_url": "https://github.com/masong0508-lab/bore2/commit/b3d368233f55f60037a24ac062e1cc179f0d3d13",
+  "release_date": "2026-12-09",
+  "release_date_timezone": "America/Chicago",
+  "note": "API publication changes commit identity, not the reviewed tree. Later documentation commits do not rebuild or relabel these ROMs."
+}
