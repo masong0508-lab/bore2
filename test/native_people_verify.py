@@ -81,7 +81,7 @@ def identity(port, out, root):
     require(match is not None, "selected catalog has no song count")
     count = int(match[1])
     override = os.environ.get("BORE_TOUKEBOX_PS1", "")
-    require(count == (127 if override else 126), f"unexpected selected soundtrack count {count}")
+    require(count == (128 if override else 127), f"unexpected selected soundtrack count {count}")
     if override:
         require(digest(Path(override) / "SONGS.BIN") == digest(bank), "selected override bank was not used")
         require(digest(Path(override) / "songs.inc") == digest(catalog), "selected override catalog was not used")

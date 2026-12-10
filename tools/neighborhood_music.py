@@ -8,6 +8,7 @@ their existing BSQ2 or BDM2 player and fixed memory budgets.
 """
 from pathlib import Path
 import argparse, array, ctypes, hashlib, json, math, os, random, re, struct, subprocess, tempfile
+import winner_v9
 from living_score import ROLES, tracks as calendar_tracks, arrange as calendar_arrange
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -456,7 +457,7 @@ def main():
     a.out.mkdir(parents=True,exist_ok=True)
     kinds=("console","handheld") if a.kind=="both" else (a.kind,)
     key=hashlib.sha256()
-    for file in (Path(__file__),ROOT/"tools/living_score.py",ROOT/"tools/content_spu.c",ROOT/"tools/dsmusic/adpcm.c",ROOT/"src/band_roles.inc",*[a.base/x for x in ("SONGS.BIN","songs.inc","dsmusic.bin")]):
+    for file in (Path(__file__),Path(winner_v9.__file__),*sorted(winner_v9.ASSETS.glob("*")),ROOT/"tools/living_score.py",ROOT/"tools/content_spu.c",ROOT/"tools/dsmusic/adpcm.c",ROOT/"src/band_roles.inc",*[a.base/x for x in ("SONGS.BIN","songs.inc","dsmusic.bin")]):
         key.update(file.read_bytes())
     key.update(a.kind.encode());stamp=key.hexdigest();manifest=a.out/("manifest-"+a.kind+".json")
     expected=["SONGS.BIN","songs.inc"] if a.kind=="console" else ["dsmusic.bin"] if a.kind=="handheld" else ["SONGS.BIN","songs.inc","dsmusic.bin"]
@@ -501,6 +502,7 @@ def main():
         assert extra>=2*1048576,(kind,extra)
         assert calendar>=10*1048576,(kind,"new calendar score under 10 MiB",calendar)
         delta=append_console(a.base,a.out,records[kind],meta) if kind=="console" else append_handheld(a.base,a.out,records[kind])
+        result["winner_v9"]=winner_v9.install(kind,a.out,a.out)
         result[kind]={"new_playable_bytes":real,"venue_expansion_bytes":extra,"bank_growth_bytes":delta,"tracks":len(meta),"venue_tracks":len(meta)-8,"calendar_tracks":len(meta)-20,"calendar_playable_bytes":calendar}
     result["output_hashes"]={x:hashlib.sha256((a.out/x).read_bytes()).hexdigest() for x in expected}
     manifest.write_text(json.dumps(result,indent=2)+"\n");print(json.dumps(result,indent=2))

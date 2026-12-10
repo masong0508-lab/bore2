@@ -11,6 +11,7 @@ public final class HomeCareActivityTest {
     private static final int[] SKILLS = {1,2,3,4,5,6,7};
     private final ResidentSchedule.Grid grid;
     private final int seed = SEED;
+    private FamilyDog dog;
     private final HomeCare care = new HomeCare();
     private final Household household = new Household();
     private final HomeSupplies supplies = new HomeSupplies();
@@ -201,7 +202,10 @@ public final class HomeCareActivityTest {
         HomeCareActivityTest sunday = new HomeCareActivityTest(grid, true, true, 6, 1439, "30,70,60,0,0,0");
         sunday.funds = 5;
         sunday.rentDebt = 2;
+        sunday.dog = FamilyDog.adoptable(0);
         sunday.advanceTime(2);
+        equal(96, sunday.dog.food, "family dog food at midnight");
+        equal(78, sunday.dog.happiness, "family dog happiness at midnight");
         sunday.expectCare("33,82,57,0,0,0", 1, "week boundary uses the new day's sleep phase");
         sunday.expectPlayer(1, 0, 21, 100, 100, 69, 69, 0, 5);
         HomeCareActivityTest saturday = new HomeCareActivityTest(grid, true, false, 5, 1439, "30,100,100,0,0,0");

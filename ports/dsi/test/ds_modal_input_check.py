@@ -86,8 +86,8 @@ def prepare(build, bank_dir, runner):
     bank = (bank_dir / "dsmusic.bin").resolve()
     music = bank.read_bytes()
     magic, count, stride, start = struct.unpack_from("<4sIII", music)
-    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (126, 127):
-        raise ValueError("Selected bank must have the standard 126/127-track BDM2 header")
+    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (127, 128):
+        raise ValueError("Selected bank must have the standard 127/128-track BDM2 header")
     rom = (build / "bore.nds").read_bytes()
     embedded = []
     for marker in re.finditer(rb"BMDA(.{8})BDM\.", rom, re.S):

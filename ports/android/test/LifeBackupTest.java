@@ -51,6 +51,7 @@ public final class LifeBackupTest {
 
     public static void main(String[] args) throws IOException {
         portableFilePreservesAllWorldKeys();
+        familyDogRoundTrip();
         legacyWorldAndBoundariesRoundTrip();
         rejectsIncompleteOrInvalidSnapshots();
         rejectsMalformedFilesEvenWithValidChecksums();
@@ -78,6 +79,27 @@ public final class LifeBackupTest {
         String first = keys[0];
         keys[0] = "track";
         check(LifeBackup.keys()[0].equals(first), "caller mutated the codec's world keys");
+    }
+
+    private static void familyDogRoundTrip() throws IOException {
+        Map<String,Object> life = new HashMap<>(LIFE);
+        FamilyDog dog = FamilyDog.adoptable(4).customize("Nori, 🐶", 4, 5, 3, 2).elapsed(31, 180);
+        String saved = dog.save((Integer)life.get("seed"));
+        life.put(FamilyDog.KEY, saved);
+        byte[] bytes = LifeBackup.encode(life);
+        check(ByteBuffer.wrap(bytes).getInt(8) == 2, "pet lives must carry a v2 record");
+        check(LifeBackup.decode(bytes).equals(life), "lost family dog or changed life fields");
+        check(Arrays.equals(bytes, LifeBackup.encode(LifeBackup.decode(bytes))), "v2 re-encode");
+        check(Arrays.asList(LifeBackup.restoreKeys()).contains(FamilyDog.KEY)
+                && !LifeBackup.decode(V1_FILE).containsKey(FamilyDog.KEY), "legacy restore must clear a previous dog");
+        rejectValue(FamilyDog.KEY, dog.save(123));
+        rejectValue(FamilyDog.KEY, "");
+        rejectValue(FamilyDog.KEY, 7);
+        byte[] bad = bytes.clone();
+        bad[bad.length - 4 - saved.getBytes(java.nio.charset.StandardCharsets.UTF_8).length] = '9';
+        rejectBytes(rechecksum(bad), "malformed v2 dog with valid checksum");
+        bytes[11] = 1;
+        rejectBytes(rechecksum(bytes), "v1 may not hide v2 trailing pet fields");
     }
 
     private static void legacyWorldAndBoundariesRoundTrip() throws IOException {
@@ -132,6 +154,8 @@ public final class LifeBackupTest {
         rejectBytes(rechecksum(magic), "unknown file magic");
         byte[] version = V1_FILE.clone();
         version[11] = 2;
+        rejectBytes(rechecksum(version), "v2 without a dog");
+        version[11] = 3;
         rejectBytes(rechecksum(version), "unsupported version");
         byte[] bool = V1_FILE.clone();
         bool[204] = 2;

@@ -17,7 +17,7 @@ import java.util.zip.CRC32;
 /** The portable world snapshot, independent of Android's preferences storage. */
 final class LifeBackup {
     private static final long MAGIC = 0x424f5245324c4946L; // BORE2LIF
-    private static final int VERSION = 1;
+    private static final int ORIGINAL = 1, WITH_DOG = 2;
     private static final int MAX_BYTES = 32768;
     private static final int CHECKSUM_BYTES = 4;
     private static final int BLOCK_TILES = 18;
@@ -89,6 +89,10 @@ final class LifeBackup {
         new TextField("household", 80),
         new TextField("meetup", 128)
     };
+    // Dog-free lives remain byte-for-byte v1. A v2 life appends one validated
+    // UTF-8 dog record before the checksum. It never changes the v1 field offsets.
+    private static final TextField[] DOG_STRINGS = java.util.Arrays.copyOf(STRINGS, STRINGS.length + 1);
+    static { DOG_STRINGS[STRINGS.length] = new TextField(FamilyDog.KEY, 96); }
     private static final String[] PACKED_KEYS = {"jobKey", "roommate", "upgradeHome"};
     private static final String[] KEYS = buildKeys();
 
@@ -96,6 +100,13 @@ final class LifeBackup {
 
     static String[] keys() {
         return KEYS.clone();
+    }
+
+    // Restoring a v1 file into a life with a pet must remove that optional key.
+    static String[] restoreKeys() {
+        String[] keys = java.util.Arrays.copyOf(KEYS, KEYS.length + 1);
+        keys[KEYS.length] = FamilyDog.KEY;
+        return keys;
     }
 
     private static String[] buildKeys() {
@@ -112,10 +123,11 @@ final class LifeBackup {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream output = new DataOutputStream(bytes);
         output.writeLong(MAGIC);
-        output.writeInt(VERSION);
+        int version = values.containsKey(FamilyDog.KEY) ? WITH_DOG : ORIGINAL;
+        output.writeInt(version);
         for (IntField field : INTS) output.writeInt((Integer) values.get(field.key));
         for (String key : BOOLEANS) output.writeBoolean((Boolean) values.get(key));
-        for (TextField field : STRINGS) {
+        for (TextField field : version == WITH_DOG ? DOG_STRINGS : STRINGS) {
             String text = (String) values.get(field.key);
             ByteBuffer utf8 = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
             byte[] value = new byte[utf8.remaining()];
@@ -139,7 +151,8 @@ final class LifeBackup {
         }
         DataInputStream input = new DataInputStream(new ByteArrayInputStream(bytes, 0, payloadSize));
         if (input.readLong() != MAGIC) throw new IOException("Invalid life backup signature");
-        if (input.readInt() != VERSION) throw new IOException("Unsupported life backup version");
+        int version = input.readInt();
+        if (version != ORIGINAL && version != WITH_DOG) throw new IOException("Unsupported life backup version");
         Map<String, Object> values = new LinkedHashMap<>();
         for (IntField field : INTS) values.put(field.key, input.readInt());
         for (String key : BOOLEANS) {
@@ -147,7 +160,7 @@ final class LifeBackup {
             if (value > 1) throw invalid(key);
             values.put(key, value == 1);
         }
-        for (TextField field : STRINGS) {
+        for (TextField field : version == WITH_DOG ? DOG_STRINGS : STRINGS) {
             int size = input.readUnsignedShort();
             // A UTF-16 code unit needs at most three bytes in well-formed UTF-8.
             if (size > field.maxLength * 3 || size > input.available()) throw invalid(field.key);
@@ -206,6 +219,8 @@ final class LifeBackup {
         if (AvatarStyle.decode(avatarStyle).encode() != avatarStyle) throw invalid("avatarStyle");
         String name = (String) values.get("avatarName");
         if (!AvatarStyle.cleanName(name).equals(name)) throw invalid("avatarName");
+        if (values.containsKey(FamilyDog.KEY) && (!(values.get(FamilyDog.KEY) instanceof String pet)
+                || FamilyDog.load(pet, integer(values, "seed")) == null)) throw invalid(FamilyDog.KEY);
         validateLocation(values);
     }
 

@@ -5,6 +5,7 @@
 // and the Bore from the camera numbers set here (cas_*) and handles the name keyboard. It sits in the crowd's arena, so it
 // costs no memory the rest of the time. update returns: 1 stay, 0 leave (nothing kept), 2 keep, 3 / 4 type the first / last name.
 #include "look.h"
+#include "sim.h"
 #include "gfx.h"
 #include "ui.h"
 #include "audio.h"
@@ -87,10 +88,12 @@ static int t, step, cat, row, seen, dirty, modal, msel, sumsel, inlife, user, cu
 static const Cat *curcat(void) { return &stp[step].c[cat]; }
 static const Rw *currow(void) { return &curcat()->r[row]; }
 static void go(int s, int c) { step = s < 0 ? 0 : s >= NSTEP ? NSTEP - 1 : s; cat = c; row = 0; seen |= 1 << step; user = 0; hold = 0; if (step == SUMMARY) sumsel = 6; }
+static int family_pet, pet_available;
 static int page;   // 1: not the creator: the TRAITS page of the Life panel (open(2)); 2: open(3), the household's traits are assigned and it leaves
 static void cr_open(int a) {
     page = a == 2 ? 1 : a == 3 ? 2 : 0; if (page == 2) { tr_names_fill(); return; } if (page) { tr_page_open(); return; }
     inlife = a; t = step = cat = row = dirty = modal = msel = user = cur_turn = hold = hdir = 0; seen = 1; sumsel = 6;
+    family_pet = 0; pet_available = !inlife && ovl_installed("DOG.OVL");
     c_dist = camT[0][0]; c_fy = camT[0][1]; c_pitch = camT[0][2]; cas_step = 0;
     cas_pick = &tr_cas; tr_cas.open(a);   // (the traits and wish pickers: traits_ui.c)
     modal = 3;   // (The Sims 3 opens on a welcome card: one tick)
@@ -158,7 +161,17 @@ static int modal_update(int pr) {
     if (modal == 3) { if (pr & (PAD_CROSS | PAD_CIRCLE | PAD_START)) { modal = 0; audio_voice(VOICE_AGREE); } return 1; }   // the welcome card
     if (pr & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)) msel ^= 1;
     if (pr & PAD_CIRCLE) { modal = 0; return 1; }
-    if (pr & PAD_CROSS) { if (msel == 0) { if (modal == 1 && cas_pick) cas_pick->commit(inlife); return modal == 1 ? 2 : 0; } modal = 0; }
+    if (modal == 1 && pet_available && (pr & PAD_SQUARE)) { family_pet ^= 1; return 1; }
+    if (pr & PAD_CROSS) {
+        if (msel) modal = 0;
+        else {
+            if (modal != 1) return 0;
+            if (cas_pick) cas_pick->commit(inlife);
+            // Only visit after the world and starting cash exist. No fee or pet is committed here.
+            if (!inlife) sim_want_dog = family_pet ? DOG_CENTER : 0;
+            return 2;
+        }
+    }
     return 1;
 }
 static int cr_update(int held, int pr, int steps) {
@@ -306,6 +319,15 @@ static void draw_modal(void) {
         ui_textc(160, top + 32, 1, "CLOTHES, STYLE, PERSONALITY, DONE.", UI_SOFT);
         ui_textc(160, top + 44, 1, "TRI ROLLS THE DICE ANY TIME.", UI_SOFT);
         ui_button(112, top + 62, 96, 18, "LET'S GO", IC_TICK, 1);
+        return;
+    }
+    if (modal == 1 && pet_available) {
+        int top = ui_window(40, 58, 240, 124, "YOUR FAMILY", IC_HEART);
+        ui_textc(160, top + 4, 1, "KEEP THIS BORE AND GO ON?", UI_INK);
+        ui_hints(160, top + 21, family_pet ? "SQ PET CENTER ON MOVE-IN: YES" : "SQ PET CENTER ON MOVE-IN: NO", 1);
+        ui_textc(160, top + 42, 1, "ADOPT A DOG $150 OR MAKE ONE FREE", UI_SOFT);
+        ui_button(52, top + 66, 104, 18, "YES, KEEP IT", IC_TICK, msel == 0);
+        ui_button(164, top + 66, 104, 18, "NO, GO BACK", IC_BX + 1, msel == 1);
         return;
     }
     int top = ui_window(40, 74, 240, 96, modal == 1 ? "ALL DONE?" : "LEAVE?", IC_HELP);

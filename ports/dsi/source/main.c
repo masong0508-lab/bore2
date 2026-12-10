@@ -24,7 +24,7 @@ static const Opt OPT[] = {
     { "Music track", "Auto|Daydream|Evening|Bounce|Night", &o_trk, 1, 0 }, { "Tap clicks", "Off|On", &o_ckl, 1, 1 }, { "Chimes", "Off|On", &o_chm, 1, 1 }, { "Stereo", "Center|Spread", &o_pan, 1, 1 },
     { "Autosave", "Off|On", &o_auto, 2, 1 }, { "Clock", "12 hour|24 hour", &o_c24, 2, 0 },
     { "Reset graphics", "tap", 0, 3, 0 }, { "Reset audio", "tap", 0, 3, 1 }, { "Reset all", "tap", 0, 3, 255 },
-    { "Music source", "Songs|Synth", &o_msrc, 1, 0 }, { "Song", "Auto|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101|102|103|104|105|106|107|108|109|110|111|112|113|114|115|116|117|118|119|120|121|122|123|124|125|126|127", &o_song, 1, 0 },
+    { "Music source", "Songs|Synth", &o_msrc, 1, 0 }, { "Song", "Auto|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101|102|103|104|105|106|107|108|109|110|111|112|113|114|115|116|117|118|119|120|121|122|123|124|125|126|127|128", &o_song, 1, 0 },
     { "Roofs", "Cutaway|Always|Hide", &o_roof, 0, 0 },
     // (D33, from the PS1 OPTIONS: these are saved in their own block after the others, so old saves load with the defaults)
     { "Needs speed", "Off|Slow|Normal|Fast", &o_need, 2, 2 }, { "Day length", "6 min|12 min|24 min|48 min|96 min|192 min", &o_day, 2, 4 }, { "Message time", "Short|Normal|Long", &o_msgt, 2, 1 },
@@ -912,6 +912,29 @@ static Life life[SIM_MAX]; static Ghost gh[GH_MAX]; static int ngh, gh_next;
 static int life_ver, info_pg, jobui, juke, dog_have, roof_st, up_st;
 static int juke_archive, area_context;
 static struct { int x, y, tx, ty, wx, wy, hun, fx, fz; } dog;
+#include "ds_pet_profile.h"
+#include "ds_dog_portrait.h"
+static char dog_name[10]="Rex";
+static int dog_coat,dog_ears,dog_size=1;
+enum { PET_MEET=1,PET_EDIT,PET_REVIEW,PET_REMOVE };
+static DsPet pet_draft;
+static int pet_page,pet_is_cas,pet_typing;
+static unsigned pet_rev;
+static void pet_begin(int creating);
+static void pet_center_draw(void);
+static void pet_center_input(int held,int down,int tx,int ty);
+static void pet_assign(DsPet p){
+    strcpy(dog_name,p.name);dog_coat=p.coat;dog_ears=p.ears;dog_size=p.size;
+}
+static DsPet pet_current(void){
+    DsPet p={{0},dog_coat,dog_ears,dog_size};
+    strcpy(p.name,dog_name);
+    return p;
+}
+static void pet_message(const char *prefix,const char *suffix){
+    static char line[56];
+    snprintf(line,sizeof line,"%s%s%s",prefix,dog_name,suffix);say(line);
+}
 static void life_ev(int i, int ev, int arg), ghost_add(const Sim *m), dog_reset(void), dog_draw(void), ghost_draw(void), day_roll(void); static int cl100(int v);
 static int stage_of(int a) { return a < 3 ? 0 : a < 6 ? 1 : a < 13 ? 2 : a < 18 ? 3 : a < 60 ? 4 : 5; }
 static const int STSC[6] = { 36, 50, 68, 88, 100, 95 };   // how tall each stage is, in percent
@@ -1018,7 +1041,7 @@ static void snd_tick(void) {
 // If the cartridge cannot be read (a loader that only gives us the game's code), the synth tunes play instead.
 #define MUS_BUFSZ 0x4A000
 static u8 mus_buf[MUS_BUFSZ] __attribute__((aligned(32)));
-static u8 mus_dir[12288] __attribute__((aligned(32)));
+static u8 mus_dir[12800] __attribute__((aligned(32)));
 typedef struct { volatile u32 gen, run, seq, loop_off, smp, tbl, vol, stereo; volatile u32 laps, ticks, pos, ack, pad[4]; } MusCtl;   // (the ARM7's view: first 32 bytes ours, last 32 its)
 static MusCtl mus_ctl __attribute__((aligned(32)));
 static int mus_ent, mus_laps, mus_next = -1, mus_play, mus_ld = -1; static volatile u32 mus_hello, mus_armed;   // (mus_armed: the ARM7 has been told to play and not to stop)
@@ -1058,11 +1081,12 @@ static void mus_stop(void) {
 }
 static u32 mus_ld_off, mus_ld_len;   // the song being read off the cartridge, a slice a pass (D77)
 static void mus_psg_off(void) { for (int i = 0; i < 4; i++) vset(i, 0, 0); }
+#include "ds_music_pages.h"
 static int mus_start(int n) {   // D77: silence everything, then read the song a slice at a time (mus_tick): the whole read (up to 300 KB, a good half second on a cartridge) used to freeze the loop, and the click's square-wave voice rang on for all of it
     mus_stop(); mus_ld = -1; if (mus_ok != 1 || n < 0 || n >= mus_n) return 0;
     const u8 *e = mus_e(n); u32 pos = rd32(e), len = rd32(e + 4), seq = rd32(e+24), tbl = rd32(e+8), smp = rd32(e+12), sz = rd32(e+16);
     unsigned ni=(unsigned)e[28]|(unsigned)e[29]<<8;
-    if (len > MUS_BUFSZ || !len || (pos & 511) || pos > mus_size || ((len+511)&~511u) > mus_size-pos || !seq || seq > tbl || tbl > smp || smp > len || sz > len-smp || rd32(e+20) >= seq || !ni || ni>32 || ni*8u>smp-tbl) {mus_ok=0;return 0;}
+    if (len > MUS_BUFSZ || !len || (pos & 511) || pos > mus_size || ((len+511)&~511u) > mus_size-pos || !seq || seq > tbl || tbl > smp || smp > len || sz > len-smp || rd32(e+20) >= seq || !ni || ni>32 || ni*8u>smp-tbl || !mus_pages_start(e)) {mus_ok=0;return 0;}
     mus_psg_off(); mus_ld = n; mus_ld_off = 0; mus_ld_len = (len + 511) & ~511u; if (mus_ld_len > MUS_BUFSZ) mus_ld_len = MUS_BUFSZ;
     mus_laps = 0; mus_cur = n; return 1;
 }
@@ -1084,7 +1108,7 @@ static void mus_tick(void) {   // once a frame: load the next slice of a song be
         return; }
     u32 vs = (u32)(o_vol * o_mus), st = (u32)(o_pan != 0);
     if (mus_ctl.vol != vs || mus_ctl.stereo != st) { mus_ctl.vol = vs; mus_ctl.stereo = st; DC_FlushRange(&mus_ctl, 32); }
-    DC_InvalidateRange((void *)&mus_ctl.laps, 32); mus_laps = (int)mus_ctl.laps;
+    DC_InvalidateRange((void *)&mus_ctl.laps, 32); mus_laps = (int)mus_ctl.laps; mus_pages_tick();
     if (mus_laps > 0 && o_song == 0 && music_classic_playing(mus_n,mus_cur)) mus_cur = -1;
 }
 static const char *clk(char *b, int mn) { int h = (mn / 60) % 24, m = mn % 60, h12 = h % 12 ? h % 12 : 12; if (o_c24) sprintf(b, "%02d:%02d", h, m); else sprintf(b, "%d:%02d %s", h12, m, h >= 12 ? "pm" : "am"); return b; }
@@ -1592,7 +1616,8 @@ static u8 tab_id[NTAB][64]; static int tab_n[NTAB], bpage, bsel;
 static int buy_categories, bcat_page, bcat_sel;
 static void tabs_init(void) {
     for (int t = 0; t < NTAB; t++) tab_n[t] = 0;
-    for (int i = 0; i < NITEM; i++) { int t = ITEMS[i].tab; if (t >= NTAB || tab_n[t] >= 64) continue; int k = tab_n[t]++;
+    for (int i = 0; i < NITEM; i++) { if (i==48) continue;  /* Old puppy ID remains reserved in saves. */
+        int t = ITEMS[i].tab; if (t >= NTAB || tab_n[t] >= 64) continue; int k = tab_n[t]++;
         while (k > 0 && ITEMS[tab_id[t][k - 1]].price > ITEMS[i].price) { tab_id[t][k] = tab_id[t][k - 1]; k--; } tab_id[t][k] = (u8)i; }
 }
 static int tab_pages(void) { int p = (tab_n[cat] + CATALOG_ROWS - 1) / CATALOG_ROWS; return p < 1 ? 1 : p; }
@@ -1779,11 +1804,11 @@ static int fp_free(int x, int y, int w, int h, int skip) {   // (D35) every cell
 }
 static void place_here(void) {
     // A pad confirmation also finishes any held stylus placement. A later
-    // release cannot buy twice or reuse the cleared selection of a pet/refusal.
+    // release cannot buy twice or reuse a cleared selection.
     drag = 0;
     if ((unsigned)pick >= NITEM) { pick = -1; return; }
     const Item *it = &ITEMS[pick];
-    if (pick == 48) { if (dog_have) say("You already have a dog"); else if (funds < shop_pr(it)) say("Your wallet says no!"); else { funds -= shop_pr(it); dog_have = 1; dog.hun = 80; dog_reset(); life_ver++; ui_ver++; say("Welcome home, Rex! Woof!"); life_ev(ctl, WN_BUY, 0); } pick = -1; return; }   // (the puppy is the dog, not a thing)
+    if (pick == 48) { pick = -1; say("Use Home > Adoption Center."); return; }
     int w = prot & 1 ? it->fl : it->fw, h = prot & 1 ? it->fw : it->fl;
     if (pcx + w > GN || pcy + h > GN) { say("Not enough room"); return; }
     if (LV) for (int j = pcy; j < pcy + h; j++) for (int i = pcx; i < pcx + w; i++) if (!uflr[LV - 1][j][i]) { say("Build a floor there first"); return; }
@@ -3639,7 +3664,7 @@ static void life_tick(void) {
         if (L->fear >= FR_N || (!L->job && (L->fear == FR_BAD || L->fear == FR_DEMOTE))) { L->fear = 0; life_ver++; }
         if (!L->fear) fear_roll(i); }
 }
-static void life_reset(void) { memset(crt, 0, sizeof crt); memset(cits, 0, sizeof cits); popup = contact_sel = 0; memset(life, 0, sizeof life); memset(gh, 0, sizeof gh); ngh = gh_next = 0; dog_have = 0; dog.hun = 80; life_ver++; roof_st = up_st = 0; jobui = juke = 0; info_pg = 0; }
+static void life_reset(void) { memset(crt, 0, sizeof crt); memset(cits, 0, sizeof cits); popup = contact_sel = 0; memset(life, 0, sizeof life); memset(gh, 0, sizeof gh); ngh = gh_next = 0; pet_assign(pet_roster[0]); pet_page=pet_is_cas=pet_typing=0; dog_have = 0; dog.hun = 80; life_ver++; roof_st = up_st = 0; jobui = juke = 0; info_pg = 0; }
 static void flow_row(int y, const char *label, int selected);
 static void flow_back_button(void);
 
@@ -3856,7 +3881,7 @@ static void life_panel(void) {   // the top screen's second page: job, aspiratio
     for (int k = 0; k < 3; k++) { if (!L->wk[k] || L->wk[k] >= WN_N) continue; if (L->wk[k] == WN_CASH) sprintf(t, "Have $%d", L->wa[k]); else strcpy(t, WNM[L->wk[k]]);
         rect(14, 118 + k * 13, 8, 8, C15(8, 22, 8)); text_box(23, 116 + k * 13, 160, 12, FS_BODY, TXT, AL_L, t); sprintf(t, "+%d", WPT[L->wk[k]]); text_box(190, 116 + k * 13, 56, 12, FS_NUM, C15(31, 31, 20), AL_R, t); }
     if (L->fear && L->fear < FR_N) { text_box(11, 152, 40, 12, FS_BODY, C15(31, 14, 12), AL_L, "Fear:"); text_box(48, 152, 150, 12, FS_BODY, TXT, AL_L, FNM[L->fear]); }
-    if (dog_have) { sprintf(t, "Rex: %s", dog.hun > 50 ? "happy" : dog.hun > 20 ? "peckish" : "hungry!"); text_box(150, 163, 98, 12, FS_BODY, TXT, AL_L, t); }
+    if (dog_have) { sprintf(t, "%s: %s", dog_name, dog.hun > 50 ? "happy" : dog.hun > 20 ? "peckish" : "hungry!"); text_fit(150, 163, FS_BODY, 98, TXT, t); }
     { const TrState *tt = &dtr[cur_sim]; if (tt->wish) { char n[26]; trg_title(n, tr_wish_name[tt->wish], 26); sprintf(t, "Wish: %s", n); text_box(11, 163, 138, 12, FS_BODY, TXT, AL_L, t); }   // (D73) the wish and the first traits
       { char u[60]; u[0] = 0; for (int k = 0, c = 0; k < TR_SLOTS && c < 3; k++) if (tt->tid[k]) { char n[20]; trg_title(n, trg_tname(tt->tid[k]), 20); if (c) strcat(u, ", "); strcat(u, n); c++; } text_box(11, 174, 236, 9, FS_SMALL, C15(24, 28, 31), AL_L, u); } }
 }
@@ -4073,13 +4098,19 @@ static void flow_row(int y, const char *label, int selected) {
 static void live_menu_draw(void) {
     menu_clamp(); backdrop(); text_box(8,0,240,14,FS_HEAD,TXT,AL_L,"Life menu");
     for(int i=0;i<4;i++){chip(8+i*60,14,60,24,"",menu_tab==i);text_fit(12+i*60,22,FS_BODY,52,TXT,DS_MENU_TABS[i]);}
-    for(int i=0;i<DS_MENU_COUNT[menu_tab];i++)flow_row(DS_ROW_Y+24*i,DS_MENU_ROWS[menu_tab][i].label,i==menu_sel);
-    text_fit(8,159,FS_SMALL,240,C15(25,28,31),DS_MENU_ROWS[menu_tab][menu_sel].help);
+    for(int i=0;i<DS_MENU_COUNT[menu_tab];i++){
+        const DsMenuRow *entry=&DS_MENU_ROWS[menu_tab][i];
+        char pet_label[30];
+        const char *label=entry->label;
+        if(entry->action==DM_ADOPT&&dog_have){snprintf(pet_label,sizeof pet_label,"Dog care   %s",dog_name);label=pet_label;}
+        flow_row(DS_ROW_Y+24*i,label,i==menu_sel);
+    }
+    text_fit(8,159,FS_SMALL,240,C15(25,28,31),dog_have&&ds_menu_action(menu_tab,menu_sel)==DM_ADOPT?"Pet, play fetch or feed your dog.":DS_MENU_ROWS[menu_tab][menu_sel].help);
     text_fit(8,173,FS_SMALL,168,TXT,"Pad: select  L/R: section");
     text_fit(8,184,FS_SMALL,168,TXT,"A: open  B/Start: resume");flow_back_button();
 }
 static void pet_open(void) {
-    if (!dog_have) return;
+    if (!dog_have) { pet_begin(0); return; }
     popup=4; action_sel=0; msg_t=0;
 }
 static void pet_choose(int row) {
@@ -4087,15 +4118,15 @@ static void pet_choose(int row) {
     Sim *m=&sims[ctl];
     action_sel=row;
     if (row==2) {
-        if (dog.hun>=100) { say("Rex is already full."); return; }
+        if (dog.hun>=100) { pet_message(""," is already full."); return; }
         if (funds<5) { say("You need $5 for food."); return; }
         funds-=5; dog.hun=100;
-        say("Rex is fed. Yum!"); life_ev(ctl,WN_PETFEED,0);
+        pet_message(""," is fed. Yum!"); life_ev(ctl,WN_PETFEED,0);
     } else {
         if (!row) {
             m->need[1]=cl100(m->need[1]+(dog.hun>20?25:8));
             m->need[3]=cl100(m->need[3]+8);
-            say("Rex wags his tail. Good boy!");
+            pet_message(""," wags a happy tail!");
         } else {
             m->need[1]=cl100(m->need[1]+35);
             m->need[2]=cl100(m->need[2]-8);
@@ -4107,17 +4138,21 @@ static void pet_choose(int row) {
 }
 static void pet_draw(void) {
     char t[52]; backdrop();
-    text_fit(8,5,FS_HEAD,120,TXT,"Rex");
+    draw_dog_portrait(4,-2,dog_coat,dog_ears,dog_size);
+    text_fit(72,5,FS_HEAD,107,TXT,dog_name);
     snprintf(t,sizeof t,"$%d",funds);
-    text_box(128,2,120,18,FS_NUM,TXT,AL_R,t);
-    snprintf(t,sizeof t,"Food  %d / 100",dog.hun);
-    text_fit(8,26,FS_BODY,120,TXT,t);
-    bar(128,28,120,CLAMP(dog.hun,0,100),need_col(dog.hun));
-    text_fit(8,44,FS_BODY,240,dog.hun<=20?C15(31,23,12):C15(25,28,31),
-             dog.hun<=20?"Rex is hungry. Fill his bowl.":dog.hun<=50?"Rex could use a snack.":"Rex is ready to play.");
-    service_row(1,"Pet Rex","Fun and company",action_sel==0,1);
+    text_box(178,2,70,18,FS_NUM,TXT,AL_R,t);
+    snprintf(t,sizeof t,"Food %d",dog.hun);
+    text_fit(72,26,FS_BODY,68,TXT,t);
+    bar(140,28,108,CLAMP(dog.hun,0,100),need_col(dog.hun));
+    text_fit(72,44,FS_BODY,176,dog.hun<=20?C15(31,23,12):C15(25,28,31),
+             dog.hun<=20?"Hungry! Fill the bowl.":dog.hun<=50?"Ready for a snack.":"Ready to play.");
+    snprintf(t,sizeof t,"Pet %s",dog_name);
+    service_row(1,t,"Fun and company",action_sel==0,1);
     service_row(2,"Play fetch","More fun, costs 8 energy",action_sel==1,1);
-    service_row(3,"Feed Rex   $5",dog.hun>=100?"Already full":funds<5?"You need $5 for food":"Fill the food bowl",action_sel==2,dog.hun<100&&funds>=5);
+    snprintf(t,sizeof t,"Feed %s   $5",dog_name);
+    service_row(3,t,dog.hun>=100?"Already full":funds<5?"You need $5 for food":"Fill the food bowl",action_sel==2,dog.hun<100&&funds>=5);
+    if(msg_t>0)text_fit(8,143,FS_BODY,240,C15(31,25,12),msg);
     text_fit(8,172,FS_SMALL,168,TXT,"Up/Down: select   A: choose");
     text_fit(8,183,FS_SMALL,168,TXT,"B/Start: close");
     flow_back_button();
@@ -4141,21 +4176,19 @@ static void household_draw(void) {
     for(int i=0;i<nsim;i++){int y=20+i*24;flow_row(y,"",i==household_sel);face(13,y+2,19,&sims[i]);
         text_fit(38,y+3,FS_BODY,204,TXT,sname[i]);
         text_fit(38,y+14,FS_SMALL,204,C15(25,28,31),i==ctl?"Playing now":stage_of(sims[i].age)==0?"Baby - inspect needs":"Choose to play as this Bore");}
-    if (dog_have) {
-        chip(8,168,80,24,"Y: Rex",0);
-        text_fit(96,175,FS_SMALL,84,TXT,"A: choose");
-    } else {
-        text_fit(8,172,FS_SMALL,168,TXT,"Pad: select  A: choose");
-        text_fit(8,183,FS_SMALL,168,TXT,"B/Start: close");
-    }
+    char entry[24];
+    if(dog_have)snprintf(entry,sizeof entry,"Y: %s",dog_name);
+    else strcpy(entry,"Y: Adopt dog");
+    chip(8,168,102,24,entry,0);
+    text_fit(114,175,FS_SMALL,66,TXT,"A: choose");
     flow_back_button();
 }
 static void household_touch(int tx, int ty) {
-    if (dog_have && hit(8,168,80,24,tx,ty)) { pet_open(); return; }
+    if (hit(8,168,102,24,tx,ty)) { pet_open(); return; }
     if(hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty)){popup=0;return;}
     int k=ds_row_hit(tx,ty,20,nsim);if(k>=0){household_sel=k;household_choose();}
 }
-static const char *const HELP_TITLE[DS_HELP_PAGES]={"Everyday life","People and activities","Time and saving","Starting a career","Rex and the jukebox"};
+static const char *const HELP_TITLE[DS_HELP_PAGES]={"Everyday life","People and activities","Time and saving","Starting a career","Dogs and the jukebox"};
 static const char *const HELP_TEXT[DS_HELP_PAGES][4]={
  {"Tap the world to walk. Tap furniture or a person to see what you can do.",
   "Actions: pad selects, A chooses, B goes back. Touch a named action to do it.",
@@ -4173,8 +4206,8 @@ static const char *const HELP_TEXT[DS_HELP_PAGES][4]={
   "Start one shift each weekday from 6 am to 3:59 pm. Real time keeps the DS clock.",
   "Check the pay before working. Eat, rest and have fun to avoid half pay for low mood.",
   "Good shifts earn promotions. Quitting loses your rank. Choose Keep to stay."},
- {"Adopt a puppy in Furnish > Garden. In People > Household, press Y to see Rex.",
-  "Pet Rex or play fetch for fun. Choose Feed Rex to spend $5 when he needs food.",
+ {"Home > Adoption Center has six dogs. Or use Y in Create a Bore to add one.",
+  "Press Y in Household to adopt or care for a dog. Food costs $5 when hungry.",
   "In Activities > Jukebox, press A to play a song. L/R turns pages without skipping.",
   "Select switches lists. Left/Right skips a track. X returns to automatic music."}
 };
@@ -4256,6 +4289,7 @@ static void draw_hud_i(void) {
     if(menu_open){live_menu_draw();if(msg_t>0)toast(128,8,msg);return;}
     if(jobui){job_draw();return;}
     if(juke){juke_draw();return;}
+    if(popup==9){pet_center_draw();return;}
     if(popup==4){pet_draw();return;}
     if(popup==7){household_draw();return;}
     if(popup==8){help_draw();return;}
@@ -4461,7 +4495,8 @@ static int sav_pack(int big) {   // returns the packed size in sav_buf (header i
     #define PUT(p, l) do { memcpy(r + n, (p), (size_t)(l)); n += (l); } while (0)
     PUT(&c, (int)sizeof c); PUT(sname, (int)sizeof sname); PUT(sims, (int)sizeof sims); PUT(crt, (int)sizeof crt);
     static u8 mgbuf[MGBUF_N]; int mgsz = mg_pack(mgbuf);   // (D48: the mini-games' blocks, as big as they are)
-    int budget = (big ? 2 * SAV_STRIDE : SAV_STRIDE) - (int)sizeof(SavHdr) - (4 + nown * 4) - (4 + (int)sizeof(LifeSave)) - (4 + NOPT - OPT_OLD) - 8 - (4 + SIM_MAX) - 20 - (4 + (int)sizeof(FarmSave)) - mgsz - DS_PACING_SAVE_SIZE, base = n, best = n, nl = 0, cl = rle(r, n, sav_buf + sizeof(SavHdr), budget); if (cl < 0) return 0;
+    int pet_space=dog_have?PET_SAVE_BYTES+2:0;
+    int budget = (big ? 2 * SAV_STRIDE : SAV_STRIDE) - (int)sizeof(SavHdr) - (4 + nown * 4) - (4 + (int)sizeof(LifeSave)) - (4 + NOPT - OPT_OLD) - 8 - (4 + SIM_MAX) - 20 - (4 + (int)sizeof(FarmSave)) - mgsz - DS_PACING_SAVE_SIZE - pet_space, base = n, best = n, nl = 0, cl = rle(r, n, sav_buf + sizeof(SavHdr), budget); if (cl < 0) return 0;
     int order[LSV_N], no = 0; for (int i = 0; i < lsv_n; i++) if (lsv[i].bx == lot_bx && lsv[i].by == lot_by) order[no++] = i; for (int i = 0; i < lsv_n; i++) if (!(lsv[i].bx == lot_bx && lsv[i].by == lot_by)) order[no++] = i;
     for (int q = 0; q < no; q++) { const LotSave *L = &lsv[order[q]]; int m = n; SavLot h = { (s16)L->bx, (s16)L->by, (s16)L->pcx, (s16)L->pcy, (s16)L->dcx, (s16)L->dcy, (u16)(L->nobj | (L->roof << 12) | (L->up << 14)) };
         int nup = L->hasup ? L->up : 0; if (nup > UPN) nup = UPN; if (nup) h.nobj |= 0x800;   // (D36) its upper storeys follow
@@ -4482,7 +4517,13 @@ static int sav_pack(int big) {   // returns the packed size in sav_buf (header i
     ds_pacing_normalize(&live_pacing, o_day);
     int pacing_size = ds_pacing_pack(&live_pacing, r + best, (int)sizeof sav_raw - best);
     if (!pacing_size) return 0; best += pacing_size;
-    cl = rle(r, best, sav_buf + sizeof(SavHdr), budget + 4 + nown * 4 + 4 + (int)sizeof(LifeSave) + 4 + NOPT - OPT_OLD + 8 + 4 + SIM_MAX + 20 + 4 + (int)sizeof(FarmSave) + mgsz + DS_PACING_SAVE_SIZE); if (cl < 0) return 0;
+    if(dog_have){
+        DsPet profile=pet_current();
+        int nbytes=pet_pack(&profile,r+best,(int)sizeof sav_raw-best);
+        if(!nbytes)return 0;
+        best+=nbytes;
+    }
+    cl = rle(r, best, sav_buf + sizeof(SavHdr), budget + 4 + nown * 4 + 4 + (int)sizeof(LifeSave) + 4 + NOPT - OPT_OLD + 8 + 4 + SIM_MAX + 20 + 4 + (int)sizeof(FarmSave) + mgsz + DS_PACING_SAVE_SIZE + pet_space); if (cl < 0) return 0;
     SavHdr h = { SAV_MAGIC, (u32)(sav_seq + 1), crc32b(sav_buf + sizeof(SavHdr), cl), (u32)cl, (u32)best }; memcpy(sav_buf, &h, sizeof h); return (int)sizeof h + cl;
 }
 static int sav_write(void) {
@@ -4544,7 +4585,9 @@ static int sav_apply(void) {   // 1 = loaded
     town_legacy = c.opt[39] != 0x5E; seed = c.seed; bm_gen = c.opt[38]>=7&&c.opt[38]<=BM_GEN_CURRENT ? c.opt[38] : 3; bm_new((u32)seed); pop_build(); cur_set = c.cur_set >= 0 && c.cur_set < BM_N * BM_N ? c.cur_set : bm_capital();
     st_days = c.days; st_born = c.born; st_died = c.died; minutes = c.minutes; funds = c.funds; nsim = c.nsim; ctl = c.ctl; cur_sim = c.cur_sim >= 0 && c.cur_sim < nsim ? c.cur_sim : ctl;
     pacing_load_options(c.opt, ox_have ? ox : 0, ox_n);
-    pacing_reset(); ds_pacing_restore(&live_pacing, sav_raw + n, rl - n, o_day);
+    pacing_reset(); n+=ds_pacing_restore(&live_pacing, sav_raw + n, rl - n, o_day);
+    pet_assign(dog_have?pet_read(sav_raw+n,rl-n):pet_roster[0]);
+    pet_page=pet_is_cas=pet_typing=0;
     speed = o_spd + 1;
     o_dirty = 1; memcpy(sname, tn, sizeof sname); memcpy(sims, ts, sizeof sims); memcpy(crt, tc, sizeof crt); popup = contact_sel = 0; for (int i = 0; i < tn_l; i++) lsv[i] = tl[i]; lsv_n = tn_l; lsv_next = 0; trg_after_load();
     for (int i = 0; i < nsim; i++) { Sim *m = &sims[i]; m->act = -1; m->act_left = 0; m->soc = -1; m->tgt = 0; m->tx = m->wx = m->x; m->ty = m->wy = m->y; }
@@ -4766,7 +4809,7 @@ static void dog_reset(void) {
 static void dog_step(int frames) {
     if (!dog_have) return;
     int interval=ds_need_interval(o_need,o_rt);
-    if (interval && frames%interval==0 && dog.hun>0) { int h0 = dog.hun; dog.hun -= trf_dog_fall(&dtr[ctl]); if (dog.hun < 0) dog.hun = 0; if (h0 > 20 && dog.hun <= 20) say("Rex is hungry! Woof!"); }
+    if (interval && frames%interval==0 && dog.hun>0) { int h0 = dog.hun; dog.hun -= trf_dog_fall(&dtr[ctl]); if (dog.hun < 0) dog.hun = 0; if (h0 > 20 && dog.hun <= 20) pet_message(""," is hungry! Woof!"); }
     if (dog.x == dog.tx && dog.y == dog.ty && ((frames * 7 + 3) % 90) == 0) { const Sim *m = &sims[ctl]; int cx = fdiv(m->x + 8, 16) + (int)(hsh((u32)frames) % 7) - 3, cy = fdiv(m->y + 8, 16) + (int)(hsh((u32)frames * 3 + 1) % 7) - 3; if (!obj_solid(cx, cy)) { dog.tx = cx * 16; dog.ty = cy * 16; } }
     if (dog.x != dog.tx || dog.y != dog.ty) {
         if ((dog.x & 15) == 0 && (dog.y & 15) == 0 && dog.wx == dog.x && dog.wy == dog.y) { int nx, ny; if (next_cell(fdiv(dog.x + 8, 16), fdiv(dog.y + 8, 16), fdiv(dog.tx + 8, 16), fdiv(dog.ty + 8, 16), &nx, &ny)) { dog.wx = nx * 16; dog.wy = ny * 16; } else { dog.tx = dog.x; dog.ty = dog.y; return; } }
@@ -4774,16 +4817,49 @@ static void dog_step(int frames) {
     }
 }
 static int ground_lift(int cx, int cy, int L);
+#include "ds_dog_look.h"
 static void dog_draw(void) {
-    if (!dog_have) return; gy_off = -ground_lift(fdiv(dog.x + 8, 16), fdiv(dog.y + 8, 16), 0);
-    int x = dog.x * 2 * T / 16 - GN * T + T, z = dog.y * 2 * T / 16 - GN * T + T, fx = dog.fx, fz = dog.fz; u16 c = C15(20, 13, 6), d = C15(13, 8, 3), k = C15(3, 3, 4);
-    int lx = fx ? 95 : 45, lz = fx ? 45 : 95;
-    for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) { int px = x + (fx ? a * 70 : b * 30), pz = z + (fx ? b * 30 : a * 70); block(px - 14, pz - 14, px + 14, pz + 14, 0, -50, d, d); }
-    block(x - lx, z - lz, x + lx, z + lz, -50, -120, c, shade(c, 10));
-    int hx = x + fx * 110, hz = z + fz * 110; block(hx - 42, hz - 42, hx + 42, hz + 42, -90, -170, c, shade(c, 10));
-    int sx = hx + fx * 46, sz = hz + fz * 46; block(sx - 18, sz - 18, sx + 18, sz + 18, -100, -135, k, k);
-    block(hx - 36, hz - 36, hx - 20, hz - 20, -170, -205, d, d); block(hx + 20, hz + 20, hx + 36, hz + 36, -170, -205, d, d);
-    int tx2 = x - fx * 100, tz2 = z - fz * 100; block(tx2 - 10, tz2 - 10, tx2 + 10, tz2 + 10, -110, -165, d, d); gy_off = 0;
+    if (!dog_have) return;
+    gy_off = -ground_lift(fdiv(dog.x + 8, 16), fdiv(dog.y + 8, 16), 0);
+    const DsDogPose pose = {
+        dog.x * 2 * T / 16 - GN * T + T, dog.y * 2 * T / 16 - GN * T + T,
+        dog.fx, dog.fz, dog_size == 0 ? 6 : dog_size == 2 ? 10 : 8
+    };
+    const DsDogFur *f = &ds_dog_furs[(unsigned)dog_coat < 6 ? dog_coat : 0];
+    const u16 ink = C15(3,2,5), cream = C15(31,29,24);
+    int patched = dog_coat == 5;
+    /* The diagonal pairs trot in opposite phases. Tie their stride to
+     * travel so they plant when the dog stops, at any game speed. */
+    int moving = dog.x != dog.wx || dog.y != dog.wy;
+    int phase = (unsigned)(dog.x * dog.fx + dog.y * dog.fz) & 15;
+    int stride = moving ? 16 - 4 * abs(phase - 8) : 0;
+    int lift = moving ? 3 * (4 - abs((phase & 7) - 4)) : 0;
+    for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) {
+        int leg = 64 * a + stride * a * b;
+        int up = (a == b) == (phase < 8) ? lift : 0;
+        ds_dog_box(&pose, leg - 17, leg + 17, b * 33 - 16, b * 33 + 16, up, 62, f->shade);
+    }
+    if (patched) ds_dog_box(&pose, -98, -30, -54, 54, 62, 146, f->ear);
+    ds_dog_box(&pose, patched ? -30 : -98, 92, -54, 54, 62, 146, f->fur);
+    int wag = 16 - 2 * abs(((gframes >> 1) & 31) - 16);
+    ds_dog_box(&pose, -126, -96, wag - 15, wag + 15, 112, 192, f->ear);
+    ds_dog_box(&pose, 44, 70, -58, 58, 80, 154, C15(4,25,26)); /* collar */
+    ds_dog_box(&pose, 70, 162, patched ? 0 : -60, 60, 103, 205, f->fur);
+    if (patched) ds_dog_box(&pose, 70, 162, -60, 0, 103, 205, f->fold);
+    ds_dog_box(&pose, 162, 198, -32, 32, 110, 149, cream);
+    ds_dog_box(&pose, 186, 207, -16, 16, 136, 158, ink);
+    for (int side = -1; side <= 1; side += 2) {
+        ds_dog_eye(&pose, side, 183, ink);
+        if (dog_ears == 1) { /* Floppy */
+            ds_dog_box(&pose, 74, 129, 58 * side, 84 * side, 101, 211, f->ear);
+        } else if (dog_ears == 2) { /* Button */
+            ds_dog_box(&pose, 97, 147, 26 * side, 76 * side, 184, 221, f->ear);
+        } else { /* Pointy */
+            ds_dog_box(&pose, 84, 118, 20 * side, 56 * side, 205, 237, f->ear);
+            ds_dog_box(&pose, 88, 114, 35 * side, 55 * side, 237, 260, f->ear);
+        }
+    }
+    gy_off = 0;
 }
 static int night_now(void) { int hr = (minutes / 60) % 24; return hr >= 20 || hr < 5; }
 static void ghost_add(const Sim *m) { Ghost *g = &gh[gh_next++ % GH_MAX]; if (ngh < GH_MAX) ngh++; g->bx = (s16)lot_bx; g->by = (s16)lot_by; g->x = g->tx = m->x; g->y = g->ty = m->y; g->skin = m->skin; g->hair = m->hair; g->shirt = m->shirt; g->on = 1; }
@@ -4886,7 +4962,7 @@ static int arrive(int i) {   // at the thing: start doing it (0: nothing to do a
             m->act=m->act_obj=-1; m->act_left=0;
             if (player) {
                 if (dog_have) { pet_open(); action_sel=2; }
-                else say("Adopt a puppy first.");
+                else pet_open();
             }
             return 0;
         }
@@ -5549,7 +5625,8 @@ static void cas_draw_step(void) {
         text_box(45, 84, 100, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Skin");
         for (int i = 0; i < 6; i++) cas_swatch(45 + i * 27, 96, 25, 24, SKINC[i], !m->cc[0] && m->skin == i);
         cbtn(209, 96, 42, 24, "Mix", 0, FS_HEAD);
-        cbtn(45, 128, 206, 28, "Random Bore", 0, FS_HEAD);
+        cbtn(45,128,97,28,"Random",0,FS_HEAD);
+        cbtn(144,128,107,28,dog_have?"Y: Edit dog":"Y: Add dog",dog_have,FS_HEAD);
     } else if (cas_step == CS_LOOKS) {
         static const char *const sn[3] = { "Face", "Features", "Sliders" };
         if (cas_sub == 2) { char pg[16]; sprintf(pg, "Sliders %d/%d", cas_sp + 1, (sl_n() + 5) / 6); cas_hdr(pg); cas_pager(cas_sp,(sl_n() + 5) / 6); } else cas_hdr("Looks");
@@ -5592,7 +5669,10 @@ static void cas_draw_step(void) {
         for (int k = 0, c = 0; k < TR_SLOTS && c < 6; k++) { int id = dtr[0].tid[k]; if (!id) continue; char n[22]; trg_title(n, trg_tname(id), 22); text_box(112 + (c & 1) * 70, 57 + (c >> 1) * 13, 70, 13, FS_SMALL, TXT, AL_L, n); c++; }
         text_box(112, 98, 138, 11, FS_SMALL, C15(22, 28, 31), AL_L, "Life wish"); { char n[26]; if (dtr[0].wish) trg_title(n, tr_wish_name[dtr[0].wish], 26); else strcpy(n, "-"); text_box(112, 109, 138, 13, FS_BODY, dtr[0].wish ? TXT : C15(18, 22, 28), AL_L, n); }
         text_box(45, 114, 62, 11, FS_SMALL, C15(22, 28, 31), AL_C, HAIRN[m->hair % NHAIRD]);
-        text_box(45, 132, 206, 24, FS_BODY, C15(24, 28, 31), AL_C, "Tap a step to edit or press A to play.");
+        char pet_label[40];
+        if(dog_have)snprintf(pet_label,sizeof pet_label,"Y: Edit dog   %s",dog_name);
+        else strcpy(pet_label,"Y: Add a dog to your family");
+        cbtn(45,130,206,28,pet_label,dog_have,FS_BODY);
     }
 }
 static const char KB_R[4][11] = { "1234567890", "QWERTYUIOP", "ASDFGHJKL-", "ZXCVBNM'" };
@@ -5606,7 +5686,7 @@ static void cas_kb_begin(int field) {
 static void cas_draw_kb(void) {
     const char *b=cas_draft[cas_kb-1];
     char title[32];
-    snprintf(title,sizeof title,"%s name    %d / 9",cas_kb==1?"First":"Last",(int)strlen(b));
+    snprintf(title,sizeof title,"%s name    %d / 9",pet_typing?"Dog":cas_kb==1?"First":"Last",(int)strlen(b));
     rect(0,0,256,192,BG_L); panel(2,2,252,188,0); rect(4,4,248,16,PANH);
     text_box(28,4,200,16,FS_HEAD,TXT,AL_C,title);
     cas_field(8,24,196,20,b,1,1); cbtn(208,24,40,20,"X Del",*b?0:-1,FS_BODY);
@@ -5619,11 +5699,11 @@ static void cas_draw_kb(void) {
         }
     }
     cbtn(8,146,48,22,"Y Shift",cas_shift,FS_BODY);
-    cbtn(58,146,96,22,"Select  Space",cas_kb==2?0:-1,FS_BODY);
+    cbtn(58,146,96,22,pet_typing?"Select  Clear":"Select  Space",cas_kb==2?0:-1,FS_BODY);
     cbtn(156,146,44,22,"Cancel",0,FS_BODY);
     cbtn(202,146,46,22,cas_kb==1?"Next":"Save",0,FS_HEAD);
     text_box(8,170,240,14,FS_SMALL,C15(22,28,31),AL_C,
-        cas_kb==1?"A type   B cancel   Start next":"A type   B cancel   Start save name");
+        pet_typing&&!b[0]?"Type a name or press B to cancel":cas_kb==1?"A type   B cancel   Start next":"A type   B cancel   Start save name");
 }
 static void cas_kb_add(char ch) {
     char *b=cas_draft[cas_kb-1]; int n=(int)strlen(b);
@@ -5635,7 +5715,12 @@ static void cas_kb_add(char ch) {
 // The two fields form one draft. Neither runs cas_name() until the final Save.
 static void cas_kb_command(int key) {
     char *b=cas_draft[cas_kb-1]; int n=(int)strlen(b);
-    if(key==KEY_B){cas_kb=0;return;}
+    if(key==KEY_B){cas_kb=pet_typing=0;return;}
+    if(pet_typing&&key==KEY_SELECT){b[0]=0;cas_shift=1;return;}
+    if(pet_typing&&key==KEY_START){
+        if(!pet_name_ok(b))return;
+        strcpy(pet_draft.name,b);pet_typing=cas_kb=0;return;
+    }
     if(key==KEY_X){
         if(n){b[--n]=0;cas_shift=!n||b[n-1]==' ';}
     }else if(key==KEY_Y)cas_shift^=1;
@@ -5687,6 +5772,7 @@ static int cas_kb_touch(int tx,int ty) {
     else return 0;
     return 1;
 }
+#include "ds_pet_center.inc"
 static void cas_pop_show(int kind) {
     cas_pop=kind; cas_choice=kind==2;   // Leave defaults to Stay.
 }
@@ -5719,6 +5805,7 @@ static void cas_next(void) {
 }
 static void draw_cas(void) {
     scr = scr_sub;
+    if (pet_page) { pet_center_draw(); return; }
     if (cas_kb) { cas_draw_kb(); if (cas_pop) cas_draw_pop(); return; }
     if (tp_open) { tp_draw(); return; }
     backdrop();
@@ -5745,8 +5832,10 @@ static void cas_touch(int tx, int ty) {
         else if (hit(153, 56, 100, 24, tx, ty)) { int f = (tx - 153) / 34; if (f >= 0 && f < 3) cas_fit(f); }
         else if (hit(45, 96, 162, 24, tx, ty)) { int i = (tx - 45) / 27; if (i < 6) { m->skin = (u8)i; m->cc[0] = 0; } }
         else if (hit(209, 96, 42, 24, tx, ty)) { cas_mixo = 1; cas_tgt = 0; cas_load_rgb(); }
-        else if (hit(45, 128, 206, 28, tx, ty)) cas_random();
+        else if (hit(45,128,97,28,tx,ty)) cas_random();
+        else if (hit(144,128,107,28,tx,ty)) pet_begin(1);
         return; }
+    if (cas_step==CS_DONE&&hit(45,130,206,28,tx,ty)){pet_begin(1);return;}
     if (cas_step == CS_LOOKS) {
         int s = cas_subhit(3, tx, ty); if (s >= 0) { if (s != cas_sub) cas_setsub(s); return; }
         if (cas_sub == 0) { int k = cas_tiles3_hit(tx, ty); if (k >= 0) m->fc = (u8)k; }
@@ -5780,6 +5869,10 @@ static void cas_touch(int tx, int ty) {
         return; }
 }
 static int cas_controls(int held,int down,int tx,int ty) {
+    if(pet_page){
+        if(down){pet_center_input(held,down,tx,ty);return 1;}
+        return 0;
+    }
     // Back owns conflicting confirmations, including a tap on Play or Leave.
     if(down&KEY_B){
         cas_drag=0;
@@ -5808,7 +5901,8 @@ static int cas_controls(int held,int down,int tx,int ty) {
         tp_keys((u32)(key&-key));
         return 1;
     }
-    if(cas_step==CS_BASICS&&!cas_mixo&&(down&KEY_X))cas_kb_begin(1);
+    if((cas_step==CS_BASICS||cas_step==CS_DONE)&&!cas_mixo&&(down&KEY_Y))pet_begin(1);
+    else if(cas_step==CS_BASICS&&!cas_mixo&&(down&KEY_X))cas_kb_begin(1);
     else if(down&KEY_L){if(cas_step)cas_goto(cas_step-1);else if(cas_mixo)cas_mixo=0;}
     else if(down&KEY_R){if(cas_step<CS_DONE)cas_goto(cas_step+1);}
     else if(down&(KEY_A|KEY_START))cas_next();
@@ -5818,7 +5912,7 @@ static int cas_controls(int held,int down,int tx,int ty) {
 static void cas_top(void) {   // the top screen's overlay: the name, and (Traits) what the trait or the wish is
     char preview[sizeof sname[0]];
     const char *name=sname[0];
-    if(cas_kb){cas_format_name(preview,cas_draft[0],cas_draft[1]);name=preview;}
+    if(cas_kb&&!pet_typing){cas_format_name(preview,cas_draft[0],cas_draft[1]);name=preview;}
     hud_clear(); int w=tw(FS_HEAD,name)+16;
     panel(4,4,w,20,0); text_box(4,4,w,20,FS_HEAD,TXT,AL_C,name);
     if (cas_step == CS_TRAITS) tp_top();
@@ -6308,6 +6402,7 @@ static void menu_do(int k) {
     else if (k == DM_SAVE) { if (!sav_ok()) say("No save chip found"); else say(sav_write() ? "Game saved" : "Save failed. Your life is still open."); }
     else if (k == DM_SETTINGS) open_opts();
     else if (k == DM_TITLE) menu_save_title();
+    else if (k == DM_ADOPT) pet_open();
     else if (k == DM_CAREER) jobui = 1;
     else if (k == DM_MUSIC) juke = 1;
     else if (k == DM_HOUSEHOLD) { household_sel = cur_sim >= 0 && cur_sim < nsim ? cur_sim : ctl; popup=7; }
@@ -6425,6 +6520,10 @@ static int live_controls(int held, int down, int steps, int tx, int ty, int *for
     int modal_at_entry = live_modal_open();
     if (modal_at_entry) cam_drag = 0;
     if (mode != M_LIVE || opt_on) { cam_drag = 0; return down; }
+    if(popup==9){
+        if(down)pet_center_input(held,down,tx,ty);
+        return 0;
+    }
     if (jobui==2 && (down&KEY_B) && !(down&KEY_START)) {
         jobui=1; action_sel=0; ui_snd(UI_BACK); return down&~(KEY_A|KEY_B|KEY_TOUCH);
     }
@@ -6473,7 +6572,7 @@ static int live_controls(int held, int down, int steps, int tx, int ty, int *for
         if(travel_ui||craft_ui||farm_ui){service_keys(travel_ui?SERVICE_TRAVEL:craft_ui?SERVICE_CRAFT:SERVICE_FARM,held,down);return down&~KEY_A;}
         if (popup == 6) { contacts_keys(held,down);down&=~KEY_A; }
         else if (popup==7) {
-            if (dog_have && (down&KEY_Y)) { pet_open(); return down&~KEY_A; }
+            if (down&KEY_Y) { pet_open(); return down&~KEY_A; }
             int r=ui_rep(held,down,vbl_n);
             if(nsim){if(r&KEY_UP)household_sel=(household_sel+nsim-1)%nsim;if(r&KEY_DOWN)household_sel=(household_sel+1)%nsim;}
             if(down&KEY_A){household_choose();down&=~KEY_A;}
@@ -7155,7 +7254,7 @@ int main(void) {
             { int hd = dist * cosLerp(pitch) >> 12, r = (hd + (o_dd == 0 ? 2600 : o_dd == 1 ? 3800 : 6500)) >> 2; lod_ex = camx - (hd * sinLerp(yaw) >> 12); lod_ez = camz + (hd * cosLerp(yaw) >> 12); lod_r2 = on_board ? 0x3FFFFFFF : r * r; }   // (D51: riding the skate plaza, the lot is all drawn in full, so the lists are not recorded again as the camera follows the rider) (D38) the level of detail goes by the distance from the eye
             { static unsigned ts = 1, hs = 1; unsigned a = (unsigned)((on_board ? skate_sig() * 977 + 5 : 0) + (mg_ui ? mg_sig() * 983 + 3 : 0) + cur_sim * 7 + ctl * 3 + (minutes / 1440) * 13 + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_secrets * 23) * 31 * zone + o_pm * 977 + info_pg * 43 + life_ver * 53 + sims[cur_sim].age * 59 + (cur_sim != ctl ? minutes * 7 + funds : 0)); a = a * 31 + (unsigned)sims[cur_sim].rel;
               static unsigned tv; unsigned av = (unsigned)(minutes * 13 + funds + (o_pm ? polys_last / 64 + fps_now * 977 : 0) + mood(&sims[cur_sim]) * 5); for (int n = 0; n < 6; n++) av = av * 31 + (unsigned)sims[cur_sim].need[n];   // (D39: the values alone are redrawn on their own)
-              unsigned b = (unsigned)(cam_on * 3 + cam_pan * 5 + cam_free * 7 + cur_sim * 11 + popup * 17 + popup_i * 19 + action_sel * 281 + household_sel * 283 + help_page * 293 + menu_open * 23 + (menu_open ? menu_sel * 139 + menu_tab * 277 : 0) + (popup == 6 ? contact_sel * 149 + life_ver * 151 + minutes / 60 * 157 : 0) + ((popup == 2 || popup == 3) ? soc_page * 163 : 0) + (sims[ctl].act==OUT_DS_ACTION?179+sims[ctl].act_left/32*181:0) + speed * 29 + (msg_t > 0) * 31 + jobui * 37 + juke * 41 + travel_ui * 83 + craft_ui * 89 + farm_ui * 97 + (popup || farm_ui ? fm_sig() * 107 : 0) + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_shells * 19 + isl_secrets * 23 + isl_spear * 29) * 101 + nobj * 103 + (jobui ? minutes/60 * 47 + life_ver * 317 + job_good_shift() * 307 : 0) + (popup==4 ? (funds&65535) * 311 : 0) + juke_archive * 269 + area_context * 271 + on_board * 113 + (mg_ui ? mg_bsig() * 127 + 1 : 0) + o_song * 59 + mus_cur * 61 + nsim * 71 + dog.hun * 73 + (unsigned)(size_t)msg); b ^= service_sig()*313u; for (int q = 0; q < nsim; q++) b = b * 31 + (unsigned)(mood(&sims[q]) / 4);
+              unsigned b = (popup==9 ? pet_rev*937u+(unsigned)funds : 0u)+(unsigned)(cam_on * 3 + cam_pan * 5 + cam_free * 7 + cur_sim * 11 + popup * 17 + popup_i * 19 + action_sel * 281 + household_sel * 283 + help_page * 293 + menu_open * 23 + (menu_open ? menu_sel * 139 + menu_tab * 277 : 0) + (popup == 6 ? contact_sel * 149 + life_ver * 151 + minutes / 60 * 157 : 0) + ((popup == 2 || popup == 3) ? soc_page * 163 : 0) + (sims[ctl].act==OUT_DS_ACTION?179+sims[ctl].act_left/32*181:0) + speed * 29 + (msg_t > 0) * 31 + jobui * 37 + juke * 41 + travel_ui * 83 + craft_ui * 89 + farm_ui * 97 + (popup || farm_ui ? fm_sig() * 107 : 0) + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_shells * 19 + isl_secrets * 23 + isl_spear * 29) * 101 + nobj * 103 + (jobui ? minutes/60 * 47 + life_ver * 317 + job_good_shift() * 307 : 0) + (popup==4 ? (funds&65535) * 311 : 0) + juke_archive * 269 + area_context * 271 + on_board * 113 + (mg_ui ? mg_bsig() * 127 + 1 : 0) + o_song * 59 + mus_cur * 61 + nsim * 71 + dog.hun * 73 + (unsigned)(size_t)msg); b ^= service_sig()*313u; for (int q = 0; q < nsim; q++) b = b * 31 + (unsigned)(mood(&sims[q]) / 4);
               if (forced) { ts = ~a; hs = ~b; } if (mode == M_LIVE) { if (a != ts) { DBGT(1, draw_top_status(); off_show(scr_sub)); ts = a; tv = av; ui_heavy = 1; } else if (av != tv) { scr = scr_sub; status_vals(1); tv = av; } if (b != hs) { DBGT(0, draw_hud(); hud_show()); ui_heavy = 1; hs = b; } } }   // (D35: not after a menu chip has just left Live, or the Live icons stayed over Buy's 3D view)
         } else {   // BUY / BUILD: the live lot on the top screen, the catalogue or plan on the bottom (drag to place, paint, draw walls, move)
             int simulation_mode = mode;

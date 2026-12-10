@@ -6,15 +6,16 @@
 enum { DM_FURNISH=0, DM_BUILD=1, DM_MAP=2, DM_SAVE=3, DM_SETTINGS=4,
        DM_TITLE=5, DM_CAREER=6, DM_MUSIC=7, DM_LIFE=8, DM_GAMES=9,
        DM_CONTACTS=12, DM_RESUME=13, DM_HOUSEHOLD=14, DM_NEEDS=15,
-       DM_TRAITS=16, DM_WISH=17, DM_HELP=18 };
+       DM_TRAITS=16, DM_WISH=17, DM_HELP=18, DM_ADOPT=19 };
 typedef struct { const char *label, *help; int action; } DsMenuRow;
 static const char *const DS_MENU_TABS[4] = { "Home", "People", "Activities", "Game" };
-static const unsigned char DS_MENU_COUNT[4] = { 4, 5, 4, 4 };
+static const unsigned char DS_MENU_COUNT[4] = { 5, 5, 4, 4 };
 static const DsMenuRow DS_MENU_ROWS[4][5] = {
     {{"Resume", "Return to your life.", DM_RESUME},
      {"Furnish", "Choose furniture for your home.", DM_FURNISH},
      {"Build", "Edit floors, walls and furniture.", DM_BUILD},
-     {"Neighborhood", "Visit places and manage properties.", DM_MAP}},
+     {"Neighborhood", "Visit places and manage properties.", DM_MAP},
+     {"Adoption Center", "Meet dogs and choose a companion.", DM_ADOPT}},
     {{"Household", "Choose who to inspect or play as.", DM_HOUSEHOLD},
      {"Needs", "See food, rest, fun and care.", DM_NEEDS},
      {"Life goals", "See wants, fears and your career.", DM_LIFE},

@@ -37,9 +37,17 @@ void dog_random(DogLook *d, u32 seed) {
     u32 s = seed * 2654435761u + 12345u; dog_default(d);
     #define R(n) (s ^= s << 13, s ^= s >> 17, s ^= s << 5, (int)((s >> 4) % (u32)(n)))
     dog_breed(d, R(DOG_NBREED));
-    d->look[DL_SIZE] = (u8)CLAMP(d->look[DL_SIZE] + R(3) - 1, 0, 8); d->look[DL_C1] = (u8)R(10); d->look[DL_C2] = (u8)R(10);
+    int size = d->look[DL_SIZE] + R(3) - 1;
+    d->look[DL_SIZE] = (u8)CLAMP(size, 0, 8); d->look[DL_C1] = (u8)R(10); d->look[DL_C2] = (u8)R(10);
     d->look[DL_EYEC] = (u8)R(3); d->look[DL_EYEST] = (u8)R(4);
-    for (int i = 0; i < DOG_TR; i++) d->tr[i] = (u8)(2 + R(7));
+    // The creator allows 30 points. Reserve each remaining trait's minimum of two.
+    int spare = 30 - 2 * DOG_TR;
+    for (int i = 0; i < DOG_TR; i++) {
+        int extra = R(7);
+        extra = MIN(extra, spare);
+        d->tr[i] = (u8)(2 + extra);
+        spare -= extra;
+    }
     strcpy(d->name, nm[R(16)]);
     #undef R
 }

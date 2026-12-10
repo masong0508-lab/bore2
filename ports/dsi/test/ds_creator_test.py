@@ -12,9 +12,10 @@ import subprocess
 import tempfile
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--source', type=Path, default=Path(__file__).resolve().parents[1] / 'source/main.c')
+source_dir = Path(__file__).resolve().parents[1] / 'source'
+parser.add_argument('--source', type=Path, default=source_dir / 'main.c')
 parser.add_argument('--sanitize', action='store_true')
-args = parser.parse_args()
+args = parser.parse_args() if __name__ == '__main__' else parser.parse_args([])
 src = args.source.read_text()
 
 
@@ -67,6 +68,38 @@ static int tp_wishpage_touch(int x,int y){tp_open=2;return 1;}
 static int tp_touch(int x,int y){tp_open=0;return 1;}
 static void tp_keys(int down){tp_input=down;if(down&KEY_B)tp_open=0;}
 '''
+# Share the actual adoption editor, profile and keyboard with the dog tests.
+# Only the price modifier, external effects, text and hardware are stubs.
+has_pets = '#include "ds_pet_center.inc"' in src
+if has_pets:
+    prelude += r'''
+#include <assert.h>
+typedef unsigned short u16;
+typedef signed short s16;
+#define C15(r,g,b) ((u16)((r)|((g)<<5)|((b)<<10)|0x8000))
+#include "ds_items.h"
+static int dog_have,life_ver,ui_ver,popup,msg_t,funds,ctl,discount=100;
+static int resets,purchases;
+static struct {int hun;} dog;
+static char message[64];
+static void say(const char *s){snprintf(message,sizeof message,"%s",s);}
+static void dog_reset(void){resets++;}
+enum { WN_BUY=1 };
+static void life_ev(int who,int ev,int arg){assert(who==ctl&&ev==WN_BUY&&!arg);purchases++;}
+static int shop_pr(const Item *item){return item->price*discount/100;}
+static u16 screen[192][256];
+static void rect(int x,int y,int w,int h,u16 color){
+    assert(x>=0&&y>=0&&x+w<=256&&y+h<=192&&w>0&&h>0);
+    for(int j=0;j<h;j++)for(int i=0;i<w;i++)screen[y+j][x+i]=color;
+}
+static void backdrop(void){memset(screen,0,sizeof screen);}
+static void cas_draw_kb(void){}
+#define text_box(...) ((void)0)
+#define text_fit(...) ((void)0)
+#define chip(...) ((void)0)
+'''
+    start = src.index('#include "ds_pet_profile.h"')
+    prelude += src[start:src.index('static void life_ev(', start)]
 prelude += re.search(r'^static const char KB_R.*$', src, re.M)[0] + '\n'
 prelude += '\n'.join(function(name) for name in (
     'hit', 'ui_rep', 'cas_format_name', 'cas_name', 'cas_setsub', 'cas_goto',
@@ -74,6 +107,8 @@ prelude += '\n'.join(function(name) for name in (
     'cas_pop_show', 'cas_pop_apply', 'cas_pop_touch', 'cas_back', 'cas_next',
     'cas_touch', 'cas_controls',
 ))
+if has_pets:
+    prelude += '\n#include "ds_pet_center.inc"\n'
 
 # Use the actual creator frame dispatch before its redraw. Never run the mode
 # switch or save code here, so we can inspect the pending Play/Leave decision.
@@ -83,7 +118,7 @@ prelude += '''
 static void input(int held, int down, int x,int y){
     struct {int px,py;} tp={x,y};int forced=0;vbl_n+=5;
 ''' + frame + '\n}}\n'
-checks = r'''
+helpers = r'''
 static int checks,failures;
 #define CHECK(value,reason) do{checks++;if(!(value)){failures++;fprintf(stderr,"FAIL %s\n",reason);}}while(0)
 static void tap(int x,int y){input(KEY_TOUCH,KEY_TOUCH,x,y);input(0,0,0,0);}
@@ -93,6 +128,8 @@ static void reset(void){
     cas_step=cas_sub=cas_done=cas_pop=cas_kb=cas_kbc=cas_drag=cas_mixo=0;
     drag_count=tp_open=tp_input=0;
 }
+'''
+checks = r'''
 int main(void){
     reset();tap(60,31);tap(20,105);tap(180,158);
     CHECK(!cas_kb&&!strcmp(cas_first,"Jo")&&!strcmp(sname[0],"Jo Roe"),"Cancel restores first name");
@@ -184,11 +221,17 @@ extended = r'''
     CHECK(cas_step==CS_LOOKS&&drag_count==2,"drag owns its start and held frame");
     input(0,0,0,0);CHECK(!cas_drag,"release clears drag state");
 '''
-with tempfile.TemporaryDirectory() as directory:
-    path = Path(directory)/'creator.c'
-    exe = path.with_suffix('')
-    path.write_text(prelude + checks.replace('EXTRA', extended if function('cas_controls') else ''))
-    flags = ['-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-fno-omit-frame-pointer', '-no-pie'] if args.sanitize else []
-    subprocess.run([os.environ.get('CC','cc'), '-std=c99', '-O1', '-Werror=implicit-function-declaration',
-                    *flags, str(path), '-o', str(exe)], check=True)
-    raise SystemExit(subprocess.run([str(exe)]).returncode)
+def run(program, sanitize=False):
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory)/'creator.c'
+        exe = path.with_suffix('')
+        path.write_text(prelude + helpers + program)
+        flags = ['-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-fno-omit-frame-pointer', '-no-pie'] if sanitize else []
+        subprocess.run([os.environ.get('CC','cc'), '-std=c99', '-O1', '-Werror=implicit-function-declaration',
+                        '-I', str(args.source.parent), '-I', str(source_dir),
+                        *flags, str(path), '-o', str(exe)], check=True)
+        return subprocess.run([str(exe)]).returncode
+
+
+if __name__ == '__main__':
+    raise SystemExit(run(checks.replace('EXTRA', extended if function('cas_controls') else ''), args.sanitize))

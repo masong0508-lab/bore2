@@ -33,7 +33,7 @@ def main():
     inc=(g/"songs.inc").read_text();si=(s/"songs.inc").read_text()
     pattern=r'^\s*\{\s*(\d+),\s*"([^"]+)",\s*"([^"]*)",.*\},\s*$'
     matches=list(re.finditer(pattern,inc,re.M));newrows=list(re.finditer(pattern,si,re.M))
-    assert len(console)==len(hand)==len(matches)==126 and len(staged)==len(shand)==len(newrows)==55
+    assert len(console)==len(hand)==len(matches)==127 and len(staged)==len(shand)==len(newrows)==55
     assert all(q[0] for q in console+staged)
     old_console=(g/"SONGS.BIN").read_bytes();old_ds=(g/"dsmusic.bin").read_bytes();old_inc=inc
     replacements={};audit=[]
@@ -44,7 +44,7 @@ def main():
         run(["cc","-O2","-I",str(ROOT/"src"),str(ROOT/"test/seqcheck.c"),"-o",str(exe)])
         lib=C.CDLL(str(dll));lib.content_spu_encode.argtypes=[C.c_void_p,C.c_int,C.c_void_p];lib.content_spu_encode.restype=C.c_int
         pcm_dir=d/"pcm";pcm_dir.mkdir()
-        for i,m in enumerate(matches):
+        for i,m in enumerate(matches[:-1]):
             title=m[2];item=dict(slot=i,title=title)
             if i>=52:
                 item["status"]="unchanged contextual score";audit.append(item);continue
@@ -80,32 +80,30 @@ def main():
             except (AssertionError,ValueError,KeyError,RuntimeError,IndexError,struct_error) as e:
                 item.update(status="original retained after validation failure",reason=str(e)[:500])
             audit.append(item);print(json.dumps(item),flush=True)
-    # Keep the complete Winner backing and 56 original vocal clips in the
-    # staging area until native vocal scheduling can be tested. A public
-    # soundtrack must not silently substitute a backing-only or stream mix.
-    console.append(staged[53]);hand.append(shand[53])
+    # Keep Duck & Cover at its historic candidate ID and the complete V9
+    # performance as the final entry. The older GBA Winner stays staged.
+    console.insert(126,staged[53]);hand.insert(126,shand[53])
     assert all(q[0] for q in console)
     pieces=[];last=0
     for i,m in enumerate(matches):
+        if i==126:pieces.append("\n    "+newrows[53][0].strip()+"\n")
         pieces.extend([inc[last:m.start()],replacements.get(i,m[0])]);last=m.end()
     pieces.append(inc[last:]);inc="".join(pieces)
-    before,after=inc.rsplit("};",1)
-    before=re.sub(r"#define NSONGS 126\b","#define NSONGS 127",before)
-    newinc=before+"    "+newrows[53][0].strip()+"\n};"+after
+    newinc=re.sub(r"#define NSONGS 127\b","#define NSONGS 128",inc)
     o.mkdir(parents=True,exist_ok=True);(o/"ps1").mkdir(exist_ok=True);(o/"ds").mkdir(exist_ok=True)
     cb=bank_write(console);db=ds_write(hand)
-    assert len(bank_records(cb))==len(ds_records(db))==127
+    assert len(bank_records(cb))==len(ds_records(db))==128
     verify_console(old_console,old_inc,cb,newinc)
     verify_ds(old_ds,db)
     (o/"ps1"/"SONGS.BIN").write_bytes(cb);(o/"ps1"/"songs.inc").write_text(newinc)
     (o/"ds"/"dsmusic.bin").write_bytes(db)
-    rep=dict(status="sequenced audio quality candidate; no streamed songs",tracks=127,
+    rep=dict(status="sequenced audio quality candidate; no streamed songs",tracks=128,
              refreshed=sum(x["status"].startswith("refreshed") for x in audit),legacy_slots=126,protected_calendar_slots=list(range(52,126)),protected_dj_slots=list(DJ_IDS),
-             duck_cover_id=126,winner="native backing and original vocal assets staged; public playback pending",
+             duck_cover_id=126,winner_id=127,winner="V9 native score, original intro/vocal/sax lead pages",
              hidden_original="retained in staged source bank",audit=audit,
              console_sha256=sha(cb),ds_sha256=sha(db))
     assert rep["refreshed"]>0
     (o/"port-candidate.json").write_text(json.dumps(rep,indent=2)+"\n")
-    print("Native quality refresh:",rep["refreshed"],"existing tracks rebuilt; 127 sequenced public/contextual slots",flush=True)
+    print("Native quality refresh:",rep["refreshed"],"existing tracks rebuilt; 128 sequenced public/contextual slots",flush=True)
 from struct import error as struct_error
 if __name__=="__main__":main()

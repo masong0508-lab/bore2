@@ -1,5 +1,12 @@
 # BORE 2 (PlayStation)
 
+**Dogs and music · December 10, 2026**
+
+- On DS and DSi, [create a dog with your family or visit the Adoption Center](docs/DS_PLAY_GUIDE.md#bring-a-dog-home). The adoption screen shows the remaining balance before you pay.
+- On the full PlayStation and Dreamcast discs, open **Pause → Pet Center**. You can also opt in on the **Your Family** card in Create a Bore with Square on PlayStation or X on Dreamcast. At move-in you can meet six dogs, adopt one for $150 or create one for free. An existing pet keeps its place in the family.
+- On [Android 0.44](ports/android/README.md#pet-center), visit **Pet Center** from the activity controls or **Character**. Your companion travels with your life backup.
+- **You’re a Winner V9** by Dippinn Corporations joins the original song on all four platforms. It closes the 127-track standard soundtrack and the 128-track candidate. The candidate keeps **Duck & Cover** in its previous slot.
+
 **Living development roadmaps:** [Open-world life simulation](docs/OPEN_WORLD_LIFE_SIM_ROADMAP.md) · [Product bugs, rendering and QA](docs/PRODUCT_QA_AUDIT_ROADMAP.md) · [Research archive](docs/RESEARCH_AUDIT_NOTES_2026-11-21.md) · [Existing per-port checklist](docs/ROADMAP.md).
 
 **DS activities and console fixes (2026-12-10)** · [Create a resident, work, play music and care for Rex](docs/DS_PLAY_GUIDE.md) · [Gameplay changes and regression tests](docs/DS_ACTIVITIES_2026-12-10.md)
@@ -18,7 +25,7 @@
 
 
 The sequel to BORE (GBA), in true 3D. The voxel people (6x4x8 blocks, built by the GBA game's own buildLook), the items
-(the GBA's textured boxes), the 40x40 lots, 103 wallpapers and the default 126-track soundtrack are included in normal builds.
+(the GBA's textured boxes), the 40x40 lots, 103 wallpapers and the default 127-track soundtrack are included in normal builds.
 
 ## Play it
 **Current PS1 download:** open [the PS1 build workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build.yml),

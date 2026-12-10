@@ -248,7 +248,7 @@ def main():
         catalog = re.search(r"catalog count=(\d+) archive=(\d+)", music_log())
         assert catalog, "catalog load not observed"
         count, archive = map(int, catalog.groups())
-        assert count in (126, 127) and archive == 74, (count, archive)
+        assert count in (127, 128) and archive == 74, (count, archive)
         result.update(bank_count=count, archive_count=archive)
         result["phase"] = "background"
         adb("shell", "input", "keyevent", "3")

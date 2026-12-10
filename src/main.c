@@ -1005,12 +1005,12 @@ static void life_update(int steps) {
     { static int af; if (++af == 40) sim_want_arcade = AUTO_FIGHT; }   // (test builds: straight to a cabinet)
 #endif
     if (dog_want_name) { dog_want_name = 0; name_open(dog_edit.name, 12, "NAME YOUR DOG", 0); return; }   // (the dog maker's typing screen; then it comes back)
-    if (dog_resume && !sim_want_dog) { dog_resume = 0; sim_want_dog = 3; }
+    if (dog_resume && !sim_want_dog) { dog_resume = 0; sim_want_dog = DOG_RESUME; }
     if (sim_want_resort) { static const char *const pf_[3] = { "PARADISE.OVL", "FARM.OVL", "SKYSEA.OVL" }; int w_ = sim_want_resort - 1, a_ = w_ & 3; sim_want_resort = 0; if ((ovl = ovl_load(pf_[(w_ >> 2) % 3]))) { ovl->open(a_); state = ST_SPACE; } return; }   // (ISLAND PARADISE: a file of its own on the disc)
     if (tr_pend_flag && !tr_pend_cool && nsims) tr_assign_run();   // (a new housemate, a birthday, an unlocked slot or a won trait: their traits are assigned from their personality, one member a frame, resident: no disc load, no hitch)
     if (sim_want_space) { sim_want_space = 0; if ((ovl = ovl_load("SPACE.OVL"))) { ovl->open(0); state = ST_SPACE; } return; }
     if (sim_want_prison) { int n = sim_want_prison; sim_want_prison = 0; if ((ovl = ovl_load("PRISON.OVL"))) { ovl->open(n); state = ST_PRISON; } return; }   // (HARD TIME: its own file on the disc)
-    if (sim_want_dog) { int rs = sim_want_dog == 3; sim_want_dog = 0; if ((ovl = ovl_load("DOG.OVL"))) { ovl->open(rs); state = ST_DOG; } return; }   // (CREATE A DOG: its own file on the disc)
+    if (sim_want_dog) { int entry = sim_want_dog; sim_want_dog = 0; if ((ovl = ovl_load("DOG.OVL"))) { ovl->open(entry); state = ST_DOG; } return; }
     if (sim_want_home) { sim_want_home = 0; if (world_zone == ZONE_CITY) home_go(); return; }   // (a Bore with a need and nothing to use out here: home by taxi)
     if (sim_want_bus) { sim_want_bus = 0; map_bus = 1; map_t = -1; state = ST_MAP; return; }   // (a bus stop: the bus map)
     if (sim_want_super) { sim_want_super = 0; if ((ovl = ovl_load("SUPER.OVL"))) { ovl->open(0); state = ST_SUPER; } return; }   // (SUPERSTAR: the band)
@@ -1297,7 +1297,7 @@ static void life_draw(void) {
     { static int once; if (++once == 30) { day_count = AUTO_DAY; clock_min = 12 * 60; } }
 #endif
 #ifdef AUTO_DOGMK
-    { static int o3; if (++o3 == 40) sim_want_dog = 1; }
+    { static int o3; if (++o3 == 40) sim_want_dog = DOG_MAKE; }
 #endif
 #ifdef AUTO_SPORT
     { static int o6; extern int sim_debug_goto(char c, int lot); o6++;
@@ -1327,7 +1327,7 @@ static void life_draw(void) {
         else if (c == 21) sim_want_prison = 3;
         else if (c == 22) sim_want_party = 1;
         else if (c == 23) { sim_want_space = 1; space_tech[0] = 2; space_tech[1] = 1; space_tech[2] = 2; }
-        else if (c == 24) sim_want_dog = 1;
+        else if (c == 24) sim_want_dog = DOG_MAKE;
         else if (c == 25) { dj_xp = 300; sim_want_dj = 1; }
         else if (c >= 26 && c <= 33) sim_want_resort = c == 26 ? 1 : c == 27 ? 2 : c == 28 ? 5 : c == 29 ? 6 : c == 30 ? 9 : c == 31 ? 10 : c == 32 ? 11 : 12;
     } }
@@ -3525,7 +3525,7 @@ static void le_tick(void) {
 #endif
 }
 #endif
-static const char *const pauseNm[] = { "RESUME", "BORE PANEL", "BUILD MODE", "KINGDOM MODE", "BOREAGOTCHI", "SUPERSTAR BAND", "CREATE A DOG", "CREATE A BORE", "ADD A BORE", "OPTIONS", "HOW TO PLAY", "SAVE GAME", "NEW LIFE", "QUIT TO TITLE" };
+static const char *const pauseNm[] = { "RESUME", "BORE PANEL", "BUILD MODE", "KINGDOM MODE", "BOREAGOTCHI", "SUPERSTAR BAND", "PET CENTER", "CREATE A BORE", "ADD A BORE", "OPTIONS", "HOW TO PLAY", "SAVE GAME", "NEW LIFE", "QUIT TO TITLE" };
 #define NPAUSE 14  // (calls, parties, the map, travel, jobs, homes, the people, music and the goals are on the phone: SELECT)
 static void homes_open(void);
 #ifdef AUTO_PARTY
@@ -3574,7 +3574,7 @@ static void pause_update(void) {
             case 1: panel_tab = 0; state = ST_PANEL; break;
             case 4: { extern void gotchi_pause_open(void); gotchi_pause_open(); } break;
             case 5: sim_want_super = 1; state = ST_LIFE; break;   // (SUPERSTAR: bands and concerts, a file of its own on the disc)
-            case 6: sim_want_dog = 2; state = ST_LIFE; break;   // (YOUR DOG: the dog maker, a file of its own on the disc)
+            case 6: sim_want_dog = DOG_CENTER; state = ST_LIFE; break;
             case 7: { TexRef te = edit.tex_eye, tm = edit.tex_mouth; edit = sims[player].bore; edit.tex_eye = te; edit.tex_mouth = tm; look_build(&edit); }   // (the creator draws on its own faces)
                     if (!world_backup()) { sim_note("NO ROOM FOR THE STUDIO JUST NOW. TRY AT HOME"); state = ST_LIFE; break; }
                     world_gen_studio(); create_open(ST_LIFE); break;
@@ -5008,7 +5008,7 @@ static void scr_tick(void) {
         case 0: scr_load = 1; break;
         case 1: sim_want_party = 1; break;
         case 2: band_test_setup(5); sim_want_super = 1; break;
-        case 3: sim_want_dog = 1; break;
+        case 3: sim_want_dog = DOG_MAKE; break;
         case 4: sim_crime(CR_ASSAULT, 60); sim_crime(CR_ASSAULT, 20); sim_crime(CR_RESIST, 10); rap_sheet = 3; sim_want_prison = 3; break;
         case 5: sim_want_space = 1; space_tech[0] = 2; space_tech[1] = 1; space_tech[2] = 2; break;
         case 6: sim_want_resort = 1; break;
@@ -5351,7 +5351,7 @@ static const char *const moreBlurb[WO_NMORE] = {
     "BREAK THE LAW AND FIND OUT.", "THE RANCH LEDGER: BARN, SILO, ORCHARD, BEES, A FARM STAND AND CONTRACTS.", "BOATS, BALLOONS, SEAPLANES AND VOYAGES. SAIL AND SOAR!",
     "RACE THE STREETS: GARAGES, TUNING, A CITY GRAND PRIX.", "MOVIE SETS, PREMIERES, AND A RED CARPET OF YOUR OWN.", "SOMETHING NEW. TELL US WHAT YOU WANT NEXT!",
     "WAND, SPELLBOOK, DRAGON. THE CORNER SHOP IS A TOWER.", "THROW PARTIES AT HOME: GUESTS, GAMES, A BIG CAKE.", "A DUSTY TOWN, A SHERIFF'S STAR, A SHOWDOWN AT NOON.",
-    "A SPACEPORT FAR OUT. STUDY HARD. LOOK UP.", "RAISE A DOG FROM A PUP. THE PET SHOP SELLS ONE.", "SPIN DECKS AT THE BOOTH. HOME AND CLUBS.", "REAL WEATHER AND HOLIDAYS." };
+    "A SPACEPORT FAR OUT. STUDY HARD. LOOK UP.", "PAUSE, PET CENTER. ADOPT OR MAKE A DOG.", "SPIN DECKS AT THE BOOTH. HOME AND CLUBS.", "REAL WEATHER AND HOLIDAYS." };
 #define EX_PLAYABLE(i) ((i) == 0 || (i) == 1 || (i) == 5 || (i) == 6 || (i) == 8 || (i) == 9 || (i) == 10 || (i) == 11 || (i) == 12 || (i) == 13 || (i) == 14 || (i) == 19 || (i) == 21 || (i) == 22 || (i) == 23)
 // the packs that are patches (tools/packs.py): the file each card needs on the disc (0: part of the base game, or not made yet)
 static const char *const packFile[WO_NMORE] = { 0, 0, 0, 0, 0, "ARCADE.OVL", "GOTCHI.OVL", 0, "KINGDOM.OVL", 0, "PARADISE.OVL", "SUPER.OVL", "PRISON.OVL", "FARM.OVL", "SKYSEA.OVL", 0, 0, 0, 0, "PARTY.OVL", 0, "SPACE.OVL", "DOG.OVL", "DJ.OVL", 0 };
@@ -5363,7 +5363,7 @@ static void mode_update(void) {
     md_t++;
     if (PRESSED(PAD_UP)) md_sel = (md_sel + 2) % 3;
     if (PRESSED(PAD_DOWN)) md_sel = (md_sel + 1) % 3;
-    if (PRESSED(PAD_CIRCLE)) { state = ST_MENU; return; }
+    if (PRESSED(PAD_CIRCLE)) { sim_want_dog = 0; state = ST_MENU; return; }   // discard a new family's queued Pet Center visit
     if (PRESSED(PAD_CROSS) || PRESSED(PAD_START)) {
         if (md_sel == 0) worlds_open(0); else if (md_sel == 1) wm_open_mode(0); else worlds_open(1);
     }

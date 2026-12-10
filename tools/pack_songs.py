@@ -111,7 +111,8 @@ def main():
             r = pack_block(bytes(seq))
             if r: seq = r[0]; print('%2d seq %6d -> %6d (events unpacked %6d)' % (i, r[1], len(seq), r[2]))
         blocks.append((bytes(seq), smp, smpb))
-    out = bytearray(2048); sec = 1; biggest = 0
+    sec = (8 + 16 * n + 2047) // 2048
+    out = bytearray(sec * 2048); biggest = 0
     for i, (seq, smp, smpb) in enumerate(blocks):
         ss = (len(seq) + 2047) // 2048; ms = (len(smp) + 2047) // 2048
         if not idx[i][1]: ss = 0
@@ -127,4 +128,4 @@ def main():
     struct.pack_into('<2I', out, 0, 0x474E5342, n)
     open(dst, 'wb').write(out)
     print('biggest sequence block: %d sectors (%d KB)' % (biggest, biggest * 2))
-main()
+if __name__ == "__main__": main()

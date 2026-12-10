@@ -78,20 +78,20 @@ public final class SequencedMusicTest {
     }
     private static void catalogAndLoad() throws Exception {
         byte[] data = bank(sequence(44100, 0, 1, 2), 2, 0, 2,
-                constantSample(1000, 12), 127);
+                constantSample(1000, 12), 128);
         ByteArrayInputStream input = new ByteArrayInputStream(data);
         SequencedMusic.Catalog catalog = SequencedMusic.readCatalog(input);
-        check(catalog.count() == 127, "catalog includes appended slot 126");
-        check(catalog.name(126).equals("Fixture 126"), "last directory name");
-        check(catalog.artist(126).equals("Independent test"), "artist metadata");
-        check(data.length - input.available() <= 12288, "catalog reads at most 12 KiB");
-        SequencedMusic.Song selected = SequencedMusic.readSong(new ByteArrayInputStream(data), catalog, 126);
-        check(selected.index() == 126 && selected.durationTicks() == 2 && selected.loopTick() == 0,
+        check(catalog.count() == 128, "catalog includes appended slot 127");
+        check(catalog.name(127).equals("Fixture 127"), "last directory name");
+        check(catalog.artist(127).equals("Independent test"), "artist metadata");
+        check(data.length - input.available() <= 12304, "catalog reads at most 12,304 bytes");
+        SequencedMusic.Song selected = SequencedMusic.readSong(new ByteArrayInputStream(data), catalog, 127);
+        check(selected.index() == 127 && selected.durationTicks() == 2 && selected.loopTick() == 0,
                 "selected song retains exact tick metadata");
         byte[] changed = data.clone(); changed[16 + 40] = 'X';
-        rejects(() -> SequencedMusic.readSong(new ByteArrayInputStream(changed), catalog, 126),
+        rejects(() -> SequencedMusic.readSong(new ByteArrayInputStream(changed), catalog, 127),
                 "catalog from another bank");
-        rejectsArgument(() -> catalog.name(127), "out-of-range metadata");
+        rejectsArgument(() -> catalog.name(128), "out-of-range metadata");
         rejectsArgument(() -> SequencedMusic.readSong(new ByteArrayInputStream(data), catalog, -1),
                 "negative song selection");
         // Short reads and a zero bulk-read must still make bounded forward progress.
@@ -191,7 +191,7 @@ public final class SequencedMusicTest {
         check(silent[0] == 5 && player.framesRendered() == 0, "zero-frame render changes nothing");
     }
     private static void malformedBanks() throws Exception {
-        int[][] fields = {{4, 0}, {4, 128}, {8, 95}, {12, 0}, {16, 0},
+        int[][] fields = {{4, 0}, {4, 129}, {8, 95}, {12, 0}, {16, 0},
                 {16, -512}, {20, 0}, {20, 0x4a001}, {24, 0}, {28, 0},
                 {32, 0x4a000}, {36, 1}, {40, 0}, {40, 0x4a000}, {44, 0}, {44, 33},
                 {48, 1}, {52, 0}, {52, 3}};
@@ -269,6 +269,29 @@ public final class SequencedMusicTest {
                 for (short sample : block) if (sample != 0) { heard = true; break; }
             }
             check(heard, path + " silent first 12 seconds at " + i + " " + catalog.name(i));
+            if (catalog.name(i).equals("YOU'RE A WINNER V9")) {
+                check(i == catalog.count() - 1, "Winner is the final public track");
+                check(catalog.artist(i).equals("DIPPINN CORPORATIONS"), "Winner artist");
+                check(song.durationTicks() == 390534, "Winner duration");
+                SequencedMusic.Player full = SequencedMusic.newPlayer(song, 11025);
+                long budget = (song.durationTicks() * 11025L * 32768L + 33513981L) / 33513982L + 1024;
+                long[] levels = new long[96];
+                for (long f = 0; f < budget; f += 1024) {
+                    full.render(block, 1024, 100);
+                    int page = (int) (f / (4 * 11025));
+                    for (short sample : block) levels[page] += Math.abs((int) sample);
+                }
+                check(full.loopsCompleted() == 1, "Winner reaches the loop point");
+                for (int page = 0; page < levels.length; page++)
+                    check(levels[page] > 0, "silent Winner section " + page);
+                byte[] damaged = Files.readAllBytes(path);
+                final int selected = i;
+                damaged[damaged.length - 40960 + 2] = 89;
+                rejects(() -> SequencedMusic.readSong(new ByteArrayInputStream(damaged), catalog, selected),
+                        "last Winner page has a damaged predictor");
+                rejects(() -> SequencedMusic.readSong(new ByteArrayInputStream(damaged, 0,
+                        damaged.length - 40960), catalog, selected), "missing final Winner page");
+            }
             audible++;
         }
         SequencedMusic.Song song;

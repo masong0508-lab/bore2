@@ -2,7 +2,7 @@
 # on a Dreamcast platform layer (dc_*.c, psx/*.h). Build:  source /tmp/dc/environ.sh && make
 #   make O=obj_city AUTO="AUTO_CITY=1 -DAB_LOCK4=1"   a test build in its own folder (the PS1 build's own test hooks)
 #   make disc                                          bore2_dc.gdi: a disc image (the ELF, the songs and voices) for flycast or a GD emulator
-#   BORE_TOUKEBOX_PS1=/absolute/127-bank make verify-disc  guarded console candidate, also checked inside the packaged disc
+#   BORE_TOUKEBOX_PS1=/absolute/128-bank make verify-disc  guarded console candidate, also checked inside the packaged disc
 .DEFAULT_GOAL := all
 O ?= obj
 BORE_TOUKEBOX_PS1 ?=
@@ -24,7 +24,7 @@ $(GAME_OBJS): KOS_CFLAGS += -include dc_shared_pre.h
 # the PS1 sound code drives the SPU's key registers by writing them: here each write is an event for the software SPU (dc_spu.c)
 $(O)/audio.o: KOS_CFLAGS += -include dc_audio_pre.h
 $(O)/audio.o: $(O)/content/selection.sha256
-# Keep the generated 126-slot baseline separate from the selected build inputs.
+# Keep the generated 127-slot baseline separate from the selected build inputs.
 # Check every invocation: a changed override (including unsetting it) must never
 # reuse an ELF catalog or disc bank from an earlier build in the same O folder.
 # Content comparisons preserve mtimes when the selection is byte-identical.

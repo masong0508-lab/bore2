@@ -16,10 +16,12 @@ import java.util.Arrays;
  * unnecessary for these bounded arrays and does not truncate Android samples.
  */
 public final class SequencedMusic {
-    private static final int MAX_SONGS = 127;
+    private static final int MAX_SONGS = 128;
+    private static final int LEAD_COUNT = 96, LEAD_BYTES = 40960;
+    private static final int LEAD_EXTRA = (LEAD_COUNT - 2) * LEAD_BYTES;
     private static final int ENTRY_BYTES = 96;
     private static final int MAX_BLOCK_BYTES = 0x4a000;
-    private static final int MAX_BANK_BYTES = 12288 + MAX_SONGS * MAX_BLOCK_BYTES;
+    private static final int MAX_BANK_BYTES = 12800 + MAX_SONGS * MAX_BLOCK_BYTES + LEAD_EXTRA;
     private static final long TIMER_NUMERATOR = 33513982L;
     private static final long TIMER_DENOMINATOR = 32768L;
     private static final int[] IMA_INDEX = {-1, -1, -1, -1, 2, 4, 6, 8};
@@ -33,7 +35,7 @@ public final class SequencedMusic {
     };
     private SequencedMusic() { }
 
-    /** Reads at most 12 KiB, without loading any instrument payloads. */
+    /** Reads at most 12,304 bytes, without loading any instrument payloads. */
     public static Catalog readCatalog(InputStream input) throws IOException {
         if (input == null) throw new IllegalArgumentException("Missing bank input");
         byte[] header = new byte[16]; readFully(input, header, 0, header.length);
@@ -56,8 +58,13 @@ public final class SequencedMusic {
             long sequenceBytes = u32(directory, at + 24);
             int instruments = u16(directory, at + 28);
             long loopTick = u32(directory, at + 32), totalTicks = u32(directory, at + 36);
+            int pages = directory[at + 31] & 255;
+            require(pages == 0 || (pages == LEAD_COUNT && i == count - 1 && instruments == 26
+                    && (size & 511) == 0 && sampleBytes >= LEAD_BYTES * 2 && loopTick == 0
+                    && totalTicks == 390534), "Invalid BDM2 lead page directory");
+            int additional = pages == 0 ? 0 : LEAD_EXTRA;
             require(position >= directoryEnd && (position & 511) == 0 && size > 0
-                    && size <= MAX_BLOCK_BYTES && position + align512((int) size) <= MAX_BANK_BYTES,
+                    && size <= MAX_BLOCK_BYTES && position + align512((int) size) + additional <= MAX_BANK_BYTES,
                     "Invalid BDM2 song block bounds");
             require(sequenceBytes > 0 && sequenceBytes <= table && (table & 3) == 0
                     && table <= samples && (samples & 3) == 0 && samples <= size
@@ -67,14 +74,14 @@ public final class SequencedMusic {
             require(totalTicks > loopTick, "BDM2 loop must advance time");
             for (int previous = 0; previous < i; previous++) {
                 Entry e = entries[previous];
-                require(position + align512((int) size) <= e.position
+                require(position + align512((int) size) + additional <= e.position
                         || e.position + align512(e.size) <= position, "Overlapping BDM2 song blocks");
             }
             String name = text(directory, at + 40, 32), artist = text(directory, at + 72, 24);
             require(!name.isEmpty(), "Missing BDM2 song name");
             entries[i] = new Entry((int) position, (int) size, (int) table, (int) samples,
                     (int) sampleBytes, (int) loopOffset, (int) sequenceBytes,
-                    instruments, loopTick, totalTicks, name, artist);
+                    instruments, loopTick, totalTicks, name, artist, pages != 0);
         }
         return new Catalog(directory, entries);
     }
@@ -95,6 +102,9 @@ public final class SequencedMusic {
             require(offset <= entry.sampleBytes && size <= entry.sampleBytes - offset
                     && (offset & 3) == 0 && (size & 3) == 0 && (size == 0 || size >= 8),
                     "Invalid BDM2 instrument bounds");
+            if (entry.paged && i >= 24)
+                require(size == LEAD_BYTES && offset == entry.sampleBytes - (26 - i) * LEAD_BYTES,
+                        "Bad lead instrument bounds");
             offsets[i] = (int) offset; lengths[i] = (int) size;
             if (size == 0) continue;
             // Producer samples never overlap. This also bounds the total decoded
@@ -106,7 +116,16 @@ public final class SequencedMusic {
         }
         byte[] sequence = Arrays.copyOf(block, entry.sequenceBytes);
         validateSequence(sequence, entry, decoded);
-        return new Song(index, entry, sequence, decoded);
+        // Keep the paged lead compressed. Decoding 96 full pages up front
+        // would cost ~16 MiB per song. Each Player reuses two small buffers.
+        byte[] lead = null;
+        if (entry.paged) {
+            lead = new byte[LEAD_EXTRA];
+            readFully(input, lead, 0, lead.length);
+            for (int at = 0; at < lead.length; at += LEAD_BYTES)
+                require(u16(lead, at + 2) <= 88, "Invalid lead IMA predictor");
+        }
+        return new Song(index, entry, sequence, decoded, lead);
     }
 
     public static Player newPlayer(Song song, int sampleRate) {
@@ -133,7 +152,9 @@ public final class SequencedMusic {
         private final Entry entry;
         private final byte[] sequence;
         private final short[][] samples;
-        private Song(int index, Entry entry, byte[] sequence, short[][] samples) {
+        private final byte[] lead;
+        private Song(int index, Entry entry, byte[] sequence, short[][] samples, byte[] lead) {
+            this.lead = lead;
             this.index = index; this.entry = entry; this.sequence = sequence; this.samples = samples;
         }
         public int index() { return index; }
@@ -150,11 +171,13 @@ public final class SequencedMusic {
         private final int[] positions = new int[10], fractions = new int[10];
         private final int[] wholeSteps = new int[10], fractionalSteps = new int[10];
         private final int[] leftGains = new int[10], rightGains = new int[10];
-        private int sequencePosition;
+        private int sequencePosition, leadPage;
+        private final short[][] leadPcm;
         private long tick, tickRemainder, nextTick, framesRendered, loopsCompleted;
 
         private Player(Song song, int sampleRate) {
             this.song = song; this.sampleRate = sampleRate;
+            leadPcm = song.lead == null ? null : new short[2][(LEAD_BYTES - 4) * 2];
             tickDenominator = sampleRate * TIMER_DENOMINATOR;
             nextTick = delta();
         }
@@ -202,7 +225,7 @@ public final class SequencedMusic {
             byte[] sequence = song.sequence;
             int event = sequence[sequencePosition++] & 255;
             if (event == 0xff) {
-                loopsCompleted++; sequencePosition = song.entry.loopOffset;
+                loopsCompleted++; sequencePosition = song.entry.loopOffset; leadPage = 0;
             } else if (event == 0xfe) {
                 // The marker is retained for byte-exact loop offsets.
             } else if ((event & 0x80) != 0) {
@@ -211,7 +234,16 @@ public final class SequencedMusic {
                 int voice = event & 15, instrument = sequence[sequencePosition++] & 255;
                 int hz = u16(sequence, sequencePosition); sequencePosition += 2;
                 int volume = sequence[sequencePosition++] & 255, pan = sequence[sequencePosition++] & 255;
-                voices[voice] = song.samples[instrument]; positions[voice] = fractions[voice] = 0;
+                voices[voice] = song.samples[instrument];
+                if (song.lead != null && instrument >= 24) {
+                    if (leadPage >= 2) {
+                        short[] page = leadPcm[instrument - 24];
+                        decodeInto(song.lead, (leadPage - 2) * LEAD_BYTES, page);
+                        voices[voice] = page;
+                    }
+                    leadPage++;
+                }
+                positions[voice] = fractions[voice] = 0;
                 wholeSteps[voice] = hz / sampleRate; fractionalSteps[voice] = hz % sampleRate;
                 leftGains[voice] = volume * (127 - pan); rightGains[voice] = volume * pan;
             }
@@ -229,8 +261,10 @@ public final class SequencedMusic {
         final int position, size, table, samples, sampleBytes, loopOffset, sequenceBytes, instruments;
         final long loopTick, totalTicks;
         final String name, artist;
+        final boolean paged;
         Entry(int position, int size, int table, int samples, int sampleBytes, int loopOffset,
-              int sequenceBytes, int instruments, long loopTick, long totalTicks, String name, String artist) {
+              int sequenceBytes, int instruments, long loopTick, long totalTicks, String name, String artist, boolean paged) {
+            this.paged = paged;
             this.position = position; this.size = size; this.table = table; this.samples = samples;
             this.sampleBytes = sampleBytes; this.loopOffset = loopOffset; this.sequenceBytes = sequenceBytes;
             this.instruments = instruments; this.loopTick = loopTick; this.totalTicks = totalTicks;
@@ -239,7 +273,7 @@ public final class SequencedMusic {
     }
 
     private static void validateSequence(byte[] sequence, Entry entry, short[][] samples) throws IOException {
-        int position = 0, markers = 0, sameTickEvents = 0;
+        int position = 0, markers = 0, sameTickEvents = 0, pages = 0;
         long tick = 0;
         boolean ended = false;
         while (position < sequence.length) {
@@ -272,16 +306,29 @@ public final class SequencedMusic {
                 require(instrument < samples.length && samples[instrument] != null
                         && hz >= 256 && hz <= 65000 && volume <= 127 && pan <= 127,
                         "Invalid BDM2 instrument, pitch, volume or pan");
+                if (entry.paged && instrument >= 24) {
+                    long expectedTick = (pages * 4L * TIMER_NUMERATOR + TIMER_DENOMINATOR / 2) / TIMER_DENOMINATOR;
+                    require(markers == 1 && pages < LEAD_COUNT && tick == expectedTick
+                            && instrument == 24 + (pages & 1) && (event & 15) == 8 + (pages & 1),
+                            "Invalid lead page timing, order or voice");
+                    pages++;
+                }
                 position += 5;
             }
         }
+        require(!entry.paged || pages == LEAD_COUNT, "Incomplete lead performance");
         require(ended, "BDM2 sequence has no end marker");
     }
 
     private static short[] decodeIma(byte[] block, int at, int length) throws IOException {
-        int predictor = (short) u16(block, at), index = u16(block, at + 2);
-        require(index <= 88, "Invalid DS IMA predictor index or reserved bits");
+        require(u16(block, at + 2) <= 88, "Invalid DS IMA predictor index or reserved bits");
         short[] pcm = new short[(length - 4) * 2];
+        decodeInto(block, at, pcm);
+        return pcm;
+    }
+
+    private static void decodeInto(byte[] block, int at, short[] pcm) {
+        int predictor = (short) u16(block, at), index = u16(block, at + 2);
         // The header initializes the state. Each low/high nibble emits a sample,
         // matching ima_run in tools/dsmusic/adpcm.c (no duplicated header sample).
         for (int i = 0; i < pcm.length; i++) {
@@ -295,7 +342,6 @@ public final class SequencedMusic {
             index = Math.max(0, Math.min(88, index + IMA_INDEX[code & 7]));
             pcm[i] = (short) predictor;
         }
-        return pcm;
     }
 
     private static short saturate(long sample) { return (short) Math.max(-32768L, Math.min(32767L, sample)); }

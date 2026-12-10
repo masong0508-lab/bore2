@@ -66,13 +66,21 @@ final class SoundtrackPlayer implements AutoCloseable {
     }
     void onChanged(Runnable listener){changed=listener;}
     private void notifyChanged(){main.post(()->{Runnable listener=changed;if(!closed&&listener!=null)listener.run();});}
-    private void save(){preferences.edit().putInt("track",selected).putInt("volume",volume)
-        .putBoolean("enabled",enabled).putBoolean("archive",archive).apply();}
+    private void save(){save(false);}
+    private void save(boolean trackChanged){
+        SharedPreferences.Editor editor=preferences.edit().putInt("track",selected).putInt("volume",volume)
+            .putBoolean("enabled",enabled).putBoolean("archive",archive);
+        if(trackChanged){
+            if(MusicLibrary.isWinner(catalog.count(),selected))editor.putBoolean("winnerV9",true);
+            else editor.remove("winnerV9");
+        }
+        editor.apply();
+    }
     void select(int id){
         SequencedMusic.Catalog c=catalog;if(c==null||id<0||id>=c.count())return;
         focusRecovery.cancel();
         synchronized(lock){selected=id;archive=MusicLibrary.position(c.count(),true,id)>=0;enabled=true;revision++;silenceLocked();lock.notifyAll();}
-        save();requestFocus();notifyChanged();
+        save(true);requestFocus();notifyChanged();
     }
     void skip(int direction){SequencedMusic.Catalog c=catalog;if(c!=null)select(MusicLibrary.skip(c.count(),archive,selected,direction));}
     void setArchive(boolean value){
@@ -169,7 +177,7 @@ final class SoundtrackPlayer implements AutoCloseable {
             SequencedMusic.Catalog loadedCatalog;
             try(InputStream in=context.getAssets().open("dsmusic.bin")){loadedCatalog=SequencedMusic.readCatalog(in);}
             synchronized(lock){
-                if(selected<0||selected>=loadedCatalog.count())selected=loadedCatalog.count()>1?1:0;
+                selected=MusicLibrary.restore(loadedCatalog.count(),selected,preferences.getBoolean("winnerV9",false));
                 archive=MusicLibrary.position(loadedCatalog.count(),true,selected)>=0;
                 catalog=loadedCatalog;
             }

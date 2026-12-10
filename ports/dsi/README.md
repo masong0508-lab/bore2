@@ -4,6 +4,8 @@ The current port builds a normal Nintendo DS `.nds` ROM with cartridge code `BR2
 
 ## Play
 
+Use **Create a Bore → Basics → Add dog** to create a companion for free. For an existing life, visit **Home → Adoption Center**. The [play guide](../../docs/DS_PLAY_GUIDE.md#bring-a-dog-home) covers the editor, adoption, care and save compatibility. To play **You’re a Winner V9**, open **Activities → Jukebox** and go to the last page of Classics.
+
 Open the [DS/DSi build workflow](https://github.com/masong0508-lab/bore2/actions/workflows/build-ds.yml), choose a successful run for the source you want, and download **bore2_dsi_rom**. Extract the `.nds` file and open it in a DS emulator or a compatible cartridge loader. A workflow must finish successfully before its build is described as verified.
 
 In Live mode, tap the world to walk or choose an interaction. Open **Menu** with Start or its named touch button. Home, People, Activities and Game organize the full-width action rows. Use Up/Down and A, change sections with Left/Right or L/R, and go back with B. The **Cam** panel offers touch camera controls; L/R turn the live view, X/Y zoom, and Select switches follow/free camera. Menu controls belong to the open panel.
@@ -23,7 +25,7 @@ OUT="$PWD/out-ds" tools/dsbuild/mkp.sh
 
 This produces `out-ds/bore.nds` and its corresponding `bore.elf`. Install the host dependencies listed in [build-ds.yml](../../.github/workflows/build-ds.yml) before restoring the toolchain. The [DS toolchain guide](../../tools/dsbuild/README.md) describes the compiler, ARM7, sound-bank packaging and emulator runner.
 
-The normal build retains 126 tracks. The guarded 127-track full-content candidate uses `BORE_TOUKEBOX_DS` and the [separate candidate workflow](../../.github/workflows/toukebox-integration.yml); keep those artifacts separately labeled.
+The normal build has 127 tracks. The guarded 128-track full-content candidate uses `BORE_TOUKEBOX_DS` and the [separate candidate workflow](../../.github/workflows/toukebox-integration.yml); keep those artifacts separately labeled.
 
 ## Verify changes
 

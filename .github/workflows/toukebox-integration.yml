@@ -17,7 +17,7 @@ on:
       - '.github/workflows/toukebox-integration.yml'
       - '.github/workflows/build-android.yml'
   pull_request:
-    paths: ['ports/android/**', 'ports/dreamcast/**', 'tools/prepare_android_music.py', 'tools/verify_android_package.py', 'test/test_android_package.py', 'src/pack*', 'src/sim.*', 'tools/packs.py', 'release/packs.py', 'test/test_packs.py', 'test/pack*', '.github/workflows/build-android.yml', 'test/test_packaged_port_music.py', 'tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/band_score_guard.py', 'tools/verify_packaged_music.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', 'test/ps1_stream_motion.sh', 'test/ps1_stack_headroom.py', '.github/workflows/toukebox-integration.yml']
+    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", 'ports/android/**', 'ports/dreamcast/**', 'tools/prepare_android_music.py', 'tools/verify_android_package.py', 'test/test_android_package.py', 'src/pack*', 'src/sim.*', 'tools/packs.py', 'release/packs.py', 'test/test_packs.py', 'test/pack*', '.github/workflows/build-android.yml', 'test/test_packaged_port_music.py', 'tools/refresh_toukebox_quality.py', 'tools/preserve_soundtrack.py', 'tools/band_score_guard.py', 'tools/verify_packaged_music.py', 'tools/sync_gba_toukebox.py', 'tools/native_sample_quality.py', 'tools/dsmusic/**', 'src/music_library.h', 'src/audio.c', 'CMakeLists.txt', 'test/ps1_stream_motion.sh', 'test/ps1_stack_headroom.py', '.github/workflows/toukebox-integration.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,6 +43,8 @@ jobs:
         run: bash test/console_cancel_test.sh
       - name: Verify console action completion, interruptions, desk access and outings
         run: bash test/console_action_test.sh
+      - name: Verify pet adoption, family creation, existing pets and fee confirmation
+        run: bash test/console_pet_test.sh
       - name: Verify exact one-pass population location totals
         run: bash test/pop_counts_where_test.sh
       - name: Verify exclusive DS modal input and restored live camera controls
@@ -55,6 +57,10 @@ jobs:
         run: python3 ports/dsi/test/ds_catalog_test.py --sanitize
       - name: Verify DS name editing, creator input and safe cancellation
         run: python3 ports/dsi/test/ds_creator_test.py --sanitize
+      - name: Test dog creation, adoption and all portrait combinations
+        run: python3 ports/dsi/test/ds_pet_creator_test.py --sanitize
+      - name: Check the Winner V9 sequence, paging and loop
+        run: python3 test/test_winner_v9.py
       - name: Verify the title preview uses the saved resident after creator cancellation
         run: python3 ports/dsi/test/ds_title_preview_test.py --sanitize
       - name: Verify DS career, music selection, Rex and physical furniture
@@ -93,7 +99,7 @@ jobs:
           python tools/preserve_soundtrack.py both generated-music port-candidate
       - uses: actions/upload-artifact@v4
         with:
-          name: full-content-127-bank-candidate
+          name: full-content-128-bank-candidate
           path: |
             staged-toukebox/
             port-candidate/
@@ -106,7 +112,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: full-content-127-bank-candidate
+          name: full-content-128-bank-candidate
           path: candidate-package
       - name: Install PS1 SDK
         run: |
@@ -151,17 +157,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: full-content-127-bank-candidate
+          name: full-content-128-bank-candidate
           path: candidate-package
       - name: Install DS tools
         run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 python3 xz-utils && sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld && sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang && sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
       - run: tools/dsbuild/restore.sh
-      - name: Compile full DS game with validated 127 slots
+      - name: Compile full DS game with validated 128 slots
         run: |
           BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds" OUT="$PWD/out" tools/dsbuild/mkp.sh
           python3 tools/verify_packaged_music.py ds candidate-package/port-candidate/ds/dsmusic.bin out/bore.nds
           DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh "$PWD/out"
-      - name: Verify modal camera ownership using the built 127-track DS release ROM
+      - name: Verify modal camera ownership using the built 128-track DS release ROM
         timeout-minutes: 8
         run: |
           export BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds"
@@ -195,6 +201,16 @@ jobs:
           name: bore2_ds_full_bank_catalog_native
           path: out/catalog-flow/
           if-no-files-found: warn
+      - name: Adopt, customize and save dogs using DS menus and touch controls
+        timeout-minutes: 8
+        run: DSRUN=/tmp/dsrun python3 ports/dsi/test/ds_pet_center_smoke.py "$PWD/out"
+      - name: Preserve adoption and Create a Bore screens, saves and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_pet_center_native
+          path: out/pet-center/
+          if-no-files-found: warn
       - name: Verify Career and Jukebox on the DS release ROM
         timeout-minutes: 8
         run: DSRUN=/tmp/dsrun python3 ports/dsi/test/ds_activities_smoke.py "$PWD/out" --bank "$PWD/candidate-package/port-candidate/ds/dsmusic.bin"
@@ -225,7 +241,7 @@ jobs:
           name: bore2_ds_full_bank_household_native
           path: out/household/
           if-no-files-found: warn
-      - name: Emulate paid café outings with the selected 127-track bank
+      - name: Emulate paid café outings with the selected 128-track bank
         timeout-minutes: 8
         run: |
           export BORE_TOUKEBOX_DS="$PWD/candidate-package/port-candidate/ds"
@@ -259,7 +275,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: full-content-127-bank-candidate
+          name: full-content-128-bank-candidate
           path: candidate-package
       - name: Restore PS1 compiler and OpenBIOS emulator
         run: |
@@ -269,7 +285,7 @@ jobs:
           sudo chown -R "${USER}:${USER}" /home/claude/tools /opt/psn00bsdk
           sudo chown "${USER}:${USER}" /opt
           bash tools/perf/restore.sh
-      - name: Verify stock PS1 People controls and layout with the 127-track bank
+      - name: Verify stock PS1 People controls and layout with the 128-track bank
         timeout-minutes: 20
         run: |
           export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
@@ -295,7 +311,7 @@ jobs:
             out-full-ps1-people/build.log
             out-full-ps1-people/emulate.log
           if-no-files-found: warn
-      - name: Replay real stock-RAM PS1 world with integrated 127-track bank
+      - name: Replay real stock-RAM PS1 world with integrated 128-track bank
         timeout-minutes: 25
         run: |
           export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
@@ -321,7 +337,7 @@ jobs:
     needs: native-banks
     uses: ./.github/workflows/build-android.yml
     with:
-      bank-artifact: full-content-127-bank-candidate
+      bank-artifact: full-content-128-bank-candidate
 
   dreamcast-disc:
     needs: native-banks
@@ -331,7 +347,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: full-content-127-bank-candidate
+          name: full-content-128-bank-candidate
           path: candidate-package
       - name: Verify controller packets and packaged-bank validation
         run: |
@@ -348,13 +364,13 @@ jobs:
           export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
           make -C ports/dreamcast verify-disc
           cmp "$BORE_TOUKEBOX_PS1/songs.inc" ports/dreamcast/obj/content/songs.inc
-      - name: Verify People controls and layout in Flycast with the 127-track bank
+      - name: Verify People controls and layout in Flycast with the 128-track bank
         timeout-minutes: 15
         run: |
           source /tmp/dc/environ.sh
           export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
           bash test/native_people_smoke.sh dreamcast "$PWD/out-full-dc-people"
-      - name: Verify conflicting Build inputs in Flycast with the 127-track bank
+      - name: Verify conflicting Build inputs in Flycast with the 128-track bank
         timeout-minutes: 15
         run: |
           source /tmp/dc/environ.sh

@@ -91,7 +91,7 @@ def main():
     bind_music_process(adb('shell','pidof',PACKAGE).strip())
     first=progress(1)
     match=re.search(r'catalog count=(\d+) archive=(\d+)',music_log());assert match,music_log()
-    count,archive=map(int,match.groups());assert count in (126,127) and archive==74,(count,archive)
+    count,archive=map(int,match.groups());assert count in (127,128) and archive==74,(count,archive)
     open_music()
     text_tap('Music archive');wait_preference('track',52);archive_first=progress(52)
     text_tap('Previous');wait_preference('track',125);archive_last=progress(125)
@@ -100,9 +100,10 @@ def main():
     text_tap('Back')
     text_tap('Toukebox');wait_preference('track',1)
     text_tap('Previous');wait_preference('track',0)
-    text_tap('Previous');last=126 if count==127 else 51;wait_preference('track',last)
+    text_tap('Previous');last=count-1;wait_preference('track',last)
     public_last=progress(last)
-    if count==127:assert any('DUCK & COVER' in n.get('text','') for n in nodes()),'appended import inaccessible'
+    assert prefs('soundtrack').get('winnerV9')=='true','Winner edition marker missing'
+    assert any("YOU'RE A WINNER V9" in n.get('text','') for n in nodes()),'Winner inaccessible'
     text_tap('Pause');wait_preference('enabled','false')
     time.sleep(.3);paused_log=music_log();time.sleep(2.5)
     settled_log = music_log()
@@ -137,7 +138,14 @@ def main():
     adb('shell','am','start','-W','-n',PACKAGE+'/.MainActivity')
     bind_music_process(adb('shell','pidof',PACKAGE).strip());restored=progress(last)
     assert int(prefs('soundtrack')['volume'])==volume,'music volume was not restored'
-    open_music();(OUT/'music-player.png').write_bytes(adb('exec-out','screencap','-p'));text_tap('Close')
+    open_music();(OUT/'music-player.png').write_bytes(adb('exec-out','screencap','-p'))
+    if count==128:
+        text_tap('Previous');wait_preference('track',126);progress(126)
+        assert 'winnerV9' not in prefs('soundtrack'),'Duck retained Winner marker'
+        assert any('DUCK & COVER' in n.get('text','') for n in nodes()),'Duck & Cover inaccessible'
+        text_tap('Next');wait_preference('track',last)
+        assert prefs('soundtrack').get('winnerV9')=='true','Winner marker was not restored'
+    text_tap('Close')
     final_log = music_log()
     require_healthy_app(final_log)
     result={'bank_count':count,'archive_count':archive,'first':first,'archive_first':archive_first,'archive_last':archive_last,

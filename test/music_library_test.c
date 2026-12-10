@@ -48,5 +48,17 @@ int main(void){
         assert((next>=1&&next<52)||next==126);
         assert(next!=cur);
     }
+    assert(music_library_size(128,0)==54 && music_library_size(128,1)==74);
+    assert(music_library_index(128,0,53)==127);
+    assert(music_library_skip(128,0,126,1)==127);
+    assert(music_library_skip(128,0,127,1)==0);
+    assert(music_library_skip(128,0,0,-1)==127);
+    assert(music_classic_next(128,126,0,0)==127);
+    assert(music_classic_next(128,127,0,0)==1);
+    for(int i=0;i<128;i++){
+        int a=i>=52&&i<126;
+        assert(music_library_index(128,a,music_library_position(128,a,i))==i);
+        assert(music_library_position(128,!a,i)==-1);
+    }
     puts("Music library: classic autoplay, archive access, old banks and shuffle bounds PASS");
 }

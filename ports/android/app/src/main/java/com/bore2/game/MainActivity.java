@@ -39,6 +39,9 @@ public final class MainActivity extends Activity {
     private SoundtrackPlayer soundtrack;
     private AvatarStyle appearance=AvatarStyle.defaults();
     private String playerName="Bore";
+    private FamilyDog dog;
+    private DogPreview petBadge;
+    private Button homePetButton;
     private TextView title,detail,hint,lifeStatus;
     private LinearLayout root,panel;
     private FrameLayout pane;
@@ -118,6 +121,7 @@ public final class MainActivity extends Activity {
         });
         soundtrack=new SoundtrackPlayer(this);
         seed=prefs.getInt("seed",1234);
+        dog=FamilyDog.load(prefs.getString(FamilyDog.KEY,null),seed);
         generation=prefs.getInt("worldGeneration",prefs.contains("seed")?8:9)==9?9:8;
         appearance=AvatarStyle.decode(prefs.getInt("avatarStyle",-1));playerName=AvatarStyle.cleanName(prefs.getString("avatarName","Bore"));
         radius=Math.max(4,Math.min(16,prefs.getInt("radius",8)));
@@ -201,7 +205,13 @@ public final class MainActivity extends Activity {
         detail.setMinLines(2);detail.setPadding(dp(12),dp(6),dp(12),dp(4));
         lower.addView(detail,new LinearLayout.LayoutParams(-1,-2));
         lifeStatus=new TextView(this);lifeStatus.setTextSize(12);lifeStatus.setTextColor(INK);
-        lifeStatus.setPadding(dp(12),0,dp(12),dp(4));lower.addView(lifeStatus);
+        LinearLayout statusRow=new LinearLayout(this);statusRow.setGravity(Gravity.CENTER_VERTICAL);
+        lower.addView(statusRow,new LinearLayout.LayoutParams(-1,-2));
+        lifeStatus.setPadding(dp(12),0,dp(12),dp(4));
+        statusRow.addView(lifeStatus,new LinearLayout.LayoutParams(0,-2,1));
+        petBadge=new DogPreview(this);petBadge.setVisibility(View.GONE);
+        petBadge.setOnClickListener(v->showPetCenter());
+        statusRow.addView(petBadge,new LinearLayout.LayoutParams(dp(56),dp(56)));
         LinearLayout first=new LinearLayout(this);first.setGravity(Gravity.CENTER);
         lower.addView(first,new LinearLayout.LayoutParams(-1,-2));
         modeButton=addButton(first,in3d?"Map":"3D",()->{
@@ -217,7 +227,7 @@ public final class MainActivity extends Activity {
         dayButton=addButton(second,"Sleep",()->{if(atHome())enterHome(-1);else notice("Travel home and use the bed");});
         addButton(second,"Life saves",()->lifeFiles.show(),true);
         addButton(second,"New life",()->new AlertDialog.Builder(this).setTitle("Start a new life?")
-            .setMessage("This replaces your current world, home, savings and progress on this device.")
+            .setMessage("This replaces your current world, home, pets, savings and progress on this device.")
             .setPositiveButton("Start over",(dialog,which)->newLife()).setNegativeButton("Keep playing",null).show());
         LinearLayout play=new LinearLayout(this);play.setGravity(Gravity.CENTER);
         lower.addView(play,new LinearLayout.LayoutParams(-1,-2));
@@ -225,6 +235,7 @@ public final class MainActivity extends Activity {
         addButton(play,"Rest 1h",this::rest);
         addButton(play,"Wait",this::showWait,true);
         addButton(play,"Meet locals",this::showLocals);
+        addButton(play,"Pet Center",this::showPetCenter,true);
         LinearLayout work=new LinearLayout(this);work.setGravity(Gravity.CENTER);
         lower.addView(work,new LinearLayout.LayoutParams(-1,-2));
         addButton(work,"Work shift",this::workShift);
@@ -249,6 +260,7 @@ public final class MainActivity extends Activity {
             serial++;meshX=meshY=meshRevision=requestX=requestY=-1;seed=(int)System.nanoTime();generation=9;resetNative();
             cx=capitalX;cy=capitalY;selectedX=cx;selectedY=cy;
             lifeX=cx;lifeY=cy;resetOutdoorPosition();weekday=0;minute=600;funds=250;energy=food=100;fun=social=50;sessions=0;
+            dog=null;
             lifeDay=0;walkRemainder=0;career.reset();meetup=null;meetupsDone=0;lastRoute=new int[0];savedDecor="";homeDecor=null;household.clear();supplies.clear();care.clear();homeX=homeY=-1;rentDebt=careerShifts=trips=homeNights=0;
             java.util.Arrays.fill(skills,0);contacts.load("");world3d.residentSeed(seed);world3d.resetCamera();refresh();saveLife();
     }
@@ -429,6 +441,7 @@ public final class MainActivity extends Activity {
     }
     private void advanceTime(int elapsed){
         elapsed=Math.max(0,elapsed);
+        if(dog!=null)dog=dog.elapsed(minute,elapsed);
         if(hasHome()){
             int member=household.member();
             boolean roommate=member>=0;
@@ -683,6 +696,34 @@ public final class MainActivity extends Activity {
         else updateDetails();
         notice("Home selected — tap Travel here");
     }
+    private boolean petReady(){
+        if(!resumed||replacingLife||isFinishing()||isDestroyed())return false;
+        if(travelRoute!=null||outdoorRoute!=null||
+           (inInterior&&(!interiorCurrent()||!atHome()||decorating||interiorView.busy()))){
+            notice("Finish your current action first");return false;
+        }
+        return true;
+    }
+    private void showPetCenter(){
+        if(petReady())new PetCenter(this,dog,funds).show();
+    }
+    void changeDog(FamilyDog expected,FamilyDog.Action action,FamilyDog draft){
+        if(!petReady())return;
+        FamilyDog next=FamilyDog.apply(dog,expected,action,draft,funds);
+        if(next==null){notice("Please check your dog and available funds");return;}
+        dog=next;funds-=FamilyDog.cost(action);
+        if(action==FamilyDog.Action.PLAY){
+            fun=clamp100(fun+dog.funGain());social=clamp100(social+dog.socialGain());
+            advanceTime(FamilyDog.PLAY_MINUTES);
+        }
+        updateDetails();saveLife();
+        switch(action){
+            case ADOPT: case CREATE: notice("Welcome to the family, "+dog.name+"!");break;
+            case EDIT: notice("Saved changes to "+dog.name);break;
+            case FEED: notice(dog.name+" is full");break;
+            case PLAY: notice("Played with "+dog.name+" · "+dog.needs());break;
+        }
+    }
     private void showCharacterEditor(){
         final AvatarStyle[] draft={appearance};
         ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(16),dp(8),dp(16),dp(8));scroll.addView(content);
@@ -699,6 +740,13 @@ public final class MainActivity extends Activity {
                 @Override public void onNothingSelected(AdapterView<?> parent){}
             });
         }
+        Button petLink=new Button(this);petLink.setAllCaps(false);
+        Runnable labelPet=()->petLink.setText(dog==null?"Pet Center · Adopt or create a dog":"Pet Center · "+dog.name);
+        labelPet.run();
+        petLink.setOnClickListener(v->{
+            if(petReady())new PetCenter(this,dog,funds).show().setOnDismissListener(dialog->labelPet.run());
+        });
+        content.addView(petLink);
         AlertDialog editor=new AlertDialog.Builder(this).setTitle("Customize character").setView(scroll)
             .setPositiveButton("Save appearance",(dialog,which)->{
                 appearance=draft[0];playerName=AvatarStyle.cleanName(name.getText().toString());world3d.appearance(appearance);interiorView.appearance(appearance);updateDetails();saveLife();notice("Appearance saved");
@@ -730,6 +778,7 @@ public final class MainActivity extends Activity {
         decorateButton=homeButton(decorRow,"Decorate home",()->setDecorating(!decorating));
         householdButton=homeButton(decorRow,"Household",this::showHousehold);
         careButton=homeButton(decorRow,"Home care",this::showHomeCare);
+        homePetButton=homeButton(decorRow,"Pet Center",this::showPetCenter);
         nextSpotButton=homeButton(decorRow,"Next spot",this::nextFurnitureSpot);
         themeButton=homeButton(decorRow,"Room style",this::chooseRoomStyle);
         resetRoomButton=homeButton(decorRow,"Reset room",this::confirmRoomReset);
@@ -802,6 +851,7 @@ public final class MainActivity extends Activity {
         decorRow.setVisibility(home?View.VISIBLE:View.GONE);
         decorateButton.setText(decorating?"Done decorating":"Decorate home");
         householdButton.setVisibility(home&&!decorating?View.VISIBLE:View.GONE);
+        homePetButton.setVisibility(home&&!decorating?View.VISIBLE:View.GONE);
         careButton.setVisibility(home&&!decorating?View.VISIBLE:View.GONE);
         nextSpotButton.setVisibility(decorating?View.VISIBLE:View.GONE);
         themeButton.setVisibility(decorating?View.VISIBLE:View.GONE);
@@ -853,9 +903,10 @@ public final class MainActivity extends Activity {
     }
     private void showHousehold(){
         if(!interiorCurrent()||!atHome()||decorating||interiorView.busy()){notice("Finish your current action first");return;}
+        String pet=dog==null?"":"Family dog · "+dog.summary()+"\n"+dog.needs()+"\n";
         if(household.member()<0){
             String reason=buildingPlan.count()<2?"A shared home needs a second floor with another bed.":rentDebt>0?"Settle overdue rent before inviting someone.":"Invite a nearby friend with a relationship of at least 30. A roommate contributes $4 toward the daily $12 rent.";
-            new AlertDialog.Builder(this).setTitle("Household").setMessage("You live alone.\nDaily rent: $12\n\n"+reason)
+            new AlertDialog.Builder(this).setTitle("Household").setMessage((dog==null?"You live alone.\n":pet)+"Daily rent: $12\n\n"+reason)
                 .setPositiveButton(buildingPlan.count()>=2&&rentDebt==0?"Invite roommate":"Close",(d,i)->{if(buildingPlan.count()>=2&&rentDebt==0)chooseRoommate();})
                 .setNegativeButton("Cancel",null).show();return;
         }
@@ -869,7 +920,7 @@ public final class MainActivity extends Activity {
         if(e!=null&&e.phase==ResidentSchedule.HOME&&e.location==rentedKey()&&roomFloor>0)status+=" · Downstairs";
         status+=roommatePlanText(e);
         new AlertDialog.Builder(this).setTitle("Household")
-            .setMessage(r.name+" · "+MobileContacts.TRAITS[r.trait]+"\n"+status+"\nRelationship "+contacts.affinity(key)+"/100\n\nRent: $8/day after roommate contribution.")
+            .setMessage(r.name+" · "+MobileContacts.TRAITS[r.trait]+"\n"+status+"\nRelationship "+contacts.affinity(key)+"/100\n\n"+pet+"Rent: $8/day after roommate contribution.")
             .setPositiveButton(together?"Chat together":"Close",(d,i)->{if(together&&household.member()==key)showConversation(r);})
             .setNeutralButton("Move out",(d,i)->confirmRoommateDeparture(key)).setNegativeButton("Cancel",null).show();
     }
@@ -1612,6 +1663,7 @@ public final class MainActivity extends Activity {
              .putInt("avatarStyle",appearance.encode()).putString("avatarName",playerName).putString("homeDecor",savedDecor).putString("household",household.save(seed)).putInt("roommate",household.member())
              .putInt("supplyStock",supplies.stock()).putInt("furnitureUpgrades",supplies.upgrades()).putInt("upgradeHome",rentedKey())
              .putString("homeCare",care.save(seed,rentedKey(),household.member())).putInt("homeDirt",care.dirt());
+        if(dog==null)e.remove(FamilyDog.KEY);else e.putString(FamilyDog.KEY,dog.save(seed));
         for(int i=0;i<skills.length;i++)e.putInt("skill"+i,skills[i]);e.apply();
     }
     private void updateDetails(){
@@ -1631,6 +1683,12 @@ public final class MainActivity extends Activity {
         if(career.employed())lifeStatus.append("\nCareer: "+career.rank()+" · "+career.shifts()+" shifts");
         if(supplies.stock()>0||supplies.upgrades()>0)lifeStatus.append("\nGroceries: "+supplies.stock()+" · Home upgrades: "+Integer.bitCount(supplies.upgrades())+"/3");
         if(household.member()>=0)lifeStatus.append("\nRoommate: "+resident(household.member()).name+" · Rent $"+household.dailyRent(rentedKey())+"/day");
+        petBadge.setVisibility(dog==null?View.GONE:View.VISIBLE);
+        if(dog!=null){
+            petBadge.setDog(dog);
+            petBadge.setContentDescription("Open Pet Center for "+dog.name);
+            lifeStatus.append("\n"+dog.name+" · "+dog.needs()+(dog.food<10?" · Hungry":""));
+        }
         map.setContentDescription("San Boreas map. Selected lot: "+text);
         world3d.setContentDescription("San Boreas 3D neighborhood. Selected lot: "+text);
         if(inInterior&&interiorPlan!=null&&!interiorPlan.commercial)interiorView.setDirt(care.dirt());

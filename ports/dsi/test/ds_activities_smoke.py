@@ -36,15 +36,15 @@ ROUTE = [
     key(1600, START), tap(1640, 128, 122), key(1720, DOWN), key(1800, A),
     key(2000, R), key(2080, L), key(2160, SELECT), key(2240, A), key(2480, X),
     key(2740, B),
-    # Reopen, tap Classics and wrap to the final page. Its third row exists
-    # only with the imported track. A tap on empty space must do nothing.
+    # Reopen, tap Classics and wrap to the final page. Winner V9 occupies the final
+    # row of each edition. Only the candidate has a fourth item here.
     key(2820, START), tap(2860, 128, 122), tap(2920, 210, 12), tap(3000, 28, 180),
-    tap(3080, 100, 74), tap(3320, 100, 98), tap(3560, 210, 180),
+    tap(3080, 100, 74), tap(3320, 100, 98), tap(3560,100,122), tap(3790,100,146), tap(3870, 210, 180),
 ]
 SHOTS = [300, 520, 570, 640, 760, 830, 900, 970, 1040, 1120, 1240, 1320,
          1400, 1480, 1560, 1680, 1760, 1960, 2040, 2120, 2200, 2440, 2700, 2780,
-         3040, 3280, 3520, 3600]
-FRAMES = 3620
+         3040, 3280, 3520, 3760, 3830, 3920]
+FRAMES = 3960
 FIELDS = ("mode", "menu_open", "funds", "minutes", "ctl", "nsim", "jobui", "juke",
           "action_sel", "juke_archive", "area_context", "o_song", "mus_ok", "mus_n",
           "mus_cur", "mus_armed", "msg", "msg_t", "live_yaw", "live_dist", "o_pause")
@@ -93,9 +93,20 @@ def read_ram(data, symbols, bank):
     s.update(generation=ctl[0], running=ctl[1], ticks=ctl[9], ack=ctl[11])
     if 0 <= s["mus_cur"] < struct.unpack_from("<I", bank, 4)[0]:
         start, length = struct.unpack_from("<II", bank, 16 + 96 * s["mus_cur"])
+        expected = bytearray(bank[start:start + length])
+        if bank[16 + 96 * s["mus_cur"] + 31] == 96:
+            # The two resident lead slots rotate as ARM7 plays. Both should
+            # be filled at these checkpoints, well outside a refill window.
+            phase = ctl[9] - ctl[8] * 390534
+            page = phase * 100 // 409106
+            s["lead_page"] = page
+            for index in (page, (page + 1) % 96):
+                offset = length - 81920 + 40960 * (index % 2)
+                source = start + length - 81920 + 40960 * index
+                expected[offset:offset + 40960] = bank[source:source + 40960]
         s["selected_bytes_loaded"] = (0 < length <= SIZES["mus_buf"] and
                                       ctl[2] == symbols["mus_buf"]["address"] and
-                                      blob("mus_buf")[:length] == bank[start:start + length])
+                                      blob("mus_buf")[:length] == expected)
     return s
 
 
@@ -149,8 +160,8 @@ def evaluate(states, count, out):
           all(text_rows(out / f"play_{f}.ppm", 39, 24, 5, x=42, width=174)
               for f in (1680, 2040, 2200)))
     check("Down only moves the selection", s[1760]["action_sel"] == 1 and not s[1760]["o_song"])
-    last = 127 if count == 127 else 52
-    for frame, song in ((1960, 2), (2440, 53), (3280, 52), (3520, last)):
+    last = count
+    for frame, song in ((1960, 2), (2440, 53), (3280, 52), (3520, 127), (3760, last)):
         v = s[frame]
         check(f"Song {song} has the exact bank payload at frame {frame}",
               v["o_song"] == song and v["mus_cur"] == song - 1 and v.get("selected_bytes_loaded"))
@@ -170,13 +181,16 @@ def evaluate(states, count, out):
     check("B returns to Live", not s[2780]["juke"] and not s[2780]["jobui"])
     check("Touch wraps to the last page of Classics",
           s[3040]["juke"] and not s[3040]["juke_archive"] and s[3040]["action_sel"] == 50 and
-          text_rows(out / "play_3040.ppm", 39, 24, 2, x=42, width=174) and
-          text_rows(out / "play_3040.ppm", 87, 24, 1, x=42, width=174) == (count == 127))
-    check("Only an occupied third row changes playback",
-          s[3280]["action_sel"] == 51 and s[3520]["action_sel"] == (52 if count == 127 else 51) and
-          (s[3520]["generation"] != s[3280]["generation"]) == (count == 127))
+          text_rows(out / "play_3040.ppm", 39, 24, 3, x=42, width=174) and
+          text_rows(out / "play_3040.ppm", 111, 24, 1, x=42, width=174) == (count == 128))
+    check("Third and fourth rows select the available imports only",
+          s[3280]["action_sel"] == 51 and s[3520]["action_sel"] == 52 and
+          s[3760]["action_sel"] == count-75 and
+          (s[3760]["generation"] != s[3520]["generation"]) == (count == 128))
+    check("Blank fifth row preserves Winner V9", s[3830]["o_song"]==count and
+          s[3830]["generation"]==s[3760]["generation"])
     check("Back returns to Live and keeps the selected track",
-          not s[3600]["juke"] and not s[3600]["jobui"] and s[3600]["o_song"] == last)
+          not s[3920]["juke"] and not s[3920]["jobui"] and s[3920]["o_song"] == last)
     return checks
 
 
@@ -197,7 +211,7 @@ def run(build, bank, runner):
     rom, elf = build / "bore.nds", build / "bore.elf"
     music = bank.read_bytes()
     magic, count, stride, start = struct.unpack_from("<4sIII", music)
-    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (126, 127):
+    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (127, 128):
         raise ValueError("Expected a complete standard or candidate DS soundtrack")
     verify_ds(music, rom.read_bytes())
     symbols = read_symbols(elf, out)

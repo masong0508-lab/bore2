@@ -136,7 +136,7 @@ def prepare(build, bank_dir, runner):
     bank = (bank_dir / "dsmusic.bin").resolve()
     music = bank.read_bytes()
     magic, count, stride, start = struct.unpack_from("<4sIII", music)
-    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (126, 127):
+    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (127, 128):
         raise ValueError("Expected the selected standard or candidate soundtrack bank")
     rom = (build / "bore.nds").read_bytes()
     embedded = []

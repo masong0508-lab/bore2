@@ -35,6 +35,6 @@ See `toolchain/` (binutils 2.46, gcc 15.2, newlib 4.6 from GitHub mirrors, Kalli
 
 ## Full-content recovery candidate
 
-`BORE_TOUKEBOX_PS1=/absolute/path/to/port-candidate/ps1 make verify-disc` selects the guarded 127-track recovery bank and matching compiled catalog. With the variable unset, the complete 126-track baseline remains the default. Reusing the output directory across selections rebuilds the catalog and disc when their content changes. `verify-disc` checks the bank inside track3 of the delivered GDI.
+`BORE_TOUKEBOX_PS1=/absolute/path/to/port-candidate/ps1 make verify-disc` selects the guarded 128-track recovery bank and matching compiled catalog. With the variable unset, the complete 127-track baseline remains the default. Reusing the output directory across selections rebuilds the catalog and disc when their content changes. `verify-disc` checks the bank inside track3 of the delivered GDI.
 
 The controller adapter now retains the Dreamcast analog stick in the shared engine's left-stick fields; existing button mappings are unchanged. Host packet regressions cover neutral, extreme and button combinations. A native Flycast smoke loaded all 127 bank records and captured title audio; full analog-stick gameplay and VMU migration require their own tests.

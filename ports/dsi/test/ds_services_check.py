@@ -80,8 +80,8 @@ def prepare(build, bank, runner):
             old.unlink()
     music, rom = bank.read_bytes(), (build / "bore.nds").read_bytes()
     magic, count, stride, start = struct.unpack_from("<4sIII", music)
-    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (126, 127):
-        raise ValueError("Pass the actual 126/127-track BDM2 bank with --bank")
+    if (magic, stride, start) != (b"BDM2", 96, 16) or count not in (127, 128):
+        raise ValueError("Pass the actual 127/128-track BDM2 bank with --bank")
     embedded = []
     for m in re.finditer(rb"BMDA(.{8})BDM\.", rom, re.S):
         offset, size = struct.unpack("<II", m[1])
@@ -391,7 +391,7 @@ def verify(build, e, m):
     if digest(Path(m["bank_path"])) != m["bank_sha256"] or digest(Path(m["runner_path"])) != m["runner_sha256"]:
         raise ValueError("Soundtrack bank/runner identity mismatch")
     bank, rom = Path(m["bank_path"]).read_bytes(), (build / "bore.nds").read_bytes()
-    if struct.unpack_from("<4sIII", bank) != (b"BDM2", m["bank_tracks"], 96, 16) or m["bank_tracks"] not in (126, 127):
+    if struct.unpack_from("<4sIII", bank) != (b"BDM2", m["bank_tracks"], 96, 16) or m["bank_tracks"] not in (127, 128):
         raise ValueError("Soundtrack track-count metadata mismatch")
     offset, size = m["embedded_music"]["offset"], m["embedded_music"]["bytes"]
     if size != len(bank) or offset <= 0 or rom[offset:offset + size] != bank:

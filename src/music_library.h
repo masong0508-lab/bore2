@@ -1,7 +1,7 @@
 #pragma once
 #define MUSIC_CLASSIC_COUNT 52
 #define MUSIC_ARCHIVE_END 126
-#define MUSIC_IMPORT_MAX 127
+#define MUSIC_IMPORT_MAX 128
 static inline int music_library_size(int bank,int archive){
     if(bank<=0)return 0;
     if(bank>MUSIC_IMPORT_MAX)bank=MUSIC_IMPORT_MAX;

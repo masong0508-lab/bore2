@@ -49,7 +49,7 @@ def run(build,bank,runner):
     memory=','.join(f'{syms[n]["address"]:x}' for n in FIELDS)
     music=bank.read_bytes();rom=(build/'bore.nds').read_bytes()
     magic,count,stride,start=struct.unpack_from('<4sIII',music)
-    if (magic,stride,start)!=(b'BDM2',96,16) or count not in (126,127):raise ValueError('wrong music bank')
+    if (magic,stride,start)!=(b'BDM2',96,16) or count not in (127,128):raise ValueError('wrong music bank')
     embedded=[]
     for m in re.finditer(rb'BMDA(.{8})BDM\.',rom,re.S):
         offset,size=struct.unpack('<II',m[1])

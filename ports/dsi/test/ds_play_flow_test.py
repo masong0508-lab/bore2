@@ -266,7 +266,7 @@ int main(void){
  CHECK(ds_row_hit(8,158,DS_ROW_Y,5)==-1,"help region cannot activate last row");
  CHECK(ds_row_hit(7,50,DS_ROW_Y,5)==-1,"outside list cannot activate row");
  CHECK(ds_row_hit(248,50,DS_ROW_Y,5)==-1,"right edge cannot activate row");
- CHECK(ds_menu_action(-1,0)==-1&&ds_menu_action(4,0)==-1&&ds_menu_action(0,4)==-1,"invalid tab/row rejected");
+ CHECK(ds_menu_action(-1,0)==-1&&ds_menu_action(4,0)==-1&&ds_menu_action(0,4)==DM_ADOPT&&ds_menu_action(0,5)==-1,"invalid tab/row rejected");
  CHECK(ds_help_page(0,-1)==DS_HELP_PAGES-1&&ds_help_page(DS_HELP_PAGES-1,1)==0,"Help wraps from either end");
  for(int pg=0;pg<DS_HELP_PAGES;pg++)for(int i=0;i<4;i++){
   const char *s=HELP_TEXT[pg][i];int chars=0;for(const char*p=s;*p;p++)if(*p!=' ')chars++;

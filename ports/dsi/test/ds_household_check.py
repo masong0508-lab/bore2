@@ -43,8 +43,8 @@ def prepare(build, bank_dir, runner):
     music = (bank_dir / 'dsmusic.bin').resolve()
     data = music.read_bytes()
     magic, tracks, stride, start = struct.unpack_from('<4sIII', data)
-    if (magic, stride, start) != (b'BDM2', 96, 16) or tracks not in (126, 127):
-        raise ValueError('Expected the selected complete 126/127-track bank')
+    if (magic, stride, start) != (b'BDM2', 96, 16) or tracks not in (127, 128):
+        raise ValueError('Expected the selected complete 127/128-track bank')
     rom = (build / 'bore.nds').read_bytes()
     embedded = []
     for match in re.finditer(rb'BMDA(.{8})BDM\.', rom, re.S):

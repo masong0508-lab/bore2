@@ -16,6 +16,7 @@ public final class ResidentGridActivityTest {
     private int cachedOutdoorX=-1,cachedOutdoorY=-1;
     private ResidentSchedule.Grid residentGrid,residentGridPrevious;
     private int residentGridSeed,residentGridGeneration;
+    private FamilyDog dog;
     private final HomeCare care=new HomeCare();
     private final Household household=new Household();
 

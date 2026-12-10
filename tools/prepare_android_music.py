@@ -10,11 +10,11 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('output',type=Path);p.add_argument('--candidate',type=Path);a=p.parse_args()
     out=a.output.resolve();baseline=out.parent/'music-baseline'
     subprocess.run([sys.executable,str(ROOT/'tools/neighborhood_music.py'),'handheld',str(ROOT/'assets'),str(baseline)],check=True,stdout=subprocess.DEVNULL)
-    original=(baseline/'dsmusic.bin').read_bytes();ds_records(original,126)
-    selected=original;count=126
+    original=(baseline/'dsmusic.bin').read_bytes();ds_records(original,127)
+    selected=original;count=127
     candidate=a.candidate or (Path(os.environ['BORE_TOUKEBOX_DS']) if os.environ.get('BORE_TOUKEBOX_DS') else None)
     if candidate:
-        selected=(candidate/'dsmusic.bin').read_bytes();verify_ds(original,selected);count=127
+        selected=(candidate/'dsmusic.bin').read_bytes();verify_ds(original,selected);count=128
     out.mkdir(parents=True,exist_ok=True)
     target=out/'dsmusic.bin'
     if not target.exists() or target.read_bytes()!=selected:

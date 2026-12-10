@@ -37,7 +37,10 @@ final class AvatarStyle {
         return new AvatarStyle(next);
     }
     static String cleanName(String raw){
-        if(raw==null)return "Bore";
+        return cleanName(raw,"Bore");
+    }
+    static String cleanName(String raw,String fallback){
+        if(raw==null)return fallback;
         StringBuilder out=new StringBuilder();boolean space=false;int count=0;
         for(int i=0;i<raw.length()&&count<20;){int c=raw.codePointAt(i);i+=Character.charCount(c);
             if(Character.isWhitespace(c)||Character.isSpaceChar(c)){space=out.length()>0;continue;}
@@ -45,6 +48,6 @@ final class AvatarStyle {
             if(space&&count<19){out.append(' ');count++;}space=false;
             if(count<20){out.appendCodePoint(c);count++;}
         }
-        return out.length()==0?"Bore":out.toString();
+        return out.length()==0?fallback:out.toString();
     }
 }

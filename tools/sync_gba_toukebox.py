@@ -25,7 +25,7 @@ def name(s):
     return ''.join(c for c in unicodedata.normalize("NFKD",s.upper()) if 32<=ord(c)<127 and c not in '"\\')
 def bank_records(data):
     assert u32(data,0)==0x474e5342
-    n=u32(data,4);assert n<=127 and len(data)%SECTOR==0
+    n=u32(data,4);assert n<=128 and len(data)%SECTOR==0
     result=[]
     for i in range(n):
         sec,ns,nm,sz=struct.unpack_from("<4I",data,8+i*16)
@@ -34,11 +34,11 @@ def bank_records(data):
         result.append((data[a:b],data[b:c],sz))
     return result
 def bank_write(records):
-    assert len(records)<=127
-    h=bytearray(SECTOR);struct.pack_into("<2I",h,0,0x474e5342,len(records));out=bytearray()
+    assert len(records)<=128
+    h=bytearray(pad(bytes(8+16*len(records)),SECTOR));struct.pack_into("<2I",h,0,0x474e5342,len(records));out=bytearray()
     for i,(seq,smp,n) in enumerate(records):
         seq,smp=pad(seq,SECTOR),pad(smp,SECTOR)
-        struct.pack_into("<4I",h,8+i*16,1+len(out)//SECTOR,len(seq)//SECTOR,len(smp)//SECTOR,n)
+        struct.pack_into("<4I",h,8+i*16,(len(h)+len(out))//SECTOR,len(seq)//SECTOR,len(smp)//SECTOR,n)
         out+=seq+smp
     return bytes(h+out)
 def enc(lib,pcm):
@@ -158,6 +158,10 @@ def ds_records(data):
     result=[]
     for i in range(n):
         e=bytearray(data[16+i*96:16+(i+1)*96]);p,nbytes=struct.unpack_from("<II",e)
+        if e[31]:
+            from winner_v9 import DS_PAGE, PAGES
+            assert e[31]==PAGES
+            nbytes+=(PAGES-2)*DS_PAGE
         assert p%512==0 and p+nbytes<=len(data)
         result.append((bytes(data[p:p+nbytes]),e))
     return result

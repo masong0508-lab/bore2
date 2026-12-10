@@ -169,7 +169,7 @@ class LiveLogTest(unittest.TestCase):
 
 
 class MusicLifecycleEvidenceTest(unittest.TestCase):
-    def run_music(self, reports, background_pid=b"2135"):
+    def run_music(self, reports, background_pid=b"2135", count=127):
         # Exercise the device script and its real log matcher on a host without
         # Pillow, ADB, or timed sleeps. Only the device-facing inputs are faked.
         visual = SimpleNamespace(adb=None, OUT=None, PACKAGE=PACKAGE, set_rotation=None)
@@ -196,7 +196,7 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
 
         def start_log():
             raw.clear()
-            event("catalog count=126 archive=74")
+            event(f"catalog count={count} archive=74")
             report(settings["track"])
 
         def adb(*args):
@@ -212,12 +212,12 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
             elapsed += seconds
             values = next(pending, None)
             if values is not None:
-                report(51, *values)
+                report(count - 1, *values)
 
         def publish(action):
             nonlocal pending
             for values in reports.get(action, ()):
-                report(51, *values)
+                report(count - 1, *values)
             pending = iter(reports.get("after " + action, ()))
 
         def tap(label):
@@ -227,9 +227,17 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
             elif label == "Toukebox":
                 settings["track"] = "1"
             elif label == "Previous":
-                new_track = settings["track"] = {"52": "125", "1": "0", "0": "51"}[settings["track"]]
+                new_track = settings["track"] = {"52": "125", "1": "0", "0": str(count - 1), "127": "126"}[settings["track"]]
+                if int(new_track)==count-1:
+                    settings["winnerV9"]="true"
+                else:
+                    settings.pop("winnerV9",None)
                 event("loaded track=" + new_track + " name=TEST")
                 report(new_track)
+            elif label == "Next":
+                settings["track"] = "127"
+                settings["winnerV9"]="true"
+                report(127)
             elif label in ("Pause", "Play"):
                 settings["enabled"] = "true" if label == "Play" else "false"
             publish(label)
@@ -249,7 +257,8 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
                     music, adb=adb, OUT=out, start_music_log=start_log, _music_capture=capture,
                     bind_music_process=lambda pid: None, open_music=lambda: None,
                     prefs={"soundtrack": settings, "world_preview": world}.__getitem__,
-                    set_rotation=rotate, text_tap=tap, nodes=lambda: [slider], time=clock):
+                    set_rotation=rotate, text_tap=tap, nodes=lambda: [slider, {"text": "YOU'RE A WINNER V9"},
+                                                           {"text": "DUCK & COVER"}], time=clock):
                 music.main()
             return json.loads((out/"music-results.json").read_text())
 
@@ -273,6 +282,11 @@ class MusicLifecycleEvidenceTest(unittest.TestCase):
         })
         self.assertEqual(result["resumed"], [356352, 20000, 4000, 0])
         self.assertEqual(result["rotated"], [534528, 187000, 4000, 0])
+
+    def test_candidate_public_last_and_duck_access(self):
+        result = self.run_music({"after Play": [(178176, 10000, 4000)],
+                                 "after Rotate": [(267264, 98000, 4000)]}, count=128)
+        self.assertEqual(result["public_last_id"], 127)
 
     def test_background_quiet_requires_the_original_process(self):
         reports = {"after Play": [(178176, 10000, 4000)],

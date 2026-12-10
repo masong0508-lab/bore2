@@ -9,6 +9,8 @@ code = code.replace('static void pet_open(void){}', 'static void pet_open(void);
 code += '''
 #include "ds_menu.h"
 #include "music_library.h"
+static void pet_begin(int creating){(void)creating;popup=9;}
+static void pet_message(const char *p,const char *s){(void)p;(void)s;}
 #define JOBN 6
 static int trg_mp[SIM_MAX],mus_ok,mus_n,mus_cur,juke_archive,area_context,msg_t;
 static void trg_ev(int e,int n){trg_evi(ctl,e,n);}
@@ -59,16 +61,16 @@ static void career(void) {
     CHECK(life[0].shifts==65535&&life[0].prog==0&&life[0].lvl==4,"career counters stay bounded");
 }
 static void music(void){
-    for(int size=126;size<=127;size++) {
+    for(int size=126;size<=128;size++) {
         fresh();mus_n=size;mus_ok=1;juke_archive=0;juke=1;o_song=0;
-        int seen[128]={0};
+        int seen[129]={0};
         for(int bank=0;bank<2;bank++) {
             int n=bank?74:size-74;
             CHECK(juke_count()==n&&action_sel==0,"visible count and initial focus");
             for(int k=0;k<n;k++){
                 if(k&&k%5==0)juke_touch(65,180);
                 juke_touch(100,50+24*(k%5));
-                int id=bank?k+53:k==52?127:k+1;
+                int id=bank?k+53:k>=52?k+75:k+1;
                 CHECK(o_song==id&&action_sel==k,"touch maps to the correct song");
                 if(o_song>0&&o_song<=size)seen[o_song]++;
             }
@@ -85,7 +87,7 @@ static void music(void){
     mus_ok=0;o_song=0;juke_touch(100,50);CHECK(!o_song,"unavailable music bank");
 }
 static void pets(void){
-    fresh();pet_open();CHECK(!popup,"no dog before adoption");
+    fresh();pet_open();CHECK(popup==9&&!dog_have,"adoption center before acquiring a dog");
     dog_have=1;dog.hun=18;LV=2;slv[0]=2;at(1,8,8);dog_reset();
     CHECK(LV==2&&dog.hun==18&&dog.x==9*16&&dog.y==8*16&&dog.tx==dog.x,"ground floor respawn preserves food");
     LV=slv[0]=0;pet_open();funds=4;pet_touch(120,122);
@@ -116,7 +118,7 @@ static void objects(void){
         start_act(&sims[1],o,-1);arrive(1);CHECK(!popup&&!juke,"housemates never open player panels");
     }
     fresh();int o=put(ID_DOG_BOWL,3,3,0);start_act(&sims[0],o,-1);arrive(0);
-    CHECK(!popup&&strstr(message,"puppy")&&sims[0].act<0,"empty bowl explains adoption");
+    CHECK(popup==9&&!dog_have&&sims[0].act<0,"empty bowl opens adoption center");
 }
 static void interrupted_walks(void){
     Sim *m=&sims[0];

@@ -98,6 +98,9 @@ static int cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int live_yaw,yaw_t,live_pitch,live_dist;
 static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd,msg_t;
 static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
+static void pet_begin(int creating){(void)creating;popup=9;}
+static void pet_message(const char *p,const char *s){(void)p;(void)s;}
+static void pet_center_input(int held,int down,int x,int y){(void)held;(void)x;(void)y;if(down&(KEY_B|KEY_START))popup=0;}
 static int buy_categories;
 static unsigned vbl_n;
 static int hit(int x,int y,int w,int h,int tx,int ty);
@@ -233,6 +236,7 @@ static void menu_choices(void) {
         if(item==DM_GAMES)CHECK(mg_ui==5,"Games reachable");
         if(item==DM_CONTACTS)CHECK(popup==6&&contact_sel==0,"Contacts reachable");
         if(item==DM_HOUSEHOLD)CHECK(popup==7,"Household reachable");
+        if(item==DM_ADOPT)CHECK(popup==9&&!dog_have&&funds==3500,"Adoption Center opens without spending");
         if(item==DM_HELP)CHECK(popup==8,"Help reachable");
     }
     reset();menu_open=1;menu_tab=3;option_keeps_live=1;Camera c=camera();
@@ -292,7 +296,7 @@ static void navigation(void) {
     dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(menu_sel==1,"Menu Down row");
     dispatch(KEY_LEFT,KEY_LEFT,0,0);CHECK(menu_tab==0&&menu_sel==1,"Menu Left section");
     dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==0,"Menu Up row");
-    dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==3,"Menu wraps four Home rows");
+    dispatch(KEY_UP,KEY_UP,0,0);CHECK(menu_sel==4,"Menu wraps through Adoption Center");
     CHECK(same_camera(c),"Menu navigation only moves focus");
     reset();popup=6;c=camera();
     dispatch(KEY_DOWN,KEY_DOWN,0,0);CHECK(contact_sel==1,"Contacts Down");

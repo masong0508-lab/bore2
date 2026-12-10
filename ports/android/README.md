@@ -1,4 +1,21 @@
-# BORE 2 Android — resident queries and player focus (0.43)
+# BORE 2 Android (0.44)
+
+## Pet Center
+
+Open **Pet Center** in the activity controls, at home, or from **Character**. Meet six dogs and review the $150 adoption before confirming. **Create a dog** lets you name a companion and choose a breed, coat, collar and temperament for free. You can keep one dog per family.
+
+Tap the small portrait to reopen care. Play takes 15 game minutes and improves your resident’s Fun and Social. Feeding costs $3 when your dog is hungry. You can edit your dog without resetting its needs. The Life saves export includes your dog's name, appearance and needs. Earlier pet-free backups still load.
+
+## Music
+
+Open **Music → Toukebox → Choose track** and scroll to the last entry for
+**YOU'RE A WINNER V9** by DIPPINN CORPORATIONS. The standard APK contains
+127 tracks. The candidate contains 128 and keeps Duck & Cover immediately
+before Winner. Both editions retain the original Winner at ID 34 and the
+74-track archive. The sequencer plays the original V9 band notes alongside
+the intro, vocals and saxophone using two reusable sample buffers.
+
+## Previous update — resident queries and player focus (0.43)
 
 Indoor player walks now pause while a dialog owns focus or the interior view is
 hidden. The player stays at the same point in the current step, and dismissing
@@ -153,7 +170,7 @@ Regular career details now show the native workplace's actual hours, latest poss
 
 ## Portable life and activity hours (0.23)
 
-The current Android port includes the shared generation-9 world and all 48 calendar activities, mobile interiors and careers, saved household progress, and a sequenced Toukebox. Use **Music** to choose normal tracks or the **Music archive**, change volume, skip, or pause. The default build packages all 126 tracks; recovery CI supplies 127, with Duck & Cover at its preserved appended ID126. The archive retains all 74 contextual arrangements.
+The current Android port includes the shared generation-9 world and all 48 calendar activities, mobile interiors and careers, saved household progress, and a sequenced Toukebox. Use **Music** to choose normal tracks or the **Music archive**, change volume, skip, or pause. The default build packages 127 tracks. The 128-track candidate keeps Duck & Cover at ID 126. The archive retains all 74 contextual arrangements.
 
 Use **Life saves** while outdoors and stationary to export a `.bore2save` file through Android's document picker. It includes the current world generation, location, clock, character and appearance, money and needs, skills, home, household, furnishings, career, contacts and meetup progress. Keep the file somewhere you can access after replacing the app. **Restore life** validates the selected file and shows its character, time, funds and home before **Replace life** changes this device's save. Canceling the picker or preview leaves the current life in place. Music settings remain separate. This is an Android life backup, not a console memory-card converter.
 

@@ -65,7 +65,7 @@ static struct {int px,py;} tp;static int notifications,simulation_calls,discount
 static int dtr[6];
 static int trf_shop(const int *t,int price){(void)t;return price*discount/100;}
 static void say(const char*s){msg=s;msg_t=150;}
-static struct {int hun;} dog;static void dog_reset(void){}static void life_ev(int a,int b,int c){(void)a;(void)b;(void)c;notifications++;}
+static void life_ev(int a,int b,int c){(void)a;(void)b;(void)c;notifications++;}
 static void set_mode(int m){mode=m;}
 static int hit(int x,int y,int w,int h,int tx,int ty){return tx>=x&&tx<x+w&&ty>=y&&ty<y+h;}
 static void obj_fp(const Obj*o,int*w,int*h){const Item*it=IT_OF(o);*w=o->rot&1?it->fl:it->fw;*h=o->rot&1?it->fw:it->fl;}
@@ -139,10 +139,11 @@ extended=r'''
  reset();ed_lv=LV=2;key(KEY_A);key(KEY_A);CHECK(!nobj&&funds==100000,"upper-floor void cannot charge");
  uflr[1][6][6]=1;key(KEY_A);CHECK(nobj==1&&OBJ_LV(&objs[0])==2&&funds==100000-ITEMS[first].price,"valid upper-floor placement keeps storey");
  reset();pick=ID_STAIRS;ed_lv=LV=UPN;uflr[UPN-1][6][6]=1;place_here();CHECK(!nobj&&funds==100000,"top-storey stairs cannot charge");
- reset();pick=48;funds=150;place_here();CHECK(dog_have&&!nobj&&funds==0,"puppy uses existing unique pet purchase");pick=48;funds=150;place_here();CHECK(funds==150&&!nobj,"duplicate puppy cannot charge");
+ reset();for(int t=0;t<NTAB;t++)for(int i=0;i<tab_n[t];i++)CHECK(tab_id[t][i]!=48,"dog adoption is not a furniture SKU");
+ pick=48;funds=150;place_here();CHECK(!dog_have&&!nobj&&pick==-1&&funds==150,"retired puppy id never debits or places");
  reset();pick=48;funds=150;ui_down(80,80);tp.px=80;tp.py=80;down=KEY_A;held=KEY_TOUCH;editor_frame();
- CHECK(dog_have&&pick==-1&&funds==0&&!drag,"Puppy pad purchase finishes the outstanding touch gesture");
- down=held=0;up=KEY_TOUCH;editor_frame();CHECK(dog_have&&funds==0&&!nobj&&!drag,"Puppy touch release after pad purchase is harmless");
+ CHECK(!dog_have&&pick==-1&&funds==150&&!drag,"stale puppy placement consumes held input safely");
+ down=held=0;up=KEY_TOUCH;editor_frame();CHECK(!dog_have&&funds==150&&!nobj&&!drag,"stale puppy release cannot bypass the center");
  reset();pick=first;funds=0;ui_down(80,80);tp.px=80;tp.py=80;down=KEY_A;held=KEY_TOUCH;editor_frame();
  CHECK(pick==-1&&!drag&&funds==0&&!nobj,"failed affordability finishes the outstanding touch gesture");
  down=held=0;up=KEY_TOUCH;editor_frame();CHECK(funds==0&&!nobj&&!drag,"touch release after affordability refusal is harmless");

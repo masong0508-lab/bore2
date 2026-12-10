@@ -126,6 +126,7 @@ static void job_keys(int held,int down){(void)held;(void)down;}
 static void job_touch(int x,int y){(void)x;(void)y;}
 static void juke_touch(int x,int y){(void)x;(void)y;}
 static void juke_keys(int h,int k){(void)h;(void)k;}
+static void pet_center_input(int held,int down,int x,int y){(void)held;(void)x;(void)y;if(down&(KEY_B|KEY_START))popup=0;}
 static void pet_open(void){}
 static void pet_touch(int x,int y){(void)x;(void)y;}
 static void pet_choose(int k){(void)k;}

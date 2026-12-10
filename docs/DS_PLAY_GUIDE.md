@@ -20,7 +20,7 @@ Tap the world to walk. Tap a person or an object to open its available interacti
 
 | Section | What it contains |
 | --- | --- |
-| Home | Resume, Furnish, Build, Neighborhood |
+| Home | Resume, Furnish, Build, Neighborhood, Adoption Center or Dog care |
 | People | Household, Needs, Life goals, Traits, Lifetime wish |
 | Activities | Career, Contacts, Games, Jukebox |
 | Game | Save, Settings, How to play, Save and title |
@@ -35,7 +35,15 @@ Use **Cam** for camera touch controls. L/R turns the live view, X/Y zooms, and S
 
 **Activities → Jukebox** also opens when your resident reaches a jukebox. Move with Up/Down and press **A** to play. **L/R** browses five songs at a time while the current song continues. **Left/Right** skips tracks. **Select** switches between Classics and the archive. **X** restores automatic or area music for the current list. Tap a song or use the controls along the bottom for touch play.
 
-**Home → Furnish → Garden** sells a puppy for a base price of $150. Once you adopt Rex, open **People → Household** and press **Y**, tap Rex in the world or use a dog bowl. The bowl opens the care screen with **Feed Rex** selected. Choose the action to pay $5. A full dog costs nothing. The game only offers the feeding goal when Rex can eat and the household has $5. **Pet Rex** raises Fun and Social. **Play fetch** uses eight Energy. His food follows **Needs speed**, including Off, and survives travel and saving.
+**You’re a Winner V9** by Dippinn Corporations is on the last page of Classics. From page one, press **L** or tap the left page arrow once. Choose **127** in the standard game or **128** in the candidate. The earlier Winner track is still there.
+
+### Bring a dog home
+
+- **Starting a family** — In **Create a Bore → Basics** or **Done**, tap **Add dog** or press **Y**. Pick the coat, ears and size. Press **X** to name your dog, **Start** to save the name, then **A** to add the dog. You can edit or remove the dog before you finish the family. There’s no fee.
+- **Already playing** — Open **Home → Adoption Center**. Browse six dogs with Left and Right, or press **X** to customize one. **Review** shows the adoption fee and the money you’ll have left. The base fee is $150. Confirm with **Adopt** or press **B** to go back without paying.
+- **Day to day** — After adoption the same menu row becomes **Dog care**. You can also use **Y** in **People → Household**, tap your dog, or use the dog bowl. Petting raises Fun and Social. Fetch uses eight Energy. Feeding a hungry dog costs $5. A full bowl costs nothing.
+
+Each household can have one dog. The name and appearance survive saving, and a dog from an earlier save keeps the name Rex. **Needs speed** also affects your dog’s appetite.
 
 ## Housemates look after basic needs
 
@@ -100,4 +108,4 @@ Use **Game → Save** before leaving the emulator. **Save and title** leaves the
 
 When replacing the ROM, keep your existing `.sav`. Some emulators associate saves with the ROM's filename, so either retain that filename or explicitly attach the existing save to the new ROM. In-game saves and emulator save states are different; the compatibility checks concern in-game saves.
 
-The normal edition has 126 music tracks. The separate 127-track candidate is clearly labeled. Both use the same game and save format. Native regression results describe the tested emulator configuration; physical consoles and enhanced DSi mode require their own checks.
+The standard edition has 127 music tracks. The 128-track candidate also includes Duck & Cover. Both use the same game and save format. Native regression results describe the tested emulator configuration; physical consoles and enhanced DSi mode require their own checks.

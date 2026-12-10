@@ -41,7 +41,7 @@ final class LifeBackupFiles {
     void show() {
         if(!ready())return;
         dialog=new AlertDialog.Builder(owner).setTitle("Life saves")
-            .setMessage("Export your world, character, home and progress to a file you can keep before replacing the app. Restore a saved life here. Music settings are separate.")
+            .setMessage("Export your world, character, pets, home and progress to a file you can keep before replacing the app. Restore a saved life here. Music settings are separate.")
             .setPositiveButton("Export life",(d,w)->pick(EXPORT))
             .setNeutralButton("Restore life",(d,w)->pick(IMPORT))
             .setNegativeButton("Close",null).show();
@@ -122,9 +122,10 @@ final class LifeBackupFiles {
         if(!ready())return;
         int minute=(Integer)snapshot.get("minute"),homeX=(Integer)snapshot.get("homeX"),homeY=(Integer)snapshot.get("homeY");
         String home=homeX<0?"No rented home":"Home at "+homeX+", "+homeY;
+        FamilyDog dog=FamilyDog.load((String)snapshot.get(FamilyDog.KEY),(Integer)snapshot.get("seed"));
         String text=snapshot.get("avatarName")+"\nDay "+((Integer)snapshot.get("lifeDay")+1)+" · "+
             String.format(Locale.ROOT,"%02d:%02d",minute/60,minute%60)+"\nFunds $"+snapshot.get("funds")+
-            "\n"+home+"\n\nReplace this device's current world and life with this backup?";
+            "\n"+home+"\n"+(dog==null?"No family dog":"Dog · "+dog.summary())+"\n\nReplace this device's current world and life with this backup?";
         dialog=new AlertDialog.Builder(owner).setTitle("Restore this life?").setMessage(text)
             .setPositiveButton("Replace life",(d,w)->restore(snapshot)).setNegativeButton("Cancel",null).show();
     }
@@ -154,12 +155,12 @@ final class LifeBackupFiles {
     }
     private Map<String,Object> currentWorld() {
         Map<String,?> all=prefs.getAll();Map<String,Object> values=new HashMap<>();
-        for(String key:LifeBackup.keys())if(all.containsKey(key))values.put(key,all.get(key));
+        for(String key:LifeBackup.restoreKeys())if(all.containsKey(key))values.put(key,all.get(key));
         return values;
     }
     private boolean writeWorld(Map<String,Object> values) {
         SharedPreferences.Editor edit=prefs.edit();
-        for(String key:LifeBackup.keys()) {
+        for(String key:LifeBackup.restoreKeys()) {
             if(!values.containsKey(key)){edit.remove(key);continue;}
             Object value=values.get(key);
             if(value instanceof Integer)edit.putInt(key,(Integer)value);
