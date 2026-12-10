@@ -61,7 +61,7 @@ typedef struct { int terrain; } BInfo;
 static Sim sims[6]; static char sname[6][20]; static u8 slv[6],flr[GN][GN],uflr[UPN][GN][GN];
 static int mode,lot_bx,lot_by,sel_x,sel_y,nsim,ctl,cur_sim,home_bx,home_by,nb_ok,zone,seed,frames,town_legacy,bm_gen;
 static int nown,lsv_n,lsv_next,cur_set,map_x0,map_y0,dirty,forced,pick,ne_on,menu_open,popup,jobui,juke,travel_ui,craft_ui,farm_ui;
-static int cam_drag,cam_free,drag,drag_card,move_obj,life_ver,ui_ver,action_sel,household_sel,help_page,title_help,title_new_kind,title_confirm_sel;
+static int cam_drag,cam_free,drag,drag_card,move_obj,life_ver,ui_ver,action_sel,household_sel,help_page,title_help,title_new_kind,title_confirm_sel,buy_categories;
 static int sav_have,slot_sel,title_rd,info_pg,ed_lv,LV,pcx,pcy,tool,pal,minutes,funds,held,down;
 static int title_del_armed,isl_wood,isl_stone,isl_leaves,isl_spear,isl_shells,isl_food,isl_secrets,st_days,st_born,st_died,rt_jump;
 static u8 csx[6][8]; enum { NHAIRD=26,BEARDV=0 };
@@ -183,6 +183,8 @@ static int hit(int x,int y,int w,int h,int tx,int ty){return tx>=x&&tx<x+w&&ty>=
 static int keysUp(void){return 0;}
 static void ui_hold(int x,int y){(void)x;(void)y;}
 static void ui_up(void){}
+static void catalog_touch(int x,int y){(void)x;(void)y;}
+static void catalog_keys(int d){(void)d;}
 static void place_here(void){place_calls++;}
 static void sims_step(int frame){(void)frame;simulation_calls++;}
 static void simulation_advance(int count,int before,int modal){(void)before;(void)modal;simulation_calls+=count;}
@@ -194,7 +196,7 @@ static void off_show(unsigned short *p){(void)p;}
 static int checks,failures;
 #define CHECK(v,s) do{checks++;if(!(v)){failures++;fprintf(stderr,"FAIL editor frame %s\n",s);}}while(0)
 static void reset_editor(int start){
- mode=start;ed_lv=LV=2;pick=-1;pcx=4;pcy=5;tool=0;pal=3;
+ mode=start;ed_lv=LV=2;pick=start==M_BUY?0:-1;pcx=4;pcy=5;tool=0;pal=3;
  drag=drag_card=0;bb_dist=12500;bb_yaw=3000;bb_pitch=3900;
  yaw=777;pitch=888;dist=999;simulation_calls=draw_calls=place_calls=0;
  memset(flr,0,sizeof flr);memset(uflr,0,sizeof uflr);

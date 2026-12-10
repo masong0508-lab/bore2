@@ -23,6 +23,14 @@ Tap the world to walk. Tap a person or an object to open its available interacti
 
 Use **Cam** for camera touch controls. L/R turns the live view, X/Y zooms, and Select changes follow/free camera. An open menu owns these buttons; they do not also move the camera.
 
+## Housemates look after basic needs
+
+When a housemate is idle, they can use reachable furniture on their current floor for food, rest, bathroom needs, hygiene or fun. They attend to their lowest need first. They leave furniture already claimed by another resident alone, and they finish your queued movement or action before choosing something themselves.
+
+The resident you are controlling stays under your control. Babies do not use this routine. Housemates do not automatically spend money, travel, farm or start social interactions through this basic-care feature. Keep suitable furniture accessible; a sealed room or missing floor still blocks its use.
+
+**Needs speed → Off** stops passive loss. Existing actions and housemates' basic care can still restore needs. **Pause in menus** pauses these decisions along with the rest of household simulation.
+
 ## A calmer clock
 
 Open **Menu → Game → Settings**, then choose the **Time** page.
@@ -45,7 +53,32 @@ Working a shift still advances its six game hours at once in game-clock mode. Re
 
 **Home → Neighborhood** opens the map. Press B or Start to return to your active lot; these buttons do not create a replacement world. Visiting another lot preserves your household. Buying and building still require an owned lot.
 
-In Furnish, B first cancels the selected placement and then returns to Live. In Build, B cancels the current editing action before returning; Start returns to Live. Floor placement uses the selected storey for both pad and touch controls.
+**Home → Furnish** opens a five-row furniture list. Each row shows the item's full name, preview, footprint, usable ages and current price, including your resident's discount. Your funds remain visible above the list.
+
+| Furnish control | Action |
+| --- | --- |
+| Up/Down | Select an item |
+| Left/Right or the Page buttons | Change pages |
+| L/R while browsing | Change categories |
+| Category heading | Open the list of all ten named categories |
+| A or a tap released on an item row | Choose the item for placement |
+| D-pad during placement | Move the placement cursor |
+| R during placement | Rotate the furniture |
+| A or Place during placement | Buy and place the item if the space is valid |
+| B | Return from placement to the same item, then from the list to Live |
+| Start | Return directly to Live |
+
+Choosing an item does not spend money. Dragging away from a list row cancels the selection. The placement screen retains the floor plan and its camera controls; R turns the furniture once without also turning the camera.
+
+In Build, B cancels the current editing action before returning; Start returns to Live. Floor placement uses the selected storey for both pad and touch controls. Upper-floor furniture needs a built floor underneath it, and an occupied or invalid space leaves your money intact.
+
+## Services and Contacts
+
+Visit the relevant travel service, crafting station or farm equipment and open its interaction. The service screens use named rows: Up/Down selects, A chooses, Left/Right changes pages, and B or Start closes. Touch the visible rows and page buttons for the same actions. On the Farm screen, L/R changes tabs.
+
+Travel and crafting display the current fare or required materials. If a request cannot proceed, its explanation remains visible in the screen. Physical farming requires a usable approach to the matching equipment; a blocked attempt leaves your money, crops and supplies intact.
+
+**Activities → Contacts** shows whether the selected acquaintance can take a call. Use Up/Down or touch to select, then A or **Call**. A refused call keeps the list and selection open with its reason. Work, school, sleep, friendship, age and calling-hour rules still apply. Boat and aircraft activities are available at their proper generated water and air locations, subject to their existing age and location requirements.
 
 ## Keep your progress
 

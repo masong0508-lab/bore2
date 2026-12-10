@@ -1,7 +1,7 @@
 #!/bin/bash
 # ds_flow.sh : D82 scripted-input flow tests in melonDS (stylus and keys through the real screens; needs a dsrun and any mkp.sh build with its bore.elf next to bore.nds).
 #   usage: OUT=/tmp/ds82f tools/dsbuild/mkp.sh; DSRUN=/tmp/dsrun bash ports/dsi/test/ds_flow.sh [builddir]
-# 1. BUY + SAVE + LOAD: Live, Home menu, Furnish, the Chair tile, Place (funds 3500 -> 3410, one more thing), back to Live, menu > Save ("Game saved"), Game menu > Save and title, Continue directly into Live:
+# 1. BUY + SAVE + LOAD: Live, Home menu, Furnish, the Chair row, Place (funds 3500 -> 3410, one more thing), back to Live, menu > Save ("Game saved"), Game menu > Save and title, Continue directly into Live:
 #    the funds and the things are what they were saved with.
 # 2. JOB: Activities menu > Career, pick the first job (hired), the Activities menu again, Go to work: "Good shift", paid ($80), the shift took six hours of the clock.
 # Prints the numbers and PASS / FAIL.
@@ -13,7 +13,7 @@ LIVE="100-103:1:-1,-1;200-203:1:-1,-1"; MENU="128,180"
 fail=0
 # 1
 rm -f $D/flow.sav
-S1="$LIVE;400-403:0:$MENU;440-443:0:128,74;500-503:0:115,88;540-542:1:-1,-1;600-603:8:-1,-1;640-643:0:$MENU;660-663:0:218,26;680-683:0:128,50"
+S1="$LIVE;400-403:0:$MENU;440-443:0:128,74;500-503:0:128,108;540-542:1:-1,-1;600-603:8:-1,-1;640-643:0:$MENU;660-663:0:218,26;680-683:0:128,50"
 a=$(last 760 "$S1"); echo "after buy and save: $a"
 # A fresh emulator process now opens Continue directly in Live. Keep the
 # purchase from S1; do not replay an attempted second purchase on the saved lot.

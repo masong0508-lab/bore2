@@ -68,10 +68,12 @@ enum { KEY_A=1, KEY_B=2, KEY_SELECT=4, KEY_START=8, KEY_RIGHT=16,
        KEY_LEFT=32, KEY_UP=64, KEY_DOWN=128, KEY_R=256, KEY_L=512,
        KEY_X=1024, KEY_Y=2048, KEY_TOUCH=4096 };
 enum { M_MAP, M_LIVE, M_BUY, M_BUILD, M_CAS, M_TITLE };
+enum { SERVICE_TRAVEL, SERVICE_CRAFT, SERVICE_FARM };
 enum { UI_OK, UI_BACK, UI_MOVE, WN_PET, WN_FUN, WN_PETFEED, EV_CARES,
        ID_STAIRS=99, UPN=3, GN=13, SLC=18, WHF=100, CITN=4,JOBN=6,
        FS_BODY, TXT, AL_C, PANB, PANH };
 #define MIN(a,b) ((a)<(b)?(a):(b))
+#define MAX(a,b) ((a)>(b)?(a):(b))
 #define CLAMP(v,a,b) ((v)<(a)?(a):(v)>(b)?(b):(v))
 #define C15(r,g,b) ((r)|((g)<<5)|((b)<<10))
 #ifdef DSTEST
@@ -94,8 +96,9 @@ static int popup_code[8], soc_pick[8]; static const char *popup_lab[8];
 static int jobui, juke, juke_pg, travel_ui, craft_ui, farm_ui, mg_ui, on_board;
 static int cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int live_yaw,yaw_t,live_pitch,live_dist;
-static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd;
+static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd,msg_t;
 static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
+static int buy_categories;
 static unsigned vbl_n;
 static int hit(int x,int y,int w,int h,int tx,int ty);
 static int crt[64], contact_total, call_count, touch_kind, menu_action, move_sounds;
@@ -112,6 +115,11 @@ static void juke_touch(int x,int y) { (void)x; (void)y; touch_kind=2; juke=0; }
 static void travel_touch(int x,int y) { (void)x; (void)y; touch_kind=3; travel_ui=0; }
 static void craft_touch(int x,int y) { (void)x; (void)y; touch_kind=4; craft_ui=0; }
 static void farm_touch(int x,int y) { (void)x; (void)y; touch_kind=5; farm_ui=0; }
+/* Service actions/economy are exercised by ds_services_test.py; this suite
+ * checks dispatcher ownership before and after their panel calls. */
+static void service_keys(int which,int held,int down) { (void)which;(void)held;(void)down; }
+/* Catalog selection and paging are covered by the actual-handler catalog suite. */
+static void catalog_clamp(void) {}
 static void juke_archive_toggle(void) { juke_archive_calls++; }
 static void juke_skip(void) { juke_skip_calls++; }
 static void skate_frame(int held,int down,int steps) { skate_calls++; skate_held=held; skate_down=down; skate_steps=steps; }
@@ -165,13 +173,13 @@ static Camera camera(void) { return (Camera){{live_yaw,yaw_t,live_pitch,live_dis
 static int same_camera(Camera a) { Camera b=camera(); return !memcmp(&a,&b,sizeof a); }
 static void reset(void) {
     mode=M_LIVE; opt_on=0; opt_ret=-1; menu_open=popup=jobui=juke=travel_ui=craft_ui=farm_ui=mg_ui=on_board=0;
-    menu_sel=menu_tab=action_sel=household_sel=help_page=0; popup_i=0; popup_n=2; cam_on=1; cam_pan=0; cam_free=1; cam_drag=0; cam_lx=100;cam_ly=80;
+    menu_sel=menu_tab=action_sel=household_sel=help_page=buy_categories=0; popup_i=0; popup_n=2; cam_on=1; cam_pan=0; cam_free=1; cam_drag=0; cam_lx=100;cam_ly=80;
     live_yaw=yaw_t=5000;live_pitch=4500;live_dist=10000;camx=400;camz=700;cam_deff=9000;
     cur_sim=ctl=0;nsim=3;info_pg=life_ver=ui_ver=contact_sel=0;speed=1;o_spd=0;
     dog_have=0;funds=3500;nobj=1;LV=mark_x=mark_y=mark_t=pick=lot_bx=lot_by=sel_x=sel_y=soc_page=0;vbl_n=10;
     memset(life,0,sizeof life);job_taken=job_worked=0;memset(sims,0,sizeof sims);memset(objs,0,sizeof objs);memset(cits,0,sizeof cits);memset(slv,0,sizeof slv);
     for(int i=0;i<nsim;i++){sims[i].x=sims[i].y=160;sims[i].age=30;}
-    contact_total=12;call_count=touch_kind=menu_action=move_sounds=0;
+    contact_total=12;call_count=touch_kind=menu_action=move_sounds=msg_t=0;(void)crt;
     skate_calls=skate_held=skate_down=skate_steps=mg_calls=mg_held=mg_down=mg_steps=mg_tx=mg_ty=mg_closes=0;
     juke_archive_calls=juke_skip_calls=toolbar_prompts=option_keeps_live=popup_picks=0;picked_obj=-1;social_total=8;social_action=-1;gm_sel=has_board=mg_ver=0;for(int k=0;k<8;k++)soc_pick[k]=k+40;
 }
@@ -271,7 +279,7 @@ static void transitions(void) {
     }
     reset();popup=1;c=camera();dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,80,50);
     CHECK(popup_picks==1&&!popup&&same_camera(c),"object action touch works with active camera preference");
-    reset();popup=6;c=camera();dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,220,28);
+    reset();popup=6;c=camera();dispatch(motion|KEY_TOUCH,motion|KEY_TOUCH,220,180);
     CHECK(!popup&&same_camera(c),"Contacts close touch owns camera keys");
 }
 static void navigation(void) {
@@ -290,10 +298,10 @@ static void navigation(void) {
     dispatch(KEY_UP,KEY_UP,0,0);CHECK(contact_sel==0,"Contacts lower clamp");
     contact_sel=11;dispatch(KEY_RIGHT,KEY_RIGHT,0,0);CHECK(contact_sel==11,"Contacts upper clamp");
     dispatch(KEY_A|KEY_X,KEY_A,0,0);CHECK(call_count==1&&!popup&&same_camera(c),"Contacts A call closes without zoom");
-    reset();popup=6;c=camera();dispatch(KEY_TOUCH,KEY_TOUCH,76,153);
+    reset();popup=6;c=camera();dispatch(KEY_TOUCH,KEY_TOUCH,76,180);
     CHECK(contact_sel==5&&same_camera(c),"Contacts touch page with camera enabled");
     dispatch(KEY_TOUCH,KEY_TOUCH,60,86);CHECK(contact_sel==7,"Contacts touch row");
-    dispatch(KEY_TOUCH,KEY_TOUCH,134,153);CHECK(call_count==1&&!popup,"Contacts touch Call");
+    dispatch(KEY_TOUCH,KEY_TOUCH,134,180);CHECK(call_count==1&&!popup,"Contacts touch Call");
     reset();juke=1;c=camera();dispatch(KEY_SELECT|KEY_RIGHT,KEY_SELECT|KEY_RIGHT,0,0);
     CHECK(juke_archive_calls==1&&juke_skip_calls==1&&same_camera(c),"Songs keeps Select and Right ownership");
     reset();cam_on=0;info_pg=2;c=camera();dispatch(KEY_RIGHT,KEY_RIGHT,0,0);
@@ -386,7 +394,7 @@ source=(ROOT/'ports/dsi/source/ds_games.c').read_text()
 games_code=function('gm_open')+'\n'+function('gm_frame')
 source=main_source
 unit = STUBS + games_code + '\n#include "' + str(ROOT / 'ports/dsi/source/ds_menu.h') + '"\n'
-unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_keys", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
+unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_keys", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_keys", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
 unit += "\n" + predicate + "\n" + function("live_touch") + "\n" + dispatcher
 unit += "\nstatic void production_camera_toolbar(void) {\n" + toolbar + "\n}\n"
 speed_assignment = re.search(r"speed = o_spd \+ 1;", function("apply_opts"))[0]

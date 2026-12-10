@@ -1586,14 +1586,16 @@ static int ui_rep(int held, int down, u32 now) {
         else if (held & (int)K[i]) { if ((int)(now - rep_next[i]) >= 0) { out |= (int)K[i]; rep_cnt[i]++; int iv = rep_cnt[i] < 4 ? 8 : rep_cnt[i] < 10 ? 4 : rep_cnt[i] < 24 ? 2 : 1; iv = (iv * sc + 1) / 2; if (iv < 1) iv = 1; rep_next[i] = now + (u32)iv; } } }
     return out;
 }
-// ---- the shop (D35): the PS1's ten tabs, six cards a page, cheapest first, as the PS1 lists them ----
-static u8 tab_id[NTAB][64]; static int tab_n[NTAB], bpage;
+// The same ten shop categories and price order, in a readable touch/pad list.
+enum { CATALOG_ROWS = 5, CATALOG_Y = 48, CATALOG_H = 24 };
+static u8 tab_id[NTAB][64]; static int tab_n[NTAB], bpage, bsel;
+static int buy_categories, bcat_page, bcat_sel;
 static void tabs_init(void) {
     for (int t = 0; t < NTAB; t++) tab_n[t] = 0;
     for (int i = 0; i < NITEM; i++) { int t = ITEMS[i].tab; if (t >= NTAB || tab_n[t] >= 64) continue; int k = tab_n[t]++;
         while (k > 0 && ITEMS[tab_id[t][k - 1]].price > ITEMS[i].price) { tab_id[t][k] = tab_id[t][k - 1]; k--; } tab_id[t][k] = (u8)i; }
 }
-static int tab_pages(void) { int p = (tab_n[cat] + 5) / 6; return p < 1 ? 1 : p; }
+static int tab_pages(void) { int p = (tab_n[cat] + CATALOG_ROWS - 1) / CATALOG_ROWS; return p < 1 ? 1 : p; }
 // a little picture of an item for the shop: its own boxes (the 3D model's), seen from the front and a little above
 #define PVMAX 48
 typedef struct { s16 x0, z0, x1, z1, h0, h1; u16 c, t; } PBox;
@@ -1633,7 +1635,7 @@ static void plan(int ghost) {
     if (ghost) { int w = 1, h = 1; if (mode == M_BUY && pick >= 0) { const Item *it = &ITEMS[pick]; w = prot & 1 ? it->fl : it->fw; h = prot & 1 ? it->fw : it->fl; }
         int X = PX + pcx * 12, Y = PY + pcy * 12, gw = w * 12, gh = h * 12; rect(X, Y, gw, 1, 0xFFFF); rect(X, Y + gh - 1, gw, 1, 0xFFFF); rect(X, Y, 1, gh, 0xFFFF); rect(X + gw - 1, Y, 1, gh, 0xFFFF); }
 }
-static int drag, drag_card, dsx, dsy, drag_item, wall_val, move_obj = -1, ui_ver, last_tx, last_ty;
+static int drag, wall_val, move_obj = -1, ui_ver, last_tx, last_ty;
 static const u16 BG_L = C15(18, 25, 31), PAN = C15(8, 16, 28), PANB = C15(2, 7, 20), PANH = C15(5, 12, 26), TXT = C15(31, 31, 31);
 static void panel(int x, int y, int w, int h, const char *title); static void backdrop(void); static void backdrop_y(int y0, int y1);
 static void cat_icon(int x, int y, int i, u16 c) {   // a 12x12 pictogram for each shop tab
@@ -1652,9 +1654,88 @@ static void cat_icon(int x, int y, int i, u16 c) {   // a 12x12 pictogram for ea
 }
 static const u8 TABICON[NTAB] = { 0, 1, 7, 2, 3, 13, 14, 15, 16, 17 };
 static void coin(int x, int y) { rect(x + 1, y, 5, 7, C15(31, 25, 4)); rect(x, y + 1, 7, 5, C15(31, 25, 4)); rect(x + 2, y + 1, 3, 5, C15(31, 30, 12)); }
-static void buy_card_pos(int k, int *x, int *y) { *x = 60 + (k & 1) * 98; *y = 33 + (k >> 1) * 44; }
+static int catalog_count(void) { return buy_categories ? NTAB : tab_n[cat]; }
+static int catalog_pages(void) { return buy_categories ? (NTAB + CATALOG_ROWS - 1) / CATALOG_ROWS : tab_pages(); }
+static void catalog_clamp(void) {
+    cat = CLAMP(cat, 0, NTAB - 1);
+    bcat_sel = CLAMP(bcat_sel, 0, NTAB - 1); bcat_page = bcat_sel / CATALOG_ROWS;
+    bsel = CLAMP(bsel, 0, tab_n[cat] > 0 ? tab_n[cat] - 1 : 0); bpage = bsel / CATALOG_ROWS;
+}
+static void catalog_page(int step) {
+    catalog_clamp(); int pages = catalog_pages(), page = buy_categories ? bcat_page : bpage;
+    page = (page + pages + step) % pages;
+    if (buy_categories) bcat_sel = page * CATALOG_ROWS; else bsel = page * CATALOG_ROWS;
+    catalog_clamp(); ui_ver++;
+}
+static void catalog_category(int category) {
+    cat = (category + NTAB) % NTAB; bsel = bpage = 0; buy_categories = 0; ui_ver++;
+}
+static void catalog_choose(void) {
+    catalog_clamp();
+    if (buy_categories) { catalog_category(bcat_sel); return; }
+    if (!tab_n[cat]) return;
+    int id = tab_id[cat][bsel];
+    if (funds < shop_pr(&ITEMS[id])) { say("Your wallet says no!"); ui_ver++; return; }
+    pick = id; prot = 0; ui_ver++;
+}
+static void catalog_keys(int down) {
+    catalog_clamp();
+    if (down & KEY_L) { if (buy_categories) catalog_page(-1); else catalog_category(cat - 1); return; }
+    if (down & KEY_R) { if (buy_categories) catalog_page(1); else catalog_category(cat + 1); return; }
+    if (down & KEY_LEFT) { catalog_page(-1); return; }
+    if (down & KEY_RIGHT) { catalog_page(1); return; }
+    int n = catalog_count(), *sel = buy_categories ? &bcat_sel : &bsel;
+    if (n && (down & (KEY_UP | KEY_DOWN))) { *sel = (*sel + n + ((down & KEY_UP) ? -1 : 1)) % n; catalog_clamp(); ui_ver++; return; }
+    if (down & KEY_A) catalog_choose();
+}
+static void catalog_touch(int tx, int ty) {
+    catalog_clamp();
+    if (hit(4, 0, 50, 22, tx, ty)) { if (buy_categories) buy_categories = 0; else set_mode(M_LIVE); ui_ver++; return; }
+    if (hit(4, 24, 248, 22, tx, ty)) { buy_categories = 1; bcat_sel = cat; catalog_clamp(); ui_ver++; return; }
+    if (hit(4, 170, 60, 22, tx, ty)) { catalog_page(-1); return; }
+    if (hit(192, 170, 60, 22, tx, ty)) { catalog_page(1); return; }
+    int page = buy_categories ? bcat_page : bpage;
+    for (int row = 0; row < CATALOG_ROWS; row++) {
+        int q = page * CATALOG_ROWS + row;
+        if (q < catalog_count() && hit(4, CATALOG_Y + row * CATALOG_H, 248, CATALOG_H, tx, ty)) {
+            if (buy_categories) bcat_sel = q; else bsel = q;
+            drag = 1; ui_ver++; return;
+        }
+    }
+}
+static void catalog_draw(void) {
+    catalog_clamp(); char t[48];
+    chip(4, 0, 50, 22, "Back", 0); text_box(58, 0, 87, 22, FS_HEAD, TXT, AL_L, "Furnish");
+    sprintf(t, "$%d", funds); text_box(146, 0, 106, 22, FS_NUM, C15(31, 31, 20), AL_R, t);
+    chip(4, 24, 248, 22, "", buy_categories);
+    text_box(8, 24, 169, 22, FS_HEAD, TXT, AL_L, buy_categories ? "Choose a category" : TABN[cat]);
+    text_box(177, 24, 72, 22, FS_SMALL, C15(26, 29, 31), AL_R, buy_categories ? "A: open" : "Categories");
+    int page = buy_categories ? bcat_page : bpage, sel = buy_categories ? bcat_sel : bsel;
+    for (int row = 0; row < CATALOG_ROWS; row++) {
+        int q = page * CATALOG_ROWS + row, y = CATALOG_Y + row * CATALOG_H;
+        if (q >= catalog_count()) break;
+        int on = q == sel;
+        rect(4, y, 248, 23, on ? C15(31, 31, 20) : PANB);
+        rect(5, y + 1, 246, 21, on ? C15(8, 21, 12) : PAN);
+        if (buy_categories) {
+            cat_icon(12, y + 5, TABICON[q], TXT); text_box(31, y, 180, 23, FS_HEAD, TXT, AL_L, TABN[q]);
+            sprintf(t, "%d", tab_n[q]); text_box(210, y, 38, 23, FS_NUM, C15(26, 29, 31), AL_R, t);
+        } else {
+            int id = tab_id[cat][q]; const Item *it = &ITEMS[id]; int price = shop_pr(it), can = funds >= price;
+            draw_mini(7, y + 2, 25, 19, id);
+            text_box(34, y, 150, 13, FS_HEAD, TXT, AL_L, it->name);
+            char age[20]; age_txt(age, it->mask); sprintf(t, "%dx%d  %s", it->fw, it->fl, age);
+            text_box(34, y + 12, 150, 11, FS_SMALL, C15(25, 28, 31), AL_L, t);
+            sprintf(t, "$%d", price); text_box(184, y, 66, 23, FS_NUM, can ? C15(31, 31, 20) : C15(31, 16, 14), AL_R, t);
+        }
+    }
+    chip(4, 170, 60, 22, "< Page", 0); chip(192, 170, 60, 22, "Page >", 0);
+    sprintf(t, "%d / %d   A: choose", page + 1, catalog_pages()); text_box(66, 170, 124, 22, FS_SMALL, TXT, AL_C, t);
+    if (msg_t > 0) toast(128, 154, msg);
+}
 static void draw_ui(void) {
     backdrop();
+    if (mode == M_BUY && pick < 0) { catalog_draw(); return; }
     const char *tn[4] = { "Map", "Live", "Buy", "Build" };
     rect(0, 0, 256, 18, C15(2, 4, 12));
     for (int i = 0; i < 4; i++) chip(i * 52 + 1, 1, 50, 15, tn[i], mode == i);
@@ -1664,21 +1745,7 @@ static void draw_ui(void) {
     clk(t, minutes % 1440); text_box(84, 173, 74, 18, FS_NUM, C15(24, 28, 31), AL_R, t);
     if (msg_t > 0) toast(120, 158, msg);
     { const char *cc[7] = { "<", ">", "^", "v", "+", "-", "Rst" }; for (int k = 0; k < 7; k++) { int cx = 164 + (k < 4 ? k * 22 : (k - 4) * 29), cy = k < 4 ? 164 : 178; rect(cx, cy, k < 4 ? 20 : 27, 12, C15(2, 4, 12)); rect(cx + 1, cy + 1, k < 4 ? 18 : 25, 10, C15(8, 16, 28)); text_box(cx, cy, k < 4 ? 20 : 27, 12, FS_BODY, TXT, AL_C, cc[k]); } }
-    if (mode == M_BUY && pick < 0) {
-        for (int k = 0; k < NTAB; k++) { int on = cat == k, y = 20 + k * 14; rect(2, y, 56, 14, on ? C15(31, 31, 31) : C15(2, 4, 12)); rect(3, y + 1, 54, 12, on ? C15(8, 26, 8) : C15(10, 14, 24)); rect(3, y + 1, 54, 1, on ? C15(20, 31, 20) : C15(16, 20, 30));
-            cat_icon(5, y + 1, TABICON[k], on ? C15(31, 31, 31) : C15(24, 28, 31)); text_box(19, y + 1, 39, 12, FS_BODY, on ? C15(2, 6, 2) : TXT, AL_L, TABS[k]); }
-        int pages = tab_pages(); if (bpage >= pages) bpage = 0;
-        rect(60, 19, 142, 12, C15(2, 4, 12)); text_box(61, 19, 108, 12, FS_HEAD, TXT, AL_L, TABN[cat]); sprintf(t, "%d/%d", bpage + 1, pages); text_box(150, 19, 51, 12, FS_NUM, C15(31, 31, 20), AL_R, t);
-        chip(204, 19, 24, 12, "<", 0); chip(230, 19, 24, 12, ">", 0);
-        for (int k = 0; k < 6; k++) { int q = bpage * 6 + k; if (q >= tab_n[cat]) break; int id = tab_id[cat][q]; const Item *it = &ITEMS[id]; int x, y; buy_card_pos(k, &x, &y);
-            int can = funds >= shop_pr(it), lift = drag == 1 && drag_item == id;
-            rect(x, y, 96, 42, lift ? C15(31, 31, 20) : C15(2, 4, 12)); rect(x + 1, y + 1, 94, 40, can ? C15(28, 31, 31) : C15(18, 20, 24));
-            rect(x + 1, y + 1, 94, 11, can ? C15(8, 18, 31) : C15(10, 12, 18)); text_box(x + 1, y + 1, 94, 11, FS_HEAD, TXT, AL_L, it->name);
-            rect(x + 3, y + 14, 32, 25, C15(20, 26, 31)); rect(x + 6, y + 34, 26, 3, C15(14, 20, 27)); draw_mini(x + 4, y + 15, 30, 22, id);   // a little stage with a shadow
-            rect(x + 38, y + 14, 55, 13, can ? C15(4, 18, 6) : C15(22, 6, 6)); rect(x + 39, y + 15, 53, 11, can ? C15(8, 24, 8) : C15(28, 10, 10)); coin(x + 41, y + 17); sprintf(t, "%d", shop_pr(it)); text_box(x + 50, y + 14, 42, 13, FS_NUM, TXT, AL_L, t);
-            if (it->fw * it->fl > 1) { sprintf(t, "%dx%d", it->fw, it->fl); text_box(x + 36, y + 28, 22, 12, FS_SMALL, C15(8, 12, 22), AL_L, t); age_txt(t, it->mask); text_box(x + 58, y + 28, 36, 12, FS_SMALL, C15(8, 12, 22), AL_L, t); }
-            else { age_txt(t, it->mask); text_box(x + 36, y + 28, 58, 12, FS_SMALL, can ? C15(8, 12, 22) : C15(22, 6, 6), AL_L, can ? t : "Too dear"); } }
-    } else if (mode == M_BUY) {
+    if (mode == M_BUY) {
         plan(1); const Item *it = &ITEMS[pick];
         rect(160, 20, 94, 140, C15(2, 4, 12)); rect(161, 21, 92, 138, C15(28, 31, 31)); rect(161, 21, 92, 14, C15(8, 18, 31)); text_box(161, 21, 92, 14, FS_HEAD, TXT, AL_L, it->name);
         rect(165, 38, 84, 42, C15(20, 26, 31)); rect(170, 72, 74, 4, C15(14, 20, 27)); draw_mini(167, 40, 80, 36, pick);
@@ -1711,6 +1778,10 @@ static int fp_free(int x, int y, int w, int h, int skip) {   // (D35) every cell
     return 1;
 }
 static void place_here(void) {
+    // A pad confirmation also finishes any held stylus placement. A later
+    // release cannot buy twice or reuse the cleared selection of a pet/refusal.
+    drag = 0;
+    if ((unsigned)pick >= NITEM) { pick = -1; return; }
     const Item *it = &ITEMS[pick];
     if (pick == 48) { if (dog_have) say("You already have a dog"); else if (funds < shop_pr(it)) say("Your wallet says no!"); else { funds -= shop_pr(it); dog_have = 1; dog_reset(); life_ver++; ui_ver++; say("Welcome home, Rex! Woof!"); life_ev(ctl, WN_BUY, 0); } pick = -1; return; }   // (the puppy is the dog, not a thing)
     int w = prot & 1 ? it->fl : it->fw, h = prot & 1 ? it->fw : it->fl;
@@ -1733,15 +1804,11 @@ static void build_apply(int c) {   // paint or erase one cell (of the storey bei
     else if (tool == 2) { if (LV && obj_at(x, y) >= 0) return; if (LV) fl[y][x] = 0; else flr[y][x] = 0; hw[y][x] = 0; hw[y + 1][x] = 0; vw[y][x] = 0; vw[y][x + 1] = 0; ui_ver++; }   // (upstairs the floor itself goes: open air)
 }
 static void ui_down(int tx, int ty) {
-    last_tx = tx; last_ty = ty; drag = 0; drag_card = 0;
+    last_tx = tx; last_ty = ty; drag = 0;
+    if (mode == M_BUY && pick < 0) { catalog_touch(tx, ty); return; }
     for (int i = 0; i < 4; i++) if (hit(i * 52, 0, 50, 16, tx, ty)) { set_mode(i); pick = -1; return; }
     if (hit(210, 0, 46, 16, tx, ty)) { ed_lv = (ed_lv + 1) % (UPN + 1); LV = ed_lv; ui_ver++; return; }
-    if (mode == M_BUY && pick < 0) {
-        for (int k = 0; k < NTAB; k++) if (hit(2, 20 + k * 14, 56, 14, tx, ty)) { cat = k; bpage = 0; ui_ver++; }
-        { int pages = tab_pages(); if (hit(204, 19, 24, 12, tx, ty)) { bpage = (bpage + pages - 1) % pages; ui_ver++; } if (hit(230, 19, 24, 12, tx, ty)) { bpage = (bpage + 1) % pages; ui_ver++; } }
-        for (int k = 0; k < 6; k++) { int q = bpage * 6 + k, x, y; if (q >= tab_n[cat]) break; int id = tab_id[cat][q]; buy_card_pos(k, &x, &y);
-            if (hit(x, y, 96, 42, tx, ty)) { if (funds >= ITEMS[id].price) { drag = 1; drag_item = id; dsx = tx; dsy = ty; } else say("Your wallet says no!"); } }
-    } else if (mode == M_BUY) {
+    if (mode == M_BUY) {
         int c = lot_touch(tx, ty);
         if (c >= 0) { pcx = c % GN; pcy = c / GN; drag = 2; return; }
         if (hit(166, 96, 82, 20, tx, ty)) place_here();
@@ -1762,16 +1829,18 @@ static void ui_down(int tx, int ty) {
 }
 static void ui_hold(int tx, int ty) {
     last_tx = tx; last_ty = ty;
-    if (drag == 1) { int dx = tx - dsx, dy = ty - dsy; if (dx < 0) dx = -dx; if (dy < 0) dy = -dy; if (dx + dy > 6) { pick = drag_item; prot = 0; drag = 2; drag_card = 1; ui_ver++; } }
-    else if (drag == 2) { int c = lot_touch(tx, ty); if (c >= 0 && (c % GN != pcx || c / GN != pcy)) { pcx = c % GN; pcy = c / GN; } }
+    if (drag == 2) { int c = lot_touch(tx, ty); if (c >= 0 && (c % GN != pcx || c / GN != pcy)) { pcx = c % GN; pcy = c / GN; } }
     else if (drag == 3) { int c = lot_touch(tx, ty); if (c >= 0) build_apply(c); }
     else if (drag == 4) { u8 *e = edge_at(tx, ty); if (e && *e != wall_val) { *e = (u8)wall_val; ui_ver++; } }
     else if (drag == 5) { int c = lot_touch(tx, ty), w, h; if (c >= 0 && move_obj >= 0) { obj_fp(&objs[move_obj], &w, &h); if ((c % GN != objs[move_obj].x || c / GN != objs[move_obj].y) && fp_free(c % GN, c / GN, w, h, move_obj)) { obj_cancel_use(move_obj); objs[move_obj].x = (u8)(c % GN); objs[move_obj].y = (u8)(c / GN); occ_ok = 0; pcx = c % GN; pcy = c / GN; ui_ver++; } } }
 }
 static void ui_up(void) {
-    if (drag == 1) { pick = drag_item; prot = 0; ui_ver++; }                                   // a tap on a card: pick it, then drag on the plan
-    else if (drag == 2) { if (lot_touch(last_tx, last_ty) >= 0) place_here(); else if (drag_card) { pick = -1; ui_ver++; } }
-    drag = 0; drag_card = 0; move_obj = -1;
+    if (drag == 1 && mode == M_BUY && pick < 0) {   // select only on release in the same visible row
+        int row = (buy_categories ? bcat_sel : bsel) % CATALOG_ROWS;
+        if (hit(4, CATALOG_Y + row * CATALOG_H, 248, CATALOG_H, last_tx, last_ty)) catalog_choose();
+    }
+    else if (drag == 2 && mode == M_BUY && pick >= 0 && lot_touch(last_tx, last_ty) >= 0) place_here();
+    drag = 0; move_obj = -1;
 }
 static int ob_base = -40;   // (D41) the height an item stands on (y up is negative)
 static int ob_x, ob_z, ob_sx = 68, ob_sz = 68, ob_w = 80, ob_l = 80, ob_rot, ob_hs = 100, lod_force;   // the item being drawn: its corner, its scale across and along (a 10th of a unit), its footprint (80 a cell), its turn
@@ -2606,7 +2675,9 @@ static int zone_open(int z) { int paid = 0, lvl = 0;
     if (z == Z_TOWN) return 1;   // (test builds only)
 #endif
     for (int i = 0; i < nsim; i++) { if (life[i].shifts) paid = 1; if (life[i].job && life[i].lvl > lvl) lvl = life[i].lvl; } return z == Z_BASE || z == Z_CITY || (z == Z_ISLAND && paid) || (z == Z_TOWN && lvl >= 2); }   // (the PS1's: the island after the first paycheck, the town after two promotions)
-static int travel_ui, craft_ui;
+static int travel_ui, craft_ui, travel_sel, craft_sel;
+enum { SERVICE_TRAVEL, SERVICE_CRAFT, SERVICE_FARM };
+static void service_open(int which);
 static void lot_go(int bx, int by);
 static void isl_found(int sec) {
     if ((isl_secrets >> sec) & 1) return; isl_secrets |= (u16)(1 << sec); static char t[40]; int n = 0; for (int i = 0; i < SEC_N; i++) n += (isl_secrets >> i) & 1;
@@ -2989,8 +3060,8 @@ static void farm_midnight(void) {   // the PS1's farm_midnight: the crops grow w
 static int fm_pay(int v) { if (funds < v) { say("Your wallet says no!"); return 0; } funds -= v; return 1; }
 static int act_stand(const Sim *m, int obj, int *tx, int *ty, int inside_plot);
 static void fm_work(int i, int o, int t, int need, int amt) {   // walk to a free, reachable cell by the crop bed / farm equipment
+    if (i < 0 || i >= nsim || o < 0 || o >= nobj) return;
     Sim *m = &sims[i]; int tx, ty;
-    if (o < 0 || o >= nobj) return;
     if (!act_stand(m, o, &tx, &ty, 0)) { if (i == ctl) say("No clear way to use that"); return; }
     m->tx = tx; m->ty = ty; m->act = need; m->act_amt = amt;
     m->face = t; m->act_obj = o; m->act_left = 0;
@@ -3020,7 +3091,32 @@ static int farm_acts(int c, const char **lab, int *code) {   // the PS1's choice
     #undef FA
     return n;
 }
+/* A refused physical request must leave the entire farm transaction intact.
+ * Check the actor, matching equipment and its approach before any handler
+ * spends money, rolls yield, consumes stock or grants skill. Information-only
+ * choices may still be read from the panel without beginning physical work. */
+static int farm_approach(int code, int i, int o) {
+    int want = code >= FC_PLANT && code <= FC_WATER ? 0xDB :
+               code >= FC_EGGS && code <= FC_FEEDH ? 0xDC :
+               code >= FC_MILK && code <= FC_FEEDC ? 0xDD :
+               code >= FC_SELL && code <= FC_NOORDER ? 0xDE : 0;
+    if (!want || i < 0 || i >= nsim || o < 0 || o >= nobj ||
+        OBJ_ID(&objs[o]) >= NITEM || ID2CH[OBJ_ID(&objs[o])] != want ||
+        OBJ_LV(&objs[o]) != slv[i]) {
+        say("That farm equipment is not available"); return 0;
+    }
+    if (!(IT_OF(&objs[o])->mask & (1 << stage_of(sims[i].age)))) {
+        say("Too young to use that"); return 0;
+    }
+    if (code == FC_LEDGER || code == FC_NOORDER) return 1;
+    int tx, ty;
+    if (!act_stand(&sims[i], o, &tx, &ty, 0)) {
+        say("No clear way to use that"); return 0;
+    }
+    return 1;
+}
 static void farm_do(int code, int i, int o) {   // the PS1's PC_F... codes
+    if (!farm_approach(code, i, o)) return;
     Sim *s = &sims[i]; static char b[48];
     if (code >= FC_PLANT && code < FC_PLANT + 4) { static const u8 cost[4] = { 2, 4, 5, 8 }; int k = code - FC_PLANT;
         if (fm_n[k] >= 8) { say("That field is full"); return; }
@@ -3060,7 +3156,7 @@ static void farm_do(int code, int i, int o) {   // the PS1's PC_F... codes
         int k = 0; while (k < 4 && ((fm_up >> k) & 1)) k++; if (k >= 4) return; if (!fm_pay(uc[k])) return; fm_up |= (u8)(1 << k); say(un[k]); return; }
     case FC_EAT: { int left = 2; for (int k = 3; k >= 1 && left; k--) while (left && fm_stock[k]) { fm_stock[k]--; left--; } while (left && fm_egg) { fm_egg--; left--; } while (left && fm_milk) { fm_milk--; left--; }
         fm_work(i, o, 150, 0, 40); say("Fresh from the farm!"); return; }
-    case FC_LEDGER: farm_ui = 1; farm_tab = 0; if (fm_cday != (u8)st_days) { fm_cdone = 0; fm_cday = (u8)st_days; } if (!fm_built && !fm_last) fm_last = (u16)st_days; return;
+    case FC_LEDGER: service_open(SERVICE_FARM); if (fm_cday != (u8)st_days) { fm_cdone = 0; fm_cday = (u8)st_days; } if (!fm_built && !fm_last) fm_last = (u16)st_days; return;
     }
 }
 // ---- the farm ledger (farm_ui.c, FARM LIFE): build, market, contracts ----
@@ -3075,6 +3171,51 @@ static void fl_settle(void) { if (fm_built && st_days > fm_last) funds += fl_rat
 static void fl_contract(int r, int *k, int *q) { u32 h = ((u32)st_days * 2654435761u + (u32)r * 40503u + 17u) >> 8; *k = (int)(h % 6u); *q = 3 + (int)((h >> 4) % 6u) + fm_skl(ctl) / 3; }
 static int fl_rows(void) { return farm_tab == 0 ? FB_N + 1 : farm_tab == 1 ? 6 : 3; }
 static int fl_sel = -1;
+static void backdrop(void);
+static int service_count(int which) { return which==SERVICE_TRAVEL?5:which==SERVICE_CRAFT?6:fl_rows(); }
+static int *service_cursor(int which) { return which==SERVICE_TRAVEL?&travel_sel:which==SERVICE_CRAFT?&craft_sel:&fl_sel; }
+static void service_clamp(int which) {
+    if(which==SERVICE_FARM)farm_tab=CLAMP(farm_tab,0,2);
+    int *sel=service_cursor(which);*sel=CLAMP(*sel,0,service_count(which)-1);
+}
+static void service_open(int which) {
+    travel_ui=which==SERVICE_TRAVEL;craft_ui=which==SERVICE_CRAFT;farm_ui=which==SERVICE_FARM;
+    if(which==SERVICE_FARM)farm_tab=0;
+    *service_cursor(which)=0;msg_t=0;
+}
+static void service_page(int which,int delta) {
+    service_clamp(which);int n=service_count(which),*sel=service_cursor(which),pages=(n+4)/5;
+    *sel=(((*sel/5)+pages+delta)%pages)*5;msg_t=0;
+}
+static void service_row(int row,const char *label,const char *detail,int selected,int available) {
+    int y=38+row*24;
+    rect(8,y,240,23,selected?C15(11,23,16):PANB);
+    if(selected)rect(8,y,3,23,C15(31,31,12));
+    text_fit(16,y+2,FS_BODY,224,available?TXT:C15(21,23,25),label);
+    text_fit(16,y+13,FS_SMALL,224,available?C15(25,28,31):C15(31,21,16),detail);
+}
+static void service_footer(int which,const char *hint) {
+    const char *line=msg_t>0&&msg?msg:hint;
+    text_fit(8,158,FS_SMALL,240,msg_t>0?C15(31,23,12):C15(25,28,31),line);
+    int n=service_count(which),sel=*service_cursor(which);
+    if(n>5){
+        chip(8,168,48,24,"Prev",0);chip(60,168,48,24,"Next",0);
+        char p[32];snprintf(p,sizeof p,"%d / %d",sel/5+1,(n+4)/5);
+        text_box(112,168,64,12,FS_SMALL,TXT,AL_C,"A: choose");text_box(112,180,64,12,FS_SMALL,TXT,AL_C,p);
+    } else {
+        text_fit(8,172,FS_SMALL,168,TXT,"Up/Down: select  A: choose");
+        text_fit(8,183,FS_SMALL,168,TXT,which==SERVICE_FARM?"L/R: tab  B/Start: back":"B/Start: back");
+    }
+    chip(184,168,64,24,"Back",0);
+}
+static unsigned service_sig(void) {
+    if(!travel_ui&&!craft_ui&&!farm_ui&&popup!=6)return 0;
+    unsigned h=(unsigned)travel_sel+(unsigned)craft_sel*7u+(unsigned)fl_sel*43u+(unsigned)farm_tab*307u+(unsigned)(minutes/60)*1237u;
+    /* say() can reuse the same static buffer; hash the visible contents, not
+     * its address, so a second rejection/result is painted immediately. */
+    if(msg_t>0&&msg)for(const unsigned char *p=(const unsigned char *)msg;*p;p++)h=h*33u+*p;
+    return h;
+}
 static void fl_act(int r) {
     static char b[48]; fl_sel = r;
     if (farm_tab == 0) {
@@ -3089,32 +3230,30 @@ static void fl_act(int r) {
       int pay = trf_farm_pay(&dtr[ctl], q * FGPR[k] * 18 / 10); fm_take(k, q); funds += pay; fm_cdone |= (u8)(1 << r); fm_sk(ctl, q * 2); sims[ctl].need[1] = cl100(sims[ctl].need[1] + 10); sprintf(b, "Contract filled: +$%d", pay); say(b); sfx(3); }
 }
 static void farm_draw(void) {
-    static const char *const TN[3] = { "Build", "Market", "Contracts" }; char b[56];
-    panel(6, 20, 244, 168, "Farm Life"); chip(204, 22, 40, 14, "X", 0);
-    for (int k = 0; k < 3; k++) chip(12 + k * 64, 40, 60, 14, TN[k], k == farm_tab);
-    sprintf(b, "$%d", funds); text_box(110, 22, 90, 16, FS_NUM, C15(16, 31, 16), AL_R, b);
-    int n = fl_rows();
-    for (int r = 0; r < n; r++) { int y = 58 + r * 14; u16 bg = r == fl_sel ? C15(8, 16, 28) : (r & 1) ? C15(5, 11, 24) : C15(6, 13, 26); rect(12, y, 232, 13, bg);
-        if (farm_tab == 0) {
-            if (r == FB_N) { sprintf(b, "Collect  %d days = $%d", fl_days(), fl_rate() * fl_days()); text_box(15, y, 220, 13, FS_BODY, C15(16, 31, 16), AL_L, b); continue; }
-            int own = (fm_built >> r) & 1; text_box(15, y, 150, 13, FS_BODY, own ? C15(16, 31, 16) : TXT, AL_L, FBNM[r]);
-            if (own) text_box(150, y, 94, 13, FS_BODY, C15(16, 31, 16), AL_R, "Built"); else { sprintf(b, "$%d", FBCOST[r]); text_box(150, y, 94, 13, FS_NUM, funds >= FBCOST[r] ? TXT : C15(31, 12, 10), AL_R, b); }
-        } else if (farm_tab == 1) { int c = fm_have(r); sprintf(b, "%s  x%d", FMN[r], c); text_box(15, y, 130, 13, FS_BODY, c ? TXT : C15(18, 20, 24), AL_L, b);
-            sprintf(b, "$%d each", FGPR[r] * (100 + fl_stand()) / 100); text_box(130, y, 114, 13, FS_BODY, C15(16, 31, 16), AL_R, b);
-        } else { int k, q; fl_contract(r, &k, &q); int dn = (fm_cdone >> r) & 1; sprintf(b, "%d %s", q, FMN[k]); text_box(15, y, 130, 13, FS_BODY, dn ? C15(16, 31, 16) : fm_have(k) >= q ? C15(20, 28, 31) : TXT, AL_L, b);
-            if (dn) text_box(150, y, 94, 13, FS_BODY, C15(16, 31, 16), AL_R, "Done"); else { sprintf(b, "Pays $%d", q * FGPR[k] * 18 / 10); text_box(130, y, 114, 13, FS_BODY, C15(16, 31, 16), AL_R, b); } } }
-    int by = 158; rect(12, by, 232, 26, C15(4, 9, 20));
-    const char *l2;   // (the PS1's red line under the hint: what the last tap did, here in place of the hint while it shows)
-    if (farm_tab == 0) { sprintf(b, "Farm level %d  $%d a day", fm_skl(ctl), fl_rate()); text_box(15, by, 226, 13, FS_BODY, C15(20, 28, 31), AL_L, b); l2 = fl_sel >= 0 && fl_sel < FB_N ? FBHINT[fl_sel] : "The farm earns every day. Come back and collect."; }
-    else if (farm_tab == 1) { text_box(15, by, 226, 13, FS_BODY, C15(20, 28, 31), AL_L, fl_stand() ? "The farm stand adds 25% to every sale" : "Build a farm stand for better prices"); l2 = "Tap a row: sells all of that one."; }
-    else { text_box(15, by, 226, 13, FS_BODY, C15(20, 28, 31), AL_L, "New buyers every day"); l2 = "They pay about twice the market price."; }
-    if (msg_t > 0 && msg) text_box(15, by + 12, 226, 13, FS_BODY, C15(31, 22, 10), AL_L, msg); else text_box(15, by + 12, 226, 13, FS_BODY, TXT, AL_L, l2);
+    static const char *const tabs[3]={"Build","Market","Contracts"};char title[48],detail[64];
+    service_clamp(SERVICE_FARM);backdrop();text_box(8,0,156,14,FS_HEAD,TXT,AL_L,"Farm Life");
+    snprintf(title,sizeof title,"$%d",funds);text_box(164,0,84,14,FS_NUM,C15(16,31,16),AL_R,title);
+    for(int k=0;k<3;k++)chip(8+k*80,14,80,24,tabs[k],farm_tab==k);
+    int base=(fl_sel/5)*5,n=fl_rows();
+    for(int r=base;r<n&&r<base+5;r++){
+        int ready=1;
+        if(farm_tab==0){
+            if(r==FB_N){strcpy(title,"Collect farm income");snprintf(detail,sizeof detail,"%d days: $%d  ($%d/day)",fl_days(),fl_rate()*fl_days(),fl_rate());ready=fm_built&&fl_days()>0;}
+            else {snprintf(title,sizeof title,"%s%s",FBNM[r],((fm_built>>r)&1)?" (built)":"");
+                snprintf(detail,sizeof detail,"$%d: %s",FBCOST[r],FBHINT[r]);ready=!((fm_built>>r)&1)&&funds>=FBCOST[r];}
+        } else if(farm_tab==1){
+            int have=fm_have(r),pay=trf_farm_pay(&dtr[ctl],have*FGPR[r]*(100+fl_stand())/100);
+            snprintf(title,sizeof title,"Sell %s",FMN[r]);snprintf(detail,sizeof detail,"Have %d: sell all for $%d",have,pay);ready=have>0;
+        } else {int k,q;fl_contract(r,&k,&q);int done=(fm_cdone>>r)&1;
+            snprintf(title,sizeof title,"%d %s%s",q,FMN[k],done?" (done)":"");
+            snprintf(detail,sizeof detail,"Have %d: pays $%d",fm_have(k),trf_farm_pay(&dtr[ctl],q*FGPR[k]*18/10));ready=!done&&fm_have(k)>=q;
+        }
+        service_row(r-base,title,detail,r==fl_sel,ready);
+    }
+    service_footer(SERVICE_FARM,farm_tab==1?"A/tap sells all. L/R changes tab.":farm_tab==2?"New buyers daily. L/R changes tab.":"A/tap builds or collects. L/R: tab.");
 }
-static void farm_touch(int tx, int ty) {
-    if (hit(204, 22, 40, 14, tx, ty)) { farm_ui = 0; return; }
-    for (int k = 0; k < 3; k++) if (hit(12 + k * 64, 40, 60, 14, tx, ty)) { farm_tab = k; fl_sel = -1; return; }
-    int n = fl_rows(); for (int r = 0; r < n; r++) if (hit(12, 58 + r * 14, 232, 13, tx, ty)) { fl_act(r); return; }
-}
+static void service_touch(int which,int tx,int ty);
+static void farm_touch(int tx,int ty) { service_touch(SERVICE_FARM,tx,ty); }
 static int fm_sig(void) { int a = fm_wet + fm_hens * 3 + fm_cows * 5 + fm_fed * 7 + fm_fert * 11 + fm_pest * 13 + fm_up * 17 + fm_ordq * 19 + fm_fair * 23 + fm_pe * 29 + fm_pm * 31 + fm_built * 37 + fm_cdone * 41 + farm_tab * 43 + fl_sel * 47 + fm_egg * 53 + fm_milk * 59;
     for (int k = 0; k < 4; k++) a = a * 7 + fm_n[k] * 3 + fm_g[k] + fm_stock[k] * 5; return a; }
 static u8 ID2CH[NITEM];   // an item's PS1 letter (0: the DS's own)
@@ -3140,7 +3279,7 @@ static int obj_acts(int o, const char **lab, int *code) {   // what a tap on a t
         for(int k=0;k<2;k++){const Outing *a=outing_get(living_outing_index(g,k,(minutes/1440)%7));if(outing_is_open(a,minutes%1440))snprintf(local_labels[k],sizeof local_labels[k],"%s $%d",a->title,a->fee);else snprintf(local_labels[k],sizeof local_labels[k],"%.20s %02d-%02d",a->title,a->from,a->to);AC(local_labels[k],WORLD_OUT_0+k);}
     }
     if(world_trip_anchor(lot,(unsigned char)c))AC("Book a trip",WORLD_TRIP);
-    if(world_heist_anchor(lot,terrain,(unsigned char)c)==SITE_ROAD&&stage_of(sims[ctl].age)>=3)AC("Grand theft (risk)",WORLD_HEIST);
+    if(world_heist_anchor(lot,terrain,(unsigned char)c)!=SITE_NONE&&stage_of(sims[ctl].age)>=3)AC("Grand theft (risk)",WORLD_HEIST);
     if(n&&(c=='a'||c=='+'||c=='@'))return n;
     if (isl && c == 'g') { AC("A Coconut", 60 + G_COCONUT); AC("Chop Wood", 60 + G_WOOD); AC("Gather Leaves", 60 + G_LEAVES); }
     else if (isl && (c == '3' || c == '6')) { AC("Chop Wood", 60 + G_WOOD); AC("Gather Leaves", 60 + G_LEAVES); }
@@ -3228,39 +3367,98 @@ static void raft_sail(void) {   // across to the islet, or back to the camp: eve
     if (lot_bx == zbx(Z_ISLAND, 4)) { lot_go(zbx(Z_ISLAND, 1), ZB + 1); say("Back at the camp"); return; }
     lot_go(zbx(Z_ISLAND, 4), ZB + 1); say("Sailed to the islet"); isl_found(SEC_ISLET);
 }
-static void travel_draw(void) {   // where to: the PS1's rows, the locked ones greyed with what opens them
-    static const char *const blurb[Z_N] = { "", "House, factory, rail park", "Survive, build, find 8 secrets", "Diner, trailer and the lab" }, *const lock[Z_N] = { "", "", "Earn your first paycheck", "Get promoted twice" };
-    char t[48]; panel(6, 20, 244, 164, "Where to?"); chip(204, 22, 40, 14, "X", 0);
-    for (int r = 0; r < 5; r++) { int y = 42 + r * 27, z = r == 0 ? Z_CITY : r == 4 ? -1 : r, open_ = z < 0 || zone_open(z), here = (r == 0 && zone == Z_CITY && lot_bx == home_bx && lot_by == home_by) || (r > 0 && r < 4 && zone == z);
-        rect(12, y, 232, 25, open_ ? C15(5, 12, 26) : C15(10, 12, 18)); rect(12, y, 232, 1, C15(10, 18, 30));
-        text_box(15, y + 1, 150, 12, FS_HEAD, open_ ? TXT : C15(20, 22, 26), AL_L, r == 0 ? "Home" : r == 4 ? "San Boreas" : ZNAME[z]);
-        if (r == 4) { sprintf(t, "%d towns: the Map, a taxi anywhere", bm_nset()); text_box(15, y + 12, 226, 12, FS_BODY, C15(22, 26, 31), AL_L, t); }
-        else {const char *sub=here?"You are here":r==0?"Your house in San Boreas":open_?blurb[z]:lock[z];if(open_&&!here&&(z==Z_ISLAND||z==Z_TOWN)){snprintf(t,sizeof t,"$%d ticket: %s",world_trip_fare(z==Z_ISLAND,z==Z_TOWN),z==Z_ISLAND?"Island":"Desert town");sub=t;}
-            text_box(15,y+12,226,12,FS_BODY,here?C15(16,31,16):open_?C15(22,26,31):C15(31,14,12),AL_L,sub);} }
+static const char *travel_reason(int row) {
+    if(row<0||row>=5)return "Choose a destination";
+    if(row==4)return 0;
+    int z=row==0?Z_CITY:row;
+    if(!zone_open(z))return z==Z_ISLAND?"Earn your first paycheck":"Get promoted twice";
+    if(!row&&home_bx<0)return "No home yet: pick one on the Map";
+    if(z==zone&&(z!=Z_CITY||(lot_bx==home_bx&&lot_by==home_by)))return "You are here";
+    int fare=world_trip_fare(z==Z_ISLAND,z==Z_TOWN);
+    if(fare&&hs_travel_blocked())return "Travel restricted while heat is high";
+    if(funds<fare){
+        /* Per-destination storage keeps say()'s selected reason intact while
+         * drawing other unaffordable destinations. */
+        static char ticket[4][40];
+        snprintf(ticket[row],sizeof ticket[row],"$%d ticket: not enough money",fare);
+        return ticket[row];
+    }
+    return 0;
 }
-static void travel_touch(int tx, int ty) {
-    if (hit(204, 22, 40, 14, tx, ty)) { travel_ui = 0; return; }
-    for (int r = 0; r < 5; r++) if (hit(12, 42 + r * 27, 232, 25, tx, ty)) { int z = r == 0 ? Z_CITY : r;
-        if (r == 4) { travel_ui = 0; set_mode(M_MAP); return; }
-        if (!zone_open(z)) { say(z == Z_ISLAND ? "Earn your first paycheck" : "Get promoted twice"); return; }
-        if(z==zone&&z!=Z_CITY){say("You are here");return;}
-        int fare=world_trip_fare(z==Z_ISLAND,z==Z_TOWN);
-        if(fare&&hs_travel_blocked()){say("Travel restricted while heat is high");return;}
-        if(funds<fare){say("Not enough money for the ticket");return;}
-        funds-=fare;travel_ui=0;travel_go(z);return;}
+static void travel_choose(int row) {
+    if(row<0||row>=5)return;
+    travel_sel=row;const char *reason=travel_reason(row);
+    if(reason){say(reason);return;}
+    if(row==4){travel_ui=0;set_mode(M_MAP);return;}
+    int z=row==0?Z_CITY:row;
+    funds-=world_trip_fare(z==Z_ISLAND,z==Z_TOWN);travel_ui=0;travel_go(z);
+}
+static void travel_draw(void) {
+    static const char *const blurb[4]={"Your house in San Boreas","House, factory and rail park","Survive, build and find secrets","Diner, trailer and the lab"};
+    char detail[64];service_clamp(SERVICE_TRAVEL);backdrop();
+    text_box(8,0,240,16,FS_HEAD,TXT,AL_L,"Where to?");
+    snprintf(detail,sizeof detail,"Household funds: $%d",funds);text_box(8,17,240,17,FS_BODY,TXT,AL_L,detail);
+    for(int r=0;r<5;r++){
+        const char *reason=travel_reason(r),*line=reason;
+        if(!line){if(r==4){snprintf(detail,sizeof detail,"%d towns: choose a place on the Map",bm_nset());line=detail;}
+            else if(r>=2){snprintf(detail,sizeof detail,"$%d ticket: %s",world_trip_fare(r==Z_ISLAND,r==Z_TOWN),blurb[r]);line=detail;}
+            else line=blurb[r];}
+        service_row(r,r==0?"Home":r==4?"San Boreas map":ZNAME[r],line,r==travel_sel,!reason);
+    }
+    service_footer(SERVICE_TRAVEL,"Choose a destination for your household.");
+}
+static void travel_touch(int tx,int ty) { service_touch(SERVICE_TRAVEL,tx,ty); }
+static const char *craft_reason(int row) {
+    if(row<0||row>=6)return "Choose a recipe";
+    if(row==3&&isl_spear)return "You already have a spear";
+    if(row==5&&has_ch(0x8B)>=0)return "A raft is already on the shore";
+    if(!isl_can(row))return "Not enough materials for this recipe";
+    return 0;
+}
+static void craft_choose(int row) {
+    if(row<0||row>=6)return;
+    craft_sel=row;const char *reason=craft_reason(row);
+    if(reason){say(reason);return;}
+    isl_make(row);
+}
+static void farm_choose(int row) {
+    if(row<0||row>=fl_rows())return;
+    fl_sel=row;fl_act(row);
+}
+static void service_keys(int which,int held,int down) {
+    service_clamp(which);int *sel=service_cursor(which),old=*sel,r=ui_rep(held,down,vbl_n);
+    if(which==SERVICE_FARM&&(down&(KEY_L|KEY_R))){farm_tab=(farm_tab+((down&KEY_R)?1:2))%3;*sel=0;msg_t=0;return;}
+    int n=service_count(which);
+    if(r&KEY_UP)*sel=(*sel+n-1)%n;
+    if(r&KEY_DOWN)*sel=(*sel+1)%n;
+    if(r&KEY_LEFT)service_page(which,-1);
+    if(r&KEY_RIGHT)service_page(which,1);
+    if(*sel!=old){msg_t=0;ui_snd(UI_MOVE);}
+    if(down&KEY_A){if(which==SERVICE_TRAVEL)travel_choose(*sel);else if(which==SERVICE_CRAFT)craft_choose(*sel);else farm_choose(*sel);}
+}
+static void service_touch(int which,int tx,int ty) {
+    service_clamp(which);
+    if(hit(184,168,64,24,tx,ty)){travel_ui=craft_ui=farm_ui=0;return;}
+    if(which==SERVICE_FARM)for(int k=0;k<3;k++)if(hit(8+k*80,14,80,24,tx,ty)){farm_tab=k;fl_sel=0;msg_t=0;return;}
+    int n=service_count(which),base=(*service_cursor(which)/5)*5;
+    if(n>5){if(hit(8,168,48,24,tx,ty)){service_page(which,-1);return;}if(hit(60,168,48,24,tx,ty)){service_page(which,1);return;}}
+    int row=ds_row_hit(tx,ty,38,MIN(5,n-base));if(row<0)return;
+    row+=base;
+    if(which==SERVICE_TRAVEL)travel_choose(row);else if(which==SERVICE_CRAFT)craft_choose(row);else farm_choose(row);
 }
 static void craft_draw(void) {
-    char t[56]; panel(6, 20, 244, 164, "Craft"); chip(204, 22, 40, 14, "X", 0);
-    sprintf(t, "Wood %d Stone %d Leaves %d Food %d", isl_wood, isl_stone, isl_leaves, isl_food); text_box(9, 36, 190, 14, FS_BODY, C15(31, 31, 20), AL_L, t);
-    for (int k = 0; k < 6; k++) { const Craft *c = &CRAFTS[k]; int y = 52 + k * 21, can = isl_can(k);
-        rect(12, y, 232, 19, can ? C15(5, 12, 26) : C15(10, 12, 18)); text_box(15, y, 80, 19, FS_HEAD, can ? TXT : C15(20, 22, 26), AL_L, c->nm);
-        if (c->stone) sprintf(t, "%dW %dS %dL", c->wood, c->stone, c->leaves); else if (c->leaves) sprintf(t, "%dW %dL", c->wood, c->leaves); else sprintf(t, "%d wood", c->wood);
-        text_box(95, y, 100, 10, FS_SMALL, C15(22, 26, 31), AL_L, t); text_box(95, y + 9, 100, 10, FS_SMALL, C15(18, 22, 28), AL_L, c->blurb); chip(198, y + 2, 42, 15, (k == 3 && isl_spear) ? "Have" : (k == 5 && has_ch(0x8B) >= 0) ? "Made" : "Make", can); }
+    char detail[64];service_clamp(SERVICE_CRAFT);backdrop();
+    text_box(8,0,240,16,FS_HEAD,TXT,AL_L,"Craft at the campfire");
+    snprintf(detail,sizeof detail,"Wood %d  Stone %d  Leaves %d",isl_wood,isl_stone,isl_leaves);text_fit(8,20,FS_BODY,240,TXT,detail);
+    int base=(craft_sel/5)*5;
+    for(int r=base;r<6&&r<base+5;r++){
+        const Craft *c=&CRAFTS[r];const char *reason=craft_reason(r);
+        snprintf(detail,sizeof detail,"%d wood  %d stone  %d leaves",c->wood,c->stone,c->leaves);
+        service_row(r-base,c->nm,(r==3&&isl_spear)||(r==5&&has_ch(0x8B)>=0)?reason:detail,r==craft_sel,!reason);
+    }
+    service_footer(SERVICE_CRAFT,CRAFTS[craft_sel].blurb);
 }
-static void craft_touch(int tx, int ty) {
-    if (hit(204, 22, 40, 14, tx, ty)) { craft_ui = 0; return; }
-    for (int k = 0; k < 6; k++) if (hit(198, 54 + k * 21, 42, 15, tx, ty)) { isl_make(k); return; }
-}
+static void craft_touch(int tx,int ty) { service_touch(SERVICE_CRAFT,tx,ty); }
 static void panel(int x, int y, int w, int h, const char *title) {
     rect(x + 1, y, w - 2, 2, PANB); rect(x + 1, y + h - 2, w - 2, 2, PANB); rect(x, y + 1, 2, h - 2, PANB); rect(x + w - 2, y + 1, 2, h - 2, PANB); rect(x + 2, y + 2, w - 4, h - 4, PAN);   // (D70) no pixel is drawn twice: it was 3 times the memory writes
     if (title) { rect(x + 2, y + 2, w - 4, 16, PANH); text_box(x + 5, y + 2, w - 40, 16, FS_HEAD, TXT, AL_L, title); }   // (D65) centred up and down in the header
@@ -3604,55 +3802,62 @@ static void contacts_clamp(void) {
     if (contact_sel < 0) contact_sel = 0;
     if (contact_sel >= n) contact_sel = n > 0 ? n - 1 : 0;
 }
+static int contacts_status(int slot) {
+    if(slot<0||slot>=DS_CONTACT_CAP)return DS_CALL_UNKNOWN;
+    if(ctl<0||ctl>=nsim||stage_of(sims[ctl].age)<2)return 6;
+    const CRel *c=&crt[slot];int result=ds_contact_can_call(c,(minutes/60)%24);
+    if(result==DS_CALL_OK)for(int k=0;k<NCIT;k++)if(cits[k].on&&cits[k].id==c->id){
+        int a=cit_activity(&cits[k]);
+        if(a==DS_CIT_SLEEP||a==DS_CIT_WORK||a==DS_CIT_SCHOOL)result=DS_CALL_BUSY;
+        break;
+    }
+    return result;
+}
+static const char *contacts_reason(int status) {
+    static const char *const reason[]={"Ready to call","Meet someone in town first","Make friends in person first","Already called today","Busy: try later or another friend","Call between 8am and 9pm","Too young to call"};
+    return reason[status>=0&&status<7?status:DS_CALL_UNKNOWN];
+}
 static void contacts_call(void) {
-    int slot = ds_contact_slot(crt, contact_sel);
-    if (slot < 0) { say("Meet someone in town first"); return; }
-    if (stage_of(sims[ctl].age) < 2) { say("Too young to call"); return; }
-    CRel *c = &crt[slot]; int hour = (minutes / 60) % 24, result = ds_contact_can_call(c, hour);
-    if (result == DS_CALL_OK) {
-        for (int k = 0; k < NCIT; k++) if (cits[k].on && cits[k].id == c->id) {
-            int a = cit_activity(&cits[k]);
-            if (a == DS_CIT_SLEEP || a == DS_CIT_WORK || a == DS_CIT_SCHOOL) result = DS_CALL_BUSY;
-            break;
-        }
-    }
-    if (result != DS_CALL_OK) {
-        static const char *const why[] = { "", "No longer a contact", "Make friends in person first", "Already called today", "Busy. Try another day or friend", "Call between 8am and 9pm" };
-        popup = 0; say(why[result]); return;
-    }
-    ds_contact_call(c, hour);
-    sims[ctl].need[3] = cl100(sims[ctl].need[3] + 18);
-    life_ev(ctl, WN_CALL, 0); life_ev(ctl, WN_CHAT, 0); trg_ev(EV_CHATS, 1); life_ver++;
-    static char line[48];
-    snprintf(line, sizeof line, "Called %s %s", FNAMES[c->id % 12], LNAMES[(c->id / 12) % 8]);
-    popup = 0; say(line); sfx(3);
+    contacts_clamp();int slot=ds_contact_slot(crt,contact_sel),result=contacts_status(slot);
+    if(result!=DS_CALL_OK){say(contacts_reason(result));return;}
+    CRel *c=&crt[slot];ds_contact_call(c,(minutes/60)%24);
+    sims[ctl].need[3]=cl100(sims[ctl].need[3]+18);
+    life_ev(ctl,WN_CALL,0);life_ev(ctl,WN_CHAT,0);trg_ev(EV_CHATS,1);life_ver++;
+    static char line[48];snprintf(line,sizeof line,"Called %s %s",FNAMES[c->id%12],LNAMES[(c->id/12)%8]);
+    popup=0;say(line);sfx(3);
+}
+static void contacts_keys(int held,int down) {
+    int old=contact_sel,r=ui_rep(held,down,vbl_n);
+    if(r&KEY_UP)contact_sel--;if(r&KEY_DOWN)contact_sel++;
+    if(r&KEY_LEFT)contact_sel-=5;if(r&KEY_RIGHT)contact_sel+=5;
+    contacts_clamp();if(contact_sel!=old)msg_t=0;
+    if(down&KEY_A)contacts_call();
 }
 static void contacts_draw(void) {
-    char t[48]; contacts_clamp(); int n = contact_count(0), base = (contact_sel / 5) * 5, hour = (minutes / 60) % 24;
-    panel(6, 20, 244, 164, "Contacts"); chip(204, 22, 40, 14, "X", 0);
-    if (!n) { text_box(12, 56, 232, 18, FS_BODY, TXT, AL_C, "No contacts yet."); text_box(12, 80, 232, 28, FS_BODY, TXT, AL_C, "Meet people and chat in town."); return; }
-    for (int k = 0; k < 5; k++) {
-        int slot = ds_contact_slot(crt, base + k); if (slot < 0) break;
-        const CRel *c = &crt[slot]; int y = 40 + k * 20;
-        rect(12, y, 232, 18, PANB); rect(13, y+1, 230, 16, base+k==contact_sel ? C15(8, 20, 8) : PANH);
-        snprintf(t, sizeof t, "%s %s", FNAMES[c->id % 12], LNAMES[(c->id / 12) % 8]);
-        text_box(17, y, 126, 18, FS_BODY, TXT, AL_L, t);
-        text_box(142, y, 96, 18, FS_SMALL, TXT, AL_R, relname(c->rel));
+    char name[48],line[48];contacts_clamp();int n=contact_count(0),base=(contact_sel/5)*5;
+    backdrop();text_box(8,0,240,16,FS_HEAD,TXT,AL_L,"Contacts");
+    text_fit(8,20,FS_BODY,240,TXT,"Up/Down: select  A: call  B: back");
+    if(!n){text_box(8,56,240,18,FS_BODY,TXT,AL_C,"No contacts yet.");text_box(8,80,240,18,FS_BODY,TXT,AL_C,"Meet people and chat in town.");}
+    for(int k=0;k<5;k++){
+        int slot=ds_contact_slot(crt,base+k);if(slot<0)break;const CRel *c=&crt[slot];
+        snprintf(name,sizeof name,"%s %s",FNAMES[c->id%12],LNAMES[(c->id/12)%8]);
+        int status=contacts_status(slot);snprintf(line,sizeof line,"%s - %s",relname(c->rel),status==DS_CALL_OK?"Ready":status==DS_CALL_ALREADY?"Called today":status==DS_CALL_BUSY?"Busy":"Unavailable");
+        service_row(k,name,line,base+k==contact_sel,status==DS_CALL_OK);
     }
-    chip(12, 144, 40, 22, "<", 0); chip(56, 144, 40, 22, ">", 0);
-    int slot = ds_contact_slot(crt, contact_sel), ok = slot >= 0 && ds_contact_can_call(&crt[slot], hour) == DS_CALL_OK;
-    chip(100, 144, 78, 22, "Call", ok); snprintf(t, sizeof t, "%d/%d", base/5+1, (n+4)/5);
-    text_box(180, 144, 62, 22, FS_SMALL, TXT, AL_C, t);
-    text_box(12, 167, 232, 12, FS_SMALL, TXT, AL_C, "Pad:Select | A:Call | B:Close");
+    int status=contacts_status(ds_contact_slot(crt,contact_sel));
+    text_fit(8,158,FS_SMALL,240,msg_t>0?C15(31,23,12):C15(25,28,31),msg_t>0&&msg?msg:contacts_reason(status));
+    chip(8,168,48,24,"Prev",0);chip(60,168,48,24,"Next",0);chip(112,168,64,24,"Call",status==DS_CALL_OK);chip(184,168,64,24,"Back",0);
+    snprintf(line,sizeof line,"%d / %d",n?base/5+1:0,(n+4)/5);text_box(184,0,64,16,FS_SMALL,TXT,AL_R,line);
 }
-static void contacts_touch(int tx, int ty) {
-    if (hit(204,22,40,14,tx,ty)) { popup=0; return; }
-    int base = (contact_sel/5)*5;
-    for (int k=0;k<5;k++) if (hit(12,40+k*20,232,18,tx,ty) && ds_contact_slot(crt,base+k)>=0) { contact_sel=base+k; return; }
-    if (hit(12,144,40,22,tx,ty)) contact_sel=base-5;
-    else if (hit(56,144,40,22,tx,ty)) { if (base+5<contact_count(0)) contact_sel=base+5; }
-    else if (hit(100,144,78,22,tx,ty)) contacts_call();
-    contacts_clamp();
+static void contacts_touch(int tx,int ty) {
+    if(hit(184,168,64,24,tx,ty)){popup=0;return;}
+    contacts_clamp();int n=contact_count(0),base=(contact_sel/5)*5,old=contact_sel;
+    int row=ds_row_hit(tx,ty,38,MIN(5,n-base));
+    if(row>=0)contact_sel=base+row;
+    else if(hit(8,168,48,24,tx,ty))contact_sel=MAX(0,base-5);
+    else if(hit(60,168,48,24,tx,ty)){if(base+5<n)contact_sel=base+5;}
+    else if(hit(112,168,64,24,tx,ty)){contacts_call();return;}
+    contacts_clamp();if(contact_sel!=old)msg_t=0;
 }
 static int outing_group_ds(int i){
     if(i<0||i>=nsim||zone!=Z_CITY||!nb_ok||lot_bx<0)return -1;
@@ -3761,7 +3966,7 @@ static const char *const HELP_TITLE[3]={"Everyday life","People and activities",
 static const char *const HELP_TEXT[3][4]={
  {"Tap the world to walk. Tap furniture or a person to see what you can do.",
   "Actions: pad selects, A chooses, B goes back. Touch a named action to do it.",
-  "Start opens Menu. Home has furniture, building and the neighborhood map.",
+  "Start opens Menu. Furnish: L/R categories, Left/Right pages. A chooses; A again places.",
   "Cam lets you drag the view. L/R turn; X/Y zoom. Done returns to walking."},
  {"People > Household lets you choose a Bore. Babies can be inspected, but not controlled.",
   "People has Needs, Life goals, Traits and Lifetime wish. Read them on the upper screen.",
@@ -3851,6 +4056,8 @@ static void draw_hud_i(void) {
     if(popup==7){household_draw();return;}
     if(popup==8){help_draw();return;}
     if(popup>=1&&popup<=3){interaction_draw();return;}
+    if(popup==6){contacts_draw();return;}
+    if(travel_ui){travel_draw();return;}if(craft_ui){craft_draw();return;}if(farm_ui){farm_draw();return;}
     rect(2, 2, 26, 26, PANB); rect(3, 3, 24, 24, C15(14, 22, 28)); rect(8, 12, 14, 10, C15(26, 14, 10)); rect(6, 8, 18, 5, C15(24, 6, 6)); rect(13, 16, 4, 6, C15(8, 8, 10));   // MAP: a little house
     for (int i = 0; i < nsim; i++) { int x = 132 + i * 21; rect(x, 2, 20, 27, i == ctl ? C15(31, 31, 12) : PANB); rect(x + 1, 3, 18, 25, C15(14, 22, 28)); face(x + 2, 4, 16, &sims[i]); rect(x + 1, 24, 18, 4, C15(2, 6, 14)); rect(x + 1, 24, 18 * mood(&sims[i]) / 100, 4, need_col(mood(&sims[i]))); }   // the household
     rect(0, 158, 34, 34, PANB); face(2, 160, 30, &sims[ctl]);
@@ -3866,12 +4073,9 @@ static void draw_hud_i(void) {
     } else if (popup == 4) {
         rect(56, 96, 144, 72, PANB); rect(57, 97, 142, 70, PAN); text_box(60, 99, 136, 16, FS_HEAD, TXT, AL_L, "Rex"); { char t2[24]; sprintf(t2, "Hunger %d", dog.hun); text_box(60, 99, 136, 16, FS_BODY, TXT, AL_R, t2); }
         chip(64, 118, 60, 20, "Pet", 0); chip(132, 118, 60, 20, "Play", 0); chip(64, 142, 60, 20, "Feed $5", 0); chip(132, 142, 60, 20, "Cancel", 0);
-    } else if (popup == 6) { contacts_draw();
-
     }
     if(jobui)job_draw();
     if(juke)juke_draw();
-    if(travel_ui)travel_draw();else if(craft_ui)craft_draw();else if(farm_ui)farm_draw();
     if(msg_t>0&&!jobui&&!juke&&!travel_ui&&!craft_ui&&!farm_ui)toast(128,40,msg);
 }
 static void ob_zero(u16 *p, u32 n) { DC_InvalidateRange(p, n); dmaFillWords(0, p, n); }   // (D70) clear by DMA: about three times quicker than the CPU, which is slow on main memory
@@ -4450,13 +4654,22 @@ static int arrive(int i) {   // at the thing: start doing it (0: nothing to do a
             else outing_start_ds(id);
             return 0;
         }
-        if(cd==WORLD_TRIP&&world_trip_anchor(lot,(unsigned char)c)){travel_ui=1;return 0;}
-        if(cd==WORLD_HEIST&&world_heist_anchor(lot,terrain,(unsigned char)c)==SITE_ROAD&&stage_of(m->age)>=3){hs_open_site(SITE_ROAD);return 0;}
+        if(cd==WORLD_TRIP&&world_trip_anchor(lot,(unsigned char)c)){service_open(SERVICE_TRAVEL);return 0;}
+        if(cd==WORLD_HEIST){int site=world_heist_anchor(lot,terrain,(unsigned char)c);if(site!=SITE_NONE&&stage_of(m->age)>=3){hs_open_site(site);return 0;}}
         say("This service is not available here");return 0;
     }
     if (m->act == 80) { if (isl_food > 0) { isl_food--; m->act = 0; m->act_amt = 70; m->face = 150; life_ver++; } else { if (i == ctl) say("Tummy rumbles... try berries or fish"); m->act = -1; return 0; } }   // (the castaway's meal: from what was gathered)
     m->act_left = m->face; trg_arrive(i);
-    if (m->act >= 100) { if (m->tgt >= 0) { Sim *o = &sims[m->tgt]; o->act_left = m->face; o->act = 3 + 100; o->act_amt = 0; o->act_obj = -1; } m->act = 3; apply_soc(i, m->tgt, m->soc); }
+    if (m->act >= 100) {
+        if (m->tgt >= 0) {
+            Sim *o = &sims[m->tgt];
+            o->act_left = o->face = m->face; o->act = 3 + 100;
+            o->act_amt = 0; o->act_obj = -1; o->tgt = i; o->soc = m->soc;
+            o->tx = o->wx = o->x; o->ty = o->wy = o->y;
+            trg_arrive(m->tgt);   // canceled sleep/read work cannot complete as a chat
+        }
+        m->act = 3; apply_soc(i, m->tgt, m->soc);
+    }
     return 1;
 }
 // ---- (D44) Real time: the DS's own clock (the ARM7 reads the clock chip into the transfer region every second: tools/dsbuild/arm7/main7.c).
@@ -4473,6 +4686,51 @@ static void rt_sync(void) {
     if (gap > 10080 - 1440) { minutes -= 10080 - gap; return; }   // (the clock went back: straight there)
     if (gap > 1440) { minutes += gap - 1440; gap = 1440; }
     while (gap-- > 0) { minutes++; gt_minute(); if (minutes % 1440 == 0) day_roll(); }
+}
+/* Idle housemates use the same age masks, approach planner and timed actions
+ * as an explicit furniture order. Side-effectful/paid object overrides never
+ * enter this ordinary-care path. No new per-member or saved state is needed. */
+static int care_rank(int i, int o) {
+    const Obj *ob = &objs[o]; int id = OBJ_ID(ob);
+    if (id >= NITEM || id == ID_STAIRS || OBJ_LV(ob) != slv[i]) return -1;
+    const Item *a = &ITEMS[id]; int n = a->need, c = ID2CH[id];
+    static const u8 priority[6] = { 0, 4, 1, 5, 2, 3 };
+    if (n > 5 || n == 3 || !a->amt || !a->dur || sims[i].need[n] >= 45 ||
+        !(a->mask & (1 << stage_of(sims[i].age)))) return -1;
+    if (c == 'a' || c == '@' || c == '+' || c == 'B' ||
+        (c >= 0xDB && c <= 0xDE) || (c >= 0x84 && c <= 0x8D) ||
+        (c >= 0xBE && c <= 0xC5 && c != 0xC1 && c != 0xC2) ||
+        (zone == Z_ISLAND && (c == 'g' || c == '3' || c == '6' || c == '*' || c == 's')) ||
+        ((c == '!' || c == 'y') && in_arcade())) return -1;
+    for (int j = 0; j < nsim; j++) if (j != i && slv[j] == slv[i] &&
+        sims[j].act_obj == o && (sims[j].act >= 0 || sims[j].act_left > 0)) return -1;
+    return cl100(sims[i].need[n]) * 5 + priority[n];
+}
+static int care_start(int i, int frames) {
+    Sim *m = &sims[i];
+    if (i == ctl || !stage_of(m->age) || m->act >= 0 || m->act_left > 0 ||
+        m->x != m->tx || m->y != m->ty || m->wx != m->x || m->wy != m->y) return 0;
+    int best = -1, rank = 501, distance = 0x7fffffff, count = 0;
+    int x = fdiv(m->x + 8, 16), y = fdiv(m->y + 8, 16);
+    for (int o = 0; o < nobj; o++) {
+        int r = care_rank(i, o); if (r < 0) continue;
+        int d = abs(x - objs[o].x) + abs(y - objs[o].y); count++;
+        if (r < rank || (r == rank && d < distance)) { best = o; rank = r; distance = d; }
+    }
+    if (best < 0) return 0;
+    start_act(m, best, -1);
+    if (m->act >= 0) return 1;
+    if (--count == 0) return 0;
+    /* The saved active tick rotates the other low-need candidates, including
+     * farther furniture and another need when the first one is sealed. The
+     * extra full-turn offset breaks simple aliases with skipped idle turns. */
+    unsigned turn = ((unsigned)frames + (unsigned)i * 37u) >> 7;
+    unsigned pick = (turn + turn / (unsigned)count) % (unsigned)count;
+    for (int o = 0; o < nobj; o++) if (o != best && care_rank(i, o) >= 0) {
+        if (pick) { pick--; continue; }
+        start_act(m, o, -1); return m->act >= 0;
+    }
+    return 0;
 }
 static void sims_step(int frames) {
     int keep_lv = LV;
@@ -4509,7 +4767,11 @@ static void sims_step(int frames) {
             if (m->x == m->tx && m->y == m->ty && (m->act == 50 || m->act == 51)) { stairs_go(i, m->act_obj, m->act == 51); continue; }
             if (m->x == m->tx && m->y == m->ty && m->act >= 0) { if (!arrive(i)) continue; }
         } else if (m->act >= 0 && m->act != 50 && m->act != 51) { if (!arrive(i)) continue;   // (already there)
-        } else if (i != ctl && stage_of(m->age) > 0 && ((frames + i * 37) & 127) == 0) { m->tx = (1 + (frames * 7 + i * 5) % 11) * 16; m->ty = (1 + (frames * 3 + i * 9) % 12) * 16; m->act = -1; }
+        } else if (i != ctl && stage_of(m->age) > 0 && m->wx == m->x && m->wy == m->y &&
+                   ((frames + i * 37) & 127) == 0 && !care_start(i, frames)) {
+            m->tx = (1 + (frames * 7 + i * 5) % 11) * 16;
+            m->ty = (1 + (frames * 3 + i * 9) % 12) * 16; m->act = -1;
+        }
         { int np = ds_need_interval(o_need, o_rt);   // Active ticks: Off, 40s, 20s, 10s per neutral point at 1x; social is half-rate.
           if (np && ((frames + i * 9) % np) == 0) for (int n = 0; n < 6; n++) if (m->need[n] > 4 && n != 3) { m->need[n] -= trf_fall(&dtr[i], n, night_now()); if (m->need[n] < 4) m->need[n] = 4; }   // (D73: the traits change how fast a need falls)
           if (np && ((frames + i * 9) % (np * 2)) == 0 && m->need[3] > 4) { m->need[3] -= trf_fall(&dtr[i], 3, 0); if (m->need[3] < 4) m->need[3] = 4; } }
@@ -5525,8 +5787,9 @@ static int menu_save_title(void) {
 }
 static int editor_controls(int down) {
     if (down & (KEY_B | KEY_START)) {
-        int cancel = (down & KEY_B) && (pick >= 0 || drag);
-        drag = drag_card = 0; move_obj = pick = -1; cam_drag = 0; ui_ver++;
+        int cancel = !(down & KEY_START) && (down & KEY_B) && (pick >= 0 || drag || buy_categories);
+        drag = 0; move_obj = pick = -1; cam_drag = 0; ui_ver++;
+        buy_categories = 0;
         if (!cancel) set_mode(M_LIVE);
         return 0;
     }
@@ -5588,9 +5851,9 @@ static void set_mode(int m) {
 }
 static void menu_do(int k) {
     menu_open = 0; action_sel = 0;
-    if (k == DM_CONTACTS) { popup = 6; contact_sel = 0; return; }
+    if (k == DM_CONTACTS) { popup = 6; contact_sel = 0; msg_t = 0; return; }
     if (k == DM_GAMES || k == 10) { gm_open(); return; }
-    if (k == DM_FURNISH) { set_mode(M_BUY); pick = -1; }
+    if (k == DM_FURNISH) { set_mode(M_BUY); pick = -1; buy_categories = 0; catalog_clamp(); }
     else if (k == DM_BUILD) set_mode(M_BUILD);
     else if (k == DM_MAP) { if (lot_bx >= 0 && lot_bx < 2000) { sel_x=lot_bx; sel_y=lot_by; } set_mode(M_MAP); }
     else if (k == DM_SAVE) { if (!sav_ok()) say("No save chip found"); else say(sav_write() ? "Game saved" : "Save failed. Your life is still open."); }
@@ -5632,7 +5895,7 @@ static void popup_pick(int k) {   // (D82) a button of the thing's popup (touch,
                         m->act_obj = popup_i; m->act_left = 0;
                     }
                 }
-                else if (cd == 81) craft_ui = 1; else if (cd == 82) raft_sail(); else if (cd == 83) travel_ui = 1;
+                else if (cd == 81) service_open(SERVICE_CRAFT); else if (cd == 82) raft_sail(); else if (cd == 83) service_open(SERVICE_TRAVEL);
                 else if (cd == 86) { int g_ = arcade_game_at(ob->x, ob->y), pr_ = ag_price(g_); if (funds < pr_) say("Your wallet says no!"); else { funds -= pr_; ag_open(g_); } }   // (D46)
                 else if (cd == 87) ag_open(99);
                 else if (cd >= 90 && cd <= 96) gt_furn(cd);   // (D53) the Boreagotchi things
@@ -5753,7 +6016,8 @@ static int live_controls(int held, int down, int steps, int tx, int ty, int *for
     if (modal_at_entry) {
         if (jobui) { job_keys(held,down); down&=~KEY_A; }
         if (juke) { if (down & KEY_SELECT) juke_archive_toggle(); if (down & KEY_DOWN) juke_pg++; if (down & KEY_UP && juke_pg > 0) juke_pg--; if (down & KEY_RIGHT) juke_skip(); }
-        if (popup == 6) { if (down & KEY_UP) contact_sel--; if (down & KEY_DOWN) contact_sel++; if (down & KEY_LEFT) contact_sel -= 5; if (down & KEY_RIGHT) contact_sel += 5; contacts_clamp(); if (down & KEY_A) contacts_call(); }
+        if(travel_ui||craft_ui||farm_ui){service_keys(travel_ui?SERVICE_TRAVEL:craft_ui?SERVICE_CRAFT:SERVICE_FARM,held,down);return down&~KEY_A;}
+        if (popup == 6) { contacts_keys(held,down);down&=~KEY_A; }
         else if (popup==7) {
             int r=ui_rep(held,down,vbl_n);
             if(nsim){if(r&KEY_UP)household_sel=(household_sel+nsim-1)%nsim;if(r&KEY_DOWN)household_sel=(household_sel+1)%nsim;}
@@ -6441,20 +6705,25 @@ int main(void) {
             { int hd = dist * cosLerp(pitch) >> 12, r = (hd + (o_dd == 0 ? 2600 : o_dd == 1 ? 3800 : 6500)) >> 2; lod_ex = camx - (hd * sinLerp(yaw) >> 12); lod_ez = camz + (hd * cosLerp(yaw) >> 12); lod_r2 = on_board ? 0x3FFFFFFF : r * r; }   // (D51: riding the skate plaza, the lot is all drawn in full, so the lists are not recorded again as the camera follows the rider) (D38) the level of detail goes by the distance from the eye
             { static unsigned ts = 1, hs = 1; unsigned a = (unsigned)((on_board ? skate_sig() * 977 + 5 : 0) + (mg_ui ? mg_sig() * 983 + 3 : 0) + cur_sim * 7 + ctl * 3 + (minutes / 1440) * 13 + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_secrets * 23) * 31 * zone + o_pm * 977 + info_pg * 43 + life_ver * 53 + sims[cur_sim].age * 59 + (cur_sim != ctl ? minutes * 7 + funds : 0)); a = a * 31 + (unsigned)sims[cur_sim].rel;
               static unsigned tv; unsigned av = (unsigned)(minutes * 13 + funds + (o_pm ? polys_last / 64 + fps_now * 977 : 0) + mood(&sims[cur_sim]) * 5); for (int n = 0; n < 6; n++) av = av * 31 + (unsigned)sims[cur_sim].need[n];   // (D39: the values alone are redrawn on their own)
-              unsigned b = (unsigned)(cam_on * 3 + cam_pan * 5 + cam_free * 7 + cur_sim * 11 + popup * 17 + popup_i * 19 + action_sel * 281 + household_sel * 283 + help_page * 293 + menu_open * 23 + (menu_open ? menu_sel * 139 + menu_tab * 277 : 0) + (popup == 6 ? contact_sel * 149 + life_ver * 151 + minutes / 60 * 157 : 0) + ((popup == 2 || popup == 3) ? soc_page * 163 : 0) + (sims[ctl].act==OUT_DS_ACTION?179+sims[ctl].act_left/32*181:0) + speed * 29 + (msg_t > 0) * 31 + jobui * 37 + juke * 41 + travel_ui * 83 + craft_ui * 89 + farm_ui * 97 + (popup || farm_ui ? fm_sig() * 107 : 0) + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_shells * 19 + isl_secrets * 23 + isl_spear * 29) * 101 + nobj * 103 + juke_pg * 47 + juke_archive * 269 + area_context * 271 + on_board * 113 + (mg_ui ? mg_bsig() * 127 + 1 : 0) + o_song * 59 + mus_cur * 61 + nsim * 71 + dog.hun * 73 + (unsigned)(size_t)msg); for (int q = 0; q < nsim; q++) b = b * 31 + (unsigned)(mood(&sims[q]) / 4);
+              unsigned b = (unsigned)(cam_on * 3 + cam_pan * 5 + cam_free * 7 + cur_sim * 11 + popup * 17 + popup_i * 19 + action_sel * 281 + household_sel * 283 + help_page * 293 + menu_open * 23 + (menu_open ? menu_sel * 139 + menu_tab * 277 : 0) + (popup == 6 ? contact_sel * 149 + life_ver * 151 + minutes / 60 * 157 : 0) + ((popup == 2 || popup == 3) ? soc_page * 163 : 0) + (sims[ctl].act==OUT_DS_ACTION?179+sims[ctl].act_left/32*181:0) + speed * 29 + (msg_t > 0) * 31 + jobui * 37 + juke * 41 + travel_ui * 83 + craft_ui * 89 + farm_ui * 97 + (popup || farm_ui ? fm_sig() * 107 : 0) + (isl_wood + isl_stone * 7 + isl_leaves * 13 + isl_food * 17 + isl_shells * 19 + isl_secrets * 23 + isl_spear * 29) * 101 + nobj * 103 + juke_pg * 47 + juke_archive * 269 + area_context * 271 + on_board * 113 + (mg_ui ? mg_bsig() * 127 + 1 : 0) + o_song * 59 + mus_cur * 61 + nsim * 71 + dog.hun * 73 + (unsigned)(size_t)msg); b ^= service_sig()*313u; for (int q = 0; q < nsim; q++) b = b * 31 + (unsigned)(mood(&sims[q]) / 4);
               if (forced) { ts = ~a; hs = ~b; } if (mode == M_LIVE) { if (a != ts) { DBGT(1, draw_top_status(); off_show(scr_sub)); ts = a; tv = av; ui_heavy = 1; } else if (av != tv) { scr = scr_sub; status_vals(1); tv = av; } if (b != hs) { DBGT(0, draw_hud(); hud_show()); ui_heavy = 1; hs = b; } } }   // (D35: not after a menu chip has just left Live, or the Live icons stayed over Buy's 3D view)
         } else {   // BUY / BUILD: the live lot on the top screen, the catalogue or plan on the bottom (drag to place, paint, draw walls, move)
             int simulation_mode = mode;
+            int catalog_frame = mode == M_BUY && pick < 0;
             LV = ed_lv;
             if (down & (KEY_B | KEY_START)) { down = editor_controls(down); held = 0; }
             if (mode == M_BUY || mode == M_BUILD) {
-            int touch_mode = mode;
+            int touch_mode = mode, touch_pick = pick;
             if (down & KEY_TOUCH) ui_down(tp.px, tp.py); else if (held & KEY_TOUCH) ui_hold(tp.px, tp.py);
-            if (mode != touch_mode) { down &= KEY_TOUCH; held = 0; }
+            if (mode != touch_mode || pick != touch_pick) { down &= KEY_TOUCH; held = 0; }
             }
             if (mode == M_BUY || mode == M_BUILD) {
             if (keysUp() & KEY_TOUCH) ui_up();
             down = editor_controls(down);
+            if (catalog_frame) {
+                if (mode == M_BUY && pick < 0 && !drag && !(held & KEY_TOUCH) && !(keysUp() & KEY_TOUCH)) catalog_keys(down);
+                down = held = 0;   // selecting a row owns this frame, including its release
+            }
 #ifdef DSTEST
             if (mode == M_BUY && (down & KEY_SELECT)) { memset(flr, 0, sizeof flr); memset(hwl, 0, sizeof hwl); memset(vwl, 0, sizeof vwl); nobj = 0;   // (test builds only: every item of the tab on a bare plot, two cells apart)
                 for (int q = 0; q < tab_n[cat] && q < 49; q++) { int id = tab_id[cat][q]; objs[nobj].x = (u8)((q % 7) * 2); objs[nobj].y = (u8)((q / 7) * 2); objs[nobj].c = (u8)(id >> 2); objs[nobj].i = (u8)(id & 3); objs[nobj].rot = 0; nobj++; } occ_ok = 0; ui_ver++; }
@@ -6462,7 +6731,7 @@ int main(void) {
             if (mode == M_BUY && pick >= 0) {
                 if (down & KEY_LEFT) pcx = pcx > 0 ? pcx - 1 : 0; if (down & KEY_RIGHT) pcx = pcx < GN - 1 ? pcx + 1 : GN - 1;
                 if (down & KEY_UP) pcy = pcy > 0 ? pcy - 1 : 0; if (down & KEY_DOWN) pcy = pcy < GN - 1 ? pcy + 1 : GN - 1;
-                if (down & KEY_R) prot = (prot + 1) & 3;
+                if (down & KEY_R) { prot = (prot + 1) & 3; down &= ~KEY_R; }
                 if (down & KEY_A) place_here();
                 if (down & KEY_B) pick = -1;
             } else if (mode == M_BUILD) {
@@ -6470,6 +6739,7 @@ int main(void) {
                 if (down & KEY_UP) pcy = pcy > 0 ? pcy - 1 : 0; if (down & KEY_DOWN) pcy = pcy < GN - 1 ? pcy + 1 : GN - 1;
 
             }
+            if (mode == M_BUY && pick < 0) down = held = 0;
             if (held & KEY_X) { if (bb_dist > 4500) bb_dist -= 120; } if (held & KEY_Y) { if (bb_dist < 24000) bb_dist += 120; }
             if (down & KEY_L) bb_yaw -= 4096; if (down & KEY_R) bb_yaw += 4096;
             if (held & KEY_TOUCH) { int px = tp.px, py = tp.py; for (int k = 0; k < 7; k++) { int cx = 164 + (k < 4 ? k * 22 : (k - 4) * 29), cy = k < 4 ? 164 : 178; if (hit(cx, cy, k < 4 ? 20 : 27, 12, px, py)) {

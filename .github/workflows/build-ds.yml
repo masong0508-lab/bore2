@@ -17,6 +17,14 @@ jobs:
         run: python3 ports/dsi/test/ds_pacing_test.py
       - name: Verify DS navigation, household preservation and safe return paths
         run: python3 ports/dsi/test/ds_play_flow_test.py
+      - name: Verify DS furniture browsing, prices and placement input ownership
+        run: python3 ports/dsi/test/ds_catalog_test.py --sanitize
+      - name: Verify reachable household care and interruption-safe action effects
+        run: |
+          python3 ports/dsi/test/ds_household_care_test.py
+          python3 ports/dsi/test/ds_action_integrity_test.py
+      - name: Verify physical service pages, Contacts and vehicle-site access
+        run: python3 ports/dsi/test/ds_services_test.py
       - name: Keep active DS progress intact after cartridge save readback fails
         run: python3 ports/dsi/test/ds_save_failure_test.py
       - name: Verify exclusive modal input and restored live camera controls
@@ -170,6 +178,36 @@ jobs:
       - name: Emulate safe title-screen save deletion
         timeout-minutes: 6
         run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_delete_smoke.sh "$PWD/out"
+      - name: Verify furniture browsing, purchase and cold reload through visible DS controls
+        timeout-minutes: 8
+        run: DSRUN=/tmp/dsrun python3 ports/dsi/test/ds_catalog_smoke.py "$PWD/out"
+      - name: Preserve DS furniture browser and purchase evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_catalog_native
+          path: out/catalog-flow/
+          if-no-files-found: warn
+      - name: Verify physical service and Contacts controls in the DS release ROM
+        timeout-minutes: 12
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_services_smoke.sh "$PWD/out" --bank "$PWD/.bore2-generated/handheld/dsmusic.bin"
+      - name: Preserve DS service and Contacts evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_services_native
+          path: out/services/
+          if-no-files-found: warn
+      - name: Verify autonomous household care and cold reload in the DS release ROM
+        timeout-minutes: 10
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_household_smoke.sh "$PWD/out"
+      - name: Preserve DS household care and action evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_household_native
+          path: out/household/
+          if-no-files-found: warn
       - name: Emulate stairs and island interaction suite
         timeout-minutes: 8
         run: |

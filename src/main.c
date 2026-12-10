@@ -3727,6 +3727,7 @@ static void phone_draw(void) {
 
 // ---- the pie menu (Sims 1 & 2): the choices round a circle, the d-pad points at one ----
 static void pie_update(void) {
+    if (PRESSED(PAD_CIRCLE) || PRESSED(PAD_START) || PRESSED(PAD_TRIANGLE)) { state = ST_LIFE; return; }
     int dx = HELD(PAD_RIGHT) - HELD(PAD_LEFT), dy = HELD(PAD_DOWN) - HELD(PAD_UP);
     if (analog && (ABS(ls_x) > 60 || ABS(ls_y) > 60)) { dx = ls_x; dy = ls_y; }
     if ((dx || dy) && (PRESSED(PAD_LEFT) || PRESSED(PAD_RIGHT) || PRESSED(PAD_UP) || PRESSED(PAD_DOWN) || analog)) {   // the option nearest to where the d-pad points
@@ -3740,7 +3741,6 @@ static void pie_update(void) {
     }
     if (PRESSED(PAD_CROSS)) { state = ST_LIFE;
         if (pie_cit) { if (citizens_pie_do(pie_sel)) { pie_n = citizens_pie_more(pie_opt); pie_sel = 0; if (pie_n > 1) state = ST_PIE; } } else sim_pie_do(pie_sel); }
-    if (PRESSED(PAD_CIRCLE) || PRESSED(PAD_START) || PRESSED(PAD_TRIANGLE)) state = ST_LIFE;
 }
 static void pie_draw(void) {   // (the same panel as OPTIONS: a card with a slim header naming who or what it is, the choices round a hub, the hints bar under them)
     life_draw();
@@ -4458,6 +4458,17 @@ static void build_bar(int xmin, int zmax, int w, int h, int yy, int r, int g, in
 }
 static void build_update(void) {
     static int rep;
+    // Done owns the frame, including a held paint/place button. Circle first
+    // lets go of an item or room corner; Start always finishes Build Mode.
+    if (PRESSED(PAD_START)) {
+        carry_return(); room_on = 0; build_lvl = 0; rep = 0; state = ST_LIFE; return;
+    }
+    if (PRESSED(PAD_CIRCLE)) {
+        if (build_carry) { carry_return(); build_say_ok("PUT BACK"); audio_voice(VOICE_AGREE); }
+        else if (build_tool == BT_ROOM && room_on) room_on = 0;
+        else { room_on = 0; build_lvl = 0; state = ST_LIFE; }
+        rep = 0; return;
+    }
     if (frame - build_last_frame > 4) { room_undo.on = 0; build_last_cash = cash; build_delta = 0; build_delta_t = 0; }   // (just came in)
     build_last_frame = frame;
     if (cash != build_last_cash) { build_delta += cash - build_last_cash; build_last_cash = cash; build_delta_t = 80; }   // what the last buy or sale came to
@@ -4471,8 +4482,8 @@ static void build_update(void) {
         if (ABS(vx) >= ABS(vz)) build_x += vx > 0 ? 1 : -1; else build_y += vz > 0 ? -1 : 1;
         build_x = CLAMP(build_x, 1, MW - 2); build_y = CLAMP(build_y, 1, MH - 2);
     }
-    if (build_carry && (PRESSED(PAD_CIRCLE) || PRESSED(PAD_SQUARE))) { carry_return(); build_say_ok("PUT BACK"); audio_voice(VOICE_AGREE); return; }
-    if (build_carry && (PRESSED(PAD_START) || PRESSED(PAD_SELECT))) carry_return();
+    if (build_carry && PRESSED(PAD_SQUARE)) { carry_return(); build_say_ok("PUT BACK"); audio_voice(VOICE_AGREE); return; }
+    if (build_carry && PRESSED(PAD_SELECT)) carry_return();
     if (PRESSED(PAD_SELECT)) { build_tool = (build_tool + 1) % NTOOL; room_on = 0; room_undo.on = 0; }
     if (build_msg_t > 0) build_msg_t--;
     if (PRESSED(PAD_R2) && build_lvl < NUP) { build_lvl++; audio_voice(VOICE_AGREE); }     // the storey you build on
@@ -4499,7 +4510,7 @@ static void build_update(void) {
         if (PRESSED(PAD_R1)) { world_roof_col = (world_roof_col + 1) % NROOF_COL; world_touched(); }
         if (PRESSED(PAD_CROSS)) { world_roof_style = (world_roof_style + 1) % NROOF_STYLE; world_touched(); audio_voice(VOICE_FINISHED); }
         if (PRESSED(PAD_SQUARE)) { world_roof_pitch = (world_roof_pitch + 1) % NROOF_PITCH; world_touched(); audio_voice(VOICE_FINISHED); }
-        if (PRESSED(PAD_TRIANGLE) || PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) { build_lvl = 0; state = ST_LIFE; }
+        if (PRESSED(PAD_TRIANGLE)) { build_lvl = 0; state = ST_LIFE; }
         return;
     }
     int L = build_lvl;
@@ -4507,15 +4518,13 @@ static void build_update(void) {
     if (build_tool == BT_ROOM) {   // the ROOM tool: X a corner, X the other corner; O lets go of the first
         if (PRESSED(PAD_CROSS)) { if (!room_on) { if (build_ok(build_x, build_y)) { room_on = 1; room_ax = build_x; room_ay = build_y; audio_voice(VOICE_AGREE); } else { build_say(home_city || nprops ? "BUILD ON YOUR OWN LOT ONLY" : "BUY A HOME TO BUILD HERE"); audio_voice(VOICE_NAH); } }
                                   else room_build(); }
-        if (PRESSED(PAD_CIRCLE) && room_on) { room_on = 0; return; }
         if (PRESSED(PAD_SQUARE)) { room_open = (room_open + 1) % 3; build_say_ok(roomOpenNm[room_open]); audio_voice(VOICE_AGREE); }
         if (PRESSED(PAD_TRIANGLE)) room_undo_do();
-        if (PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) { build_lvl = 0; room_on = 0; state = ST_LIFE; }
         return;
     }
     if ((PRESSED(PAD_CROSS) || PRESSED(PAD_SQUARE)) && !build_ok(build_x, build_y)) {   // in SAN BOREAS: not someone else's
         build_say(home_city || nprops ? "BUILD ON YOUR OWN LOT ONLY" : "BUY A HOME TO BUILD HERE"); audio_voice(VOICE_NAH);
-        if (PRESSED(PAD_TRIANGLE) || PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) { build_lvl = 0; state = ST_LIFE; }
+        if (PRESSED(PAD_TRIANGLE)) { build_lvl = 0; state = ST_LIFE; }
         return;
     }
     if (HELD(PAD_CROSS) && !build_ok(build_x, build_y)) return;
@@ -4581,7 +4590,7 @@ static void build_update(void) {
         else if (*cell == '.' && L > 0) { *cell = ' '; cash += 5; }                       // take the floor itself away (upper storeys)
     }
     if (PRESSED(PAD_CROSS) || PRESSED(PAD_SQUARE) || HELD(PAD_CROSS) || (build_tool == BT_WALL && HELD(PAD_SQUARE))) world_touched();
-    if ((build_tool != BT_BUY && build_tool != BT_FLOOR && build_tool != BT_PAINT && PRESSED(PAD_TRIANGLE)) || PRESSED(PAD_CIRCLE) || PRESSED(PAD_START)) { build_lvl = 0; state = ST_LIFE; }
+    if (build_tool != BT_BUY && build_tool != BT_FLOOR && build_tool != BT_PAINT && PRESSED(PAD_TRIANGLE)) { build_lvl = 0; state = ST_LIFE; }
 }
 static void build_draw_room_floor(void) {
 #ifdef BORE_DC

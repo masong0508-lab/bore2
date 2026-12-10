@@ -39,6 +39,8 @@ jobs:
           python3 test/test_band_score_guard.py
       - name: Verify People directory navigation and real-font bounds on both consoles
         run: bash test/people_directory_test.sh
+      - name: Verify console cancellation owns conflicting action inputs
+        run: bash test/console_cancel_test.sh
       - name: Verify exact one-pass population location totals
         run: bash test/pop_counts_where_test.sh
       - name: Verify exclusive DS modal input and restored live camera controls
@@ -47,6 +49,14 @@ jobs:
         run: python3 ports/dsi/test/ds_pacing_test.py
       - name: Verify DS navigation, household preservation and safe return paths
         run: python3 ports/dsi/test/ds_play_flow_test.py
+      - name: Verify DS furniture browsing, prices and placement input ownership
+        run: python3 ports/dsi/test/ds_catalog_test.py --sanitize
+      - name: Verify reachable household care and interruption-safe action effects
+        run: |
+          python3 ports/dsi/test/ds_household_care_test.py
+          python3 ports/dsi/test/ds_action_integrity_test.py
+      - name: Verify physical service pages, Contacts and vehicle-site access
+        run: python3 ports/dsi/test/ds_services_test.py
       - name: Keep active DS progress intact after cartridge save readback fails
         run: python3 ports/dsi/test/ds_save_failure_test.py
       - uses: actions/checkout@v4
@@ -166,6 +176,36 @@ jobs:
         with:
           name: bore2_ds_full_bank_play_flow_native
           path: out/play-flow/
+          if-no-files-found: warn
+      - name: Verify full-bank furniture browsing, purchase and cold reload
+        timeout-minutes: 8
+        run: DSRUN=/tmp/dsrun python3 ports/dsi/test/ds_catalog_smoke.py "$PWD/out" --bank "$PWD/candidate-package/port-candidate/ds/dsmusic.bin"
+      - name: Preserve full-bank DS furniture browser and purchase evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_catalog_native
+          path: out/catalog-flow/
+          if-no-files-found: warn
+      - name: Verify full-bank physical services and Contacts
+        timeout-minutes: 12
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_services_smoke.sh "$PWD/out" --bank "$PWD/candidate-package/port-candidate/ds/dsmusic.bin"
+      - name: Preserve full-bank DS service and Contacts evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_services_native
+          path: out/services/
+          if-no-files-found: warn
+      - name: Verify full-bank household care and cold reload
+        timeout-minutes: 10
+        run: DSRUN=/tmp/dsrun bash ports/dsi/test/ds_household_smoke.sh "$PWD/out" "$PWD/candidate-package/port-candidate/ds"
+      - name: Preserve full-bank DS household care and action evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_ds_full_bank_household_native
+          path: out/household/
           if-no-files-found: warn
       - name: Emulate paid café outings with the selected 127-track bank
         timeout-minutes: 8
@@ -296,6 +336,33 @@ jobs:
           source /tmp/dc/environ.sh
           export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
           bash test/native_people_smoke.sh dreamcast "$PWD/out-full-dc-people"
+      - name: Verify conflicting Build inputs in Flycast with the 127-track bank
+        timeout-minutes: 15
+        run: |
+          source /tmp/dc/environ.sh
+          export BORE_TOUKEBOX_PS1="$PWD/candidate-package/port-candidate/ps1"
+          bash test/dc_build_ui_smoke.sh "$PWD/out-full-dc-build-ux"
+      - name: Preserve full-bank Dreamcast cancellation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bore2_dc_full_bank_build_mode_ux
+          path: |
+            out-full-dc-build-ux/build_*.ppm
+            out-full-dc-build-ux/build_*_ram.bin
+            out-full-dc-build-ux/build_ux_results.json
+            out-full-dc-build-ux/source-start.json
+            out-full-dc-build-ux/symbols.txt
+            out-full-dc-build-ux/*.log
+            out-full-dc-build-ux/*.route
+            out-full-dc-build-ux/rom/bore2_dc.elf
+            out-full-dc-build-ux/rom/bore2_dc.gdi
+            out-full-dc-build-ux/rom/*.bin
+            out-full-dc-build-ux/rom/track02.raw
+            out-full-dc-build-ux/rom/content/SONGS.BIN
+            out-full-dc-build-ux/rom/content/songs.inc
+            out-full-dc-build-ux/rom/content/selection.sha256
+          if-no-files-found: warn
       - name: Preserve source-pinned full-bank Dreamcast People evidence
         if: always()
         uses: actions/upload-artifact@v4

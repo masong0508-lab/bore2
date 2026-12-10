@@ -86,6 +86,9 @@ static int ds_relief_grade(int x,int y){(void)x;(void)y;return 0;}
 static int bore_land_walk_pace(int a,int b){(void)a;(void)b;return 4;}
 static int bore_land_walk_tick(int a,unsigned b){(void)a;(void)b;return 1;}
 static int arrive(int i){(void)i;return 1;}
+/* This pacing fixture has only the controlled resident. Household care is
+ * covered against actual furniture/navigation in ds_household_care_test.py. */
+static int care_start(int i,int frame){(void)i;(void)frame;abort();return 0;}
 static int stage_of(int a){(void)a;return 4;}
 static int cl100(int v){return v<0?0:v>100?100:v;}
 static void life_fear(int i,int f){(void)i;(void)f;}
