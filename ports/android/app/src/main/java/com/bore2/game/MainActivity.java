@@ -253,7 +253,7 @@ public final class MainActivity extends Activity {
         if(welcome!=null)shell.removeView(welcome);
         root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         welcome=new WelcomeScreen(this,existing,playerName,
-                weekdayName()+"  "+clock(minute)+"   ·   $"+funds+"   ·   "+(hasHome()?"Home in San Boreas":"San Boreas"),
+                weekdayName()+"  "+clock(minute)+"   ·   $"+funds+"   ·   "+(ownsHome?"Home in Bore City":hasHome()?"Home in San Boreas":"San Boreas"),
                 appearance,dog,existing?this::enterGame:this::createFamily,this::showWorlds,this::saveFiles,this::settings);
         welcome.setClickable(true);welcome.setFocusable(true);
         shell.addView(welcome,new FrameLayout.LayoutParams(-1,-1));
@@ -1184,7 +1184,8 @@ public final class MainActivity extends Activity {
         String pet=dog==null?"":"Family dog · "+dog.summary()+"\n"+dog.needs()+"\n";
         if(household.member()<0){
             String reason=buildingPlan.count()<2?"A shared home needs a second floor with another bed.":rentDebt>0?"Settle overdue rent before inviting someone.":"Invite a nearby friend with a relationship of at least 30."+(ownsHome?"":" A roommate contributes $4 toward the daily $12 rent.");
-            new AlertDialog.Builder(this).setTitle("Household").setMessage((dog==null?"You live alone.\n":pet)+"Daily rent: $12\n\n"+reason)
+            new AlertDialog.Builder(this).setTitle("Household").setMessage((dog==null?"You live alone.\n":pet)+
+                (ownsHome?"You own this home.\n\n":"Daily rent: $12\n\n")+reason)
                 .setPositiveButton(buildingPlan.count()>=2&&rentDebt==0?"Invite roommate":"Close",(d,i)->{if(buildingPlan.count()>=2&&rentDebt==0)chooseRoommate();})
                 .setNegativeButton("Cancel",null).show();return;
         }
@@ -1198,7 +1199,8 @@ public final class MainActivity extends Activity {
         if(e!=null&&e.phase==ResidentSchedule.HOME&&e.location==rentedKey()&&roomFloor>0)status+=" · Downstairs";
         status+=roommatePlanText(e);
         new AlertDialog.Builder(this).setTitle("Household")
-            .setMessage(r.name+" · "+MobileContacts.TRAITS[r.trait]+"\n"+status+"\nRelationship "+contacts.affinity(key)+"/100\n\n"+pet+"Rent: $8/day after roommate contribution.")
+            .setMessage(r.name+" · "+MobileContacts.TRAITS[r.trait]+"\n"+status+"\nRelationship "+contacts.affinity(key)+"/100\n\n"+pet+
+                (ownsHome?"You own this home.":"Rent: $8/day after roommate contribution."))
             .setPositiveButton(together?"Chat together":"Close",(d,i)->{if(together&&household.member()==key)showConversation(r);})
             .setNeutralButton("Move out",(d,i)->confirmRoommateDeparture(key)).setNegativeButton("Cancel",null).show();
     }
@@ -1223,7 +1225,8 @@ public final class MainActivity extends Activity {
         }).setNegativeButton("Cancel",null).show();
     }
     private void confirmRoommateDeparture(int key){
-        new AlertDialog.Builder(this).setTitle("End shared household?").setMessage(resident(key).name+" will return to their original home. Your daily rent returns to $12.")
+        new AlertDialog.Builder(this).setTitle("End shared household?").setMessage(resident(key).name+" will return to their original home."+
+            (ownsHome?"":" Your daily rent returns to $12."))
             .setPositiveButton("Confirm move out",(d,i)->{
                 if(!interiorCurrent()||!atHome()||household.member()!=key)return;
                 household.clear();care.resetMember();residentRevision=-1;updateDetails();saveLife();notice("Household updated");
@@ -1766,7 +1769,7 @@ public final class MainActivity extends Activity {
             "Workplace hours: "+clock(v[Career.SHIFT_OPENS])+"–"+clock(v[Career.SHIFT_CLOSES])+
             "\nLast shift starts "+clock(v[Career.SHIFT_CLOSES]-v[Career.SHIFT_MINUTES]);
         return hours+"\nShift: "+v[Career.SHIFT_MINUTES]+" min · "+v[Career.SHIFT_ENERGY]+" energy · "+v[Career.SHIFT_FOOD]+" food"+
-            (pay<0?"\nToday's shift already completed":"\nGross pay: $"+pay+" (before rent)")+
+            (pay<0?"\nToday's shift already completed":"\nGross pay: $"+pay+(ownsHome?"":" (before rent)"))+
             "\n"+SKILL_NAMES[v[Career.SHIFT_SKILL]]+" +"+v[Career.SHIFT_GAIN];
     }
     private void showWorkOpeningWait(ActivityOpening.At offered,int lot,int elapsed){
