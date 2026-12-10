@@ -232,15 +232,17 @@ final class WorldView3D extends GLSurfaceView {
     private final class SceneRenderer implements Renderer {
         private static final String VS=
             "attribute vec3 aPosition;attribute vec3 aColor;attribute float aLimb;uniform mat4 uVP;uniform vec3 uEye;uniform vec3 uOffset;uniform vec3 uPose;uniform vec3 uTint;"+
-            "varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec2 vXZ;"+
+            "varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
             "void main(){vec3 p=aPosition;if(uPose.x>.5){"+
             "if(abs(aLimb)>.5){bool arm=abs(aLimb)>1.5;float pivot=arm?1.32:.76;float a=sign(aLimb)*uPose.y*(arm?-1.:1.);float c=cos(a),s=sin(a);p.y-=pivot;p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);p.y+=pivot;}"+
-            "float cs=cos(uPose.z),sn=sin(uPose.z);p.xz=vec2(cs*p.x+sn*p.z,-sn*p.x+cs*p.z);}p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vXZ=p.xz;}";
+            "float cs=cos(uPose.z),sn=sin(uPose.z);p.xz=vec2(cs*p.x+sn*p.z,-sn*p.x+cs*p.z);}p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vPosition=p;}";
         private static final String FS=
-            "precision mediump float;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec2 vXZ;"+
-            "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec2 uPlayer;uniform float uPlayerVisible;uniform vec2 uCoverage;uniform vec2 uCoverageOrigin;"+
-            "void main(){vec2 q=abs(vXZ-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
-            "vec3 c=mix(vColor,vec3(.99,.85,.49),sel*.14);vec2 p=abs(vXZ-uPlayer);float d=max(p.x,p.y);float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d));c=mix(c,vec3(.35,.95,.80),edge*.7);vec2 coverage=abs(vXZ-uCoverageOrigin);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(coverage.x,coverage.y));float f=max(smoothstep(85.,172.,vDist),boundary);"+
+            "precision mediump float;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
+            "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec3 uPlayer;uniform float uPlayerVisible;uniform vec2 uCoverage;uniform vec2 uCoverageOrigin;"+
+            "void main(){vec2 q=abs(vPosition.xz-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
+            "vec3 c=mix(vColor,vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
+            "float nearGround=1.-smoothstep(.18,.45,abs(vPosition.y-uPlayer.y));float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d))*nearGround;"+
+            "c=mix(c,vec3(.35,.95,.80),edge*.7);vec2 coverage=abs(vPosition.xz-uCoverageOrigin);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(coverage.x,coverage.y));float f=max(smoothstep(85.,172.,vDist),boundary);"+
             "gl_FragColor=vec4(mix(c,uSky,f),1.);}";
         private final Picker picker;
         private final float[] projection=new float[16],view=new float[16],vp=new float[16],inverse=new float[16];
@@ -460,7 +462,7 @@ final class WorldView3D extends GLSurfaceView {
             GLES20.glUniform2f(uSelection,selected?(selX-originX)*18f:0,selected?(selY-originY)*18f:0);
             boolean playerHere=actorVisible;
             GLES20.glUniform1f(uPlayerVisible,playerHere&&!following?1:0);
-            GLES20.glUniform2f(uPlayer,playerHere?(playerX/18-originX)*18f:0,playerHere?(playerY/18-originY)*18f:0);
+            GLES20.glUniform3f(uPlayer,playerHere?(playerX/18-originX)*18f:0,actorPY,playerHere?(playerY/18-originY)*18f:0);
             GLES20.glDisableVertexAttribArray(aLimb);GLES20.glVertexAttrib1f(aLimb,0);
             GLES20.glEnableVertexAttribArray(aPosition);GLES20.glEnableVertexAttribArray(aColor);
             GLES20.glVertexAttribPointer(aPosition,3,GLES20.GL_FLOAT,false,24,0);

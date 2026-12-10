@@ -271,6 +271,10 @@ def main():
         # quiet interval longer than the player's two-second report cadence.
         time.sleep(.7)
         paused = music_log()
+        # The title and the move-in activity can each start the same score.
+        # A warm resume must preserve the score playing before backgrounding.
+        score_loads = paused.count("loaded track=1 name=")
+        assert score_loads > 0, "no score loaded before backgrounding"
         time.sleep(3.5)
         require_paused(paused, music_log())
         assert process_id() == result["pid"], "process lost while backgrounded"
@@ -288,7 +292,7 @@ def main():
         # flush() resets the playback head, so compare two post-resume rows.
         require_advance(resumed, later)
         assert process_id() == result["pid"], "foreground resume restarted process"
-        assert music_log().count("loaded track=1 name=") == 1, "foreground resume reloaded the score"
+        assert music_log().count("loaded track=1 name=") == score_loads, "foreground resume reloaded the score"
         result["resumed_progress"] = [resumed, later]
         require_healthy_app(music_log())
         result.update(result="PASS", phase="complete")
