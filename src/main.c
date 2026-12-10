@@ -6036,7 +6036,6 @@ static void worlds_draw(void) {
 }
 
 static const char *const menuNm[] = { "PLAY", "CONTINUE", "WORLDS", "CREATE A BORE", "JUKEBOX", "OPTIONS", "HOW TO PLAY" };
-static const char *const menuBlurb[] = { "SETTLE IN SAN BOREAS", "RETURN TO YOUR SAVED LIFE", "PLAY OR CREATE A WORLD", "MAKE YOUR OWN RESIDENT", "PLAY THE SOUNDTRACK", "SOUND, CAMERA AND SPEED", "CONTROLS AND LIFE TIPS" };
 #define NMENU 7
 static int title_pick_empty(void) {
     slots_open(SLOT_WORLDS, ST_MENU);
@@ -6082,7 +6081,7 @@ static void menu_draw(void) {
     static const s8 ic[NMENU] = { IC_PLAY, IC_BOOK, IC_PIN, IC_STAR, IC_NOTE, IC_GEAR, IC_HELP };
     ui_card(148, 40, 160, 182);
     for (int i = 0; i < NMENU; i++) ui_button(154, 46 + i * 21, 148, 19, menuNm[i], ic[i], i == menu_sel);
-    ui_wrapc(154, 198, 148, 2, menuBlurb[menu_sel], UI_SOFT);
+    if (!menu_sel) ui_textc(228, 201, 1, "START IN SAN BOREAS", UI_SOFT);
 }
 
 // ---- the loading screen: a bar and what is being made, shown before any long job (start-up, a new life, travel) ----
