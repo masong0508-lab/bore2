@@ -1,0 +1,23 @@
+name: Legacy Transfer wire compatibility
+on:
+  push:
+    branches: [main, legacy-transfer-v1]
+    paths:
+      - 'src/legacy*'
+      - 'test/test_legacy_transfer.c'
+      - '.github/workflows/legacy-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: legacy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  codec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original A/B/C cards and full packet pages
+        run: |
+          cc -std=c11 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc test/test_legacy_transfer.c -o /tmp/bore-legacy-transfer
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-transfer
