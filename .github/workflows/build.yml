@@ -12,6 +12,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify the PS1 SDK heap and render-stack memory gate
         run: python3 test/test_ps1_stack_headroom.py
+      - name: Verify legacy character code and page compatibility
+        run: |
+          cc -std=c11 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc test/test_legacy_transfer.c -o /tmp/bore-legacy-transfer
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-transfer
       - name: Verify native Build Mode hint bounds and controller glyphs
         run: bash test/build_ui_hints_test.sh
       - name: Verify console cancellation owns conflicting action inputs
