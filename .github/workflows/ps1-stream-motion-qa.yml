@@ -49,6 +49,7 @@ on:
       - "test/taxi_fare_test.py"
       - "test/native_taxi_smoke.sh"
       - "CMakeLists.txt"
+      - ".github/scripts/install-ubuntu-packages.sh"
       - ".github/workflows/ps1-stream-motion-qa.yml"
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -67,8 +68,7 @@ jobs:
         run: python3 test/taxi_fare_test.py
       - name: Restore PS1 compiler and OpenBIOS emulator
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
+          bash .github/scripts/install-ubuntu-packages.sh libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
           sudo mkdir -p /home/claude/tools /opt/psn00bsdk
           sudo chown -R "${USER}:${USER}" /home/claude/tools /opt/psn00bsdk
           sudo chown "${USER}:${USER}" /opt

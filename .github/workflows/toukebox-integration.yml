@@ -160,7 +160,7 @@ jobs:
           name: full-content-128-bank-candidate
           path: candidate-package
       - name: Install DS tools
-        run: sudo apt-get update && sudo apt-get install -y clang-18 lld-18 llvm-18 python3 xz-utils && sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld && sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang && sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
+        run: bash .github/scripts/install-ubuntu-packages.sh clang-18 lld-18 llvm-18 python3 xz-utils && sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld && sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy && sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang && sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
       - run: tools/dsbuild/restore.sh
       - name: Compile full DS game with validated 128 slots
         run: |
@@ -279,8 +279,7 @@ jobs:
           path: candidate-package
       - name: Restore PS1 compiler and OpenBIOS emulator
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
+          bash .github/scripts/install-ubuntu-packages.sh libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
           sudo mkdir -p /home/claude/tools /opt/psn00bsdk
           sudo chown -R "${USER}:${USER}" /home/claude/tools /opt/psn00bsdk
           sudo chown "${USER}:${USER}" /opt
@@ -355,8 +354,7 @@ jobs:
           python3 test/test_packaged_port_music.py
       - name: Restore Dreamcast tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y python3 python3-pil xz-utils make libpng-dev libegl1 libgl1-mesa-dri
+          bash .github/scripts/install-ubuntu-packages.sh python3 python3-pil xz-utils make libpng-dev libegl1 libgl1-mesa-dri
           ports/dreamcast/toolchain/restore.sh
       - name: Compile and verify the full-content Dreamcast disc
         run: |

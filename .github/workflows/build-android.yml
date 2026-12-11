@@ -8,7 +8,7 @@ on:
         required: false
         default: ""
   push:
-    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", "ports/android/**", "tools/prepare_android_music.py", "tools/verify_android_package.py", "test/test_android_package.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/roof_profile.h", "test/roof_profile_test.c", "src/road_index.h", "test/road_index_test.c", "src/settlement_index.h", "test/settlement_index_test.c", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/workflows/build-android.yml"]
+    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", "ports/android/**", "tools/prepare_android_music.py", "tools/verify_android_package.py", "test/test_android_package.py", "tools/verify_packaged_music.py", "tools/preserve_soundtrack.py", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/dsmusic/**", "src/music_library.h", "assets/SONGS.BIN", "assets/songs.inc", "assets/dsmusic.bin", "src/bigmap.*", "src/roof_profile.h", "test/roof_profile_test.c", "src/road_index.h", "test/road_index_test.c", "src/settlement_index.h", "test/settlement_index_test.c", "src/landscape.h", "src/trail_plan.h", "test/trail_test.c", "test/trail_world_test.c", "test/landscape_test.c", "src/park_plan.h", "src/neighborhood_life.h", "test/neighborhood_life_test.c", "src/common.h", "src/render_cache_compact.h", "test/render_cache_compact_test.c", "src/outings.h", "src/living_calendar.h", "src/scene_music.h", "ports/host/shim/**", ".github/scripts/install-ubuntu-packages.sh", ".github/workflows/build-android.yml"]
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/heads/improve/coherent-world-release-pass-') }}
@@ -57,7 +57,7 @@ jobs:
       - name: Verify mobile life rules and resident geometry (JDK only)
         run: |
           J=ports/android/app/src/main/java/com/bore2/game
-          javac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeCareSchedule.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/OutdoorRouteParityTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LotRankingTest.java ports/android/test/LifePacingTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCareArrivalTest.java ports/android/test/HomeCareScheduleTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \
+          javac -Xlint:all -d /tmp/bore-mobile "$J/LifeRules.java" "$J/ActorMesh.java" "$J/AvatarStyle.java" "$J/AvatarMesh.java" "$J/MobileContacts.java" "$J/ContactReadiness.java" "$J/ResidentDialogue.java" "$J/Household.java" "$J/HomeSupplies.java" "$J/HomeCare.java" "$J/HomeCareSchedule.java" "$J/HomeRoutine.java" "$J/HomeRoutineView.java" "$J/Career.java" "$J/InteriorPlan.java" "$J/IndoorCrowd.java" "$J/IndoorPose.java" "$J/HomeDecor.java" "$J/BuildingPlan.java" "$J/VenueRules.java" "$J/OutdoorPath.java" "$J/ResidentSchedule.java" "$J/MeetupPlan.java" "$J/NeighborhoodMotion.java" "$J/GroundIndex.java" "$J/RayIndex.java" "$J/PreparedScene.java" "$J/CameraCache.java" "$J/SceneCoverage.java" ports/android/test/PreparedSceneTest.java ports/android/test/CameraCacheTest.java ports/android/test/SceneCoverageTest.java ports/android/test/RayIndexTest.java ports/android/test/HomeDecorTest.java ports/android/test/BuildingPlanTest.java ports/android/test/NeighborhoodMotionTest.java ports/android/test/GroundIndexTest.java ports/android/test/VenueRulesTest.java ports/android/test/ResidentScheduleTest.java ports/android/test/ResidentScheduleBaseline.java ports/android/test/ResidentScheduleCacheTest.java ports/android/test/OutdoorPathTest.java ports/android/test/OutdoorRouteParityTest.java ports/android/test/InteriorPlanTest.java ports/android/test/LifeRulesTest.java ports/android/test/LotRankingTest.java ports/android/test/LifePacingTest.java ports/android/test/WalkClockPaceTest.java ports/android/test/ActorMeshTest.java ports/android/test/AvatarStyleTest.java ports/android/test/AvatarMeshTest.java ports/android/test/MobileContactsTest.java ports/android/test/HouseholdTest.java ports/android/test/RoommateScheduleTest.java ports/android/test/HomeSuppliesTest.java ports/android/test/CareerTest.java ports/android/test/ResidentDialogueTest.java ports/android/test/MeetupPlanTest.java ports/android/test/MeetupAvailabilityTest.java ports/android/test/IndoorTransitTest.java ports/android/test/IndoorCrowdTest.java ports/android/test/IndoorCrowdTraceTest.java ports/android/test/IndoorMotionTest.java ports/android/test/IndoorRoutineTest.java ports/android/test/HomeCareTest.java ports/android/test/HomeCareArrivalTest.java ports/android/test/HomeCareScheduleTest.java ports/android/test/HomeCarePriorityTest.java ports/android/test/HomeRoutineTest.java ports/android/test/HomeRoutineViewTest.java ports/android/test/IndoorPoseTest.java \
             "$J/ActivityOpening.java" "$J/FamilyDog.java" "$J/FamilyDraft.java" "$J/LifePrompt.java" "$J/DogPortrait.java" "$J/LifeBackup.java" "$J/LifeRestore.java" "$J/NeighborhoodWindow.java" ports/android/test/NeighborhoodWindowTest.java \
             ports/android/test/FamilyDogTest.java ports/android/test/FamilyDraftTest.java ports/android/test/LifePromptTest.java ports/android/test/DogPortraitTest.java ports/android/test/LifeBackupTest.java ports/android/test/LifeRestoreTest.java \
             "$J/VenueAttendance.java" ports/android/test/VenueAttendanceTest.java \
@@ -67,6 +67,7 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.LifeRulesTest
           java -cp /tmp/bore-mobile com.bore2.game.LotRankingTest
           java -cp /tmp/bore-mobile com.bore2.game.LifePacingTest
+          java -cp /tmp/bore-mobile com.bore2.game.WalkClockPaceTest
           java -cp /tmp/bore-mobile com.bore2.game.FamilyDogTest
           java -cp /tmp/bore-mobile com.bore2.game.FamilyDraftTest
           java -cp /tmp/bore-mobile com.bore2.game.LifePromptTest
@@ -216,8 +217,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          sudo apt-get update
-          sudo apt-get install -y python3-pil
+          bash .github/scripts/install-ubuntu-packages.sh python3-pil
       - name: Adopt, play, feed and create a dog on the installed APK
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -280,8 +280,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          sudo apt-get update
-          sudo apt-get install -y python3-pil
+          bash .github/scripts/install-ubuntu-packages.sh python3-pil
       - name: Run installed APK checks for ${{ matrix.suite }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -360,8 +359,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          sudo apt-get update
-          sudo apt-get install -y python3-pil
+          bash .github/scripts/install-ubuntu-packages.sh python3-pil
       - name: Check native load, world rendering and audio lifecycle
         uses: reactivecircus/android-emulator-runner@v2
         env:

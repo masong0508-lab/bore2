@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
     private Button dayButton,modeButton,travelButton,walkButton;
     private boolean walkMode;
     private LinearLayout walkControls;
-    private int tileX,tileY,walkIndex,walkDone,walkRemainder;
+    private int tileX,tileY,walkIndex,walkDone,walkRemainder,walkPace;
     private int[] outdoorRoute;
     private OutdoorPath outdoorMap,cachedOutdoorMap;
     private int cachedOutdoorX=-1,cachedOutdoorY=-1;
@@ -182,6 +182,7 @@ public final class MainActivity extends Activity {
 
         largeLabels=interfacePrefs.getBoolean("large",false);
         showHints=interfacePrefs.getBoolean("hints",true);
+        walkPace=LifeRules.walkPace(interfacePrefs.getInt("walkPace",0));
         shell=new FrameLayout(this);
         shell.setBackgroundColor(BG);
         root=new LinearLayout(this);
@@ -527,12 +528,22 @@ public final class MainActivity extends Activity {
                     if(i==1){largeLabels=value;deck.largerLabels(value);}
                     if(i==2)soundtrack.setEnabled(value);
                     interfacePrefs.edit().putBoolean("hints",showHints).putBoolean("large",largeLabels).apply();
-                }).setPositiveButton("Done",null).setNeutralButton("Music",(d,i)->showMusic()).show();
+                }).setPositiveButton("Done",null).setNeutralButton("Walking clock",(d,i)->walkingClockSettings()).show();
+    }
+    private void walkingClockSettings(){
+        if(outdoorRoute!=null||travelRoute!=null){notice("Finish moving before changing the walking clock");return;}
+        String[] labels={"Classic · 1.2 seconds/minute","Relaxed · 2.4 seconds/minute","Slow · 4.8 seconds/minute","Very slow · 12 seconds/minute"};
+        new AlertDialog.Builder(this).setTitle("Outdoor walking clock")
+            .setSingleChoiceItems(labels,walkPace,(d,i)->{
+                walkPace=LifeRules.walkPace(i);
+                interfacePrefs.edit().putInt("walkPace",walkPace).apply();
+                d.dismiss();notice("Walking clock: "+labels[i]);
+            }).setNegativeButton("Back",(d,i)->settings()).show();
     }
     private void help(){
         String[] chapters={"Settle in","Move around","Look after yourself","Meet people and pets","Save your life"};
         String[] pages={"Create your Bore and buy a home in Bore City. Use Home on Live to go inside, and My day to find work and activities.",
-                "Tap a lot, then Travel here. Pinch to zoom or drag to orbit. Walk mode lets you tap clear ground. Places brings you back to your location.",
+                "Tap a lot, then Travel here. Pinch to zoom or drag to orbit. Walk mode lets you tap clear ground. Settings > Walking clock slows the time spent walking; jobs, waits and trips keep their normal durations. Places brings you back to your location.",
                 "Tap a need to see ways to improve it. In a room, choose a station. My day has work, meals, time controls and the activity calendar.",
                 "Open People to meet locals, call contacts or visit Pet Center. Your dog’s portrait opens care. The journal keeps track of your household and plans.",
                 "Use Game to save or export your current life. Save and title takes you to Worlds, where you can play a different save or start a life in an empty slot."};
@@ -798,7 +809,7 @@ public final class MainActivity extends Activity {
     private void stepOutdoor(){
         if(outdoorRoute==null)return;
         int next=outdoorRoute[walkIndex++];
-        walkDone+=outdoorMap.duration(OutdoorPath.pack(tileX,tileY),next,WALK_MS);
+        walkDone+=LifeRules.walkClockUnits(outdoorMap.duration(OutdoorPath.pack(tileX,tileY),next,WALK_MS),walkPace);
         tileX=OutdoorPath.x(next);tileY=OutdoorPath.y(next);
         if(walkIndex>=outdoorRoute.length)finishOutdoor();else beginOutdoorStep();
     }

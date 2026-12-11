@@ -15,6 +15,7 @@ on:
       - "test/oldhook.py"
       - "test/oldsave_load.txt"
       - "test/ps1_oldsave_compat.sh"
+      - ".github/scripts/install-ubuntu-packages.sh"
       - ".github/workflows/ps1-save-compat-qa.yml"
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -29,8 +30,7 @@ jobs:
           fetch-depth: 1
       - name: Restore legal PS1 SDK and headless OpenBIOS emulator
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
+          bash .github/scripts/install-ubuntu-packages.sh libcurl4t64 ninja-build cmake xz-utils unzip python3-pil
           sudo mkdir -p /home/claude/tools /opt/psn00bsdk
           sudo chown -R "${USER}:${USER}" /home/claude/tools /opt/psn00bsdk
           sudo chown "${USER}:${USER}" /opt

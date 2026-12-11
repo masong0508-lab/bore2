@@ -38,6 +38,18 @@ final class LifeRules {
     }
     // Retain sub-minute travel time across separate short walks and saves.
     static final int WALK_CLOCK_MS=1200;
+    static final int WALK_PACE_COUNT=4;
+    static int walkPace(int pace){return pace>=0&&pace<WALK_PACE_COUNT?pace:0;}
+    static int walkClockMs(int pace){
+        return WALK_CLOCK_MS*(switch(walkPace(pace)){case 1 -> 2;case 2 -> 4;case 3 -> 10;default -> 1;});
+    }
+    // A completed tile earns canonical 1/1200-minute ticks, regardless of
+    // route length. Round once per tile, not per route or save. Keep the
+    // legacy remainder representation so changing pace never revalues it.
+    static int walkClockUnits(int elapsedMs,int pace){
+        int divisor=walkClockMs(pace)/WALK_CLOCK_MS;
+        return (int)(((long)Math.max(0,elapsedMs)+divisor/2)/divisor);
+    }
     static int[] walkClock(int remainder,int elapsed){
         long total=(long)Math.max(0,Math.min(WALK_CLOCK_MS-1,remainder))+Math.max(0,elapsed);
         return new int[]{(int)(total/WALK_CLOCK_MS),(int)(total%WALK_CLOCK_MS)};
