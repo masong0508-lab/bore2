@@ -1,6 +1,27 @@
 # BORE → BORE 2: Legacy Transfer
 Status: planned (2026-12-11). Original BORE EP9 is an expansion and base-game overhaul, not a separately branded BORE 1.5 game. This feature belongs to that original game's EP9 and to its actual sequel, BORE 2. Do not delete, rename, or replace any existing BORE expansion, native game, historical patch or save to implement it.
 
+
+## Initial implementation candidate (not yet released)
+
+The `legacy-transfer-v1` branch adds the same portable C wire codec in both repositories. The original game's `My Sim > More > Legacy Transfer` exports an active or other household resident without switching them or writing SRAM. The PS1/Dreamcast shared sequel source adds `Create a Bore > Basics > Import from BORE` for a new playable life. The controller alphabet pad accepts numbered full-card pages in any order, or a current-format original A/B/C appearance-only code (L1 switches the entry mode). Square deletes, Triangle clears the set, Start checks, Circle cancels, and Cross accepts a reviewed draft. Babies require a future household-member flow; this candidate does not force a playable baby.
+
+A full active-life card contains the 108 frozen source look choices, name, stage and lived days, five personality bars, aspiration, lifetime want, seven/eight needs, nine raw skill counters, available 18 lifetime counters, and original career/ability/aspiration/DNA information. Other residents carry their own appearance, age, personality, needs and available lifetime counters, not duplicated active-life skills. ASCII-incompatible name bytes are replaced with a question mark and reported on export. Hand-built block geometry, complete memories, kin links, money and inventory are not in this first format.
+
+The sequel adapter explicitly maps the first 103 named fields, including reordered face options, and reports substitutions and five source-only fields (gender, voice and extra face sliders). These five stay in the card, not in the new save. Old share codes keep the draft name. The new-life path applies age bounded by the current stage length, seven compatible needs, five life skill counters, and aspiration meter. Two destination levels represent each original skill level; intermediate points interpolate between source thresholds. Room comfort is recalculated in the destination. A completed imported draft has a one-time pending stats snapshot; editing its identity/look/personality clears pending stats and the creator displays that fact. No old cash, career, rewards, perks, achievement IDs, DNA unlock bits or expansion history are granted by the importer. The original card retains the encoded history; a persistent sequel legacy profile and compatible effect grants are later milestones. No save-version change is required for this initial mapped subset.
+
+### Frozen candidate wire v1
+
+- Packet: bytes BL, version 1, scope 1 (one resident), little-endian total length, tagged fields (u8 tag and length), CRC32 of all preceding packet bytes.
+- Required tags 1 (33-byte identity: 12+12 zero-padded names, stage/age/aspiration/lifetime-want, 5 bars) and 2 (68-byte packed look, 108 five-bit values, unused high bits zero).
+- Optional tags 3 (9-byte need mask plus 8 values), 4 (18 bytes, nine LE16 skill values), 5 (72 bytes, eighteen LE32 counters), 6 (18 bytes, LE16 aspiration points/meter/DNA/unlocks then flags/job/rank/branch/unemployed and five ability bars). Unknown high-bit tags are skippable, unknown critical tags and duplicate known tags reject.
+- Max 256 bytes; current full packet 240 bytes (10 pages). Minimum identity+look packet 115 bytes (5 pages).
+- Each page is 50 base32 characters: BLB, four-symbol 20-bit packet CRC group, zero-based index, total minus one, 39 symbols for 24 payload bytes, two-symbol CRC10 (low 10 bits of CRC32 over the first 48 canonical characters). Alphabet ABCDEFGHJKLMNPQRSTUVWXYZ23456789. Final page and base32 tail padding must be zero. Space, dash and lower-case are accepted. Page group and CRC are typo checks, not authenticity or globally unique provenance.
+- All known option limits were compared against the current original game's format-17 look table; exact older A/B/C radices use its seven old-count exceptions. Much earlier historical creature formats need their own golden fixtures.
+- Both repos contain the identical regression fixture for 2,048 randomized full/partial records, reverse-order and duplicate pages, malformed and corrupted records, three independently generated A/B/C goldens, and skill calibration. The focused workflow and full target builds are pending at this checkpoint.
+
+The first native importer intentionally remains limited to new-life creation on PS1/Dreamcast. DS/DSi, Android, saved-family additions, persistent unsupported-field history, source identity deduplication and household bundles require further implementation and actual save/reload testing. This is an extension of original BORE EP9 and BORE 2, not a separate BORE game.
+
 ## Player experience
 
 - BORE: from an active saved life, open Pause > My Sim > Legacy Transfer (also reachable from the EP9 expansion screen). Choose the controlled Bore, another household member, or export a household as a set of character cards. Show the source character's appearance, name, life stage, statistics and compatible effects before displaying the code. Export is a copy; it never removes a person, cash, item or progress from the original game.
