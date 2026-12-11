@@ -133,7 +133,10 @@ static void gain(Sim *s, int pts) {
 
 void wants_event(Sim *s, int kind, int arg) {
     if (kind <= W_NONE || kind >= W_N) return;
-    if (s == &sims[player]) story_event(kind, arg);
+    if (s == &sims[player]) {
+        if(kind==W_TOWNFRIEND)story_visit[ZONE_CITY]|=LIFE_TOWN_FRIEND;
+        story_event(kind, arg);
+    }
     int matched = 0, pts = 0;
     for (int i = 0; i < 4; i++) {
         int k = s->want[i].kind; if (k != kind) continue;

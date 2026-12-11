@@ -98,6 +98,9 @@ static int cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int live_yaw,yaw_t,live_pitch,live_dist;
 static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd,msg_t;
 static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
+static int home_bx=3,home_by=4;
+static int is_home(int x,int y){return x==home_bx&&y==home_by;}
+static void days_open_venue(void){mode=M_MAP;}
 static void pet_begin(int creating){(void)creating;popup=9;}
 static void pet_message(const char *p,const char *s){(void)p;(void)s;}
 static void pet_center_input(int held,int down,int x,int y){(void)held;(void)x;(void)y;if(down&(KEY_B|KEY_START))popup=0;}
@@ -230,7 +233,7 @@ static void menu_choices(void) {
         if(item==DM_CAREER)CHECK(jobui,"Career reachable");
         if(item==DM_MUSIC)CHECK(juke,"Jukebox reachable");
         if(item==DM_LIFE)CHECK(info_pg==1,"Wants and career directly reachable");
-        if(item==DM_GOALS)CHECK(info_pg==4,"Life goals directly reachable");
+        if(item==DM_GOALS)CHECK(info_pg==4&&popup==10,"Life goals directly reachable");
         if(item==DM_NEEDS)CHECK(info_pg==0,"Needs directly reachable");
         if(item==DM_TRAITS)CHECK(info_pg==2,"Traits directly reachable");
         if(item==DM_WISH)CHECK(info_pg==3,"Lifetime wish directly reachable");
@@ -244,6 +247,20 @@ static void menu_choices(void) {
     dispatch(KEY_RIGHT|KEY_UP|KEY_X|KEY_SELECT|KEY_TOUCH,KEY_TOUCH,100,74);
     CHECK(opt_on&&same_camera(c),"Options ownership also holds when mode remains Live");
 }
+#ifdef DAYS_JOURNAL
+static void journal_controls(void){
+    reset();popup=10;Camera c=camera();
+    dispatch(KEY_DOWN,KEY_DOWN,0,0);dispatch(KEY_DOWN,KEY_DOWN,0,0);
+    CHECK(action_sel==DAYS_PAY&&same_camera(c),"Goal selection keeps ownership of the D-pad");
+    CHECK(!(dispatch(KEY_A,KEY_A,0,0)&KEY_A)&&jobui&&!popup,"Paycheck goal opens Career and consumes A");
+    reset();popup=10;lot_bx=12;lot_by=14;
+    dispatch(KEY_TOUCH,KEY_TOUCH,90,22+22*DAYS_SLEEP+10);
+    CHECK(mode==M_MAP&&sel_x==home_bx&&sel_y==home_by,"Sleep goal locates the existing home");
+    reset();popup=10;c=camera();
+    dispatch(KEY_B|KEY_RIGHT,KEY_B|KEY_RIGHT,0,0);
+    CHECK(!popup&&same_camera(c),"Closing Life goals preserves the camera");
+}
+#endif
 static void transitions(void) {
     const int motion=KEY_RIGHT|KEY_UP|KEY_X|KEY_SELECT|KEY_R;
     reset();cam_drag=3;Camera c=camera();
@@ -408,6 +425,9 @@ static void live_and_other_owners(void) {
 }
 int main(void) {
     exclusive_modals();menu_choices();transitions();navigation();action_lists();live_and_other_owners();
+#ifdef DAYS_JOURNAL
+    journal_controls();
+#endif
     printf("DS modal input: %d checks, %d failures\n",checks,failures);
     if(failures)return 1;
     puts("DS MODAL INPUT PASS: production dispatcher, touch/menu actions, Contacts, toolbar, transitions, camera, traits, skate and minigame ownership");
@@ -421,6 +441,8 @@ games_code=function('gm_open')+'\n'+function('gm_frame')
 source=main_source
 unit = STUBS + games_code + '\n#include "' + str(ROOT / 'ports/dsi/source/ds_menu.h') + '"\n'
 unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_choose", "job_keys", "juke_keys", "pet_open", "pet_choose", "pet_touch", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_keys", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
+if re.search(r"^static void days_choose\(", source, re.M):
+    unit += "\n#define DAYS_JOURNAL 1\n" + function("days_choose")
 unit += "\n" + predicate + "\n" + function("live_touch") + "\n" + dispatcher
 unit += "\nstatic void production_camera_toolbar(void) {\n" + toolbar + "\n}\n"
 speed_assignment = re.search(r"speed = o_spd \+ 1;", function("apply_opts"))[0]

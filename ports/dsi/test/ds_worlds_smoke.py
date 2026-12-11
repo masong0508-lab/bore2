@@ -16,7 +16,7 @@ def run(build, runner):
     evidence = build / "play-flow"
     card = evidence / "worlds-64k.sav"
     card.unlink(missing_ok=True)
-    fields = ("mode", "seed", "sav_active", "home_bx", "info_pg", "title_setup", "funds")
+    fields = ("mode", "seed", "sav_active", "home_bx", "info_pg", "title_setup", "funds", "popup", "jobui")
     symbols = {}
     citizens = None
     for line in (evidence / "symbols.txt").read_text().splitlines():
@@ -52,13 +52,14 @@ def run(build, runner):
         return [key(frame, 1), key(frame + 20, 8), key(frame + 40, 1)]
 
     created = replay("worlds-create", [key(160, 1), *finish_creator(180), key(260, 1), key(400, 8), tap(440, 98, 26),
-                     tap(480, 128, 98), key(520, 2), *save_at(580), *world_at(800, 1),
+                     tap(480, 128, 98), tap(515, 115, 76), key(550, 2), *save_at(580), *world_at(800, 1),
                      tap(930, 124, 65), tap(990, 124, 90), *finish_creator(1010), key(1110, 1), *save_at(1250),
                      *world_at(1490, 2), tap(1630, 124, 65), tap(1690, 124, 90), *finish_creator(1710),
-                     key(1810, 1), *save_at(1960)], 2190, [170, 245, 500, 915, 1600, 2160])
+                     key(1810, 1), *save_at(1960)], 2190, [170, 245, 500, 535, 915, 1600, 2160])
     assert created[170]["mode"] == 4 and created[170]["home_bx"] < 0, "Starter bypassed the creator"
     assert created[245]["mode"] == 0 and created[245]["funds"] > created[500]["funds"] > 0, "Move-in must charge for a home"
-    assert created[500]["info_pg"] == 4 and created[500]["home_bx"] >= 0, "Life Goals did not open after move-in"
+    assert created[500]["info_pg"] == 4 and created[500]["popup"] == 10 and created[500]["home_bx"] >= 0, "Life Goals did not open after move-in"
+    assert created[535]["jobui"] == 1 and created[535]["popup"] == 0, "Paycheck goal did not open Career"
     assert citizens, "Missing city resident array"
     offset, size = citizens
     memory = (evidence / "worlds-create-ram_500.bin").read_bytes()

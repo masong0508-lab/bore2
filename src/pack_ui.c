@@ -15,6 +15,11 @@
 #include "pack_dog_progress.h"
 #include "pack_master.h"
 #include "pack_card_status.h"
+#include "first_days.h"
+#include "outings.h"
+#include "world.h"
+#include "pop.h"
+#include "places.h"
 #include <psxgpu.h>
 #include <psxpad.h>
 #include <stdio.h>
@@ -102,10 +107,37 @@ static int nready(int pk) { int n = 0; for (int g = 0; g < NG[pk]; g++) if (gdon
 static int ndone(int pk) { int n = 0; for (int g = 0; g < NG[pk]; g++) n += gdone(pk, g); return n; }
 
 static int mode, card, lsel, live, anim, have[12], msgT; static char line[48];   // mode: 0 the list, 1 a page; live: opened in a life (PACK GOALS), so X can claim
+static const char *const first_steps[FIRST_N]={"MOVE INTO A HOME", "SLEEP AT HOME", "EARN YOUR FIRST PAYCHECK", "MAKE A TOWN FRIEND", "JOIN A LOCAL ACTIVITY"};
+static const char *const first_help[FIRST_N]={"CHOOSE A FURNISHED HOME IN THE NEIGHBORHOOD.", "USE SLEEP ON A BED AT YOUR HOME.",
+    "PICK A JOB AND FINISH A SHIFT AT YOUR WORKPLACE.", "USE PEOPLE TO FIND A NEIGHBOR AND GET TO KNOW THEM.",
+    "VISIT A VENUE AND USE ITS ACTIVITY SIGN."};
+static void first_venue(void){
+    first_place=first_outing=-1;
+    const Settle *town=bm_set(bm_capital());if(!town)return;
+    const Sim *me=&sims[player];int x=town->x,y=town->y,in_city=world_zone==ZONE_CITY&&world_wbx>=0;
+    if(in_city){x=world_wbx+sim_tile_x(me)/BM_BLK;y=world_wby+sim_tile_y(me)/BM_BLK;}
+    int age=me->bore.stage>=AG_ADULT?2:me->bore.stage>=AG_TEEN?1:me->bore.stage>=AG_CHILD?0:-1;
+    int best=1<<30,minute=clock_min%1440,day=day_count%7;
+    for(int i=0;i<pop_nplace;i++){
+        const Place *p=&pop_place[i];int group=outing_group(p->lot,0),distance=ABS(p->bx-x)+ABS(p->by-y);
+        if(group<0)continue;
+        for(int k=0;k<2;k++){
+            int id=living_outing_index(group,k,day);const Outing *o=outing_get(id);
+            if(!o||age<o->age)continue;
+            long budget=cash-((!in_city||distance)?first_fare:0);
+            int open=outing_is_open(o,minute)&&place_open(p->lot,minute,day);
+            int score=distance+(!open?2*BM_N:0)+(budget<o->fee?4*BM_N:0);
+            if(score<best){best=score;first_place=i;first_outing=id;}
+        }
+    }
+}
 void pki_open(int a) {
     anim = 0; msgT = 0; line[0] = 0; live = a == 255; lsel = 0;
     for (int i = 0; i < 12; i++) have[i] = -1;   // (found out one a frame, the one on show first: each is a look at the disc)
-    if (a == 255) mode = 0; else { mode = 1; card = (a % 25 + 25) % 25; }
+    if (a == PACK_OPEN_FIRST_DAYS) {
+        mode=2;live=1;
+        while(lsel<FIRST_N-1&&(first_done&(1<<lsel)))lsel++;
+    } else if (a == 255) mode = 0; else { mode = 1; card = (a % 25 + 25) % 25; }
 }
 static int claim(int pk) {
     int pay = 0, n = 0;
@@ -118,6 +150,15 @@ static int claim(int pk) {
     return n;
 }
 int pki_update(int hd, int pr, int steps) {
+    if(mode==2){
+        if(pr&(PAD_CIRCLE|PAD_START))return 0;
+        if(pr&PAD_L1){first_action=FIRST_MORE;return 0;}
+        if(pr&PAD_R1){mode=0;lsel=0;return 1;}
+        if(pr&PAD_UP)lsel=(lsel+FIRST_N-1)%FIRST_N;
+        if(pr&PAD_DOWN)lsel=(lsel+1)%FIRST_N;
+        if(pr&PAD_CROSS){first_action=lsel;if(lsel==FIRST_OUTING)first_venue();return 0;}
+        return 1;
+    }
     (void)hd; anim += steps; if (msgT > 0) msgT -= steps;
     { int w = mode == 1 && C[card].kind == K_PACK ? C[card].pk : -1; if (w < 0 || have[w] >= 0) { w = -1; for (int i = 0; i < 12; i++) if (have[i] < 0) { w = i; break; } } if (w >= 0) have[w] = ovl_installed(PFILE[w]); }
     if (mode == 0) {
@@ -191,5 +232,16 @@ static void page_draw(void) {
     else if (!live) ui_textc(160, 208, 1, "CLAIM GOALS IN A LIFE: PHONE, GOALS, R1", UI_SOFT);
     ui_hints(160, 220, live ? (nready(pk) ? "X CLAIM|LEFT RIGHT PACKS|O BACK" : "LEFT RIGHT PACKS|O BACK") : "O BACK", 1);
 }
-void pki_draw(void) { bg(); if (mode == 0) list_draw(); else page_draw(); }
+static void first_draw(void){
+    int progress=first_done,count=pc(progress);
+    int top=ui_window(30,10,260,220,"LIFE GOALS",IC_BOOK);
+    ui_text(42,top+5,1,"YOUR FIRST DAYS",UI_BLUE2);
+    for(int i=0;i<FIRST_N;i++)
+        ui_button(42,top+20+i*23,235,21,first_steps[i],progress&(1<<i)?IC_TICK:IC_STAR,i==lsel);
+    char b[20];snprintf(b,sizeof b,"%d OF %d DONE",count,FIRST_N);
+    ui_text(42,top+139,1,b,UI_SOFT);ui_bar(128,top+140,145,6,count*100/FIRST_N,UI_GREEN);
+    ui_wrap(42,top+153,228,3,first_help[lsel],UI_INK);
+    ui_hints(160,top+184,"X OPEN|L1 MORE GOALS|R1 PACK GOALS|O BACK",1);
+}
+void pki_draw(void) { bg(); if (mode == 0) list_draw(); else if(mode==2)first_draw();else page_draw(); }
 __attribute__((section(".ovl_head"), used)) const OvlHead ovl_head = { OVL_MAGIC, pki_open, pki_update, pki_draw };

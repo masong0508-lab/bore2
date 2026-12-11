@@ -7,6 +7,7 @@ enum { DM_FURNISH=0, DM_BUILD=1, DM_MAP=2, DM_SAVE=3, DM_SETTINGS=4,
        DM_TITLE=5, DM_CAREER=6, DM_MUSIC=7, DM_LIFE=8, DM_GAMES=9,
        DM_CONTACTS=12, DM_RESUME=13, DM_HOUSEHOLD=14, DM_NEEDS=15,
        DM_TRAITS=16, DM_WISH=17, DM_HELP=18, DM_ADOPT=19, DM_GOALS=20 };
+enum { DAYS_HOME, DAYS_SLEEP, DAYS_PAY, DAYS_VISIT, DAYS_FRIEND, DAYS_OUTING, DAYS_N };
 typedef struct { const char *label, *help; int action; } DsMenuRow;
 static const char *const DS_MENU_TABS[4] = { "Home", "People", "Activities", "Game" };
 static const unsigned char DS_MENU_COUNT[4] = { 5, 5, 5, 4 };
@@ -18,7 +19,7 @@ static const DsMenuRow DS_MENU_ROWS[4][5] = {
      {"Adoption Center", "Meet dogs and choose a companion.", DM_ADOPT}},
     {{"Household", "Choose who to inspect or play as.", DM_HOUSEHOLD},
      {"Needs", "See food, rest, fun and care.", DM_NEEDS},
-     {"Life goals", "Track your household's milestones.", DM_GOALS},
+     {"Life goals", "Choose something to do next.", DM_GOALS},
      {"Traits", "See this Bore's personality.", DM_TRAITS},
      {"Lifetime wish", "See progress toward a life wish.", DM_WISH}},
     {{"Career", "Find work or begin a shift.", DM_CAREER},

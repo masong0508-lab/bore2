@@ -457,6 +457,14 @@ final class InteriorView extends View {
     private void doorway(Canvas c,float x,float y,boolean alongX){
         float w=alongX?.12f:.105f,d=alongX?.105f:.12f;
         float dx=alongX?.88f:0,dy=alongX?0:.88f;
+        int leaf=0xff956c50,handle=0xffdab675;
+        if(alongX){
+            solid(c,x+.06f,y-.46f,.07f,.52f,0,.34f,leaf);
+            solid(c,x+.105f,y-.43f,.065f,.05f,.17f,.21f,handle);
+        }else{
+            solid(c,x-.46f,y+.06f,.52f,.07f,0,.34f,leaf);
+            solid(c,x-.43f,y+.105f,.05f,.065f,.17f,.21f,handle);
+        }
         solid(c,x,y,w,d,0,.40f,0xffb6946c);
         solid(c,x+dx,y+dy,w,d,0,.40f,0xffb6946c);
         solid(c,x,y,alongX?1f:w,alongX?d:1f,.36f,.43f,0xffcba87f);

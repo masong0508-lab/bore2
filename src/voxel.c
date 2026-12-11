@@ -106,21 +106,31 @@ static void face(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVE
     }
 }
 // the lit colours of each colour slot, by light (0..255 in steps of 4), worked out once per person per frame
-static u32 slot_lut[32][64];               // 1..8 the person's colour slots, 9..22 the accessory colours (wear_col)
-static u8  slot_lut_ok[32];
-static const Bore *lut_bore;
+enum { BASE_SHADE_SLOTS=9, WEAR_SHADE_SLOTS=sizeof wearFixed/sizeof wearFixed[0] };
+static u32 slot_lut[BASE_SHADE_SLOTS][64];
+// Accessories can reuse half as many shade entries. The unused high byte
+// carries the original shade index, so a collision always recalculates it.
+static u32 wear_shade[WEAR_SHADE_SLOTS][32];
 // filled lazily: a slot's shade is worked out (lit, then graded for the fast path) the first time a face asks for it this draw
 static BoreShadeValid lut_valid;
 static u16 lut_c15[32]; static u8 lut_tx[32];
-static void slot_lut_fill(int slot, u16 col, int textured) { lut_c15[slot] = col; lut_tx[slot] = (u8)textured; bore_shade_drop(&lut_valid, slot); slot_lut_ok[slot] = 1; }
+static void slot_lut_fill(int slot, u16 col, int textured) { lut_c15[slot] = col; lut_tx[slot] = (u8)textured; bore_shade_drop(&lut_valid, slot); }
 static void lut_next_person(void) { bore_shade_reset(&lut_valid); }
 static u32 slot_col_make(int slot, int i) {
     int L = i * 4 + 2; u16 col = lut_c15[slot];
     u32 c = lut_tx[slot] ? gfx_grade_tex(lit_tex(col, L)) : gfx_grade_flat(lit(col, L));
-    slot_lut[slot][i] = c; bore_shade_mark(&lut_valid, slot, i);
+    if(slot<BASE_SHADE_SLOTS)slot_lut[slot][i]=c;
+    else wear_shade[slot-BASE_SHADE_SLOTS][i&31]=c|((u32)i<<24);
+    bore_shade_mark(&lut_valid, slot, i);
     return c;
 }
-static inline u32 slot_col(int slot, int L) { int i = CLAMP(L, 0, 255) >> 2; return bore_shade_has(&lut_valid, slot, i) ? slot_lut[slot][i] : slot_col_make(slot, i); }
+static inline u32 slot_col(int slot, int L) {
+    int i=CLAMP(L,0,255)>>2;
+    if(!bore_shade_has(&lut_valid,slot,i))return slot_col_make(slot,i);
+    if(slot<BASE_SHADE_SLOTS)return slot_lut[slot][i];
+    u32 entry=wear_shade[slot-BASE_SHADE_SLOTS][i&31];
+    return (entry>>24)==(u32)i?entry&0xffffffu:slot_col_make(slot,i);
+}
 static void face4(const XV *a, const XV *b, const XV *c, const XV *d, int slot, int L0, int L1, int L2, int L3, int kind) {
     if (gfx_cel) { L0 = L1 = L2 = L3 = gfx_cel_tone((L0 + L1 + L2 + L3) >> 2); kind = 0; }   // (a drawing: one flat tone to a face, no weave)
 

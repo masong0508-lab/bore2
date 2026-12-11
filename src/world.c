@@ -2229,11 +2229,11 @@ static void door_tile(int mx, int my, int h) {
         if (alongX) {
             int xa = open ? x0 + P : x0 + P, xb = open ? x0 + P + 44 : x1 - P;
             BOX(xa, xb, ya, 0, cz + T, cz - T)
-            if (!open) { r = 235; g = 190; b = 70; BOX(x1 - P - 34, x1 - P - 20, ya / 2 + 24, ya / 2 + 38, cz + T + 6, cz - T - 6) }
+            if (!open && h > 118) { r = 235; g = 190; b = 70; BOX(x1 - P - 34, x1 - P - 20, ya / 2 - 7, ya / 2 + 7, cz + T + 6, cz - T - 6) }
         } else {
             int za = open ? zN - P : zN - P, zb = open ? zN - P - 44 : zS + P;
             BOX(cx - T, cx + T, ya, 0, za, zb)
-            if (!open) { r = 235; g = 190; b = 70; BOX(cx - T - 6, cx + T + 6, ya / 2 + 24, ya / 2 + 38, zS + P + 20, zS + P + 34) }
+            if (!open && h > 118) { r = 235; g = 190; b = 70; BOX(cx - T - 6, cx + T + 6, ya / 2 - 7, ya / 2 + 7, zS + P + 20, zS + P + 34) }
         }
         r = sr; g = sg; b = sb;
     }

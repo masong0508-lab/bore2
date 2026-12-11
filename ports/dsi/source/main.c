@@ -1972,6 +1972,15 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
             }
             if (fch == 0xDB) { const IBx *b = &IBOX[it->box0]; ob(0, 0, 80, 80, 0, b->z1 * 7, b->side); farm_extras(fch | 0x100, x, y, b->z1 * 7); return; }
             int top = 0, a0 = 80, b0 = 80, a1 = 0, b1 = 0; for (int k = 0; k < nb; k++) { const IBx *b = &IBOX[it->box0 + k]; if (b->z1 * 7 > top) top = b->z1 * 7; if (b->a0 < a0) a0 = b->a0; if (b->b0 < b0) b0 = b->b0; if (b->a1 > a1) a1 = b->a1; if (b->b1 > b1) b1 = b->b1; }
+            int ch=ID2CH[id];
+            if(ch=='S'||ch==0xEB||ch==0xEC||ch==0xED||ch==0xF6){
+                const IBx *head=&IBOX[it->box0];int width=(a1-a0)*10;
+                ob(a0*10,b0*10,a1*10,b1*10,0,20,head->side);
+                ob(a0*10+7,b0*10+9,a1*10-7,b1*10-7,20,35,c);
+                ob(a0*10,b0*10,a1*10,b0*10+9,0,head->z1*7,head->top);
+                ob(a0*10+width/5,b0*10+12,a1*10-width/5,b0*10+26,35,41,C15(30,29,25));
+                return;
+            }
             ob(a0 * 10, b0 * 10, a1 * 10, b1 * 10, 0, top, c); return; }
         if (o_shd && !pv_cap && it->kind != 1) { u16 sh = LC(6, 5, 4); ob_x -= 6; ob_z -= 4; ob(0, 0, ob_w, ob_l, -3, 0, sh); ob_x += 6; ob_z += 4; }
         for (int k = 0; k < nb; k++) { const IBx *b = &IBOX[it->box0 + k]; ob2(b->a0 * 10, b->b0 * 10, b->a1 * 10, b->b1 * 10, b->z0 * 7, b->z1 * 7, b->side, b->top); }
@@ -2048,16 +2057,23 @@ ITCM_CODE static void wall_seg(int x0, int z0, int x1, int z1, int v, int vert, 
         return; }
     if (v == 5) {   // a door: frame, lintel, and a solid leaf that is shut, or swung open while a sim is at it
         u16 lf = C15(17, 11, 6), gold = C15(30, 26, 8); int lin = T * 7 / 2, lh2 = wh < lin ? wh : lin, hi = door_open;
+        int handle=-(lh2+40)/2;
         if (!vert) {
             block(x0, z0, x0 + ps, z1, -40, -wh, frame, shade(frame, 10)); block(x1 - ps, z0, x1, z1, -40, -wh, frame, shade(frame, 10));
             if (wh > lin + T / 2) block(x0 + ps, z0, x1 - ps, z1, -lin, -wh, c, cap); 
-            if (!hi) { block(x0 + ps, z0 + 4, x1 - ps, z1 - 4, -40, -lh2, lf, shade(lf, 10)); block(x1 - ps - 70, z0 - 16, x1 - ps - 40, z1 + 16, -T * 3 / 2, -T * 3 / 2 - 34, gold, gold); }
-            else { block(x0 + ps, z0 - T * 9 / 10, x0 + ps + th, z0, -40, -lh2, lf, shade(lf, 10)); block(x0 + ps + th, z0 - T * 3 / 4, x0 + ps + th + 16, z0 - T * 3 / 4 + 30, -T * 3 / 2, -T * 3 / 2 - 34, gold, gold); }
+            if (!hi) { block(x0 + ps, z0 + 4, x1 - ps, z1 - 4, -40, -lh2, lf, shade(lf, 10));
+                if(lh2>130)block(x1 - ps - 70, z0 - 12, x1 - ps - 40, z1 + 12, handle + 12, handle - 12, gold, gold); }
+            else { int zc=(z0+z1)/2,foot=zc-(x1-x0-2*ps);
+                block(x0+ps,foot,x0+ps+th,zc,-40,-lh2,lf,shade(lf,10));
+                if(lh2>130)block(x0+ps-10,foot+34,x0+ps+th+10,foot+63,handle+12,handle-12,gold,gold); }
         } else {
             block(x0, z0, x1, z0 + ps, -40, -wh, frame, shade(frame, 10)); block(x0, z1 - ps, x1, z1, -40, -wh, frame, shade(frame, 10));
             if (wh > lin + T / 2) block(x0, z0 + ps, x1, z1 - ps, -lin, -wh, c, cap); 
-            if (!hi) { block(x0 + 4, z0 + ps, x1 - 4, z1 - ps, -40, -lh2, lf, shade(lf, 10)); block(x0 - 16, z1 - ps - 70, x1 + 16, z1 - ps - 40, -T * 3 / 2, -T * 3 / 2 - 34, gold, gold); }
-            else { block(x0 - T * 9 / 10, z0 + ps, x0, z0 + ps + th, -40, -lh2, lf, shade(lf, 10)); }
+            if (!hi) { block(x0 + 4, z0 + ps, x1 - 4, z1 - ps, -40, -lh2, lf, shade(lf, 10));
+                if(lh2>130)block(x0 - 12, z1 - ps - 70, x1 + 12, z1 - ps - 40, handle + 12, handle - 12, gold, gold); }
+            else { int xc=(x0+x1)/2,foot=xc-(z1-z0-2*ps);
+                block(foot,z0+ps,xc,z0+ps+th,-40,-lh2,lf,shade(lf,10));
+                if(lh2>130)block(foot+34,z0+ps-10,foot+63,z0+ps+th+10,handle+12,handle-12,gold,gold); }
         }
         return; }
     if (o_det) block(x0 - 3, z0 - 3, x1 + 3, z1 + 3, -40, -40 - T / 7, base, shade(base, 9));                       // skirting board
@@ -3922,19 +3938,23 @@ static void life_panel(void) {   // the top screen's second page: job, aspiratio
     { const TrState *tt = &dtr[cur_sim]; if (tt->wish) { char n[26]; trg_title(n, tr_wish_name[tt->wish], 26); sprintf(t, "Wish: %s", n); text_box(11, 163, 138, 12, FS_BODY, TXT, AL_L, t); }   // (D73) the wish and the first traits
       { char u[60]; u[0] = 0; for (int k = 0, c = 0; k < TR_SLOTS && c < 3; k++) if (tt->tid[k]) { char n[20]; trg_title(n, trg_tname(tt->tid[k]), 20); if (c) strcat(u, ", "); strcat(u, n); c++; } text_box(11, 174, 236, 9, FS_SMALL, C15(24, 28, 31), AL_L, u); } }
 }
-static void life_goals_panel(void) {
-    static const char *const names[] = {"Choose a home", "Sleep at home", "Earn a paycheck",
-        "Visit another lot", "Make a town friend", "Take a local outing"};
-    int paid = !!(life_goal_flags & GOAL_PAY), done = 0;
+static const char *const days_names[DAYS_N]={"Move into a home", "Sleep at home", "Earn a paycheck",
+    "Visit another lot", "Make a town friend", "Join a local activity"};
+static int life_goals_mask(void){
+    int paid = !!(life_goal_flags & GOAL_PAY);
     for (int i = 0; i < nsim; i++) if (life[i].shifts) paid = 1;
     int friend = (life_goal_flags & GOAL_FRIEND) || contact_count(1) > 0;
-    int goals[] = {home_bx >= 0, !!(life_goal_flags & GOAL_SLEEP), paid,
-        !!(life_goal_flags & GOAL_VISIT), friend, !!(life_goal_flags & GOAL_OUTING)};
+    return ((home_bx>=0)<<DAYS_HOME)|((!!(life_goal_flags&GOAL_SLEEP))<<DAYS_SLEEP)|(paid<<DAYS_PAY)|
+        ((!!(life_goal_flags&GOAL_VISIT))<<DAYS_VISIT)|(friend<<DAYS_FRIEND)|((!!(life_goal_flags&GOAL_OUTING))<<DAYS_OUTING);
+}
+static void life_goals_panel(void) {
+    int mask=life_goals_mask(),done=0;
     panel(6,72,244,114,"Life goals");
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < DAYS_N; i++) {
         int y = 89 + i * 12;
-        rect(12,y+2,7,7,goals[i]?C15(9,27,14):C15(15,18,22));
-        text_box(24,y,214,11,FS_BODY,TXT,AL_L,names[i]); done += goals[i];
+        int complete=(mask>>i)&1;
+        rect(12,y+2,7,7,complete?C15(9,27,14):C15(15,18,22));
+        text_box(24,y,214,11,FS_BODY,TXT,AL_L,days_names[i]); done+=complete;
     }
     char text[25]; snprintf(text,sizeof text,"%d of 6 complete",done);
     text_box(12,164,232,16,FS_BODY,TXT,AL_L,text);
@@ -4150,6 +4170,54 @@ static void flow_row(int y, const char *label, int selected) {
     if(selected)rect(8,y,3,23,C15(31,31,12));
     text_fit(16,y+7,FS_BODY,224,TXT,label);
 }
+static void days_draw(void){
+    static const char *const how[DAYS_N]={"Choose a home on the map.","Tap a bed at home to sleep.",
+        "See shift times in Career.","Visit a new block on the map.","Talk to a neighbor more than once.","Use the activity sign at a venue."};
+    panel(2,2,252,188,"Your first days");
+    int mask=life_goals_mask();
+    for(int i=0;i<DAYS_N;i++){
+        int y=22+i*22,done=(mask>>i)&1;
+        rect(8,y,240,20,action_sel==i?C15(1,13,13):PANB);
+        rect(13,y+6,8,8,done?C15(9,27,14):C15(15,18,22));
+        text_fit(28,y+5,FS_BODY,210,TXT,days_names[i]);
+    }
+    text_fit(8,156,240,FS_SMALL,C15(25,28,31),how[action_sel]);
+    flow_back_button();
+}
+static void days_open_venue(void){
+    const Settle *town=bm_set(bm_capital());if(!town)return;
+    int x=lot_bx>=0&&lot_bx<BM_N?lot_bx:town->x,y=lot_by>=0&&lot_by<BM_N?lot_by:town->y;
+    int age=stage_of(sims[ctl].age),day=(minutes/1440)%7,minute=minutes%1440,best=1000;
+    age=age>=4?2:age>=3?1:age>=2?0:-1;
+    menu_do(DM_MAP);
+    for(int by=MAX(0,y-8);by<=MIN(BM_N-1,y+8);by++)for(int bx=MAX(0,x-8);bx<=MIN(BM_N-1,x+8);bx++){
+        BInfo b;bm_block(bx,by,&b);int group=outing_group(b.lot,0);
+        if(group<0||b.terrain==BT_SEA)continue;
+        int distance=ABS(bx-x)+ABS(by-y);
+        for(int j=0;j<2;j++){
+            const Outing *o=outing_get(living_outing_index(group,j,day));
+            if(!o||age<o->age)continue;
+            int score=distance+(!outing_is_open(o,minute)?40:0)+(funds<o->fee?80:0);
+            if(score<best){best=score;sel_x=bx;sel_y=by;}
+        }
+    }
+    if(best<1000)say("Venue selected. A visits.");
+}
+static void days_choose(int goal){
+    popup=0;
+    switch(goal){
+        case DAYS_HOME:case DAYS_SLEEP:
+            if(home_bx>=0&&is_home(lot_bx,lot_by))say(goal==DAYS_SLEEP?"Tap a bed, then Sleep.":"This household has a home.");
+            else{menu_do(DM_MAP);if(home_bx>=0){sel_x=home_bx;sel_y=home_by;}}
+            break;
+        case DAYS_PAY:menu_do(DM_CAREER);break;
+        case DAYS_VISIT:menu_do(DM_MAP);break;
+        case DAYS_FRIEND:
+            if(contact_count(0)>0)menu_do(DM_CONTACTS);else say("Tap a neighbor to chat.");
+            break;
+        case DAYS_OUTING:days_open_venue();break;
+    }
+}
 static void live_menu_draw(void) {
     menu_clamp(); backdrop(); text_box(8,0,240,14,FS_HEAD,TXT,AL_L,"Life menu");
     for(int i=0;i<4;i++){chip(8+i*60,14,60,24,"",menu_tab==i);text_fit(12+i*60,22,FS_BODY,52,TXT,DS_MENU_TABS[i]);}
@@ -4345,6 +4413,7 @@ static void draw_hud_i(void) {
     if(jobui){job_draw();return;}
     if(juke){juke_draw();return;}
     if(popup==9){pet_center_draw();return;}
+    if(popup==10){days_draw();return;}
     if(popup==4){pet_draw();return;}
     if(popup==7){household_draw();return;}
     if(popup==8){help_draw();return;}
@@ -6645,8 +6714,9 @@ static void menu_do(int k) {
     else if (k == DM_MUSIC) juke = 1;
     else if (k == DM_HOUSEHOLD) { household_sel = cur_sim >= 0 && cur_sim < nsim ? cur_sim : ctl; popup=7; }
     else if (k == DM_HELP) { help_page=0; popup=8; }
-    else if (k == DM_LIFE || k == DM_NEEDS || k == DM_TRAITS || k == DM_WISH || k == DM_GOALS) {
-        info_pg = k==DM_NEEDS ? 0 : k==DM_LIFE ? 1 : k==DM_TRAITS ? 2 : k==DM_WISH ? 3 : 4; life_ver++;
+    else if (k == DM_GOALS) { info_pg=4;popup=10;life_ver++; }
+    else if (k == DM_LIFE || k == DM_NEEDS || k == DM_TRAITS || k == DM_WISH) {
+        info_pg = k==DM_NEEDS ? 0 : k==DM_LIFE ? 1 : k==DM_TRAITS ? 2 : 3; life_ver++;
     }
 }
 static void popup_pick(int k) {   // (D82) a button of the thing's popup (touch, and the island test): what it offers, done
@@ -6684,6 +6754,11 @@ static void popup_pick(int k) {   // (D82) a button of the thing's popup (touch,
                 else if (cd == 85) { obj_delete(popup_i); has_board = 1; say("A skateboard! Menu > Board rides it"); skate_on(); }   // (D44: the PS1's PICKBOARD)
 }
 static void live_touch(int tx, int ty) {
+    if(popup==10){
+        if(hit(DS_BACK_X,DS_BACK_Y,DS_BACK_W,DS_BACK_H,tx,ty))popup=0;
+        else if(hit(8,22,240,22*DAYS_N,tx,ty))days_choose((ty-22)/22);
+        return;
+    }
     if (popup==7){household_touch(tx,ty);return;}
     if (popup==8){help_touch(tx,ty);return;}
     if (popup>=1&&popup<=3){interaction_touch(tx,ty);return;}
@@ -6798,6 +6873,13 @@ static int live_controls(int held, int down, int steps, int tx, int ty, int *for
         }
     }
     if (modal_at_entry) {
+        if(popup==10){
+            int r=ui_rep(held,down,vbl_n);
+            if(r&KEY_UP)action_sel=(action_sel+DAYS_N-1)%DAYS_N;
+            if(r&KEY_DOWN)action_sel=(action_sel+1)%DAYS_N;
+            if(down&KEY_A)days_choose(action_sel);
+            return down&~KEY_A;
+        }
         if (jobui) { job_keys(held,down); down&=~KEY_A; }
         if (juke) { juke_keys(held,down); return down&~KEY_A; }
         if (popup==4) {

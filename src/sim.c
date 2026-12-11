@@ -750,7 +750,7 @@ static void outing_done(Sim *s){
     }
     if(o->kind==OUT_COMMUNITY)tr_ev(s->tr,EV_KIND,1);
     sim_moodlet(s,o->kind==OUT_LEARN?ML_INSPIRED:ML_FUN_TIME);
-    if(s==&sims[player]){sim_note(o->done);audio_voice(VOICE_YAHOO);}
+    if(s==&sims[player]){story_visit[ZONE_CITY]|=LIFE_LOCAL_OUTING;sim_note(o->done);audio_voice(VOICE_YAHOO);}
     wants_event(s,W_OUTING,0);
     if(o->kind==OUT_LEARN)wants_event(s,W_CLASS,0);
     if(o->kind==OUT_COMMUNITY)wants_event(s,W_COMMUNITY,0);
@@ -767,7 +767,10 @@ static void finish_action(Sim *s) {
                       sim_moodlet(s, s->act_var == 5 ? ML_FINE_DINING : s->act_var == 2 ? ML_ATE_OUT : s->act_var == 1 ? ML_GOOD_MEAL : s->act_var == 4 ? ML_TREAT : ML_SNACKED);
                       if (s->act_var == 2 || s->act_var == 5) wants_event(s, W_DINER, 0); break;
         case ACT_SLEEP: if (s->act_var == 2) { sim_moodlet(s, ML_PAMPERED); break; }   // (a massage)
-                        wants_event(s, W_SLEEP, 0); if (s->act_t <= 0 && s->act_var == 0) { tr_ev(s->tr, EV_SLEPT, 1); wants_reroll(s); sim_moodlet(s, ML_RESTED); }   // a full sleep: new wants on waking
+                        wants_event(s, W_SLEEP, 0); if (s->act_t <= 0 && s->act_var == 0) {
+                            if (s==&sims[player] && home_is_here()) story_visit[ZONE_CITY]|=LIFE_HOME_SLEEP;
+                            tr_ev(s->tr, EV_SLEPT, 1); wants_reroll(s); sim_moodlet(s, ML_RESTED);
+                        }   // a full sleep: new wants on waking
                         { PlaceInfo pi; if (place_at(s->act_x, s->act_y, &pi) && (pi.lot == LOT_INN || pi.lot == LOT_HOTEL)) sim_moodlet(s, ML_HOTEL); } break;
         case ACT_SHOWER: tr_ev(s->tr, EV_SHOWERS, 1); wants_event(s, W_SHOWER, 0); sim_moodlet(s, ML_FRESH); if (s->act_var == 1) sim_moodlet(s, ML_SINGING); break;
         case ACT_FUN: wants_event(s, W_FUN, 0); tr_ev(s->tr, EV_FUNS, 1);

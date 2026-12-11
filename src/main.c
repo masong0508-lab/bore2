@@ -33,6 +33,7 @@ static u32 *logo_buf(void) { extern void *crowd_arena(void); return (u32 *)crowd
 #include "scene_music.h"
 #include "living_calendar.h"
 #include "outings.h"
+#include "first_days.h"
 #include "world_access.h"
 #include "font.h"
 #include "mem8.h"
@@ -262,6 +263,7 @@ static u32 life_save_order;
 static SaveInfo life_save_info;
 static char life_cap[18];             // ... and its capital's name, if the player gave it one
 static int life_story, sp_sel = 1, sc_t, goals_old, sp_join;   // the story the next new life is in (0: none); the STORY MISSIONS pick; the card's clock; GOALS showing THE STORY SO FAR
+static void goals_open(int from_pause);
 static int life_mode, mode_pending;   // 0 SAN BOREAS, 1 CASTAWAY (they begin on the island), 2 RAGS TO RICHES ($1,000 to start)
 static int craft_sel, craft_msg_t; static char craft_msg[32];   // the CRAFT list's pick; why it could not be made (a while)
 extern char _end[];
@@ -1464,7 +1466,7 @@ static void travel_update(void) {   // (with a home in SAN BOREAS, the first row
             int fare=world_trip_fare(z==ZONE_ISLAND,z==ZONE_TOWN);
             if(fare&&crime_total()&&crime_evid>=80){sim_note("TRAVEL RESTRICTED: ACTIVE CASE");audio_voice(VOICE_NAH);return;}
             if(cash<fare){sim_note("NOT ENOUGH CASH FOR THE TICKET");audio_voice(VOICE_NAH);return;}
-            cash-=fare;travel_go(z);story_visit[z]=1; for (int i = 0; i < nsims; i++) { if (z < 3) wants_event(&sims[i], z == 1 ? W_ISLAND : W_TOWN, 0); wants_reroll(&sims[i]); } }
+            cash-=fare;travel_go(z);story_visit[z]|=1; for (int i = 0; i < nsims; i++) { if (z < 3) wants_event(&sims[i], z == 1 ? W_ISLAND : W_TOWN, 0); wants_reroll(&sims[i]); } }
         state = ST_LIFE;
     }
 }
@@ -3648,7 +3650,7 @@ static void pause_update(void) {
             case 9: opts_open(ST_PAUSE); break;
             case 10: prev_state = ST_PAUSE; help_page = 0; state = ST_HELP; break;
             case 11: slots_open(SLOT_SAVE, ST_PAUSE); break;
-            case 12: prev_state = ST_PAUSE; goals_old = 1; state = ST_STORY; break;
+            case 12: prev_state = ST_PAUSE; goals_open(1); break;
             case 13: slots_open(SLOT_SAVE_TITLE, ST_PAUSE); break;
             case 14: confirm_open("QUIT TO THE TITLE?", "ANYTHING NOT SAVED SINCE YOUR LAST SAVE IS LOST.", pause_quit); break;
         }
@@ -3728,7 +3730,7 @@ static void phone_update(void) {
         case PH_FAMILY: ph_fam = 1; ph_fsel = player; break;
         case PH_ADOPT: state = ST_LIFE; sim_cell(2); break;
         case PH_MUSIC: prev_state = ST_LIFE; state = ST_JUKEBOX; break;
-        case PH_GOALS: goals_old = 0; state = ST_STORY; break;
+        case PH_GOALS: goals_open(0); break;
         case PH_TEXT: state = ST_LIFE; if (!sim_cell(3)) audio_voice(VOICE_NAH); break;
         case PH_PHOTO: state = ST_LIFE; sim_cell(4); break;
         case PH_GAMES: state = ST_LIFE; if (!sim_cell(5)) audio_voice(VOICE_NAH); break;
@@ -3879,14 +3881,57 @@ static void scard_update(void) {
 }
 static void scard_draw(void) {   // (the flash cut can't cover a card)
     sim_flash_req = 0; life_draw(); ui_dim(); story_card_draw(story_card(), sc_t); }
+int first_action, first_place, first_outing, first_fare, first_done;
+COLD static int first_progress(void) {
+    int saved=story_visit[ZONE_CITY];
+    return ((home_city||world_zone==ZONE_HOME)<<FIRST_HOME) | ((!!(saved&LIFE_HOME_SLEEP))<<FIRST_REST) |
+           ((story_paid>0)<<FIRST_PAY) | ((!!(saved&LIFE_TOWN_FRIEND))<<FIRST_FRIEND) | ((!!(saved&LIFE_LOCAL_OUTING))<<FIRST_OUTING);
+}
+COLD static void first_open(void){
+    first_fare=taxi_fare();first_action=FIRST_BACK;first_done=first_progress();
+    if((ovl=ovl_load("PKINFO.OVL"))){ovl->open(PACK_OPEN_FIRST_DAYS);pk_shelf=2;state=ST_SPACE;}
+}
+COLD static void goals_open(int from_pause){
+    if(!(story_visit[ZONE_CITY]&LIFE_TOWN_FRIEND)&&citizens_friends()>0)story_visit[ZONE_CITY]|=LIFE_TOWN_FRIEND;
+    goals_old=from_pause;state=ST_STORY;
+    if(!story_id||from_pause)first_open();
+}
+COLD static void first_taxi(void){
+    const Place *p=&pop_place[first_place];char name[24];
+    if(!taxi_pay())return;
+    taxi_to_block(p->bx,p->by,-1,-1,bm_place_name(p->lot,bm_hash(p->bx,p->by,3),name));
+    sim_note("USE THE ACTIVITY SIGN AT THE VENUE");state=ST_LIFE;
+}
+COLD static void first_step(void){
+    state=ST_STORY;
+    switch(first_action){
+        case FIRST_HOME: if(!home_city&&world_zone!=ZONE_HOME)nhood_open(0);else{state=ST_LIFE;sim_note("THIS HOUSEHOLD HAS A HOME");} break;
+        case FIRST_REST: if(home_is_here()){state=ST_LIFE;sim_note("USE SLEEP ON A BED TO REST AT HOME");}
+                         else{state=ST_TRAVEL;travel_sel=0;} break;
+        case FIRST_PAY: jobs_board=0;jobs_open();state=ST_JOBS;break;
+        case FIRST_FRIEND: dir_open();state=ST_DIR;break;
+        case FIRST_OUTING: {
+            const Outing *o=outing_get(first_outing);
+            if(first_place<0||!o){state=ST_LIFE;sim_note("VISIT A LOCAL VENUE TO FIND AN ACTIVITY");break;}
+            const Place *p=&pop_place[first_place];
+            if(world_zone==ZONE_CITY&&world_wbx>=0&&world_wbx+sim_tile_x(&sims[player])/BM_BLK==p->bx&&
+               world_wby+sim_tile_y(&sims[player])/BM_BLK==p->by){state=ST_LIFE;sim_note("USE THE ACTIVITY SIGN AT THE VENUE");break;}
+            char name[24],b[148];bm_place_name(p->lot,bm_hash(p->bx,p->by,3),name);
+            snprintf(b,sizeof b,"%s AT %s. OPEN %02d:00-%02d:00. FEE $%d. TAKE A $%d TAXI?",o->title,name,o->from,o->to,o->fee,first_fare);
+            confirm_open("LOCAL ACTIVITIES",b,first_taxi);break;
+        }
+        case FIRST_BACK:state=sub_back;break;
+    }
+}
 static void story_update(void) {
     if (story_id && PRESSED(PAD_TRIANGLE)) { goals_old ^= 1; return; }
     if (PRESSED(PAD_R1)) { if ((ovl = ovl_load("PKINFO.OVL"))) { ovl->open(255); pk_shelf = 0; state = ST_SPACE; } else audio_voice(VOICE_NAH); return; }   // (PACK GOALS: the packs' goals and their rewards)
     if (story_id && !goals_old && PRESSED(PAD_CROSS)) { int l; if (story_place(&l)) { story_taxi(); return; } }
     if (!story_id && PRESSED(PAD_SQUARE)) { sp_join = 1; sc_t = 0; state = ST_SPICK; return; }   // a story for this life
+    if((!story_id||goals_old)&&PRESSED(PAD_L1)){first_open();return;}
     if (PRESSED(PAD_CIRCLE) || PRESSED(PAD_CROSS) || PRESSED(PAD_START)) state = BACK_TO();
 }
-static void story_draw(void) {   // the goals of this life, ticked off as they are done
+COLD static void story_draw(void) {   // the goals of this life, ticked off as they are done
     menu_bg(0);
     if (story_id && !goals_old) { story_journal_draw(frame); return; }   // (a story: its journal)
     char b[48], isl[40];
@@ -3902,7 +3947,7 @@ static void story_draw(void) {   // the goals of this life, ticked off as they a
         { "SAVE UP $20000", cash >= 20000 },
         { "FIND THE ISLAND'S 8 SECRETS", isl_secret_count() >= SEC_N },
     };
-    int top = ui_window(30, 10, 260, 220, "LIFE GOALS", IC_BOOK), done = 0;
+    int top = ui_window(30, 10, 260, 220, "BUILD A LIFE", IC_BOOK), done = 0;
     for (int i = 0; i < NG; i++) {
         int y = top + 2 + i * 20, d = g[i].done;
         ui_round(38, y, 244, 18, 6, d ? UI_RGB(234, 249, 234) : UI_WHITE, d ? UI_RGB(212, 238, 212) : UI_PANEL, 0);
@@ -3914,7 +3959,7 @@ static void story_draw(void) {   // the goals of this life, ticked off as they a
     sprintf(b, "%d OF %d DONE", done, NG);
     ui_text(40, top + 165, 1, b, UI_INK);
     ui_bar(124, top + 165, 156, 7, done * 100 / NG, UI_GREEN);
-    ui_hints(160, top + 180, story_id ? "TRI THE STORY|R1 PACK GOALS|O BACK" : "SQ PICK A STORY|R1 PACK GOALS|O BACK", 1);
+    ui_hints(160, top + 180, "L1 FIRST DAYS|R1 PACK GOALS|O BACK", 1);
 }
 
 // ---- SWITCH SIM (Bustin\' Out): everyone in the household on one card; take over any of them, or tell one to wait ----
@@ -6395,7 +6440,7 @@ int main(void) {
             case ST_CUT: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps_raw))   // (the film's clock keeps true time through a slow frame: up to 5 vblanks, the voice never runs ahead of the picture)
                 ovl->draw(); else { ovl = 0; ovl_leave(); if (film_back) { state = film_back; film_back = 0; sc_t = 0; life_draw(); } else { state = ST_SPICK; sc_t = 0; title_draw(); } } break; }
             case ST_DOG: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; ovl_leave(); state = ST_LIFE; life_draw(); } break; }
-            case ST_SPACE: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; if (pk_shelf) { pk_shelf = 0; crowd_reset(); wo_painted = 0; state = ST_WORLDS; } else { ovl_leave(); state = ST_LIFE; life_draw(); } } break; }
+            case ST_SPACE: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; if (pk_shelf == 2) { pk_shelf = 0; ovl_leave(); first_step(); if(state == ST_STORY)story_draw(); else life_draw(); } else if (pk_shelf) { pk_shelf = 0; crowd_reset(); wo_painted = 0; state = ST_WORLDS; } else { ovl_leave(); state = ST_LIFE; life_draw(); } } break; }
             case ST_PRISON: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; ovl_leave(); state = ST_LIFE; if (sim_want_end) { sim_want_end = 0; pause_new_life(); } life_draw(); } break; }
             case ST_DJ: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; ovl_leave(); state = ST_LIFE; life_draw(); } break; }
             case ST_PARTY: { int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev; if (ovl && ovl->update(hd_, pr_, steps)) ovl->draw(); else { ovl = 0; ovl_leave(); state = ST_LIFE; life_draw(); if (party_go) { party_go = 0; party_begin(); } } break; }

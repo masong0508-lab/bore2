@@ -628,9 +628,10 @@ def foot_(c): return solid(c)
 def bed(frame,q,qs,pil=WHITE,hs=0,W=8,L=16,foot=True,mt=5,hh=11):
     hb=headboard(frame,hs); tn=turned(frame,12); fb=footboard(frame); fin=finial(); dk=sh(frame,0.8)
     b=[Bx(0,0,W,1,0,hh,[hb,solid(dk),solid(dk),solid(dk)],solid(sh(frame,1.15))), Bx(0,0,1,1,hh,hh+1,[fin]*4,fin), Bx(W-1,0,W,1,hh,hh+1,[fin]*4,fin)]
-    b+=[Bx(0,L-1,1,L,0,4,[tn]*4,solid(sh(frame,1.15))), Bx(W-1,L-1,W,L,0,4,[tn]*4,solid(sh(frame,1.15))),
+    post=mt+1 if foot else 4
+    b+=[Bx(0,L-1,1,L,0,post,[tn]*4,solid(sh(frame,1.15))), Bx(W-1,L-1,W,L,0,post,[tn]*4,solid(sh(frame,1.15))),
         Bx(0,1,1,L-1,2,4,[t_post(frame,2,3)]*4,solid(sh(frame,1.1))), Bx(W-1,1,W,L-1,2,4,[t_post(frame,2,3)]*4,solid(sh(frame,1.1)))]
-    if foot: b+=[Bx(0,L-1,W,L,2,mt+1,[fb,t_post(frame,2,4),footboard(sh(frame,0.8)),t_post(frame,2,4)],solid(sh(frame,1.1)))]
+    if foot: b+=[Bx(1,L-1,W-1,L,2,mt+1,[fb,t_post(frame,2,4),footboard(sh(frame,0.8)),t_post(frame,2,4)],solid(sh(frame,1.1)))]
     b+=[Bx(1,1,W-1,L-1,1,2,[solid(DARK)]*4,solid(DARK)), Bx(1,1,W-1,L-1,2,mt,[drape(qs),drape(qs),drape(qs),drape(qs)],q),
         Bx(2,1,6,3,mt,mt+1,[pillow_side(pil)]*4,pillow_top(pil))]
     if W>8: b+=[Bx(W-6,1,W-2,3,mt,mt+1,[pillow_side(pil)]*4,pillow_top(pil))]
@@ -645,7 +646,7 @@ pt=t_post(DEEPW,2,20); cb=t_post(DEEPW,8,2); cbs=t_post(DEEPW,2,2); cbr=C(21,4,7
 bed4=[Bx(0,0,W4,1,0,12,[headboard(DEEPW,2),solid(sh(DEEPW,0.8)),solid(sh(DEEPW,0.8)),solid(sh(DEEPW,0.8))],solid(sh(DEEPW,1.15))),
       Bx(0,0,1,1,12,20,[pt]*4,finial()), Bx(W4-1,0,W4,1,12,20,[pt]*4,finial()), Bx(0,L4-1,1,L4,0,20,[pt]*4,finial()), Bx(W4-1,L4-1,W4,L4,0,20,[pt]*4,finial()),
       Bx(0,1,1,L4-1,19,20,[cbs]*4,solid(sh(DEEPW,1.1))), Bx(W4-1,1,W4,L4-1,19,20,[cbs]*4,solid(sh(DEEPW,1.1))), Bx(1,L4-1,W4-1,L4,19,20,[cb]*4,solid(sh(DEEPW,1.1))), Bx(1,0,W4-1,1,19,20,[cb]*4,solid(sh(DEEPW,1.1))),
-      Bx(0,1,1,L4-1,2,4,[t_post(DEEPW,2,3)]*4,solid(sh(DEEPW,1.1))), Bx(W4-1,1,W4,L4-1,2,4,[t_post(DEEPW,2,3)]*4,solid(sh(DEEPW,1.1))), Bx(0,L4-1,W4,L4,2,5,[footboard(DEEPW),t_post(DEEPW,2,3),footboard(sh(DEEPW,0.8)),t_post(DEEPW,2,3)],solid(sh(DEEPW,1.1))),
+      Bx(0,1,1,L4-1,2,4,[t_post(DEEPW,2,3)]*4,solid(sh(DEEPW,1.1))), Bx(W4-1,1,W4,L4-1,2,4,[t_post(DEEPW,2,3)]*4,solid(sh(DEEPW,1.1))), Bx(1,L4-1,W4-1,L4,2,5,[footboard(DEEPW),t_post(DEEPW,2,3),footboard(sh(DEEPW,0.8)),t_post(DEEPW,2,3)],solid(sh(DEEPW,1.1))),
       Bx(1,1,W4-1,L4-1,1,2,[solid(DARK)]*4,solid(DARK)), Bx(1,1,W4-1,L4-1,2,5,[drape(CRIMSON,8,3,GOLD)]*4,quilt(CRIMSON,sh(CRIMSON,1.3),GOLD,2)),
       Bx(2,1,6,3,5,6,[pillow_side(CREAM)]*4,pillow_top(CREAM)), Bx(W4-6,1,W4-2,3,5,6,[pillow_side(CREAM)]*4,pillow_top(CREAM)),
       Bx(0,1,1,2,13,19,[drape(sh(CRIMSON,1.1),2,6)]*4,solid(CRIMSON)), Bx(W4-1,1,W4,2,13,19,[drape(sh(CRIMSON,1.1),2,6)]*4,solid(CRIMSON))]
