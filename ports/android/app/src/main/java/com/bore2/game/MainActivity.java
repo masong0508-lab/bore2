@@ -1371,6 +1371,7 @@ public final class MainActivity extends Activity {
         String message=project.minutes+" minutes · "+SKILL_NAMES[project.skill]+" +"+project.gain+
             "\nEnergy −"+project.energy+" · Food −"+project.food+" · Fun +"+project.fun+
             "\nNo cash or groceries required. Normal time-based needs still apply.";
+        if(project==HomeRoutine.Project.PUZZLES)message+="\nSolve a nine-tile puzzle in seven moves or fewer for extra Logic and Fun.";
         if(key>=0){
             if(block==null){
                 MobileContacts.Resident partner=resident(key);
@@ -1383,14 +1384,87 @@ public final class MainActivity extends Activity {
         AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(project.label).setMessage(message)
             .setNegativeButton("Cancel",null);
         if(project.playerReady(energy,food)){
-            dialog.setPositiveButton("Do alone",(d,i)->performHomeProject(offered,project,-1));
-            if(block==null)dialog.setNeutralButton("Do together",(d,i)->performHomeProject(offered,project,key));
+            dialog.setPositiveButton("Do alone",(d,i)->startHomeProject(offered,project,-1));
+            if(block==null)dialog.setNeutralButton("Do together",(d,i)->startHomeProject(offered,project,key));
         }else dialog.setMessage(message+"\n\nEat or rest before starting.");
         dialog.show();
     }
-    private void performHomeProject(ActivityOpening.At offered,HomeRoutine.Project project,int key){
+    private void startHomeProject(ActivityOpening.At offered,HomeRoutine.Project project,int key){
         if(!projectCurrent(offered)){notice("The hobby station has changed");return;}
         if(!project.playerReady(energy,food)){notice("Eat or rest before starting");return;}
+        if(key>=0){
+            String block=projectShareBlock(project,key);
+            if(block!=null){notice(block);return;}
+        }
+        if(project==HomeRoutine.Project.PUZZLES)showHomePuzzle(offered,project,key);
+        else performHomeProject(offered,project,key,null);
+    }
+    private void showHomePuzzle(ActivityOpening.At offered,HomeRoutine.Project project,int key){
+        long puzzleSeed=((long)seed<<32)^((long)lifeDay*1440+minute)^((long)rentedKey()<<9);
+        HomePuzzle puzzle=new HomePuzzle(puzzleSeed,skills[1]);
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);panel.setPadding(dp(20),dp(8),dp(20),dp(8));
+        TextView status=new TextView(this);status.setTextSize(15);
+        panel.addView(status,new LinearLayout.LayoutParams(-1,-2));
+        Button[] tiles=new Button[HomePuzzle.CELLS];
+        for(int y=0;y<HomePuzzle.SIDE;y++){
+            LinearLayout row=new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            for(int x=0;x<HomePuzzle.SIDE;x++){
+                Button tile=new Button(this);
+                tile.setAllCaps(false);tile.setMinWidth(0);tile.setMinimumWidth(0);
+                LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,dp(56),1);
+                size.setMargins(dp(2),dp(2),dp(2),dp(2));
+                row.addView(tile,size);tiles[y*HomePuzzle.SIDE+x]=tile;
+            }
+            panel.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        }
+        TextView instructions=new TextView(this);
+        instructions.setText("Tap a tile to flip it and its four neighbors. Turn every tile off. Finishing a round earns practice; solving earns a bonus. Cancel to leave without costs or rewards.");
+        instructions.setTextSize(13);panel.addView(instructions);
+        String[] hintNote={""};
+        ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);
+        scroll.addView(panel,new ScrollView.LayoutParams(-1,-2));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Lights out puzzle")
+            .setView(scroll).setNegativeButton("Cancel",null).setNeutralButton("Hint",null)
+            .setPositiveButton("Finish",(d,i)->{
+                HomePuzzle.Outcome outcome=puzzle.claim();
+                if(outcome!=null)performHomeProject(offered,project,key,outcome);
+            }).create();
+        dialog.show();
+        Runnable refreshPuzzle=()->{
+            int board=puzzle.board();
+            for(int cell=0;cell<tiles.length;cell++){
+                boolean on=(board&(1<<cell))!=0;
+                Button tile=tiles[cell];tile.setText(on?"On":"Off");
+                tile.setTextColor(on?0xff192531:0xffedf4fa);
+                tile.setBackgroundTintList(ColorStateList.valueOf(on?0xffffd166:0xff344b5c));
+                tile.setContentDescription("Tile "+(cell+1)+": "+(on?"on":"off"));
+                tile.setEnabled(!puzzle.finished());
+            }
+            String state=puzzle.solved()?"Solved! Finish to collect the Logic bonus.":
+                puzzle.finished()?"Round over. Finish to collect practice experience.":"Switch all nine tiles off.";
+            status.setText(state+"\nMoves: "+puzzle.moves()+" / "+HomePuzzle.MOVE_LIMIT+
+                (hintNote[0].isEmpty()?"":"\n"+hintNote[0]));
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(puzzle.finished());
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(puzzle.canHint());
+        };
+        for(int cell=0;cell<tiles.length;cell++){
+            final int target=cell;
+            tiles[cell].setOnClickListener(v->{
+                if(puzzle.press(target)){hintNote[0]="";refreshPuzzle.run();}
+            });
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->{
+            int cell=puzzle.hint();
+            if(cell>=0){hintNote[0]="Try tile "+(cell+1)+" (row "+(cell/3+1)+", column "+(cell%3+1)+").";refreshPuzzle.run();}
+        });
+        refreshPuzzle.run();
+    }
+    private void performHomeProject(ActivityOpening.At offered,HomeRoutine.Project project,int key,HomePuzzle.Outcome outcome){
+        if(!projectCurrent(offered)){notice("The hobby station has changed");return;}
+        if(!project.playerReady(energy,food)){notice("Eat or rest before starting");return;}
+        if((project==HomeRoutine.Project.PUZZLES)!=(outcome!=null))return;
         boolean shared=key>=0;
         if(shared){
             String block=projectShareBlock(project,key);
@@ -1403,11 +1477,11 @@ public final class MainActivity extends Activity {
             social=clamp100(social+HomeRoutine.PROJECT_SHARED_SOCIAL);
         }
         energy-=project.energy;food=clamp100(food-project.food);
-        fun=clamp100(fun+project.fun+(shared?HomeRoutine.PROJECT_SHARED_FUN:0));
-        skills[project.skill]=Math.min(4400,skills[project.skill]+project.gain);
+        fun=clamp100(fun+project.fun+(shared?HomeRoutine.PROJECT_SHARED_FUN:0)+(outcome==null?0:outcome.funBonus()));
+        skills[project.skill]=Math.min(4400,skills[project.skill]+project.gain+(outcome==null?0:outcome.skillBonus()));
         advanceTime(project.minutes);updateDetails();saveLife();
         actionPose(project==HomeRoutine.Project.PUZZLES?IndoorPose.READ:IndoorPose.WORK,InteriorPlan.HOBBY);
-        notice(SKILL_NAMES[project.skill]+" improved"+(shared?" with "+resident(key).name:""));
+        notice(SKILL_NAMES[project.skill]+" improved"+(shared?" with "+resident(key).name:"")+(outcome!=null&&outcome.solved()?" · Puzzle solved!":""));
     }
     private void interiorArrived(int action,int cell){
         if(decorating||!interiorCurrent())return;

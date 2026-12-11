@@ -232,6 +232,18 @@ def native(f, output, results, apk):
         adb("shell", "input", "tap", *map(str, close_point))
         ordered = wait("arrived")
         results.update(completed_route(ordered, before["roomCell"], f["stations"][HOBBY]))
+        arrived = dict(before, roomCell=ordered[-1]["cell"])
+        choices = until(nodes, lambda ns: any(n.get("text") == "Hobby desk" for n in ns), "hobby choices after route")
+        equal_except(arrived, until(world, lambda state: state.get("roomCell") == arrived["roomCell"], "saved desk arrival"))
+        def tap_row(snapshot, prefix):
+            item = next(n for n in snapshot if n.get("text", "").startswith(prefix)
+                        and n.get("enabled") == "true" and bounds(n))
+            adb("shell", "input", "tap", *map(str, center(bounds(item))))
+        capture("hobby-choices", choices)
+        tap_row(choices, "Creative workshop ·")
+        confirm = until(nodes, lambda ns: button(ns, "Do alone") is not None, "creative workshop confirmation")
+        equal_except(arrived, world())
+        tap_row(confirm, "Do alone")
         expected = expected_hobby(before, ordered[-1]["cell"])
         after = until(world, lambda state: state.get("minute") == 660, "exactly one HOBBY action saved")
         equal_except(expected, after)
@@ -241,6 +253,78 @@ def native(f, output, results, apk):
         ordered = player_events(read(), marker)
         completed_route(ordered, before["roomCell"], f["stations"][HOBBY])
         results.update(after=after, after_observation=stable, events=ordered, exact_once_completion=True)
+
+    # Exercise the new playable activity in the same real installed APK.
+    # It must not debit the life while choosing, solving or cancelling.
+    def tap_exact(label):
+        snapshot = until(nodes, lambda ns: button(ns, label) is not None, label)
+        adb("shell", "input", "tap", *map(str, center(bounds(button(snapshot, label)))))
+
+    def open_puzzle():
+        tap_exact("Desk")
+        choices = until(nodes, lambda ns: any(n.get("text") == "Hobby desk" for n in ns), "hobby choices")
+        tap_row(choices, "Puzzle challenge ·")
+        tap_exact("Do alone")
+        return until(nodes, lambda ns: any(n.get("text") == "Lights out puzzle" for n in ns), "puzzle board")
+
+    def board(snapshot):
+        tiles = {}
+        for node in snapshot:
+            match = re.fullmatch(r"Tile ([1-9]): (on|off)", node.get("content-desc", ""))
+            if match and bounds(node):
+                tiles[int(match[1])-1] = (match[2] == "on", node)
+        assert len(tiles) == 9, ("nine accessible tiles", tiles)
+        return sum(1 << i for i, (lit, _) in tiles.items() if lit), tiles
+
+    def flip(i):
+        return sum(1 << j for j in range(9)
+                   if abs(i%3-j%3) + abs(i//3-j//3) <= 1)
+
+    def solve(mask):
+        for size in range(8):
+            for candidate in range(512):
+                if candidate.bit_count() != size:
+                    continue
+                remaining = mask
+                for i in range(9):
+                    if candidate & (1 << i):
+                        remaining ^= flip(i)
+                if not remaining:
+                    return [i for i in range(9) if candidate & (1 << i)]
+        raise AssertionError("No solution within seven moves")
+
+    puzzle_before = world()
+    first = open_puzzle()
+    initial, _ = board(first)
+    assert initial and button(first, "Finish") is None, "unfinished puzzle cannot award rewards"
+    equal_except(puzzle_before, world())
+    tap_exact("Cancel")
+    until(nodes, lambda ns: button(ns, "Desk") is not None, "home after puzzle cancellation")
+    equal_except(puzzle_before, world())
+    snapshot = open_puzzle()
+    mask, tiles = board(snapshot)
+    assert mask == initial, "cancelled round must not change the seeded puzzle"
+    capture("puzzle-before", snapshot)
+    moves = solve(mask)
+    for cell in moves:
+        adb("shell", "input", "tap", *map(str, center(bounds(tiles[cell][1]))))
+        mask ^= flip(cell)
+        snapshot = until(nodes, lambda ns: board(ns)[0] == mask, "puzzle move")
+        _, tiles = board(snapshot)
+        equal_except(puzzle_before, world())
+    assert mask == 0 and button(snapshot, "Finish") is not None, "solved round can finish"
+    capture("puzzle-solved", snapshot)
+    tap_exact("Finish")
+    expected_puzzle = dict(puzzle_before, minute=705,
+                           energy=puzzle_before["energy"]-6, food=puzzle_before["food"]-3,
+                           fun=min(100, puzzle_before["fun"]+18),
+                           skill1=min(4400, puzzle_before["skill1"]+34))
+    puzzle_after = until(world, lambda state: state.get("minute") == 705, "solved puzzle reward")
+    equal_except(expected_puzzle, puzzle_after)
+    until(nodes, lambda ns: button(ns, "Desk") is not None, "home after puzzle")
+    equal_except(expected_puzzle, world())
+    results.update(puzzle_before=puzzle_before, puzzle_after=puzzle_after,
+                   puzzle_moves=len(moves), puzzle_cancel_preserved=True, puzzle_reward_once=True)
 
 
 def main():
