@@ -6,6 +6,9 @@ on:
       - 'src/legacy*'
       - 'test/test_legacy_transfer.c'
       - 'test/legacy_native_test.c'
+      - 'test/legacy_arrival_test.c'
+      - 'src/sim.c'
+      - 'src/sim.h'
       - 'src/look.c'
       - 'src/save.c'
       - 'src/save.h'
@@ -29,3 +32,5 @@ jobs:
         run: |
           cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_native_test.c src/look.c src/persona.c src/save.c src/fmt.c -o /tmp/bore-legacy-native
           ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-native
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc test/legacy_arrival_test.c -o /tmp/bore-legacy-arrival
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-arrival
