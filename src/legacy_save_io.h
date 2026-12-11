@@ -4,6 +4,7 @@
 #define BORE2_LEGACY_SAVE_IO_H
 #include "legacy_archive.h"
 #include "save.h"
+#include "mcard.h"
 static inline int legacy_archive_version(const LtArchive*a){
     int n=legacy_archive_count(a);
     return n>1?SAVE_LEGACY_ROSTER_VERSION:n?SAVE_LEGACY_VERSION:SAVE_WORLD_VERSION;
@@ -28,12 +29,12 @@ static inline int legacy_archive_read(LtArchive*a,int version){
     for(int i=0;i<count;i++){
         uint8_t packet[LT_MAX]={0};
         int n=ld_u16();LtRecord r;
-        if(n<10||n>LT_MAX){ld_fail();return 0;}
+        if(!mcard_rok()||n<10||n>LT_MAX){ld_fail();return 0;}
         ld_n(packet,n);
-        if(!lt_decode(packet,(size_t)n,&r)||!legacy_archive_add(&pending,&r)){ld_fail();return 0;}
+        if(!mcard_rok()||!lt_decode(packet,(size_t)n,&r)||!legacy_archive_add(&pending,&r)){ld_fail();return 0;}
         if(!i&&version>=SAVE_LEGACY_ROSTER_VERSION){
             int extra=ld_u8();
-            if(extra<1||extra>=LT_ARCHIVE_MAX){ld_fail();return 0;}
+            if(!mcard_rok()||extra<1||extra>=LT_ARCHIVE_MAX){ld_fail();return 0;}
             count+=extra;
         }
     }
