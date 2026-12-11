@@ -1905,11 +1905,18 @@ static int item_tx(u16 c) {   // (D52) wood grain on brown, lawn on green, carpe
     if (g > r + 3 && g > b + 3) return TX_GRASS;
     if (r >= g && g >= b && r - b >= 6 && mx <= 23) return TX_WOOD_DECK;
     return TX_SOIL; }
+// Collect floor contacts while the full model is emitted. The resulting
+// shadow takes one quad, follows rotations and excludes raised overhangs.
+static int shadow_collect,shadow_x0,shadow_z0,shadow_x1,shadow_z1;
 ITCM_CODE static void ob2(int lx0, int lz0, int lx1, int lz1, int h0, int h1, u16 c, u16 top) {   // a part in cell units (0..80 a cell, front = +z), heights in tenths of a quarter-tile; sides c, top
     if (pv_cap) { if (npv < PVMAX && h1 > 0) { PBox *b = &pv[npv++]; b->x0 = (s16)lx0; b->z0 = (s16)lz0; b->x1 = (s16)lx1; b->z1 = (s16)lz1; b->h0 = (s16)(h0 * ob_hs / 100); b->h1 = (s16)(h1 * ob_hs / 100); b->c = c; b->t = top; } return; }   // (the shop's picture)
     int ax, az, bx2, bz;
     switch (ob_rot & 3) { case 1: ax = lz0; az = ob_w - lx0; bx2 = lz1; bz = ob_w - lx1; break; case 2: ax = ob_w - lx0; az = ob_l - lz0; bx2 = ob_w - lx1; bz = ob_l - lz1; break; case 3: ax = ob_l - lz0; az = lx0; bx2 = ob_l - lz1; bz = lx1; break; default: ax = lx0; az = lz0; bx2 = lx1; bz = lz1; }
     int X0 = ob_x + (ax < bx2 ? ax : bx2) * ob_sx / 10, X1 = ob_x + (ax < bx2 ? bx2 : ax) * ob_sx / 10, Z0 = ob_z + (az < bz ? az : bz) * ob_sz / 10, Z1 = ob_z + (az < bz ? bz : az) * ob_sz / 10;
+    if(shadow_collect&&h0==0){
+        shadow_x0=MIN(shadow_x0,X0);shadow_z0=MIN(shadow_z0,Z0);
+        shadow_x1=MAX(shadow_x1,X1);shadow_z1=MAX(shadow_z1,Z1);
+    }
     int hq = T / 4; tx_want = ob_tx_ok ? item_tx(c) : -1; block(X0, Z0, X1, Z1, ob_base - h0 * hq / 10 * ob_hs / 100, ob_base - h1 * hq / 10 * ob_hs / 100, c, top); tx_want = -1;
 }
 static void ob(int lx0, int lz0, int lx1, int lz1, int h0, int h1, u16 c) { ob2(lx0, lz0, lx1, lz1, h0, h1, c, shade(c, 10)); }
@@ -1971,9 +1978,14 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
                 return;
             }
             if (fch == 0xDB) { const IBx *b = &IBOX[it->box0]; ob(0, 0, 80, 80, 0, b->z1 * 7, b->side); farm_extras(fch | 0x100, x, y, b->z1 * 7); return; }
-            int top = 0, a0 = 80, b0 = 80, a1 = 0, b1 = 0; for (int k = 0; k < nb; k++) { const IBx *b = &IBOX[it->box0 + k]; if (b->z1 * 7 > top) top = b->z1 * 7; if (b->a0 < a0) a0 = b->a0; if (b->b0 < b0) b0 = b->b0; if (b->a1 > a1) a1 = b->a1; if (b->b1 > b1) b1 = b->b1; }
             int ch=ID2CH[id];
             if(ch=='S'||ch==0xEB||ch==0xEC||ch==0xED||ch==0xF6){
+                int a0=80,b0=80,a1=0,b1=0;
+                for(int k=0;k<nb;k++){
+                    const IBx *part=&IBOX[it->box0+k];
+                    a0=MIN(a0,part->a0);b0=MIN(b0,part->b0);
+                    a1=MAX(a1,part->a1);b1=MAX(b1,part->b1);
+                }
                 const IBx *head=&IBOX[it->box0];int width=(a1-a0)*10;
                 ob(a0*10,b0*10,a1*10,b1*10,0,20,head->side);
                 ob(a0*10+7,b0*10+9,a1*10-7,b1*10-7,20,35,c);
@@ -1981,14 +1993,47 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
                 ob(a0*10+width/5,b0*10+12,a1*10-width/5,b0*10+26,35,41,C15(30,29,25));
                 return;
             }
-            ob(a0 * 10, b0 * 10, a1 * 10, b1 * 10, 0, top, c); return; }
-        if (o_shd && !pv_cap && it->kind != 1) { u16 sh = LC(6, 5, 4); ob_x -= 6; ob_z -= 4; ob(0, 0, ob_w, ob_l, -3, 0, sh); ob_x += 6; ob_z += 4; }
+            for(int k=0;k<MIN(nb,3);k++){
+                const IBx *part=&IBOX[LOD_BOX0[id]+k];
+                ob2(part->a0*10,part->b0*10,part->a1*10,part->b1*10,
+                    part->z0*7,part->z1*7,part->side,part->top);
+            }
+            return;
+        }
+        shadow_collect=o_shd&&!pv_cap&&!ghost&&it->kind!=1;
         for (int k = 0; k < nb; k++) { const IBx *b = &IBOX[it->box0 + k]; ob2(b->a0 * 10, b->b0 * 10, b->a1 * 10, b->b1 * 10, b->z0 * 7, b->z1 * 7, b->side, b->top); }
         if (fch && !pv_cap && !(fch == 0xDC && dpass == 1)) farm_extras(fch, x, y, IBOX[it->box0].z1 * 7);
         return; }
-    if (!pv_cap && (!o_det || lod_force || (mode == M_LIVE && lod_far()))) { if (it->kind == 1) ob(0, 0, 80, 80, 0, 3, c); else ob(8, 8, 72, 72, 0, it->h * 10 + 6, c); return; }
+    if (!pv_cap && (!o_det || lod_force || (mode == M_LIVE && lod_far()))) {
+        switch(id){
+        case 0: case 1: case 2: // seat and back
+            ob(4,12,76,22,0,id==0?62:48,c);
+            ob(7,22,73,74,id==0?20:0,id==0?26:24,l);
+            if(id==0)ob(10,64,70,70,0,20,d);
+            break;
+        case 3: case 4: case 5: case 6: { // table or bench on two end supports
+            int low=id==3?20:id==4?28:id==5?26:12;
+            ob(8,24,16,58,0,low,d);ob(64,24,72,58,0,low,d);
+            ob(4,18,76,64,low,low+6,c);break;
+        }
+        case 8: case 9:
+            ob(6,18,74,60,0,18,wd);
+            ob2(11,21,69,32,18,50,dk,dk);
+            ob(14,32,66,34,22,46,LC(8,16,24));break;
+        case 12: case 25:
+            ob(28,28,52,52,0,4,d);ob(37,37,43,43,4,id==12?36:72,d);
+            ob(22,22,58,58,id==12?36:72,id==12?57:80,LC(31,28,17));break;
+        case 16:
+            ob(0,0,80,8,0,40,wd);ob(2,8,78,78,0,20,c);
+            ob(9,8,71,26,20,26,LC(31,30,28));break;
+        default:
+            if(it->kind==1)ob(0,0,80,80,0,3,c);
+            else ob(8,8,72,72,0,it->h*10+6,c);
+        }
+        return;
+    }
     if (it->kind == 1) { ob(0, 0, 80, 80, 0, 2, d); ob(6, 6, 74, 74, 0, 4, c); ob(14, 14, 66, 66, 0, 5, l); return; }   // rug: border and centre
-    if (o_shd && !pv_cap) { u16 sh = LC(6, 5, 4); ob_x -= 6; ob_z -= 4; ob(0, 0, 80, 80, -3, 0, sh); ob_x += 6; ob_z += 4; }   // a soft dark shadow on the floor
+    shadow_collect=o_shd&&!pv_cap&&!ghost;
     switch (id) {
     case 0: for (int k = 0; k < 4; k++) ob(k % 2 ? 62 : 8, k / 2 ? 62 : 8, k % 2 ? 72 : 18, k / 2 ? 72 : 18, 0, 20, d); ob(6, 6, 74, 74, 20, 26, c); ob(6, 6, 74, 18, 26, 62, l); break;   // chair
     case 1: ob(0, 0, 80, 80, 0, 12, d); ob(8, 20, 72, 80, 12, 24, l); ob(0, 0, 80, 20, 12, 50, c); ob(0, 20, 12, 80, 12, 36, c); ob(68, 20, 80, 80, 12, 36, c); ob(24, 6, 56, 22, 24, 40, LC(28, 22, 8)); break;   // armchair with a cushion
@@ -1999,8 +2044,8 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
     case 6: ob(6, 14, 74, 66, 12, 17, c); for (int k = 0; k < 4; k++) ob(k % 2 ? 62 : 8, k / 2 ? 56 : 18, k % 2 ? 72 : 18, k / 2 ? 64 : 26, 0, 12, d); ob(30, 30, 50, 46, 17, 24, LC(8, 22, 10)); break;   // coffee table and a plant bowl
     case 7: ob(0, 0, 80, 80, 0, 28, d); ob(0, 0, 80, 80, 28, 33, l); ob(8, 80, 36, 82, 6, 24, c); ob(44, 80, 72, 82, 6, 24, c); ob(16, 4, 28, 16, 33, 40, LC(20, 20, 22)); break;   // kitchen counter
     case 8: ob(4, 30, 76, 54, 0, 14, wd); ob(8, 30, 72, 52, 14, 50, dk); ob(10, 52, 70, 54, 16, 48, LC(8, 16, 24)); ob(24, 54, 56, 56, 6, 10, LC(10, 10, 12)); break;   // tv on a stand
-    case 9: ob(4, 4, 76, 40, 0, 20, d); ob(6, 4, 74, 40, 20, 24, c); ob(20, 6, 60, 12, 24, 52, dk); ob(22, 12, 58, 14, 26, 50, LC(6, 16, 28)); ob(16, 48, 64, 70, 20, 23, LC(14, 14, 16)); break;   // computer: desk, monitor, keyboard
-    case 10: ob(4, 14, 76, 66, 0, 22, c); ob(10, 66, 36, 68, 4, 20, LC(10, 10, 12)); ob(44, 66, 70, 68, 4, 20, LC(10, 10, 12)); ob(14, 70, 32, 72, 8, 16, LC(16, 20, 28)); ob(50, 70, 66, 72, 8, 16, LC(16, 20, 28)); ob(8, 14, 72, 22, 22, 25, l); break;   // stereo with two speakers
+    case 9: ob(6, 10, 20, 65, 0, 20, d); ob(62, 10, 72, 65, 0, 20, d); ob(4, 6, 76, 70, 20, 24, c); ob(20, 6, 60, 12, 24, 52, dk); ob(22, 12, 58, 14, 26, 50, LC(6, 16, 28)); ob(16, 42, 64, 62, 24, 27, LC(14, 14, 16)); break;   // computer: desk, monitor, keyboard
+    case 10: ob(4, 14, 76, 66, 0, 22, c); ob(10, 66, 36, 68, 4, 20, LC(10, 10, 12)); ob(44, 66, 70, 68, 4, 20, LC(10, 10, 12)); ob(14, 68, 32, 70, 8, 16, LC(16, 20, 28)); ob(50, 68, 66, 70, 8, 16, LC(16, 20, 28)); ob(8, 14, 72, 22, 22, 25, l); break;   // stereo with two speakers
     case 11: ob(8, 8, 72, 72, 0, 70, c); ob(8, 72, 72, 74, 0, 28, shade(c, 7)); ob(8, 72, 72, 74, 30, 66, shade(c, 8)); ob(60, 74, 64, 76, 34, 56, dk); ob(60, 74, 64, 76, 8, 24, dk); ob(8, 8, 72, 72, 70, 72, l); break;   // fridge with two doors and handles
     case 12: ob(24, 24, 56, 56, 0, 3, d); ob(36, 36, 44, 44, 3, 36, LC(18, 16, 8)); ob(16, 16, 64, 64, 36, 56, c); ob(22, 22, 58, 58, 56, 58, LC(31, 31, 24)); break;   // lamp
     case 14: ob(24, 24, 56, 56, 0, 16, LC(16, 9, 5)); ob(18, 18, 62, 62, 16, 36, c); ob(26, 26, 54, 54, 36, 48, l); ob(34, 34, 46, 46, 48, 54, shade(c, 12)); break;   // plant
@@ -2010,7 +2055,18 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
     case 18: ob(26, 34, 54, 76, 0, 14, c); ob(24, 32, 56, 78, 14, 17, l); ob(26, 6, 54, 30, 0, 32, c); ob(30, 8, 50, 12, 32, 36, LC(20, 20, 22)); break;   // toilet
     case 20: ob(4, 4, 76, 76, 3, 8, wd); ob(8, 8, 72, 72, 8, 12, LC(28, 28, 31)); ob(4, 4, 76, 10, 8, 34, c); ob(4, 70, 76, 76, 8, 34, c); ob(4, 4, 10, 76, 8, 34, c); ob(70, 4, 76, 76, 8, 34, c); ob(4, 4, 12, 12, 0, 40, d); ob(68, 4, 76, 12, 0, 40, d); ob(4, 68, 12, 76, 0, 40, d); ob(68, 68, 76, 76, 0, 40, d); break;   // a crib
     case 21: ob(10, 20, 70, 70, 0, 14, c); ob(8, 18, 72, 72, 14, 17, l); ob(20, 30, 34, 44, 17, 27, LC(31, 8, 8)); ob(40, 40, 54, 54, 17, 25, LC(8, 16, 31)); ob(44, 24, 58, 38, 17, 22, LC(8, 26, 8)); break;   // a toy box with blocks
-    case 22: ob(6, 44, 74, 76, 0, 58, c); for (int r = 0; r < 3; r++) for (int k = 0; k < 5; k++) ob(10 + k * 12, 66, 20 + k * 12, 76, 6 + r * 17, 19 + r * 17, (r + k) & 1 ? LC(28, 8, 8) : (r + k) % 3 == 0 ? LC(8, 14, 28) : LC(10, 24, 10)); break;   // a bookshelf
+    case 22: case 40: { // exposed shelves, with spines in front of the back panel
+        int rows=id==22?3:4, height=rows*16+4;
+        ob(8,40,72,45,0,height,wd);
+        ob(6,40,10,76,0,height,wd);ob(70,40,74,76,0,height,wd);
+        for(int row=0;row<rows;row++){
+            int sill=row*16;
+            ob(10,44,70,76,sill,sill+3,wd);
+            for(int k=0;k<3;k++)ob(12+k*17,49,24+k*17,72,sill+3,sill+14-(row+k)%3,
+                k==0?LC(23,10,8):k==1?LC(10,16,22):LC(16,21,12));
+        }
+        ob(6,40,74,76,height-3,height,wd);break;
+    }
     case 23: ob(12, 10, 68, 18, 0, 3, wd); ob(12, 62, 68, 70, 0, 3, wd); ob(18, 20, 62, 60, 8, 14, c); ob(18, 56, 62, 66, 14, 44, c); ob(14, 20, 22, 60, 14, 26, d); ob(58, 20, 66, 60, 14, 26, d); break;   // a rocking chair
     case 24: for (int k = 0; k < 4; k++) ob(k * 24, 34, k * 24 + 8, 46, 0, 26, c); ob(0, 36, 80, 44, 8, 12, d); ob(0, 36, 80, 44, 17, 21, d); break;   // a picket fence along the cell: posts and two rails (turn it to run the other way)
     case 25: ob(34, 34, 46, 46, 0, 4, d); ob(38, 38, 42, 42, 4, 72, c); ob(30, 30, 50, 50, 72, 80, LC(31, 28, 14)); break;   // a lamp post
@@ -2029,7 +2085,7 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
     case 37: ob(0, 10, 80, 70, 0, 20, wd); ob(4, 14, 76, 66, 20, 24, c); ob(40, 36, 46, 42, 24, 28, LC(31, 31, 31)); ob(24, 32, 30, 38, 24, 28, LC(28, 6, 6)); ob(52, 44, 58, 50, 24, 28, LC(28, 24, 4)); break;   // pool table
     case 38: ob(14, 14, 66, 66, 0, 70, c); ob(14, 14, 66, 30, 70, 82, c); ob(18, 58, 62, 66, 36, 60, LC(4, 16, 26)); ob(18, 52, 62, 66, 26, 32, dk); ob(26, 54, 32, 60, 32, 38, LC(28, 6, 6)); break;   // arcade cabinet
     case 39: ob(8, 30, 72, 52, 0, 6, wd); ob(14, 26, 66, 34, 6, 36, dk); ob(18, 28, 62, 33, 10, 32, LC(8, 18, 28)); ob(28, 40, 52, 56, 6, 10, LC(14, 14, 16)); break;   // a console and a screen
-    case 40: ob(6, 40, 74, 76, 0, 72, wd); for (int r = 0; r < 4; r++) for (int k = 0; k < 5; k++) ob(10 + k * 12, 66, 20 + k * 12, 76, 6 + r * 16, 18 + r * 16, (r + k) & 1 ? LC(28, 8, 8) : (r + k) % 3 == 0 ? LC(8, 14, 28) : LC(10, 24, 10)); break;   // tall bookcase
+
     case 41: ob(36, 36, 44, 44, 0, 40, dk); ob(26, 26, 40, 40, 0, 6, dk); ob(20, 30, 60, 50, 40, 52, c); ob(54, 32, 72, 48, 46, 60, LC(10, 20, 30)); break;   // telescope
     case 42: ob(14, 40, 24, 46, 0, 60, c); ob(56, 40, 66, 46, 0, 60, c); ob(18, 34, 62, 40, 20, 58, LC(30, 30, 28)); ob(26, 30, 36, 34, 22, 26, LC(28, 8, 8)); ob(40, 30, 50, 34, 24, 28, LC(8, 14, 28)); break;   // an easel
     case 43: ob(6, 10, 74, 70, 0, 10, dk); ob(10, 14, 70, 66, 10, 14, LC(14, 14, 16)); ob(6, 6, 74, 16, 10, 52, dk); ob(24, 6, 56, 12, 52, 58, LC(20, 20, 22)); break;   // treadmill
@@ -2043,7 +2099,19 @@ static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // ev
     case 51: ob(6, 16, 74, 64, 0, 14, wd); ob(8, 18, 72, 62, 14, 50, c); ob(30, 30, 40, 40, 14, 26, LC(31, 20, 6)); ob(50, 40, 58, 48, 20, 30, LC(31, 8, 8)); ob(8, 18, 72, 62, 50, 52, wd); break;   // fish tank
     default: ob(4, 4, 76, 76, 0, it->h * 10, c); break; }
 }
-static void obj3d(int x, int y, const Item *it, int rot, int ghost) { ob_tx_ok = !pv_cap; obj3d_in(x, y, it, rot, ghost); ob_tx_ok = 0; }   // (D52)
+static void obj3d(int x, int y, const Item *it, int rot, int ghost) {
+    ob_tx_ok=!pv_cap;
+    shadow_collect=0;
+    shadow_x0=shadow_z0=32767;shadow_x1=shadow_z1=-32768;
+    obj3d_in(x,y,it,rot,ghost);
+    if(shadow_collect&&shadow_x0<shadow_x1&&shadow_z0<shadow_z1){
+        int floor=0;
+        if((unsigned)x<GN&&(unsigned)y<GN)floor=FLv(CLAMP(-gy_off/WHF,0,UPN))[y][x];
+        u16 surface=floor>=1&&floor<=5?FLOORC[floor-1]:seas(C15(10,17,8));
+        ground(shadow_x0-9,shadow_z0-7,shadow_x1+4,shadow_z1+4,ob_base-3,shade(surface,5));
+    }
+    shadow_collect=0;ob_tx_ok=0;
+}
 static int door_open;
 ITCM_CODE static void wall_seg(int x0, int z0, int x1, int z1, int v, int vert, int wh) {   // one wall piece (or a door) on a cell edge; vert: it runs along z
     /* Saved/edited wall bytes must never index outside WALLC/PWT. Fall back

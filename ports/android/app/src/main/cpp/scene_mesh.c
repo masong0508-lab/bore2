@@ -35,15 +35,18 @@ static int reserve(BoreMesh *m,int n){
     float *p=realloc(m->v,(size_t)cap*6*sizeof(float));
     if(!p){m->failed=1;return 0;}m->v=p;m->capacity=cap;return 1;
 }
-static void tri(Scene *s,Point a,Point b,Point c,Color k){
+static void vertex(float **dst,const Scene *s,Point p,Color k){
+    float *v=*dst;
+    v[0]=p.x-s->ox;v[1]=p.y;v[2]=p.z-s->oz;
+    v[3]=k.r;v[4]=k.g;v[5]=k.b;*dst=v+6;
+}
+static void triangle(Scene *s,Point a,Point b,Point c,Color ca,Color cb,Color cc){
     if(!reserve(s->m,3))return;
-    Point q[3]={a,b,c};float *p=s->m->v+s->m->count*6;
-    for(int i=0;i<3;i++){
-        *p++=q[i].x-s->ox;*p++=q[i].y;*p++=q[i].z-s->oz;
-        *p++=k.r;*p++=k.g;*p++=k.b;
-    }
+    float *v=s->m->v+s->m->count*6;
+    vertex(&v,s,a,ca);vertex(&v,s,b,cb);vertex(&v,s,c,cc);
     s->m->count+=3;
 }
+static void tri(Scene *s,Point a,Point b,Point c,Color k){triangle(s,a,b,c,k,k,k);}
 static void quad(Scene *s,Point a,Point b,Point c,Point d,Color k){tri(s,a,b,c,k);tri(s,a,c,d,k);}
 static float shade(Point a,Point b,Point c){
     float x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,X=c.x-a.x,Y=c.y-a.y,Z=c.z-a.z;
@@ -108,20 +111,48 @@ static float height_at(Scene*s,int x,int z){
 static void flat(Scene*s,float x,float z,float X,float Z,float y,Color c){
     quad(s,P(x,y,z),P(X,y,z),P(X,y,Z),P(x,y,Z),c);
 }
+static void band(Scene *s,Point a,Point b,Point c,Point d,Color lower,Color upper){
+    triangle(s,a,b,c,lower,lower,upper);
+    triangle(s,a,c,d,lower,upper,upper);
+}
 static void box(Scene*s,float x,float z,float X,float Z,float base,float top,Color c){
-    quad(s,P(x,base,z),P(X,base,z),P(X,top,z),P(x,top,z),lit(c,.82f));
-    quad(s,P(X,base,z),P(X,base,Z),P(X,top,Z),P(X,top,z),lit(c,.67f));
-    quad(s,P(X,base,Z),P(x,base,Z),P(x,top,Z),P(X,top,Z),lit(c,.92f));
-    quad(s,P(x,base,Z),P(x,base,z),P(x,top,z),P(x,top,Z),lit(c,.78f));
+    Point corners[]={P(x,base,z),P(X,base,z),P(X,base,Z),P(x,base,Z)};
+    static const float light[]={.82f,.67f,.92f,.78f};
+    for(int i=0;i<4;i++){
+        Point a=corners[i],b=corners[(i+1)%4];
+        Color face=lit(c,light[i]);
+        band(s,a,b,P(b.x,top,b.z),P(a.x,top,a.z),lit(face,.80f),face);
+    }
     flat(s,x,z,X,Z,top,c);
 }
 static void tree(Scene*s,int x,int z,unsigned seed){
-    float h=(height_at(s,x,z)+height_at(s,x+1,z+1))*.5f,r=.78f+(seed&3)*.12f,base=h+.95f;
-    float X=x+.5f,Z=z+.5f;
+    float h=(height_at(s,x,z)+height_at(s,x+1,z+1))*.5f;
+    float X=x+.5f,Z=z+.5f,base=h+.95f;
     box(s,X-.12f,Z-.12f,X+.12f,Z+.12f,h,base,C(0x67513e));
-    Color c=C((seed&4)?0x456c45:0x527d4b);
-    Point a=P(X-r,base,Z-r),b=P(X+r,base,Z-r),d=P(X+r,base,Z+r),e=P(X-r,base,Z+r),tip=P(X,base+1.8f,Z);
-    tri(s,a,b,tip,lit(c,.85f));tri(s,b,d,tip,lit(c,.67f));tri(s,d,e,tip,c);tri(s,e,a,tip,lit(c,.76f));
+    unsigned shape=seed^(unsigned)x*2654435761u^(unsigned)z*2246822519u;
+    int pine=(shape&3)==0;
+    float r=.78f+((shape>>2)&3)*.09f,lean=((int)((shape>>4)&3)-1)*.06f;
+    Color leaf=C(pine?0x476e58:(shape&64)?0x679051:0x537f50);
+    static const float dx[]={1,.5f,-.5f,-1,-.5f,.5f};
+    static const float dz[]={0,.866f,.866f,0,-.866f,-.866f};
+    static const float side[]={.84f,1.f,1.04f,.95f,.80f,.74f};
+    Point low[6],mid[6],high[6];
+    for(int i=0;i<6;i++){
+        float radius=r*(1.f-.045f*((shape>>(i+5))&3));
+        low[i]=P(X+dx[i]*radius*(pine?1.f:.68f),base-.12f,Z+dz[i]*radius*(pine?1.f:.68f));
+        mid[i]=P(X+dx[i]*radius*(pine?.52f:1.f),base+.56f,Z+dz[i]*radius*(pine?.52f:1.f));
+        high[i]=P(X+lean+dx[i]*radius*(pine?.67f:.68f),base+(pine?.58f:1.22f),Z+dz[i]*radius*(pine?.67f:.68f));
+    }
+    Point tip=P(X+lean,base+(pine?2.03f:1.52f),Z);
+    Point underside=P(X,base-.26f,Z);
+    for(int i=0;i<6;i++){
+        int j=(i+1)%6;
+        Color light=lit(leaf,side[i]);
+        tri(s,underside,low[j],low[i],lit(light,.61f));
+        band(s,low[i],low[j],mid[j],mid[i],lit(light,.72f),light);
+        band(s,mid[i],mid[j],high[j],high[i],lit(light,pine?.66f:1.f),lit(light,pine?.82f:1.06f));
+        triangle(s,high[i],high[j],tip,light,light,lit(light,1.14f));
+    }
 }
 static Color wallcolor(const LotPlan*p,int lot,unsigned hash){
     // The same six planned material averages as DS PWALL15/world.c.

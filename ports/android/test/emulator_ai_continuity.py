@@ -334,9 +334,9 @@ def native(f, output, results, apk):
                 panel("queue-cancelled", "Home care", "Exit home")
                 equal_except(before_cancel, world())
             after = checkpoint()
-            assert after.pop("weekend") is True
-            check_clean(initial, after, f, case == "queue")
-            record["after"] = {**after, "weekend": True}
+            assert after["weekend"] is True
+            check_clean(dict(initial, weekend=True), after, f, case == "queue")
+            record["after"] = after
         ordered = events(output, case, member, marker)
         record["events"] = ordered
         wanted = ["start", "paused", "resumed", "arrived"] if case == "pause" else ["start", "queued", "queued", "arrived", "dispatch"]

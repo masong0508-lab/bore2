@@ -27,14 +27,23 @@ MAT(mRadS, pRad, 1, 1, "b")
 MAT(mRadT, pRad, 6, 3, "abbbba", "abeeba", "aaaaaa")
 static const IBox bxRadio[2] = { {1,2,7,5,0,4,{&mRadF,&mRadS,&mRadS,&mRadS,&mRadT}}, {3,3,5,4,4,8,{&mRadS,&mRadS,&mRadS,&mRadS,&mRadS}} };
 static const u16 pSt[5] = { RGB(4,4,6), RGB(14,14,16), RGB(26,26,28), RGB(8,22,30), RGB(30,8,8) };
-MAT(mStF, pSt, 4, 14, "aaaa", "abba", "acca", "abba", "aaaa", "abba", "acca", "acca", "abba", "aaaa", "adda", "aeea", "abba", "aaaa")
+MAT(mStF, pSt, 6, 10, "aaaaaa","aabbaa","abccba","aabbaa","aaaaaa","abbbba","baccab","baccab","abbbba","aaaaaa")
 MAT(mStS, pSt, 1, 1, "a")
 MAT(mStT, pSt, 1, 1, "b")
-static const IBox bxStereo[1] = { {2,2,6,6,0,14,{&mStF,&mStS,&mStS,&mStS,&mStT}} };
+MAT(mReceiver, pSt, 8, 4, "bbbbbbbb","addddaca","abbaabba","baaaaaab")
+static const IBox bxStereo[3] = {
+    {0,2,2,6,0,11,{&mStF,&mStS,&mStS,&mStS,&mStT}},
+    {6,2,8,6,0,11,{&mStF,&mStS,&mStS,&mStS,&mStT}},
+    {2,3,6,6,0,6,{&mReceiver,&mStS,&mStS,&mStS,&mStT}}
+};
 static const u16 pPhn[4] = { RGB(6,6,8), RGB(28,8,8), RGB(30,30,30), RGB(16,16,18) };
 MAT(mPhB, pPhn, 1, 1, "b")
-MAT(mPhT, pPhn, 3, 2, "bcb", "bab")
-static const IBox bxPhone[2] = { {2,3,6,5,0,6,{&mPhB,&mPhB,&mPhB,&mPhB,&mPhB}}, {3,3,5,5,6,8,{&mPhT,&mPhB,&mPhB,&mPhB,&mPhT}} };
+MAT(mPhT, pPhn, 6, 6, "aaaaaa","acccca","ababba","acacba","ababba","aaaaaa")
+static const IBox bxPhone[3] = {
+    {2,2,6,6,0,5,{&mPhB,&mPhB,&mPhB,&mPhB,&mPhT}},
+    {2,2,3,5,5,6,{&mPhB,&mPhB,&mPhB,&mPhB,&mPhB}},
+    {2,2,3,5,6,7,{&mPhB,&mPhB,&mPhB,&mPhB,&mPhB}}
+};
 static const u16 pDsB[6] = { RGB(6,6,8), RGB(12,12,14), RGB(28,21,16), RGB(6,20,31), RGB(22,15,11), RGB(20,20,23) };
 MAT(mDsPed, pDsB, 1, 1, "b")
 MAT(mDsNeck, pDsB, 1, 1, "c")
@@ -154,7 +163,12 @@ static const u16 pLamp[4] = { RGB(9, 9, 11), RGB(15, 15, 17), RGB(31, 29, 20), R
 MAT(mLampP, pLamp, 2, 2, "ab", "ba")
 MAT(mLampH, pLamp, 4, 2, "bbbb", "cddc")
 MAT(mLampT, pLamp, 1, 1, "b")
-static const IBox bxStreetLamp[2] = { {3,0,5,2,0,22,{&mLampP,&mLampP,&mLampP,&mLampP,&mLampP}}, {2,0,6,3,22,24,{&mLampH,&mLampH,&mLampH,&mLampH,&mLampT}} };   // (the pole at the kerb edge: local north, turned to face the street)
+static const IBox bxStreetLamp[4] = {
+    {3,2,5,4,0,3,{&mLampP,&mLampP,&mLampP,&mLampP,&mLampT}},
+    {3,2,4,3,3,21,{&mLampP,&mLampP,&mLampP,&mLampP,&mLampT}},
+    {3,0,4,3,21,22,{&mLampP,&mLampP,&mLampP,&mLampP,&mLampT}},
+    {2,0,6,2,22,24,{&mLampH,&mLampH,&mLampH,&mLampH,&mLampT}}
+};
 static const IBox bxLounger[2] = { {0,2,8,6,0,2,{&mLnrS,&mLnrS,&mLnrS,&mLnrS,&mLnrT}}, {0,2,2,6,2,5,{&mLnrB,&mLnrB,&mLnrB,&mLnrB,&mLnrT}} };
 
 // ---- a fuel pump: a red body with a screen, a white hose holder, a yellow cap ----
@@ -279,15 +293,15 @@ static ItemDef defs[] = {   // (not const: items_init sets some of them to life 
     { '9', "LAUNCH", bxLaunch, 8, 0, 0, F_ROT, 400 },
     { 'S', "BED", bxB0, 12, 0, 0, F_ROT, 700 },
     { 'H', "SHOWER", bxShower, 4, 0, 0, F_ROT, 450 },
-    { 'C', "SOFA", bxSofa, 4, 0, 0, F_ROT, 500 },
+    { 'C', "SOFA", bxSofa, 6, 0, 0, F_ROT, 500 },
     { 'D', "DOOR", bxDoor, 1, 0, 0, F_FLAT, 100 },
     { 'G', "WATER PIPE", bxPipe, 4, 0, 0, 0, 90 },
     { 'V', "LAVA LAMP", bxLava, 3, 0, 0, 0, 60 },
     { 'U', "BEANBAG", bxBeanbag, 2, 0, 0, F_ROT, 150 },
     { 'Q', "DEADSET VYBE", bxDeadSet, 3, 0, 0, F_ROT, 5000 },
-    { 'I', "PHONE", bxPhone, 2, 0, 0, 0, 120 },
+    { 'I', "PHONE", bxPhone, 3, 0, 0, 0, 120 },
     { 'R', "RADIO", bxRadio, 2, 0, 0, F_ROT, 200 },
-    { 'A', "SOUND SYSTEM", bxStereo, 1, 0, 0, F_ROT, 900 },
+    { 'A', "SOUND SYSTEM", bxStereo, 3, 0, 0, F_ROT, 900 },
     { 'v', "TV", bxTv, 5, 0, 0, F_ROT, 800 },
     { 'b', "BOOKSHELF", bxShelf, 1, 0, 0, F_ROT, 350 },
     { 'c', "COFFEE MAKER", bxCoffee, 4, 0, 0, 0, 90 },
@@ -324,7 +338,7 @@ static ItemDef defs[] = {   // (not const: items_init sets some of them to life 
     { '7', "SHOP SHELF", bxShelfG, 1, 0, 0, F_ROT, 200 },
     { '8', "FOR SALE SIGN", bxSign, 2, 0, 0, 0, 10 },
     { '~', "POOL LOUNGER", bxLounger, 2, 0, 0, F_ROT, 90 },
-    { '"', "STREET LAMP", bxStreetLamp, 2, 0, 0, F_ROT | F_KERB, 120 },
+    { '"', "STREET LAMP", bxStreetLamp, 4, 0, 0, F_ROT | F_KERB, 120 },
     { CH_CRIB, "CRIB", bxCrib, 9, 0, 0, F_ROT, 250 },
     { CH_CAKE, "BIRTHDAY CAKE", bxCake, 8, 0, 0, 0, 40 },
     { CH_GRAVE, "GRAVESTONE", bxGrave, 3, 0, 0, F_ROT, 0 },
@@ -449,12 +463,9 @@ COLD void items_init(void) {
 static void rotPt(int r, int a, int b, int *u, int *v) {
     switch (r & 3) { case 0: *u = a; *v = b; break; case 1: *u = b; *v = 8 - a; break; case 2: *u = 8 - a; *v = 8 - b; break; default: *u = 8 - b; *v = a; }
 }
-static void unrot(int r, int u, int v, int *a, int *b) {   // world (u,v) -> local (a,b)
-    switch (r & 3) { case 0: *a = u; *b = v; break; case 1: *a = 8 - v; *b = u; break; case 2: *a = 8 - u; *b = 8 - v; break; default: *a = v; *b = 8 - u; }
-}
 static int shade_of(int nx, int ny, int nz) { int L = gfx_light(nx, ny, nz); return CLAMP(L, 40, 200); }
 // the six axis directions' shades and their graded colours, worked out once a frame (items only ever face along the axes)
-static int sh6_fr = -1, sh6[6]; static u32 sh6_top[6], sh6_bot[6], sh6_flat[6];
+static int sh6_fr = -1, sh6[6]; static u32 sh6_flat[6];
 static void shade6_update(int t) {
     if (t == sh6_fr) return;
     sh6_fr = t;
@@ -503,7 +514,8 @@ static void draw_box(const IBox *bx, const u16 *ref, int r, int ox, int oz, int 
     // only the sides that face the eye (the rest could never show)
     int fS = cam.eye.vz < zS && mS->tpage, fE = cam.eye.vx > x1 && mE->tpage, fN = cam.eye.vz > zN && mN->tpage, fW = cam.eye.vx < x0 && mW->tpage;
     int fT = ref[4] && cam.eye.vy < y0;
-    if (!(fS | fE | fN | fW | fT)) return;
+    int fB = ref[4] && bx->z0 > 0 && cam.eye.vy > y1;
+    if (!(fS | fE | fN | fW | fT | fB)) return;
     // the 8 corners, transformed once (k: bit 0 = x1, bit 1 = south, bit 2 = bottom)
     SVECTOR cv[8]; XV v[8];
     for (int k = 0; k < 8; k++) setVector(&cv[k], (k & 1) ? x1 : x0, (k & 4) ? y1 : y0, (k & 2) ? zS : zN);
@@ -512,24 +524,32 @@ static void draw_box(const IBox *bx, const u16 *ref, int r, int ox, int oz, int 
     if (fE) tex_facex(&v[3], &v[1], &v[7], &v[5], &cv[3], &cv[1], &cv[7], &cv[5], mE, 1);
     if (fN) tex_facex(&v[1], &v[0], &v[5], &v[4], &cv[1], &cv[0], &cv[5], &cv[4], mN, 2);
     if (fW) tex_facex(&v[0], &v[2], &v[4], &v[6], &cv[0], &cv[2], &cv[4], &cv[6], mW, 3);
-    // top: TL=(x0,zN) TR=(x1,zN) BL=(x0,zS) BR=(x1,zS); the texture turns with the item
-    if (fT) {
-        TexRef tt = *box_tex(ref, 4); const SVECTOR *cv_ = cv;
-        int topnc = world_nc_need(&v[0], &v[1], &v[2], &v[3]);
-        if (!topnc && !xv_vis4(&v[0], &v[1], &v[2], &v[3], 1)) return;
-        int uv[4][2]; int cu[4] = { u0, u1, u0, u1 }, cvv[4] = { v0, v0, v1, v1 };
-        int aw = bx->a1 - bx->a0, bh = bx->b1 - bx->b0; if (aw < 1) aw = 1; if (bh < 1) bh = 1;
-        static const int rcp[9] = { 0, 65536, 32768, 21846, 16384, 13108, 10923, 9363, 8192 };   // 65536 / n (boxes are 1..8 units)
-        int ra = aw <= 8 ? rcp[aw] : 65536 / aw, rb = bh <= 8 ? rcp[bh] : 65536 / bh;
-        for (int k = 0; k < 4; k++) {
-            int la, lb; unrot(r, cu[k], cvv[k], &la, &lb);
-            int fu = ((la - bx->a0) * (tt.w - 1) * ra) >> 16, fv = ((lb - bx->b0) * (tt.h - 1) * rb) >> 16;
-            uv[k][0] = tt.u + CLAMP(fu, 0, tt.w - 1); uv[k][1] = tt.v + CLAMP(fv, 0, tt.h - 1);
+    // Close elevated pieces on the underside for the walk camera. The
+    // opposite winding uses the same four corner UVs and cached transforms.
+    if (fT || fB) {
+        const TexRef *tex = box_tex(ref, 4);
+        // Local UV corner for each world corner, in TL, TR, BL, BR order.
+        static const u8 uv_corner[4][4]={{0,1,2,3},{1,3,0,2},{3,2,1,0},{2,0,3,1}};
+        int face[4], uv[4][2];
+        for (int k=0;k<4;k++)face[k]=fB ? ((k^1)+4) : k;
+        const XV *a=&v[face[0]], *b=&v[face[1]], *c=&v[face[2]], *d=&v[face[3]];
+        int clip=world_nc_need(a,b,c,d);
+        if(!clip&&!xv_vis4(a,b,c,d,1))return;
+        for (int k=0;k<4;k++) {
+            int corner=uv_corner[r&3][face[k]&3];
+            uv[k][0]=tex->u+((corner&1)?tex->w-1:0);
+            uv[k][1]=tex->v+((corner&2)?tex->h-1:0);
         }
-        if (topnc) { const u32 cc[4] = { sh6_flat[4], sh6_flat[4], sh6_flat[4], sh6_flat[4] }; const u32 uvp[4] = { (u32)uv[0][0] | ((u32)uv[0][1] << 8), (u32)uv[1][0] | ((u32)uv[1][1] << 8), (u32)uv[2][0] | ((u32)uv[2][1] << 8), (u32)uv[3][0] | ((u32)uv[3][1] << 8) };
-            world_nc_quad(&cv_[0], &cv_[1], &cv_[2], &cv_[3], cc, 1, tt.tpage, uvp, 1); return; }
-        gfx_emit_ft4(&v[0], &v[1], &v[2], &v[3], sh6_flat[4], tt.tpage, 0,
-                     uv[0][0], uv[0][1], uv[1][0], uv[1][1], uv[2][0], uv[2][1], uv[3][0], uv[3][1], 1, 0);
+        u32 light=sh6_flat[fB?5:4];
+        if (clip) {
+            const u32 cc[4]={light,light,light,light};
+            u32 packed[4];
+            for(int k=0;k<4;k++)packed[k]=(u32)uv[k][0]|((u32)uv[k][1]<<8);
+            world_nc_quad(&cv[face[0]],&cv[face[1]],&cv[face[2]],&cv[face[3]],cc,1,tex->tpage,packed,1);
+        } else {
+            gfx_emit_ft4(a,b,c,d,light,tex->tpage,0,uv[0][0],uv[0][1],uv[1][0],uv[1][1],
+                         uv[2][0],uv[2][1],uv[3][0],uv[3][1],1,0);
+        }
     }
 }
 
@@ -1164,7 +1184,7 @@ static void dc_lamp_glow(char ch, int r, int ox, int oz) {
     if (gfx_light_amb() >= 72) return;
     int night = (72 - gfx_light_amb()) * 14; if (night > 255) night = 255;   // (fades in with the dusk)
     int u, v;
-    if (ch == '"') { rotPt(r, 4, 1, &u, &v); dc_glow(ox + u * IUNIT, -23 * IZ, -(oz + v * IUNIT), 150 * night / 255, 110 * night / 255, 40 * night / 255); }
+    if (ch == '"') { rotPt(r, 4, 1, &u, &v); dc_glow(ox + u * IUNIT, -38 * IZ, -(oz + v * IUNIT), 150 * night / 255, 110 * night / 255, 40 * night / 255); }
     else if (ch == (char)0xFB) { rotPt(r, 4, 4, &u, &v); dc_glow(ox + u * IUNIT, -13 * IZ, -(oz + v * IUNIT), 150 * night / 255, 80 * night / 255, 16 * night / 255); }
     else if (ch == (char)0xFC) { rotPt(r, 4, 4, &u, &v); dc_glow(ox + u * IUNIT, -13 * IZ, -(oz + v * IUNIT), 30 * night / 255, 90 * night / 255, 160 * night / 255); }
 }
@@ -1219,12 +1239,31 @@ int items_draw_budgeted(char ch,int mx,int my,int rot,int along,int t,int room){
     const IBox *b=d->b;int n=d->n,base=box_base[d-defs][0];
     if((d->flags&F_ALONG)&&!along&&d->bv){b=d->bv;n=d->nv;base=box_base[d-defs][1];}
     if(room>=1024+n*240){items_draw(ch,mx,my,rot,along,t);return 0;}
+    if(ch==(char)0xDB || (ch==(char)0xDD && fm_cows<=((my>>1)&1)))n=1;
     if(n<=0)return 0;
     shade6_update(t);
     int r=(d->flags&F_ROT)?rot:0,best=0,score=-1;
     for(int i=0;i<n;i++){
         int v=(b[i].a1-b[i].a0)*(b[i].b1-b[i].b0)*MAX(1,b[i].z1-b[i].z0);
         if(v>score){score=v;best=i;}
+    }
+    const IBox *body=&b[best];
+    // Preserve the supports under the principal piece. A table may have
+    // four matching legs; opposite corners keep its stance at three boxes.
+    int first=-1,last=-1;
+    for(int i=0;i<n;i++){
+        if(i==best || b[i].a0>=body->a1 || b[i].a1<=body->a0 ||
+           b[i].b0>=body->b1 || b[i].b1<=body->b0)continue;
+        if(b[i].z0<body->z0 && b[i].z1==body->z0){
+            if(first<0)first=i;
+            last=i;
+        }
+    }
+    if(first>=0){
+        draw_box(&b[first],box_ref[base+first],r,mx*TILE,my*TILE,t);
+        if(last!=first && room>=768){
+            draw_box(&b[last],box_ref[base+last],r,mx*TILE,my*TILE,t);
+        }
     }
     draw_box(&b[best],box_ref[base+best],r,mx*TILE,my*TILE,t);
     return 1;

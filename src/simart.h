@@ -29,15 +29,19 @@ static const IBox bxShower[4]={
  {3,1,5,3,12,14,{&mShHead,&mShHead,&mShHead,&mShHead,&mShHead}},
  {0,7,8,8,2,16,{&mShGlass,&mShFrame,&mShGlass,&mShFrame,&mShFrame}} };
 
-// ---- sofa: tall back, two arms, cushion ----
-static const u16 pSofa[4]={RGB(12,7,3),RGB(25,17,8),RGB(30,23,12),RGB(19,12,5)};
-MAT(mSoBack,pSofa,1,1,"b")
-MAT(mSoArm,pSofa,1,1,"b")
-MAT(mSoArmT,pSofa,1,1,"c")
-MAT(mSoSeatF,pSofa,6,5,"bbbbbb","bccccb","bccccb","bbbbbb","dddddd")
-MAT(mSoSeatT,pSofa,6,6,"bbbbbb","bccccb","bccccb","bccccb","bccccb","bbbbbb")
-static const IBox bxSofa[4]={
- {0,0,8,2,0,10,{&mSoBack,&mSoBack,&mSoBack,&mSoBack,&mSoArmT}},
- {1,2,7,8,0,5,{&mSoSeatF,&mSoArm,&mSoArm,&mSoArm,&mSoSeatT}},
- {0,2,1,8,0,7,{&mSoArm,&mSoArm,&mSoArm,&mSoArm,&mSoArmT}},
- {7,2,8,8,0,7,{&mSoArm,&mSoArm,&mSoArm,&mSoArm,&mSoArmT}} };
+// ---- sofa: low plinth, separate upholstered seat cushions and rolled arms ----
+static const u16 pSofa[5]={RGB(10,7,5),RGB(21,13,7),RGB(27,19,11),RGB(17,10,6),RGB(23,15,8)};
+MAT(mSoBase,pSofa,4,2,"dddd","aaaa")
+MAT(mSoBack,pSofa,8,4,"cccccccc","beebbeeb","beebbeeb","dddddddd")
+MAT(mSoArm,pSofa,2,4,"cc","ee","bb","dd")
+MAT(mSoArmT,pSofa,2,4,"bb","ec","ec","bb")
+MAT(mSoSeatF,pSofa,4,3,"cccc","eeee","bbbb")
+MAT(mSoSeatT,pSofa,4,5,"bbbb","ceec","ceec","ceec","bbbb")
+static const IBox bxSofa[6]={
+ {0,1,8,7,0,3,{&mSoBase,&mSoBase,&mSoBase,&mSoBase,&mSoBase}},
+ {0,1,8,2,3,10,{&mSoBack,&mSoArm,&mSoBack,&mSoArm,&mSoArmT}},
+ {1,2,4,7,3,5,{&mSoSeatF,&mSoArm,&mSoArm,&mSoArm,&mSoSeatT}},
+ {4,2,7,7,3,5,{&mSoSeatF,&mSoArm,&mSoArm,&mSoArm,&mSoSeatT}},
+ {0,2,1,7,3,7,{&mSoArm,&mSoArm,&mSoArm,&mSoArm,&mSoArmT}},
+ {7,2,8,7,3,7,{&mSoArm,&mSoArm,&mSoArm,&mSoArm,&mSoArmT}}
+};

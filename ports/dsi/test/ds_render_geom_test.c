@@ -28,6 +28,40 @@ static void room(unsigned char *hw, unsigned char *vw, int n,
     }
 }
 int main(void) {
+    /* Every generated distant model covers its source parts and stays
+     * inside the detailed silhouette's bounds, even for elevated objects. */
+    unsigned checked=0;
+    for(int id=0;id<NITEM;id++){
+        const Item *it=&ITEMS[id];
+        if(LOD_BOX0[id]==it->box0)continue;
+        const IBx *coarse=&IBOX[LOD_BOX0[id]];
+        assert(LOD_BOX0[id]+3u <= sizeof IBOX/sizeof IBOX[0]);
+        IBx bounds={255,255,0,0,255,0,0,0};
+        for(int k=0;k<it->nbox;k++){
+            const IBx *p=&IBOX[it->box0+k];
+            if(p->a0<bounds.a0)bounds.a0=p->a0;
+            if(p->b0<bounds.b0)bounds.b0=p->b0;
+            if(p->z0<bounds.z0)bounds.z0=p->z0;
+            if(p->a1>bounds.a1)bounds.a1=p->a1;
+            if(p->b1>bounds.b1)bounds.b1=p->b1;
+            if(p->z1>bounds.z1)bounds.z1=p->z1;
+            int covered=0;
+            for(int j=0;j<3;j++){
+                const IBx *q=&coarse[j];
+                covered |= q->a0<=p->a0&&q->b0<=p->b0&&q->z0<=p->z0&&
+                           q->a1>=p->a1&&q->b1>=p->b1&&q->z1>=p->z1;
+            }
+            assert(covered);
+        }
+        for(int j=0;j<3;j++){
+            const IBx *q=&coarse[j];
+            assert(q->a0>=bounds.a0&&q->b0>=bounds.b0&&q->z0>=bounds.z0&&
+                   q->a1<=bounds.a1&&q->b1<=bounds.b1&&q->z1<=bounds.z1);
+        }
+        checked++;
+    }
+    assert(checked>60);
+    printf("Verified %u three-box catalog models against the detailed art\n",checked);
     /* A 13x13 plan has 42 complete words and one remaining cell. Every
      * material edit, including the southeast corner, must invalidate
      * both static floor and furniture cache signatures. */

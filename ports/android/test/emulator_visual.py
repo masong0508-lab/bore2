@@ -244,7 +244,9 @@ def check_worlds():
     save_screen("life-goals", nodes())
     click(ui_node(lambda n: n.get("package") == PACKAGE and n.get("enabled") == "true"
                   and n.get("text", "").startswith("Earn your first paycheck"), "paycheck goal"))
-    require_game_text("Find workplaces")
+    require_game_text("No regular job yet")
+    ui_node(lambda n: n.get("package") == PACKAGE and n.get("enabled") == "true"
+            and n.get("text", "").casefold() == "find workplaces", "Career workplace finder")
     save_screen("life-goals-career", nodes())
     text_tap("Close")
     assert read_preferences("play_options")["worldSlot"] == 1, "Continue lost the selected world"

@@ -293,6 +293,50 @@ for i, it in enumerate(items):
 o.append('static const u8 PS1ID[256] = {   // a PS1 letter -> its DS item + 1 (0: none); the DS lays out the PS1\'s zones with the PS1\'s own letters')
 for k in range(0, 256, 32): o.append('    ' + ', '.join(str(v) for v in ps1id[k:k + 32]) + ',')
 o.append('};')
+# Collapse pairs that enclose the least empty space. This keeps the model's
+# original extents and material breaks with at most three boxes per distant item.
+def volume(box):
+    return (box[2]-box[0]) * (box[3]-box[1]) * (box[5]-box[4])
+
+def merged(a, b):
+    bounds = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]),
+              max(a[3], b[3]), min(a[4], b[4]), max(a[5], b[5]))
+    sides = a if volume(a) >= volume(b) else b
+    lid = max((a, b), key=lambda part: (part[5], (part[2]-part[0])*(part[3]-part[1])))
+    return bounds + (sides[6], lid[7])
+
+def coarse_model(parts):
+    parts = list(parts)
+    while len(parts) > 3:
+        best = None
+        for j, b in enumerate(parts):
+            for i, a in enumerate(parts[:j]):
+                box = merged(a, b)
+                overlap = (max(0, min(a[2], b[2])-max(a[0], b[0])) *
+                           max(0, min(a[3], b[3])-max(a[1], b[1])) *
+                           max(0, min(a[5], b[5])-max(a[4], b[4])))
+                empty = volume(box) - volume(a) - volume(b) + overlap
+                rank = (empty, a[6:] != b[6:], volume(box), i, j)
+                if best is None or rank < best[0]:
+                    best = rank, box
+        (_, _, _, i, j), box = best
+        parts[i] = box
+        parts.pop(j)
+    return parts
+
+lod_start = []
+for it in items:
+    start, count = it['box0'], it['nbox']
+    if count > 3 and it.get('ch') not in (ord('|'), 0xDB, 0xEB, 0xEC, 0xED, 0xF6):
+        lod_start.append(len(ibox))
+        ibox.extend(coarse_model(ibox[start:start+count]))
+    else:
+        lod_start.append(start)
+assert len(ibox) < 65536
+o.append('static const u16 LOD_BOX0[NITEM] = {')
+for k in range(0, len(items), 16):
+    o.append('    ' + ', '.join(map(str, lod_start[k:k+16])) + ',')
+o.append('};')
 o.append('static const IBx IBOX[%d] = {' % len(ibox))
 for k in range(0, len(ibox), 3):
     o.append('    ' + ' '.join('{ %d, %d, %d, %d, %d, %d, %s, %s },' % (b[0], b[1], b[2], b[3], b[4], b[5], c15(b[6]), c15(b[7])) for b in ibox[k:k + 3]))
