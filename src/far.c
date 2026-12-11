@@ -740,12 +740,34 @@ static void far_box_partial(int x0, int z0, int x1, int z1, const u8 *wc,
     far_roof_partial(x0,z0,x1,z1,wc,rs,pit,rc,top,v,slot,hf);
 }
 // rs: the roof: 0 flat, 1 hip (four slopes up to a point), 2 gable with its ridge along the longer side, 3 gable with its ridge north to south (turned to the street); pit: 1 or 2 (how steep)
+static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc,const u8 *rc,int rise) {   // very far off: the whole building as one flat rectangle (one point transformed, one primitive)
+    int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; FV b; fxf(cx, -far_lift, cz, &b);
+    if (b.vz < ZN * 4 || !fv_in(&b)) return;
+    int zw = b.z; if (zw < 64) return;
+    int s16_ = (gfx_focal << 14) / zw;                                 // pixels a unit (1/16384), same lens as the anchor
+    int wp = (MAX(x1 - x0, z0 - z1) * s16_) >> 14, hp = ((sto * WALL_FULL + 40) * s16_) >> 14;
+    if (wp < 1) wp = 1; if (hp < 1) hp = 1;
+    int xa = b.sx - wp / 2, xb = xa + wp, ya = b.sy - hp, yb = b.sy;
+    if (xb < 0 || xa >= SCREEN_W || yb < 0 || ya - ((rise*s16_)>>14) >= SCREEN_H) return;
+    u32 col = lit(wc, Ls, haze_f(zw));
+    u32 *p = pk(5); if (!p) return;
+    p[1] = 0x28000000u | col; p[2] = FXY(xa, ya); p[3] = FXY(xb, ya); p[4] = FXY(xa, yb); p[5] = FXY(xb, yb);
+    int slot=far_slot(zw); lk(p,5,slot);
+    int crown=(rise*s16_)>>14;
+    if(crown>0){
+        p=pk(4); if(!p)return;
+        p[1]=0x20000000u|lit(rc,Lroof,haze_f(zw));
+        p[2]=FXY(xa,ya); p[3]=FXY(xb,ya); p[4]=FXY((xa+xb)/2,ya-crown); lk(p,4,slot);
+    }
+}
 static void far_box(int x0, int z0, int x1, int z1, int sto, const u8 *wc, int rs, int pit, const u8 *rc, int windows) {
     int pitched = rs != 0;
     int top = -(sto * WALL_FULL + (pitched ? 0 : 40));
     int ex = feye.vx, ey = feye.vy + far_lift, ez = feye.vz;
     { int dx = ABS((x0 + x1) / 2 - ex), dz = ABS((z0 + z1) / 2 - ez);
-      if (MAX(dx, dz) > M2U(150)) { far_card(x0, z0, x1, z1, top, wc); return; } }   // (far off: one face does)
+      if (MAX(dx, dz) > M2U(150)) { if(pitched)far_dot(x0,z0,x1,z1,sto,wc,rc,world_roof_rise(pit,MIN(3*TILE,MIN(x1-x0,z0-z1)/2)));
+        else far_card(x0,z0,x1,z1,top,wc);
+        return; } }   // (far off: one face does)
     short X0 = sc16(x0 - ex), X1 = sc16(x1 - ex), Z0 = sc16(z0 - ez), Z1 = sc16(z1 - ez), Y0 = sc16(-ey), Y1 = sc16(top - ey);
     SVECTOR v[8] SVEC_ALIGN = { { X0, Y0, Z0, 0 }, { X1, Y0, Z0, 0 }, { X0, Y0, Z1, 0 }, { X1, Y0, Z1, 0 },     // the foot: NW NE SW SE
                                 { X0, Y1, Z0, 0 }, { X1, Y1, Z0, 0 }, { X0, Y1, Z1, 0 }, { X1, Y1, Z1, 0 } };   // the top
@@ -804,22 +826,8 @@ static void far_box(int x0, int z0, int x1, int z1, int sto, const u8 *wc, int r
         face_f4(&o[4], &o[5], &o[6], &o[7], lit(flat, Ltop, hf), slot);
     }
 }
-static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc) {   // very far off: the whole building as one flat rectangle (one point transformed, one primitive)
-    int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; FV b; fxf(cx, -far_lift, cz, &b);
-    if (b.vz < ZN * 4 || !fv_in(&b)) return;
-    int zw = b.z; if (zw < 64) return;
-    int s16_ = (gfx_focal << 14) / zw;                                 // pixels a unit (1/16384), same lens as the anchor
-    int wp = (MAX(x1 - x0, z0 - z1) * s16_) >> 14, hp = ((sto * WALL_FULL + 40) * s16_) >> 14;
-    if (wp < 1) wp = 1; if (hp < 1) hp = 1;
-    int xa = b.sx - wp / 2, xb = xa + wp, ya = b.sy - hp, yb = b.sy;
-    if (xb < 0 || xa >= SCREEN_W || yb < 0 || ya >= SCREEN_H) return;
-    u32 col = lit(wc, Ls, haze_f(zw));
-    u32 *p = pk(5); if (!p) return;
-    p[1] = 0x28000000u | col; p[2] = FXY(xa, ya); p[3] = FXY(xb, ya); p[4] = FXY(xa, yb); p[5] = FXY(xb, yb);
-    lk(p, 5, far_slot(zw));
-}
 static void far_building(const FB *f, int x0, int z0, int x1, int z1) {
-    int rs = FROOF(f) == 2 || FSTO(f) > 2 ? 0 : FROOF(f) == 0 ? 1 : FROOF(f) == 1 ? 2 : 3;   // (world_roof_of's flat, hip, gable, front gable)
+    int rs = FROOF(f) == 2 ? 0 : FROOF(f) == 0 ? 1 : FROOF(f) == 1 ? 2 : 3;   // (world_roof_of's flat, hip, gable, front gable)
     u8 wcol[3]; const u8 *wc = far_house_wall_rgb(f, wcol);
     const u8 *rcol = world_roof_rgb(fb_sto[f - fb] >> 5);
     far_lift = world_gh_lot((x0 + x1) / 2, (z0 + z1) / 2);
@@ -827,11 +835,11 @@ static void far_building(const FB *f, int x0, int z0, int x1, int z1) {
     int code=fb_ft[f-fb][2]>>4;
     if(house_shape_decode(bounds,code,&body,&wing)){
         // Draw the two real, disjoint footprints on the same terrain pad.
-        // The garage uses a flat cap; never fill in the empty yard.
+        // The garage has its own lower ridge; never fill in the empty yard.
         far_box(x0+body.x0*TILE,z0-body.z0*TILE,x0+body.x1*TILE,z0-body.z1*TILE,
                 FSTO(f),wc,rs,1+f->pad,rcol,0);
         far_box(x0+wing.x0*TILE,z0-wing.z0*TILE,x0+wing.x1*TILE,z0-wing.z1*TILE,
-                1,wc,0,1,rcol,0);
+                1,wc,2,1,rcol,0);
     }else far_box(x0, z0, x1, z1, FSTO(f), wc, rs, 1 + f->pad, rcol, f->lot != LOT_HOUSE && f->lot != LOT_COTTAGE);
     far_lift = 0;
 }
@@ -841,9 +849,9 @@ void far_box_world_shape(int x0,int z0,int x1,int z1,int sto,u16 wall15,int rs,i
     far_lift = world_gh_lot((x0 + x1) / 2, (z0 + z1) / 2);
     HouseShapeRect bounds={0,0,(x1-x0)/TILE,(z0-z1)/TILE},body,wing;
     if(house_shape_decode(bounds,shape,&body,&wing)){
-        far_box(x0+body.x0*TILE,z0-body.z0*TILE,x0+body.x1*TILE,z0-body.z1*TILE,sto,wc,sto<=2?rs:0,pit,rc,0);
-        far_box(x0+wing.x0*TILE,z0-wing.z0*TILE,x0+wing.x1*TILE,z0-wing.z1*TILE,1,wc,0,1,rc,0);
-    }else far_box(x0,z0,x1,z1,sto,wc,sto<=2?rs:0,pit,rc,sto>=2);
+        far_box(x0+body.x0*TILE,z0-body.z0*TILE,x0+body.x1*TILE,z0-body.z1*TILE,sto,wc,rs,pit,rc,0);
+        far_box(x0+wing.x0*TILE,z0-wing.z0*TILE,x0+wing.x1*TILE,z0-wing.z1*TILE,1,wc,2,1,rc,0);
+    }else far_box(x0,z0,x1,z1,sto,wc,rs,pit,rc,sto>=2);
     far_lift=0;
 }
 static void draw_buildings(int rx0,int ry0,int rx1,int ry1){
@@ -881,7 +889,8 @@ static void draw_buildings(int rx0,int ry0,int rx1,int ry1){
             if(d>M2U(far_lite||far_detail==0?100:300)){
                 u8 planned_rgb[3]; const u8 *wc = far_house_wall_rgb(f, planned_rgb);
                 far_lift = world_gh_lot(cx, cz);
-                far_dot(x0, z0, x1, z1, FSTO(f), wc);
+                far_dot(x0,z0,x1,z1,FSTO(f),wc,world_roof_rgb(fb_sto[f-fb]>>5),
+                        world_roof_rise(1+f->pad,MIN(3*TILE,MIN(x1-x0,z0-z1)/2)));
                 far_lift = 0;
             }   // (far: one rectangle each)
             else far_building(f, x0, z0, x1, z1);
@@ -1094,13 +1103,13 @@ void far_draw_pending(u32 horizon){
         const u8 *rc=world_roof_rgb(col);
         if(ft[4]&&bm_gen>=7&&p.type)world_plan_wall_rgb((p.pal*2+p.wall)%6,wc);
         else memcpy(wc,wallc[b.lot==LOT_TOWER?8:(b.h>>20)%8u],3);
-        int rs=sty==2||sto>2?0:sty==0?1:sty==3?3:2;
+        int rs=sty==2?0:sty==0?1:sty==3?3:2;
         far_lift=world_gh_lot(cx,cz);
         if(ft[4]&&p.type==HT_L&&p.wx1){
             int a=p.wx0,bx1=p.wx1+1;
             if(a<p.x0)bx1=p.x0;else a=p.x1+1;
             far_box(x+p.x0*TILE,z-p.y0*TILE,x+(p.x1+1)*TILE,z-(p.y1+1)*TILE,sto,wc,rs,pit,rc,0);
-            if(a<bx1)far_box(x+a*TILE,z-p.wy0*TILE,x+bx1*TILE,z-(p.wy1+1)*TILE,1,wc,0,1,rc,0);
+            if(a<bx1)far_box(x+a*TILE,z-p.wy0*TILE,x+bx1*TILE,z-(p.wy1+1)*TILE,1,wc,2,1,rc,0);
         }else far_box(x0,z0,x1,z1,sto,wc,rs,pit,rc,0);
         far_lift=0;
     }

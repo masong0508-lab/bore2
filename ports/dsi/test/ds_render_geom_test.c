@@ -403,15 +403,12 @@ int main(void) {
     /* Roof-heavy frames must degrade distant proxies to their primary
      * solid building body, never silently discard all shell geometry.
      * A roof is optional when a garage wing/loft cannot fit. */
-    assert(ds_proxy_shell_quota(3500, -1, 0, 3) == 3);
-    assert(ds_proxy_shell_quota(3690, -1, 0, 3) == 2);
-    assert(ds_proxy_shell_quota(3700, -1, 0, 3) == 1);
-    assert(ds_proxy_shell_quota(3710, -1, 0, 3) == 0);
-    assert(ds_proxy_shell_quota(3500, 300, 0, 3) == 2);
-    assert(ds_proxy_shell_quota(3500, 160, 0, 3) == 1);
-    assert(ds_proxy_shell_quota(3500, 150, 0, 3) == 0);
-    assert(ds_proxy_shell_quota(3660, 1000, 2, 3) == 2);
-    assert(ds_proxy_shell_quota(3500, 1000, 2, 3) == 3);
+    int ceiling=DS_RENDER_FRAME_TRI_LIMIT-DS_RENDER_FAR_RESERVE;
+    for(int n=0;n<=3;n++){
+        assert(ds_proxy_shell_quota(ceiling-20*n,-1,3)==n);
+        assert(ds_proxy_shell_quota(0,33+250*n,3)==n);
+        if(n)assert(ds_proxy_shell_quota(0,32+250*n,3)==n-1);
+    }
     puts("ds_render_geom_test: PASS");
     return 0;
 }

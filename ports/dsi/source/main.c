@@ -586,7 +586,7 @@ static const u16 PWALL15[6] = { PWALL_LIST };   // BRICK, CLAPBOARD, STUCCO, SHI
 #define W8(r, g, b) C15((r) >> 3, (g) >> 3, (b) >> 3)
 static const u16 FWALL15[10] = { W8(226, 214, 190), W8(176, 96, 76), W8(236, 234, 226), W8(214, 190, 150), W8(160, 160, 164), W8(180, 200, 214), W8(186, 206, 170), W8(226, 180, 180), W8(120, 140, 160), W8(150, 120, 96) };   // far.c's wallc
 static void roof_dice(int x, int y, int w, int d, int top, const LotPlan *known, int *sty, int *pit, int *col) {   // roof_pick: x y the building's north-west tile in the whole map, w d its size in tiles, top its storeys over the ground one; known: its lot's plan (a home's roof comes from it)
-    u32 h = bm_hash(x, y, bm_seed() ^ 0x500Fu); int s = top >= 2 || (w >= 11 && d >= 9 && (h & 3) == 0) ? 2 : (int)((h >> 2) & 1);   // towers and big blocks: flat roofs
+    u32 h = bm_hash(x, y, bm_seed() ^ 0x500Fu); int s = bore_generated_roof(h,w,d,top);
     *col = (int)((h >> 4) % 6); *pit = 1 + (int)((h >> 8) & 1);
     if (bm_gen >= 7 && known && known->type != HT_NONE) { const LotPlan *pp = known; s = pp->roof == RF_HIP || pp->type == HT_MANSION ? 0 : pp->roof == RF_FRONT && (pp->type == HT_COMPACT || pp->type == HT_BOX || pp->type == HT_TWO) ? 3 : 1;
         *col = (pp->pal + pp->rcol * 3) % 6; *pit = pp->type <= HT_RANCH ? 1 : 2; }
@@ -605,7 +605,7 @@ static u16 map_wall7(const BInfo *b, int home, int pwall) {   // the town model'
 /* A planned L-house garage is a lower wing, not an unrelated dark slab.
  * The lot preview and far city use the same exposed plan rectangle, colour
  * and roof form. No eave crosses the shared wall with the taller house.
- * At distant LOD it keeps a single flat shingle cap to save polygons. */
+ * Its compact distant ridge fits the existing display-list budget. */
 static void ds_l_garage_model(const LotPlan *pl, int ox, int oz,
                                int sty, int pit, int col, u16 wall, int distant)
 {
@@ -618,7 +618,7 @@ static void ds_l_garage_model(const LotPlan *pl, int ox, int oz,
     u16 wc = shade(wall, 7), rc = ROOFC[col % 6];
     tx_want = -1;
     block(X0, Z0, X1, Z1, 0, -2 * T, wc, rc);
-    if (!distant) {
+    if (!distant || (ds_world_far_budget(polys+10)&&(!gxb||gxn+170<gx_cap))) {
         static const s16 PITCH[3] = { 110, 170, 250 };
         int eave = T / 3, west = pl->wx0 < pl->x0;
         /* Lift the lower roof slightly over the garage's flat wall cap;
@@ -680,13 +680,16 @@ static void ds_proxy_box(DsShellRect r,int ox,int oz,int bottom,int top,u16 wall
 #endif
 }
 static void ds_proxy_roof(DsShellRect r,int ox,int oz,int top,int sty,int pit,u16 rc,u16 wc){
-    if(!ds_shell_valid(r)||far_lod==1)return;
+    if(!ds_shell_valid(r))return;
     // Near-shell pass (far_lod==2) reserves all roof planes up front.
     // The compact roof keeps its pitch; only parapets/eaves are omitted.
-    if(!far_lod&&(!ds_world_detail_budget(polys+80)||(gxb&&gxn+1050>=gx_cap)))return;
+    int previous_lod=far_lod;
+    if(!far_lod&&(!ds_world_detail_budget(polys+80)||(gxb&&gxn+1050>=gx_cap)))
+        far_lod=2; // retain the ridge, omit fascia while the list is tight
     static const s16 PITCH[3]={110,170,250};
     roof_shape(ox+tl(2*r.x0),oz+tl(2*r.z0),ox+tl(2*r.x1),oz+tl(2*r.z1),
                top-4,sty,PITCH[pit>=0&&pit<3?pit:1],rc,wc);
+    far_lod=previous_lod;
 }
 static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
     DsLotShell s;
@@ -695,7 +698,7 @@ static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
 #ifdef DSTEST
     if(far_lod==2)ds_proxy_near_attempts++;
 #endif
-    int quota=ds_proxy_shell_quota(polys,gxb?gx_cap-gxn:-1,far_lod,boxes);
+    int quota=ds_proxy_shell_quota(polys,gxb?gx_cap-gxn:-1,boxes);
     if(!quota)return 1;
     int sty,pit,col;roof_dice(r7_bx*BM_BLK+s.body.x0+BM_LOT0,
         r7_by*BM_BLK+s.body.z0+BM_LOT0,s.body.x1-s.body.x0,s.body.z1-s.body.z0,
@@ -724,9 +727,12 @@ static int ds_draw_planned_proxy(const BInfo*b,const LotPlan*p,int ox,int oz){
         else ds_proxy_box(s.loft,ox,oz,top,2*top,wc,rc,tex);
     }
     if(quota>2)ds_proxy_box(s.loft,ox,oz,top,2*top,wc,rc,tex);
-    /* A partial shell must not grow a floating roof or consume reserve
-       intended for the next lot's essential exterior. */
-    if(quota<boxes)return 1;
+    // The quota includes a compact roof for every body it admits.
+    if(quota<boxes){
+        ds_proxy_roof(s.body,ox,oz,top,sty,pit,rc,wc);
+        if(quota>1)ds_proxy_roof(s.wing,ox,oz,top,sty,pit,rc,wc);
+        return 1;
+    }
     DsShellRect lower=s.body;
     if(ds_shell_valid(s.loft)){
         if(s.north)lower.z1=s.loft.z0;else lower.z0=s.loft.z1;
@@ -809,9 +815,18 @@ static void draw_lot(const BInfo *b, int yaw, const LotPlan *pl) {   // (D79: pl
         int sw = nth ? 0 : 26 * T; (void)sw; }
     else if (pl && bm_gen >= 7 && pl->face == LF_NORTH && k > LOT_APART) { int a = tl(26) + tl(0) - Z1, c = tl(26) + tl(0) - Z0; Z0 = a; Z1 = c; nth = 1; }   // (D81: a north-facing building is turned over)
     block(X0, Z0, X1, Z1, 0, Y, wall, wall);
-    { int wn = (X1 - X0) / 5; for (int r = 0; r < st; r++) for (int k = 0; k < 3; k++) { int wx = X0 + wn * (1 + k * 2 - (k == 1 && r == 0 ? 0 : 0)); if (r == 0 && k == 1) { block(wx, nth ? Z0 - 14 : Z1, wx + wn * 7 / 10, nth ? Z0 : Z1 + 14, 0, -T * 3 / 2, C15(12, 7, 4), C15(12, 7, 4)); continue; } block(wx, nth ? Z0 - 14 : Z1, wx + wn * 7 / 10, nth ? Z0 : Z1 + 14, -T * (1 + r * 2) , -T * (2 + r * 2), C15(17, 24, 31), C15(17, 24, 31)); } }   // front door and windows
+    // The facade occupies three equal bays. Wind each panel like its wall.
+    int facade_z=nth?Z0-14:Z1+14;
+    for(int r=0;r<st;r++)for(int bay=0;bay<3;bay++){
+        int center=X0+(2*bay+1)*(X1-X0)/6, half=(X1-X0)/13;
+        int left=center-half,right=center+half,door=r==0&&bay==1;
+        int a=nth?left:right,bx=nth?right:left;
+        int low=door?0:-T*(1+2*r),high=door?-3*T/2:-T*(2+2*r);
+        qd(a,low,facade_z,bx,low,facade_z,bx,high,facade_z,a,high,facade_z,
+           door?C15(14,9,6):C15(14,21,26));
+    }
     block((X0 + X1) / 2 + T, Z0 + T / 2, (X0 + X1) / 2 + T * 3 / 2, Z0 + T, Y, Y - T * 3 / 2, C15(12, 6, 5), C15(12, 6, 5));   // a chimney
-    { u32 rh = hsh(h ^ 0x500Fu); int sty = st >= 3 || k > LOT_APART ? 1 : 2 + ((rh >> 2) & 1), pt = 1 + (int)((rh >> 8) & 1), cl = (int)((rh >> 4) % 6); static const s16 PIT[3] = { 110, 170, 250 };   // (D42: the map's picture has the lot's real roof)
+    { u32 rh = hsh(h ^ 0x500Fu); int sty = 2 + ((rh >> 2) & 1), pt = 1 + (int)((rh >> 8) & 1), cl = (int)((rh >> 4) % 6); static const s16 PIT[3] = { 110, 170, 250 };   // (D42: the map's picture has the lot's real roof)
       if (p7 && k <= LOT_APART) plan_roof(pl, &sty, &pt, &cl);   // (D80: the plan's roof, the same as in the lot)
       if (rf7) { sty = rs7; pt = rp7; cl = rc7; }   // (D82: world_roof_of)
       roof_shape(X0 - T / 3, Z0 - T / 3, X1 + T / 3, Z1 + T / 3, Y, sty, PIT[pt], ROOFC[cl], wall);
@@ -1866,7 +1881,7 @@ static void ui_down(int tx, int ty) {
         if (hit(166, 118, 82, 20, tx, ty)) prot = (prot + 1) & 3;
         if (hit(166, 140, 82, 18, tx, ty)) pick = -1;
     } else if (mode == M_BUILD) {
-        for (int i = 0; i < 6; i++) if (hit(164, 22 + i * 14, 88, 13, tx, ty)) { tool = i; if (pal < 1) pal = 1; if (tool == 1 && pal > 6) pal = 6; if (i == 5) roof_st = (roof_st + 1) % 4; ui_ver++; }
+        for (int i = 0; i < 6; i++) if (hit(164, 22 + i * 14, 88, 13, tx, ty)) { tool = i; if (pal < 1) pal = 1; if (tool == 1 && pal > 6) pal = 6; if (i == 5) roof_st = roof_st<2 ? 2 : (roof_st+1)%4; ui_ver++; }
         int n = tool == 0 ? 5 : tool == 1 ? 6 : 0;
         for (int i = 0; i < n; i++) if (hit(164 + i * 15, 124, 14, 15, tx, ty)) pal = i + 1;
         int c = lot_touch(tx, ty);
@@ -2491,13 +2506,13 @@ static void far_lot(const BInfo *b, int ox, int oz, int pop, int yaw, const LotP
             if (!far_lod && pl->drv) ground(ox + tl(2 * (pl->drv - BM_LOT0)), oz + tl(nth ? 0 : 2 * (pl->y1 - BM_LOT0 + 1)), ox + tl(2 * (pl->drv - BM_LOT0 + 2)), oz + tl(nth ? 2 * (pl->y0 - BM_LOT0) : 26), -26, C15(20, 20, 20)); }
         else if (nth) { Z0 = oz + tl(26 - z0 - d); Z1 = oz + tl(26 - z0); } }
     // Restore the solid shell (the old block() call was swallowed by a line comment).
-    if(!ds_world_far_budget(polys+(far_lod==2?20:10))||(gxb&&gxn+(far_lod==2?300:157)>=gx_cap))return;
+    if(!ds_world_far_budget(polys+(far_lod?20:10))||(gxb&&gxn+(far_lod?300:157)>=gx_cap))return;
     tx_want=k!=LOT_HOUSE&&k!=LOT_COTTAGE?TX_WINDOWS:TX_CLAPBOARD;
     block(X0,Z0,X1,Z1,0,Y,wall,wall);
     tx_want=-1;
-    if(far_lod==1||(!far_lod&&(!ds_world_detail_budget(polys+110)||(gxb&&gxn+1400>=gx_cap))))return;
+    if(!far_lod&&(!ds_world_detail_budget(polys+110)||(gxb&&gxn+1400>=gx_cap)))return;
     if (!far_lod) { int wn = (X1 - X0) / 5, zf = nth ? Z0 - 14 : Z1, zg = nth ? Z0 : Z1 + 14; block(X0 + wn * 2, zf, X0 + wn * 2 + wn * 7 / 10, zg, 0, -T * 3 / 2, C15(12, 7, 4), C15(12, 7, 4)); block(X0 + wn, zf, X0 + wn + wn * 7 / 10, zg, -T, -T * 2, C15(17, 24, 31), C15(17, 24, 31)); block(X0 + wn * 3, zf, X0 + wn * 3 + wn * 7 / 10, zg, -T, -T * 2, C15(17, 24, 31), C15(17, 24, 31)); }
-    { u32 rh = hsh(h ^ 0x500Fu); int sty = st >= 3 || k > LOT_APART ? 1 : 2 + ((rh >> 2) & 1), pt = 1 + (int)((rh >> 8) & 1), cl = (int)((rh >> 4) % 6); static const s16 PIT[3] = { 110, 170, 250 };   // (D42) hip, gable or flat, a colour and a pitch per building
+    { u32 rh = hsh(h ^ 0x500Fu); int sty = 2 + ((rh >> 2) & 1), pt = 1 + (int)((rh >> 8) & 1), cl = (int)((rh >> 4) % 6); static const s16 PIT[3] = { 110, 170, 250 };   // (D42) hip, gable or flat, a colour and a pitch per building
       if (pl && pl->type && k <= LOT_APART) plan_roof(pl, &sty, &pt, &cl);   // (D80) the plan's roof
       if (rf7) { sty = rs7; pt = rp7; cl = rc7; }   // (D82: world_roof_of)
       roof_shape(X0 - T / 3, Z0 - T / 3, X1 + T / 3, Z1 + T / 3, Y, sty, PIT[pt], ROOFC[cl], wall);
@@ -2840,7 +2855,7 @@ static int lv_box(int L, int *x0, int *y0, int *x1, int *y1) {   // the outline 
 // ---- (D42) ROOFS, as the PS1's (world.c roof_region): every enclosed building gets a roof over its top storey, from its footprint: HIP (sloped all round),
 // GABLE (two slopes, plaster gable ends) or FLAT (a slab with a parapet). The height goes in from the edge at the pitch and levels off three cells in, as the PS1's
 // caps; eaves overhang the walls. In San Boreas each building rolls its own style, colour and pitch (the PS1's dice: towers and big blocks flat); Build > Roof
-// sets one style for the lot (Auto / Flat / Gable / Hip; the save's two roof bits, 0 was "None" and is now Auto). Cutaway hides the roof of a building a Bore of
+// sets one style for the lot (Auto / Gable / Hip; old saves can still have Flat). Cutaway hides the roof of a building a Bore of
 // yours is in, so you see in, and every roof over storeys you are below (as the PS1's b_see); Always shows them all; Hide none.
 static int view_lv(void);
 static const u16 ROOFC[6] = { C15(24, 11, 8), C15(13, 14, 16), C15(19, 13, 8), C15(11, 16, 10), C15(9, 11, 17), C15(26, 22, 16) };   // the PS1's CLAY RED, SLATE, CEDAR, MOSS GREEN, NAVY, SANDSTONE
@@ -2857,7 +2872,7 @@ static void roof_shape(int X0, int Z0, int X1, int Z1, int ry, int sty, int rise
         tx_want = -1; if (w > 4 * T && d > 4 * T) { int cx = X0 + w * 2 / 3, cz = Z0 + d / 3; block(cx - T / 2, cz - T / 2, cx + T / 2, cz + T / 2, ry - 40, ry - 40 - T * 2 / 3, C15(20, 20, 21), C15(25, 25, 26)); }
         return; }
     int RH_=profile.run*rise/256,rtop=ry-RH_,rx=profile.x,rz=profile.z;
-    tx_want = -1; if(far_lod!=2)block(X0, Z0, X1, Z1, ry + 40, ry, fas, fas); tx_want = TX_SHINGLE_WALL;   // (the eaves' thickness; then the slopes in the PS1's shingles)
+    tx_want = -1; if(!far_lod)block(X0, Z0, X1, Z1, ry + 40, ry, fas, fas); tx_want = TX_SHINGLE_WALL;   // (the eaves' thickness; then the slopes in the PS1's shingles)
     u16 c0 = rc, c1 = shade(rc, 6), ce = rx ? shade(rc, 7) : wc, cf = rz ? rc : wc;   // (gable ends are the walls' plaster)
     qd(X0, ry, Z0, X1, ry, Z0, X1 - rx, rtop, Z0 + rz, X0 + rx, rtop, Z0 + rz, cf);
     qd(X0 + rx, rtop, Z1 - rz, X1 - rx, rtop, Z1 - rz, X1, ry, Z1, X0, ry, Z1, rz ? c1 : shade(wc, 7));
@@ -2889,8 +2904,8 @@ static void bld_scan(void) {   // the enclosed buildings of the lot (cells the o
         b->top = (s8)t;
         u32 h = hsh(lot_seed * 2654435761u ^ (u32)(b->x0 * 31 + b->y0 * 977)); int w = b->x1 - b->x0 + 1, dd = b->y1 - b->y0 + 1;
         BInfo bi; int kind = LOT_HOUSE; if (lot_bx >= 0 && lot_bx < 2000) { bm_block(lot_bx, lot_by, &bi); kind = bi.lot; }
-        int big = kind >= LOT_SHOP && kind != LOT_PARK && kind != LOT_FARM;
-        b->sty = (u8)(roof_st ? (roof_st == 1 ? 1 : roof_st == 2 ? 2 : 3) : (t >= 2 || (w >= 9 && dd >= 8 && (h & 3) == 0) || (big && (h & 1)) ? 1 : 2 + ((h >> 2) & 1)));   // (the PS1's dice: towers and big blocks flat, else hip or gable)
+        int auto_style=bore_generated_roof(h,w,dd,t);
+        b->sty = (u8)(roof_st ? roof_st : auto_style==0 ? 3 : auto_style==3 ? 4 : 2);
         b->col = (u8)(zone == Z_ISLAND ? 2 : (h >> 4) % 6); b->pit = (u8)(1 + ((h >> 8) & 1));
         if (t7() && !roof_st && kind >= LOT_HOUSE && kind <= LOT_APART) {
             static int pk = -1, gen = -1, edit = -1;

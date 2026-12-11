@@ -35,11 +35,11 @@ for n in WANT:
     out.append("    { " + ", ".join("0x%04X" % v for v in vals) + " },   // " + n)
     names.append("TX_" + n.replace(" ", "_"))
 # WINDOWS: a pale frame and a dark pane, so any wall colour shows windows on it
-win = ["33333333", "30000003", "30000003", "30000003", "30000003", "33333333", "22222222", "22222222"]
+win = ["33333333", "31131113", "31130013", "30030003", "30030003", "33333333", "22222222", "22222222"]
 vals = []
 for r in win:
     for ch in r:
-        v = {"3": 31, "2": 26, "0": 9}[ch]; b = min(31, v + (4 if ch == "0" else 0))
+        v = {"3": 31, "2": 24, "1": 18, "0": 12}[ch]; b = min(31, v + (4 if ch in "01" else 0))
         vals.append(0x8000 | v | v << 5 | b << 10)
 out.append("    { " + ", ".join("0x%04X" % v for v in vals) + " },   // WINDOWS (the DS's own)")
 names.append("TX_WINDOWS")

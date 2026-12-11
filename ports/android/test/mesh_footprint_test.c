@@ -14,10 +14,5 @@ int main(void){
     BoreFoot rect={5,5,10,10,0,0,0,0};
     assert(bore_foot_has(&rect,10,10)&&!bore_foot_has(&rect,11,10));
     assert(!bore_foot_has(&rect,0,0));
-    assert(bore_roof_height(&rect,8,5,0)==0);
-    assert(bore_roof_height(&rect,8,8,0)==3);
-    assert(bore_roof_height(&rect,8,5,1)==3);
-    assert(bore_roof_height(&rect,5,8,2)==0);
-    assert(bore_roof_height(&f,14,9,2)==0);
-    puts("Footprint union, shared edges and roof corner heights passed");
+    puts("Footprint union and shared edges passed");
 }

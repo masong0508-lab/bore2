@@ -60,6 +60,41 @@ static void tree_continuity(int bx,int by){
     printf("Generation %d block %d,%d: %d physical trees retain identity and ground height after recentering\n",bm_gen,bx,by,count);
     bore_scene_free(&near);bore_scene_free(&far);
 }
+// Sample the highest actual rendered triangle. A raised horizontal slab
+// would pass a simple vertex-height bound; the centre and eaves must differ.
+static float skyline_at(const BoreMesh *mesh,float x,float z){
+    float high=-INFINITY;
+    for(int i=0;i<mesh->count;i+=3){
+        const float *a=mesh->v+6*i,*b=a+6,*c=b+6;
+        float u=b[0]-a[0],v=b[2]-a[2],U=c[0]-a[0],V=c[2]-a[2],det=u*V-v*U;
+        if(fabsf(det)<1e-6f)continue;
+        float p=((x-a[0])*V-(z-a[2])*U)/det,q=(u*(z-a[2])-v*(x-a[0]))/det;
+        if(p>=-.00001f&&q>=-.00001f&&p+q<=1.00001f)
+            high=fmaxf(high,a[1]+p*(b[1]-a[1])+q*(c[1]-a[1]));
+    }
+    return high;
+}
+static int check_roofs(const BoreMesh *m,int cx,int cz){
+    int venues=0;
+    for(int j=-3;j<=3;j++)for(int i=-3;i<=3;i++){
+        BInfo b;LotPlan p;u8 f[5];bm_block(cx+i,cz+j,&b);
+        if(!bm_lot_foot(cx+i,cz+j,&b,f,&p))continue;
+        int ox=i*BM_BLK-BM_BLK/2,oz=j*BM_BLK-BM_BLK/2;
+        int X=ox+(f[4]?p.x0:f[0]),Z=oz+(f[4]?p.y0:f[1]);
+        int w=ox+(f[4]&&p.type!=HT_TERRACE?p.x1:f[2])+1-X;
+        int d=oz+(f[4]?p.y1:f[3])+1-Z;
+        float edge=skyline_at(m,X+.125f,Z+.125f);
+        float ridge=skyline_at(m,X+w*.5f,Z+d*.5f);
+        assert(isfinite(edge)&&isfinite(ridge)&&ridge>edge+.45f);
+        if(f[4]&&p.type==HT_L&&p.wx1){
+            int lo=p.wx0<p.x0?p.wx0:p.x1+1,hi=p.wx0<p.x0?p.x0:p.wx1+1;
+            float wing=skyline_at(m,ox+(lo+hi)*.5f,oz+(p.wy0+p.wy1+1)*.5f);
+            assert(wing>skyline_at(m,ox+lo+.125f,oz+p.wy0+.125f)+.25f);
+        }
+        venues+=!f[4];
+    }
+    return venues;
+}
 int main(void){
     BoreMesh a,b;
     assert(!bore_scene_build(512,512,0,&a)&&!a.v);
@@ -83,11 +118,12 @@ int main(void){
           }
         assert(bore_scene_build(x,z,4,&a));
         assert(a.count>10000&&a.count<=BORE_SCENE_MAX_VERTICES&&a.count%3==0);
+        assert(check_roofs(&a,x,z)>0);
         unsigned side=9u*BM_BLK+1u;
         assert(a.height_samples==side*side);
         assert(a.height_samples+a.border_hits==81u*(BM_BLK+1)*(BM_BLK+1));
         assert(a.hill_reads==144u);
-        assert(a.height_hits>1000&&a.roof_samples>100);
+        assert(a.height_hits>1000&&a.roof_sections>0&&a.roof_tiles>8*a.roof_sections);
         float lo=1e9f,hi=-1e9f;int walls=0;
         for(int i=0;i<a.count;i++){
             float *p=a.v+i*6;
@@ -106,8 +142,8 @@ int main(void){
         assert(bore_scene_build(x,z,4,&b)&&a.count==b.count);
         assert(!memcmp(a.v,b.v,(size_t)a.count*6*sizeof(float)));
         printf("seed %u: %d vertices, %d vertical triangles, height %.2f..%.2f\n",seeds[s],a.count,walls,lo,hi);
-        assert(a.height_samples==b.height_samples&&a.height_hits==b.height_hits&&a.roof_samples==b.roof_samples&&a.border_hits==b.border_hits);
-        printf("terrain samples %u; shared boundary hits %u; reused height lookups %u; unique roof corners %u; generator hill reads %u\n",a.height_samples,a.border_hits,a.height_hits,a.roof_samples,a.hill_reads);
+        assert(a.height_samples==b.height_samples&&a.height_hits==b.height_hits&&a.roof_sections==b.roof_sections&&a.roof_tiles==b.roof_tiles&&a.border_hits==b.border_hits);
+        printf("terrain samples %u; shared boundary hits %u; reused height lookups %u; roof sections %u covering %u tiles; generator hill reads %u\n",a.height_samples,a.border_hits,a.height_hits,a.roof_sections,a.roof_tiles,a.hill_reads);
         bore_scene_free(&a);bore_scene_free(&b);
     }
     assert(shapes>0);printf("Verified packed skyline shape against %u actual generated L homes\n",shapes);

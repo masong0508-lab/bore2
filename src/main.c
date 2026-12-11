@@ -4616,7 +4616,7 @@ static void build_update(void) {
     if (build_tool == BT_ROOF) {   // the roof: L1 R1 colour, X style, SQUARE pitch
         if (PRESSED(PAD_L1)) { world_roof_col = (world_roof_col + NROOF_COL - 1) % NROOF_COL; world_touched(); }
         if (PRESSED(PAD_R1)) { world_roof_col = (world_roof_col + 1) % NROOF_COL; world_touched(); }
-        if (PRESSED(PAD_CROSS)) { world_roof_style = (world_roof_style + 1) % NROOF_STYLE; world_touched(); audio_voice(VOICE_FINISHED); }
+        if (PRESSED(PAD_CROSS)) { world_roof_style = world_roof_style==0 ? 1 : 0; world_touched(); audio_voice(VOICE_FINISHED); }
         if (PRESSED(PAD_SQUARE)) { world_roof_pitch = (world_roof_pitch + 1) % NROOF_PITCH; world_touched(); audio_voice(VOICE_FINISHED); }
         if (PRESSED(PAD_TRIANGLE)) { build_lvl = 0; state = ST_LIFE; }
         return;
@@ -5699,15 +5699,15 @@ static COLD __attribute__((noinline)) void d_bld(int c, int r, const DBld *k, in
         }
         return;
     }
-    if (home && k->wx1) {   // the garage wing of an L: a low block beside the body, set back two rows from the front, flat roofed
+    if (home && k->wx1) {   // the garage wing of an L: a low block beside the body, set back two rows from the front, under its own ridge
         int wx0 = X + DT(k->wx0), wx1 = X + DT(k->wx1 + 1), wn = north ? Z_(r, DT(k->ft[1] + 2)) : zn, ws = north ? zs : Z_(r, DT(k->ft[3] - 1)), gh = wh * 4 / 5, sx = east ? wx1 : wx0;
         dV(wx0, wx1, y0 - gh, y0, ws, ws, wc, 215);
         if (east ? k->wx0 > k->ft[0] : k->wx1 < k->ft[2]) dV(sx, sx, y0 - gh, y0, wn, ws, wc, east ? 170 : 140);
-        dQ(wx0, y0 - gh - 2, wn, wx1, y0 - gh - 2, wn, wx0, y0 - gh - 2, ws, wx1, y0 - gh - 2, ws, rc, 180);
+        d_roof(wx0, wx1, wn, ws, y0-gh, 1, 1, rc, wc, east);
     }
     dV(x0, x1, y0 - wh, y0, zs, zs, wc, 230);                                              // the south wall
     dV(east ? x1 : x0, east ? x1 : x0, y0 - wh, y0, zn, zs, wc, east ? 175 : 145);         // the side that shows
-    d_roof(x0, x1, zn, zs, y0 - wh, sto >= 3 ? 2 : k->rf & 3, 1 + ((k->rf >> 2) & 1), rc, wc, east);
+    d_roof(x0, x1, zn, zs, y0 - wh, k->rf & 3, 1 + ((k->rf >> 2) & 1), rc, wc, east);
 }
 static COLD __attribute__((noinline)) void d_strip(int o, int c, int r, int u0, int u1, int v0, int v1, int lift, const u8 *col) {   // a flat strip on the ground of block (c, r): u along a street, v across it (o 0: a street along the block's top, u east; o 1: down its left, u south), the heights from the land
     int X = c * DC, v[4] = { v0, v0, v1, v1 }, u[4] = { u0, u1, u0, u1 }, p[12];

@@ -21,6 +21,7 @@
 #include "world_stream_models.h"
 #include "world_surface.h"
 #include "roof_height_cache.h"
+#include "roof_profile.h"
 #include "nature.h"
 #include "island.h"
 #include "save.h"
@@ -116,7 +117,7 @@ static TexRef fl_tex4[NFLOORS];      // 32x32: four tiles' worth (each tile's pa
 // the outdoor floors BORE 2 adds: 16x16, 4 colours, hand drawn here
 static const Tex outTex[19] = {
  {"GRASS",{RGB(9,18,6),RGB(12,22,8),RGB(7,15,5),RGB(14,24,10)},{"01010210","10301001","01010100","20101031","01010210","10201001","31010100","00101010"}},
- {"PAVING",{RGB(17,16,15),RGB(20,19,18),RGB(13,12,12),RGB(22,21,19)},{"00000003","01110111","01110111","01110111","00000000","11101110","11101110","11101120"}},
+ {"PAVING",{RGB(19,19,18),RGB(21,21,19),RGB(15,15,15),RGB(23,23,21)},{"22222222","31121111","10020000","00020000","22222222","11111132","00001002","01000002"}},
  {"SOIL",{RGB(12,8,5),RGB(14,10,6),RGB(9,6,4),RGB(16,11,7)},{PN_NOISE}},
  {"SAND",{RGB(28,24,14),RGB(30,26,17),RGB(26,22,12),RGB(31,28,20)},{PN_NOISE}},
  {"WATER",{RGB(6,14,26),RGB(8,18,29),RGB(12,22,31),RGB(20,27,31)},{"00100000","01110020","00100000","00000100","20001110","00000100","01000000","11100001"}},
@@ -142,10 +143,10 @@ static u8 fl_odd[NFLOORS] = { 14, 15, 15, 16, 14, 15, 15, 15, 15, 15, 15, 15, 15
 static TexRef glass_tex;
 
 static const Tex newWp[6] = {   // the base game's newer walls (8x8, repeated down the wall)
- {"BRICK",{RGB(22,9,6),RGB(18,7,5),RGB(26,22,20),RGB(15,6,4)},{"00010002","00010002","22222222","20001000","20001000","22222222","00010002","22222222"}},
+ {"BRICK",{RGB(22,11,8),RGB(19,9,7),RGB(23,17,13),RGB(25,13,9)},{"22222222","33020033","00020000","01021001","22222222","03333302","00010002","10000102"}},
  {"CLAPBOARD",{RGB(29,28,24),RGB(26,25,21),RGB(22,21,18),RGB(30,30,27)},{"33333333","00000000","00000000","11111111","22222222","33333333","00000000","11111111"}},
  {"STUCCO",{RGB(27,23,17),RGB(25,21,15),RGB(29,25,19),RGB(23,19,13)},{"01000200","00020010","20001000","00100020","01000100","00200001","10002000","00010200"}},
- {"SHINGLE WALL",{RGB(16,12,8),RGB(20,15,10),RGB(12,9,6),RGB(23,18,12)},{"00110011","11000122","22222222","11001100","00110011","33333333","10011001","22222222"}},
+ {"SHINGLE WALL",{RGB(16,12,8),RGB(19,14,10),RGB(12,9,7),RGB(21,16,11)},{"33320333","11020011","00020000","22222222","03333332","01100112","00000002","22222222"}},
  {"BEADBOARD",{RGB(28,27,24),RGB(24,23,20),RGB(30,30,28),RGB(20,19,17)},{"20212021","20212021","20212021","20212021","20212021","20212021","20212021","33333333"}},
  {"STONE WALL",{RGB(16,15,14),RGB(20,19,17),RGB(12,11,10),RGB(9,8,8)},{"00010110","01110112","10000122","33333333","01100011","11110111","22001000","33333333"}},
 };
@@ -2519,7 +2520,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
 #define RHW BORE_ROOF_HEIGHT_BYTES(MW + 1)
 static u8 roofH[NLEVELS][MH + 1][RHW];           // exact 0..3 pitch steps: two bits per corner, all storeys retained
 static u32 roofM[NLEVELS][MH][(MW + 31) / 32];   // 1: this tile is under the roof of storey l (a bit each, as lvl_edge)
-static inline int rh_get(int l, int X, int Y) { return bore_roof_height_get(roofH[l][Y], X); }
+
 static inline void rh_set(int l, int X, int Y, int h) { bore_roof_height_set(roofH[l][Y], X, h); }
 static inline int rm_get(int l, int x, int y) { return (roofM[l][y][x >> 5] >> (x & 31)) & 1; }
 static inline void rm_set(int l, int x, int y) { roofM[l][y][x >> 5] |= 1u << (x & 31); }
@@ -2546,7 +2547,7 @@ static u32 bld_gen;                                    // (bumped whenever the b
 // ground one; gx gy: the block it stands on (version 7: a home's roof comes from the town plan: its form, and its neighbourhood's two roof colours).
 COLD static void roof_pick(int x, int y, int w, int d, int top, int gx, int gy, const LotPlan *known, u8 *sty, u8 *col, u8 *pit) {
     u32 h = bm_hash(x, y, wsalt ^ 0x500Fu);
-    *sty = (u8)(top >= 2 || (w >= 11 && d >= 9 && (h & 3) == 0) ? 2 : (h >> 2) & 1);   // towers and big blocks: flat roofs
+    *sty = (u8)(bore_generated_roof(h,w,d,top));
     *col = (u8)((h >> 4) % NROOF_COL); *pit = (u8)(1 + ((h >> 8) & 1));
     if (bm_gen >= 7) {
         BInfo pb; LotPlan q; const LotPlan *pq = known; if (!pq) { bm_block(gx, gy, &pb); bm_lot_plan(gx, gy, &pb, &q); pq = &q; }
@@ -2839,6 +2840,19 @@ static void roof_tex_make(void) {   // shingles: courses of overlapping tiles, e
 #endif
 static inline int rmask(int l, int x, int y) { return x >= 0 && y >= 0 && x < MW && y < MH && rm_get(l, x, y); }
 static int rc_sty;
+// Wide rectangular roofs can recover their inner heights from the building
+// bounds without another per-corner bitplane. Irregular wings use the local
+// distance field so a ridge cannot bridge a courtyard or a recessed storey.
+static int rh_get(int l,int x,int y){
+    int h=bore_roof_height_get(roofH[l][y],x);
+    if(h<3)return h;
+    int b=bld[y][x];
+    if(!b || b_top[b]!=l || !b_rect_get(b))return h;
+    int dx=MIN(x-b_x0[b],b_x1[b]+1-x),dz=MIN(y-b_y0[b],b_y1[b]+1-y);
+    if(b_sty[b]==0)return MAX(h,MIN(dx,dz));
+    int along=!(b_pit[b]&16) && b_x1[b]-b_x0[b]>=b_y1[b]-b_y0[b];
+    return MAX(h,along?dz:dx);
+}
 static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) {   // a roof corner, the eaves pushed out at the footprint's edge
     int h = rh_get(l, X, Y), ox = 0, oz = 0, OVH = 34;
     if (!rmask(l, X - 1, Y - 1) && !rmask(l, X - 1, Y)) ox = -OVH;

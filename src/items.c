@@ -398,8 +398,9 @@ int items_height(char ch) {
 static const Mat *mat_key[MAXMAT];
 static TexRef mat_tex[MAXMAT];
 static int nmat;
-static TexRef mat_ref(const Mat *m) {
-    for (int i = 0; i < nmat; i++) if (mat_key[i] == m) return mat_tex[i];
+static u16 material_id(const Mat *m) {
+    for (int i = 0; i < nmat; i++) if (mat_key[i] == m) return (u16)(i+1);
+    if(nmat>=MAXMAT)return 0;
     int w = m->w, h = m->h; u16 *mbuf = atlas_scratch_hi();   // (up to 32 x 32)
     if (w > 32) w = 32; if (h > 32) h = 32;
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
@@ -409,23 +410,34 @@ static TexRef mat_ref(const Mat *m) {
         mbuf[y * w + x] = c;
     }
     TexRef t = atlas_add_spill(w, h, mbuf);
-    if (nmat < MAXMAT) { mat_key[nmat] = m; mat_tex[nmat] = t; nmat++; }
-    return t;
+    mat_key[nmat] = m; mat_tex[nmat] = t;
+    return (u16)++nmat;
 }
 // every box face's texture, resolved once: box_ref[box][face] is its material + 1 in mat_tex (0: no face there)
 #define MAXBOX 1000
-static u16 box_ref[MAXBOX][5];
+// Four ten-bit side IDs share one byte of high bits. Keep the top
+// directly addressable for the cap/underside and early visibility tests.
+typedef struct { u16 top; u8 side[4],high; } BoxMaterials;
+_Static_assert(MAXMAT<=1023 && sizeof(BoxMaterials)<=8,"item material cache layout");
+static BoxMaterials box_ref[MAXBOX];
 static s16 box_base[NDEFS][2];     // first box index of each def's main / along-y boxes
 static int nbox;
 static const TexRef no_tex = { 0, 0, 0, 0, 0 };
-static inline const TexRef *box_tex(const u16 *ri, int f) { return ri[f] ? &mat_tex[ri[f] - 1] : &no_tex; }
-static void cache_boxes(const IBox *b, int n, s16 *base) {
-    *base = (s16)nbox;
-    for (int i = 0; i < n && nbox < MAXBOX; i++, nbox++) for (int f = 0; f < 5; f++) {
-        box_ref[nbox][f] = 0;
-        if (!b[i].m[f]) continue;
-        mat_ref(b[i].m[f]);
-        for (int k = 0; k < nmat; k++) if (mat_key[k] == b[i].m[f]) { box_ref[nbox][f] = (u16)(k + 1); break; }
+static inline const TexRef *side_tex(const BoxMaterials *ref,int face){
+    unsigned id=ref->side[face]|(((ref->high>>(2*face))&3u)<<8);
+    return id ? &mat_tex[id-1] : &no_tex;
+}
+static void cache_boxes(const IBox *b,int n,s16 *base){
+    *base=(s16)nbox;
+    for(int i=0;i<n && nbox<MAXBOX;i++,nbox++){
+        BoxMaterials *ref=&box_ref[nbox];
+        ref->high=0;
+        for(int face=0;face<4;face++){
+            unsigned id=b[i].m[face]?material_id(b[i].m[face]):0;
+            ref->side[face]=(u8)id;
+            ref->high|=(u8)((id>>8)<<(2*face));
+        }
+        ref->top=b[i].m[4]?material_id(b[i].m[4]):0;
     }
 }
 // LIFE SIZE: the GBA's art was drawn to read on a tiny screen, so some things stood far too tall or too short beside a person (1.8 m,
@@ -465,32 +477,22 @@ static void rotPt(int r, int a, int b, int *u, int *v) {
 }
 static int shade_of(int nx, int ny, int nz) { int L = gfx_light(nx, ny, nz); return CLAMP(L, 40, 200); }
 // the six axis directions' shades and their graded colours, worked out once a frame (items only ever face along the axes)
-static int sh6_fr = -1, sh6[6]; static u32 sh6_flat[6];
+static int sh6_fr = -1, sh6[6]; static u32 sh6_flat[6]; static const u32 *item_grade;
 static void shade6_update(int t) {
     if (t == sh6_fr) return;
-    sh6_fr = t;
+    sh6_fr = t; item_grade = gfx_grade_lut();
     static const short n6[6][3] = { { 0, 0, -ONE }, { ONE, 0, 0 }, { 0, 0, ONE }, { -ONE, 0, 0 }, { 0, -ONE, 0 }, { 0, ONE, 0 } };   // S E N W top bottom
-    for (int k = 0; k < 6; k++) { sh6[k] = shade_of(n6[k][0], n6[k][1], n6[k][2]); sh6_flat[k] = gfx_grade_tex((u32)sh6[k] * 0x010101u); }
+    for (int k = 0; k < 6; k++) { sh6[k] = shade_of(n6[k][0], n6[k][1], n6[k][2]); sh6_flat[k] = item_grade[sh6[k]]; }
 }
 
 // a side: a top-to-bottom gradient, darker where it meets what it stands on (contact shading, like the walls). ao = the bottom's light /256
 static int box_ao = 256;
-static void tex_face(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVECTOR *d, const TexRef *tp, int nx, int ny, int nz, int flip) {
-    if (!tp->tpage) return;
-    TexRef t = *tp;
-    int u0 = t.u, u1 = t.u + t.w - 1;
-    if (flip) { int tmp = u0; u0 = u1; u1 = tmp; }
-    int s = shade_of(nx, ny, nz), st = s + (s >> 4), sb = (s * box_ao) >> 8;
-    u32 ct = (u32)st * 0x010101, cb = (u32)sb * 0x010101;
-    gfx_quad_gt(a, b, c, d, t.tpage, 0, u0, t.v, u1, t.v, u0, t.v + t.h - 1, u1, t.v + t.h - 1, ct, ct, cb, cb, 1);
-}
-
 int world_nc_need(const XV *a, const XV *b, const XV *c, const XV *d);
 void world_nc_quad(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVECTOR *d, const u32 *col, int tex, u16 tpage, const u32 *uv, int cull);
 static void tex_facex(const XV *a, const XV *b, const XV *c, const XV *d, const SVECTOR *sa, const SVECTOR *sb, const SVECTOR *sc, const SVECTOR *sd, const TexRef *tp, int dir) {   // tex_face on the fast path (dir: S E N W)
     const TexRef *t = tp;
     int s = sh6[dir], st = s + (s >> 4), sb_ = (s * box_ao) >> 8;
-    u32 ct = gfx_grade_tex((u32)st * 0x010101u), cb = gfx_grade_tex((u32)sb_ * 0x010101u);
+    u32 ct = item_grade[st], cb = item_grade[sb_];
     if (world_nc_need(a, b, c, d)) {   // (close to the eye: cut at the near plane and split, so a pole or a sign holds its shape)
         const u32 cc[4] = { ct, ct, cb, cb };
         const u32 uv[4] = { (u32)t->u | ((u32)t->v << 8), (u32)(t->u + t->w - 1) | ((u32)t->v << 8), (u32)t->u | ((u32)(t->v + t->h - 1) << 8), (u32)(t->u + t->w - 1) | ((u32)(t->v + t->h - 1) << 8) };
@@ -499,7 +501,7 @@ static void tex_facex(const XV *a, const XV *b, const XV *c, const XV *d, const 
     if (!xv_vis4(a, b, c, d, 1)) return;
     gfx_put_gt4(a, b, c, d, ct, ct, cb, cb, (u32)t->tpage << 16, 0, t->u, t->v, t->u + t->w - 1, t->v + t->h - 1);
 }
-static void draw_box(const IBox *bx, const u16 *ref, int r, int ox, int oz, int t) {
+static void draw_box(const IBox *bx, const BoxMaterials *ref, int r, int ox, int oz, int t) {
     int ua, va, ub, vb; rotPt(r, bx->a0, bx->b0, &ua, &va); rotPt(r, bx->a1, bx->b1, &ub, &vb);
     int u0 = MIN(ua, ub), u1 = MAX(ua, ub), v0 = MIN(va, vb), v1 = MAX(va, vb);
     if (u1 == u0 || v1 == v0) return;
@@ -510,11 +512,11 @@ static void draw_box(const IBox *bx, const u16 *ref, int r, int ox, int oz, int 
     (void)t;
     { int h = bx->z1 - bx->z0; box_ao = bx->z0 == 0 ? (h > 8 ? 176 : 150) : 214; }   // on the floor: a dark foot (stronger on low things); higher up: a soft one
     // world faces: 0 south (+v), 1 east (+u), 2 north (-v), 3 west (-u) show local face (wf - r)
-    const TexRef *mS = box_tex(ref, (0 - r) & 3), *mE = box_tex(ref, (1 - r) & 3), *mN = box_tex(ref, (2 - r) & 3), *mW = box_tex(ref, (3 - r) & 3);
+    const TexRef *mS = side_tex(ref, (0 - r) & 3), *mE = side_tex(ref, (1 - r) & 3), *mN = side_tex(ref, (2 - r) & 3), *mW = side_tex(ref, (3 - r) & 3);
     // only the sides that face the eye (the rest could never show)
     int fS = cam.eye.vz < zS && mS->tpage, fE = cam.eye.vx > x1 && mE->tpage, fN = cam.eye.vz > zN && mN->tpage, fW = cam.eye.vx < x0 && mW->tpage;
-    int fT = ref[4] && cam.eye.vy < y0;
-    int fB = ref[4] && bx->z0 > 0 && cam.eye.vy > y1;
+    int fT = ref->top && cam.eye.vy < y0;
+    int fB = ref->top && bx->z0 > 0 && cam.eye.vy > y1;
     if (!(fS | fE | fN | fW | fT | fB)) return;
     // the 8 corners, transformed once (k: bit 0 = x1, bit 1 = south, bit 2 = bottom)
     SVECTOR cv[8]; XV v[8];
@@ -527,28 +529,26 @@ static void draw_box(const IBox *bx, const u16 *ref, int r, int ox, int oz, int 
     // Close elevated pieces on the underside for the walk camera. The
     // opposite winding uses the same four corner UVs and cached transforms.
     if (fT || fB) {
-        const TexRef *tex = box_tex(ref, 4);
+        const TexRef *tex = &mat_tex[ref->top-1];
         // Local UV corner for each world corner, in TL, TR, BL, BR order.
         static const u8 uv_corner[4][4]={{0,1,2,3},{1,3,0,2},{3,2,1,0},{2,0,3,1}};
-        int face[4], uv[4][2];
+        int face[4]; u32 uv[4];
         for (int k=0;k<4;k++)face[k]=fB ? ((k^1)+4) : k;
         const XV *a=&v[face[0]], *b=&v[face[1]], *c=&v[face[2]], *d=&v[face[3]];
         int clip=world_nc_need(a,b,c,d);
         if(!clip&&!xv_vis4(a,b,c,d,1))return;
         for (int k=0;k<4;k++) {
             int corner=uv_corner[r&3][face[k]&3];
-            uv[k][0]=tex->u+((corner&1)?tex->w-1:0);
-            uv[k][1]=tex->v+((corner&2)?tex->h-1:0);
+            unsigned u=tex->u+((corner&1)?tex->w-1:0);
+            unsigned vcoord=tex->v+((corner&2)?tex->h-1:0);
+            uv[k]=u|(vcoord<<8);
         }
         u32 light=sh6_flat[fB?5:4];
         if (clip) {
             const u32 cc[4]={light,light,light,light};
-            u32 packed[4];
-            for(int k=0;k<4;k++)packed[k]=(u32)uv[k][0]|((u32)uv[k][1]<<8);
-            world_nc_quad(&cv[face[0]],&cv[face[1]],&cv[face[2]],&cv[face[3]],cc,1,tex->tpage,packed,1);
+            world_nc_quad(&cv[face[0]],&cv[face[1]],&cv[face[2]],&cv[face[3]],cc,1,tex->tpage,uv,1);
         } else {
-            gfx_emit_ft4(a,b,c,d,light,tex->tpage,0,uv[0][0],uv[0][1],uv[1][0],uv[1][1],
-                         uv[2][0],uv[2][1],uv[3][0],uv[3][1],1,0);
+            gfx_put_ft4(a,b,c,d,light,(u32)tex->tpage<<16,0,uv[0],uv[1],uv[2],uv[3],0);
         }
     }
 }
@@ -1219,7 +1219,7 @@ void items_draw(char ch, int mx, int my, int rot, int along, int t) {
     if (ch == '1' || ch == '2' || ch == '4' || ch == '5' || ch == '9') { ramp_draw(ch, mx, my, r); return; }   // (the ramps: smooth slopes, not stacked slabs)
     if (ch == (char)0xDB) n = 1;                                              // (FARM LIFE: a bed draws only its soil; what grows in it is the farm's own state)
     else if (ch == (char)0xDD && fm_cows <= ((my >> 1) & 1)) n = 1;           // (a stall: the cow is there only when you own one for it)
-    for (int i = 0; i < n; i++) draw_box(&b[i], box_ref[base + i], r, ox, oz, t);
+    for (int i = 0; i < n; i++) draw_box(&b[i], &box_ref[base + i], r, ox, oz, t);
 #ifdef BORE_DC
     if (ch == '"' || ch == (char)0xFB || ch == (char)0xFC) dc_lamp_glow(ch, r, ox, oz);
 #endif
@@ -1260,11 +1260,11 @@ int items_draw_budgeted(char ch,int mx,int my,int rot,int along,int t,int room){
         }
     }
     if(first>=0){
-        draw_box(&b[first],box_ref[base+first],r,mx*TILE,my*TILE,t);
+        draw_box(&b[first],&box_ref[base+first],r,mx*TILE,my*TILE,t);
         if(last!=first && room>=768){
-            draw_box(&b[last],box_ref[base+last],r,mx*TILE,my*TILE,t);
+            draw_box(&b[last],&box_ref[base+last],r,mx*TILE,my*TILE,t);
         }
     }
-    draw_box(&b[best],box_ref[base+best],r,mx*TILE,my*TILE,t);
+    draw_box(&b[best],&box_ref[base+best],r,mx*TILE,my*TILE,t);
     return 1;
 }

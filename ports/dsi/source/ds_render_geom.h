@@ -199,11 +199,11 @@ static int ds_world_far_budget(int triangles)
  * load retain the primary house body even if its wing/loft cannot fit.
  * Previously the all-or-nothing reservation silently dropped the entire
  * building. A negative display-list room means no buffer is active (host).
- * Optional roof detail is skipped by callers if the shell is incomplete. */
-static int ds_proxy_shell_quota(int triangles, int gx_room, int lod, int boxes)
+ * Every admitted shell reserves a pitched roof, even at the lowest detail. */
+static int ds_proxy_shell_quota(int triangles, int gx_room, int boxes)
 {
-    int per_box = lod == 2 ? 20 : 10;
-    int per_buffer = lod == 2 ? 250 : 125;
+    const int per_box = 20;
+    const int per_buffer = 250;
     while (boxes > 0 &&
            (!ds_world_far_budget(triangles + boxes * per_box) ||
             (gx_room >= 0 && boxes * per_buffer + 32 >= gx_room)))
