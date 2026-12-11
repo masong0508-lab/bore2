@@ -86,8 +86,7 @@ def main():
             assert time.monotonic()<deadline,"map touch did not select adjacent block"
             time.sleep(.2)
         scroll_tap("Find places");text_tap("Homes to rent")
-        label=tap(lambda s:re.search(r"(\d+) blocks away$",s) is not None,"generated home on fallback map")
-        assert int(re.search(r"(\d+) blocks away$",label).group(1))>0,"fixture must exercise travel"
+        tap(lambda s:re.search(r"[1-9]\d* blocks away$",s) is not None,"different generated home on fallback map")
         phase(mode,"travel on fallback map")
         scroll_tap("Travel here")
         arrived=wait_state(lambda s:s.get("trips",0)==before["trips"]+1)
