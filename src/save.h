@@ -18,6 +18,11 @@ int  rle_unpack(const u8 *in, void *p, int n);           // ... and back: the pa
 typedef struct { char name[NAME_LEN]; u16 day; u8 nsims, zone; s32 cash; u32 order; } SaveInfo;
 void save_set_info(const SaveInfo *i);            // (before save_write)
 int  save_info(int slot, SaveInfo *out);          // 1: a save of this version is in that slot
+/* Ordinary worlds still write version 56. Only a world with a legacy
+   archive needs the appended version 57 record. */
+#define SAVE_WORLD_VERSION 56
+#define SAVE_LEGACY_VERSION 57
+int  save_write_version(int slot, void (*body)(void), int version);
 int  save_write(int slot, void (*body)(void));    // 1: saved
 int  save_delete(int slot);                       // 1: that slot is empty now
 int  save_read(int slot, void (*body)(void));     // 1: read (the body ran)
