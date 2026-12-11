@@ -22,6 +22,7 @@ int  save_info(int slot, SaveInfo *out);          // 1: a save of this version i
    archive needs the appended version 57 record. */
 #define SAVE_WORLD_VERSION 56
 #define SAVE_LEGACY_VERSION 57
+#define SAVE_LEGACY_ROSTER_VERSION 58
 int  save_write_version(int slot, void (*body)(void), int version);
 int  save_write(int slot, void (*body)(void));    // 1: saved
 int  save_delete(int slot);                       // 1: that slot is empty now
