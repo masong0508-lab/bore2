@@ -137,6 +137,10 @@ jobs:
         run: cc -std=c99 -O2 -Wall -Wextra -Werror test/munch_maze_test.c -o /tmp/munch_maze_test && /tmp/munch_maze_test
       - name: Play every maze layout through the shared arcade update loop
         run: python3 test/munch_maze_play_test.py
+      - name: Verify locked Hoops trajectories and meter bounds
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror test/hoops_shot_test.c -o /tmp/hoops_shot_test && /tmp/hoops_shot_test
+      - name: Play timed Hoops shots including final baskets
+        run: python3 test/hoops_play_test.py
       - name: Verify everyday goals and aspiration rewards
         run: python3 test/wants_regression.py
       - name: Verify speed-bounded skate chase camera focus

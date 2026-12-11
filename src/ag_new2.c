@@ -4,46 +4,59 @@
 static int isq2(int v) { int r = 0; while ((r + 1) * (r + 1) <= v) r++; return r; }
 
 // ================= HOOPS =================
-static int hxp, hhx, hmet, hdr, hst, htm, hbx, hby, hbx0, hty, hmk, hstreak, hshots, hres, hpow, hfire, hz;
-void hoo_start(void) { hxp = 120; hhx = 120; hmet = 0; hdr = 1; hst = 0; htm = 0; hstreak = 0; hshots = 0; hres = 0; hfire = 0; ag_level = 1; }
-static int hideal(void) { return 22 + ABS(hxp - hhx) * 60 / 100; }
-static int hhalf(void) { return MAX(5, 14 - ag_level * 2 - ABS(hxp - hhx) / 20); }
+#include "hoops_shot.h"
+static int hxp, hhx, hmet, hdr, hst, htm, hbx, hby, hbx0, hgoal, hstreak, hshots, hres, hfire, hz;
+void hoo_start(void) { hxp = hhx = hbx0 = hbx = hgoal = 120; hby = HOOPS_RELEASE_Y; hmet = 0; hdr = 1; hst = 0; htm = 0; hstreak = 0; hshots = 0; hres = 0; hfire = 0; hz = 0; ag_level = 1; }
+static int hideal(void) { return hoops_ideal(hxp,hoops_center(ag_t+HOOPS_FLIGHT)); }
+static int hhalf(void) { return hoops_half(hxp,hoops_center(ag_t+HOOPS_FLIGHT),ag_level); }
 int hoo_tick(int hd, int pr, int h2, int p2) {
     int t = ag_t; ag_level = 1 + t / 360;
-    if (t > 240) { int a = MIN(60, (t - 240) / 12), ph = (t * 3) % 240; hhx = 120 + (ph < 120 ? ph - 60 : 180 - ph) * a / 60; }
+    hhx=hoops_center(t);
+    if (hst == 0 && t >= HOOPS_END) return 0; // No new shots after the buzzer.
     if (hst == 0) {
         if (hd & PAD_LEFT) hxp -= 3; if (hd & PAD_RIGHT) hxp += 3; hxp = CLAMP(hxp, 24, 216);
         hmet += hdr * (3 + ag_level); if (hmet >= 100) { hmet = 100; hdr = -1; } if (hmet <= 0) { hmet = 0; hdr = 1; }
         if (pr & PAD_CROSS) {
-            int err = ABS(hmet - hideal()), half = hhalf(); hpow = hmet; hst = 1; htm = 0; hbx0 = hxp; hshots++;
+            int ideal=hideal(),err=ABS(hmet-ideal),half=hhalf();
+            hst=1;htm=0;hbx0=hbx=hxp;hby=HOOPS_RELEASE_Y;hshots++;
+            hgoal=hoops_center(t+HOOPS_FLIGHT);
             if (err <= MAX(2, half / 3)) hres = 3; else if (err <= half) hres = 2; else if (err <= half * 2 && (ar8() & 1)) hres = 1; else hres = 0;
-            hty = 44; hz = hres >= 2 ? 0 : (hmet > hideal() ? 22 : -22); if (hres == 1) hz = 0;
+            hz=hres>=2?0:(hmet>ideal?1:-1)*(hres==1?10:22);
         }
     } else if (hst == 1) {
-        htm++; int T = 24; hbx = hbx0 + (hhx + (hres >= 1 ? 0 : hz) - hbx0) * htm / T; hby = 124 + (hty - 124) * htm / T - (htm * (T - htm)) / 3;
-        if (htm >= T) {
+        htm++;hbx=hoops_flight_x(hbx0,hgoal+hz,htm);hby=hoops_flight_y(htm);
+        if (htm >= HOOPS_FLIGHT) {
             hst = 2; htm = 0;
             if (hres >= 2) {
-                int far = ABS(hbx0 - hhx) > 70, v = far ? 3 : 2; hstreak++; ag_combo = hstreak; ag_best = MAX(ag_best, hstreak); if (hres == 3) v++; if (hstreak >= 3) { v *= 2; hfire = 1; }
+                int far = ABS(hbx0 - hgoal) > 70, v = far ? 3 : 2; hstreak++; ag_combo = hstreak; ag_best = MAX(ag_best, hstreak); if (hres == 3) v++; if (hstreak >= 3) { v *= 2; hfire = 1; }
                 ag_pts += v; char s[12]; snprintf(s, sizeof s, hres == 3 ? "SWISH +%d" : "+%d", v); pop(hhx, 60, s, hfire ? UI_AMBER : UI_WHITE); cue(hres == 3 ? CUE_WIN : CUE_GOOD); burst(hhx, 48, hres == 3 ? 10 : 4, UI_RGB(255, 210, 80));
                 if (hstreak == 3) { pop(hhx, 78, "ON FIRE!", UI_RED); cue(CUE_GREAT); }
             } else { hstreak = 0; ag_combo = 0; hfire = 0; ag_perf = 0; pop(hhx, 60, hres == 1 ? "RIM OUT" : "MISS", UI_RED); cue(CUE_BAD); }
         }
     } else { if (++htm > 14) { hst = 0; hmet = 0; hdr = 1; } }
-    return t < 1350;
+    return t < HOOPS_END || hst != 0;
 }
 void hoo_draw(void) {
     R(0, 14, 240, 146, 46, 30, 66); R(0, 112, 240, 48, 190, 130, 70); for (int i = 0; i < 12; i++) R(i * 20, 112, 1, 48, 160, 105, 55); R(0, 112, 240, 2, 250, 220, 160);
     R(8, 150, 224, 2, 250, 250, 250);
-    NUM(4, 2, "POINTS", ag_pts, UI_WHITE); { char s[16]; snprintf(s, sizeof s, "TIME %d", MAX(0, 1350 - ag_t) / 30); TXC(120, 2, s, UI_RGB(170, 210, 250)); } if (hstreak >= 2) { char s[16]; snprintf(s, sizeof s, "STREAK %d", hstreak); TX(176, 2, s, UI_AMBER); }
+    NUM(4, 2, "POINTS", ag_pts, UI_WHITE); { char s[16]; snprintf(s, sizeof s, "TIME %d", MAX(0, HOOPS_END - ag_t) / 30); TXC(120, 2, s, UI_RGB(170, 210, 250)); } if (hstreak >= 2) { char s[16]; snprintf(s, sizeof s, "STREAK %d", hstreak); TX(176, 2, s, UI_AMBER); }
     R(hhx - 20, 24, 40, 28, 230, 230, 240); R(hhx - 18, 26, 36, 24, 190, 195, 220); R(hhx - 8, 38, 16, 11, 230, 60, 60); R(hhx - 6, 40, 12, 7, 190, 195, 220); R(hhx - 14, 52, 28, 3, 250, 120, 40);
     for (int i = 0; i < 5; i++) R(hhx - 12 + i * 6, 55, 1, 10, 235, 235, 235); R(hhx - 12, 65, 24, 1, 235, 235, 235);
     { int x = hxp, y = 150; R(x - 4, y - 14, 3, 14, 70, 70, 130); R(x + 1, y - 14, 3, 14, 70, 70, 130); R(x - 6, y - 28, 12, 14, hfire ? 255 : 230, hfire ? 120 : 70, hfire ? 40 : 70); R(x - 5, y - 38, 10, 10, 230, 175, 130); R(x - 5, y - 40, 10, 4, 60, 40, 30);
       if (hst == 0) R(x - 3, y - 36, 2, 2, 10, 10, 10); R(x - 8, y - 26 - (hst == 0 ? 6 : 12), 3, 8, 230, 175, 130); R(x + 5, y - 26 - (hst == 0 ? 6 : 12), 3, 8, 230, 175, 130); }
-    if (hst == 0) DSC(hxp, 114, 5, UI_RGB(240, 120, 40)); else if (hst == 1) { DSC(hbx, hby, 5, UI_RGB(240, 120, 40)); R(hbx - 4, hby, 8, 1, 120, 50, 10); if (hfire) { DSC(hbx - 3, hby + 3, 4, UI_RGB(255, 200, 50)); } } else if (hres >= 2) DSC(hhx, 62 + htm * 3, 5, UI_RGB(240, 120, 40)); else DSC(hhx + (hz ? hz : (htm * 3)), 56 + htm * 4, 5, UI_RGB(240, 120, 40));
+    if (hst == 0) DSC(hxp, HOOPS_RELEASE_Y, 5, UI_RGB(240, 120, 40)); else if (hst == 1) { DSC(hbx, hby, 5, UI_RGB(240, 120, 40)); R(hbx - 4, hby, 8, 1, 120, 50, 10); if (hfire) { DSC(hbx - 3, hby + 3, 4, UI_RGB(255, 200, 50)); } } else DSC(hoops_fall_x(hbx,hres,hz,htm),hoops_fall_y(hres,htm),5,UI_RGB(240,120,40));
     // the power meter, with the zone to hit
-    R(222, 22, 12, 100, 20, 20, 44); { int id = hideal(), hf = hhalf(); R(222, 120 - id - hf, 12, hf * 2, 70, 200, 90); R(222, 120 - id - MAX(2, hf / 3), 12, MAX(2, hf / 3) * 2, 255, 230, 70); R(220, 120 - hmet, 16, 3, 255, 255, 255); }
-    TX(204, 126, "POWER", UI_RGB(170, 210, 250)); if (hst == 0) TXC(110, 100, "X SHOOTS. AIM THE GREEN", UI_RGB(170, 210, 250));
+    R(222,22,12,100,20,20,44);
+    if(hst==0){
+        int id=hideal(),hf=hhalf(),lo=MAX(0,id-hf),hi=MIN(100,id+hf),perfect=MAX(2,hf/3);
+        R(222,122-hi,12,hi-lo,70,200,90);
+        lo=MAX(0,id-perfect);hi=MIN(100,id+perfect);R(222,122-hi,12,hi-lo,255,230,70);
+        int goal=hoops_center(ag_t+HOOPS_FLIGHT);
+        if(ABS(goal-hhx)>6){R(goal-4,70,8,2,250,220,70);TXC(goal,74,"AIM",UI_AMBER);}
+        TXC(110,100,"X SHOOTS. AIM THE GREEN",UI_RGB(170,210,250));
+    }else TXC(110,100,"SHOT IN PLAY",UI_RGB(170,210,250));
+    R(220,CLAMP(122-hmet,22,119),16,3,255,255,255);
+    TX(204,126,"POWER",UI_RGB(170,210,250));
 }
 
 // ================= SKEE-BORE =================
