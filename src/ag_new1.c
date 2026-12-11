@@ -199,20 +199,24 @@ void rac_draw(void) {
 }
 
 // ================= MUNCH MAZE =================
-#define ZW 15
-#define ZH 9
-static const char *const MZ[ZH] = { "###############", "#o.....#.....o#", "#.###.#.#.###.#", "#.............#", "#.##.#####.##.#", "#.............#", "#.###.#.#.###.#", "#o.....#.....o#", "###############" };
-static u8 mdot[ZH][ZW]; static int mpx, mpy, mdx, mdy, mnd, mleft, mpow, mfruit, mfx, mdie, meat, mlv, mt;
-static struct { s16 x, y; s8 dx, dy; u8 st, out; } mg[4];
-static int mwall(int tx, int ty) { return tx < 0 || ty < 0 || tx >= ZW || ty >= ZH || MZ[ty][tx] == '#'; }
+#include "munch_maze.h"
+#define ZW BORE_MAZE_W
+#define ZH BORE_MAZE_H
+static const char *const *MZ;
+static u8 mdot[ZH][ZW], mhome[BORE_MAZE_N];
+static int mpx, mpy, mdx, mdy, mnd, mleft, minitial, mpow, mfruit, mfx, mdie, meat, mlv, mt;
+static unsigned mfruit_flags;
+static struct { s16 x, y; s8 dx, dy; u8 st; u16 out; } mg[4];
+static int mwall(int tx, int ty) { return bore_maze_wall(MZ,tx,ty); }
 static void mreset(void) {
     mpx = 7 * 16; mpy = 5 * 16; mdx = -1; mdy = 0; mnd = -1; mpow = 0; mdie = 0; meat = 0;
-    for (int i = 0; i < 4; i++) { mg[i].x = (s16)((5 + i) * 16); mg[i].y = 3 * 16; mg[i].dx = (s8)(i & 1 ? -1 : 1); mg[i].dy = 0; mg[i].st = 0; mg[i].out = (u8)(i * 90 - (mlv - 1) * 20); if (mg[i].out > 250) mg[i].out = 0; }
+    for (int i = 0; i < 4; i++) { mg[i].x = (s16)((5 + i) * 16); mg[i].y = 3 * 16; mg[i].dx = (s8)(i & 1 ? -1 : 1); mg[i].dy = 0; mg[i].st = 0; mg[i].out = (u16)bore_maze_release_delay(i,mlv); }
 }
-static void mfill(void) { mleft = 0; for (int y = 0; y < ZH; y++) for (int x = 0; x < ZW; x++) { char c = MZ[y][x]; mdot[y][x] = (u8)(c == '.' ? 1 : c == 'o' ? 2 : 0); if (c == '.' || c == 'o') mleft++; } mdot[5][7] = 0; mdot[3][7] = 0; mleft -= 2; mfruit = 0; }
+static void mfill(void) { MZ=bore_maze_layout(mlv); bore_maze_distances(MZ,mhome); mleft = 0; for (int y = 0; y < ZH; y++) for (int x = 0; x < ZW; x++) { char c = MZ[y][x]; mdot[y][x] = (u8)(c == '.' ? 1 : c == 'o' ? 2 : 0); if (c == '.' || c == 'o') mleft++; } mdot[5][7] = 0; mdot[3][7] = 0; mleft -= 2; minitial=mleft; mfruit = 0; mfruit_flags=0; }
 void mze_start(void) { mlv = 1; ag_level = 1; ag_lives = 3; mt = 0; mfill(); mreset(); }
 static void mgturn(int i) {   // a ghost at a tile centre picks a way
     int tx = mg[i].x / 16, ty = mg[i].y / 16, best = -1, bd2 = 99999; static const s8 DD[4][2] = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 } };
+    if(mg[i].st==2){int d=bore_maze_home_direction(MZ,mhome,tx,ty); if(d>=0){mg[i].dx=DD[d][0];mg[i].dy=DD[d][1];return;}}
     int gx = mpx / 16, gy = mpy / 16;
     if (i == 1) { gx += mdx * 3; gy += mdy * 3; } else if (i == 2) { gx = (ar8() & 1) ? 1 : 13; gy = (ar8() & 1) ? 1 : 7; if (ar8() & 1) { gx = mpx / 16; gy = mpy / 16; } } else if (i == 3 && ABS(gx - tx) + ABS(gy - ty) < 5) { gx = 0; gy = 8; }
     for (int d = 0; d < 4; d++) { if (DD[d][0] == -mg[i].dx && DD[d][1] == -mg[i].dy && (mg[i].dx || mg[i].dy)) continue; if (mwall(tx + DD[d][0], ty + DD[d][1])) continue;
@@ -227,19 +231,19 @@ int mze_tick(int hd, int pr, int h2, int p2) {
         if (mpx % 16 == 0 && mpy % 16 == 0) {
             int tx = mpx / 16, ty = mpy / 16;
             if (mdot[ty][tx]) { int v = mdot[ty][tx]; mdot[ty][tx] = 0; mleft--; ag_pts += v == 2 ? 10 : 2; if (v == 2) { mpow = 210 - mlv * 20; meat = 0; for (int i = 0; i < 4; i++) if (mg[i].st == 0 && mg[i].out == 0) { mg[i].st = 1; mg[i].dx = (s8)-mg[i].dx; mg[i].dy = (s8)-mg[i].dy; } cue(CUE_GREAT); pop(mpx + 8, mpy + 10, "POWER", UI_AMBER); } else if (!(mleft & 3)) cue(CUE_GOOD); }
-            if (mleft == 70 || mleft == 30) if (!mfruit) { mfruit = 300; mfx = 7; }
             if (mnd >= 0) { static const s8 DD[4][2] = { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }; if (!mwall(tx + DD[mnd][0], ty + DD[mnd][1])) { mdx = DD[mnd][0]; mdy = DD[mnd][1]; } }
             if (mwall(tx + mdx, ty + mdy)) { mdx = mdy = 0; }
         }
         mpx += mdx * 2; mpy += mdy * 2;
     }
+    if(bore_maze_fruit_ready(mleft,minitial,mfruit,&mfruit_flags)){mfruit=300;mfx=7;}
     if (mfruit > 0) { mfruit--; if (ABS(mpx - mfx * 16) < 10 && ABS(mpy - 5 * 16) < 10) { mfruit = 0; ag_pts += 100 * mlv; pop(mfx * 16 + 8, 80, "BONUS", UI_AMBER); cue(CUE_WIN); } }
     if (mpow > 0) { mpow--; if (mpow == 0) for (int i = 0; i < 4; i++) if (mg[i].st == 1) mg[i].st = 0; }
     for (int i = 0; i < 4; i++) {
-        if (mg[i].out > 0) { mg[i].out--; continue; }
+        if (mg[i].out > 0) { if(--mg[i].out==0&&mpow>0)mg[i].st=1; continue; }
         int skip = mg[i].st == 1 ? 2 : (mlv >= 3 ? 8 : 4 - (mlv > 1)); if (mg[i].st == 2) skip = 0;
         if (skip && (mt % skip) == 0) continue;
-        if (mg[i].x % 16 == 0 && mg[i].y % 16 == 0) { if (mg[i].st == 2) { int tx = mg[i].x / 16, ty = mg[i].y / 16; if (tx == 7 && ty == 3) mg[i].st = 0; } mgturn(i); }
+        if (mg[i].x % 16 == 0 && mg[i].y % 16 == 0) { if (mg[i].st == 2) { int tx = mg[i].x / 16, ty = mg[i].y / 16; if (tx == 7 && ty == 3) { mg[i].st=0;mg[i].out=30;continue; } } mgturn(i); }
         mg[i].x += mg[i].dx * 2; mg[i].y += mg[i].dy * 2;
         if (ABS(mg[i].x - mpx) < 11 && ABS(mg[i].y - mpy) < 11) {
             if (mg[i].st == 1) { mg[i].st = 2; meat++; int v = 100 << MIN(3, meat - 1); ag_pts += v; ag_combo++; ag_best = MAX(ag_best, ag_combo); char s[8]; snprintf(s, sizeof s, "+%d", v); pop(mg[i].x + 8, mg[i].y + 10, s, UI_WHITE); cue(CUE_GREAT); burst(mg[i].x + 8, mg[i].y + 22, 8, UI_RGB(120, 160, 255)); }
