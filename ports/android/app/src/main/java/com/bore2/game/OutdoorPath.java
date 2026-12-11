@@ -25,61 +25,75 @@ final class OutdoorPath {
     private int cell(int i){return pack(ox+i%SIDE,oy+i/SIDE);}
     boolean open(int q){int i=index(q);return i>=0&&cells[i]==1;}
     private int grade(int a,int b){return Math.abs(heights[a]-heights[b])*100;}
-    private int cost(int a,int b){int g=grade(a,b);return g<=10*256?3:g<=25*256?4:g<=40*256?6:12;}
-    private static int priority(int a,int goal,int[] distance){
-        return distance[a]+3*(Math.abs(a%SIDE-goal%SIDE)+Math.abs(a/SIDE-goal/SIDE));
-    }
-    private static boolean less(int a,int b,int goal,int[] distance){
-        int pa=priority(a,goal,distance),pb=priority(b,goal,distance);
-        return pa<pb||(pa==pb&&a<b);
+    private static int cost(int g){return g<=10*256?3:g<=25*256?4:g<=40*256?6:12;}
+    private static boolean less(int a,int b,int[] score){
+        return score[a]<score[b]||(score[a]==score[b]&&a<b);
     }
     private static void swap(int[] heap,int[] pos,int a,int b){
         int k=heap[a];heap[a]=heap[b];heap[b]=k;pos[heap[a]]=a;pos[heap[b]]=b;
     }
-    private static void up(int[] heap,int[] pos,int at,int goal,int[] dist){
-        while(at>0){int p=(at-1)/2;if(!less(heap[at],heap[p],goal,dist))break;swap(heap,pos,at,p);at=p;}
+    private static void up(int[] heap,int[] pos,int at,int[] score){
+        while(at>0){int p=(at-1)/2;if(!less(heap[at],heap[p],score))break;swap(heap,pos,at,p);at=p;}
     }
-    private static void down(int[] heap,int[] pos,int size,int goal,int[] dist){
+    private static void down(int[] heap,int[] pos,int size,int[] score){
         int at=0;
         while(2*at+1<size){
-            int k=2*at+1;if(k+1<size&&less(heap[k+1],heap[k],goal,dist))k++;
-            if(!less(heap[k],heap[at],goal,dist))break;swap(heap,pos,at,k);at=k;
+            int k=2*at+1;if(k+1<size&&less(heap[k+1],heap[k],score))k++;
+            if(!less(heap[k],heap[at],score))break;swap(heap,pos,at,k);at=k;
         }
     }
     private boolean pass(int a,int b){return a>=0&&b>=0&&cells[a]==1&&cells[b]==1&&grade(a,b)<=43*256;}
     boolean canStep(int a,int b){return adjacent(a,b)&&pass(index(a),index(b));}
     int duration(int a,int b,int baseMs){
-        if(!canStep(a,b)||baseMs<=0)return 0;
-        int grade=grade(index(a),index(b)),pace=grade<=10*256?4:grade<=25*256?3:grade<=40*256?2:1;
+        if(!adjacent(a,b)||baseMs<=0)return 0;
+        int i=index(a),j=index(b);
+        if(i<0||j<0||cells[i]!=1||cells[j]!=1)return 0;
+        int g=grade(i,j);if(g>43*256)return 0;
+        int pace=g<=10*256?4:g<=25*256?3:g<=40*256?2:1;
         return (int)Math.min(Integer.MAX_VALUE,((long)baseMs*4+pace-1)/pace);
     }
-    int nearest(int q){
-        if(open(q))return q;
+    private int nearestWithin(int q,int x0,int y0,int x1,int y1){
+        int qx=x(q)-ox,qy=y(q)-oy;
+        if(qx>=x0&&qx<x1&&qy>=y0&&qy<y1&&cells[qy*SIDE+qx]==1)return q;
         int best=-1,d=Integer.MAX_VALUE;
-        for(int i=0;i<N;i++)if(cells[i]==1){int p=cell(i),n=Math.abs(x(q)-x(p))+Math.abs(y(q)-y(p));if(n<d){best=p;d=n;}}
+        for(int y=y0;y<y1;y++)for(int x=x0;x<x1;x++)if(cells[y*SIDE+x]==1){
+            int n=Math.abs(qx-x)+Math.abs(qy-y);if(n<d){best=pack(ox+x,oy+y);d=n;}
+        }
         return best;
+    }
+    int nearest(int q){return nearestWithin(q,0,0,SIDE,SIDE);}
+    /** A saved position may be blocked; never spawn into a different lot. */
+    int nearestInBlock(int q,int bx,int by){
+        if(bx<0||bx>=1024||by<0||by>=1024)return -1;
+        int x0=Math.max(0,bx*18-ox),y0=Math.max(0,by*18-oy);
+        int x1=Math.min(SIDE,bx*18+18-ox),y1=Math.min(SIDE,by*18+18-oy);
+        return nearestWithin(q,x0,y0,x1,y1);
     }
     int[] route(int from,int to){
         if(!open(from)||!open(to))return null;
         int start=index(from),goal=index(to),size=1;
         if(start==goal)return new int[0];
-        // A* on walking time, with a flat-ground lower bound. One indexed
-        // heap entry per tile; no per-node Java objects or unbounded queue.
-        int[] parent=new int[N],distance=new int[N],heap=new int[N],pos=new int[N];
-        Arrays.fill(parent,-1);Arrays.fill(distance,Integer.MAX_VALUE);Arrays.fill(pos,-1);
-        parent[start]=start;distance[start]=0;heap[0]=start;pos[start]=0;
+        // A* on walking time. Store f=g+h directly: every cardinal move
+        // changes the Manhattan heuristic by exactly +3 or -3. Heap
+        // comparisons no longer divide coordinates or recompute distance.
+        int gx=goal%SIDE,gy=goal/SIDE;
+        int[] parent=new int[N],score=new int[N],heap=new int[N],pos=new int[N];
+        Arrays.fill(pos,-1);
+        parent[start]=start;score[start]=3*(Math.abs(start%SIDE-gx)+Math.abs(start/SIDE-gy));heap[0]=start;pos[start]=0;
         while(size>0){
             int i=heap[0],x=i%SIDE,y=i/SIDE;pos[i]=-2;
             if(i==goal)break;
-            size--;if(size>0){heap[0]=heap[size];pos[heap[0]]=0;down(heap,pos,size,goal,distance);}
+            size--;if(size>0){heap[0]=heap[size];pos[heap[0]]=0;down(heap,pos,size,score);}
             for(int d=0;d<4;d++){
                 int j=d==0?(x+1<SIDE?i+1:-1):d==1?(y+1<SIDE?i+SIDE:-1):d==2?(x>0?i-1:-1):(y>0?i-SIDE:-1);
-                if(j<0||pos[j]==-2||!pass(i,j))continue;
-                int next=distance[i]+cost(i,j);
-                if(next>=distance[j])continue;
-                distance[j]=next;parent[j]=i;
+                if(j<0||pos[j]==-2||cells[j]!=1)continue;
+                int g=grade(i,j);if(g>43*256)continue;
+                int change=(d==0?x<gx:d==1?y<gy:d==2?x>gx:y>gy)?-3:3;
+                int next=score[i]+cost(g)+change;
+                if(pos[j]>=0&&next>=score[j])continue;
+                score[j]=next;parent[j]=i;
                 if(pos[j]<0){pos[j]=size;heap[size++]=j;}
-                up(heap,pos,pos[j],goal,distance);
+                up(heap,pos,pos[j],score);
             }
         }
         if(pos[goal]!=-2)return null;

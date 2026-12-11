@@ -769,7 +769,7 @@ public final class MainActivity extends Activity {
     private void toggleWalk(){
         if(walkMode){endWalkMode(true);return;}
         OutdoorPath p=makeOutdoorMap();
-        int spawn=p==null?-1:p.nearest(OutdoorPath.pack(tileX,tileY));
+        int spawn=p==null?-1:p.nearestInBlock(OutdoorPath.pack(tileX,tileY),lifeX,lifeY);
         if(spawn<0||OutdoorPath.x(spawn)/18!=lifeX||OutdoorPath.y(spawn)/18!=lifeY){notice("No safe walking position on this lot");return;}
         tileX=OutdoorPath.x(spawn);tileY=OutdoorPath.y(spawn);outdoorMap=p;
         walkMode=true;in3d=true;cx=lifeX;cy=lifeY;selectedX=lifeX;selectedY=lifeY;
