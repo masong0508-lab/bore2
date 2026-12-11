@@ -1,5 +1,6 @@
 // sim.c - the household and the life: BORE's needs, clock, bills and job, with free 3D movement and a path finder for the others.
 #include "sim.h"
+#include "legacy_arrival.h"
 #include "pack_dog_progress.h"
 #include "band.h"
 #include "wants.h"
@@ -262,6 +263,40 @@ void sim_add(const Bore *b, int mx, int my, int ai) {
     s->mood = 20;
     s->uid = next_uid++; if (!next_uid) next_uid = 1;
     s->grade = 60;
+}
+/* A legacy arrival may not displace the player, spawn on public roads
+   or consume a place already promised to a coming baby. */
+static int legacy_floor_clear(int lvl,int x,int y){
+    if(world_zone==ZONE_CITY&&!world_own_lot(x,y))return 0;
+    if(*world_cell(lvl,x,y)!='.')return 0;
+    int old=world_lvl;world_lvl=lvl;
+    int clear=world_walkable(x,y);world_lvl=old;
+    return clear;
+}
+static const char *legacy_admission_plan(LegacyArrival*out){
+    if(nsims<1||player<0||player>=nsims)return "OPEN A LIVING HOUSEHOLD";
+    if(story_id&&story_ch<5)return "FINISH THE CURRENT STORY FIRST";
+    if(nsims+(baby_due>=0)>=MAX_SIMS)return "NO FREE HOUSEHOLD PLACE";
+    if(!home_is_here()||sims[player].away)return "GO HOME TO ADD A BORE";
+    LegacyResident members[MAX_SIMS];
+    for(int i=0;i<nsims;i++){
+        const Sim*s=&sims[i];
+        members[i]=(LegacyResident){sim_tile_x(s),sim_tile_y(s),s->lvl,s->uid,{s->par[0],s->par[1]},s->partner};
+    }
+    int w=world_zone==ZONE_CITY?4*BM_BLK:MW,h=world_zone==ZONE_CITY?4*BM_BLK:MH;
+    if(!legacy_arrival(members,nsims,player,MAX_SIMS,baby_due>=0,w,h,next_uid,baby_par,legacy_floor_clear,out))
+        return "NO CLEAR SPACE NEAR YOU AT HOME";
+    return 0;
+}
+const char *sim_legacy_admission(void){LegacyArrival plan;return legacy_admission_plan(&plan);}
+int sim_legacy_add(const Bore*b){
+    LegacyArrival plan;
+    if(!b||b->stage<AG_CHILD||b->stage>=AG_N||legacy_admission_plan(&plan))return -1;
+    int i=nsims,lvl=sims[player].lvl;
+    next_uid=plan.uid;
+    sim_add(b,plan.x,plan.y,1);
+    sims[i].lvl=(u8)lvl;
+    return i;
 }
 static int playable(int i) { return i >= 0 && i < nsims && sims[i].bore.stage != AG_BABY && !sims[i].away; }
 static void release_action(Sim *s) {
