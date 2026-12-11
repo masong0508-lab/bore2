@@ -28,6 +28,7 @@ static u32 *logo_buf(void) { extern void *crowd_arena(void); return (u32 *)crowd
 #include "arrival_plan.h"
 #include "sim.h"
 #include "legacy_import.h"
+#include "legacy_save_io.h"
 #include "citizens.h"
 #include "wants.h"
 #include "audio.h"
@@ -186,6 +187,7 @@ const void *cas_pick;         // CREATE.OVL's hook for the traits engine's picke
 Bore cas_edit;                 // the creature on the creator's table (CREATE.OVL edits it too)
 #define edit cas_edit
 static void li_finish_life(void);
+static LtArchive legacy_origin;
 #define title_bore (sims[MAX_SIMS - 1].bore)   // (the title's Bore borrows the last sim slot: no life is on while the title shows)
 static int frame;
 static int t_vb;
@@ -3115,6 +3117,7 @@ static void save_body(void) {
     farm_save();   // (version 43: FARM LIFE deeper: the animals, the stand)
     sv_u32(rt_last);   // (version 44: REAL TIME: the real minute the clock was at)
     citizens_save();   // (version 53: the crowd townies who moved in: the same townies come back from the world seed, so the ones in your house are not in town too)
+    legacy_archive_write(&legacy_origin); // v57 only when present
 }
 static void load_body(void) {
     u32 seed = ld_u32();
@@ -3148,6 +3151,7 @@ static void load_body(void) {
     if (save_ver >= 43) farm_load();   // (older: the animals content, nothing sold yet)
     if (save_ver >= 44) rt_last = ld_u32();
     if (save_ver >= 53) citizens_load();
+    legacy_archive_read(&legacy_origin,save_ver);
 }
 static int save_game(int slot) {
     loading("SAVING YOUR GAME", 50);
@@ -3155,7 +3159,8 @@ static int save_game(int slot) {
     strncpy(in.name, sims[player].bore.last, NAME_LEN - 1); in.day = (u16)day_count; in.nsims = (u8)nsims; in.zone = (u8)world_zone; in.cash = (s32)cash;
     in.order = life_save_order + 1;
     save_set_info(&in);
-    if (save_write(slot, save_body)) { life_slot = slot; life_save_order = in.order; life_save_info = in; sim_note("WORLD SAVED"); audio_voice(VOICE_WIN); return 1; }
+    int version=legacy_origin.present?SAVE_LEGACY_VERSION:SAVE_WORLD_VERSION;
+    if (save_write_version(slot, save_body, version)) { life_slot = slot; life_save_order = in.order; life_save_info = in; sim_note("WORLD SAVED"); audio_voice(VOICE_WIN); return 1; }
     sim_note(save_error()); audio_voice(VOICE_NAH); return 0;
 }
 static int load_game(int slot) {   // 1: the saved life is up and running
@@ -4004,17 +4009,24 @@ static void sw_draw(void) {
     ui_hints(160, top + 198, "X PLAY THEM|SQ WAIT OR FREE WILL|O BACK", 1);
 }
 // ---- the Bore panel: MOOD / WANTS / SKILLS / PEOPLE / JOB tabs (the Sims 2 panel) ----
-static const char *const panelTab[6] = { "MOOD", "WANTS", "SKILLS", "PEOPLE", "JOB", "TRAITS" };
+static const char *const panelTab[7] = { "MOOD", "WANTS", "SKILLS", "PEOPLE", "JOB", "TRAITS", "LEGACY" };
+#include "legacy_history_ui.h"
 static void panel_update(void) {
-    if (PRESSED(PAD_R1) || NAVP(PAD_RIGHT)) panel_tab = (panel_tab + 1) % 6;
-    if (PRESSED(PAD_L1) || NAVP(PAD_LEFT)) panel_tab = (panel_tab + 5) % 6;
+    int tabs=legacy_origin.present?7:6;
+    if(panel_tab>=tabs)panel_tab=0;
+    if (PRESSED(PAD_R1) || NAVP(PAD_RIGHT)) panel_tab = (panel_tab + 1) % tabs;
+    if (PRESSED(PAD_L1) || NAVP(PAD_LEFT)) panel_tab = (panel_tab + tabs-1) % tabs;
+    if(panel_tab==6){
+        if(PRESSED(PAD_UP))legacy_history_page=(legacy_history_page+2)%3;
+        if(PRESSED(PAD_DOWN)||PRESSED(PAD_CROSS))legacy_history_page=(legacy_history_page+1)%3;
+    }
     if (panel_tab == 5) { int nm = 0; for (int i = 0; i < nsims; i++) nm |= tr_names_missing(sims[i].tr); if (nm) { loading("TRAIT NAMES", 50); if ((ovl = ovl_load("CREATE.OVL"))) { ovl->open(3); ovl = 0; ovl_leave(); } } }   // (the names of assigned traits are in CREATE.OVL: they are read in once, behind a loading frame, when the page that shows them opens)
     if (panel_tab == 5 && PRESSED(PAD_CROSS)) { if ((ovl = ovl_load("CREATE.OVL"))) { ovl->open(2); state = ST_SPACE; } else audio_voice(VOICE_NAH); return; }   // (the full list of traits and wishes: the page in CREATE.OVL)
     if (PRESSED(PAD_SELECT)) sw_open(ST_PANEL);
     if (PRESSED(PAD_CIRCLE)) state = ST_PAUSE;
     if (PRESSED(PAD_START)) state = ST_LIFE;
 }
-static const s8 panelIc[6] = { IC_SMILE, IC_STAR, IC_BOOK, IC_HEART, IC_CASE, IC_BOLT };
+static const s8 panelIc[7] = { IC_SMILE, IC_STAR, IC_BOOK, IC_HEART, IC_CASE, IC_BOLT, IC_STAR };
 static void panel_draw(void) {   // the Bore panel: who they are and how they feel up top, then five tabs
     menu_bg(0);
     Sim *s = &sims[player];
@@ -4036,9 +4048,10 @@ static void panel_draw(void) {   // the Bore panel: who they are and how they fe
     ui_text(42 + ui_tw(1, mood) + 8, top + 11, 1, look_asp_name(s->bore.asp), UI_SOFT);
     ui_meter(176, top + 11, 130, m);
     int kid = s->bore.stage == AG_CHILD || s->bore.stage == AG_TEEN;   // (a kid's fifth tab is SCHOOL)
-    for (int i = 0, x = 10; i < 6; i++) {   // the tabs: a picture and a word, the open one blue and wide (the others: the picture)
+    int tabs=legacy_origin.present?7:6;if(panel_tab>=tabs)panel_tab=0;
+    for (int i = 0, x = 10; i < tabs; i++) {   // the tabs: a picture and a word, the open one blue and wide (the others: the picture)
         const char *tn = i == 4 && kid ? "SCHOOL" : panelTab[i];
-        int on = i == panel_tab, tw = on ? 72 : 44, w = 15 + ui_tw(1, tn), x0 = x + (tw - 1 - (on ? w : 12)) / 2;
+        int on = i == panel_tab, tw = on ? 72 : (tabs==7?38:44), w = 15 + ui_tw(1, tn), x0 = x + (tw - 1 - (on ? w : 12)) / 2;
         ui_round(x, top + 25, tw - 1, 17, 6, on ? UI_RGB(70, 176, 238) : UI_RGB(238, 243, 249), on ? UI_BLUE2 : UI_RGB(222, 229, 238), 0);
         ui_icon(x0, top + 27, i == 4 && kid ? IC_BOOK : panelIc[i], on ? UI_WHITE : UI_BLUE);
         if (on) ui_text(x0 + 15, top + 30, 1, tn, UI_WHITE);
@@ -4133,6 +4146,8 @@ static void panel_draw(void) {   // the Bore panel: who they are and how they fe
           if (need) { ui_bar(12, y0 + 98, 200, 9, MIN(100, 100 * pr / need), UI_GREEN); sprintf(b, "%d OF %d", MIN(pr, need), need); ui_text(220, y0 + 98, 1, b, UI_INK); }
           else ui_text(12, y0 + 98, 1, au ? (st < AG_CHILD ? "NO WISH UNTIL THEY ARE A CHILD" : "NO WISH RIGHT NOW") : "NO WISH CHOSEN YET", UI_SOFT);
           ui_hints(160, y0 + 118, au ? "X ALL TRAITS|L1 R1 TAB" : "X ALL TRAITS AND WISHES|L1 R1 TAB", 1); }
+    } else if (panel_tab == 6) {
+        legacy_history_draw(&legacy_origin.record,y0);
     } else if (kid) {   // SCHOOL: the grade, today at school, the homework, the report card
         int g = s->grade, sd = clock_day < 5 && day_count > 0;   // (no school on the day you move in)
         u32 gc = g >= 85 ? UI_GREEN : g >= 70 ? UI_RGB(70, 176, 238) : g >= 55 ? UI_AMBER : UI_RED;
