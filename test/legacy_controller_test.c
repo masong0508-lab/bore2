@@ -1,0 +1,104 @@
+/* Controller-level test of the real legacy input and confirmation state
+ * machine. Use production look validation, mock only the GPU model build,
+ * home admission and resident insertion boundary. */
+#include <assert.h>
+#include "../src/legacy_import.h"
+#include "../src/legacy_archive.h"
+#include "../src/gfx.h"
+#include "../src/ui.h"
+#include "../src/audio.h"
+#include "../src/pad.h"
+static Bore edit;
+static LtArchive legacy_origin;
+static int cas_go,life_story,state;
+enum { ST_LIFE,ST_PAUSE,ST_LEGACY_ADD };
+Sim sims[MAX_SIMS];
+int nsims,player;
+static int built,released,notes,added,allow=1,add_ok=1;
+static long wallet=24000;
+void __wrap_look_build(Bore*b){assert(b);built++;}
+void __wrap_look_release(Bore*b){assert(b);released++;}
+const char *sim_legacy_admission(void){return allow&&nsims<MAX_SIMS?0:"NO FREE HOUSEHOLD PLACE";}
+int sim_legacy_add(const Bore*b){
+    if(!allow||!add_ok||nsims>=MAX_SIMS)return -1;
+    int i=nsims++;
+    memset(&sims[i],0,sizeof sims[i]);sims[i].bore=*b;sims[i].uid=(u8)(20+i);sims[i].ai=1;
+    sims[i].need[N_ROOM]=50<<10;added++;return i;
+}
+int sim_stage_len(int stage){assert(stage<AG_N);return 18;}
+void sim_note(const char*s){assert(s&&*s);notes++;}
+void audio_voice(int v){(void)v;}
+#include "../src/legacy_ui.h"
+static LtRecord make(int id){
+    LtRecord r={0};memcpy(r.first,"ORIGINAL",9);r.first[0]=(char)('A'+id);
+    memcpy(r.last,"BORE",5);r.stage=AG_ADULT;r.age=10;r.asp=AS_KNOW;r.ltw=1;
+    r.traits[0]=5;r.traits[1]=8;r.traits[2]=6;r.traits[3]=3;r.traits[4]=3;
+    r.look[LT_EYES]=13;r.look[LT_BROWSP]=8;r.look[LT_NECKW]=3;
+    r.present=LT_NEEDS|LT_SKILLS|LT_STATS|LT_EFFECTS;r.need_mask=255;
+    for(int i=0;i<8;i++)r.needs[i]=(u8)(20+i);
+    r.skills[0]=90;r.skills[1]=5;r.skills[2]=15;r.skills[3]=30;r.skills[4]=55;
+    r.stats[0]=1000;r.meter=500;r.dna=9999;r.unlocks=65535;r.flags=7;
+    assert(lt_valid(&r));return r;
+}
+static void type_page(const char*s){
+    assert(li_mode==1&&!li_n);
+    for(;*s;s++){
+        int d=lt_digit((unsigned char)*s);assert(d>=0);
+        while(li_row!=d/8)li_update(PAD_DOWN);
+        while(li_col!=d%8)li_update(PAD_RIGHT);
+        li_update(PAD_CROSS);
+    }
+    li_update(PAD_START);
+}
+static void build_pages(const LtRecord*r,char page[LT_PAGES][LT_PAGE_CHARS+1],int*total){
+    u8 b[LT_MAX];int n=lt_encode(r,b,sizeof b);assert(n>0);
+    *total=lt_page_count((size_t)n);
+    for(int i=0;i<*total;i++)assert(lt_page(b,(size_t)n,i,page[i]));
+}
+static void enter(const LtRecord*r){
+    char p[LT_PAGES][LT_PAGE_CHARS+1];int total;build_pages(r,p,&total);
+    for(int i=total-1;i>=0;i--)type_page(p[i]);
+}
+int main(void){
+    LtRecord r=make(0),second=make(1);
+    memset(&edit,0,sizeof edit);edit.stage=AG_ADULT;strcpy(edit.first,"STARTER");
+    uint32_t initial=legacy_draft_key(&edit);
+    li_reset();li_open();char pages[LT_PAGES][LT_PAGE_CHARS+1];int total;
+    build_pages(&r,pages,&total);assert(total==10);
+    /* Enter one valid-but-wrong page whose own checksum was recomputed.
+       Keep every other page while replacing that specific page. */
+    char wrong[LT_PAGE_CHARS+1];strcpy(wrong,pages[3]);wrong[10]=lt_alphabet[(lt_digit(wrong[10])+1)&31];
+    unsigned crc=lt_crc((const u8*)wrong,48)&1023u;wrong[48]=lt_alphabet[crc>>5];wrong[49]=lt_alphabet[crc&31];
+    for(int i=total-1;i>=0;i--)type_page(i==3?wrong:pages[i]);
+    assert(li_mode==1&&li_bad==2&&legacy_draft_key(&edit)==initial&&!built);
+    li_update(PAD_R1);assert(li_mode==3);
+    for(int i=0;i<3;i++)li_update(PAD_RIGHT);
+    li_update(PAD_CROSS);
+    assert(li_mode==1&&li_pages.seen==((1u<<total)-1u-(1u<<3)));
+    type_page(pages[3]);assert(li_mode==2&&!li_bad&&!built);
+    li_update(PAD_CROSS);assert(li_pending&&!li_mode&&built==1&&!strcmp(edit.first,r.first));
+    uint32_t accepted=legacy_draft_key(&edit);
+    li_open();enter(&second);assert(li_mode==2);
+    li_update(PAD_CIRCLE);li_update(PAD_CIRCLE);
+    assert(li_pending&&!li_mode&&legacy_draft_key(&edit)==accepted);
+    nsims=1;memset(sims,0,sizeof sims);sims[0].bore=edit;sims[0].uid=1;
+    li_finish_life();
+    assert(legacy_archive_count(&legacy_origin)==1&&sims[0].skill_cook==4000&&sims[0].age_days==10);
+    assert(sims[0].need[N_FOOD]==20*1024&&!li_pending&&wallet==24000);
+    /* A duplicate with changed history must not create a second Sim. */
+    li_open_household();r.stats[0]++;enter(&r);
+    assert(li_bad==4&&li_mode==1&&nsims==1);
+    li_update(PAD_CIRCLE);assert(state==ST_PAUSE&&nsims==1);
+    /* Recheck admission at confirm, and keep the accepted preview so
+       a transient failure does not require typing all pages again. */
+    li_open_household();enter(&second);assert(li_mode==2);
+    allow=0;li_update(PAD_CROSS);assert(li_error&&li_mode==2&&nsims==1);
+    allow=1;add_ok=0;li_update(PAD_CROSS);assert(li_error&&li_mode==2&&released==1&&nsims==1);
+    add_ok=1;li_update(PAD_CROSS);assert(state==ST_LIFE&&nsims==2&&added==1&&player==0);
+    assert(legacy_archive_count(&legacy_origin)==2&&!strcmp(sims[1].bore.first,second.first));
+    assert(sims[1].skill_cook==4000&&sims[1].need[N_ROOM]==50*1024&&sims[1].uid==21);
+    assert(!sims[1].partner&&!sims[1].par[0]&&!sims[1].par[1]&&wallet==24000);
+    allow=0;li_open_household();assert(state==ST_LIFE&&!li_mode&&nsims==2);
+    puts("Legacy controller: 10-page entry, selective repair, cancelled preview, founder keep, duplicate refusal, admission retry and household add passed");
+    return 0;
+}
