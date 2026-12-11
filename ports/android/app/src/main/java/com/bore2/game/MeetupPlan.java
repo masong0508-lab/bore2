@@ -64,7 +64,16 @@ final class MeetupPlan {
             int first=delta==0?Math.max(420,((minute+14)/15)*15):420;
             for(int t=first;t<=1440-ARRIVAL-DURATION-1;t+=15){
                 ResidentSchedule.Entry e=schedule.at(candidateDay,t);
-                if(e==null||!Household.validKey(e.location)||!available(e,contact,e.location)||!publicLot(lot.applyAsInt(e.location)))continue;
+                if(e==null)continue;
+                if(!Household.validKey(e.location)||!available(e,contact,e.location)){
+                    // A certified unavailable interval cannot contain an offer.
+                    // Skip only its quarter-hour starts, not the boundary itself.
+                    // Null entries and invalid hints keep the point-only search.
+                    int until=schedule.stableUntil(candidateDay,t,e);
+                    if(until>t&&until<=1440)t+=15*((until-t-1)/15);
+                    continue;
+                }
+                if(!publicLot(lot.applyAsInt(e.location)))continue;
                 int cost=routes.computeIfAbsent(e.location,travel::applyAsInt);
                 if(cost<0)continue;
                 long earliest=Math.max(t,(long)minute+cost-delta*1440L);

@@ -63,7 +63,7 @@ jobs:
             "$J/VenueAttendance.java" ports/android/test/VenueAttendanceTest.java \
             "$J/LocalResidents.java" ports/android/test/LocalResidentsTest.java \
             "$J/ResidentAgenda.java" "$J/ResidentAgendaText.java" ports/android/test/ResidentAgendaTest.java \
-            ports/android/test/ResidentAgendaTextTest.java ports/android/test/MeetupIntervalTest.java
+            ports/android/test/ResidentAgendaTextTest.java ports/android/test/MeetupIntervalTest.java ports/android/test/MeetupBusyIntervalTest.java
           java -cp /tmp/bore-mobile com.bore2.game.LifeRulesTest
           java -cp /tmp/bore-mobile com.bore2.game.LotRankingTest
           java -cp /tmp/bore-mobile com.bore2.game.LifePacingTest
@@ -82,6 +82,7 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.MeetupPlanTest
           java -cp /tmp/bore-mobile com.bore2.game.MeetupAvailabilityTest
           java -cp /tmp/bore-mobile com.bore2.game.MeetupIntervalTest
+          java -cp /tmp/bore-mobile com.bore2.game.MeetupBusyIntervalTest
           java -cp /tmp/bore-mobile com.bore2.game.HouseholdTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeSuppliesTest
           java -cp /tmp/bore-mobile com.bore2.game.HomeCareTest
