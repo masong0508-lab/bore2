@@ -95,16 +95,17 @@ void ski_draw(void) {
 }
 
 // ================= AIR HOCKEY =================
-static int mx_[2], my_[2], mvx_[2], mvy_[2], qx, qy, qvx, qvy, hs_[2], hfz, hlv, cdx, cdy, cdt;
+#include "hockey_motion.h"
+static int mx_[2], my_[2], mvx_[2], mvy_[2], qx, qy, qvx, qvy, hs_[2], hfz, hlv, cdx, cdy, cdt, hlast;
 static void hserve(int to) { qx = 120 * 16; qy = 87 * 16; qvx = to ? 40 : -40; qvy = (ar8() - 128) / 8; }
-void hoc_start(void) { mx_[0] = 28; my_[0] = 87; mx_[1] = 212; my_[1] = 87; hs_[0] = hs_[1] = 0; hfz = 0; hlv = 1; cdx = 212; cdy = 87; cdt = 0; hserve(ar8() & 1); }
+void hoc_start(void) { mx_[0] = 28; my_[0] = 87; mx_[1] = 212; my_[1] = 87; hs_[0] = hs_[1] = 0; hfz = 0; hlast = -1; hlv = 1; cdx = 212; cdy = 87; cdt = 0; hserve(ar8() & 1); }
 static void hmove(int s, int h) {
     int ox = mx_[s], oy = my_[s], sp = 5; if (h & PAD_LEFT) mx_[s] -= sp; if (h & PAD_RIGHT) mx_[s] += sp; if (h & PAD_UP) my_[s] -= sp; if (h & PAD_DOWN) my_[s] += sp;
     mx_[s] = CLAMP(mx_[s], s ? 128 : 14, s ? 226 : 112); my_[s] = CLAMP(my_[s], 28, 148); mvx_[s] = mx_[s] - ox; mvy_[s] = my_[s] - oy;
 }
 int hoc_tick(int hd, int pr, int h2, int p2) {
     ag_level = hlv = CLAMP(1 + hs_[0] / 2 - (hs_[1] > hs_[0]), 1, 4);
-    if (hfz > 0) { if (--hfz == 0) hserve(hs_[0] + hs_[1] & 1); return 1; }
+    if (hfz > 0) { if (--hfz == 0 && ag_t < 2700) hserve((hs_[0] + hs_[1]) & 1); goto match_end; }
     hmove(0, hd);
     if (ag_np == 2) hmove(1, h2);
     else {   // the CPU
@@ -114,18 +115,16 @@ int hoc_tick(int hd, int pr, int h2, int p2) {
         else if (px > 120) { gx = 200; gy = py + cdy; } else { gx = 212; gy = 87 + (py - 87) / 3; }
         mx_[1] += CLAMP(gx - mx_[1], -sp, sp); my_[1] += CLAMP(gy - my_[1], -sp, sp); mx_[1] = CLAMP(mx_[1], 128, 226); my_[1] = CLAMP(my_[1], 28, 148); mvx_[1] = mx_[1] - ox; mvy_[1] = my_[1] - oy;
     }
-    qx += qvx; qy += qvy; qvx -= qvx / 128; qvy -= qvy / 128;
-    int px = qx / 16, py = qy / 16;
-    if (py < 26) { qy = 26 * 16; qvy = ABS(qvy); cue(CUE_GOOD); } if (py > 150) { qy = 150 * 16; qvy = -ABS(qvy); }
-    int ing = py > 62 && py < 112;
-    if (!ing) { if (px < 12) { qx = 12 * 16; qvx = ABS(qvx); } if (px > 228) { qx = 228 * 16; qvx = -ABS(qvx); } }
-    for (int s = 0; s < 2; s++) { int dx = px - mx_[s], dy = py - my_[s], d2 = dx * dx + dy * dy;
-        if (d2 < 15 * 15 && d2 > 0) { int d = MAX(1, isq2(d2)); int sp = isq2(mvx_[s] * mvx_[s] + mvy_[s] * mvy_[s]); int pw = MAX(6, sp * 2 + 3) + hlv * (s ? 0 : 0); qvx = dx * pw * 16 / d; qvy = dy * pw * 16 / d; qx = (mx_[s] + dx * 15 / d) * 16; qy = (my_[s] + dy * 15 / d) * 16; cue(CUE_GOOD); part(px, py, 0, -8, 5, UI_WHITE);
-            if (s == 0 && sp > 6) { ag_combo++; ag_best = MAX(ag_best, ag_combo); } } }
-    { int vs = ABS(qvx) + ABS(qvy); if (vs > 220) { qvx = qvx * 220 / vs; qvy = qvy * 220 / vs; } }
-    px = qx / 16;
-    if (px < 3 || px > 237) { int w = px > 120 ? 0 : 1; hs_[w]++; hfz = 45; ag_shake = 6; burst(w ? 4 : 236, 87, 12, w ? UI_RGB(255, 100, 90) : UI_RGB(120, 160, 255)); qvx = qvy = 0; qx = 120 * 16; qy = 87 * 16;
+    HockeyPuck puck={qx,qy,qvx,qvy};
+    HockeyMallet mallets[2]={{mx_[0],my_[0],mvx_[0],mvy_[0]},{mx_[1],my_[1],mvx_[1],mvy_[1]}};
+    int events=hockey_advance(&puck,mallets);
+    qx=puck.x;qy=puck.y;qvx=puck.vx;qvy=puck.vy;
+    if(events&(HOCKEY_WALL|HOCKEY_HIT0|HOCKEY_HIT1))cue(CUE_GOOD);
+    if(events&(HOCKEY_HIT0|HOCKEY_HIT1))part(qx/16,qy/16,0,-8,5,UI_WHITE);
+    if((events&HOCKEY_HIT0)&&mvx_[0]*mvx_[0]+mvy_[0]*mvy_[0]>=49){ag_combo++;ag_best=MAX(ag_best,ag_combo);}
+    if(events&(HOCKEY_GOAL0|HOCKEY_GOAL1)){int w=(events&HOCKEY_GOAL0)?0:1;hlast=w; hs_[w]++; hfz = 45; ag_shake = 6; burst(w ? 4 : 236, 87, 12, w ? UI_RGB(255, 100, 90) : UI_RGB(120, 160, 255)); qvx = qvy = 0; qx = 120 * 16; qy = 87 * 16;
         if (w == 0) { ag_pts += 20 + ag_combo * 2; ag_combo = 0; pop(180, 80, "GOAL!", UI_AMBER); cue(CUE_WIN); } else { ag_perf = 0; ag_combo = 0; pop(60, 80, hs_[1] == 6 ? "MATCH POINT" : "THEY SCORE", UI_RED); cue(CUE_BAD); } }
+match_end:
     if (hs_[0] >= 7 || hs_[1] >= 7 || ag_t >= 2700) { if (hs_[0] > hs_[1]) { ag_pts += 60 + (7 - hs_[1]) * 5; pop(120, 80, "YOU WIN!", UI_AMBER); cue(CUE_WIN); } return 0; }
     return 1;
 }
@@ -133,8 +132,10 @@ void hoc_draw(void) {
     R(4, 18, 232, 138, 40, 70, 150); R(6, 20, 228, 134, 70, 130, 210); R(119, 20, 2, 134, 240, 240, 255); DSC(120, 87, 18, UI_RGB(110, 170, 235)); DSC(120, 87, 16, UI_RGB(70, 130, 210)); R(0, 62, 6, 50, 10, 10, 30); R(234, 62, 6, 50, 10, 10, 30); R(4, 62, 3, 50, 250, 80, 80); R(233, 62, 3, 50, 250, 80, 80);
     NUM(4, 2, "YOU", hs_[0], UI_RGB(255, 140, 120)); { char s[12]; snprintf(s, sizeof s, "%s %d", ag_np == 2 ? "P2" : "CPU", hs_[1]); TX(190, 2, s, UI_RGB(130, 170, 255)); } NUM(100, 2, "SCORE", ag_pts, UI_WHITE);
     for (int s = 0; s < 2; s++) { int x = mx_[s], y = my_[s]; DSC(x, y, 10, s ? UI_RGB(40, 60, 190) : UI_RGB(190, 50, 50)); DSC(x, y, 7, s ? UI_RGB(90, 120, 250) : UI_RGB(250, 100, 90)); DSC(x, y, 3, UI_RGB(255, 255, 255)); }
+    DSC(qx / 16 + 2, qy / 16 + 2, 5, UI_RGB(35, 70, 125));
     DSC(qx / 16, qy / 16, 5, UI_RGB(20, 20, 30)); DSC(qx / 16, qy / 16, 3, UI_RGB(240, 240, 80));
-    if (hfz > 0) TXC(120, 60, hs_[0] > hs_[1] ? "NICE!" : "KEEP GOING", UI_AMBER);
+    { char t[16]; snprintf(t,sizeof t,"TIME %d",(MAX(0,2700-ag_t)+29)/30); TXC(120,151,t,UI_WHITE); }
+    if (hfz > 0) TXC(120,60,hlast==0?"YOU SCORED!":ag_np==2?"P2 SCORED!":"CPU SCORED!",UI_AMBER);
 }
 
 // ================= BEAT BORE =================

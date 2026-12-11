@@ -141,6 +141,10 @@ jobs:
         run: cc -std=c99 -O2 -Wall -Wextra -Werror test/hoops_shot_test.c -o /tmp/hoops_shot_test && /tmp/hoops_shot_test
       - name: Play timed Hoops shots including final baskets
         run: python3 test/hoops_play_test.py
+      - name: Verify swept Air Hockey contacts and goal boundaries
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror test/hockey_motion_test.c -o /tmp/hockey_motion_test && /tmp/hockey_motion_test
+      - name: Play Air Hockey matches through the production update loop
+        run: python3 test/hockey_play_test.py
       - name: Verify everyday goals and aspiration rewards
         run: python3 test/wants_regression.py
       - name: Verify speed-bounded skate chase camera focus
