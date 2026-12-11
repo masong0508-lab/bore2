@@ -544,7 +544,7 @@ public final class MainActivity extends Activity {
         String[] chapters={"Settle in","Move around","Look after yourself","Meet people and pets","Save your life"};
         String[] pages={"Create your Bore and buy a home in Bore City. Use Home on Live to go inside, and My day to find work and activities.",
                 "Tap a lot, then Travel here. Pinch to zoom or drag to orbit. Walk mode lets you tap clear ground. Settings > Walking clock slows the time spent walking; jobs, waits and trips keep their normal durations. Places brings you back to your location.",
-                "Tap a need to see ways to improve it. In a room, choose a station. My day has work, meals, time controls and the activity calendar.",
+                "Tap a need to see ways to improve it. At the hobby desk choose creative work, music, games or puzzles, alone or with an available roommate. My day has work, meals and the activity calendar.",
                 "Open People to meet locals, call contacts or visit Pet Center. Your dog’s portrait opens care. The journal keeps track of your household and plans.",
                 "Use Game to save or export your current life. Save and title takes you to Worlds, where you can play a different save or start a life in an empty slot."};
         new AlertDialog.Builder(this).setTitle("How to play").setItems(chapters,(d,i)->
@@ -1333,6 +1333,82 @@ public final class MainActivity extends Activity {
         cx=lifeX;cy=lifeY;selectedX=lifeX;selectedY=lifeY;
         showMode();refresh();saveLife();
     }
+    private ActivityOpening.At projectAt(){
+        return atHome()&&inInterior?openingAt(InteriorPlan.HOBBY):null;
+    }
+    private boolean projectCurrent(ActivityOpening.At offered){
+        return offered!=null&&offered.equals(projectAt());
+    }
+    private String projectShareBlock(HomeRoutine.Project project,int key){
+        if(key<0||household.member()!=key)return "No roommate in your household.";
+        if(roomFloor!=0)return "Use the shared downstairs hobby station to play together.";
+        if(!care.canShareProject(project,minute,ResidentSchedule.trait(seed,key)))
+            return "Your roommate needs a meal or a rest first.";
+        ResidentSchedule.Grid grid=residentGridAt(homeX,homeY,6);
+        if(grid==null||!HomeRoutine.projectWindow(weekday,minute,project,new HomeCareSchedule(grid,seed,key,rentedKey())))
+            return "Your roommate is not free at home for the whole activity.";
+        if(!contacts.conversationBudget(key,lifeDay,minute,false).ready())
+            return "Your roommate needs a break from social activities.";
+        return null;
+    }
+    private void showHomeProjects(){
+        ActivityOpening.At offered=projectAt();if(offered==null)return;
+        HomeRoutine.Project[] projects=HomeRoutine.Project.values();
+        String[] labels=new String[projects.length];
+        for(int i=0;i<projects.length;i++){
+            HomeRoutine.Project project=projects[i];
+            labels[i]=project.label+" · "+project.minutes+" min\n"+SKILL_NAMES[project.skill]+" +"+project.gain+
+                " · Fun +"+project.fun+" · Energy −"+project.energy;
+        }
+        new AlertDialog.Builder(this).setTitle("Hobby desk").setItems(labels,(d,i)->{
+            if(projectCurrent(offered))showProjectChoice(offered,projects[i]);
+        }).setNegativeButton("Cancel",null).show();
+    }
+    private void showProjectChoice(ActivityOpening.At offered,HomeRoutine.Project project){
+        if(!projectCurrent(offered))return;
+        int key=household.member();
+        String block=projectShareBlock(project,key);
+        String message=project.minutes+" minutes · "+SKILL_NAMES[project.skill]+" +"+project.gain+
+            "\nEnergy −"+project.energy+" · Food −"+project.food+" · Fun +"+project.fun+
+            "\nNo cash or groceries required. Normal time-based needs still apply.";
+        if(key>=0){
+            if(block==null){
+                MobileContacts.Resident partner=resident(key);
+                int gain=Math.min(100-contacts.affinity(key),MobileContacts.projectGain(partner,project.topic));
+                message+="\n\nTogether with "+partner.name+": extra Fun +"+HomeRoutine.PROJECT_SHARED_FUN+
+                    " · Social +"+HomeRoutine.PROJECT_SHARED_SOCIAL+" · Relationship +"+gain+
+                    ". Both residents spend energy and food.";
+            }else message+="\n\nTogether: "+block;
+        }
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(project.label).setMessage(message)
+            .setNegativeButton("Cancel",null);
+        if(project.playerReady(energy,food)){
+            dialog.setPositiveButton("Do alone",(d,i)->performHomeProject(offered,project,-1));
+            if(block==null)dialog.setNeutralButton("Do together",(d,i)->performHomeProject(offered,project,key));
+        }else dialog.setMessage(message+"\n\nEat or rest before starting.");
+        dialog.show();
+    }
+    private void performHomeProject(ActivityOpening.At offered,HomeRoutine.Project project,int key){
+        if(!projectCurrent(offered)){notice("The hobby station has changed");return;}
+        if(!project.playerReady(energy,food)){notice("Eat or rest before starting");return;}
+        boolean shared=key>=0;
+        if(shared){
+            String block=projectShareBlock(project,key);
+            if(block!=null){notice(block);return;}
+            // All guards above are read-only and run on the Activity thread.
+            // The budget and care debit cannot race with another action.
+            int gain=contacts.sharedProject(resident(key),project.topic,lifeDay,minute);
+            if(gain<=0){notice("Your roommate is unavailable");return;}
+            care.spendProject(project,minute,ResidentSchedule.trait(seed,key));
+            social=clamp100(social+HomeRoutine.PROJECT_SHARED_SOCIAL);
+        }
+        energy-=project.energy;food=clamp100(food-project.food);
+        fun=clamp100(fun+project.fun+(shared?HomeRoutine.PROJECT_SHARED_FUN:0));
+        skills[project.skill]=Math.min(4400,skills[project.skill]+project.gain);
+        advanceTime(project.minutes);updateDetails();saveLife();
+        actionPose(project==HomeRoutine.Project.PUZZLES?IndoorPose.READ:IndoorPose.WORK,InteriorPlan.HOBBY);
+        notice(SKILL_NAMES[project.skill]+" improved"+(shared?" with "+resident(key).name:""));
+    }
     private void interiorArrived(int action,int cell){
         if(decorating||!interiorCurrent())return;
         if(action==InteriorView.UP||action==InteriorView.DOWN){
@@ -1353,10 +1429,7 @@ public final class MainActivity extends Activity {
             case VenueRules.WAIT:rest();break;
             case InteriorPlan.BED:sleepAtHome();break;
             case InteriorPlan.KITCHEN:eatMeal();break;
-            case InteriorPlan.HOBBY:
-                if(energy<8){notice("Rest before practicing");break;}
-                energy-=8;food=clamp100(food-3);fun=clamp100(fun+25);skills[3]=Math.min(4400,skills[3]+20);
-                advanceTime(60);updateDetails();saveLife();actionPose(IndoorPose.WORK,InteriorPlan.HOBBY);notice("Creativity improved");break;
+            case InteriorPlan.HOBBY:showHomeProjects();break;
             case BuildingPlan.STUDY:
                 if(!atHome()||energy<6){notice("Rest before studying");break;}
                 energy-=6;food=clamp100(food-3);skills[1]=Math.min(4400,skills[1]+22);advanceTime(45);updateDetails();actionPose(IndoorPose.READ,BuildingPlan.STUDY);notice("Logic improved");break;

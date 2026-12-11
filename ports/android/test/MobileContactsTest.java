@@ -59,6 +59,7 @@ public final class MobileContactsTest {
             "invalid reward cannot alter affinity");
         rememberedInterests(r);
         cookingRewards();
+        projectRewards();
         budgetReasons(r);
         System.out.println("Android contact budgets, remembered interests and shared activity rewards PASS");
     }
@@ -102,6 +103,30 @@ public final class MobileContactsTest {
         check(contacts.sharedMeal(cook,0,660)==8&&contacts.affinity(cook.key)==100,
             "max affinity still gives the same player gain and spends the contact budget");
         budget(contacts,cook.key,0,700,false,BudgetStatus.DAILY_LIMIT,-1);
+    }
+
+    private static void projectRewards(){
+        for(int topic:new int[]{1,4}){
+            MobileContacts.Resident partner=null;
+            for(int x=1;x<1024;x++){
+                MobileContacts.Resident candidate=new MobileContacts.Resident(1234,LifeRules.pack(x,30));
+                if(candidate.favorite==topic){partner=candidate;break;}
+            }
+            check(partner!=null,"matching hobby fixture");
+            MobileContacts book=new MobileContacts();
+            book.load(partner.key+",30,0,1,570,5");
+            check(MobileContacts.projectGain(partner,topic)==8,"favorite hobby preview");
+            check(book.sharedProject(partner,topic,0,600)==8&&book.affinity(partner.key)==38,"shared favorite hobby");
+            check(book.lastTopic(partner.key)==5,"hobby preserves conversation memory");
+            String saved=book.save();
+            check(book.sharedProject(partner,topic,0,629)==-1&&book.save().equals(saved),"cooldown prevents repeated reward");
+            check(book.sharedProject(partner,3,0,630)==-3&&book.save().equals(saved),"invalid hobby topic");
+            check(book.sharedMeal(partner,0,630)>0,"meal and hobby share budget");
+            check(book.sharedProject(partner,topic,0,660)==-1,"daily cap");
+            MobileContacts loaded=new MobileContacts();loaded.load(book.save());
+            check(loaded.sharedProject(partner,topic,0,700)==-1&&loaded.lastTopic(partner.key)==5,"budget and memory persist");
+            check(loaded.sharedProject(partner,topic,1,600)==8,"next day permits another hobby");
+        }
     }
 
     private static void budget(MobileContacts contacts,int key,int day,int minute,boolean phone,BudgetStatus status,int expected){

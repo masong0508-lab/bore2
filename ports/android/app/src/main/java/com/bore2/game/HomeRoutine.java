@@ -57,5 +57,37 @@ final class HomeRoutine {
             default:return "Following the daily schedule.";
         }
     }
+    /** Activities offered at the hobby desk; the original art activity keeps its rewards. */
+    enum Project {
+        ART("Creative workshop",60,8,3,25,3,20,1),
+        GAMES("Tabletop games",30,4,2,14,0,14,4),
+        MUSIC("Music practice",45,7,3,20,3,18,1),
+        PUZZLES("Puzzle challenge",45,6,3,12,1,22,4);
+        final String label;
+        final int minutes,energy,food,fun,skill,gain,topic;
+        Project(String label,int minutes,int energy,int food,int fun,int skill,int gain,int topic){
+            this.label=label;this.minutes=minutes;this.energy=energy;this.food=food;
+            this.fun=fun;this.skill=skill;this.gain=gain;this.topic=topic;
+        }
+        boolean playerReady(int currentEnergy,int currentFood){
+            return currentEnergy>=energy&&(this==ART||currentFood>=food);
+        }
+        boolean memberReady(int currentEnergy,int currentFood){
+            return currentEnergy-energy>=20&&currentFood-food>25;
+        }
+    }
+    static final int PROJECT_SHARED_FUN=6,PROJECT_SHARED_SOCIAL=10;
+    /** Include the finishing minute, and never book over an unknown interval or midnight. */
+    static boolean projectWindow(int weekday,int minute,Project project,HomeCare.Schedule schedule){
+        if(weekday<0||weekday>=7||minute<0||project==null||schedule==null||minute>=1440-project.minutes)return false;
+        int end=minute+project.minutes;
+        for(int t=minute;t<=end;){
+            int phase=schedule.phase(weekday,t);
+            if(phase!=HomeCare.HOME)return false;
+            int until=schedule.stableUntil(weekday,t,phase);
+            t=until>t&&until<=1440?until:t+1;
+        }
+        return true;
+    }
     private HomeRoutine(){}
 }

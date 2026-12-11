@@ -38,6 +38,15 @@ final class HomeCare {
     boolean clean(){if(dirt==0)return false;dirt=Math.max(0,dirt-25);return true;}
     int restPenalty(){return dirt>=70?5:0;}
     void sharedMeal(){food=clamp(food+40);meals=increment(meals);last=ATE;}
+    boolean canShareProject(HomeRoutine.Project project,int minute,int trait){
+        if(project==null||minute<0||minute>=1440||!project.memberReady(energy,food))return false;
+        int task=intention(HOME,minute,trait);
+        return task!=HomeRoutine.MEAL&&task!=HomeRoutine.REST;
+    }
+    boolean spendProject(HomeRoutine.Project project,int minute,int trait){
+        if(!canShareProject(project,minute,trait))return false;
+        energy-=project.energy;food-=project.food;return true;
+    }
     void advance(int weekday,int minute,int elapsed,boolean leased,boolean roommate,Schedule schedule){
         advance(weekday,minute,elapsed,leased,roommate,0,schedule);
     }

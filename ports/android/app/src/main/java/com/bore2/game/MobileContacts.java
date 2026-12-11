@@ -78,6 +78,15 @@ final class MobileContacts {
         return recordInteraction(r.key,day,minute,false,baseConversationGain(r,3,false),-1);
     }
 
+    /** A hobby shares the ordinary social cooldown and remembers no fictitious conversation. */
+    static int projectGain(Resident resident,int topic){
+        return resident==null||(topic!=1&&topic!=4)?0:baseConversationGain(resident,topic,false);
+    }
+    int sharedProject(Resident resident,int topic,int day,int minute){
+        int gain=projectGain(resident,topic);
+        return gain==0?-3:recordInteraction(resident.key,day,minute,false,gain,-1);
+    }
+
     private static int baseConversationGain(Resident r,int topic,boolean phone){
         if(phone)return 4;
         if(topic==0||topic==6)return 3;
