@@ -20,6 +20,8 @@ jobs:
           ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-native
           cc -std=c11 -O2 -Wall -Wextra -Werror -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc test/legacy_arrival_test.c -o /tmp/bore-legacy-arrival
           ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-arrival
+          cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c -o /tmp/bore-legacy-controller
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-controller
       - name: Verify native Build Mode hint bounds and controller glyphs
         run: bash test/build_ui_hints_test.sh
       - name: Verify console cancellation owns conflicting action inputs
