@@ -7,7 +7,8 @@ public class Paint {
     public enum Align {CENTER}
     public Paint(int flags){}
     public void setStyle(Style style){}
-    public void setColor(int color){}
+    int color;
+    public void setColor(int color){this.color=color;}
     public void setStrokeWidth(float width){}
     public void setStrokeCap(Cap cap){}
     public void setTextSize(float size){}

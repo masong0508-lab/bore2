@@ -32,7 +32,7 @@ public final class PlayerContinuityViewTest implements InteriorView.Listener {
     public void moveFurniture(int slot,int cell){throw new AssertionError("unexpected furniture move");}
     public void talkResident(int id){throw new AssertionError("unexpected resident conversation");}
     private static void check(boolean ok,String message){checks++;if(!ok)throw new AssertionError(message);}
-    private Canvas draw(){Canvas canvas=new Canvas();view.onDraw(canvas);return canvas;}
+    private Canvas draw(){Canvas canvas=new Canvas();view.onDraw(canvas);return RecordedActors.rosterOrder(view,canvas);}
     private static float playerX(Canvas frame){return frame.actorX[frame.actors-1];}
     private static float playerY(Canvas frame){return frame.actorY[frame.actors-1];}
     private static void samePosition(Canvas before,Canvas after,String label){

@@ -55,7 +55,7 @@ public final class IndoorContinuityViewTest implements InteriorView.Listener {
     private Canvas draw(){
         Canvas c=new Canvas();view.onDraw(c);
         check(c.actors>=1&&c.actors<=5,"expected a player and bounded crowd");
-        return c;
+        return RecordedActors.rosterOrder(view,c);
     }
     // Each draw supplies both actor centers and the actual canvas scale.
     // The player is at rest at PLAYER whenever this helper reads the board.
