@@ -177,7 +177,27 @@ static void test_near_subdivision(void) {
     printf("near subdivision: %d packet streams, %d full-detail depth limits\n", cases, depth_limits);
 }
 
+// A tall building keeps its crest when the renderer exchanges the tiled
+// roof for a distant shell. Use the real near-corner field in all three styles.
+static void test_roof_crest(void){
+    const int b=1,l=2;
+    b_x0[b]=b_y0[b]=2;b_top[b]=l;b_rect_set(b,1);
+    for(int w=2;w<=14;w+=2)for(int d=2;d<=14;d+=2)for(int style=1;style<=3;style++){
+        b_x1[b]=1+w;b_y1[b]=1+d;
+        b_sty[b]=style==1?0:1;b_pit[b]=style==3?17:1;
+        int pitch=roof_begin_profile(b,l,170);
+        int h=rh_get(l,2+w/2,2+d/2);
+        BoreRoofRun far=bore_roof_run(w*TILE,d*TILE,style,3*TILE);
+        assert(h>0 && ABS(h*pitch-far.run*170/TILE)<=h/2);
+        assert(rh_get(l,2,2)==0);
+    }
+    b_rect_set(b,0);
+    assert(roof_begin_profile(b,l,170)==170 && rc_rect_b==0);
+    b_top[b]=b_sty[b]=b_pit[b]=0;
+    b_x0[b]=b_y0[b]=b_x1[b]=b_y1[b]=0;
+}
 void test_near_projection(void) {
+    test_roof_crest();
     test_near_attributes();
     test_near_ratio();
     const int lenses[] = {230, 260, 200, 320};

@@ -2840,18 +2840,23 @@ static void roof_tex_make(void) {   // shingles: courses of overlapping tiles, e
 #endif
 static inline int rmask(int l, int x, int y) { return x >= 0 && y >= 0 && x < MW && y < MH && rm_get(l, x, y); }
 static int rc_sty;
-// Wide rectangular roofs can recover their inner heights from the building
-// bounds without another per-corner bitplane. Irregular wings use the local
-// distance field so a ridge cannot bridge a courtyard or a recessed storey.
+// Only an intact rectangular top floor uses an analytic ridge. All other
+// storeys retain the local footprint field, including recessed wings.
+static int rc_rect_b,rc_axis;
+static int roof_begin_profile(int b,int l,int pitch){
+    rc_rect_b=(b && b_top[b]==l && b_sty[b]!=2 && b_rect_get(b))?b:0;
+    if(!rc_rect_b)return pitch;
+    int w=b_x1[b]-b_x0[b]+1,d=b_y1[b]-b_y0[b]+1;
+    rc_axis=b_sty[b]==0?0:(!(b_pit[b]&16)&&w>=d)?1:2;
+    int half=(rc_axis==2?w:rc_axis==1?d:MIN(w,d))/2;
+    return half>3?(3*pitch+half/2)/half:pitch;
+}
 static int rh_get(int l,int x,int y){
-    int h=bore_roof_height_get(roofH[l][y],x);
-    if(h<3)return h;
-    int b=bld[y][x];
-    if(!b || b_top[b]!=l || !b_rect_get(b))return h;
+    int b=rc_rect_b;
+    if(!b)return bore_roof_height_get(roofH[l][y],x);
     int dx=MIN(x-b_x0[b],b_x1[b]+1-x),dz=MIN(y-b_y0[b],b_y1[b]+1-y);
-    if(b_sty[b]==0)return MAX(h,MIN(dx,dz));
-    int along=!(b_pit[b]&16) && b_x1[b]-b_x0[b]>=b_y1[b]-b_y0[b];
-    return MAX(h,along?dz:dx);
+    if(dx<0 || dz<0)return 0;
+    return rc_axis==1?dz:rc_axis==2?dx:MIN(dx,dz);
 }
 static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) {   // a roof corner, the eaves pushed out at the footprint's edge
     int h = rh_get(l, X, Y), ox = 0, oz = 0, OVH = 34;
@@ -2946,6 +2951,7 @@ static void roofs_draw(int fx, int fy) {
     // The light is constant in this roof pass (world axes). A zero entry is
     // unused; gfx_light always returns at least 16 for ordinary world shading.
     u8 roof_light[75] = {0};
+    int light_pitch[3]={-1,-1,-1};
     gfx_set_identity();
     { static const signed char ex[4] = { 0, 1, 0, -1 }, ey[4] = { 1, 0, -1, 0 };
       for (int k = 0; k < 4; k++) { int Lw = gfx_light(ex[k] * ONE, 0, -ey[k] * ONE); gab_col[k] = (u32)MIN(255, (226 * Lw) >> 7) | ((u32)MIN(255, (214 * Lw) >> 7) << 8) | ((u32)MIN(255, (190 * Lw) >> 7) << 16); } }
@@ -2973,7 +2979,16 @@ static void roofs_draw(int fx, int fy) {
             if (!in_range(x, y)) continue;
             int b = bld[y][x];
             if (b && b_see[b] && !world_fp && (!world_roof_show || l > world_view_lvl)) { if (!world_roof_show) continue; }   // the building you are in (or look through) shows its rooms (first person: its roof is the ceiling)
-            if (b != cur_b) { cur_b = b; pitch_idx = (b_pit[b] & 15) % NROOF_PITCH; pitch = roofPitch[pitch_idx]; rc = roofCol[b_col[b] % NROOF_COL]; rc_sty = b_sty[b]; rc_pitch = pitch; }
+            if(b!=cur_b){
+                cur_b=b; pitch_idx=(b_pit[b]&15)%NROOF_PITCH;
+                pitch=roofPitch[pitch_idx]; rc=roofCol[b_col[b]%NROOF_COL]; rc_sty=b_sty[b];
+                pitch=roof_begin_profile(b,l,pitch);
+                if(light_pitch[pitch_idx]!=pitch){
+                    memset(roof_light+25*pitch_idx,0,25);light_pitch[pitch_idx]=pitch;
+                }
+                rc_pitch=pitch;
+                cache_pitch=-1; // a shared corner may belong to another roof
+            }
             // A rectangular slab must not cover a recessed wing or courtyard.
             int flat = rc_sty == 2 && b && b_top[b] == l && b_rect_get(b);
             if (flat) lift_to(world_zone == ZONE_CITY && world_wbx >= 0 ? gh_c(b_x0[b], b_y0[b]) : 0);

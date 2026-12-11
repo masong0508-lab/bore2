@@ -740,7 +740,7 @@ static void far_box_partial(int x0, int z0, int x1, int z1, const u8 *wc,
     far_roof_partial(x0,z0,x1,z1,wc,rs,pit,rc,top,v,slot,hf);
 }
 // rs: the roof: 0 flat, 1 hip (four slopes up to a point), 2 gable with its ridge along the longer side, 3 gable with its ridge north to south (turned to the street); pit: 1 or 2 (how steep)
-static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc,const u8 *rc,int rise) {   // very far off: the whole building as one flat rectangle (one point transformed, one primitive)
+static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc,const u8 *rc,int rise) {   // one projected anchor for the wall and a pixel-sized or larger roof
     int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; FV b; fxf(cx, -far_lift, cz, &b);
     if (b.vz < ZN * 4 || !fv_in(&b)) return;
     int zw = b.z; if (zw < 64) return;

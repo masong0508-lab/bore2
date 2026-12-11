@@ -5663,7 +5663,7 @@ static COLD __attribute__((noinline)) void d_roof(int x0, int x1, int zn, int zs
     static const u8 flat[3] = { 128, 126, 122 };
     int w = x1 - x0, d = zn - zs, zm = (zn + zs) / 2, ex = east ? x1 : x0;
     if (sty == 2) { dQ(x0, yt - 2, zn, x1, yt - 2, zn, x0, yt - 2, zs, x1, yt - 2, zs, flat, 256); return; }
-    int ya = yt - world_roof_rise(pit, MIN(w, d) / 2), alongx = sty != 3 && d <= w, hip = sty == 0, m = hip ? MIN(w, d) / 2 : 0, xm = (x0 + x1) / 2;
+    int ya = yt - world_roof_rise(pit, MIN(DT(3),(sty==3?w:MIN(w,d))/2)), alongx = sty != 3 && d <= w, hip = sty == 0, m = hip ? MIN(w, d) / 2 : 0, xm = (x0 + x1) / 2;
     int za = alongx ? zm : zn - m, zb = alongx ? zm : zs + m, xa = alongx ? x0 + m : xm, xb = alongx ? x1 - m : xm;   // (the ridge's two ends)
     if (alongx) {   // the ridge runs east-west (a hip's runs between its two corners): a slope to the south, the end that shows
         dQ(xa, ya, zm, xb, ya, zm, x0, yt, zs, x1, yt, zs, rc, 215);
