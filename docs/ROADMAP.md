@@ -1,5 +1,9 @@
 # BORE 2: what to do next
 
+## Original BORE character continuity
+
+- [ ] [BORE Legacy Transfer](LEGACY_TRANSFER.md): import original BORE characters via controller-entered codes or supported text input; preserve compatible appearance, personality, age, skills, earned effects and legacy history, with optional household migration. Work with the original BORE EP9 exporter and validate on every maintained port. No existing creator or save may be replaced.
+
 ## Cross-cutting open-world and quality roadmaps (research captured 2026-11-21)
 
 These living documents preserve the life-sim expansion research and the graphical/bug audit. **Start here for new cross-port work**, then consult the specific PS1, DS and Dreamcast entries below. Proposed items are not marked complete until a current build, test and capture verify them.
