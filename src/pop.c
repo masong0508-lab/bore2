@@ -189,8 +189,8 @@ void pop_family_kinds(int f, u8 *adults, u8 *kids, u8 *teens, u8 *elders, u8 *co
 s8 pop_offset(int p) { return (s8)((int)((pop_per[p].seed >> 20) % 61u) - 30); }
 static int work_hours(int p, int *a, int *b) {     // today's shift at their job (0: a day off)
     const Per *q = &pop_per[p]; if (q->job == 0xFFFF) return 0;
-    int lot = pop_place[q->job].lot, late = shift_of(q) & 1, d = clock_day;
-    int sh = shift_of(q), off1 = (sh >> 1) % 7u, off2 = (off1 + 1 + ((sh >> 4) & 1)) % 7;
+    int lot = pop_place[q->job].lot, sh = shift_of(q), late = sh & 1, d = clock_day;
+    int off1 = (sh >> 1) % 7u, off2 = (off1 + 1 + ((sh >> 4) & 1)) % 7;
     switch (lot) {
         case LOT_OFFICE: case LOT_TOWER: case LOT_SCHOOL: if (d >= 5) return 0; *a = lot == LOT_SCHOOL ? 480 : 540; *b = lot == LOT_SCHOOL ? 960 : 1020; return 1;
         case LOT_ARCADE: if (d == off1) return 0; *a = 840; *b = 1380; return 1;
@@ -203,25 +203,31 @@ static int work_hours(int p, int *a, int *b) {     // today's shift at their job
     }
 }
 static int leisure(int p, int f, int slot, int *place) {   // out for a couple of hours: somewhere fun in their town (-1: they stay in)
-    const Per *q = &pop_per[p]; const Fam *fm = &pop_fam[f < 0 ? pop_fam_of(p) : f];
+    const Per *q = &pop_per[p];
     u32 h = bm_hash((int)q->seed & 0x7FFF, clock_day * 16 + slot, q->seed);
     int chance = q->stage == AG_ELDER ? 30 : q->stage == AG_ADULT ? 40 : 60;
     if (q->trait == 9) chance += 25; if (q->trait == 2 || q->trait == 8) chance -= 15;   // outgoing / lazy, loner
     if ((int)(h % 100u) >= chance) return 0;
+    const Fam *fm = &pop_fam[f < 0 ? pop_fam_of(p) : f];
     int set = fm->set; if (set >= 64 || !set_pn[set]) return 0;
     // A familiar local destination remains a plausible choice throughout
     // its two-hour outing slot. Consider at most ten candidates, as before.
     int best=-1,score=-32767,n=set_pn[set],start=(int)((h>>8)%n);
     unsigned dice=h^0x9e3779b9u;
-    int samples=MIN(10,n);
+    int samples=MIN(10,n),index=start,stride=n/samples,remainder=n%samples,phase=0;
+    int opens=slot*120,closes=opens+119;
     for(int t=0;t<samples;t++){
         dice=dice*1664525u+1013904223u;
-        int i=set_p0[set]+(start+t*n/samples)%n,l=pop_place[i].lot;
-        int dist=ABS(pop_place[i].bx-fm->bx)+ABS(pop_place[i].by-fm->by);
+        int i=set_p0[set]+index,l=pop_place[i].lot;
+        /* Exactly (start + floor(t*n/samples)) modulo n, without per-visit division. */
+        index+=stride;phase+=remainder;
+        if(phase>=samples){phase-=samples;index++;}
+        if(index>=n)index-=n;
         int ok = q->stage <= AG_TEEN ? (l == LOT_PARK || l == LOT_SKATE || l == LOT_POOL || l == LOT_ARCADE || l == LOT_SQUARE || l == LOT_DINER || l == LOT_CAFE || l == LOT_CINEMA || l == LOT_LIBRARY)
                : q->stage == AG_ELDER ? (l == LOT_PARK || l == LOT_SQUARE || l == LOT_DINER || l == LOT_SHOP || l == LOT_INN || l == LOT_CAFE || l == LOT_LIBRARY || l == LOT_GALLERY || l == LOT_RESTAURANT || l == LOT_CINEMA)
                : (l != LOT_SCHOOL && l != LOT_OFFICE && l != LOT_TOWER && l != LOT_CLINIC&&l!=LOT_RIVER&&l!=LOT_EMPTY);
-        if(!ok||!neighborhood_open(l,slot*120)||!neighborhood_open(l,slot*120+119))continue;
+        if(!ok||!neighborhood_open(l,opens)||!neighborhood_open(l,closes))continue;
+        int dist=ABS(pop_place[i].bx-fm->bx)+ABS(pop_place[i].by-fm->by);
         int v=neighborhood_score(q->trait,l,dist,dice>>24);
         if(v>score){score=v;best=i;}
     }
