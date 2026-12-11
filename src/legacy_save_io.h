@@ -4,20 +4,39 @@
 #define BORE2_LEGACY_SAVE_IO_H
 #include "legacy_archive.h"
 #include "save.h"
-static inline void legacy_archive_write(const LtArchive*a){
-    if(!a->present)return;
-    uint8_t packet[LT_MAX];
-    int n=legacy_archive_encode(a,packet,sizeof packet);
-    sv_u16(n);
-    if(n)sv_n(packet,n);
+static inline int legacy_archive_version(const LtArchive*a){
+    int n=legacy_archive_count(a);
+    return n>1?SAVE_LEGACY_ROSTER_VERSION:n?SAVE_LEGACY_VERSION:SAVE_WORLD_VERSION;
 }
+static inline void legacy_archive_write(const LtArchive*a){
+    int count=legacy_archive_count(a);
+    if(!count)return;
+    uint8_t packet[LT_MAX];
+    for(int i=0;i<count;i++){
+        if(i==1)sv_u8(count-1);
+        int n=lt_encode(legacy_archive_at(a,i),packet,sizeof packet);
+        sv_u16(n);
+        if(n)sv_n(packet,n);
+    }
+}
+/* Stage the whole archive before replacing the previous world's history.
+   v57 keeps its exact one-record representation, v58 adds a count and
+   additional canonical records. Ordinary v56 reads no extra bytes. */
 static inline int legacy_archive_read(LtArchive*a,int version){
     if(version<SAVE_LEGACY_VERSION){legacy_archive_clear(a);return 1;}
-    uint8_t packet[LT_MAX]={0};
-    int n=ld_u16();
-    if(n<10||n>LT_MAX){ld_fail();return 0;}
-    ld_n(packet,n);
-    if(!legacy_archive_decode(a,packet,(size_t)n)){ld_fail();return 0;}
-    return 1;
+    LtArchive pending={0};int count=1;
+    for(int i=0;i<count;i++){
+        uint8_t packet[LT_MAX]={0};
+        int n=ld_u16();LtRecord r;
+        if(n<10||n>LT_MAX){ld_fail();return 0;}
+        ld_n(packet,n);
+        if(!lt_decode(packet,(size_t)n,&r)||!legacy_archive_add(&pending,&r)){ld_fail();return 0;}
+        if(!i&&version>=SAVE_LEGACY_ROSTER_VERSION){
+            int extra=ld_u8();
+            if(extra<1||extra>=LT_ARCHIVE_MAX){ld_fail();return 0;}
+            count+=extra;
+        }
+    }
+    *a=pending;return 1;
 }
 #endif
