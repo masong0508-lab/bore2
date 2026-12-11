@@ -3094,6 +3094,26 @@ static void lod_up(int b) {   // the storeys of a building that is past 9 tiles:
         far_quad(x1 + O, ya, zS + I, x1 + O, ya, zN - I, x1 + O, yw, zS + I, x1 + O, yw, zN - I, glass, LE + 40);
     }
 }
+// The non-city skyline uses the same ridge endpoints as the city proxy.
+static void skyline_roof(int x0,int zN,int x1,int zS,int top,int style,int pitch,u16 roof,u16 wall){
+    BoreRoofRun run=bore_roof_run(x1-x0,zN-zS,style,3*TILE);
+    int crest=top-world_roof_rise(pitch,run.run);
+    SVECTOR eave[4] SVEC_ALIGN, ridge[4] SVEC_ALIGN;
+    for(int i=0;i<4;i++){
+        int east=i==1||i==2,south=i>=2;
+        setVector(&eave[i],east?x1:x0,top,south?zS:zN);
+        setVector(&ridge[i],east?x1-run.x:x0+run.x,crest,south?zS+run.z:zN-run.z);
+    }
+    int light=CLAMP(gfx_light(0,-ONE*3/4,-ONE/2),50,230);
+    for(int i=0;i<4;i++){
+        int j=(i+1)&3, shade=i&1?light*7/8:i==0?light*3/4:light;
+        u16 col=(i&1?run.x:run.z)?roof:wall;
+        int r=MIN(255,(R8(col)*shade)>>7),g=MIN(255,(G8(col)*shade)>>7),blue=MIN(255,(B8(col)*shade)>>7);
+        if(ridge[i].vx==ridge[j].vx&&ridge[i].vz==ridge[j].vz)
+            gfx_tri_f(&eave[i],&eave[j],&ridge[i],r,g,blue,0);
+        else wquad_f(&eave[i],&eave[j],&ridge[i],&ridge[j],r,g,blue,0);
+    }
+}
 static void far_box(int b, int windows) {
     int x0 = b_x0[b] * TILE, x1 = (b_x1[b] + 1) * TILE, zN = -b_y0[b] * TILE, zS = -(b_y1[b] + 1) * TILE;
     int st = b_top[b] + 1, HT = st * WALL_FULL, cx = (x0 + x1) / 2, cz = (zN + zS) / 2, rad = MAX(x1 - x0, zN - zS) * 3 / 4 + HT / 2;
@@ -3113,16 +3133,7 @@ static void far_box(int b, int windows) {
     }
     const u8 *rc = roofCol[b_col[b] % NROOF_COL]; u16 rcol = RGB(rc[0] >> 3, rc[1] >> 3, rc[2] >> 3);
     if (b_sty[b] == 2) { u16 roof = RGB(16, 16, 17); far_quad(x0, -HT - 8, zN, x1, -HT - 8, zN, x0, -HT - 8, zS, x1, -HT - 8, zS, roof, CLAMP(gfx_light(0, -ONE, 0), 60, 220)); }
-    else {                                                                   // a hip roof: four slopes up to a point (or a ridge)
-        int ph = MIN(x1 - x0, zN - zS) / 2 * roofPitch[(b_pit[b] & 15) % NROOF_PITCH] / TILE;
-        SVECTOR a, bb, c; int Lr = CLAMP(gfx_light(0, -ONE * 3 / 4, -ONE / 2), 50, 230);
-        int r = MIN(255, (R8(rcol) * Lr) >> 7), g = MIN(255, (G8(rcol) * Lr) >> 7), bl = MIN(255, (B8(rcol) * Lr) >> 7);
-        setVector(&c, cx, -HT - ph, cz);
-        setVector(&a, x0, -HT, zS); setVector(&bb, x1, -HT, zS); gfx_tri_f(&c, &bb, &a, r, g, bl, 1); gfx_tri_f(&c, &a, &bb, r, g, bl, 1);
-        setVector(&a, x1, -HT, zN); setVector(&bb, x0, -HT, zN); gfx_tri_f(&c, &bb, &a, r * 3 / 4, g * 3 / 4, bl * 3 / 4, 1); gfx_tri_f(&c, &a, &bb, r * 3 / 4, g * 3 / 4, bl * 3 / 4, 1);
-        setVector(&a, x0, -HT, zN); setVector(&bb, x0, -HT, zS); gfx_tri_f(&c, &bb, &a, r * 7 / 8, g * 7 / 8, bl * 7 / 8, 1); gfx_tri_f(&c, &a, &bb, r * 7 / 8, g * 7 / 8, bl * 7 / 8, 1);
-        setVector(&a, x1, -HT, zS); setVector(&bb, x1, -HT, zN); gfx_tri_f(&c, &bb, &a, r * 7 / 8, g * 7 / 8, bl * 7 / 8, 1); gfx_tri_f(&c, &a, &bb, r * 7 / 8, g * 7 / 8, bl * 7 / 8, 1);
-    }
+    else skyline_roof(x0,zN,x1,zS,-HT,b_sty[b]==0?1:(b_pit[b]&16)?3:2,b_pit[b]&15,rcol,wc);
 }
 int dbg_ao_hb, dbg_roof_hb, world_hb_roofs, world_hb_sky1;
 int world_hb_l0, world_hb_up, world_up_walls, world_up_wprims, world_up_fl;

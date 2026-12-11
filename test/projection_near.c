@@ -197,6 +197,17 @@ static void test_roof_crest(void){
     b_x0[b]=b_y0[b]=b_x1[b]=b_y1[b]=0;
 }
 void test_near_projection(void) {
+    // A square hip and both gable orientations must preserve two broad
+    // slopes in the non-city skyline. A pointed pyramid emits only triangles.
+    for(int style=1;style<=3;style++){
+        u32 *packets=projection_packets();
+        skyline_roof(-400,5900,400,5100,-120,style,1,RGB(8,12,16),RGB(22,20,18));
+        int broad=0;
+        for(u32 *p=packets;p<(u32 *)gfx_pk_next;p+=1+(p[0]>>24)){
+            if((p[1]>>24)==0x28){assert(p[4]!=p[5]);broad++;}
+        }
+        assert(broad==2);
+    }
     test_roof_crest();
     test_near_attributes();
     test_near_ratio();
