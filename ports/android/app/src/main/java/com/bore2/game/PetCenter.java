@@ -245,6 +245,13 @@ final class PetCenter {
         button(body,feed,hungry?GOLD:TEAL,current.food<100&&cash>=FamilyDog.MEAL,()->finish(Action.FEED,null));
         button(body,hungry?"Feed before playing":"Play · "+FamilyDog.PLAY_MINUTES+" min",
             GOLD,!hungry,()->finish(Action.PLAY,null));
+        if(owner.atFetchPark()){
+            boolean ready=owner.canFetchDog(current);
+            caption(body,"Three throws · 30 game minutes. Aim and time each throw.",13,MINT,false);
+            button(body,ready?"Fetch challenge":"Fetch: eat and rest first",TEAL,ready,()->{
+                if(center.isShowing()){center.dismiss();owner.startDogFetch(current);}
+            });
+        }else caption(body,"Visit a park together to play the fetch challenge.",13,MUTED,false);
         footer(body,"Close",()->center.dismiss(),"Edit dog · Free",TEAL,this::editor);
     }
 

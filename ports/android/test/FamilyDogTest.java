@@ -49,6 +49,17 @@ public final class FamilyDogTest {
                 "1,8,0,0,0,0,0,101,A","1,8,0,0,0,0,20,50,","1,8,0,0,0,0,20,50, A",
                 "1,8,0,0,0,0,20,50,\u0001","1,8,0,0,0,0,20,50,"+"x".repeat(100)})
             check(FamilyDog.load(input,8)==null,"malformed dog record");
-        System.out.println("FamilyDogTest PASS "+checks+" adoption, editor, needs, care and save checks");
+        for(int hits=0;hits<=3;hits++){
+            FamilyDog ready=FamilyDog.load("1,8,0,0,0,0,18,50,Waffles",8);
+            check(ready!=null&&ready.canFetch(6,3),"fetch eligibility boundary");
+            FamilyDog after=FamilyDog.fetch(ready,ready,hits,6,3);
+            check(after!=null&&after.food==6&&after.happiness==62+6*hits,"fetch costs and reward");
+            check(FamilyDog.load(after.save(8),8).save(8).equals(after.save(8)),"fetch saves existing needs");
+            check(FamilyDog.fetch(after,ready,hits,100,100)==null,"stale round cannot claim again");
+            check(FamilyDog.fetch(ready,ready,hits,5,3)==null&&FamilyDog.fetch(ready,ready,hits,6,2)==null,"player needs guard");
+            check(FamilyDog.fetch(ready,ready,-1,100,100)==null&&FamilyDog.fetch(ready,ready,4,100,100)==null,"invalid score");
+            check(!after.canFetch(100,100)&&FamilyDog.fetch(after,after,hits,100,100)==null,"dog needs guard");
+        }
+        System.out.println("FamilyDogTest PASS "+checks+" adoption, editor, needs, care, fetch and save checks");
     }
 }

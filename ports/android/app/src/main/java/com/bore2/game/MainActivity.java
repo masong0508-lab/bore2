@@ -1012,6 +1012,34 @@ public final class MainActivity extends Activity {
             case PLAY: notice("Played with "+dog.name+" · "+dog.needs());break;
         }
     }
+    boolean atFetchPark(){
+        return !starting&&!inInterior&&atSelected()&&selectedLot()==16&&
+            travelRoute==null&&outdoorRoute==null&&resumed&&!replacingLife;
+    }
+    boolean canFetchDog(FamilyDog expected){
+        return atFetchPark()&&dog!=null&&dog==expected&&dog.canFetch(energy,food);
+    }
+    void startDogFetch(FamilyDog expected){
+        if(!petReady()||!canFetchDog(expected)){notice("Visit a park with a rested, fed dog");return;}
+        ActivityOpening.At offered=openingAt(VenueRules.ACTIVITY);
+        if(offered==null)return;
+        long challengeSeed=((long)seed<<32)^((long)lifeDay*1440+minute)^LifeRules.pack(lifeX,lifeY);
+        new PetFetchDialog(this,expected,challengeSeed,outcome->finishDogFetch(offered,expected,outcome)).show();
+    }
+    private void finishDogFetch(ActivityOpening.At offered,FamilyDog expected,FetchRound.Outcome outcome){
+        if(outcome==null||!petReady()||!canFetchDog(expected)||!offered.equals(openingAt(VenueRules.ACTIVITY))){
+            notice("The park session is no longer available");return;
+        }
+        FamilyDog next=FamilyDog.fetch(dog,expected,outcome.hits(),energy,food);
+        if(next==null)return;
+        dog=next;energy-=FamilyDog.FETCH_ENERGY;food-=FamilyDog.FETCH_PLAYER_FOOD;
+        fun=clamp100(fun+outcome.funGain()+(dog.trait==0?4:0));
+        social=clamp100(social+dog.socialGain());
+        skills[0]=Math.min(4400,skills[0]+outcome.playGain());
+        skills[2]=Math.min(4400,skills[2]+8);
+        advanceTime(FamilyDog.FETCH_MINUTES);updateDetails();saveLife();
+        notice(dog.name+" brought the ball back! "+outcome.hits()+"/3 targets · Play and Fitness improved");
+    }
     private void showCharacterEditor(){
         final AvatarStyle[] draft={appearance};
         ScrollView scroll=new ScrollView(this);LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);content.setPadding(dp(16),dp(8),dp(16),dp(8));scroll.addView(content);

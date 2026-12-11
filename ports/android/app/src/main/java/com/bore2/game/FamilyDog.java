@@ -4,6 +4,7 @@ package com.bore2.game;
 final class FamilyDog {
     static final String KEY="familyDog";
     static final int FEE=150, MEAL=3, PLAY_MINUTES=15;
+    static final int FETCH_MINUTES=30,FETCH_ENERGY=6,FETCH_PLAYER_FOOD=3,FETCH_DOG_FOOD=12;
     static final String[] BREEDS={"Corgi","Husky","Bulldog","Shepherd","Dachshund","Terrier"};
     static final String[] COATS={"Tan","Grey","Cream","Brown","Black","White"};
     static final String[] COLLARS={"Red","Blue","Green","Gold","Violet"};
@@ -65,6 +66,15 @@ final class FamilyDog {
             case PLAY: return current==null||current.food<10?null:current.needs(current.food-6,current.happiness+20);
             default: return null;
         }
+    }
+
+    boolean canFetch(int playerEnergy,int playerFood){
+        return food>=FETCH_DOG_FOOD+6&&playerEnergy>=FETCH_ENERGY&&playerFood>=FETCH_PLAYER_FOOD;
+    }
+    /** No new save data: the accepted round changes existing needs only. */
+    static FamilyDog fetch(FamilyDog current,FamilyDog expected,int hits,int playerEnergy,int playerFood){
+        if(current==null||current!=expected||hits<0||hits>3||!current.canFetch(playerEnergy,playerFood))return null;
+        return current.needs(current.food-FETCH_DOG_FOOD,current.happiness+12+6*hits);
     }
 
     // Keep the name last so commas and Unicode names survive a round trip.
