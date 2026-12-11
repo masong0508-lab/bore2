@@ -27,6 +27,7 @@ static u32 *logo_buf(void) { extern void *crowd_arena(void); return (u32 *)crowd
 #include "world.h"
 #include "arrival_plan.h"
 #include "sim.h"
+#include "legacy_import.h"
 #include "citizens.h"
 #include "wants.h"
 #include "audio.h"
@@ -184,6 +185,7 @@ static const char *const camViewNm[3] = { "THE SIMS CAMERA", "CAMERA BEHIND YOU"
 const void *cas_pick;         // CREATE.OVL's hook for the traits engine's pickers (docs/CAS_SIMS3DS_WORKFLOW.md section 9)
 Bore cas_edit;                 // the creature on the creator's table (CREATE.OVL edits it too)
 #define edit cas_edit
+static void li_finish_life(void);
 #define title_bore (sims[MAX_SIMS - 1].bore)   // (the title's Bore borrows the last sim slot: no life is on while the title shows)
 static int frame;
 static int t_vb;
@@ -480,6 +482,7 @@ static void start_life(void) {
         a->rel[1] = m->rel[0] = 40; a->rel[2] = k->rel[0] = m->rel[2] = k->rel[1] = 30;
     }
     story_reset(); }
+    li_finish_life();
 #if !defined(AUTO_TEXT) && !defined(AUTO_PKLIFE) && !defined(AUTO_CITY) && !defined(AUTO_PARTY) && !defined(AUTO_SUPER) && !defined(AUTO_PLACES) && !defined(AUTO_TOUR) && !defined(AUTO_SCENE) && !defined(AUTO_PHONE) && !defined(AUTO_ISLE) && !defined(AUTO_HOME) && !defined(AUTO_GROW) && !defined(AUTO_SAVE) && !defined(AUTO_TOWER) && !defined(AUTO_FLOAT) && !defined(AUTO_STREAM) && !defined(AUTO_STORY) && !defined(AUTO_GOTCHI) && !defined(AUTO_GFIRST) && !defined(AUTO_DJ) && !defined(AUTO_RESORT) && !defined(AUTO_SCREENS)
     nh_pending = life_mode == 0; cash = life_mode == 2 ? 1000 : wmFundsV[go_funds % 6]; mode_pending = life_mode; life_mode = 0;   // the family picks its home on THE NEIGHBORHOOD screen (The Sims: $20,000 to start), and life_update moves them in
 #endif
@@ -4247,8 +4250,9 @@ static void name_draw(void) {
 }
 // CREATE A BORE is CREATE.OVL (src/create_ui.c): the seven steps, the category tabs, the dice, the summary. It edits `edit` and sets
 // where the studio camera looks (cas_*); this file draws the studio and the Bore, and runs the name keyboard it asks for.
+#include "legacy_ui.h"
 static void create_open(int from) {   // the studio is made (world_gen_studio): ask the questions
-    prev_state = from; cas_go = -1;
+    li_reset(); prev_state = from; cas_go = -1;
 #ifdef AUTO_CHEAT
     tr_cheat_ok = 1; sim_cheat_opt(1);   // (test builds: the cheat traits on)
 #endif
@@ -4257,7 +4261,9 @@ static void create_open(int from) {   // the studio is made (world_gen_studio): 
 }
 static void create_update(int steps) {
     int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev;
-    if (!ovl) { state = ST_MENU; return; }
+    if (!ovl) { li_reset(); state = ST_MENU; return; }
+    if (li_mode) { li_update(pr_); return; }
+    li_check_draft();
 #ifdef AUTO_FACE
     {   // (test builds: every face part in turn, a third of a second each, face on)
         static int t0 = -1, last = -1, cat = 0, item = 0; static const u8 ids[9] = { LK_EYES, LK_MOUTH, LK_BROW, LK_NOSE, LK_CHEEK, LK_GLASS, LK_X_MAKEUP, LK_X_LIPS, LK_EARS };
@@ -4281,7 +4287,9 @@ static void create_update(int steps) {
 #endif
     cas_rs = analog ? rs_x : 0;
     int r = ovl->update(hd_, pr_, steps);
+    li_check_draft();
     if (r == 1) return;
+    if (r == 5) { if (prev_state != ST_LIFE) li_open(); return; }
     if (r >= 3) { name_open(r == 3 ? edit.first : edit.last, NAME_LEN - 1, r == 3 ? "ENTER FIRST NAME" : "ENTER LAST NAME", 0); return; }
     world_restore();
     if (prev_state == ST_LIFE) ovl_leave(); else crowd_reset();
@@ -4294,12 +4302,13 @@ static void create_update(int steps) {
         else life_enter();
         audio_voice(VOICE_YAHOO);
     }
-    else { if (prev_state != ST_LIFE) new_life_slot = -1; state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU; }
+    else { li_reset(); if (prev_state != ST_LIFE) new_life_slot = -1; state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU; }
 }
 #ifndef CAS_RES
 #define CAS_RES (21 * 1024)
 #endif
 static void create_draw(void) {
+    if (li_mode) { li_draw(); return; }
     // the studio: a little parlour with the Bore in the middle
     gfx_set_clear(14, 16, 24);
     gfx_set_ambient(86, 100);
@@ -4341,6 +4350,7 @@ static void create_draw(void) {
     voxel_draw(&edit, &p, (2048 - cas_turn) & 4095, &g);   // (the face to the camera at cas_turn 0)
     gfx_shadow(&p, 70);
     if (ovl) ovl->draw();
+    if(li_pending||li_changed)ui_textfit(8,226,304,li_pending?"LEGACY STATS READY ON KEEP":"DRAFT CHANGED: LEGACY STATS CLEARED",UI_WHITE);
 }
 
 // ---- build mode ----
