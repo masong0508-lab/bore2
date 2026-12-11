@@ -27,7 +27,7 @@ OVERFLOW_BEFORE = [[28377593, 285], [28443128, 284]]
 OVERFLOW_AFTER = OVERFLOW_BEFORE + [[28246521, 250], [28312056, 232]]
 OVERFLOW_IDS = [28246521, 28312056, 28312058, 28377592, 28377593, 28377594, 28377595, 28443127,
                 28443128, 28508663, 28574201]
-READY_TASTING = ["Tasting table ($14, 45 min)", "11:00–20:00 · Ready", "Free guests in this venue may join."]
+READY_TASTING = ["Tasting table ($14, 45 min)", "11:00–20:00 · Ready", "Guests free for the whole session may join."]
 TASTING_ROW = [0, 67, 14, 12, 18, 14, 25, 3, 4, 85, 45, 660, 1200, 3]
 APK_INPUTS = (
     "ports/android/app/src", "ports/android/app/build.gradle", "ports/android/build.gradle",

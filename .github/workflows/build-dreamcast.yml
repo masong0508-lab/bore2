@@ -44,6 +44,8 @@ jobs:
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test
       - name: Verify contextual resident dialogue and bounded activity poses
         run: cc -std=c99 -Wall -Wextra -Werror -DBORE_DC -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life
+      - name: Check all outing pose and progress rules
+        run: cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/outings_test.c -o /tmp/outings_test && /tmp/outings_test
       - name: Verify frame ownership and safe cache replacement
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/frame_render_policy_test.c -o /tmp/frame_policy && /tmp/frame_policy
       - name: Verify real near/far projection and positive clipped terrain depth

@@ -2197,7 +2197,7 @@ public final class MainActivity extends Activity {
             if(offered!=null)waits[i]=ActivityOpening.waitMinutes(minute,v);
             labels[i]=NativeWorld.activityText(v[ActivityOpening.ID],0)+" ($"+v[2]+", "+v[10]+" min)\n"+
                 clock(v[ActivityOpening.OPENS])+"–"+clock(v[ActivityOpening.CLOSES])+" · "+NativeWorld.activityText(v[0],2)+
-                (ActivityOpening.contactGain(v)>0?"\nFree guests in this venue may join.":"")+
+                (ActivityOpening.contactGain(v)>0?"\nGuests free for the whole session may join.":"")+
                 (waits[i]>0?"\nWait until opening · "+waits[i]+" min":"");
         }
         AlertDialog.Builder activities=new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
@@ -2241,7 +2241,8 @@ public final class MainActivity extends Activity {
         int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay,startMinute=minute,startPlace=LifeRules.pack(lifeX,lifeY);
         MeetupPlan startMeetup=meetup;
         java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?
-            VenueAttendance.admit(venueEntries(),startPlace,startDay,startMinute,startMinute+v[10],startMeetup):null;
+            VenueAttendance.admitThroughout(venueEntries(),startPlace,startDay,startMinute,startMinute+v[10],startMeetup,
+                key->residentAgenda(resident(key))):null;
         funds-=v[2];energy=clamp100(energy-v[3]+v[7]);fun=clamp100(fun+v[4]);
         social=clamp100(social+v[5]);food=clamp100(food+v[6]);
         if(v[8]>=0&&v[8]<skills.length)skills[v[8]]=Math.min(4400,skills[v[8]]+v[9]);

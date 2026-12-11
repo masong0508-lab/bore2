@@ -2,7 +2,7 @@
  * No floating point, heap allocations, saved bytes, or extra geometry. */
 #pragma once
 enum { BC_UNKNOWN, BC_HOME, BC_WORK, BC_SCHOOL, BC_OUT, BC_SLEEP, BC_TRAVEL, BC_EAT, BC_WASH, BC_REST, BC_VISIT, BC_N };
-enum { BT_IDLE, BT_EAT, BT_COOK, BT_WORK, BT_READ, BT_WASH, BT_TALK, BT_N };
+enum { BT_IDLE, BT_EAT, BT_COOK, BT_WORK, BT_READ, BT_WASH, BT_TALK, BT_EXERCISE, BT_GAME, BT_CRAFT, BT_RELAX, BT_N };
 
 /* Text always has static lifetime: the PS1's speech bubbles keep pointers.
  * Scheduled work/school replies describe the day, not an invented job or location. */
@@ -51,6 +51,11 @@ static inline BoreArm bore_task_arm(int task, unsigned phase, int side) {
     case BT_WASH: return (BoreArm){-320-100*p,-460-200*(p^r),25+18*p,42+26*(p^r)};
     case BT_TALK:
         return r ? (BoreArm){-440-260*p,-600-200*p,25+35*p,40+42*p} : (BoreArm){-150,-300,6,15};
+    case BT_EXERCISE: {
+        int n=p^r; return (BoreArm){-370-780*n,-300-460*n,18+70*n,28+68*n}; }
+    case BT_GAME: return (BoreArm){-360,-740-70*(p^r),40+14*(p^r),70};
+    case BT_CRAFT: return r ? (BoreArm){-500-140*p,-690-130*p,40+18*p,80+20*p} : (BoreArm){-390,-660,36,63};
+    case BT_RELAX: return (BoreArm){-60,-160,4,8};
     default: return (BoreArm){0,0,0,0};
     }
 }

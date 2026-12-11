@@ -350,7 +350,7 @@ static const char *act_name(int a) {
     }
     return "";
 }
-static int act_seen, act_total;
+static int act_seen, act_total, act_variant, act_owner=-1;
 static const char *act_label(const Sim *s) {   // the action's name, the going-out ones in their own words
     switch (s->action) {
         case ACT_SIT: if (s->act_var == 6) return "WATCHING A FILM"; break;
@@ -366,17 +366,22 @@ static const char *act_label(const Sim *s) {   // the action's name, the going-o
                            return gn[s->act_var % 14]; }
         case ACT_RUN: if (s->act_var == 2) return "TRAINING"; break;
         case ACT_COFFEE: if (s->act_var == 1) return "A HOT DRINK"; break;
+        case ACT_OUTING: { const Outing *o=outing_get(s->act_var); if(o)return o->title; break; }
     }
     return act_name(s->action);
 }
 static void draw_action_card(const Sim *s) {   // what the Bore is doing, with its progress (the Sims 1 queue, one card)
-    if (s->action != act_seen) { act_seen = s->action; act_total = s->act_t; }
+    int owner=(int)(s-sims);
+    if (s->action!=act_seen||s->act_var!=act_variant||owner!=act_owner||s->act_t>act_total) {
+        act_seen=s->action;act_variant=s->act_var;act_owner=owner;act_total=s->act_t;
+    }
     if (s->action == ACT_NONE || s->action == ACT_WALK) return;
     const char *nm = act_label(s);
     int w = MAX(ui_tw(1, nm) + 14, 90);
     ui_card(8, 156, w, 19);
     ui_text(14, 159, 1, nm, UI_INK);   // (the bar is below the tails of g, p and y)
     if (s->action == ACT_WORK) ui_bar(13, 170, w - 10, 4, MIN(100, job_worked * 100 / job_shift_len()), UI_GREEN);   // (the shift so far)
+    else if (s->action==ACT_OUTING) { int progress=outing_progress(s->act_var,s->act_t); if(progress>=0)ui_bar(13,170,w-10,4,progress,UI_BLUE); }
     else if (act_total > 0 && act_total < 9999) ui_bar(13, 170, w - 10, 4, CLAMP(100 - s->act_t * 100 / act_total, 0, 100), UI_BLUE);
 }
 #define NFEED 3
@@ -560,6 +565,7 @@ static void draw_sims(void) {
         case ACT_WORK:case ACT_GATHER:s->gait.activity=BT_WORK;break;
         case ACT_SHOWER:s->gait.activity=BT_WASH;break;
         case ACT_TALK:s->gait.activity=BT_TALK;break;
+        case ACT_OUTING:s->gait.activity=outing_task(s->act_var);break;
         case ACT_PHONE:if(s->act_var!=5)s->gait.activity=BT_TALK;break;
         default:break;
         }

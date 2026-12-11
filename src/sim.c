@@ -728,7 +728,7 @@ int sim_outing_start(int id){
     Sim *s=&sims[player];const Outing *o=outing_get(id);
     cash-=o->fee;
     begin_action(s,ACT_OUTING,sim_tile_x(s),sim_tile_y(s));
-    s->act_var=(u8)id;s->act_t=o->duration;s->dest_x=(u8)sim_tile_x(s);s->dest_y=(u8)sim_tile_y(s);
+    s->act_var=(u8)id;s->act_t=o->duration;s->dest_x=(u8)sim_tile_x(s);s->dest_y=(u8)sim_tile_y(s);s->gait.wave=0;
     s->need[N_REST]=MAX(0,s->need[N_REST]-(o->energy<<10));
     sim_note(o->title);return 1;
 }
@@ -859,7 +859,7 @@ static void run_action(Sim *s) {
             s->x = s->act_x * TILE + TILE / 2 + ((isin((t * 9) & 4095) * 70) >> 12); s->z = -(s->act_y * TILE + TILE / 2) + ((icos((t * 5) & 4095) * 50) >> 12);
             s->yaw = (t * 5) & 4095; s->gait.sleep = 1; break; }
         case ACT_PHONE: if (s->act_var == 1) s->need[N_FOOD] += 300; else if (s->act_var == 5) s->need[N_FUN] += (handheld & 2) ? 90 : 70; else s->need[N_SOCIAL] += GAIN_TALK; if (s->act_var != 5) s->gait.wave = 2; break;
-        case ACT_OUTING: if(!(s->act_t&63))s->gait.wave=24;break;
+        case ACT_OUTING: break; // Render the selected activity's pose until its timer completes.
         case ACT_TALK: s->need[N_SOCIAL] += GAIN_TALK; s->need[N_FUN] += 40; if ((s->act_t & 63) == 0) s->gait.wave = 40; break;
         case ACT_WORK: if (is_work()) { s->need[N_FUN] -= 20 * sim_need_pct / 100; if (!(s->act_t & 63)) s->gait.wave = 24; if (job_car == CAR_FARM && !(s->act_t & 15)) s->skill_farm++; } else { s->act_t = 0; } break;   // (the minutes count in clock_tick)
         default: break;

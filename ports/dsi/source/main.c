@@ -4510,7 +4510,7 @@ static void draw_hud_i(void) {
     rect(62, 168, 30, 22, PANB); rect(63, 169, 28, 20, cam_on ? C15(8, 26, 8) : PAN); text_box(63, 169, 28, 20, FS_BODY, TXT, AL_C, "Cam");
     if (cam_on && !live_modal_open()) { const char *cb[6] = { cam_pan ? "Pan" : "Turn", "In", "Out", cam_free ? "Free" : "Follow", "Reset", "Done" }; for (int k = 0; k < 6; k++) { rect(216, 36 + k * 22, 38, 20, PANB); rect(217, 37 + k * 22, 36, 18, k == 0 && cam_pan ? C15(8, 26, 8) : PANH); text_box(217, 37 + k * 22, 36, 18, FS_BODY, TXT, AL_C, cb[k]); } text_box(30, 34, 180, 14, FS_BODY, TXT, AL_C, "Drag to look round"); }
     chip(104,168,48,24,"Menu",0);
-    if(!popup&&!menu_open&&!on_board&&sims[ctl].act==OUT_DS_ACTION&&sims[ctl].act_left>0){const Outing *o=outing_get(sims[ctl].act_amt);if(o){int d=o->duration-sims[ctl].act_left;rect(36,30,184,18,PANB);text_box(38,31,180,12,FS_SMALL,TXT,AL_C,o->title);rect(40,44,176,3,PAN);rect(40,44,176*MAX(0,d)/o->duration,3,C15(9,27,12));}}
+    if(!popup&&!menu_open&&!on_board&&sims[ctl].act==OUT_DS_ACTION&&sims[ctl].act_left>0){const Outing *o=outing_get(sims[ctl].act_amt);if(o){int progress=outing_progress(sims[ctl].act_amt,sims[ctl].act_left);rect(36,30,184,18,PANB);text_box(38,31,180,12,FS_SMALL,TXT,AL_C,o->title);rect(40,44,176,3,PAN);rect(40,44,176*MAX(0,progress)/100,3,C15(9,27,12));}}
     if (on_board) { rect(196, 168, 58, 22, PANB); rect(197, 169, 56, 20, C15(24, 8, 8)); text_box(197, 169, 56, 20, FS_BODY, TXT, AL_C, "Get Off"); }   // (D44)
     if (popup == 5) {   // (D36) at the top of a flight
         rect(36, 100, 184, 56, PANB); rect(37, 101, 182, 54, PAN); text_box(38, 101, 180, 22, FS_HEAD, TXT, AL_L, "Stairs");
@@ -5600,6 +5600,7 @@ static void sim_emit(const SimL *e, int x, int y, int z, int q) {   // into the 
  * Catalog action labels are the same ones displayed to the player. */
 static int sim_task_pose(const Sim *m,int lod,int moving,int ride) {
     if(lod||moving||ride||m->act_left<=0)return BT_IDLE;
+    if(m->act==OUT_DS_ACTION)return outing_task(m->act_amt);
     const char *lab=m->act_obj>=0&&m->act_obj<nobj?IT_OF(&objs[m->act_obj])->lab:0;
     if(m->act==0)return lab&&(!strcmp(lab,"Cook")||!strcmp(lab,"Bake"))?BT_COOK:BT_EAT;
     if(m->act==3||m->act==103)return BT_TALK;
