@@ -36,9 +36,15 @@ final class FetchRound {
         long phase=Math.max(0,now-readyAt)%METER_MS;
         return (int)(Math.min(phase,METER_MS-phase)*100/(METER_MS/2));
     }
-    boolean release(int lane,long now){
-        if(lane<0||lane>=3||now<0||now>Long.MAX_VALUE-RETURN_MS||!ready(now))return false;
-        Target target=target();int power=meter(now);
+    boolean release(int lane,long now){return release(lane,now,now);}
+    // Score the marker that was drawn, but start the retrieval at the input time.
+    // A sample from an earlier throw or a future frame must never be accepted.
+    boolean canRelease(long now,long presented){
+        return now>=0&&now<=Long.MAX_VALUE-RETURN_MS&&ready(now)&&presented>=readyAt&&presented<=now;
+    }
+    boolean release(int lane,long now,long presented){
+        if(lane<0||lane>=3||!canRelease(now,presented))return false;
+        Target target=target();int power=meter(presented);
         boolean hit=lane==target.lane()&&Math.abs(power-target.power())<=tolerance;
         last=new Throw(target,lane,power,hit,now);count++;if(hit)hits++;
         readyAt=now+RETURN_MS;return true;

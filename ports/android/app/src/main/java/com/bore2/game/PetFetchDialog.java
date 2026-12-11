@@ -50,7 +50,7 @@ final class PetFetchDialog {
         }
         body.addView(row);
         launch=new Button(owner);launch.setAllCaps(false);launch.setText("Throw");
-        launch.setOnClickListener(v->{if(round.release(lane,field.time())){refresh();field.invalidate();}});
+        launch.setOnClickListener(v->{if(round.release(lane,field.time(),field.presentedAt)){field.presentedAt=-1;refresh();field.invalidate();}});
         body.addView(launch);
         TextView help=new TextView(owner);help.setTextSize(13);
         help.setText("Aim for the marked lane. Throw when the moving power marker enters the gold zone. Three throws; cancel any time without spending needs. Finishing costs 30 game minutes, 6 energy and 3 food, and 12 of your dog's food.");
@@ -79,7 +79,8 @@ final class PetFetchDialog {
             if(!label.contentEquals(aim[i].getText()))aim[i].setText(label);
             if(aim[i].isEnabled()!=ready)aim[i].setEnabled(ready);
         }
-        if(launch.isEnabled()!=ready)launch.setEnabled(ready);
+        boolean canThrow=round.canRelease(now,field.presentedAt);
+        if(launch.isEnabled()!=canThrow)launch.setEnabled(canThrow);
         Button finish=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
         if(finish!=null&&finish.isEnabled()!=done)finish.setEnabled(done);
     }
@@ -87,7 +88,7 @@ final class PetFetchDialog {
     private final class Field extends View {
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final DogSprite sprite=new DogSprite();
-        private long elapsed,started;
+        private long elapsed,started,presentedAt=-1;
         private boolean running;
         private final Runnable frame=new Runnable(){
             @Override public void run(){
@@ -162,7 +163,11 @@ final class PetFetchDialog {
                 ballX=150+(x-150)*flight;ballY=166+(y-166)*flight-(float)Math.sin(flight*Math.PI)*23;
                 float reach=t<.63f?smooth((t-.08f)/.55f):1-smooth((t-.63f)/.37f);
                 dogX=150+(x-150)*reach;dogY=161+(y-161)*reach;
-                if(t>=.63f){ballX=dogX+7;ballY=dogY-3;}
+                if(t>=.63f){
+                    float returning=Math.max(0f,Math.min(1f,(t-.63f)/.37f));
+                    float carry=(float)Math.sin(returning*Math.PI);
+                    ballX=dogX+7*carry;ballY=dogY+5*returning-3*carry;
+                }
                 if(t>=.48f)label(c,last.hit()?"Great fetch!":"Retrieved!",150,14,0xfffef1a6,11);
             }
             paint.setColor(0x60303226);paint.setStyle(Paint.Style.FILL);
@@ -175,7 +180,9 @@ final class PetFetchDialog {
                 float lower=Math.max(0,target.power()-round.tolerance()),upper=Math.min(100,target.power()+round.tolerance());
                 rect(c,24+lower*2.52f,185,(upper-lower)*2.52f,8,0xffffcd63);
                 rect(c,24+round.meter(now)*2.52f-1.5f,182,3,14,Color.WHITE);
+                presentedAt=now; // Actual visible marker, not a later touch timestamp.
             }else if(moving){
+                presentedAt=-1;
                 rect(c,24,185,252*Math.min(1,(now-last.time())/(float)FetchRound.RETURN_MS),8,0xffbadbad);
             }
             c.restore();

@@ -1037,7 +1037,7 @@ public final class MainActivity extends Activity {
         social=clamp100(social+dog.socialGain());
         skills[0]=Math.min(4400,skills[0]+outcome.playGain());
         skills[2]=Math.min(4400,skills[2]+8);
-        advanceTime(FamilyDog.FETCH_MINUTES);updateDetails();saveLife();
+        advanceTime(FamilyDog.FETCH_MINUTES);sessions=LifeRules.credit(sessions,1);updateDetails();saveLife();
         notice(dog.name+" brought the ball back! "+outcome.hits()+"/3 targets · Play and Fitness improved");
     }
     private void showCharacterEditor(){
@@ -2200,11 +2200,16 @@ public final class MainActivity extends Activity {
                 (ActivityOpening.contactGain(v)>0?"\nFree guests in this venue may join.":"")+
                 (waits[i]>0?"\nWait until opening · "+waits[i]+" min":"");
         }
-        new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
+        AlertDialog.Builder activities=new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
             int id=options[i][ActivityOpening.ID];
             if(waits[i]>0)showActivityOpeningWait(offered,i,id,waits[i]);
             else finishActivity(i,id);
-        }).setNegativeButton("Close",null).show();
+        }).setNegativeButton("Close",null);
+        if(atFetchPark()&&dog!=null){
+            FamilyDog companion=dog;
+            activities.setNeutralButton("Fetch challenge",(d,i)->startDogFetch(companion));
+        }
+        activities.show();
     }
     private ActivityOpening.At activityOpeningAt(){return openingAt(VenueRules.ACTIVITY);}
     private ActivityOpening.At openingAt(int service){
