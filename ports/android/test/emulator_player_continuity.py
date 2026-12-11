@@ -183,6 +183,10 @@ def native(f, output, results, apk):
         return next((node for node in snapshot if node.get("text", "").casefold() == label.casefold()
                      and node.get("enabled") == "true" and bounds(node)), None)
 
+    def tap_exact(label):
+        snapshot = until(nodes, lambda ns: button(ns, label) is not None, "enabled control " + label)
+        adb("shell", "input", "tap", *map(str, center(bounds(button(snapshot, label)))))
+
     def capture(label, snapshot):
         (output / ("player-continuity-" + label + "-ui.xml")).write_bytes(ET.tostring(snapshot[0]))
         (output / ("player-continuity-" + label + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))
@@ -233,17 +237,13 @@ def native(f, output, results, apk):
         ordered = wait("arrived")
         results.update(completed_route(ordered, before["roomCell"], f["stations"][HOBBY]))
         arrived = dict(before, roomCell=ordered[-1]["cell"])
-        choices = until(nodes, lambda ns: any(n.get("text") == "Hobby desk" for n in ns), "hobby choices after route")
+        choices = until(nodes, lambda ns: button(ns, "Creative workshop") is not None, "selectable workshop after route")
         equal_except(arrived, until(world, lambda state: state.get("roomCell") == arrived["roomCell"], "saved desk arrival"))
-        def tap_row(snapshot, prefix):
-            item = next(n for n in snapshot if n.get("text", "").startswith(prefix)
-                        and n.get("enabled") == "true" and bounds(n))
-            adb("shell", "input", "tap", *map(str, center(bounds(item))))
         capture("hobby-choices", choices)
-        tap_row(choices, "Creative workshop ·")
-        confirm = until(nodes, lambda ns: button(ns, "Do alone") is not None, "creative workshop confirmation")
+        tap_exact("Creative workshop")
+        until(nodes, lambda ns: button(ns, "Do alone") is not None, "creative workshop confirmation")
         equal_except(arrived, world())
-        tap_row(confirm, "Do alone")
+        tap_exact("Do alone")
         expected = expected_hobby(before, ordered[-1]["cell"])
         after = until(world, lambda state: state.get("minute") == 660, "exactly one HOBBY action saved")
         equal_except(expected, after)
@@ -256,16 +256,11 @@ def native(f, output, results, apk):
 
     # Exercise the new playable activity in the same real installed APK.
     # It must not debit the life while choosing, solving or cancelling.
-    def tap_exact(label):
-        snapshot = until(nodes, lambda ns: button(ns, label) is not None, label)
-        adb("shell", "input", "tap", *map(str, center(bounds(button(snapshot, label)))))
-
     def open_puzzle():
         tap_exact("Desk")
-        choices = until(nodes, lambda ns: any(n.get("text") == "Hobby desk" for n in ns), "hobby choices")
-        tap_row(choices, "Puzzle challenge ·")
+        tap_exact("Puzzle challenge")
         tap_exact("Do alone")
-        return until(nodes, lambda ns: any(n.get("text") == "Lights out puzzle" for n in ns), "puzzle board")
+        return until(nodes, lambda ns: board(ns) is not None, "all nine puzzle tiles")
 
     def board(snapshot):
         tiles = {}
@@ -273,7 +268,8 @@ def native(f, output, results, apk):
             match = re.fullmatch(r"Tile ([1-9]): (on|off)", node.get("content-desc", ""))
             if match and bounds(node):
                 tiles[int(match[1])-1] = (match[2] == "on", node)
-        assert len(tiles) == 9, ("nine accessible tiles", tiles)
+        if len(tiles) != 9:
+            return None  # An accessibility snapshot can arrive during dialog layout.
         return sum(1 << i for i, (lit, _) in tiles.items() if lit), tiles
 
     def flip(i):
@@ -309,7 +305,7 @@ def native(f, output, results, apk):
     for cell in moves:
         adb("shell", "input", "tap", *map(str, center(bounds(tiles[cell][1]))))
         mask ^= flip(cell)
-        snapshot = until(nodes, lambda ns: board(ns)[0] == mask, "puzzle move")
+        snapshot = until(nodes, lambda ns: board(ns) is not None and board(ns)[0] == mask, "puzzle move")
         _, tiles = board(snapshot)
         equal_except(puzzle_before, world())
     assert mask == 0 and button(snapshot, "Finish") is not None, "solved round can finish"

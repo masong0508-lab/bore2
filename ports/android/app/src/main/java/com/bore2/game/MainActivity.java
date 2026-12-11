@@ -1355,11 +1355,9 @@ public final class MainActivity extends Activity {
         ActivityOpening.At offered=projectAt();if(offered==null)return;
         HomeRoutine.Project[] projects=HomeRoutine.Project.values();
         String[] labels=new String[projects.length];
-        for(int i=0;i<projects.length;i++){
-            HomeRoutine.Project project=projects[i];
-            labels[i]=project.label+" · "+project.minutes+" min\n"+SKILL_NAMES[project.skill]+" +"+project.gain+
-                " · Fun +"+project.fun+" · Energy −"+project.energy;
-        }
+        // A short, stable label fits narrow displays. All costs, rewards and
+        // duration remain in the individual activity confirmation.
+        for(int i=0;i<projects.length;i++)labels[i]=projects[i].label;
         new AlertDialog.Builder(this).setTitle("Hobby desk").setItems(labels,(d,i)->{
             if(projectCurrent(offered))showProjectChoice(offered,projects[i]);
         }).setNegativeButton("Cancel",null).show();
