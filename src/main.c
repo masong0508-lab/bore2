@@ -187,6 +187,7 @@ const void *cas_pick;         // CREATE.OVL's hook for the traits engine's picke
 Bore cas_edit;                 // the creature on the creator's table (CREATE.OVL edits it too)
 #define edit cas_edit
 static void li_finish_life(void);
+static void li_open_household(void);
 static LtArchive legacy_origin;
 #define title_bore (sims[MAX_SIMS - 1].bore)   // (the title's Bore borrows the last sim slot: no life is on while the title shows)
 static int frame;
@@ -194,7 +195,7 @@ static int t_vb;
 
 // ---- states ----
 static void party_begin(void);
-enum { ST_TITLE, ST_MENU, ST_CREATE, ST_LIFE, ST_PAUSE, ST_BUILD, ST_JUKEBOX, ST_HELP, ST_TRAVEL, ST_STORY, ST_WANTS, ST_PIE, ST_PANEL, ST_MAP, ST_DIR, ST_OPTS, ST_JOBS, ST_OVER, ST_HOMES, ST_CRAFT, ST_PHONE, ST_SLOTS, ST_NHOOD, ST_WORLDS, ST_NAME, ST_SPICK, ST_SCARD, ST_WMAKE, ST_CONFIRM, ST_ARCADE, ST_REALM, ST_GOTCHI, ST_PARTY, ST_DJ, ST_SUPER, ST_DOG, ST_PRISON, ST_SPACE, ST_MODE, ST_NHED, ST_CUT, ST_SWITCH, ST_RTSET };
+enum { ST_TITLE, ST_MENU, ST_CREATE, ST_LIFE, ST_PAUSE, ST_BUILD, ST_JUKEBOX, ST_HELP, ST_TRAVEL, ST_STORY, ST_WANTS, ST_PIE, ST_PANEL, ST_MAP, ST_DIR, ST_OPTS, ST_JOBS, ST_OVER, ST_HOMES, ST_CRAFT, ST_PHONE, ST_SLOTS, ST_NHOOD, ST_WORLDS, ST_NAME, ST_SPICK, ST_SCARD, ST_WMAKE, ST_CONFIRM, ST_ARCADE, ST_REALM, ST_GOTCHI, ST_PARTY, ST_DJ, ST_SUPER, ST_DOG, ST_PRISON, ST_SPACE, ST_MODE, ST_NHED, ST_CUT, ST_SWITCH, ST_RTSET, ST_LEGACY_ADD };
 static void sw_open(int back);   // SWITCH SIM (below)
 #ifdef AUTO_GOTCHI
 static void opts_dbg(int tab, int sel, int back);
@@ -3159,7 +3160,7 @@ static int save_game(int slot) {
     strncpy(in.name, sims[player].bore.last, NAME_LEN - 1); in.day = (u16)day_count; in.nsims = (u8)nsims; in.zone = (u8)world_zone; in.cash = (s32)cash;
     in.order = life_save_order + 1;
     save_set_info(&in);
-    int version=legacy_origin.present?SAVE_LEGACY_VERSION:SAVE_WORLD_VERSION;
+    int version=legacy_archive_version(&legacy_origin);
     if (save_write_version(slot, save_body, version)) { life_slot = slot; life_save_order = in.order; life_save_info = in; sim_note("WORLD SAVED"); audio_voice(VOICE_WIN); return 1; }
     sim_note(save_error()); audio_voice(VOICE_NAH); return 0;
 }
@@ -3633,6 +3634,18 @@ void gotchi_pause_open(void) {
     if (!gotchi_any()) { sim_note("NO BOREAGOTCHI YET: $5000 AT ELECTRONICS SHOPS. HERE IS THE GUIDE"); sim_want_gotchi = 4; state = ST_LIFE; return; }
     sim_want_gotchi = 1; state = ST_LIFE;
 }
+static void add_bore_pick(int which){
+    if(which==1){li_open_household();return;}
+    /* The original random resident option still uses its old model dice;
+       admission is now checked before consuming the household's space. */
+    const char*why=sim_legacy_admission();
+    if(why){sim_note(why);audio_voice(VOICE_NAH);state=ST_LIFE;return;}
+    Bore b;look_default(&b);b.stage=(u8)(AG_CHILD+look_rand()%3);look_random(&b);
+    int i=sim_legacy_add(&b);
+    if(i<0){look_release(&b);sim_note("NO SAFE HOUSEHOLD ARRIVAL");audio_voice(VOICE_NAH);}
+    else{sim_note("A NEW BORE MOVED IN");audio_voice(VOICE_MOVE_YES);}
+    state=ST_LIFE;
+}
 static void pause_update(void) {
     if (NAVP(PAD_UP)) menu_sel = (menu_sel + NPAUSE - 1) % NPAUSE;
     if (NAVP(PAD_DOWN)) menu_sel = (menu_sel + 1) % NPAUSE;
@@ -3649,8 +3662,11 @@ static void pause_update(void) {
             case 7: { TexRef te = edit.tex_eye, tm = edit.tex_mouth; edit = sims[player].bore; edit.tex_eye = te; edit.tex_mouth = tm; look_build(&edit); }   // (the creator draws on its own faces)
                     if (!world_backup()) { sim_note("NO ROOM FOR THE STUDIO JUST NOW. TRY AT HOME"); state = ST_LIFE; break; }
                     world_gen_studio(); create_open(ST_LIFE); break;
-            case 8: { Bore b; look_default(&b); b.stage = (u8)(AG_CHILD + look_rand() % 3); look_random(&b);
-                      sim_add(&b, sim_tile_x(&sims[player]), sim_tile_y(&sims[player]) + 1, 1); sim_note("A NEW BORE MOVED IN"); audio_voice(VOICE_MOVE_YES); state = ST_LIFE; } break;
+            case 8: {
+                static const char*const choices[]={"ADD A RANDOM BORE","IMPORT FROM BORE","BACK"};
+                confirm_open("ADD A BORE","CHOOSE HOW A NEW RESIDENT JOINS YOUR HOUSEHOLD.",0);
+                cf_n=3;cf_lab=choices;cf_pick=add_bore_pick;cf_sel=2;
+            } break;
             case 3: if ((ovl = ovl_load("KINGDOM.OVL"))) { ovl->open(0); state = ST_REALM; } else state = ST_LIFE; break;
             case 2: build_x = sim_tile_x(&sims[player]); build_y = sim_tile_y(&sims[player]); room_on = 0; build_msg_t = 0; state = ST_BUILD;
                      if (world_zone == ZONE_CITY && !world_own_lot(build_x, build_y) && !world_prop_lot(build_x, build_y)) { int tx, ty; if (world_own_door(&tx, &ty)) { build_x = tx; build_y = ty - 1; } }   // (in SAN BOREAS: on your own lot)
@@ -4017,6 +4033,9 @@ static void panel_update(void) {
     if (PRESSED(PAD_R1) || NAVP(PAD_RIGHT)) panel_tab = (panel_tab + 1) % tabs;
     if (PRESSED(PAD_L1) || NAVP(PAD_LEFT)) panel_tab = (panel_tab + tabs-1) % tabs;
     if(panel_tab==6){
+        int count=legacy_archive_count(&legacy_origin);
+        if(legacy_history_index>=count)legacy_history_index=0;
+        if(PRESSED(PAD_TRIANGLE)){legacy_history_index=(legacy_history_index+1)%count;legacy_history_page=0;}
         if(PRESSED(PAD_UP))legacy_history_page=(legacy_history_page+2)%3;
         if(PRESSED(PAD_DOWN)||PRESSED(PAD_CROSS))legacy_history_page=(legacy_history_page+1)%3;
     }
@@ -4147,7 +4166,9 @@ static void panel_draw(void) {   // the Bore panel: who they are and how they fe
           else ui_text(12, y0 + 98, 1, au ? (st < AG_CHILD ? "NO WISH UNTIL THEY ARE A CHILD" : "NO WISH RIGHT NOW") : "NO WISH CHOSEN YET", UI_SOFT);
           ui_hints(160, y0 + 118, au ? "X ALL TRAITS|L1 R1 TAB" : "X ALL TRAITS AND WISHES|L1 R1 TAB", 1); }
     } else if (panel_tab == 6) {
-        legacy_history_draw(&legacy_origin.record,y0);
+        int count=legacy_archive_count(&legacy_origin);
+        if(legacy_history_index>=count)legacy_history_index=0;
+        legacy_history_draw(legacy_archive_at(&legacy_origin,legacy_history_index),y0);
     } else if (kid) {   // SCHOOL: the grade, today at school, the homework, the report card
         int g = s->grade, sd = clock_day < 5 && day_count > 0;   // (no school on the day you move in)
         u32 gc = g >= 85 ? UI_GREEN : g >= 70 ? UI_RGB(70, 176, 238) : g >= 55 ? UI_AMBER : UI_RED;
@@ -6427,7 +6448,8 @@ int main(void) {
                     life_draw(); break; } }   // (test builds: the city stands still after AB_FREEZE frames, still drawn: two builds' pictures can be laid over each other)
 #endif
                 { int t0 = hb_now(); life_update(steps_raw); t_upd = hb_now() - t0; } life_draw(); if (state == ST_LIFE) big_flash(); break;
-            case ST_PAUSE: pause_update(); pause_draw(); break;
+            case ST_PAUSE: pause_update(); if(state==ST_CONFIRM)confirm_draw(); else pause_draw(); break;
+            case ST_LEGACY_ADD: li_update(~btn & btn_prev & 0xffff); if(state==ST_LEGACY_ADD)li_draw(); else if(state==ST_PAUSE)pause_draw(); else life_draw(); break;
             case ST_BUILD: build_update(); build_draw(); break;
             case ST_JUKEBOX: juke_update(); juke_draw(); break;
             case ST_HELP: help_update(); help_draw(); break;
@@ -6451,7 +6473,7 @@ int main(void) {
             case ST_OVER: over_update(); over_draw(); break;
             case ST_HOMES: homes_update(); if (state == ST_HOMES) homes_draw(); else if (state == ST_CONFIRM) confirm_draw(); else life_draw(); break;
             case ST_CRAFT: craft_update(); craft_draw(); break;
-            case ST_CONFIRM: confirm_update(); if (state == ST_CONFIRM) confirm_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else life_draw(); break;
+            case ST_CONFIRM: confirm_update(); if (state == ST_CONFIRM) confirm_draw(); else if (state == ST_LEGACY_ADD) li_draw(); else if (state == ST_PAUSE) pause_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else life_draw(); break;
             case ST_NAME: name_update(); if (state == ST_NAME) name_draw(); else if (state == ST_CREATE) create_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_MAP) map_draw(); else life_draw(); break;
             case ST_WORLDS: worlds_update(); if (state == ST_WORLDS) worlds_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else if (state != ST_CREATE) life_draw(); break;
             case ST_MODE: mode_update(); if (state == ST_MODE) mode_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else life_draw(); break;
