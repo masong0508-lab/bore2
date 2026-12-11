@@ -125,11 +125,11 @@ static void clock_boundaries(void){
     reset();CHECK(o_day==4,"new default is 96-minute day");
     run(239,1);CHECK(minutes==700,"default clock waits 239 active ticks");
     run(1,1);CHECK(minutes==701&&minute_calls==1,"tick240 advances exactly one minute");
-    static const int per[6]={15,30,60,120,240,480};
-    for(int day=0;day<6;day++)for(int fast=1;fast<=3;fast++){
+    static const int per[8]={15,30,60,120,240,480,960,1920};
+    for(int day=0;day<8;day++)for(int fast=1;fast<=3;fast++){
         reset();o_day=day;speed=fast;o_need=0;
-        run(480,4);CHECK(minutes==700+480*fast/per[day],"all day lengths and fast-forward speeds");
-        CHECK(city_calls==480*fast,"day length does not change movement logic ticks");
+        run(1920,4);CHECK(minutes==700+1920*fast/per[day],"all day lengths and fast-forward speeds");
+        CHECK(city_calls==1920*fast,"day length does not change movement logic ticks");
     }
     reset();minutes=1439;run(240,4);CHECK(minutes==1440&&day_calls==1,"midnight fires once");
 }
@@ -145,7 +145,7 @@ static void decay_and_actions(void){
     reset();dtr[0].fx[E_DEC_FOOD]=2;TrState expected=dtr[0];int loss=0;
     for(int k=0;k<10;k++)loss+=trf_fall(&expected,0,0);
     run(12000,4);CHECK(sims[0].need[0]==100-loss,"production trait decay survives pacing");
-    for(int day=0;day<6;day++){
+    for(int day=0;day<8;day++){
         reset();o_day=day;o_need=0;sims[0].x=sims[0].wx=0;sims[0].tx=160;sims[0].ty=0;
         run(32,4);CHECK(sims[0].x==32,"day choices preserve walking pace");
         sims[0].x=sims[0].tx=sims[0].wx=0;sims[0].act=0;sims[0].act_left=sims[0].face=60;
@@ -179,6 +179,9 @@ static void option_checks(void){
 #if MODERN
     reset();ox[1]=1;ox[OPT_PACING_VERSION-OPT_OLD]=1;ox[OPT_PAUSE_MENUS-OPT_OLD]=0;
     pacing_load_options(old,ox,NOPT-OPT_OLD);CHECK(o_day==1&&o_pause==0,"current save does not remigrate custom 12-minute day");
+    for(int slow=6;slow<=7;slow++){
+        ox[1]=slow;pacing_load_options(old,ox,NOPT-OPT_OLD);CHECK(o_day==slow,"extended day lengths persist in the original option slot");
+    }
     memset(ox,255,sizeof ox);memset(old,255,sizeof old);pacing_load_options(old,ox,NOPT-OPT_OLD);
     CHECK(o_day==4&&o_need==2&&o_pause==1&&o_spd==0,"invalid options use safe defaults");
     CHECK(OPT[36].v==&o_need&&OPT[37].v==&o_day,"existing save option indices unchanged");

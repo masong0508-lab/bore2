@@ -8,7 +8,7 @@
  * 70 and 240, so wrapping cannot create or skip a scheduled decay. */
 #define DS_PACING_TICK_MAX 47376000u
 #define DS_DAY_DEFAULT 4
-#define DS_DAY_CHOICES 6
+#define DS_DAY_CHOICES 8
 #define DS_PACING_SAVE_SIZE 12
 #define DS_PACING_VERSION 1
 typedef struct { unsigned int ticks, minute_ticks; } DsPacing;
@@ -27,6 +27,15 @@ static int ds_need_interval(int value, int realtime) {
 static void ds_pacing_normalize(DsPacing *p, int day) {
     if (p->ticks > DS_PACING_TICK_MAX) p->ticks = 0;
     if (p->minute_ticks >= (unsigned)ds_day_ticks(day)) p->minute_ticks = 0;
+}
+/* Rescale elapsed fraction, not simulation ticks. Floor to the nearest
+ * representable tick so changing a setting never grants a game minute.
+ * Max product is 1919*1920, well within a 32-bit unsigned int. */
+static void ds_pacing_retime(DsPacing *p, int old_day, int new_day) {
+    unsigned old_per = (unsigned)ds_day_ticks(old_day);
+    unsigned new_per = (unsigned)ds_day_ticks(new_day);
+    ds_pacing_normalize(p, old_day);
+    if (old_per != new_per) p->minute_ticks = p->minute_ticks * new_per / old_per;
 }
 static int ds_pacing_next(DsPacing *p) {
     p->ticks = p->ticks >= DS_PACING_TICK_MAX ? 1u : p->ticks + 1u;

@@ -14,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify DS clock pace, need decay, menu pause and save migration
-        run: python3 ports/dsi/test/ds_pacing_test.py
+        run: |
+          python3 ports/dsi/test/ds_pacing_test.py
+          cc -std=c99 -O2 -Wall -Wextra -Werror -Iports/dsi/source ports/dsi/test/ds_day_retime_test.c -o /tmp/ds_day_retime && /tmp/ds_day_retime
       - name: Verify DS navigation, household preservation and safe return paths
         run: python3 ports/dsi/test/ds_play_flow_test.py
       - name: Verify DS furniture browsing, prices and placement input ownership

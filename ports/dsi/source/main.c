@@ -27,7 +27,7 @@ static const Opt OPT[] = {
     { "Music source", "Songs|Synth", &o_msrc, 1, 0 }, { "Song", "Auto|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101|102|103|104|105|106|107|108|109|110|111|112|113|114|115|116|117|118|119|120|121|122|123|124|125|126|127|128", &o_song, 1, 0 },
     { "Roofs", "Cutaway|Always|Hide", &o_roof, 0, 0 },
     // (D33, from the PS1 OPTIONS: these are saved in their own block after the others, so old saves load with the defaults)
-    { "Needs speed", "Off|Slow|Normal|Fast", &o_need, 2, 2 }, { "Day length", "6 min|12 min|24 min|48 min|96 min|192 min", &o_day, 2, 4 }, { "Message time", "Short|Normal|Long", &o_msgt, 2, 1 },
+    { "Needs speed", "Off|Slow|Normal|Fast", &o_need, 2, 2 }, { "Day length", "6 min|12 min|24 min|48 min|96 min|192 min|384 min|768 min", &o_day, 2, 4 }, { "Message time", "Short|Normal|Long", &o_msgt, 2, 1 },
     { "Title music", "Off|On", &o_tmus, 1, 1 }, { "Game music", "Off|On", &o_gmus, 1, 1 }, { "Shuffle songs", "In order|At random", &o_shuf, 1, 1 },
     { "Reset game", "tap", 0, 3, 2 },
     // (D40) the 3D look (Classic: as before D40; Rich: a sky, haze in the distance, highlights; Toon: Rich with outlines round every thing) and the detail (Auto: DSi when the CPU is the DSi's fast one)
@@ -6281,7 +6281,7 @@ static const OpD OPD[] = {
     { "Tap clicks", "A click when you touch the screen." }, { "Chimes", "Little tunes for good and bad news." }, { "Stereo", "Spread puts sounds to the left and right." },
     { "Hold repeat", "How fast a held button repeats. Hold LEFT or RIGHT to change fast." }, { "Hints bar", "Shows which buttons do what." },
     { "Camera", "How close the camera sits." }, { "Map spin", "How fast the map turns." },
-    { "Clock", "Show the time with 12 or 24 hours." }, { "Game speed", "Fast-forward: speeds up walking, actions, the game clock and need decay together." }, { "Day length", "Real minutes per game day at 1x. Default 96 min: one game minute takes 4 real seconds. DS clock overrides this." },
+    { "Clock", "Show the time with 12 or 24 hours." }, { "Game speed", "Fast-forward: speeds up walking, actions, the game clock and need decay together." }, { "Day length", "Real minutes per game day at 1x. Default 96; 384 and 768 are slower. DS clock overrides this. Needs speed is separate." },
     { "Real time", "Follows the DS date and clock. Resumes at the real time after menus; need loss is much slower." },
     { "Pause in menus", "On pauses Live panels and building. Off lets them run. Settings always pauses. DS clock catches up on resume." }, { "Boreagotchi time", "Game clock. LIVE keeps real time. Off pauses the pets." },
     { "Autosave", "Saves the world when a day ends." }, { "Save space", "Max uses more room on single-world chips only." },
@@ -6329,13 +6329,17 @@ static int op_change(int i, int dir) {   // dir -1 / +1 (d-pad, arrows), 2 a tap
     if (nv == v) return 0;
     if (OPT[i].v == &o_cheat && nv == 1 && !tr_cheat_ok) { if (op_cc > 0) { tr_cheat_ok = 1; op_cc = 0; } else { op_cc = 150; say("No medals or high scores. Tap again to turn on"); return 0; } }   // (D73: asked once)
     *OPT[i].v = nv;
-    if (OPT[i].v == &o_day || OPT[i].v == &o_rt) live_pacing.minute_ticks = 0;
+    if (OPT[i].v == &o_day) ds_pacing_retime(&live_pacing, v, nv);
+    if (OPT[i].v == &o_rt) live_pacing.minute_ticks = 0;
     o_dirty = 1; return 1;
 }
 static void op_reset(int all) {
+    int prior_day = o_day, prior_rt = o_rt;
     if (!all) { for (int q = 0; q < op_n; q++) if (op_ix[q] >= 0 && OPT[op_ix[q]].v) *OPT[op_ix[q]].v = OPT[op_ix[q]].def; }
     else for (int i = 0; i < NOPT; i++) if (OPT[i].v && OPT[i].v != &o_smax && OPT[i].v != &o_tab) *OPT[i].v = OPT[i].def;
-    o_pacing = DS_PACING_VERSION; ds_pacing_normalize(&live_pacing, o_day);
+    o_pacing = DS_PACING_VERSION;
+    if (prior_rt != o_rt) live_pacing.minute_ticks = 0;
+    ds_pacing_retime(&live_pacing, prior_day, o_day);
     o_dirty = 1; snd_apply();
 }
 static int op_changed(int *tot) { int n = 0, t = 0; for (int q = 0; q < op_n; q++) if (op_ix[q] >= 0 && OPT[op_ix[q]].v) { t++; if (*OPT[op_ix[q]].v != OPT[op_ix[q]].def) n++; } *tot = t; return n; }
