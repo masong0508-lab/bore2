@@ -1,12 +1,12 @@
 /* World-level original-founder history. The currently selected Sim
  * above may be someone else; label the source name on every page. */
-static int legacy_history_page;
+static int legacy_history_page,legacy_history_index;
 static void legacy_history_draw(const LtRecord*r,int y){
     char b[64];
     static const char*const tabs[]={"ORIGINAL BORE / IDENTITY","ORIGINAL BORE / SKILL POINTS","ORIGINAL BORE / LIFETIME STATS"};
     int page=legacy_history_page%3;
     ui_section(12,y,294,tabs[page]);
-    snprintf(b,sizeof b,"%s %s   %d/3",r->first,r->last,page+1);
+    snprintf(b,sizeof b,"%d/%d  %s %s  P%d",legacy_history_index+1,legacy_archive_count(&legacy_origin),r->first,r->last,page+1);
     ui_textfit(12,y+12,294,b,UI_BLUE2);
     if(page==0){
         snprintf(b,sizeof b,"%s / DAY %u",look_stage_name(r->stage),(unsigned)r->age+1);
@@ -54,5 +54,5 @@ static void legacy_history_draw(const LtRecord*r,int y){
         }
     }
     ui_textfit(12,y+119,294,"SOURCE HISTORY ONLY  /  NO EXTRA REWARDS",UI_SOFT);
-    ui_textfit(12,y+129,294,"UP / DOWN OR X: NEXT HISTORY PAGE",UI_BLUE2);
+    ui_textfit(12,y+129,294,"X PAGE  /  TRIANGLE NEXT ORIGINAL BORE",UI_BLUE2);
 }
