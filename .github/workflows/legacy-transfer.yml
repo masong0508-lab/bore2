@@ -1,10 +1,14 @@
 name: Legacy Transfer wire compatibility
 on:
   push:
-    branches: [main, legacy-transfer-v1]
+    branches: [main, legacy-transfer-v1, legacy-transfer-integration]
     paths:
       - 'src/legacy*'
       - 'test/test_legacy_transfer.c'
+      - 'test/legacy_native_test.c'
+      - 'src/look.c'
+      - 'src/save.c'
+      - 'src/save.h'
       - '.github/workflows/legacy-transfer.yml'
   workflow_dispatch:
 permissions:
@@ -21,3 +25,7 @@ jobs:
         run: |
           cc -std=c11 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc test/test_legacy_transfer.c -o /tmp/bore-legacy-transfer
           ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-transfer
+      - name: Verify real look mapping and versioned archive card I/O
+        run: |
+          cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_native_test.c src/look.c src/persona.c src/save.c src/fmt.c -o /tmp/bore-legacy-native
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-native
