@@ -12,9 +12,27 @@ final class Household {
     static boolean local(int member,int home){
         return validKey(member)&&validKey(home)&&member!=home&&Math.abs((member&65535)-(home&65535))+Math.abs((member>>>16)-(home>>>16))<=3;
     }
+    boolean canInvite(int key,int home,int affinity,int debt,boolean residential){
+        return member<0&&local(key,home)&&affinity>=REQUIRED_AFFINITY&&debt==0&&residential;
+    }
     boolean invite(int key,int home,int affinity,int debt,boolean residential,boolean available){
-        if(member>=0||!local(key,home)||affinity<REQUIRED_AFFINITY||debt!=0||!residential||!available)return false;
+        if(!canInvite(key,home,affinity,debt,residential)||!available)return false;
         member=key;residence=home;return true;
+    }
+    static boolean invitationAvailable(int phase){return phase==HomeCare.HOME||phase==HomeCare.LEISURE;}
+    /** Earliest available minute today. Never infer availability from a commute. */
+    static int nextInvitationMinute(int weekday,int minute,HomeCare.Schedule schedule){
+        if(weekday<0||weekday>=7||minute<0||minute>=1440||schedule==null)return -1;
+        for(int t=minute;t<1440;){
+            int phase=schedule.phase(weekday,t);
+            if(invitationAvailable(phase))return t;
+            int until=schedule.stableUntil(weekday,t,phase);
+            t=until>t&&until<=1440?until:t+1;
+        }
+        return -1;
+    }
+    static int invitationWait(int minute,int ready){
+        return minute>=0&&minute<1440&&ready>minute&&ready<1440&&ready-minute<=60?ready-minute:0;
     }
     int dailyRent(int home){return member>=0&&residence==home?FULL_RENT-CONTRIBUTION:FULL_RENT;}
     int[] rent(int funds,int debt,int days,int home){

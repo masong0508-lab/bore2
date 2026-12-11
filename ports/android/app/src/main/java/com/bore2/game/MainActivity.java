@@ -1220,25 +1220,66 @@ public final class MainActivity extends Activity {
             .setPositiveButton(together?"Chat together":"Close",(d,i)->{if(together&&household.member()==key)showConversation(r);})
             .setNeutralButton("Move out",(d,i)->confirmRoommateDeparture(key)).setNegativeButton("Cancel",null).show();
     }
+    private ActivityOpening.At roommateInvitationAt(){
+        if(!resumed||replacingLife||travelRoute!=null||outdoorRoute!=null||!interiorCurrent()||!atHome()||
+                decorating||interiorView.busy()||buildingPlan.count()<2||rentDebt!=0||household.member()>=0)return null;
+        return new ActivityOpening.At(seed,generation,lifeDay,weekday,minute,rentedKey(),roomFloor,interiorView.cell());
+    }
+    private boolean invitationCurrent(ActivityOpening.At offered,int key){
+        return offered!=null&&offered.equals(roommateInvitationAt())&&
+            household.canInvite(key,rentedKey(),contacts.affinity(key),rentDebt,true)&&validRoommateResidence(key);
+    }
+    private int roommateInvitationMinute(int key,ResidentSchedule.Grid grid){
+        return grid==null?-1:Household.nextInvitationMinute(weekday,minute,new HomeCareSchedule(grid,seed,key,key));
+    }
     private void chooseRoommate(){
-        if(!interiorCurrent()||!atHome()||household.member()>=0||buildingPlan.count()<2||rentDebt!=0)return;
+        ActivityOpening.At offered=roommateInvitationAt();if(offered==null)return;
+        ResidentSchedule.Grid grid=residentGridAt(homeX,homeY,6);
+        if(grid==null){notice("Resident schedules are unavailable");return;}
         java.util.ArrayList<Integer> candidates=new java.util.ArrayList<>();
         java.util.ArrayList<String> labels=new java.util.ArrayList<>();
-        for(int key:contacts.keys())if(Household.local(key,rentedKey())&&contacts.affinity(key)>=Household.REQUIRED_AFFINITY&&validRoommateResidence(key)){
-            candidates.add(key);labels.add(resident(key).name+" · "+contacts.affinity(key)+"/100");
+        for(int key:contacts.keys())if(household.canInvite(key,rentedKey(),contacts.affinity(key),rentDebt,true)&&validRoommateResidence(key)){
+            int ready=roommateInvitationMinute(key,grid);
+            candidates.add(key);labels.add(resident(key).name+" · "+contacts.affinity(key)+"/100\n"+
+                (ready==minute?"Available now":ready<0?"Unavailable today":"Available at "+clock(ready)));
         }
         if(candidates.isEmpty()){notice("Build a relationship of 30 with a nearby resident first");return;}
-        new AlertDialog.Builder(this).setTitle("Invite roommate").setItems(labels.toArray(new String[0]),(d,i)->{
-            int key=candidates.get(i);if(!interiorCurrent()||!atHome()||!validRoommateResidence(key))return;
-            ResidentSchedule.Grid grid=residentGridAt(homeX,homeY,6);
-            ResidentSchedule.Entry e=grid==null?null:grid.located(seed,key,weekday,minute);
-            boolean free=e!=null&&(e.phase==ResidentSchedule.HOME||e.phase==ResidentSchedule.LEISURE);
-            if(household.invite(key,rentedKey(),contacts.affinity(key),rentDebt,true,free)){
-                care.resetMember();
-                if(meetup!=null&&meetup.contact==key)meetup=null;
-                residentRevision=-1;updateDetails();saveLife();notice(resident(key).name+" accepted and moved in");
-            }else notice("They are unavailable now, or the household is full");
-        }).setNegativeButton("Cancel",null).show();
+        new AlertDialog.Builder(this).setTitle("Invite roommate").setItems(labels.toArray(new String[0]),(d,i)->
+            showRoommateInvitation(offered,candidates.get(i))).setNegativeButton("Cancel",null).show();
+    }
+    private void showRoommateInvitation(ActivityOpening.At offered,int key){
+        if(!invitationCurrent(offered,key)){notice("The invitation is no longer available");return;}
+        int ready=roommateInvitationMinute(key,residentGridAt(homeX,homeY,6));
+        String name=resident(key).name;
+        String rent=ownsHome?"You own the home; no daily rent will be added.":"Daily rent changes from $12 to $8.";
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Invite "+name+" to move in")
+            .setNegativeButton("Cancel",null);
+        if(ready==minute){
+            dialog.setMessage(name+" is available now. They will keep their identity and daily routines, but live at your address.\n\n"+rent)
+                .setPositiveButton("Confirm move in",(d,i)->{
+                    if(!invitationCurrent(offered,key)){notice("The invitation is no longer available");return;}
+                    boolean free=roommateInvitationMinute(key,residentGridAt(homeX,homeY,6))==minute;
+                    if(!household.invite(key,rentedKey(),contacts.affinity(key),rentDebt,true,free)){
+                        notice("They are unavailable now, or the household is full");return;
+                    }
+                    care.resetMember();
+                    if(meetup!=null&&meetup.contact==key)meetup=null;
+                    residentRevision=-1;updateDetails();saveLife();notice(name+" accepted and moved in");
+                });
+        }else{
+            int wait=Household.invitationWait(minute,ready);
+            String status=ready<0?"They are not available again today. Try another day.":"They should be available at "+clock(ready)+".";
+            dialog.setMessage(status+(wait>0?"\n\n"+waitPreview(wait)+"\n\nWaiting does not invite anyone. You can decide when they are free.":"\n\nCome back when they are free.")+"\n\n"+rent);
+            if(wait>0)dialog.setPositiveButton("Wait",(d,i)->{
+                if(!invitationCurrent(offered,key)||roommateInvitationMinute(key,residentGridAt(homeX,homeY,6))!=ready){
+                    notice("The invitation window has changed");return;
+                }
+                commitWait(wait);
+                ActivityOpening.At current=roommateInvitationAt();
+                if(current!=null)showRoommateInvitation(current,key);
+            });
+        }
+        dialog.show();
     }
     private void confirmRoommateDeparture(int key){
         new AlertDialog.Builder(this).setTitle("End shared household?").setMessage(resident(key).name+" will return to their original home."+

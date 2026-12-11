@@ -24,6 +24,19 @@ public final class RoommateScheduleTest {
         check(g.locatedAt(1234,id,home,0,480).phase==ResidentSchedule.COMMUTE,"commute from shared home");
         check(g.locatedAt(1234,id,home,0,540).location==ResidentSchedule.pack(100,99),"work near new home not old neighborhood");
         check(g.snapshot(1234,103,100,0,0,450,-1).stream().anyMatch(e->e.home==id),"move-out restores original schedule");
+        // Production-grid adapter: compare all sampled invitation forecasts
+        // with the exact original point schedule, before moving the resident.
+        for(int day=0;day<7;day++){
+            int[] next=new int[1440];int free=-1;
+            for(int m=1439;m>=0;m--){
+                ResidentSchedule.Entry e=g.located(1234,id,day,m);
+                if(e!=null&&(e.phase==ResidentSchedule.HOME||e.phase==ResidentSchedule.LEISURE))free=m;
+                next[m]=free;
+            }
+            HomeCareSchedule schedule=new HomeCareSchedule(g,1234,id,id);
+            for(int m=0;m<1440;m+=17)
+                check(Household.nextInvitationMinute(day,m,schedule)==next[m],"real-grid invitation forecast "+day+":"+m);
+        }
         System.out.println("Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS");
     }
 }
