@@ -41,6 +41,20 @@ void ld_rle(void *p, int n) {
     }
 }
 
+/* Consume obsolete fields without reserving their decoded arrays in RAM.
+ * Keep the exact read position and damaged-run behavior of ld_rle. */
+void ld_rle_skip(int n) {
+    u8 discarded[128];
+    int i = 0;
+    while (i < n) {
+        int c = ld_u8(), r = c >= 128 ? c - 128 + 3 : c + 1;
+        if (r > n - i) { ld_bad = 1; r = n - i; }
+        if (c >= 128) (void)ld_u8();
+        else ld_n(discarded, r);
+        i += r;
+    }
+}
+
 // the same PackBits, into memory (a place kept aside while you are away: its bytes are what the save writes for it, as they are)
 int rle_pack(const void *p, int n, u8 *out, int cap) {   // the packed length, -1 if it does not fit in cap
     const u8 *s = (const u8 *)p; int i = 0, o = 0;

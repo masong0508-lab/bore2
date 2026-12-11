@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "src/save.*"
+      - "test/save_discard_test.py"
       - "src/sim.*"
       - "src/world.*"
       - "src/bigmap.*"

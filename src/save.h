@@ -8,6 +8,7 @@ void sv_u8(int v);  void sv_u16(int v);  void sv_u32(u32 v);  void sv_n(const vo
 void sv_rle(const void *p, int n);                // n bytes, packed (runs of the same byte cost two)
 int  ld_u8(void);   int  ld_u16(void);   u32 ld_u32(void);    void ld_n(void *p, int n);
 void ld_rle(void *p, int n);
+void ld_rle_skip(int n);                         // validate and consume obsolete packed fields
 void sv_str(const char *s, int cap);              // a text of at most cap bytes
 void ld_str(char *s, int cap);
 void ld_fail(void);

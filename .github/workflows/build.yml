@@ -18,6 +18,8 @@ jobs:
         run: bash test/console_cancel_test.sh
       - name: Verify console action completion, interruptions, desk access and outings
         run: bash test/console_action_test.sh
+      - name: Verify old save fields are consumed without a resident decode buffer
+        run: python3 test/save_discard_test.py
       - name: Exercise native music levels, pans, loops and DJ fades on both console paths
         run: |
           for port in ps1 dreamcast; do
@@ -69,6 +71,8 @@ jobs:
         run: cc -O2 -std=gnu11 -Iports/host/shim -Isrc test/terrain_editor_test.c src/bigmap.c -o /tmp/terrain_editor_test && /tmp/terrain_editor_test
       - name: Verify contextual resident dialogue and bounded activity poses
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life
+      - name: Verify compact arm table against original pose arithmetic
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror -Isrc test/native_pose_parity_test.c -o /tmp/native_pose_parity && /tmp/native_pose_parity
       - name: Verify classic music rotation and hidden archive indexing
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/music_library_test.c -o /tmp/music_library && /tmp/music_library
       - name: Verify restored dog goals, mastery rewards and pack-card bounds
