@@ -17,7 +17,9 @@ common = """
 typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int16_t s16;
 """
 ps_header = re.sub(r'^\s*#(?:include|pragma)[^\n]*\n', '', ph, flags=re.M)
-ps_stubs = """
+ps_enums = "\n".join(re.search(pattern, (ROOT / path).read_text()).group() for path, pattern in (
+    ("src/sim.h",r"enum \{ LIFE_HOME_SLEEP[^\n]+"), ("src/world.h",r"enum \{ ZONE_HOME[^\n]+")))
+ps_stubs = ps_enums + "\n" + """
 enum { AG_BABY, AG_CHILD, AG_TEEN, AG_ADULT, AG_ELDER };
 enum { AS_FORTUNE, AS_KNOW, AS_POP, AS_PLEAS, AS_HOME, AS_GROW, AS_N };
 enum { TR_NEAT, TR_OUT, TR_ACT, TR_PLAY, TR_NICE };
@@ -27,7 +29,8 @@ typedef struct { struct { u8 asp, stage, tr[5]; char first[12]; } bore;
     struct { u8 kind,arg; u16 pts,age; } want[4],fear[2];
     int asp_pts,skill_cook,skill_body,skill_fun,rel[MAX_SIMS]; void *tr;
 } Sim;
-static Sim sims[MAX_SIMS]; static int nsims=3, player=0, job_none=1, job_level, story_visit[3],
+static u8 story_visit[4];
+static Sim sims[MAX_SIMS]; static int nsims=3, player=0, job_none=1, job_level,
     world_zone, baby_due=-1, pet_kind, fm_hens,fm_cows,fm_n[4],clock_min=1, proud, rewards;
 static long cash;
 static unsigned look_rand(void) { return 0; } /* deliberately adversarial RNG */
@@ -47,6 +50,9 @@ int main(void) {
     assert(s->fear[0].kind && s->fear[1].kind && s->fear[0].kind!=s->fear[1].kind);
     memset(s->want,0,sizeof s->want); s->want[0].kind=s->want[1].kind=W_EAT; s->want[0].pts=s->want[1].pts=500;
     s->asp_pts=9200; wants_event(s,W_EAT,0); assert(s->asp_pts==10200 && proud==1 && rewards==1);
+    story_visit[ZONE_CITY]=1;
+    wants_event(&sims[1],W_TOWNFRIEND,0); assert(story_visit[ZONE_CITY]==1);
+    wants_event(s,W_TOWNFRIEND,0); assert(story_visit[ZONE_CITY]==(1|LIFE_TOWN_FRIEND));
     s->fear[0].kind=s->fear[1].kind=F_PEE; s->fear[0].pts=s->fear[1].pts=1000;
     wants_fear(s,F_PEE); assert(s->asp_pts==9200);
     memset(s->want,0,sizeof s->want); s->want[0].kind=W_SK_COOK; s->want[0].arg=1; s->want[0].pts=100;

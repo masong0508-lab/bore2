@@ -24,6 +24,7 @@ int wants_skill_level(int raw) { return SKL(raw); }
 void citizens_outing_contact(int x, int y, int bonus) { }
 int pop_call_friend(int text) { calls++; return 1; }
 int job_on_shift(void) { return on_shift; }
+int home_is_here(void) { return world_zone == ZONE_HOME; }
 int job_here(int x, int y, char c) { return 0; }
 int place_at(int x, int y, PlaceInfo *pi) { return 0; }
 u32 look_rand(void) { return 50; }
@@ -66,6 +67,7 @@ static Sim *reset(void) {
         for (int k = 0; k < NEED_N; k++) s->need[k] = 40 << 10;
     }
     memset(wants, 0, sizeof wants);
+    memset(story_visit, 0, sizeof story_visit);
     story_count = last_event = calls = rerolls = on_shift = cake_slices = 0;
     isl_secrets = isl_food = isl_wood = 0;
     return &sims[0];
@@ -205,10 +207,10 @@ static void venue(void) {
     bm_ovr_clear(); bm_new(1234);
     CHECK(bm_ovr_set(500,500,BO_GROUND,BT_GRASS) && bm_ovr_set(500,500,BO_LOT,LOT_CAFE) && sim_outing_group() == 0, "real cafe venue");
     CHECK(sim_outing_start(0), "start coffee tasting"); run_action(s); sim_player_cancel();
-    CHECK(cash == 14992 && s->need[N_REST] == (32<<10) && !wants[W_OUTING] && !s->skill_cook,
+    CHECK(cash == 14992 && s->need[N_REST] == (32<<10) && !wants[W_OUTING] && !s->skill_cook && !(story_visit[ZONE_CITY]&LIFE_LOCAL_OUTING),
           "interrupted outing keeps the entry cost without the reward");
     CHECK(sim_outing_start(0), "return for a full tasting"); complete(s);
-    CHECK(cash == 14984 && s->need[N_REST] == (34<<10) && wants[W_OUTING] == 1 && s->skill_cook == 24,
+    CHECK(cash == 14984 && s->need[N_REST] == (34<<10) && wants[W_OUTING] == 1 && s->skill_cook == 24 && (story_visit[ZONE_CITY]&LIFE_LOCAL_OUTING),
           "completed cafe visit receives its full bonus once");
 }
 static void exits(void) {
@@ -228,6 +230,10 @@ static void exits(void) {
     begin_action(s, ACT_SLEEP, 10, 10); run_action(s);
     CHECK(s->action == ACT_NONE && wants[W_SLEEP] == 1 && rerolls == 1 && s->tr->ev[EV_SLEPT] == 1,
           "a fully rested sleeper still wakes and earns a full sleep");
+    CHECK(story_visit[ZONE_CITY]&LIFE_HOME_SLEEP, "a complete night at home counts toward the journal");
+    s = reset(); world_zone=ZONE_TOWN; s->need[N_REST]=100<<10;
+    begin_action(s,ACT_SLEEP,10,10);run_action(s);
+    CHECK(wants[W_SLEEP]==1 && !(story_visit[ZONE_CITY]&LIFE_HOME_SLEEP), "sleeping away earns rest while the home goal stays open");
     s = reset(); lifeMap[10][10]='h'; wallMap[10][10]=0x80; lifeMap[11][10]='W';
     begin_action(s, ACT_SIT, 10, 10); sim_player_cancel();
     CHECK(world_walkable(sim_tile_x(s), sim_tile_y(s)) && (sim_tile_x(s)!=10 || sim_tile_y(s)!=10),
