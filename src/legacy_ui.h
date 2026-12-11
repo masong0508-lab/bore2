@@ -18,7 +18,11 @@ static void li_check_draft(void){
 }
 static void li_finish_life(void){
     li_check_draft();
-    if(li_pending&&!life_story&&nsims>0)legacy_apply_life(&li_accepted,&sims[0],sim_stage_len(sims[0].bore.stage));
+    legacy_archive_clear(&legacy_origin);
+    if(li_pending&&!life_story&&nsims>0){
+        legacy_apply_life(&li_accepted,&sims[0],sim_stage_len(sims[0].bore.stage));
+        legacy_archive_keep(&legacy_origin,&li_accepted);
+    }
     li_reset();
 }
 static void li_open(void){
