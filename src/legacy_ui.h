@@ -3,6 +3,8 @@
  * sequel data. Complete and validate all pages before editing the draft. */
 static LtPages li_pages;
 static LtRecord li_record;
+/* A new preview may be cancelled without losing the earlier accepted card. */
+static LtRecord li_accepted;
 static char li_text[129];
 static int li_mode,li_old,li_n,li_row,li_col,li_bad,li_pending,li_changed;
 static uint32_t li_key;
@@ -10,6 +12,14 @@ static LegacyLookReport li_report;
 static void li_reset(void){
     li_mode=li_old=li_n=li_row=li_col=li_bad=li_pending=li_changed=0;
     li_text[0]=0;memset(&li_pages,0,sizeof li_pages);
+}
+static void li_check_draft(void){
+    if(li_pending&&li_key!=legacy_draft_key(&edit)){li_pending=0;li_changed=1;}
+}
+static void li_finish_life(void){
+    li_check_draft();
+    if(li_pending&&!life_story&&nsims>0)legacy_apply_life(&li_accepted,&sims[0],sim_stage_len(sims[0].bore.stage));
+    li_reset();
 }
 static void li_open(void){
     li_mode=1;li_old=li_n=li_row=li_col=li_bad=0;
@@ -37,7 +47,7 @@ static void li_update(int pr){
         if(pr&PAD_CIRCLE){li_mode=1;return;}
         if(pr&PAD_CROSS){
             li_report=legacy_apply_draft(&li_record,&edit,!li_old);
-            li_pending=!li_old;li_key=legacy_draft_key(&edit);li_changed=0;
+            li_pending=!li_old;li_accepted=li_record;li_key=legacy_draft_key(&edit);li_changed=0;
             li_mode=0;cas_go=0;
         }
         return;
