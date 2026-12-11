@@ -3,7 +3,7 @@ package com.bore2.game;
 /** A recommendation on the Live page. Visiting and leasing are always separate decisions. */
 final class LifePrompt {
     static final int TRAVEL=0,FIND_HOME=1,MOVE_IN=2,HOME=3,WORK=4,PET=5,FRIENDS=6,
-            PLAN=7,REST=8,MEAL=9,PLAY=10,CALENDAR=11;
+            PLAN=7,REST=8,MEAL=9,PLAY=10,CALENDAR=11,GOALS=12;
     static int pick(boolean here,boolean atHome,boolean hasHome,boolean residential,
                     boolean canRent,int energy,int food,int fun,int social,int petFood,
                     boolean employed,boolean meeting){
@@ -32,6 +32,7 @@ final class LifePrompt {
             case PLAY:return "Find something fun to do";
             case WORK:return "Find work nearby";
             case HOME:return "Step inside your home";
+            case GOALS:return "Choose what to do today";
             default:return "See today’s activities";
         }
     }

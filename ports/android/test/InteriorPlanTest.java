@@ -12,6 +12,12 @@ public final class InteriorPlanTest {
         InteriorPlan p=InteriorPlan.create(raw,seed);check(p!=null,"valid furnished plan");
         InteriorPlan other=InteriorPlan.create(raw,seed);check(Arrays.equals(p.objects,other.objects)&&Arrays.equals(p.walls,other.walls),"deterministic plan");
         check(p.entry==raw[2]*18+raw[1]&&p.walkable(p.entry),"real door entry");
+        check(p.entryEdge==1&&!p.floor(InteriorPlan.neighbor(p.entry,p.entryEdge)),"front frame follows the exterior entry edge");
+        if(p.roomDoor>=0){
+            int next=InteriorPlan.neighbor(p.roomDoor,0);
+            check(p.floor(p.roomDoor)&&p.floor(next)&&(p.walls[p.roomDoor]&1)==0&&(p.walls[next]&4)==0,
+                  "interior frame spans an existing open passage");
+        }
         for(int i=0;i<324;i++){
             check(p.floor(i)==(raw[i+3]==1),"exact generated footprint");
             if(p.walkable(i))check(p.route(p.entry,i)!=null,"no stranded floor cells");

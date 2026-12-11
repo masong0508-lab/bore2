@@ -451,9 +451,10 @@ public final class MainActivity extends Activity {
         }
     }
     private int prompt(){
-        return LifePrompt.pick(atSelected(),atHome(),hasHome(),LifeRules.isHome(selectedLot()),
+        int suggestion=LifePrompt.pick(atSelected(),atHome(),hasHome(),LifeRules.isHome(selectedLot()),
                 funds>=LifeRules.LEASE&&rentDebt==0,energy,food,fun,social,dog==null?100:dog.food,
                 career.employed(),meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED);
+        return suggestion==LifePrompt.HOME&&homeNights>0?LifePrompt.GOALS:suggestion;
     }
     private void guideAction(){
         switch(prompt()){
@@ -963,10 +964,13 @@ public final class MainActivity extends Activity {
                 }).setNegativeButton("Cancel",null).show();return;
         }
         if(!hasHome()){homeTour();return;}
+        locateHome();
+        notice("Home selected — tap Travel here");
+    }
+    private void locateHome(){
         selectedX=homeX;selectedY=homeY;
         if(Math.abs(selectedX-cx)>radius||Math.abs(selectedY-cy)>radius){cx=homeX;cy=homeY;refresh();}
         else updateDetails();
-        notice("Home selected — tap Travel here");
     }
     private boolean petReady(){
         if(!resumed||replacingLife||isFinishing()||isDestroyed())return false;
@@ -1677,13 +1681,39 @@ public final class MainActivity extends Activity {
                 commitWait(elapsed);
             }).setNegativeButton("Cancel",null).show();
     }
+    private void goalHome(){
+        if(!hasHome())homeTour();
+        else if(atHome())enterHome(-1);
+        else{locateHome();tripPreview();}
+    }
+    private int closestFriend(){
+        int best=-1;
+        for(int key:contacts.keys())if(best<0||contacts.affinity(key)>contacts.affinity(best))best=key;
+        return best;
+    }
+    private void goalPeople(int contact){
+        if(contact>=0)showContactActions(resident(contact));
+        else if(atHome()||!atSelected())findPlaces(LifeRules.VENUES);
+        else showLocals();
+    }
+    private void goalMeetup(){
+        if(meetup!=null&&meetup.state(lifeDay,minute)!=MeetupPlan.MISSED)showMeetup();
+        else goalPeople(closestFriend());
+    }
     private void showGoals(){
-        String[] goals={"Lease a home","Sleep at home","Explore three locations","Complete four shifts",
-            "Join three local activities","Complete a planned meetup"};
-        int[] targets={1,1,3,4,3,1};
-        int[] progress={hasHome()?1:0,homeNights,trips,careerShifts,sessions,meetupsDone};
-        int completed=0;
-        for(int i=0;i<goals.length;i++)if(progress[i]>=targets[i])completed++;
+        int contact=closestFriend(),affinity=contact>=0?contacts.affinity(contact):0;
+        String[] goals={"Move into a home","Sleep at home","Earn your first paycheck","Try a local activity","Make a friend",
+            "Take three trips","Complete four shifts","Join three local activities","Complete a planned meetup"};
+        String[] details={"Your household has a place in town.","Use the bed at your own home.","Find a workplace and finish a shift.",
+            "Pick a session from the activity calendar.",contact>=0?resident(contact).name+" · "+affinity+" / "+Household.REQUIRED_AFFINITY:
+            "Meet someone near a park, café or other venue.","Travel to places around town.","Build experience for better pay.",
+            "Visit venues on different days to see more sessions.","Pick a time when you and your contact can talk."};
+        int[] targets={1,1,1,1,Household.REQUIRED_AFFINITY,3,4,3,1};
+        int[] progress={hasHome()?1:0,homeNights,careerShifts,sessions,affinity,trips,careerShifts,sessions,meetupsDone};
+        Runnable calendar=()->showActivityCalendar(false);
+        Runnable[] actions={this::goalHome,this::goalHome,this::showCareer,calendar,()->goalPeople(contact),
+            this::showFinder,this::showCareer,calendar,this::goalMeetup};
+        int completed=0;for(int i=0;i<goals.length;i++)if(progress[i]>=targets[i])completed++;
 
         ScrollView scroll=new ScrollView(this);
         LinearLayout content=new LinearLayout(this);
@@ -1698,14 +1728,23 @@ public final class MainActivity extends Activity {
         completion.setProgressTintList(ColorStateList.valueOf(LifeDeck.MINT));
         completion.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         content.addView(completion,new LinearLayout.LayoutParams(-1,dp(16)));
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Your life goals").setView(scroll)
+            .setNegativeButton("Keep playing",null).create();
+        boolean canOpen=!inInterior&&travelRoute==null&&outdoorRoute==null;
         for(int i=0;i<goals.length;i++){
+            if(i==0||i==5){
+                TextView section=new TextView(this);section.setText(i==0?"Your first days":"Build a life");
+                section.setTextSize(15);section.setTextColor(LifeDeck.MUTED);section.setPadding(0,dp(9),0,dp(3));
+                content.addView(section);
+            }
             boolean done=progress[i]>=targets[i];
-            String status=done?"Complete":Math.min(progress[i],targets[i])+" / "+targets[i];
+            String status=done?"  ·  Complete":targets[i]>1&&i!=4?"  ·  "+progress[i]+" / "+targets[i]:"";
             TextView row=new TextView(this);
-            row.setText(goals[i]+"  ·  "+status);row.setTextSize(15);
+            row.setText(goals[i]+status+"\n"+details[i]);row.setTextSize(15);
             row.setTextColor(done?LifeDeck.MINT:INK);
             row.setBackground(LifeDeck.round(LifeDeck.CARD,dp(12)));
             row.setPadding(dp(10),dp(10),dp(10),dp(10));
+            if(canOpen){Runnable open=actions[i];row.setFocusable(true);row.setOnClickListener(v->{dialog.dismiss();open.run();});}
             LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);
             params.topMargin=dp(5);content.addView(row,params);
         }
@@ -1715,15 +1754,7 @@ public final class MainActivity extends Activity {
             "Rent overdue · $"+rentDebt+"\nContacts · "+contacts.keys().length);
         rewards.setTextColor(LifeDeck.MUTED);rewards.setPadding(0,dp(12),0,0);content.addView(rewards);
 
-        AlertDialog.Builder page=new AlertDialog.Builder(this).setTitle("Your life goals")
-            .setView(scroll).setNegativeButton("Keep playing",null);
-        if(!inInterior&&travelRoute==null&&outdoorRoute==null){
-            if(!hasHome())page.setPositiveButton("Find a home",(d,i)->homeTour());
-            else if(homeNights==0)page.setPositiveButton("Go home",(d,i)->homeAction());
-            else if(careerShifts<4)page.setPositiveButton("Find workplaces",(d,i)->findPlaces(LifeRules.WORK));
-            else if(sessions<3)page.setPositiveButton("Browse activities",(d,i)->showActivityCalendar(false));
-        }
-        page.show();
+        dialog.show();
     }
     private boolean actualJobSite(int key,int lot){
         if(!Career.validKey(key)||!Career.workLot(lot))return false;

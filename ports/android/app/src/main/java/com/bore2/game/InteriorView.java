@@ -3,6 +3,7 @@ package com.bore2.game;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
@@ -13,6 +14,7 @@ final class InteriorView extends View {
     interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);default void visitDog(){}}
     static final int WALK=-1,EXIT=-2,UP=-3,DOWN=-4,TALK=-5;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path surface=new Path();
     private final Listener listener;
     private InteriorPlan plan;
     private IndoorCrowd crowd;
@@ -411,16 +413,65 @@ final class InteriorView extends View {
     private void text(Canvas c,String label,float x,float y,float size,int color){
         paint.setColor(color);paint.setTextSize(size);paint.setTextAlign(Paint.Align.CENTER);c.drawText(label,x,y,paint);
     }
+    private static int shade(int color,float light){
+        return (color&0xff000000)|((int)(((color>>16)&255)*light)<<16)|((int)(((color>>8)&255)*light)<<8)|(int)((color&255)*light);
+    }
+    private void face(Canvas c,float ax,float ay,float bx,float by,float cx,float cy,float dx,float dy,int color){
+        surface.reset();surface.moveTo(X(ax),Y(ay));surface.lineTo(X(bx),Y(by));
+        surface.lineTo(X(cx),Y(cy));surface.lineTo(X(dx),Y(dy));surface.close();
+        paint.setStyle(Paint.Style.FILL);paint.setColor(color);c.drawPath(surface,paint);
+    }
+    // The floor remains the navigation plane. All room models use the same
+    // projection and share a ground-level footprint with their hit targets.
+    private void solid(Canvas c,float x,float y,float w,float d,float base,float top,int color){
+        float ax=x+.22f*base,ay=y-.54f*base,bx=x+.22f*top,by=y-.54f*top;
+        face(c,ax,ay,bx,by,bx,by+d,ax,ay+d,shade(color,.68f));
+        face(c,ax,ay+d,bx,by+d,bx+w,by+d,ax+w,ay+d,shade(color,.81f));
+        face(c,bx,by,bx+w,by,bx+w,by+d,bx,by+d,color);
+    }
+    private void bed(Canvas c,float x,float y){
+        int wood=0xff8e644a,linen=0xfff0e8d7,quilt=HomeDecor.color(theme,3);
+        for(int i=0;i<4;i++)solid(c,x+(i%2==0?.14f:.75f),y+(i<2?.14f:.80f),.08f,.08f,0,.15f,wood);
+        solid(c,x+.10f,y+.09f,.76f,.82f,.13f,.21f,wood);
+        solid(c,x+.11f,y+.08f,.74f,.09f,0,.51f,wood);
+        solid(c,x+.15f,y+.16f,.66f,.70f,.21f,.32f,linen);
+        solid(c,x+.14f,y+.42f,.68f,.44f,.29f,.36f,quilt);
+        solid(c,x+.14f,y+.40f,.68f,.065f,.32f,.38f,shade(quilt,.87f));
+        solid(c,x+.21f,y+.20f,.54f,.16f,.32f,.39f,0xfffff7e9);
+    }
+    private void sofa(Canvas c,float x,float y,int fabric){
+        solid(c,x+.10f,y+.16f,.80f,.62f,0,.15f,0xff745846);
+        solid(c,x+.12f,y+.12f,.76f,.18f,.12f,.47f,fabric);
+        solid(c,x+.20f,y+.27f,.27f,.42f,.15f,.27f,fabric);
+        solid(c,x+.49f,y+.27f,.27f,.42f,.15f,.27f,fabric);
+        solid(c,x+.09f,y+.22f,.11f,.51f,.12f,.34f,shade(fabric,.88f));
+        solid(c,x+.77f,y+.22f,.11f,.51f,.12f,.34f,shade(fabric,.88f));
+    }
+    private void counter(Canvas c,float x,float y){
+        solid(c,x+.08f,y+.19f,.83f,.57f,0,.33f,0xff657e7d);
+        solid(c,x+.06f,y+.17f,.87f,.62f,.33f,.40f,0xffd3c4ad);
+        solid(c,x+.15f,y+.29f,.29f,.29f,.40f,.423f,0xff6e8e94);
+        solid(c,x+.50f,y+.27f,.32f,.33f,.40f,.432f,0xff3b4146);
+        for(int i=0;i<4;i++)solid(c,x+.535f+(i%2)*.124f,y+.30f+(i/2)*.127f,.083f,.088f,.432f,.452f,0xff747e83);
+    }
+    private void doorway(Canvas c,float x,float y,boolean alongX){
+        float w=alongX?.12f:.105f,d=alongX?.105f:.12f;
+        float dx=alongX?.88f:0,dy=alongX?0:.88f;
+        solid(c,x,y,w,d,0,.40f,0xffb6946c);
+        solid(c,x+dx,y+dy,w,d,0,.40f,0xffb6946c);
+        solid(c,x,y,alongX?1f:w,alongX?d:1f,.36f,.43f,0xffcba87f);
+    }
     private void furniture(Canvas c,int kind,int cell){
         float x=cell%18,y=cell/18;
         rect(c,x+.08f,y+.10f,.85f,.85f,0x55312218);
         switch(plan.actionAt(kind)){
             case VenueRules.WORK:
-                rect(c,x+.08f,y+.12f,.84f,.66f,0xff9b724e);rect(c,x+.18f,y+.17f,.45f,.30f,0xff32484b);
-                rect(c,x+.23f,y+.21f,.35f,.22f,0xff98c6bf);rect(c,x+.65f,y+.20f,.18f,.38f,0xffe6d7b8);break;
+                solid(c,x+.11f,y+.13f,.76f,.59f,0,.29f,0xff9b724e);
+                solid(c,x+.23f,y+.24f,.40f,.13f,.29f,.51f,0xff32484b);
+                solid(c,x+.27f,y+.34f,.32f,.04f,.33f,.47f,0xff98c6bf);
+                solid(c,x+.65f,y+.26f,.17f,.25f,.29f,.33f,0xffe6d7b8);break;
             case VenueRules.MEAL:
-                rect(c,x+.04f,y+.08f,.92f,.75f,0xff5d7c80);rect(c,x+.12f,y+.16f,.34f,.52f,0xffb9d0ce);
-                rect(c,x+.52f,y+.20f,.36f,.46f,0xffd1a678);rect(c,x+.60f,y+.29f,.20f,.18f,0xfff4e5c2);break;
+                counter(c,x,y);break;
             case VenueRules.ACTIVITY:
                 rect(c,x+.09f,y+.10f,.82f,.80f,0xff60799b);rect(c,x+.18f,y+.16f,.64f,.45f,0xffbdd4dd);
                 rect(c,x+.26f,y+.68f,.48f,.14f,0xffd2ba80);break;
@@ -431,21 +482,20 @@ final class InteriorView extends View {
             case BuildingPlan.FITNESS:
                 rect(c,x+.12f,y+.08f,.76f,.84f,0xff536d77);rect(c,x+.22f,y+.21f,.56f,.55f,0xffa4c1bd);rect(c,x+.32f,y+.35f,.36f,.24f,0xff515e63);break;
             case InteriorPlan.BED:
-                rect(c,x+.08f,y+.05f,.78f,.85f,0xff805a43);rect(c,x+.14f,y+.11f,.66f,.73f,HomeDecor.color(theme,3));
-                rect(c,x+.20f,y+.15f,.54f,.19f,0xfff4e9cf);break;
+                bed(c,x,y);break;
             case InteriorPlan.KITCHEN:
-                rect(c,x+.05f,y+.10f,.90f,.68f,0xff667e84);rect(c,x+.10f,y+.18f,.37f,.44f,0xffa9d0cd);
-                rect(c,x+.53f,y+.18f,.35f,.44f,0xff333a40);rect(c,x+.60f,y+.24f,.20f,.30f,0xff818e8e);break;
+                counter(c,x,y);break;
             case InteriorPlan.HOBBY:
-                rect(c,x+.08f,y+.09f,.84f,.62f,0xffa86f42);rect(c,x+.22f,y+.17f,.48f,.27f,0xffeee1bb);
-                rect(c,x+.36f,y+.72f,.28f,.22f,0xff4b696b);break;
+                solid(c,x+.10f,y+.13f,.78f,.55f,0,.29f,0xffa86f42);
+                solid(c,x+.22f,y+.21f,.48f,.30f,.29f,.32f,0xffeee1bb);
+                solid(c,x+.31f,y+.69f,.33f,.23f,0,.21f,0xff4b696b);break;
             case InteriorPlan.PHONE:
-                rect(c,x+.18f,y+.18f,.64f,.63f,0xffb08b64);rect(c,x+.33f,y+.25f,.32f,.46f,0xff263b40);
-                rect(c,x+.38f,y+.30f,.22f,.22f,0xff8bbdc6);break;
+                solid(c,x+.18f,y+.22f,.60f,.58f,0,.26f,0xffb08b64);
+                solid(c,x+.33f,y+.31f,.33f,.34f,.26f,.34f,0xff263b40);
+                solid(c,x+.38f,y+.35f,.22f,.13f,.34f,.37f,0xff8bbdc6);break;
             case VenueRules.WAIT:
             case InteriorPlan.SOFA:
-                rect(c,x+.08f,y+.11f,.84f,.72f,0xffa9654b);rect(c,x+.17f,y+.23f,.66f,.48f,plan.commercial?0xffd89e71:HomeDecor.color(theme,3));
-                rect(c,x+.08f,y+.11f,.84f,.15f,0xff8b523d);break;
+                sofa(c,x,y,plan.commercial?0xffd89e71:HomeDecor.color(theme,3));break;
             default:break;
         }
         int action=plan.actionAt(kind),bit=action==InteriorPlan.BED?1:action==InteriorPlan.KITCHEN?2:action==InteriorPlan.SOFA?4:0;
@@ -470,22 +520,23 @@ final class InteriorView extends View {
                 paint.setColor(0x284c3824);c.drawOval(X(x+.27f),Y(y+.36f),X(x+.62f),Y(y+.58f),paint);
             }
         }
-        paint.setStrokeWidth(Math.max(2,tile*.13f));paint.setStrokeCap(Paint.Cap.SQUARE);
+        int wallColor=plan.commercial?0xff785f52:HomeDecor.color(theme,2);
         for(int i=0;i<InteriorPlan.N;i++)if(plan.floor(i)){
             int x=i%18,y=i/18;
             for(int d=0;d<4;d++)if((plan.walls[i]&(1<<d))!=0){
-                if(i==plan.entry&&!plan.floor(InteriorPlan.neighbor(i,d))){
-                    paint.setColor(0xff4fada0);
-                }else paint.setColor(plan.commercial?0xff56473d:HomeDecor.color(theme,2));
-                if(d==0)c.drawLine(X(x+1),Y(y),X(x+1),Y(y+1),paint);
-                else if(d==1)c.drawLine(X(x),Y(y+1),X(x+1),Y(y+1),paint);
-                else if(d==2)c.drawLine(X(x),Y(y),X(x),Y(y+1),paint);
-                else c.drawLine(X(x),Y(y),X(x+1),Y(y),paint);
+                boolean outside=!plan.floor(InteriorPlan.neighbor(i,d)),alongX=(d&1)!=0;
+                if(!outside&&d>=2)continue;
+                float ax=x+(d==0?.95f:d==2?-.05f:0),ay=y+(d==1?.95f:d==3?-.05f:0);
+                if(outside&&i==plan.entry&&d==plan.entryEdge){
+                    rect(c,ax,ay,alongX?1:.08f,alongX?.08f:1,0xff5f9d8e);
+                    doorway(c,ax,ay,alongX);
+                }else solid(c,ax,ay,alongX?1:.10f,alongX?.10f:1,0,d==3?.32f:.16f,wallColor);
             }
         }
+        if(plan.roomDoor>=0)doorway(c,plan.roomDoor%18+.95f,plan.roomDoor/18,false);
         if(landing>=0){
-            float x=landing%18,y=landing/18;rect(c,x+.10f,y+.10f,.80f,.80f,0xff6c8486);
-            for(int k=0;k<5;k++)rect(c,x+.17f,y+.18f+k*.12f,.66f,.06f,0xffd2ddd3);
+            float x=landing%18,y=landing/18;
+            for(int k=0;k<5;k++)solid(c,x+.18f,y+.18f+k*.134f,.64f,.135f,0,.31f-k*.059f,0xffadc0bd);
         }
         if(path!=null){
             paint.setColor(0xff688f80);for(int k=index;k<path.length;k++)c.drawCircle(X(path[k]%18+.5f),Y(path[k]/18+.5f),tile*.08f,paint);

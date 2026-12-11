@@ -135,6 +135,12 @@ static float roofy(const BoreFoot*f,int x,int z,int pitch,float y){
     if(pitch<0)return y;
     return y+((pitch&4)?250.f:170.f)/256.f*bore_roof_height(f,x,z,pitch&3);
 }
+static void facade_patch(Scene *s,float ax,float az,float bx,float bz,float from,float to,
+                         float lo,float hi,int dx,int dz,float depth,Color c){
+    float x=ax+(bx-ax)*from+dx*depth,z=az+(bz-az)*from+dz*depth;
+    float X=ax+(bx-ax)*to+dx*depth,Z=az+(bz-az)*to+dz*depth;
+    quad(s,P(x,lo,z),P(X,lo,Z),P(X,hi,Z),P(x,hi,z),c);
+}
 // Wall tiles have real edge positions; the common wall of a wing is omitted.
 static void wall(Scene*s,const float roof_height[BM_BLK+1][BM_BLK+1],const LotPlan*p,int ix,int iz,int x,int z,int dx,int dz,float base,int floors,Color c,int home,int detail,int venueFront){
     int ax=ix+(dx>0),az=iz+(dz>0),bx=ax+(dz!=0),bz=az+(dx!=0);
@@ -154,11 +160,22 @@ static void wall(Scene*s,const float roof_height[BM_BLK+1][BM_BLK+1],const LotPl
         int isDoor=door&&level==0;
         if(!isDoor&&((ix+iz)&1))continue;
         float y=base+level*2.f,lo=y+(isDoor?.04f:.76f),hi=y+1.57f;
-        Color frame=lit(C(0xf5e8d3),.85f),glass=lit(C(isDoor?0x685248:0x436777),.92f);
+        Color frame=lit(C(isDoor?0xe0c8a5:0xf5e8d3),.85f);
+        Color glass=lit(C(isDoor?(home?0x4a695f:0x395754):0x436777),.92f);
         quad(s,P(a,lo,b),P(x1,lo,z1),P(x1,hi,z1),P(a,hi,b),frame);
-        float aa=a+(x1-a)*.09f,bb=b+(z1-b)*.09f,xx=x1-(x1-a)*.09f,zz=z1-(z1-b)*.09f;
-        aa+=dx*.012f;xx+=dx*.012f;bb+=dz*.012f;zz+=dz*.012f;
-        quad(s,P(aa,lo+.07f,bb),P(xx,lo+.07f,zz),P(xx,hi-.07f,zz),P(aa,hi-.07f,bb),glass);
+        facade_patch(s,a,b,x1,z1,.09f,.91f,lo+.07f,hi-.07f,dx,dz,.012f,glass);
+        if(isDoor){
+            facade_patch(s,a,b,x1,z1,.02f,.98f,lo-.02f,lo+.066f,dx,dz,.018f,lit(frame,.72f));
+            if(detail){
+                facade_patch(s,a,b,x1,z1,.22f,.78f,lo+.17f,lo+.65f,dx,dz,.020f,lit(glass,.76f));
+                facade_patch(s,a,b,x1,z1,.22f,.78f,lo+.84f,hi-.22f,dx,dz,.020f,lit(glass,.79f));
+                facade_patch(s,a,b,x1,z1,.68f,.83f,lo+.70f,lo+.755f,dx,dz,.030f,C(0xcba66f));
+            }
+        }else if(home&&detail){
+            facade_patch(s,a,b,x1,z1,.47f,.53f,lo+.06f,hi-.06f,dx,dz,.020f,frame);
+            facade_patch(s,a,b,x1,z1,.07f,.93f,(lo+hi)*.5f-.022f,(lo+hi)*.5f+.022f,dx,dz,.021f,frame);
+            facade_patch(s,a,b,x1,z1,0.f,1.f,lo+.015f,lo+.068f,dx,dz,.030f,lit(frame,.82f));
+        }
     }
 }
 static void building(Scene*s,const BInfo*b,int bx,int bz,int detail){

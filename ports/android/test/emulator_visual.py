@@ -240,9 +240,13 @@ def check_worlds():
     enter_game(expected="Continue")
     wait_view(False)
     scroll_tap("Life goals")
-    require_game_text("1 of 6 goals complete")
+    require_game_text("1 of 9 goals complete")
     save_screen("life-goals", nodes())
-    text_tap("Keep playing")
+    click(ui_node(lambda n: n.get("package") == PACKAGE and n.get("enabled") == "true"
+                  and n.get("text", "").startswith("Earn your first paycheck"), "paycheck goal"))
+    require_game_text("Find workplaces")
+    save_screen("life-goals-career", nodes())
+    text_tap("Close")
     assert read_preferences("play_options")["worldSlot"] == 1, "Continue lost the selected world"
     assert read_preferences("world_2")["seed"] == generated["seed"], "Continue regenerated the map"
 

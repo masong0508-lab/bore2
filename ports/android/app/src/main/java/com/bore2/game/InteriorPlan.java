@@ -9,7 +9,8 @@ final class InteriorPlan {
     static final int[] DX={1,0,-1,0},DY={0,1,0,-1};
     final boolean[] floors=new boolean[N];
     final int[] walls=new int[N],objects=new int[COUNT],occupied=new int[N];
-    final int entry,lot;
+    final int entry,entryEdge,lot;
+    int roomDoor=-1;
     final boolean commercial;
     private final int[] actions;
     private InteriorPlan(int[] raw,boolean commercial,int[] actions){
@@ -17,6 +18,8 @@ final class InteriorPlan {
         entry=raw[2]*SIDE+raw[1];Arrays.fill(objects,-1);Arrays.fill(occupied,-1);
         for(int i=0;i<N;i++)floors[i]=raw[i+3]==1;
         for(int i=0;i<N;i++)if(floor(i))for(int d=0;d<4;d++)if(!floor(neighbor(i,d)))walls[i]|=1<<d;
+        int facing=walls[entry];
+        entryEdge=(facing&2)!=0?1:facing==0?-1:Integer.numberOfTrailingZeros(facing);
     }
     static InteriorPlan create(int[] raw,int seed){
         if(raw==null||raw.length!=N+3||raw[0]<1||raw[0]>5)return null;
@@ -43,9 +46,14 @@ final class InteriorPlan {
             for(int y=top;y<=bottom;y++)if(p.floor(y*SIDE+split)&&p.floor(y*SIDE+split+1)){
                 int d=Math.abs(y-p.entry/SIDE);if(d<best){best=d;gap=y;}
             }
-            if(gap>=0){int[] original=p.walls.clone();for(int y=top;y<=bottom;y++)if(y!=gap){
-                int a=y*SIDE+split,b=a+1;if(p.floor(a)&&p.floor(b)){p.walls[a]|=1;p.walls[b]|=4;}
-            }if(!p.connected())System.arraycopy(original,0,p.walls,0,N);}
+            if(gap>=0){int[] original=p.walls.clone();boolean partition=false;
+                for(int y=top;y<=bottom;y++)if(y!=gap){
+                    int a=y*SIDE+split,b=a+1;
+                    if(p.floor(a)&&p.floor(b)){p.walls[a]|=1;p.walls[b]|=4;partition=true;}
+                }
+                if(!p.connected())System.arraycopy(original,0,p.walls,0,N);
+                else if(partition)p.roomDoor=gap*SIDE+split;
+            }
         }
         int[][] anchors={{lo,top},{hi,bottom},{hi,top},{lo,bottom},{(lo+hi)/2,(top+bottom)/2}};
         if((seed&1)!=0)for(int[] anchor:anchors)anchor[0]=lo+hi-anchor[0];
