@@ -4,7 +4,7 @@
 
 static char NAME[20] = "BASLUS-00000BORE2-1";
 static void pick(int slot) { NAME[18] = (char)('1' + CLAMP(slot, 0, 8)); }
-#define VERSION SAVE_LEGACY_VERSION
+#define VERSION SAVE_LEGACY_ROSTER_VERSION
 int save_ver;                                     // the version of the save last read (2: before the TOWNS option)
 static u32 count;                                 // payload bytes so far
 static int ld_bad;
@@ -95,7 +95,7 @@ void save_set_info(const SaveInfo *i) { info_out = *i; }
 u32 save_last_bytes;   // (the size of the last save, for the tests)
 int save_write_version(int slot, void (*body)(void), int version) {
     bad_msg = 0;
-    if (version != SAVE_WORLD_VERSION && version != SAVE_LEGACY_VERSION) { bad_msg = "UNSUPPORTED SAVE FORMAT"; return 0; }
+    if (version != SAVE_WORLD_VERSION && version != SAVE_LEGACY_VERSION && version != SAVE_LEGACY_ROSTER_VERSION) { bad_msg = "UNSUPPORTED SAVE FORMAT"; return 0; }
     pick(slot);
     counting = 1; count = 0; body(); counting = 0; save_last_bytes = count;   // (how big it is: its blocks)
     int nb = (int)((count + 384 + 8191) / 8192);
