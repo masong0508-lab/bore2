@@ -34,6 +34,10 @@ static inline int legacy_option(int field,int v,int*approx){
         case LT_NOSE:if(v==7||v==9)*approx=1;return nose[v];
         case LT_CHEEK:if(v==8)*approx=1;return cheek[v];
         case LT_GLASS:return glass[v];
+        case LT_FEARS:if(v==5){*approx=1;return 2;}return v;
+        case LT_MUZZLE:if(v==4){*approx=1;return 2;}return v;
+        case LT_FTAIL:if(v==4){*approx=1;return 2;}return v;
+        case LT_PATCOL:if(v==6){*approx=1;return 3;}return v;
         case LT_HCOL:if(v>=1&&v<=3)*approx=1;return v; /* retuned palettes */
         default:return v;
     }
@@ -62,7 +66,9 @@ static inline LegacyLookReport legacy_map(const LtRecord*r,Bore*b){
 static inline LegacyLookReport legacy_apply_draft(const LtRecord*r,Bore*b,int has_name){
     LegacyLookReport report=legacy_map(r,b);
     if(has_name){memcpy(b->first,r->first,LT_NAME);memcpy(b->last,r->last,LT_NAME);}
+    u8 mapped[LK_COUNT];memcpy(mapped,b->look,sizeof mapped);
     look_fix(b);look_build(b);
+    for(int i=0;i<LK_COUNT;i++)if(mapped[i]!=b->look[i])report.changed++;
     return report;
 }
 /* Only the identity/personality/draft's legal choices contribute to this
