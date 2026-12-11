@@ -41,7 +41,7 @@ enum { CM_IDLE, CM_WALK, CM_CHAT, CM_CHASE, CM_KO, CM_GONE, CM_SLEEP, CM_GOHOME,
 enum { PE_FRIENDLY, PE_GRUFF, PE_FLIRTY, PE_SHY };
 enum { PO_TALK, PO_JOKE, PO_HUG, PO_FLIRT, PO_GIFT, PO_PROPOSE, PO_FIGHT, PO_SORRY, PO_FAMILY, PO_MOVEIN,
        PO_SUB_CHAT, PO_SUB_SOC, PO_SUB_ROM, PO_SUB_MEAN, PO_BACK,   // the pie's sub-menus
-       PO_COMPL, PO_GOSSIP, PO_JOB, PO_ADVICE, PO_HIGH5, PO_DANCE, PO_FLOWERS, PO_DRINK, PO_KISS, PO_DATE, PO_INSULT, PO_PRANK, PO_APOL, PO_DAY, PO_SUB_ACT, PO_SHARE, PO_HELP, PO_STORY };
+       PO_COMPL, PO_GOSSIP, PO_JOB, PO_ADVICE, PO_HIGH5, PO_DANCE, PO_FLOWERS, PO_DRINK, PO_KISS, PO_DATE, PO_INSULT, PO_PRANK, PO_APOL, PO_DAY, PO_SUB_ACT, PO_SHARE, PO_HELP, PO_STORY, PO_GAME };
 // the moodlet ids in sim.c's list
 enum { CML_GOOD_CHAT = 5, CML_EMBARRASSED = 9, CML_REJECTED = 12, CML_HUGGED = 14, CML_LAUGH = 16, CML_FLIRTY = 17 };
 
@@ -604,7 +604,7 @@ COLD static int pie_build(const Cit *c, char opt[8][24]) {
     case 5:
         OPT("SHARE A SNACK $5", PO_SHARE)
         if (sims[player].bore.stage >= AG_TEEN) OPT("OFFER TO HELP", PO_HELP)
-        OPT("TELL A STORY", PO_STORY) OPT("BACK", PO_BACK)
+        OPT("TELL A STORY", PO_STORY) OPT("PLAY A FRIENDLY GAME", PO_GAME) OPT("BACK", PO_BACK)
         break;
     default:
         OPT("INSULT", PO_INSULT) OPT("PRANK", PO_PRANK)
@@ -706,15 +706,24 @@ COLD int citizens_pie_do(int i) {
     case PO_SUB_MEAN: pie_lvl = 4; return 1;
     case PO_SUB_ACT: pie_lvl = 5; return 1;
     case PO_BACK:     pie_lvl = 0; return 1;
-    case PO_SHARE: case PO_HELP: case PO_STORY: {
-        int act = pie_code[i] == PO_SHARE ? SA_SHARE : pie_code[i] == PO_HELP ? SA_HELP : SA_STORY;
+    case PO_SHARE: case PO_HELP: case PO_STORY: case PO_GAME: {
+        int act = pie_code[i] == PO_SHARE ? SA_SHARE : pie_code[i] == PO_HELP ? SA_HELP : pie_code[i] == PO_GAME ? SA_GAME : SA_STORY;
         if (p->bore.stage < AG_CHILD || c->stage < AG_CHILD || (act == SA_HELP && p->bore.stage < AG_TEEN)) break;
         if (c->mode == CM_CHAT && c->t > 150) { sim_note("GIVE THEM A LITTLE SPACE"); break; }
         int check = social_activity_check(act, cash, p->need[N_REST] >> 10);
-        if (check != SA_OK) { sim_note(check == SA_NO_MONEY ? "A SHARED SNACK IS $5" : "REST BEFORE HELPING OUT"); audio_voice(VOICE_NAH); break; }
+        if (check != SA_OK) { sim_note(check == SA_NO_MONEY ? "A SHARED SNACK IS $5" : act == SA_GAME ? "REST BEFORE PLAYING" : "REST BEFORE HELPING OUT"); audio_voice(VOICE_NAH); break; }
         if (!accept(c, 65)) { say(c, "MAYBE ANOTHER TIME"); audio_voice(VOICE_DISAGREE); break; }
         if (act == SA_SHARE) { cash -= SA_SNACK_PRICE; p->need[N_FOOD] = MIN(100 << 10, p->need[N_FOOD] + (SA_SNACK_FOOD << 10)); rel_add(c, 7); say(c, "THANKS FOR THE SNACK!"); wants_event(p, W_SHARE, 0); tr_ev(p->tr, EV_KIND, 1); }
         else if (act == SA_HELP) { p->need[N_REST] -= SA_HELP_REST << 10; rel_add(c, 10); say(c, "YOU MADE MY DAY EASIER"); wants_event(p, W_HELP, 0); tr_ev(p->tr, EV_KIND, 1); }
+        else if (act == SA_GAME) {
+            int result = social_game_result(p->need[N_REST] >> 10, (unsigned)rn(100));
+            p->need[N_REST] -= SA_GAME_REST << 10;
+            p->need[N_FUN] = MIN(100 << 10, p->need[N_FUN] + (social_game_fun(result) << 10));
+            p->need[N_SOCIAL] = MIN(100 << 10, p->need[N_SOCIAL] + (SA_GAME_SOCIAL << 10));
+            if (p->skill_fun < 4400) p->skill_fun = MIN(4400, p->skill_fun + SA_GAME_SKILL);
+            rel_add(c, 6); wants_event(p, W_FUN, 0);
+            say(c, result == SA_GAME_WIN ? "YOU WON THIS ROUND!" : result == SA_GAME_DRAW ? "IT IS A TIE!" : "I WON THIS ROUND!");
+        }
         else { static const char *const lines[4] = { "THAT SOUNDS LIKE AN ADVENTURE", "TELL ME ANOTHER ONE!", "I REMEMBER THAT PLACE", "THAT IS QUITE A STORY" }; p->need[N_FUN] = MIN(100 << 10, p->need[N_FUN] + (SA_STORY_FUN << 10)); rel_add(c, 5); say(c, lines[rn(4)]); wants_event(p, W_STORYTIME, 0); }
         chat_begin(c); sim_moodlet(p, CML_GOOD_CHAT); audio_voice(VOICE_AGREE); break; }
     case PO_COMPL:

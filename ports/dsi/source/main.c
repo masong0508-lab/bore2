@@ -4095,10 +4095,10 @@ static void draw_top_status(void) {   // the top screen while you live: the sim'
     }
 }
 static void hud_clear(void) { u32 *q = (u32 *)hud; for (int i = 0; i < 256 * 192 / 2; i++) q[i] = 0; ob_owner = 0; }
-enum { S_CHAT, S_PLAY, S_HUG, S_JOKE, S_TEASE, S_ARGUE, S_FLIRT, S_KISS, S_BABY, S_FEED, S_TEACH, S_TUCK, S_ADVICE, S_INVITE, S_DAY, S_SHARE, S_HELP, S_STORY, S_N };
-static const char *const SOCN[S_N] = { "Chat", "Play", "Hug", "Joke", "Tease", "Argue", "Flirt", "Kiss", "Try for Baby", "Feed", "Teach", "Tuck In", "Advice", "Invite Home", "Ask about day", "Share snack $5", "Offer help", "Tell a story" };
-static const signed char SREL[S_N] = { 1, 1, 1, 1, -1, -2, 1, 2, 1, 0, 1, 0, 1, 0, 1, 2, 2, 1 };
-static const u8 SSOC[S_N] = { 25, 10, 20, 10, 0, 0, 15, 25, 10, 0, 5, 0, 15, 0, 15, 18, 15, 18 }, SFUN[S_N] = { 0, 30, 0, 20, 10, 0, 10, 0, 30, 0, 15, 0, 0, 0, 0, 4, 0, SA_STORY_FUN };
+enum { S_CHAT, S_PLAY, S_HUG, S_JOKE, S_TEASE, S_ARGUE, S_FLIRT, S_KISS, S_BABY, S_FEED, S_TEACH, S_TUCK, S_ADVICE, S_INVITE, S_DAY, S_SHARE, S_HELP, S_STORY, S_GAME, S_N };
+static const char *const SOCN[S_N] = { "Chat", "Play", "Hug", "Joke", "Tease", "Argue", "Flirt", "Kiss", "Try for Baby", "Feed", "Teach", "Tuck In", "Advice", "Invite Home", "Ask about day", "Share snack $5", "Offer help", "Tell a story", "Friendly game" };
+static const signed char SREL[S_N] = { 1, 1, 1, 1, -1, -2, 1, 2, 1, 0, 1, 0, 1, 0, 1, 2, 2, 1, 1 };
+static const u8 SSOC[S_N] = { 25, 10, 20, 10, 0, 0, 15, 25, 10, 0, 5, 0, 15, 0, 15, 18, 15, 18, SA_GAME_SOCIAL }, SFUN[S_N] = { 0, 30, 0, 20, 10, 0, 10, 0, 30, 0, 15, 0, 0, 0, 0, 4, 0, SA_STORY_FUN, 0 };
 static int rom_ok(int sa, int sb) { return (sa == 3 && sb == 3) || (sa >= 4 && sb >= 4); }   // romance: teens with teens, adults and elders with each other; never across the line
 static int soc_ok(int id, int sa, int sb, int rel, int cit) {
     switch (id) {
@@ -4107,7 +4107,7 @@ static int soc_ok(int id, int sa, int sb, int rel, int cit) {
         case S_KISS: return sa >= 3 && sb >= 3 && rom_ok(sa, sb) && rel >= 4; case S_BABY: return !cit && sa == 4 && sb == 4 && rel >= 6;
         case S_FEED: return !cit && sa >= 2 && sb <= 1; case S_TEACH: return sa >= 3 && sb >= 1 && sb <= 2; case S_TUCK: return !cit && sa >= 2 && sb <= 1;
         case S_ADVICE: return sa >= 2 && sb == 5; case S_INVITE: return cit && sa >= 3 && sb >= 3 && rel >= 3; case S_DAY: return cit && sa >= 2 && sb >= 2;
-        case S_SHARE: case S_STORY: return sa >= 2 && sb >= 2;
+        case S_SHARE: case S_STORY: case S_GAME: return sa >= 2 && sb >= 2;
         case S_HELP: return cit && sa >= 3 && sb >= 2; }
     return 0;
 }
@@ -4115,7 +4115,7 @@ static int soc_pick[S_N];
 static int soc_list(int tgt) { int sa = stage_of(sims[ctl].age), sb, rel, cit = tgt <= -2, n = 0;
     if (cit) { int k = -2 - tgt; if (k < 0 || k >= CITN || !cit_vis(&cits[k])) return 0; const Cit *c = &cits[k]; sb = c->stage; rel = crel_peek(c->id); } else { if (tgt < 0 || tgt >= nsim || tgt == ctl) return 0; sb = stage_of(sims[tgt].age); rel = sims[tgt].rel; }
     // Keep progress actions reachable instead of truncating them behind arguments and teasing.
-    static const u8 order[S_N] = { S_CHAT, S_PLAY, S_HUG, S_JOKE, S_INVITE, S_BABY, S_KISS, S_FLIRT, S_DAY, S_SHARE, S_HELP, S_STORY, S_FEED, S_TEACH, S_TUCK, S_ADVICE, S_TEASE, S_ARGUE };
+    static const u8 order[S_N] = { S_CHAT, S_PLAY, S_HUG, S_JOKE, S_INVITE, S_BABY, S_KISS, S_FLIRT, S_DAY, S_SHARE, S_HELP, S_STORY, S_GAME, S_FEED, S_TEACH, S_TUCK, S_ADVICE, S_TEASE, S_ARGUE };
     for (int k = 0; k < S_N; k++) { int id = order[k]; if (soc_ok(id, sa, sb, rel, cit)) soc_pick[n++] = id; } return n; }
 static void contacts_clamp(void) {
     int n = contact_count(0);
@@ -4573,9 +4573,10 @@ static void new_sim(int age, u8 skin, u8 hair, u8 hcol, u8 shirt, const char *nm
 static void apply_soc(int ai, int tgt, int id) {
     if (ai < 0 || ai >= nsim || id < 0 || id >= S_N || (tgt > -2 && (tgt < 0 || tgt >= nsim || tgt == ai))) return;
     Sim *a = &sims[ai]; int cit = tgt <= -2, sb, rel; Sim *o = 0; CRel *cr = 0; Cit *ct = 0;
-    if (id == S_SHARE || id == S_HELP || id == S_STORY) { int ck = social_activity_check(id == S_SHARE ? SA_SHARE : id == S_HELP ? SA_HELP : SA_STORY, funds, a->need[2]); if (ck != SA_OK) { if (ai == ctl) say(ck == SA_NO_MONEY ? "A shared snack costs $5" : "Rest before helping out"); return; } }
+    int game_result = -1;
+    if (id == S_SHARE || id == S_HELP || id == S_STORY || id == S_GAME) { int ck = social_activity_check(id == S_SHARE ? SA_SHARE : id == S_HELP ? SA_HELP : id == S_GAME ? SA_GAME : SA_STORY, funds, a->need[2]); if (ck != SA_OK) { if (ai == ctl) say(ck == SA_NO_MONEY ? "A shared snack costs $5" : id == S_GAME ? "Rest before playing" : "Rest before helping out"); return; } }
     if (cit) { int k = -2 - tgt; if (k < 0 || k >= CITN || !cit_vis(&cits[k])) return; ct = &cits[k]; if (!soc_ok(id, stage_of(a->age), ct->stage, crel_peek(ct->id), 1)) return; cr = crel(ct->id); if (!cr) { if (ai == ctl) say("Contact list is full"); return; } sb = ct->stage; rel = cr->rel; if ((cr->talks & DS_CONTACT_TALK_MASK) >= 4) { if (ai == ctl) say("Busy right now. Try later"); return; } cr->talks++; ct->stop = 100; }
-    else { o = &sims[tgt]; sb = stage_of(o->age); rel = o->rel; if (!soc_ok(id, stage_of(a->age), sb, rel, 0)) return; if (ilim[ai][tgt] >= 6) { if (ai == ctl) say("Not feeling chatty today"); return; } ilim[ai][tgt]++; ilim[tgt][ai]++; }
+    else { o = &sims[tgt]; sb = stage_of(o->age); rel = o->rel; if (!soc_ok(id, stage_of(a->age), sb, rel, 0)) return; if (id == S_GAME && social_activity_check(SA_GAME, 0, o->need[2]) != SA_OK) { if (ai == ctl) say("They need a rest first"); return; } if (ilim[ai][tgt] >= 6) { if (ai == ctl) say("Not feeling chatty today"); return; } ilim[ai][tgt]++; ilim[tgt][ai]++; }
     if (!soc_ok(id, stage_of(a->age), sb, rel, cit)) return;
     if (id == S_CHAT || id == S_JOKE || id == S_FLIRT || id == S_HUG) { int eh = id == S_CHAT ? E_CHAT_OK : id == S_JOKE ? E_JOKE_OK : id == S_FLIRT ? E_FLIRT_OK : E_HUG_OK, eb = id == S_JOKE || id == S_FLIRT ? 70 : 85;   // (D73) a talk can fall flat: the traits' chances
         if (!trf_works(&dtr[ai], eh, eb, trg_rnd())) { if (ai == ctl) say("Awkward... it did not land"); return; } }
@@ -4584,6 +4585,13 @@ static void apply_soc(int ai, int tgt, int id) {
     if (id == S_SHARE) { funds -= SA_SNACK_PRICE; a->need[0] = cl100(a->need[0] + SA_SNACK_FOOD); if (o) o->need[0] = cl100(o->need[0] + SA_SNACK_FOOD); life_ev(ai, WN_SHARE, 0); }
     if (id == S_HELP) { a->need[2] -= SA_HELP_REST; life_ev(ai, WN_HELP, 0); }
     if (id == S_STORY) life_ev(ai, WN_STORYTIME, 0);
+    if (id == S_GAME) {
+        game_result = social_game_result(a->need[2], trg_rnd());
+        int reward = social_game_fun(game_result);
+        a->need[2] -= SA_GAME_REST; a->need[1] = cl100(a->need[1] + reward);
+        if (o) { o->need[2] -= SA_GAME_REST; o->need[1] = cl100(o->need[1] + reward); }
+        life_ev(ai, WN_FUN, 0);
+    }
     if (id == S_FEED) o->need[0] = cl100(o->need[0] + 60); if (id == S_TUCK) o->need[2] = cl100(o->need[2] + 60);
     if (id == S_KISS && o && !fpt[ai] && !fpt[tgt] && ai != tgt && trf_works(&dtr[ai], E_ENGAGE, 75, trg_rnd())) { int fa = fam_id(ai), fo = fam_id(tgt); fpt[ai] = (u8)fo; fpt[tgt] = (u8)fa; if (ai == ctl) say("Ooh, a new partner!"); }   // (D62) a kiss makes a pair (the family tree shows them)
     if (id == S_BABY) { if (nsim >= SIM_MAX) { if (ai == ctl) say("Household is full"); return; } if (pop_per + pop_born >= DS_POP_MAX) { if (ai == ctl) say("City is full (2000)"); return; }
@@ -4601,6 +4609,7 @@ static void apply_soc(int ai, int tgt, int id) {
     else if (ai == ctl && id == S_SHARE) say("Thanks for sharing!");
     else if (ai == ctl && id == S_HELP) say("You made their day easier.");
     else if (ai == ctl && id == S_STORY) say("Tell me another one!");
+    else if (ai == ctl && id == S_GAME) say(game_result == SA_GAME_WIN ? "You won this round!" : game_result == SA_GAME_DRAW ? "It is a tie!" : "They won this round!");
     else if (ai == ctl && id != S_BABY) say(SOCN[id]);
 }
 /* The destination is a reachable CELL, not the exact fractional location
