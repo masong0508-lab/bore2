@@ -2298,7 +2298,11 @@ public final class MainActivity extends Activity {
         map.setContentDescription("San Boreas map. Selected lot: "+text+" · Block "+selectedX+", "+selectedY);
         world3d.setContentDescription("San Boreas 3D neighborhood. Selected lot: "+text+" · Block "+selectedX+", "+selectedY);
         if(inInterior&&interiorPlan!=null&&!interiorPlan.commercial)interiorView.setDirt(care.dirt());
-        world3d.setClock(minute);world3d.playerTile(tileX,tileY,0);world3d.select(selectedX,selectedY);updateStreetResidents();updateIndoorResidents();map.invalidate();
+        world3d.setClock(minute);
+        // The route already owns the next visual step. A HUD refresh must
+        // not snap the actor back to the last committed outdoor tile.
+        if(outdoorRoute==null)world3d.playerTile(tileX,tileY,0);
+        world3d.select(selectedX,selectedY);updateStreetResidents();updateIndoorResidents();map.invalidate();
     }
     @Override protected void onResume(){
         super.onResume();resumed=true;

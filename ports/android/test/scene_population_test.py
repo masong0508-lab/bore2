@@ -20,7 +20,7 @@ public final class WorldView3D {
  interface Picker {void onPick(int x,int y,int tx,int ty,int ox,int oy,int revision);}
  interface Renderer {void onSurfaceCreated(GL10 gl,EGLConfig cfg);void onSurfaceChanged(GL10 gl,int w,int h);void onDrawFrame(GL10 gl);}
  static final class GL10{} static final class EGLConfig{}
- static final class SystemClock {static long uptimeMillis(){return 1000;}}
+ static final class SystemClock {static long now=1000;static long uptimeMillis(){return now;}}
  static final class Matrix {
   static void perspectiveM(float[] a,int b,float c,float d,float e,float f){}
   static void setLookAtM(float[] a,int b,float c,float d,float e,float f,float g,float h,float i,float j,float k){}
@@ -91,6 +91,24 @@ public final class WorldView3D {
   }
   require(world.failedCount==invalidFailures+4,"each malformed population reports failure");
   System.out.println("Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS");
+  // Simulate a delayed GL event while the UI movement clock keeps going.
+  scene.movePlayer(1802,1802,0,1000);
+  SystemClock.now=1120;scene.movePlayer(1803,1802,200,1100);scene.actorPose();
+  require(Math.abs(scene.actorPX-(-6.4f))<.001f&&scene.animating,"first frame samples elapsed UI time");
+  require(scene.facing>0f&&scene.facing<(float)Math.PI/2,"turn blends instead of snapping");
+  SystemClock.now=1200;scene.actorPose();
+  require(Math.abs(scene.actorPX-(-6f))<.001f&&scene.facing==(float)Math.PI/2,"half stride and finished turn");
+  world.submit(scene,101,9,PEOPLE,5);scene.onDrawFrame(null);world.ui.flush();
+  require(Math.abs(scene.actorPX-(-24f))<.001f&&scene.actorPY==5f&&scene.stepStart==1100,"mesh rebase keeps active stride");
+  SystemClock.now=1300;scene.actorPose();
+  require(!scene.animating&&scene.actorPX==-23.5f,"arrival at original UI deadline");
+  scene.movePlayer(1803,1803,200,1300);scene.actorPose();
+  require(scene.facing==(float)Math.PI/2,"next turn begins at previous direction");
+  SystemClock.now=1400;scene.actorPose();
+  require(scene.facing==0f&&scene.actorPZ==-6f,"next stride turns toward target");
+  scene.movePlayer(1803,1802,0,1400);scene.actorPose();
+  require(!scene.animating&&scene.actorPZ==-6.5f,"explicit cancellation may return to last committed tile");
+  System.out.println("Player renderer delayed queue, continuous turns, mesh rebase and cancellation PASS");
  }
 }
 '''

@@ -160,7 +160,7 @@ final class WorldView3D extends GLSurfaceView {
         queueEvent(()->{scene.selX=x;scene.selY=y;});requestRender();
     }
     void player(int x,int y){playerTile(x*18+2,y*18+2,0);}
-    void playerTile(int x,int y,int ms){queueEvent(()->scene.movePlayer(x,y,ms));requestRender();}
+    void playerTile(int x,int y,int ms){long issued=SystemClock.uptimeMillis();queueEvent(()->scene.movePlayer(x,y,ms,issued));requestRender();}
     void followPlayer(boolean follow){queueEvent(()->scene.setFollow(follow));requestRender();}
     void appearance(AvatarStyle style){queueEvent(()->scene.setAppearance(style));requestRender();}
     void residentSeed(int seed){queueEvent(()->scene.setResidentSeed(seed));requestRender();}
@@ -308,14 +308,15 @@ final class WorldView3D extends GLSurfaceView {
         private final SceneCoverage.FollowState follow=new SceneCoverage.FollowState();
         void setFollow(boolean enabled){follow.request(enabled);}
         void zoom(float factor){distance=follow.zoom(factor,distance);}
-        private float actorPX,actorPZ,actorPY,swing,facing;
+        private float actorPX,actorPZ,actorPY,swing,facing,facingFrom,facingTo;
         private boolean actorVisible,animating;
-        void movePlayer(int x,int y,int ms){
-            if(x==playerX&&y==playerY&&ms==0){fromX=x;fromY=y;stepMs=0;return;}
+        void movePlayer(int x,int y,int ms,long issued){
+            float prior=NeighborhoodMotion.walkFacing(facingFrom,facingTo,NeighborhoodMotion.walkProgress(stepStart,issued,stepMs));
             boolean adjacent=playerX>=0&&Math.abs(x-playerX)+Math.abs(y-playerY)==1;
-            fromX=adjacent&&ms>0?playerX:x;fromY=adjacent&&ms>0?playerY:y;
-            if(adjacent&&ms>0)facing=(float)Math.atan2(x-playerX,y-playerY);
-            playerX=x;playerY=y;stepMs=adjacent?ms:0;stepStart=SystemClock.uptimeMillis();
+            boolean walking=adjacent&&ms>0;
+            fromX=walking?playerX:x;fromY=walking?playerY:y;
+            facingFrom=prior;facingTo=walking?(float)Math.atan2(x-playerX,y-playerY):prior;
+            playerX=x;playerY=y;stepMs=walking?ms:0;stepStart=issued;
         }
         private void actorPose(){
             actorVisible=playerX>=0&&playerY>=0&&Math.abs(playerX/18-originX)<=4&&Math.abs(playerY/18-originY)<=4;
@@ -329,7 +330,8 @@ final class WorldView3D extends GLSurfaceView {
                 actorX=playerX;actorY=playerY;actorFromX=fromX;actorFromY=fromY;actorRevision=revision;
             }
             if(!Float.isFinite(groundFrom)||!Float.isFinite(groundTo)){actorVisible=false;return;}
-            float t=stepMs>0?Math.min(1f,Math.max(0f,(SystemClock.uptimeMillis()-stepStart)/(float)stepMs)):1f;
+            float t=NeighborhoodMotion.walkProgress(stepStart,SystemClock.uptimeMillis(),stepMs);
+            facing=NeighborhoodMotion.walkFacing(facingFrom,facingTo,t);
             actorPX=fromX-baseX+.5f+(playerX-fromX)*t;actorPZ=fromY-baseY+.5f+(playerY-fromY)*t;
             actorPY=groundFrom+(groundTo-groundFrom)*t;
             // Follow the visible triangular ground during a stride, not

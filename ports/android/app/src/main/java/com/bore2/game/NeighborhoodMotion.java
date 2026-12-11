@@ -83,6 +83,24 @@ final class NeighborhoodMotion {
         boolean started(){return started;}
         long time(long now){return active?held+Math.max(0L,now-since):held;}
     }
+    // A step starts when the UI schedules it, not when the GL queue drains.
+    static float walkProgress(long issued,long now,int duration){
+        if(duration<=0)return 1f;
+        if(now<=issued)return 0f;
+        return Math.min(1f,(now-issued)/(float)duration);
+    }
+    // Complete the shortest turn during the first half of a walking step.
+    static float walkFacing(float from,float to,float progress){
+        if(progress<=0f)return from;
+        if(progress>=.5f)return to;
+        float delta=to-from;
+        if(delta>PI)delta-=2f*PI;
+        else if(delta<-PI)delta+=2f*PI;
+        float angle=from+delta*smooth(progress*2f);
+        if(angle>PI)angle-=2f*PI;
+        else if(angle<-PI)angle+=2f*PI;
+        return angle;
+    }
     static float[] light(int minute){
         int m=Math.floorMod(minute,1440);
         float day=Math.max(0f,Math.min(1f,Math.min((m-300)/180f,(1260-m)/180f)));
