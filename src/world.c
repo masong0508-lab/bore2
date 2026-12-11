@@ -3616,8 +3616,7 @@ __attribute__((optimize("Os"))) void world_load(void) {   // (after world_new_se
         own.hx0 = (u8)ld_u8(); own.hy0 = (u8)ld_u8(); own.hx1 = (u8)ld_u8(); own.hy1 = (u8)ld_u8(); own.hdx = (u8)ld_u8(); own.hdy = (u8)ld_u8();
         ld_n(&own_occ, sizeof own_occ);
         if (save_ver < 20) {   // (before the wide streets a block was 16 tiles: its kept tiles cannot be laid over the new map, so they are read and let go)
-            static u8 junk[NLEVELS * 256];
-            if (!own.fresh) { ld_rle(junk, NLEVELS * 256); ld_rle(junk, NLEVELS * 256); ld_rle(junk, NLEVELS * 256); }
+            if (!own.fresh) { ld_rle_skip(NLEVELS * 256); ld_rle_skip(NLEVELS * 256); ld_rle_skip(NLEVELS * 256); }
             own.used = 0;
         } else
         if (save_ver < 42) {   // (before version 42 the home's tiles came here, as they were: packed into the store now, the way the save keeps them)
@@ -3633,7 +3632,7 @@ __attribute__((optimize("Os"))) void world_load(void) {   // (after world_new_se
     int n = ld_u16(); edit_next = ld_u16(); nedit = 0;
     for (int i = 0; i < n; i++) {
         EditBlk t; int keep = i < nedit_max; EditBlk *e = keep ? &edits[i] : &t;   // (t: a block too many for this machine's list is read and dropped)
-        if (save_ver < 20) { static u8 junk[256]; ld_u16(); ld_u16(); ld_rle(junk, 256); ld_rle(junk, 256); ld_rle(junk, 256); continue; }
+        if (save_ver < 20) { ld_u16(); ld_u16(); ld_rle_skip(256); ld_rle_skip(256); ld_rle_skip(256); continue; }
         e->bx = (u16)ld_u16(); e->by = (u16)ld_u16(); ld_rle(e->map, sizeof e->map); ld_rle(e->fl, sizeof e->fl); ld_rle(e->wp, sizeof e->wp);
         if (keep) nedit++;
     }

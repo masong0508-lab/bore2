@@ -3,6 +3,7 @@
 #pragma once
 #include "scene_music.h"
 #include "living_calendar.h"
+#include "native_life.h"
 enum { OUT_FUN, OUT_LEARN, OUT_COMMUNITY };
 enum { OUT_SK_FUN, OUT_SK_LOGIC, OUT_SK_BODY, OUT_SK_CREAT, OUT_SK_COOK, OUT_SK_FARM, OUT_SK_CHAR };
 enum { OUT_OK, OUT_NO_VENUE, OUT_AGE, OUT_CLOSED, OUT_MONEY, OUT_TIRED, OUT_BUSY };
@@ -150,6 +151,34 @@ const Outing outing_table[OUT_N]={
 #endif
 static inline int outing_group(int lot,int street){int cue=scene_music_venue(lot);return street||cue<SC_VENUE_FIRST?-1:cue-SC_VENUE_FIRST;}
 static inline const Outing *outing_get(int id){return id>=0&&id<OUT_N?&outing_table[id]:0;}
+/* Use the actual activity, not a generic wave, while its timer runs. */
+static inline int outing_task(int id){
+    const Outing *o=outing_get(id);
+    if(!o)return BT_IDLE;
+    int group=living_outing_group(id);
+    if(o->skill==OUT_SK_FUN){
+        if(group==SC_ARCADE-SC_VENUE_FIRST)return BT_GAME;
+        return BT_RELAX;
+    }
+    switch(o->skill){
+    case OUT_SK_LOGIC:return BT_READ;
+    case OUT_SK_BODY:return group==SC_PARK-SC_VENUE_FIRST&&o->kind==OUT_COMMUNITY?BT_WORK:BT_EXERCISE;
+    case OUT_SK_CREAT:return BT_CRAFT;
+    case OUT_SK_COOK:return o->kind==OUT_FUN||id==67?BT_EAT:BT_COOK;
+    case OUT_SK_FARM:return BT_WORK;
+    case OUT_SK_CHAR:return BT_TALK;
+    default:return BT_IDLE;
+    }
+}
+/* Duration is part of the immutable calendar entry. Correct even after
+ * a skipped render, control change or a second session with the same ID. */
+static inline int outing_progress(int id,int remaining){
+    const Outing *o=outing_get(id);
+    if(!o||!o->duration)return -1;
+    if(remaining>=o->duration)return 0;
+    if(remaining<=0)return 100;
+    return (o->duration-remaining)*100/o->duration;
+}
 static inline int outing_is_open(const Outing *o,int minute){
     return o&&minute>=o->from*60&&minute<o->to*60;
 }

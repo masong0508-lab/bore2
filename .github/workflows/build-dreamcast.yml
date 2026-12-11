@@ -4,7 +4,7 @@ name: build-dreamcast
 on:
   workflow_dispatch:
   push:
-    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", "ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/munch_maze_play_test.py", "test/skee_round_test.c", "test/hockey_motion_test.c", "test/hockey_play_test.py", "test/hoops_shot_test.c", "test/hoops_play_test.py", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/dc_build_ui_verify.py", "test/console_cancel_test.*", "test/console_action_test.*", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", "test/people_directory*", "test/pop_counts_where*", "test/native_people*", ".github/scripts/install-ubuntu-packages.sh", ".github/workflows/build-dreamcast.yml"]
+    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", "ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/munch_maze_play_test.py", "test/skee_round_test.c", "test/hockey_motion_test.c", "test/hockey_play_test.py", "test/hoops_shot_test.c", "test/hoops_play_test.py", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/dc_build_ui_verify.py", "test/console_cancel_test.*", "test/console_action_test.*", "test/save_discard_test.py", "test/native_pose_parity_test.c", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", "test/people_directory*", "test/pop_counts_where*", "test/native_people*", ".github/scripts/install-ubuntu-packages.sh", ".github/workflows/build-dreamcast.yml"]
 jobs:
   disc:
     runs-on: ubuntu-24.04
@@ -28,6 +28,8 @@ jobs:
         run: bash test/console_cancel_test.sh
       - name: Verify console action completion, interruptions, desk access and outings
         run: bash test/console_action_test.sh
+      - name: Verify old save fields are consumed without a resident decode buffer
+        run: python3 test/save_discard_test.py
       - name: Verify pet adoption, family creation, existing pets and fee confirmation
         run: bash test/console_pet_test.sh
       - name: Verify People directory navigation and real-font bounds on both consoles
@@ -44,6 +46,10 @@ jobs:
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/settlement_index_test.c -o /tmp/settlement_index_test && /tmp/settlement_index_test
       - name: Verify contextual resident dialogue and bounded activity poses
         run: cc -std=c99 -Wall -Wextra -Werror -DBORE_DC -Isrc test/native_life_test.c -o /tmp/native_life && /tmp/native_life
+      - name: Verify compact arm table against original pose arithmetic
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror -Isrc test/native_pose_parity_test.c -o /tmp/native_pose_parity && /tmp/native_pose_parity
+      - name: Check all outing pose and progress rules
+        run: cc -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/outings_test.c -o /tmp/outings_test && /tmp/outings_test
       - name: Verify frame ownership and safe cache replacement
         run: cc -std=c99 -Wall -Wextra -Werror -Isrc test/frame_render_policy_test.c -o /tmp/frame_policy && /tmp/frame_policy
       - name: Verify real near/far projection and positive clipped terrain depth

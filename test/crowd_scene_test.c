@@ -1,6 +1,7 @@
 /* Exercise the actual scene entry point. GPU/model backends are not part of
  * this scheduling fixture; unexpected paths fail instead of being ignored. */
 #include <assert.h>
+#define OUTINGS_IMPLEMENTATION
 #define main bore_game_main
 #include "../src/main.c"
 #undef main

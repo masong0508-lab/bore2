@@ -13,6 +13,7 @@ public final class VenueAttendanceTest {
         admitsFreeGuestsAtThisVenueWithoutMutatingTheSnapshot();
         rejectsIneligibleStartingGuestsFromAnAward();
         awardsOnlyGuestsFreeAtBothHotelEndpoints();
+        requiresFullAttendance();
         awardsEligibleGuestBeyondEight();
         usesCompletionTimeForCooldown();
         respectsDailyLimitAndFullBook();
@@ -113,6 +114,29 @@ public final class VenueAttendanceTest {
         var community=new MobileContacts();
         check(new MobileContacts.ActivityReward(WES,6).equals(award(community,hotelSnapshot(hotel,1,735),
             hotelSnapshot(hotel,1,770),1,735,770,6,null))&&community.affinity(WES)==6,"Tuesday 735–770 credits Wes with +6");
+    }
+
+    private static void requiresFullAttendance(){
+        var wes=entry(WES,HOTEL,ResidentSchedule.LEISURE);
+        var bea=entry(BEA,HOTEL,ResidentSchedule.LEISURE);
+        var present=List.of(wes,bea);
+        var admitted=VenueAttendance.admitThroughout(present,HOTEL,WEDNESDAY,732,777,null,
+            key->(day,minute)->key==WES&&minute==750?
+                entry(key,OTHER_VENUE,ResidentSchedule.LEISURE):entry(key,HOTEL,ResidentSchedule.LEISURE));
+        check(admitted.equals(List.of(bea))&&present.equals(List.of(wes,bea)),
+            "a returning guest is excluded, other guests and input snapshot are retained");
+        check(VenueAttendance.admitThroughout(present,HOTEL,WEDNESDAY,732,777,null,
+            key->null).isEmpty(),"unavailable schedules cannot earn credit");
+        var hotel=generatedHotelSchedule();
+        java.util.function.IntFunction<MeetupPlan.Schedule> schedules=key->new MeetupPlan.Schedule(){
+            public ResidentSchedule.Entry at(int day,int minute){return hotel.located(SEED,key,day,minute);}
+            public int stableUntil(int day,int minute,ResidentSchedule.Entry e){return hotel.stableUntil(minute,e);}
+        };
+        var real=VenueAttendance.admitThroughout(hotelSnapshot(hotel,WEDNESDAY,732),
+            HOTEL,WEDNESDAY,732,777,null,schedules);
+        check(real.size()==1&&real.get(0).home==WES,"actual native fixture still admits Wes throughout lunch");
+        check(VenueAttendance.admitThroughout(hotelSnapshot(hotel,WEDNESDAY,735),
+            HOTEL,WEDNESDAY,735,780,null,schedules).isEmpty(),"departure at endpoint refuses credit");
     }
 
     private static void awardsEligibleGuestBeyondEight(){

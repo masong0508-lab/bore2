@@ -1398,6 +1398,7 @@ public final class MainActivity extends Activity {
             "\nEnergy −"+project.energy+" · Food −"+project.food+" · Fun +"+project.fun+
             "\nNo cash or groceries required. Normal time-based needs still apply.";
         if(project==HomeRoutine.Project.PUZZLES)message+="\nSolve a nine-tile puzzle in seven moves or fewer for extra Logic and Fun.";
+        if(project==HomeRoutine.Project.GAMES)message+="\nPlay three-in-a-row against a practice opponent or your roommate. A win adds 10 Play and 6 Fun; a draw adds 6 Play and 3 Fun. The opponent improves as your Play skill grows.";
         if(key>=0){
             if(block==null){
                 MobileContacts.Resident partner=resident(key);
@@ -1423,7 +1424,55 @@ public final class MainActivity extends Activity {
             if(block!=null){notice(block);return;}
         }
         if(project==HomeRoutine.Project.PUZZLES)showHomePuzzle(offered,project,key);
+        else if(project==HomeRoutine.Project.GAMES)showHomeTabletop(offered,project,key);
         else performHomeProject(offered,project,key,null);
+    }
+    private void showHomeTabletop(ActivityOpening.At offered,HomeRoutine.Project project,int key){
+        long gameSeed=((long)seed<<32)^((long)lifeDay*1440+minute)^((long)rentedKey()<<9)^key;
+        HomeTabletop game=new HomeTabletop(gameSeed,skills[0]);
+        String partner=key<0?"Practice opponent":resident(key).name;
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(20),dp(8),dp(20),dp(8));
+        TextView status=new TextView(this);status.setTextSize(16);panel.addView(status);
+        TextView help=new TextView(this);help.setTextSize(13);
+        help.setText("You are X. Make a row, column or diagonal before "+partner+" (O). Cancel without changing your life.");
+        panel.addView(help);
+        Button[] cells=new Button[9];
+        for(int y=0;y<3;y++){
+            LinearLayout row=new LinearLayout(this);
+            for(int x=0;x<3;x++){
+                Button cell=new Button(this);cell.setAllCaps(false);cell.setTextSize(25);cell.setMinWidth(0);cell.setMinimumWidth(0);
+                LinearLayout.LayoutParams size=new LinearLayout.LayoutParams(0,dp(56),1);size.setMargins(dp(2),dp(2),dp(2),dp(2));
+                row.addView(cell,size);cells[y*3+x]=cell;
+            }
+            panel.addView(row,new LinearLayout.LayoutParams(-1,-2));
+        }
+        ScrollView scroll=new ScrollView(this);scroll.addView(panel);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Three in a row").setView(scroll)
+            .setNegativeButton("Cancel",null).setPositiveButton("Finish",(d,i)->{
+                HomeTabletop.Outcome result=game.claim();
+                if(result!=null)completeHomeProject(offered,project,key,result.skillBonus(),result.funBonus(),
+                    result.result()==HomeTabletop.WIN?" · You won!":result.result()==HomeTabletop.DRAW?" · Draw":" · Practice complete");
+            }).create();
+        dialog.show();
+        Runnable redraw=()->{
+            boolean done=game.finished();
+            for(int i=0;i<9;i++){
+                int mark=game.cell(i);Button cell=cells[i];
+                String label=mark==HomeTabletop.PLAYER?"X":mark==HomeTabletop.OPPONENT?"O":"";
+                cell.setText(label);
+                cell.setContentDescription("Square "+(i+1)+": "+(label.isEmpty()?"empty":label));
+                cell.setEnabled(!done&&mark==HomeTabletop.EMPTY);
+                cell.setTextColor(mark==HomeTabletop.PLAYER?0xff153c34:mark==HomeTabletop.OPPONENT?0xff3a2846:0xffedf4fa);
+                cell.setBackgroundTintList(ColorStateList.valueOf(mark==HomeTabletop.PLAYER?0xffbce5c9:mark==HomeTabletop.OPPONENT?
+                    (game.lastOpponent()==i?0xfff1cc87:0xffcfc4e0):0xff344b5c));
+            }
+            status.setText(done?(game.result()==HomeTabletop.WIN?"You won! +10 bonus Play":game.result()==HomeTabletop.DRAW?
+                "Draw! +6 bonus Play":partner+" won. You still earn practice."): "Your turn · "+partner+" plays O");
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(done);
+        };
+        for(int i=0;i<9;i++){final int square=i;cells[i].setOnClickListener(v->{if(game.play(square))redraw.run();});}
+        redraw.run();
     }
     private void showHomePuzzle(ActivityOpening.At offered,HomeRoutine.Project project,int key){
         long puzzleSeed=((long)seed<<32)^((long)lifeDay*1440+minute)^((long)rentedKey()<<9);
@@ -1488,9 +1537,13 @@ public final class MainActivity extends Activity {
         refreshPuzzle.run();
     }
     private void performHomeProject(ActivityOpening.At offered,HomeRoutine.Project project,int key,HomePuzzle.Outcome outcome){
+        if(project==HomeRoutine.Project.GAMES||(project==HomeRoutine.Project.PUZZLES)!=(outcome!=null))return;
+        completeHomeProject(offered,project,key,outcome==null?0:outcome.skillBonus(),outcome==null?0:outcome.funBonus(),
+            outcome!=null&&outcome.solved()?" · Puzzle solved!":"");
+    }
+    private void completeHomeProject(ActivityOpening.At offered,HomeRoutine.Project project,int key,int skillBonus,int funBonus,String note){
         if(!projectCurrent(offered)){notice("The hobby station has changed");return;}
         if(!project.playerReady(energy,food)){notice("Eat or rest before starting");return;}
-        if((project==HomeRoutine.Project.PUZZLES)!=(outcome!=null))return;
         boolean shared=key>=0;
         if(shared){
             String block=projectShareBlock(project,key);
@@ -1503,11 +1556,11 @@ public final class MainActivity extends Activity {
             social=clamp100(social+HomeRoutine.PROJECT_SHARED_SOCIAL);
         }
         energy-=project.energy;food=clamp100(food-project.food);
-        fun=clamp100(fun+project.fun+(shared?HomeRoutine.PROJECT_SHARED_FUN:0)+(outcome==null?0:outcome.funBonus()));
-        skills[project.skill]=Math.min(4400,skills[project.skill]+project.gain+(outcome==null?0:outcome.skillBonus()));
+        fun=clamp100(fun+project.fun+(shared?HomeRoutine.PROJECT_SHARED_FUN:0)+funBonus);
+        skills[project.skill]=Math.min(4400,skills[project.skill]+project.gain+skillBonus);
         advanceTime(project.minutes);updateDetails();saveLife();
         actionPose(project==HomeRoutine.Project.PUZZLES?IndoorPose.READ:IndoorPose.WORK,InteriorPlan.HOBBY);
-        notice(SKILL_NAMES[project.skill]+" improved"+(shared?" with "+resident(key).name:"")+(outcome!=null&&outcome.solved()?" · Puzzle solved!":""));
+        notice(SKILL_NAMES[project.skill]+" improved"+(shared?" with "+resident(key).name:"")+note);
     }
     private void interiorArrived(int action,int cell){
         if(decorating||!interiorCurrent())return;
@@ -2197,7 +2250,7 @@ public final class MainActivity extends Activity {
             if(offered!=null)waits[i]=ActivityOpening.waitMinutes(minute,v);
             labels[i]=NativeWorld.activityText(v[ActivityOpening.ID],0)+" ($"+v[2]+", "+v[10]+" min)\n"+
                 clock(v[ActivityOpening.OPENS])+"–"+clock(v[ActivityOpening.CLOSES])+" · "+NativeWorld.activityText(v[0],2)+
-                (ActivityOpening.contactGain(v)>0?"\nFree guests in this venue may join.":"")+
+                (ActivityOpening.contactGain(v)>0?"\nGuests free for the whole session may join.":"")+
                 (waits[i]>0?"\nWait until opening · "+waits[i]+" min":"");
         }
         AlertDialog.Builder activities=new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
@@ -2241,7 +2294,8 @@ public final class MainActivity extends Activity {
         int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay,startMinute=minute,startPlace=LifeRules.pack(lifeX,lifeY);
         MeetupPlan startMeetup=meetup;
         java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?
-            VenueAttendance.admit(venueEntries(),startPlace,startDay,startMinute,startMinute+v[10],startMeetup):null;
+            VenueAttendance.admitThroughout(venueEntries(),startPlace,startDay,startMinute,startMinute+v[10],startMeetup,
+                key->residentAgenda(resident(key))):null;
         funds-=v[2];energy=clamp100(energy-v[3]+v[7]);fun=clamp100(fun+v[4]);
         social=clamp100(social+v[5]);food=clamp100(food+v[6]);
         if(v[8]>=0&&v[8]<skills.length)skills[v[8]]=Math.min(4400,skills[v[8]]+v[9]);

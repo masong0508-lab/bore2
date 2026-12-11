@@ -126,6 +126,31 @@ static void same_origin_resize(void) {
     check(s->cx == oldx && s->cy == oldy && !s->ok,
           "smaller allocation retained an image extending beyond its owned pixels");
 }
+static void incompatible_pose(void) {
+    Spr *s = old_image(128,128);
+    VECTOR p={0,0,1600}; Gait g={0};
+    packet_room(sizeof packets); require_new_image=0;
+    int poses[]={BT_EAT,BT_COOK,BT_WORK,BT_READ,BT_WASH,BT_TALK,BT_EXERCISE,BT_GAME,BT_CRAFT,BT_RELAX};
+    for(unsigned i=0;i<sizeof poses/sizeof poses[0];i++){
+        g.activity=poses[i];
+        check(!crowd_sprite_of(expected_id,&body,&p,0,&g,0),"wrong activity image submitted before refresh");
+        check(s->ok&&s->pose==0&&gfx_frame_prims==0,"pose rejection mutated the cached image or scene packets");
+    }
+    g.activity=BT_IDLE;g.sit=1;
+    check(!crowd_sprite_of(expected_id,&body,&p,0,&g,0),"standing image used for seated actor");
+    g.sit=0;g.sleep=1;
+    check(!crowd_sprite_of(expected_id,&body,&p,0,&g,0),"standing image used for sleeping actor");
+    g.sleep=0;
+    check(crowd_sprite_of(expected_id,&body,&p,0,&g,0)&&gfx_frame_prims==1,"matching old pose must remain available");
+    packet_room(sizeof packets);
+    g.activity=BT_EXERCISE;
+    check(crowd_sprite_of(expected_id,&body,&p,0,&g,1)&&s->pose==pose_of(&g),"new pose did not recover through real image render");
+    packet_room(sizeof packets);
+    g.clock=32; // phase changes alone retain the cached task.
+    check(crowd_sprite_of(expected_id,&body,&p,0,&g,0),"compatible animation phase discarded cached image");
+    g.activity=BT_IDLE;
+    check(!crowd_sprite_of(expected_id,&body,&p,0,&g,0),"finished outing still displays exercise pose");
+}
 int main(void) {
     InitGeom(); gte_SetGeomOffset(CENTER_X, CENTER_Y); gte_SetGeomScreen(gfx_focal);
     cam.view = (MATRIX){{{4096,0,0},{0,4096,0},{0,0,4096}},{0,0,0}};
@@ -138,6 +163,7 @@ int main(void) {
     failed_body(0);
     failed_body(1);
     same_origin_resize();
+    incompatible_pose();
     if (failures) return 1;
     puts("crowd image: failed setup/body rollback, retained old image and completed refresh PASS");
     return 0;

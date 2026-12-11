@@ -1,6 +1,7 @@
 /* Execute the production household scene scheduler. GPU/model boundaries
  * record submissions; priorities and renderer success are controlled inputs. */
 #include <assert.h>
+#define OUTINGS_IMPLEMENTATION
 #define main bore_game_main
 #include "../src/main.c"
 #undef main
@@ -177,17 +178,21 @@ int main(int argc, char **argv) {
         nsims = 0; expected_pins = 0; next_frame();
         check(attempts == 2, "empty household attempted a refresh");
     } else if (!strcmp(argv[1], "pose")) {
-        setup(4); check_pose = 1; ground = 17;
+        setup(5); check_pose = 1; ground = 17;
         sims[1].gait.sleep = 1; sims[1].gait.lie = 1000; sims[1].act_x = 1; sims[1].action = ACT_SLEEP;
         sims[2].action = ACT_SIT; sims[2].gait.sit = 1;
         sims[3].action = ACT_SWIM;
-        priority[1] = 50; priority[2] = 90; priority[3] = 10;
+        sims[4].action = ACT_OUTING; sims[4].act_var = 4; sims[4].act_t = 540;
+        priority[1] = 50; priority[2] = 90; priority[3] = 10; priority[4] = 40;
         next_frame();
         check(sims[1].gait.lie == 1170, "pose preparation advanced lie-down more than once");
         check(scored_pos[1].vy == ((-6 * IZ * 1170) >> 12) - 17 &&
               scored_pos[1].vz == sims[1].z - ((TILE / 2 * 1170) >> 12), "bed priority used the wrong shifted anchor");
         check(scored_pos[2].vy == -47 && scored_pos[3].vy == 13, "seat/swim priority used the wrong ground height");
         check(scored_gait[1].clock == frame && scored_gait[1].bed == 1, "priority used a stale pose");
+        check(scored_gait[4].activity == BT_EXERCISE, "outing pose missing from current household render");
+        sims[4].action = ACT_NONE; sims[4].act_t = 0; next_frame();
+        check(scored_gait[4].activity == BT_IDLE, "completed outing retained exercise pose");
     } else if (!strcmp(argv[1], "vehicle")) {
         setup(3); player = 1; hidden = 1u << player; veh_on = 3; record_order = 1;
         expected_pins = 5; priority[0] = 10; priority[2] = 90;

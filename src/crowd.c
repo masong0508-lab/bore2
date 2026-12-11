@@ -425,7 +425,10 @@ int crowd_sprite_of(int id, const Bore *b, const VECTOR *pos, int yaw, const Gai
 COLD static int sprite_any(int id, const VECTOR *pos, int yaw, const Gait *g, int want_render) {
     if (want_render) render(id, pos, yaw, g);
     Spr *s = &spr[id];
-    if (!s->ok || s->shelf < 0) return 0;
+    // An incompatible cached posture is not a valid visual fallback.
+    // Keep the image for a possible return to that posture, but let the
+    // caller draw the current LOD/model until a matching refresh succeeds.
+    if (!s->ok || s->shelf < 0 || s->pose != pose_of(g)) return 0;
     int ax, ay, z = gfx_proj(pos->vx, pos->vy, pos->vz, &ax, &ay); if (!z) return 0;
     int kk = (sprite_depth(s) << 12) / z;            // scale with both depth and any first-person/orbit lens change
     int x = ax + ((s->rx * kk) >> 12), y = ay + ((s->ry * kk) >> 12), w = (s->rw * kk) >> 12, h = (s->rh * kk) >> 12;

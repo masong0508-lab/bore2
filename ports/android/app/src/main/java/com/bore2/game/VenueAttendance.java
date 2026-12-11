@@ -20,5 +20,24 @@ final class VenueAttendance {
         return admitted;
     }
 
+    /** Keep only guests who can actually stay through the entire event.
+     * The same-day grid/agenda provides certified exclusive phase bounds. */
+    static ArrayList<ResidentSchedule.Entry> admitThroughout(List<ResidentSchedule.Entry> present,
+            int place,int day,int start,int finish,MeetupPlan meetup,
+            java.util.function.IntFunction<MeetupPlan.Schedule> schedules){
+        ArrayList<ResidentSchedule.Entry> admitted=admit(present,place,day,start,finish,meetup);
+        if(schedules==null){admitted.clear();return admitted;}
+        admitted.removeIf(guest->{
+            MeetupPlan.Schedule schedule=schedules.apply(guest.home);
+            if(schedule==null)return true;
+            ResidentSchedule.Entry[] current={null};
+            return !VenueWindow.covers(start,finish,t->{
+                current[0]=schedule.at(day,t);
+                return MeetupPlan.available(current[0],guest.home,place);
+            },t->schedule.stableUntil(day,t,current[0]));
+        });
+        return admitted;
+    }
+
     private VenueAttendance(){}
 }
