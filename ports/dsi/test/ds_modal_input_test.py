@@ -100,6 +100,7 @@ static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd,msg_
 static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
 static int home_bx=3,home_by=4;
 static int is_home(int x,int y){return x==home_bx&&y==home_by;}
+static int life_goals_mask(void){return home_bx>=0;}
 static void days_open_venue(void){mode=M_MAP;}
 static void pet_begin(int creating){(void)creating;popup=9;}
 static void pet_message(const char *p,const char *s){(void)p;(void)s;}
@@ -233,7 +234,7 @@ static void menu_choices(void) {
         if(item==DM_CAREER)CHECK(jobui,"Career reachable");
         if(item==DM_MUSIC)CHECK(juke,"Jukebox reachable");
         if(item==DM_LIFE)CHECK(info_pg==1,"Wants and career directly reachable");
-        if(item==DM_GOALS)CHECK(info_pg==4&&popup==10,"Life goals directly reachable");
+        if(item==DM_GOALS)CHECK(info_pg==4&&popup==10&&action_sel==DAYS_SLEEP,"Life goals focus the next available step");
         if(item==DM_NEEDS)CHECK(info_pg==0,"Needs directly reachable");
         if(item==DM_TRAITS)CHECK(info_pg==2,"Traits directly reachable");
         if(item==DM_WISH)CHECK(info_pg==3,"Lifetime wish directly reachable");

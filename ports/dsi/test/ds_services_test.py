@@ -133,6 +133,7 @@ static void pet_choose(int k){(void)k;}
 static void household_choose(void){}
 static void household_touch(int x,int y){(void)x;(void)y;}
 static void help_touch(int x,int y){(void)x;(void)y;}
+static void days_choose(int goal){(void)goal;popup=0;}
 static void menu_clamp(void){}
 static void menu_tab_change(int t){menu_tab=t;}
 static void menu_do(int k){(void)k;}

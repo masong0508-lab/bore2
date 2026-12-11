@@ -4181,7 +4181,7 @@ static void days_draw(void){
         rect(13,y+6,8,8,done?C15(9,27,14):C15(15,18,22));
         text_fit(28,y+5,FS_BODY,210,TXT,days_names[i]);
     }
-    text_fit(8,156,240,FS_SMALL,C15(25,28,31),how[action_sel]);
+    text_fit(8,156,FS_SMALL,240,C15(25,28,31),how[action_sel]);
     flow_back_button();
 }
 static void days_open_venue(void){
@@ -6714,7 +6714,11 @@ static void menu_do(int k) {
     else if (k == DM_MUSIC) juke = 1;
     else if (k == DM_HOUSEHOLD) { household_sel = cur_sim >= 0 && cur_sim < nsim ? cur_sim : ctl; popup=7; }
     else if (k == DM_HELP) { help_page=0; popup=8; }
-    else if (k == DM_GOALS) { info_pg=4;popup=10;life_ver++; }
+    else if (k == DM_GOALS) {
+        int known=life_goals_mask();
+        while(action_sel<DAYS_N-1&&(known&(1<<action_sel)))action_sel++;
+        info_pg=4;popup=10;life_ver++;
+    }
     else if (k == DM_LIFE || k == DM_NEEDS || k == DM_TRAITS || k == DM_WISH) {
         info_pg = k==DM_NEEDS ? 0 : k==DM_LIFE ? 1 : k==DM_TRAITS ? 2 : 3; life_ver++;
     }
