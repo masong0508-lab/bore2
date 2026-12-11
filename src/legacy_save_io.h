@@ -13,7 +13,7 @@ static inline void legacy_archive_write(const LtArchive*a){
 }
 static inline int legacy_archive_read(LtArchive*a,int version){
     if(version<SAVE_LEGACY_VERSION){legacy_archive_clear(a);return 1;}
-    uint8_t packet[LT_MAX];
+    uint8_t packet[LT_MAX]={0};
     int n=ld_u16();
     if(n<10||n>LT_MAX){ld_fail();return 0;}
     ld_n(packet,n);
