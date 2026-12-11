@@ -37,11 +37,52 @@ final class NeighborhoodMotion {
         return path;
     }
     static int blockAt(int[] path,int elapsed){return path[Math.min(path.length-1,Math.max(0,elapsed)/MINUTES_PER_BLOCK)];}
-    // Each resident has a separate x lane, and moves only along the four
-    // exterior tile centers in that lane. Time is monotonic, no frame count.
-    static float pace(int id,long ms){long offset=((long)id*137)&4095;float t=Math.floorMod(ms+offset,6000L)/1000f;return t<=3?t:6-t;}
-    static float facing(int id,long ms){long offset=((long)id*137)&4095;return Math.floorMod(ms+offset,6000L)<3000?0f:3.1415927f;}
-    static float swing(int id,long ms){return (float)Math.sin((Math.floorMod(ms,1000L)+Math.floorMod(id,11)*73)*Math.PI/500)*.42f;}
+    // Same four exterior tile centres and six-second round trip. The half
+    // second at each endpoint plants the feet and turns the entire model.
+    static final int LANE_PERIOD=6000, TURN_HALF_MS=250;
+    private static final float PI=(float)Math.PI;
+    private static int lanePhase(int id,long ms){
+        long offset=((long)id*137)&4095;
+        return (int)((Math.floorMod(ms,(long)LANE_PERIOD)+offset)%LANE_PERIOD);
+    }
+    private static float smooth(float u){u=Math.max(0f,Math.min(1f,u));return u*u*(3f-2f*u);}
+    private static float travel(int phase){
+        return Math.max(0f,Math.min(1f,(phase%3000-TURN_HALF_MS)/2500f));
+    }
+    private static float position(int phase,float progress){return 3f*(phase<3000?progress:1f-progress);}
+    private static float turn(int phase){
+        if(phase<TURN_HALF_MS)return PI*(1f+smooth((phase+TURN_HALF_MS)/500f));
+        if(phase<3000-TURN_HALF_MS)return 0f;
+        if(phase<3000+TURN_HALF_MS)return PI*smooth((phase-3000+TURN_HALF_MS)/500f);
+        if(phase<LANE_PERIOD-TURN_HALF_MS)return PI;
+        return PI*(1f+smooth((phase-LANE_PERIOD+TURN_HALF_MS)/500f));
+    }
+    private static float stride(float u,float progress){
+        if(u<=0f||u>=1f)return 0f;
+        float envelope=Math.min(1f,8f*Math.min(u,1f-u));
+        return (float)Math.sin(progress*6f*Math.PI)*.42f*envelope;
+    }
+    static float pace(int id,long ms){int phase=lanePhase(id,ms);return position(phase,smooth(travel(phase)));}
+    static float facing(int id,long ms){return turn(lanePhase(id,ms));}
+    static float swing(int id,long ms){float u=travel(lanePhase(id,ms));return stride(u,smooth(u));}
+    // Renderer samples all three from one phase and reuses its output array.
+    static void lanePose(int id,long ms,float[] out){
+        int phase=lanePhase(id,ms);float u=travel(phase),progress=smooth(u);
+        out[0]=position(phase,progress);out[1]=turn(phase);out[2]=stride(u,progress);
+    }
+    /** Render-thread clock: freeze the last active pose, without catch-up. */
+    static final class LaneClock {
+        private boolean active,started;
+        private long held,since;
+        void setActive(boolean enabled,long now){
+            if(active==enabled)return;
+            if(enabled){if(!started){held=now;started=true;}since=now;}
+            else held=time(now);
+            active=enabled;
+        }
+        boolean started(){return started;}
+        long time(long now){return active?held+Math.max(0L,now-since):held;}
+    }
     static float[] light(int minute){
         int m=Math.floorMod(minute,1440);
         float day=Math.max(0f,Math.min(1f,Math.min((m-300)/180f,(1260-m)/180f)));

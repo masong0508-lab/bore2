@@ -27,7 +27,7 @@ import javax.microedition.khronos.opengles.GL10;
 
 /** A depth-buffered, on-demand renderer for the native BORE neighborhood mesh. */
 final class WorldView3D extends GLSurfaceView {
-    private static final long FIRST_FRAME_GRACE_MS=12_000;
+    private static final long FIRST_FRAME_GRACE_MS=12_000, CROWD_FRAME_MS=50;
     interface Picker { void onPick(int x,int y,int tileX,int tileY,int originX,int originY,int revision); }
     private final SceneRenderer scene;
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -41,7 +41,7 @@ final class WorldView3D extends GLSurfaceView {
     private Runnable firstFrameTimeout;
     private int watchedWidth,watchedHeight;
     private int lastClock=-1;
-    private final Runnable crowdTick=new Runnable(){public void run(){if(!available()||!crowdActive||!crowdPresent)return;requestRender();ui.postDelayed(this,125);}};
+    private final Runnable crowdTick=new Runnable(){public void run(){if(!available()||!crowdActive||!crowdPresent)return;requestRender();ui.postDelayed(this,CROWD_FRAME_MS);}};
     WorldView3D(Context context,Picker pick,Runnable failed){
         super(context);
         renderFailure=new RenderFailure(task->ui.post(task),()->{
@@ -168,12 +168,12 @@ final class WorldView3D extends GLSurfaceView {
         crowdPresent=people!=null&&people.length>0;
         queueEvent(()->scene.setResidents(people,revision));refreshCrowdTimer();requestRender();
     }
-    private void refreshCrowdTimer(){ui.removeCallbacks(crowdTick);if(crowdActive&&crowdPresent)ui.postDelayed(crowdTick,125);}
+    private void refreshCrowdTimer(){ui.removeCallbacks(crowdTick);if(crowdActive&&crowdPresent)ui.postDelayed(crowdTick,CROWD_FRAME_MS);}
     void setCrowdActive(boolean active){
         active=active&&available();
         if(crowdActive==active)return;
         final boolean moving=active;
-        crowdActive=moving;queueEvent(()->scene.crowdAnimation=moving);refreshCrowdTimer();requestRender();
+        crowdActive=moving;queueEvent(()->scene.setCrowdAnimation(moving));refreshCrowdTimer();requestRender();
     }
     void setClock(int minute){
         if(lastClock==minute)return;lastClock=minute;
@@ -255,7 +255,9 @@ final class WorldView3D extends GLSurfaceView {
         private GroundIndex groundIndex;
         private RayIndex rayIndex;
         private float[] lighting=NeighborhoodMotion.light(600);
-        private boolean crowdAnimation;
+        private final NeighborhoodMotion.LaneClock crowdClock=new NeighborhoodMotion.LaneClock();
+        private final float[] lanePose=new float[3];
+        void setCrowdAnimation(boolean moving){crowdClock.setActive(moving,SystemClock.uptimeMillis());}
         private float groundAt(float x,float z){return groundIndex==null?ActorMesh.ground(mesh,x,z):groundIndex.height(x,z);}
         private int pendingX,pendingY,pendingRevision,revision;
         private Runnable pendingReady,pendingFailure,activeFailure;
@@ -504,16 +506,17 @@ final class WorldView3D extends GLSurfaceView {
                     residentY[i/3]=groundAt(residents[i]-baseX+.5f,residents[i+1]-baseY+.5f);
                 residentGroundRevision=revision;
             }
-            long now=SystemClock.uptimeMillis();
+            long now=crowdClock.time(SystemClock.uptimeMillis());
             for(int i=0;i<residents.length;i+=3){
                 int key=residents[i+2],style=ResidentSchedule.mix(key);
                 float x=residents[i]-baseX+.5f,z=residents[i+1]-baseY+.5f,h=residentY[i/3];
                 float turn=(style&3)*1.5707963f,gait=0;
                 // Separate safe x lanes, no per-frame full-mesh searches. If
                 // index allocation failed, retain the static resident.
-                if(crowdAnimation&&groundIndex!=null){
-                    float nextZ=z-2f+NeighborhoodMotion.pace(key,now),nextH=groundAt(x,nextZ);
-                    if(Float.isFinite(nextH)){z=nextZ;h=nextH;turn=NeighborhoodMotion.facing(key,now);gait=NeighborhoodMotion.swing(key,now);}
+                if(crowdClock.started()&&groundIndex!=null){
+                    NeighborhoodMotion.lanePose(key,now,lanePose);
+                    float nextZ=z-2f+lanePose[0],nextH=groundAt(x,nextZ);
+                    if(Float.isFinite(nextH)){z=nextZ;h=nextH;turn=lanePose[1];gait=lanePose[2];}
                 }
                 AvatarModel model=residentModels[i/3];if(!Float.isFinite(h)||model==null)continue;
                 bindActor(model);GLES20.glUniform3f(uOffset,x,h+.035f,z);
