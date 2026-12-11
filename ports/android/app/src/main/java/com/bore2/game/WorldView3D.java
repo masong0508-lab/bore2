@@ -229,18 +229,21 @@ final class WorldView3D extends GLSurfaceView {
         }
         throw new IllegalArgumentException("No GLES2 configuration with a depth buffer");
     }
+    private int loadCityTexture(){return CitySurfaceTexture.load(getContext().getAssets());}
     private final class SceneRenderer implements Renderer {
         private static final String VS=
-            "attribute vec3 aPosition;attribute vec3 aColor;attribute float aLimb;uniform mat4 uVP;uniform vec3 uEye;uniform vec3 uOffset;uniform vec3 uPose;uniform vec3 uTint;"+
-            "varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
-            "void main(){vec3 p=aPosition;if(uPose.x>.5){"+
+            "attribute vec3 aPosition;attribute vec3 aColor;attribute float aLimb;attribute float aSurface;uniform mat4 uVP;uniform vec3 uEye;uniform vec3 uOffset;uniform vec3 uPose;uniform vec3 uTint;"+
+            "varying mediump vec2 vUV;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
+            "void main(){vec3 p=aPosition;float tag=max(aSurface-1.,0.);float kind=floor(tag*.5);float axis=mod(tag,2.);"+
+            "vec2 groundUV=mix(p.xz,p.zx,axis);vec2 wallUV=vec2(groundUV.x,-p.y);vUV=mix(groundUV*.5,wallUV*(kind<2.5?1.:.5),step(2.,kind));"+
+            "vWeights=max(vec4(0.),vec4(1.)-abs(vec4(0.,1.,2.,3.)-kind))*step(.5,aSurface);if(uPose.x>.5){"+
             "if(abs(aLimb)>.5){bool arm=abs(aLimb)>1.5;float pivot=arm?1.32:.76;float a=sign(aLimb)*uPose.y*(arm?-1.:1.);float c=cos(a),s=sin(a);p.y-=pivot;p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);p.y+=pivot;}"+
             "float cs=cos(uPose.z),sn=sin(uPose.z);p.xz=vec2(cs*p.x+sn*p.z,-sn*p.x+cs*p.z);}p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vPosition=p;}";
         private static final String FS=
-            "precision mediump float;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
+            "precision mediump float;uniform sampler2D uSurfaces;varying mediump vec2 vUV;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
             "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec3 uPlayer;uniform float uPlayerVisible;uniform vec2 uCoverage;uniform vec2 uCoverageOrigin;"+
             "void main(){vec2 q=abs(vPosition.xz-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
-            "vec3 c=mix(vColor,vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
+            "float grain=dot(texture2D(uSurfaces,vUV)-vec4(.70),vWeights);vec3 c=mix(vColor*(1.+grain*1.35),vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
             "float nearGround=1.-smoothstep(.18,.45,abs(vPosition.y-uPlayer.y));float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d))*nearGround;"+
             "c=mix(c,vec3(.35,.95,.80),edge*.7);vec2 coverage=abs(vPosition.xz-uCoverageOrigin);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(coverage.x,coverage.y));float f=max(smoothstep(85.,172.,vDist),boundary);"+
             "gl_FragColor=vec4(mix(c,uSky,f),1.);}";
@@ -257,6 +260,7 @@ final class WorldView3D extends GLSurfaceView {
         private int pendingX,pendingY,pendingRevision,revision;
         private Runnable pendingReady,pendingFailure,activeFailure;
         private int originX,originY,selX=Integer.MIN_VALUE,selY,width,height,program,vbo;
+        private int cityTexture,aSurface,uSurfaces;
         private int aPosition,aColor,aLimb,uVP,uEye,uSelection,uSelected,uSky,uPlayer,uPlayerVisible,uOffset,uPose,uTint,uCoverage,uCoverageOrigin;
         private final class AvatarModel {
             final FloatBuffer buffer;final int count;
@@ -335,7 +339,7 @@ final class WorldView3D extends GLSurfaceView {
         private boolean dirty=true,validMatrix,inverseDirty;
         private final CameraCache cameraCache=new CameraCache();
         private void invalidateCamera(){cameraCache.invalidate();validMatrix=false;inverseDirty=true;}
-        private FloatBuffer upload; // reuse direct staging storage between neighborhood meshes
+        private ByteBuffer committedGpu;
         private float targetY=0;
         float yaw=42,pitch=49,distance=48;
         SceneRenderer(Picker pick){picker=pick;}
@@ -352,20 +356,18 @@ final class WorldView3D extends GLSurfaceView {
             // Never replace a valid GPU buffer until the new upload succeeds.
             // The second buffer exists only for the duration of a scene swap.
             try{
-                if(upload==null||upload.capacity()<next.length)
-                    upload=ByteBuffer.allocateDirect(next.length*4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-                upload.clear();upload.put(next);upload.flip();
+                ByteBuffer upload=pendingMesh!=null?pendingMesh.gpu:committedGpu;
                 for(int i=0;i<8&&GLES20.glGetError()!=GLES20.GL_NO_ERROR;i++){}
                 GLES20.glGenBuffers(1,buffers,0);
                 GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,buffers[0]);
-                GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER,next.length*4,upload,GLES20.GL_STATIC_DRAW);
+                GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER,upload.remaining(),upload,GLES20.GL_STATIC_DRAW);
                 ok=buffers[0]!=0&&GLES20.glGetError()==GLES20.GL_NO_ERROR;
             }catch(OutOfMemoryError ex){ok=false;}
             if(ok){
                 if(vbo!=0)GLES20.glDeleteBuffers(1,new int[]{vbo},0);
                 vbo=buffers[0];
                 if(pendingMesh!=null){
-                    mesh=next;originX=pendingX;originY=pendingY;revision=pendingRevision;
+                    mesh=next;committedGpu=pendingMesh.gpu;originX=pendingX;originY=pendingY;revision=pendingRevision;
                     groundIndex=pendingMesh.ground;rayIndex=pendingMesh.ray;residentGroundRevision=-1;
                     // The first frame of a new neighborhood must include its
                     // population. Its UI-ready callback runs after this draw.
@@ -401,6 +403,8 @@ final class WorldView3D extends GLSurfaceView {
             program=GLES20.glCreateProgram();GLES20.glAttachShader(program,vs);GLES20.glAttachShader(program,fs);GLES20.glLinkProgram(program);
             int[] ok=new int[1];GLES20.glGetProgramiv(program,GLES20.GL_LINK_STATUS,ok,0);
             if(ok[0]==0)throw new IllegalStateException(GLES20.glGetProgramInfoLog(program));
+            cityTexture=loadCityTexture();
+            aSurface=GLES20.glGetAttribLocation(program,"aSurface");uSurfaces=GLES20.glGetUniformLocation(program,"uSurfaces");
             aPosition=GLES20.glGetAttribLocation(program,"aPosition");aColor=GLES20.glGetAttribLocation(program,"aColor");aLimb=GLES20.glGetAttribLocation(program,"aLimb");
             uVP=GLES20.glGetUniformLocation(program,"uVP");uEye=GLES20.glGetUniformLocation(program,"uEye");
             uSelection=GLES20.glGetUniformLocation(program,"uSelection");uSelected=GLES20.glGetUniformLocation(program,"uSelected");
@@ -453,6 +457,7 @@ final class WorldView3D extends GLSurfaceView {
                 validMatrix=true;inverseDirty=true;
             }
             GLES20.glUseProgram(program);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE0);GLES20.glBindTexture(GLES20.GL_TEXTURE_2D,cityTexture);GLES20.glUniform1i(uSurfaces,0);
             GLES20.glUniformMatrix4fv(uVP,1,false,vp,0);GLES20.glUniform3f(uOffset,0,0,0);GLES20.glUniform3f(uPose,0,0,0);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
             GLES20.glUniform3f(uEye,ex,ey,ez);GLES20.glUniform3f(uSky,lighting[0],lighting[1],lighting[2]);
             GLES20.glUniform2f(uCoverage,SceneCoverage.fadeStart(following),SceneCoverage.halfSize(following));
@@ -465,9 +470,12 @@ final class WorldView3D extends GLSurfaceView {
             GLES20.glUniform3f(uPlayer,playerHere?(playerX/18-originX)*18f:0,actorPY,playerHere?(playerY/18-originY)*18f:0);
             GLES20.glDisableVertexAttribArray(aLimb);GLES20.glVertexAttrib1f(aLimb,0);
             GLES20.glEnableVertexAttribArray(aPosition);GLES20.glEnableVertexAttribArray(aColor);
-            GLES20.glVertexAttribPointer(aPosition,3,GLES20.GL_FLOAT,false,24,0);
-            GLES20.glVertexAttribPointer(aColor,3,GLES20.GL_FLOAT,false,24,12);
+            GLES20.glVertexAttribPointer(aPosition,3,GLES20.GL_FLOAT,false,16,0);
+            GLES20.glVertexAttribPointer(aColor,3,GLES20.GL_UNSIGNED_BYTE,true,16,12);
+            GLES20.glEnableVertexAttribArray(aSurface);
+            GLES20.glVertexAttribPointer(aSurface,1,GLES20.GL_UNSIGNED_BYTE,false,16,15);
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,mesh.length/6);
+            GLES20.glDisableVertexAttribArray(aSurface);GLES20.glVertexAttrib1f(aSurface,0);
             if(playerHere)drawActor();
             drawResidents();
             if(animating)WorldView3D.this.requestRender();

@@ -739,8 +739,8 @@ static void far_box_partial(int x0, int z0, int x1, int z1, const u8 *wc,
     if (ex > x1) far_clip_quad(&v[7], &v[5], &v[3], &v[1], lit(wc, Le, hf), slot);
     far_roof_partial(x0,z0,x1,z1,wc,rs,pit,rc,top,v,slot,hf);
 }
-// rs: the roof: 0 flat, 1 hip (four slopes up to a point), 2 gable with its ridge along the longer side, 3 gable with its ridge north to south (turned to the street); pit: 1 or 2 (how steep)
-static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc,const u8 *rc,int rise) {   // one projected anchor for the wall and a pixel-sized or larger roof
+// Styles 1 and 2 follow the longer side. Style 3 has a north–south ridge.
+static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc,const u8 *rc,int rise,int style) {   // one projected anchor for the wall and a pixel-sized or larger roof
     int cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; FV b; fxf(cx, -far_lift, cz, &b);
     if (b.vz < ZN * 4 || !fv_in(&b)) return;
     int zw = b.z; if (zw < 64) return;
@@ -755,9 +755,19 @@ static void far_dot(int x0, int z0, int x1, int z1, int sto, const u8 *wc,const 
     int slot=far_slot(zw); lk(p,5,slot);
     int crown=(rise*s16_)>>14;
     if(crown>0){
-        p=pk(4); if(!p)return;
-        p[1]=0x20000000u|lit(rc,Lroof,haze_f(zw));
-        p[2]=FXY(xa,ya); p[3]=FXY(xb,ya); p[4]=FXY((xa+xb)/2,ya-crown); lk(p,4,slot);
+        // A side-on ridge has two visible ends. Looking into the gable
+        // collapses them back to one point. Both cases cost one primitive.
+        int w=x1-x0,d=z0-z1,along=style!=3&&w>=d;
+        int len=(along?w:d)-(style==1?MIN(w,d)/2:0);
+        int sx=ABS(cx-feye.vx),sz=ABS(cz-feye.vz);
+        int pixels=(len*s16_)>>14;
+        int span=MIN(wp,pixels*(along?sz:sx)/MAX(1,MAX(sx,sz)));
+        int left=xa+(wp-span)/2;
+        p=pk(span?5:4); if(!p)return;
+        p[1]=(span?0x28000000u:0x20000000u)|lit(rc,Lroof,haze_f(zw));
+        p[2]=FXY(xa,ya);p[3]=FXY(xb,ya);p[4]=FXY(left,ya-crown);
+        if(span)p[5]=FXY(left+span,ya-crown);
+        lk(p,span?5:4,slot);
     }
 }
 static void far_box(int x0, int z0, int x1, int z1, int sto, const u8 *wc, int rs, int pit, const u8 *rc, int windows) {
@@ -765,7 +775,7 @@ static void far_box(int x0, int z0, int x1, int z1, int sto, const u8 *wc, int r
     int top = -(sto * WALL_FULL + (pitched ? 0 : 40));
     int ex = feye.vx, ey = feye.vy + far_lift, ez = feye.vz;
     { int dx = ABS((x0 + x1) / 2 - ex), dz = ABS((z0 + z1) / 2 - ez);
-      if (MAX(dx, dz) > M2U(150)) { if(pitched)far_dot(x0,z0,x1,z1,sto,wc,rc,world_roof_rise(pit,MIN(3*TILE,MIN(x1-x0,z0-z1)/2)));
+      if (MAX(dx, dz) > M2U(150)) { if(pitched)far_dot(x0,z0,x1,z1,sto,wc,rc,world_roof_rise(pit,bore_roof_run(x1-x0,z0-z1,rs,3*TILE).run),rs);
         else far_card(x0,z0,x1,z1,top,wc);
         return; } }   // (far off: one face does)
     short X0 = sc16(x0 - ex), X1 = sc16(x1 - ex), Z0 = sc16(z0 - ez), Z1 = sc16(z1 - ez), Y0 = sc16(-ey), Y1 = sc16(top - ey);
@@ -889,8 +899,9 @@ static void draw_buildings(int rx0,int ry0,int rx1,int ry1){
             if(d>M2U(far_lite||far_detail==0?100:300)){
                 u8 planned_rgb[3]; const u8 *wc = far_house_wall_rgb(f, planned_rgb);
                 far_lift = world_gh_lot(cx, cz);
+                int style=FROOF(f)==0?1:FROOF(f)==3?3:2;
                 far_dot(x0,z0,x1,z1,FSTO(f),wc,world_roof_rgb(fb_sto[f-fb]>>5),
-                        world_roof_rise(1+f->pad,MIN(3*TILE,MIN(x1-x0,z0-z1)/2)));
+                        world_roof_rise(1+f->pad,bore_roof_run(x1-x0,z0-z1,style,3*TILE).run),style);
                 far_lift = 0;
             }   // (far: one rectangle each)
             else far_building(f, x0, z0, x1, z1);

@@ -3,8 +3,8 @@
 #include "roof_profile.h"
 int main(void){
     BoreRoofRun r=bore_roof_run(12,8,1,3);
-    assert(r.x==4&&r.z==4&&r.run==3); // bounded rise, full slopes meet along the ridge
-    r=bore_roof_run(12,4,1,3);assert(r.x==2&&r.z==2&&r.run==2);
+    assert(r.x==2&&r.z==4&&r.run==3); // bounded rise, full slopes meet along the ridge
+    r=bore_roof_run(12,4,1,3);assert(r.x==1&&r.z==2&&r.run==2);
     r=bore_roof_run(12,8,2,3);assert(r.x==0&&r.z==4&&r.run==3);
     r=bore_roof_run(8,12,2,3);assert(r.x==4&&r.z==0&&r.run==3);
     r=bore_roof_run(12,4,3,3);assert(r.x==6&&r.z==0&&r.run==3);
@@ -14,6 +14,7 @@ int main(void){
         assert(r.run>0&&r.run<=768&&2*r.x<=w*256&&2*r.z<=d*256);
         BoreRoofRun ds=bore_roof_run(w*660,d*660,s,6*330);
         assert(2*r.x==w*256||2*r.z==d*256);
+        if(s==1)assert(2*r.x<w*256 || 2*r.z<d*256);
         assert(ds.x*256==r.x*660&&ds.z*256==r.z*660);
     }
     unsigned styles=0;

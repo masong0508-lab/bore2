@@ -610,10 +610,11 @@ public final class MainActivity extends Activity {
             if(version!=serial)return;
             PreparedScene next;
             try{
-                float[] data=NativeWorld.mesh(x,y,4);
+                byte[][] materials=new byte[1][];
+                float[] data=NativeWorld.mesh(x,y,4,materials);
                 // CPU work stays on this serial worker, never the GL thread.
                 // Recheck the request between indexes to avoid publishing stale work.
-                next=PreparedScene.build(data,()->version==serial);
+                next=PreparedScene.build(data,materials[0],()->version==serial);
             }catch(OutOfMemoryError ex){next=null;}
             final PreparedScene mesh=next;
             if(version!=serial)return;

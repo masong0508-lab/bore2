@@ -2858,7 +2858,7 @@ static int lv_box(int L, int *x0, int *y0, int *x1, int *y1) {   // the outline 
 // sets one style for the lot (Auto / Gable / Hip; old saves can still have Flat). Cutaway hides the roof of a building a Bore of
 // yours is in, so you see in, and every roof over storeys you are below (as the PS1's b_see); Always shows them all; Hide none.
 static int view_lv(void);
-static const u16 ROOFC[6] = { C15(24, 11, 8), C15(13, 14, 16), C15(19, 13, 8), C15(11, 16, 10), C15(9, 11, 17), C15(26, 22, 16) };   // the PS1's CLAY RED, SLATE, CEDAR, MOSS GREEN, NAVY, SANDSTONE
+static const u16 ROOFC[6] = { C15(21, 12, 9), C15(10, 12, 14), C15(16, 11, 9), C15(11, 14, 13), C15(8, 10, 13), C15(19, 17, 14) };   // the PS1's CLAY RED, SLATE, CEDAR, MOSS GREEN, NAVY, SANDSTONE
 static void roof_shape(int X0, int Z0, int X1, int Z1, int ry, int sty, int rise, u16 rc, u16 wc) {   // a roof over the box (eaves included), its foot at ry (up is negative)
     int w = X1-X0,d=Z1-Z0;
     BoreRoofRun profile=bore_roof_run(w,d,sty==3?1:sty==2?2:sty==4?3:0,6*T);

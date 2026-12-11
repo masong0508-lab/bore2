@@ -99,7 +99,7 @@ void world_cam_push(int l) {
 void world_cam_pop(void) { if (!cam_pushed) return; cam.eye = cam_keep_eye; cam.at = cam_keep_at; gfx_camera_update(); gfx_set_identity(); cam_pushed = 0; }
 static const char *const roofStyleNm[NROOF_STYLE] = { "HIP", "GABLE", "FLAT" };
 static const char *const roofColNm[NROOF_COL] = { "CLAY RED", "SLATE", "CEDAR", "MOSS GREEN", "NAVY", "SANDSTONE" };
-static const u8 roofCol[NROOF_COL][3] = { { 196, 92, 64 }, { 104, 112, 128 }, { 150, 104, 66 }, { 92, 132, 84 }, { 70, 86, 140 }, { 206, 180, 128 } };
+static const u8 roofCol[NROOF_COL][3] = { { 173, 97, 75 }, { 83, 96, 113 }, { 133, 94, 74 }, { 88, 115, 109 }, { 71, 87, 108 }, { 158, 137, 116 } };
 static const char *const roofPitchNm[NROOF_PITCH] = { "LOW", "MEDIUM", "STEEP" };
 static const s16 roofPitch[NROOF_PITCH] = { 110, 170, 250 };   // rise per tile run (a tile is 256: 250 is about 45 degrees)
 const char *world_roof_style_name(int s) { return roofStyleNm[s % NROOF_STYLE]; }
@@ -2856,7 +2856,9 @@ static int rh_get(int l,int x,int y){
     if(!b)return bore_roof_height_get(roofH[l][y],x);
     int dx=MIN(x-b_x0[b],b_x1[b]+1-x),dz=MIN(y-b_y0[b],b_y1[b]+1-y);
     if(dx<0 || dz<0)return 0;
-    return rc_axis==1?dz:rc_axis==2?dx:MIN(dx,dz);
+    if(rc_axis==1)return dz;
+    if(rc_axis==2)return dx;
+    return b_x1[b]-b_x0[b]>=b_y1[b]-b_y0[b]?MIN(2*dx,dz):MIN(dx,2*dz);
 }
 static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) {   // a roof corner, the eaves pushed out at the footprint's edge
     int h = rh_get(l, X, Y), ox = 0, oz = 0, OVH = 34;

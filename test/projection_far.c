@@ -101,17 +101,22 @@ void test_far_projection(void) {
         feye = (VECTOR){0, 0, 0}; far_gte();
         static const u8 wall[3] = {128, 128, 128};
         p = projection_packets();
-        far_dot(-256, 10000, 256, 9488, 2, wall, wall, 1);
+        far_dot(-256, 10000, 256, 9488, 2, wall, wall, 1, 3);
         assert(gfx_pk_next == (char *)(p + 6));
         int h = packet_y(p[4]) - packet_y(p[2]);
         assert(ABS(h - focal * (2 * WALL_FULL + 40) / 9744) <= 1);
         p = projection_packets();
-        far_dot(-256, 10000, 256, 9488, 2, wall, wall, 256);
+        far_dot(-256, 10000, 256, 9488, 2, wall, wall, 256, 3);
         assert(gfx_pk_next == (char *)(p + 11));
         // A visible crown shares the facade eaves and peaks above its centre.
         assert(p[8]==p[2] && p[9]==p[3]);
         assert(packet_x(p[10])==(packet_x(p[2])+packet_x(p[3]))/2);
         assert(ABS(packet_y(p[2])-packet_y(p[10])-focal*256/9744)<=1);
+        p=projection_packets();
+        far_dot(-256,10000,256,9488,2,wall,wall,256,1);
+        assert(gfx_pk_next==(char *)(p+12));
+        assert(packet_x(p[11])>packet_x(p[10]));
+        assert(packet_y(p[11])==packet_y(p[10]));
     }
     /* Real GTE regression: one off-guard corner must not remove the house. */
     {

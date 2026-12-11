@@ -99,7 +99,7 @@ int main(void){
     BoreMesh a,b;
     assert(!bore_scene_build(512,512,0,&a)&&!a.v);
     assert(!bore_scene_build(512,512,5,&a)&&!a.v);
-    const unsigned seeds[]={1234,9821,34567};unsigned shapes=0;
+    const unsigned seeds[]={1234,9821,34567};unsigned shapes=0, material_coverage=0;
     for(int s=0;s<3;s++){
         uint32_t center=bore_android_init(seeds[s]);
         int x=bore_window_center(center&65535,4,BM_N),z=bore_window_center(center>>16,4,BM_N);
@@ -119,6 +119,14 @@ int main(void){
         assert(bore_scene_build(x,z,4,&a));
         assert(a.count>10000&&a.count<=BORE_SCENE_MAX_VERTICES&&a.count%3==0);
         assert(check_roofs(&a,x,z)>0);
+        unsigned materials=0;
+        for(int i=0;i<a.count/3;i++){
+            assert(a.surface[i]<=8);
+            materials|=1u<<a.surface[i];
+        }
+        assert(materials&1u); // surfaces without a building texture
+        for(unsigned first=1;first<=7;first+=2)assert(materials&(3u<<first));
+        material_coverage|=materials;
         unsigned side=9u*BM_BLK+1u;
         assert(a.height_samples==side*side);
         assert(a.height_samples+a.border_hits==81u*(BM_BLK+1)*(BM_BLK+1));
@@ -140,12 +148,14 @@ int main(void){
         }
         assert(hi-lo>1.5f&&walls>0);
         assert(bore_scene_build(x,z,4,&b)&&a.count==b.count);
+        assert(!memcmp(a.surface,b.surface,(size_t)a.count/3));
         assert(!memcmp(a.v,b.v,(size_t)a.count*6*sizeof(float)));
         printf("seed %u: %d vertices, %d vertical triangles, height %.2f..%.2f\n",seeds[s],a.count,walls,lo,hi);
         assert(a.height_samples==b.height_samples&&a.height_hits==b.height_hits&&a.roof_sections==b.roof_sections&&a.roof_tiles==b.roof_tiles&&a.border_hits==b.border_hits);
         printf("terrain samples %u; shared boundary hits %u; reused height lookups %u; roof sections %u covering %u tiles; generator hill reads %u\n",a.height_samples,a.border_hits,a.height_hits,a.roof_sections,a.roof_tiles,a.hill_reads);
         bore_scene_free(&a);bore_scene_free(&b);
     }
+    assert(material_coverage==0x1ffu); // both orientations for every material across the three neighborhoods
     assert(shapes>0);printf("Verified packed skyline shape against %u actual generated L homes\n",shapes);
     assert(bore_scene_build(-500,2000,4,&a)&&a.count>0&&a.hill_reads==144u);
     bore_scene_free(&a);

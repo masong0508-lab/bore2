@@ -15,7 +15,7 @@ typedef struct {float x,y,z;} Point;
 typedef struct {float r,g,b;} Color;
 #define HILL_SIDE (2*BORE_SCENE_RADIUS+4)
 typedef struct {
-    BoreMesh *m; int ox,oz,bx,bz,hx,hz,hn,patch_x,patch_z,patch_valid;
+    BoreMesh *m; unsigned char surface; int ox,oz,bx,bz,hx,hz,hn,patch_x,patch_z,patch_valid;
     BoreLandPatch patch;
     float ground[BM_BLK+1][BM_BLK+1];
     // Rolling bottom boundary of the preceding block row; the right edge
@@ -34,7 +34,11 @@ static int reserve(BoreMesh *m,int n){
     int cap=m->capacity?m->capacity:4096;
     while(cap<m->count+n)cap=cap>BORE_SCENE_MAX_VERTICES/2?BORE_SCENE_MAX_VERTICES:cap*2;
     float *p=realloc(m->v,(size_t)cap*6*sizeof(float));
-    if(!p){m->failed=1;return 0;}m->v=p;m->capacity=cap;return 1;
+    if(!p){m->failed=1;return 0;}
+    m->v=p;
+    unsigned char *materials=realloc(m->surface,(size_t)(cap+2)/3);
+    if(!materials){m->failed=1;return 0;}
+    m->surface=materials;m->capacity=cap;return 1;
 }
 static void vertex(float **dst,const Scene *s,Point p,Color k){
     float *v=*dst;
@@ -45,6 +49,7 @@ static void triangle(Scene *s,Point a,Point b,Point c,Color ca,Color cb,Color cc
     if(!reserve(s->m,3))return;
     float *v=s->m->v+s->m->count*6;
     vertex(&v,s,a,ca);vertex(&v,s,b,cb);vertex(&v,s,c,cc);
+    s->m->surface[s->m->count/3]=s->surface;
     s->m->count+=3;
 }
 static void tri(Scene *s,Point a,Point b,Point c,Color k){triangle(s,a,b,c,k,k,k);}
@@ -168,54 +173,124 @@ static Color wallcolor(const LotPlan*p,int lot,unsigned hash){
 static Point between(Point a,Point b,float t){
     return P(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);
 }
-static void roof_section(Scene *s,int x0,int z0,int x1,int z1,float y,
-                         int style,float pitch,Color tile,Color plaster,int join,int detail){
-    float left=x0-(join==1?0.f:.12f),right=x1+(join==2?0.f:.12f);
-    float near=z0-.12f,far=z1+.12f;
-    float width=right-left,depth=far-near;
-    int along=style!=3 && width>=depth;
-    float run=(style==3?width:fminf(width,depth))*.5f;
-    float crown=y+.09f+fminf(run,3.5f)*pitch;
-    float rx=style==0||!along?run:0,rz=style==0||along?run:0;
-    float rx0=left+rx,rx1=right-rx,rz0=near+rz,rz1=far-rz;
-    if(2*rx>=width){rx0=rx1=(left+right)*.5f;}
-    if(2*rz>=depth){rz0=rz1=(near+far)*.5f;}
-    Point foot[]={P(left,y,near),P(right,y,near),P(right,y,far),P(left,y,far)};
-    Point walltop[]={P(x0,y,z0),P(x1,y,z0),P(x1,y,z1),P(x0,y,z1)};
-    Point inner[]={P(rx0,crown,rz0),P(rx1,crown,rz0),P(rx1,crown,rz1),P(rx0,crown,rz1)};
-    Color trim=lit(tile,.58f);
+// Perimeter order is north, east, south, west. UV orientation follows the
+// eave, so courses or metal seams turn with each face.
+static void roof_planes(Scene *s,const Point rim[4],const Point ridge[4],Color tile,
+                        Color wall,int roofMat,int wallMat){
     for(int k=0;k<4;k++){
         int n=(k+1)%4;
-        Point a=foot[k],b=foot[n],c=inner[n],d=inner[k];
-        Point A=P(a.x,y+.09f,a.z),B=P(b.x,y+.09f,b.z);
-        if((k&1)==0 || (k==1?join!=2:join!=1)){
-            quad(s,walltop[k],walltop[n],b,a,lit(trim,.77f));
-            quad(s,a,b,B,A,trim);
-        }
-        int gable=(k&1)?rx==0:rz==0;
-        Color material=gable?lit(plaster,(k&1)?.78f:.89f):lit(tile,shade(A,B,c));
-        int courses=detail&&!gable?4:1;
-        Point lowA=A,lowB=B;
-        Color lower=courses>1?lit(material,.91f):material;
-        for(int i=1;i<=courses;i++){
-            Point highA=between(A,d,(float)i/courses),highB=between(B,c,(float)i/courses);
-            triangle(s,lowA,lowB,highB,lower,lower,material);
-            if(highA.x!=highB.x||highA.z!=highB.z)
-                triangle(s,lowA,highB,highA,lower,material,material);
-            lowA=highA;lowB=highB;
+        Point a=rim[k],b=rim[n],c=ridge[n],d=ridge[k];
+        int end=(k&1)?a.x==d.x:a.z==d.z;
+        s->surface=(unsigned char)((end?wallMat:roofMat)+(k&1));
+        Color col=end?lit(wall,(k&1)?.78f:.89f):lit(tile,shade(a,b,c));
+        tri(s,a,b,c,col);
+        if(c.x!=d.x||c.z!=d.z)tri(s,a,c,d,col);
+    }
+    s->surface=BMAT_PLAIN;
+}
+static void roof_rect(Point out[4],float l,float n,float r,float f,float y){
+    out[0]=P(l,y,n);out[1]=P(r,y,n);out[2]=P(r,y,f);out[3]=P(l,y,f);
+}
+static void monitor_roof(Scene *s,const Point rim[4],Color roof,Color wall,int detail){
+    float w=rim[1].x-rim[0].x,d=rim[3].z-rim[0].z,y=rim[0].y;
+    int along=w>=d;
+    // A warehouse monitor has shallow metal shoulders and a raised glazed
+    // strip. The upper roof closes against the strip along all four edges.
+    float ix=along?w*.13f:w*.29f,iz=along?d*.29f:d*.13f;
+    float l=rim[0].x+ix,r=rim[1].x-ix,n=rim[0].z+iz,f=rim[3].z-iz;
+    Point curb[4],cap[4],ridge[4];
+    roof_rect(curb,l,n,r,f,y+.55f);
+    roof_rect(cap,l,n,r,f,y+1.24f);
+    roof_rect(ridge,along?l:(l+r)*.5f,along?(n+f)*.5f:n,
+                    along?r:(l+r)*.5f,along?(n+f)*.5f:f,y+1.91f);
+    roof_planes(s,rim,curb,roof,wall,BMAT_METAL,BMAT_BRICK);
+    for(int k=0;k<4;k++){
+        int j=(k+1)%4;
+        Point a=curb[k],b=curb[j],A=cap[k],B=cap[j];
+        Color frame=lit(roof,.66f);
+        quad(s,a,b,B,A,frame);
+        int bays=detail?(int)ceilf((fabsf(a.x-b.x)+fabsf(a.z-b.z))/1.55f):1;
+        for(int i=0;i<bays;i++){
+            Point g=between(a,b,(i+.045f)/bays),h=between(a,b,(i+.955f)/bays);
+            const float ox=k==1?.012f:k==3?-.012f:0,oz=k==2?.012f:k==0?-.012f:0;
+            g.x+=ox;h.x+=ox;g.z+=oz;h.z+=oz;
+            band(s,P(g.x,g.y+.12f,g.z),P(h.x,h.y+.12f,h.z),
+                 P(h.x,B.y-.09f,h.z),P(g.x,A.y-.09f,g.z),C(0x485e67),C(0x90afb5));
         }
     }
-    // A folded cap straddles each ridge. Its hems follow the slope exactly.
-    if(detail && (rx1>rx0 || rz1>rz0)){
-        Point a=inner[0],b=inner[2];
-        float dx=rz1>rz0?.07f:0,dz=rx1>rx0?.07f:0;
-        float lip=crown-.07f*(crown-y-.09f)/run+.013f;
-        Point A=P(a.x,crown+.028f,a.z),B=P(b.x,crown+.028f,b.z);
-        quad(s,P(a.x-dx,lip,a.z-dz),P(b.x-dx,lip,b.z-dz),B,A,lit(tile,.81f));
-        quad(s,A,B,P(b.x+dx,lip,b.z+dz),P(a.x+dx,lip,a.z+dz),lit(tile,.94f));
+    roof_planes(s,cap,ridge,lit(roof,1.06f),wall,BMAT_METAL,BMAT_SIDING);
+}
+static Point dormer_point(int along,float center,float front,float across,float into,float y){
+    return along?P(center+across,y,front-into):P(front-into,y,center+across);
+}
+static void dormer(Scene *s,int along,float center,float front,float y,float slope,
+                   Color tile,Color wall,int roofMat,int wallMat){
+    float sill=.62f,half=.68f,foot=y+sill*slope,ledge=foot+.52f,peak=ledge+.38f;
+    // Where each horizontal dormer eave and ridge actually meets the main
+    // pitch. The two cut lines define closed valleys with no buried back wall.
+    float eaveEnd=sill+.52f/slope,ridgeEnd=sill+.90f/slope;
+    Point l=dormer_point(along,center,front,-half,sill,foot);
+    Point r=dormer_point(along,center,front,half,sill,foot);
+    Point L=P(l.x,ledge,l.z),R=P(r.x,ledge,r.z);
+    Point top=dormer_point(along,center,front,0,sill,peak);
+    Point bl=dormer_point(along,center,front,-half,eaveEnd,ledge);
+    Point br=dormer_point(along,center,front,half,eaveEnd,ledge);
+    Point bt=dormer_point(along,center,front,0,ridgeEnd,peak);
+    s->surface=(unsigned char)(wallMat+!along);
+    quad(s,l,r,R,L,wall);tri(s,L,R,top,wall);
+    s->surface=(unsigned char)(wallMat+along);
+    tri(s,l,L,bl,lit(wall,.77f));tri(s,r,R,br,lit(wall,.88f));
+    s->surface=(unsigned char)(roofMat+along);
+    quad(s,L,bl,bt,top,lit(tile,.86f));quad(s,top,bt,br,R,lit(tile,1.04f));
+    s->surface=BMAT_PLAIN;
+    for(int pane=0;pane<2;pane++){
+        float from=pane?.035f:-.47f,to=pane?.47f:-.035f;
+        Point a=dormer_point(along,center,front,from,sill-.016f,foot+.09f);
+        Point b=dormer_point(along,center,front,to,sill-.016f,foot+.09f);
+        band(s,a,b,P(b.x,ledge-.05f,b.z),P(a.x,ledge-.05f,a.z),C(0x365360),C(0x88a6ac));
     }
-    s->m->roof_sections++;
-    s->m->roof_tiles+=(unsigned)((x1-x0)*(z1-z0));
+}
+static void roof_section(Scene *s,int x0,int z0,int x1,int z1,float y,
+                         int style,float pitch,Color tile,Color plaster,int join,int detail,
+                         int roofMat,int wallMat,int monitor,int dormers){
+    float left=x0-(join==1?0.f:.16f),right=x1+(join==2?0.f:.16f);
+    float near=z0-.16f,far=z1+.16f,width=right-left,depth=far-near;
+    int along=style!=3&&width>=depth;
+    float run=(style==3?width:fminf(width,depth))*.5f;
+    float rise=fminf(run,3.15f)*pitch;
+    float rx=along?(style==0?run*.5f:0.f):run;
+    float rz=along?run:(style==0?run*.5f:0.f);
+    float cx=(left+right)*.5f,cz=(near+far)*.5f,top=y+.13f+rise;
+    Point foot[4],rim[4],walltop[4],ridge[4];
+    roof_rect(foot,left,near,right,far,y);
+    roof_rect(rim,left,near,right,far,y+.13f);
+    roof_rect(walltop,x0,z0,x1,z1,y);
+    roof_rect(ridge,along?left+rx:cx,along?cz:near+rz,
+                    along?right-rx:cx,along?cz:far-rz,top);
+    for(int k=0;k<4;k++)if((k&1)==0 || (k==1?join!=2:join!=1)){
+        int n=(k+1)%4;
+        quad(s,walltop[k],walltop[n],foot[n],foot[k],lit(plaster,.62f));
+        quad(s,foot[k],foot[n],rim[n],rim[k],lit(plaster,.86f));
+    }
+    if(monitor)monitor_roof(s,rim,tile,plaster,detail);
+    else{
+        roof_planes(s,rim,ridge,tile,plaster,roofMat,wallMat);
+        if(detail){
+            Point a=ridge[0],b=ridge[2];
+            float dx=along?0:.075f,dz=along?.075f:0,lip=top-.075f*rise/run+.009f;
+            Point A=P(a.x,top+.035f,a.z),B=P(b.x,top+.035f,b.z);
+            quad(s,P(a.x-dx,lip,a.z-dz),P(b.x-dx,lip,b.z-dz),B,A,lit(tile,.74f));
+            quad(s,A,B,P(b.x+dx,lip,b.z+dz),P(a.x+dx,lip,a.z+dz),lit(tile,.96f));
+        }
+        if(dormers && rise*(1.f-.62f/run)>.99f){
+            float length=along?width:depth,center=along?cx:cz;
+            int pair=length>=9.5f;
+            for(int i=0;i<=pair;i++)
+                dormer(s,along,center+(pair?(i?.20f:-.20f)*length:0),along?far:right,
+                       rim[0].y,rise/run,tile,plaster,roofMat,wallMat);
+        }
+    }
+    s->m->roof_sections++;s->m->roof_tiles+=(unsigned)((x1-x0)*(z1-z0));
 }
 static void facade_patch(Scene *s,float ax,float az,float bx,float bz,float from,float to,
                          float lo,float hi,int dx,int dz,float depth,Color c){
@@ -224,14 +299,16 @@ static void facade_patch(Scene *s,float ax,float az,float bx,float bz,float from
     quad(s,P(x,lo,z),P(X,lo,Z),P(X,hi,Z),P(x,hi,z),c);
 }
 // Wall tiles have real edge positions; the common wall of a wing is omitted.
-static void wall(Scene*s,const LotPlan*p,int ix,int iz,int x,int z,int dx,int dz,float base,int floors,Color c,int home,int detail,int venueFront){
+static void wall(Scene*s,const LotPlan*p,int ix,int iz,int x,int z,int dx,int dz,float base,int floors,Color c,int home,int detail,int venueFront,int wallMat){
     int ax=ix+(dx>0),az=iz+(dz>0),bx=ax+(dz!=0),bz=az+(dx!=0);
     float A=x+ax,B=z+az,X=x+bx,Z=z+bz;
     float f1=height_at(s,x+ax,z+az),f2=height_at(s,x+bx,z+bz);
     Color k=lit(c,dx<0?.82f:dx>0?.70f:dz<0?.86f:1.f);
     if(base>f1+.02f||base>f2+.02f)
         quad(s,P(A,fminf(f1,base),B),P(X,fminf(f2,base),Z),P(X,base,Z),P(A,base,B),lit(c,.55f));
+    s->surface=(unsigned char)(wallMat+(dx!=0));
     quad(s,P(A,base,B),P(X,base,Z),P(X,base+2.f*floors,Z),P(A,base+2.f*floors,B),k);
+    s->surface=BMAT_PLAIN;
     int door=(home&&dz&&iz==p->dy&&(ix==p->dx||(p->d2x&&ix==p->d2x)))||(!home&&venueFront&&dz==venueFront&&iz==p->dy&&ix==p->dx);
     if(!detail&&!door)return;
     // Frames are raised slightly from the solid wall, never coplanar.
@@ -286,19 +363,29 @@ static void building(Scene*s,const BInfo*b,int bx,int bz,int detail){
         base=fmaxf(base,height_at(s,x+ix,z+iz+1));base=fmaxf(base,height_at(s,x+ix+1,z+iz+1));
     }
     base+=.018f;float y=base+floors*2.f;
-    static const unsigned roofs[]={0xc45c40,0x687080,0x966842,0x5c8454,0x46568c,0xceb480};
+    static const unsigned roofs[]={0xad614b,0x536071,0x855e4a,0x58736d,0x47576c,0x9e8974};
     Color c=wallcolor(&p,b->lot,b->h),roof=C(roofs[roof_color]);
+    int house=f[4],monitor=!house&&(floors>=3||b->lot==LOT_SHOP||b->lot==LOT_GYM||
+        b->lot==LOT_ARCADE||b->lot==LOT_CONV||b->lot==LOT_GALLERY);
+    int wallMat=house&&((p.pal*2u+p.wall)%6!=0)?BMAT_SIDING:BMAT_BRICK;
+    int roofMat=!house&&(monitor||(dice&4u))?BMAT_METAL:BMAT_SLATE;
+    if(monitor){
+        static const unsigned metal[]={0x536872,0x6e7976,0x6d797e,0x586d6d};
+        roof=C(metal[(dice>>4)&3u]);
+    }
+    if(!house)pitch*=.77f;
+    int dormers=house&&p.type!=HT_RANCH;
     if(f[4] && p.wx1 && p.type!=HT_TERRACE){
         int west=p.wx0<p.x0;
-        roof_section(s,x+p.x0,z+p.y0,x+p.x1+1,z+p.y1+1,y,style,pitch,roof,c,west?1:2,detail);
+        roof_section(s,x+p.x0,z+p.y0,x+p.x1+1,z+p.y1+1,y,style,pitch,roof,c,west?1:2,detail,roofMat,wallMat,0,dormers);
         roof_section(s,x+(west?p.wx0:p.x1+1),z+p.wy0,x+(west?p.x0:p.wx1+1),z+p.wy1+1,
-                     y,1,pitch*.78f,roof,c,west?2:1,detail);
-    }else roof_section(s,x+f[0],z+f[1],x+f[2]+1,z+f[3]+1,y,style,pitch,roof,c,0,detail);
+                     y,1,pitch*.78f,roof,c,west?2:1,detail,roofMat,wallMat,0,0);
+    }else roof_section(s,x+f[0],z+f[1],x+f[2]+1,z+f[3]+1,y,style,pitch,roof,c,0,detail,roofMat,wallMat,monitor,dormers);
     for(int iz=BM_LOT0;iz<BM_BLK;iz++)for(int ix=BM_LOT0;ix<BM_BLK;ix++)if(bore_foot_has(&foot,ix,iz)){
-        if(bore_foot_edge(&foot,ix,iz,-1,0))wall(s,&p,ix,iz,x,z,-1,0,base,floors,c,f[4],detail,venueFront);
-        if(bore_foot_edge(&foot,ix,iz,1,0))wall(s,&p,ix,iz,x,z,1,0,base,floors,c,f[4],detail,venueFront);
-        if(bore_foot_edge(&foot,ix,iz,0,-1))wall(s,&p,ix,iz,x,z,0,-1,base,floors,c,f[4],detail,venueFront);
-        if(bore_foot_edge(&foot,ix,iz,0,1))wall(s,&p,ix,iz,x,z,0,1,base,floors,c,f[4],detail,venueFront);
+        if(bore_foot_edge(&foot,ix,iz,-1,0))wall(s,&p,ix,iz,x,z,-1,0,base,floors,c,f[4],detail,venueFront,wallMat);
+        if(bore_foot_edge(&foot,ix,iz,1,0))wall(s,&p,ix,iz,x,z,1,0,base,floors,c,f[4],detail,venueFront,wallMat);
+        if(bore_foot_edge(&foot,ix,iz,0,-1))wall(s,&p,ix,iz,x,z,0,-1,base,floors,c,f[4],detail,venueFront,wallMat);
+        if(bore_foot_edge(&foot,ix,iz,0,1))wall(s,&p,ix,iz,x,z,0,1,base,floors,c,f[4],detail,venueFront,wallMat);
     }
     if(venueFront && detail){
         // A fabric canopy spans the entrance and its two display bays.
@@ -452,4 +539,4 @@ int bore_scene_build(int cx,int cy,int r,BoreMesh *out){
     if(out->failed||!out->count){bore_scene_free(out);return 0;}
     return 1;
 }
-void bore_scene_free(BoreMesh*m){if(m){free(m->v);memset(m,0,sizeof *m);}}
+void bore_scene_free(BoreMesh*m){if(m){free(m->v);free(m->surface);memset(m,0,sizeof *m);}}

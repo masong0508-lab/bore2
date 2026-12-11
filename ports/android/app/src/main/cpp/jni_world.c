@@ -22,11 +22,18 @@ JNIEXPORT jstring JNICALL Java_com_bore2_game_NativeWorld_describe(JNIEnv *env,j
     return (*env)->NewStringUTF(env,line);
 }
 
-JNIEXPORT jfloatArray JNICALL Java_com_bore2_game_NativeWorld_mesh(JNIEnv *env,jclass cls,jint x,jint y,jint radius){
+JNIEXPORT jfloatArray JNICALL Java_com_bore2_game_NativeWorld_mesh(JNIEnv *env,jclass cls,jint x,jint y,jint radius,jobjectArray materials){
     (void)cls;BoreMesh m;
     if(!bore_scene_build(x,y,radius,&m))return NULL;
     jfloatArray a=(*env)->NewFloatArray(env,m.count*6);
     if(a)(*env)->SetFloatArrayRegion(env,a,0,m.count*6,m.v);
+    if(a && !(*env)->ExceptionCheck(env)){
+        jbyteArray tags=(*env)->NewByteArray(env,m.count/3);
+        if(tags){
+            (*env)->SetByteArrayRegion(env,tags,0,m.count/3,(const jbyte*)m.surface);
+            if(!(*env)->ExceptionCheck(env))(*env)->SetObjectArrayElement(env,materials,0,tags);
+        }
+    }
     bore_scene_free(&m);return a;
 }
 

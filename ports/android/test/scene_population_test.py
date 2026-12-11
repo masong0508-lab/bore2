@@ -37,6 +37,7 @@ public final class WorldView3D {
  private final RenderFailure renderFailure=new RenderFailure(ui::post,()->{},e->{throw new AssertionError(e);});
  private final String debugFailure=null;
  boolean available(){return renderFailure.available();}
+ int loadCityTexture(){return 1;}
  void requestRender(){}
 '''+renderer+'''
  static final int[] PEOPLE={1802,1802,123};
@@ -100,6 +101,7 @@ gles='''package com.bore2.game;
 import java.nio.*;
 final class GLES20 {
  static final int GL_ARRAY_BUFFER=1,GL_BLEND=2,GL_COLOR_BUFFER_BIT=4,GL_COMPILE_STATUS=8,GL_CULL_FACE=16,GL_DEPTH_BUFFER_BIT=32,GL_DEPTH_TEST=64,GL_FLOAT=128,GL_FRAGMENT_SHADER=256,GL_LEQUAL=512,GL_LINK_STATUS=1024,GL_NO_ERROR=0,GL_STATIC_DRAW=2048,GL_TRIANGLES=4096,GL_VERTEX_SHADER=8192;
+ static final int GL_TEXTURE0=8193,GL_TEXTURE_2D=8194,GL_UNSIGNED_BYTE=8195;
  static final java.util.Map<String,Integer> locations=new java.util.HashMap<>();
  static int actorDraws,bound,next=1,error;static boolean failUpload;
  static float x,y,z,lastX,lastY,lastZ;
@@ -121,7 +123,7 @@ final class GLES20 {
  static void glUniform3f(int handle,float X,float Y,float Z){if(handle==locations.get("uOffset")){x=X;y=Y;z=Z;}}
  static void glShaderSource(int a,String b){}
 '''
-for name in ['glAttachShader','glClear','glClearColor','glCompileShader','glDeleteProgram','glDeleteShader','glDepthFunc','glDisable','glDisableVertexAttribArray','glEnable','glEnableVertexAttribArray','glLinkProgram','glUniform1f','glUniform2f','glUseProgram','glVertexAttrib1f','glViewport']:
+for name in ['glActiveTexture','glBindTexture','glUniform1i','glAttachShader','glClear','glClearColor','glCompileShader','glDeleteProgram','glDeleteShader','glDepthFunc','glDisable','glDisableVertexAttribArray','glEnable','glEnableVertexAttribArray','glLinkProgram','glUniform1f','glUniform2f','glUseProgram','glVertexAttrib1f','glViewport']:
  gles+=' static void '+name+'(float... values){}\n'
 gles+='}\n'
 with tempfile.TemporaryDirectory(prefix='bore-renderer-') as temp:

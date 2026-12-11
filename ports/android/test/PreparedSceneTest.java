@@ -6,6 +6,15 @@ public final class PreparedSceneTest {
     private static void check(boolean b,String m){if(!b)throw new AssertionError(m);}
     public static void main(String[] args){
         float[] m={0,0,0,1,1,1, 1,0,0,1,1,1, 0,0,1,1,1,1};
+        byte[] tags=new byte[m.length/18]; tags[0]=7;
+        PreparedScene textured=PreparedScene.build(m,tags,()->true);
+        check(textured.gpu.remaining()==m.length/6*16,"compact upload stride");
+        for(int k=0;k<3;k++){
+            check(textured.gpu.get(16*k+15)==7,"triangle tag");
+            check(textured.gpu.getFloat(16*k)==m[6*k],"vertex position");
+            check((textured.gpu.get(16*k+12)&255)==Math.round(m[6*k+3]*255),"packed color");
+        }
+        check(PreparedScene.build(m,new byte[tags.length+1],()->true)==null,"reject unmatched material stream");
         PreparedScene a=PreparedScene.build(m,()->true);
         check(a!=null&&a.mesh==m&&a.ground!=null&&a.ray!=null,"mesh and both indexes committed as one object");
         check(a.ground.height(.25f,.25f)==0,"ground matches source");
