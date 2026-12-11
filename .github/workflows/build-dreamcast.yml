@@ -4,7 +4,7 @@ name: build-dreamcast
 on:
   workflow_dispatch:
   push:
-    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", "ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/munch_maze_play_test.py", "test/hockey_motion_test.c", "test/hockey_play_test.py", "test/hoops_shot_test.c", "test/hoops_play_test.py", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/dc_build_ui_verify.py", "test/console_cancel_test.*", "test/console_action_test.*", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", "test/people_directory*", "test/pop_counts_where*", "test/native_people*", ".github/scripts/install-ubuntu-packages.sh", ".github/workflows/build-dreamcast.yml"]
+    paths: ["assets/winner_v9/**", "tools/winner_v9.py", "test/test_winner_v9.py", "ports/dreamcast/**", "src/**", "tools/neighborhood_music.py", "tools/living_score.py", "tools/content_spu.c", "tools/preserve_soundtrack.py", "tools/band_score_guard.py", "tools/verify_packaged_music.py", "tools/dsmusic/**", "assets/**", "test/projection_*", "test/floor_shading_test.c", "test/crowd_*", "test/household_refresh_test.c", "test/roof_height_cache_test.c", "test/music_library_test.c", "test/munch_maze_play_test.py", "test/skee_round_test.c", "test/hockey_motion_test.c", "test/hockey_play_test.py", "test/hoops_shot_test.c", "test/hoops_play_test.py", "test/dc_film_smoke.sh", "test/dc_title_visual.sh", "test/dc_pad_map_test.c", "test/dc_build_ui_smoke.sh", "test/dc_build_ui_verify.py", "test/console_cancel_test.*", "test/console_action_test.*", "test/build_ui_hints_test.c", "test/build_ui_hints_test.sh", "test/native_taxi_smoke.sh", "test/people_directory*", "test/pop_counts_where*", "test/native_people*", ".github/scripts/install-ubuntu-packages.sh", ".github/workflows/build-dreamcast.yml"]
 jobs:
   disc:
     runs-on: ubuntu-24.04
@@ -20,6 +20,8 @@ jobs:
         run: cc -std=c99 -O2 -Wall -Wextra -Werror test/hockey_motion_test.c -o /tmp/hockey_motion_test && /tmp/hockey_motion_test
       - name: Play Air Hockey matches through the production update loop
         run: python3 test/hockey_play_test.py
+      - name: Verify all Skee-Bore rings and complete nine-ball gameplay
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror test/skee_round_test.c -o /tmp/skee_round_test && /tmp/skee_round_test
       - name: Verify native Build Mode hint bounds and controller glyphs
         run: bash test/build_ui_hints_test.sh
       - name: Verify console cancellation owns conflicting action inputs

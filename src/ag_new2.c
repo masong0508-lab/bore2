@@ -1,8 +1,6 @@
 // ag_new2.c - five more cabinets: HOOPS (basketball), SKEE-BORE (skee-ball), AIR HOCKEY (a duel, two pads), BEAT BORE (rhythm) and CLAW GRAB.
 #include "arc_i.h"
 
-static int isq2(int v) { int r = 0; while ((r + 1) * (r + 1) <= v) r++; return r; }
-
 // ================= HOOPS =================
 #include "hoops_shot.h"
 static int hxp, hhx, hmet, hdr, hst, htm, hbx, hby, hbx0, hgoal, hstreak, hshots, hres, hfire, hz;
@@ -60,38 +58,61 @@ void hoo_draw(void) {
 }
 
 // ================= SKEE-BORE =================
-static struct { s16 x, y; u8 r; s8 v; u8 kind; } SH[11];
-static const s16 SHT[11][4] = { { 120, 26, 8, 50 }, { 80, 38, 8, 40 }, { 160, 38, 8, 40 }, { 38, 24, 7, 100 }, { 202, 24, 7, 100 }, { 100, 58, 9, 30 }, { 140, 58, 9, 30 }, { 120, 74, 10, 20 }, { 62, 84, 11, 10 }, { 178, 84, 11, 10 }, { 120, 94, 11, 10 } };
-static int kx, kpow, kdir, kst, ktm, kbx, kby, kbx0, klx, kly, kballs, kpts, khot, kres;
-void ski_start(void) { kx = 120; kpow = 0; kdir = 1; kst = 0; ktm = 0; kballs = 9; khot = 0; kres = 0; }
-int ski_tick(int hd, int pr, int h2, int p2) {
-    if (kst == 0) {
-        if (hd & PAD_LEFT) kx -= 3; if (hd & PAD_RIGHT) kx += 3; kx = CLAMP(kx, 20, 220);
-        if (hd & PAD_CROSS) { kpow += kdir * 4; if (kpow >= 100) { kpow = 100; kdir = -1; } if (kpow <= 0) { kpow = 0; kdir = 1; } }
-        else if (kpow > 0) {   // let go: it rolls
-            kst = 1; ktm = 0; kbx0 = kx; kballs--; int n = ar8() % 9 - 4; kly = 106 - kpow * 78 / 100 + n / 2; klx = kx + (ar8() % 7 - 3) + (kpow > 90 ? ar8() % 11 - 5 : 0); kpow = 0; kdir = 1; }
-    } else if (kst == 1) {
-        ktm++; int T = 22; kbx = kbx0 + (klx - kbx0) * ktm / T; kby = 150 + (kly - 150) * ktm / T - (ktm > 8 ? (ktm - 8) * (T - ktm) / 3 : 0);
-        if (ktm >= T) {
-            int best = -1, bd = 999; for (int i = 0; i < 11; i++) { int dx = klx - SHT[i][0], dy = kly - SHT[i][1], d = isq2(dx * dx + dy * dy) - SHT[i][2]; if (d < bd) { bd = d; best = i; } }
-            int v = 0; if (best >= 0) { int p = SHT[best][3]; if (bd <= 2) v = p; else if (bd <= 9) v = p / 2; }
-            kres = v; kst = 2; ktm = 0; ag_pts += v;
-            if (v >= 30) { ag_combo++; ag_best = MAX(ag_best, ag_combo); } else { ag_combo = 0; ag_perf = 0; }
-            if (v >= 40) { khot++; if (khot == 3) { ag_pts += 50; pop(120, 100, "HOT STREAK +50", UI_AMBER); cue(CUE_WIN); khot = 0; } } else khot = 0;
-            char s[14]; snprintf(s, sizeof s, v ? "+%d" : "MISS", v); pop(CLAMP(klx, 20, 220), MAX(18, kly - 10), s, v >= 40 ? UI_AMBER : v ? UI_WHITE : UI_RED); cue(v >= 100 ? CUE_WIN : v >= 30 ? CUE_GREAT : v ? CUE_GOOD : CUE_BAD); if (v) burst(klx, kly, v >= 40 ? 10 : 4, UI_RGB(120, 240, 200));
-        }
-    } else { if (++ktm > 20) { if (kballs <= 0) return 0; kst = 0; } }
-    return 1;
+#include "skee_round.h"
+static SkeeRound skee;
+void ski_start(void){skee_begin(&skee);}
+int ski_tick(int hd,int pr,int h2,int p2){
+    int event=skee_step(&skee,hd&PAD_LEFT,hd&PAD_RIGHT,hd&PAD_CROSS);
+    if(event==SKEE_SCORED){
+        int v=skee.points;ag_pts+=v+skee.bonus;
+        if(v>=30){ag_combo++;ag_best=MAX(ag_best,ag_combo);}else{ag_combo=0;ag_perf=0;}
+        if(skee.bonus){pop(120,100,"HOT STREAK +50",UI_AMBER);cue(CUE_WIN);}
+        char score[14];snprintf(score,sizeof score,v?"+%d":"MISS",v);
+        pop(CLAMP(skee.landingX,20,220),MAX(18,skee.landingY-10),score,v>=40?UI_AMBER:v?UI_WHITE:UI_RED);
+        cue(v>=100?CUE_WIN:v>=30?CUE_GREAT:v?CUE_GOOD:CUE_BAD);
+        if(v)burst(skee.landingX,skee.landingY,v>=40?10:4,UI_RGB(120,240,200));
+    }
+    return event!=SKEE_COMPLETE;
 }
-void ski_draw(void) {
-    R(0, 14, 240, 146, 20, 70, 70); R(0, 14, 240, 100, 12, 50, 60);
-    for (int i = 0; i < 11; i++) { int x = SHT[i][0], y = SHT[i][1], r = SHT[i][2]; DSC(x, y, r, UI_RGB(14, 20, 30)); DSC(x, y, r - 2, UI_RGB(i == 0 ? 250 : i < 3 ? 250 : i < 5 ? 250 : 90, i == 0 ? 200 : i < 3 ? 120 : i < 5 ? 60 : 200, i < 5 ? 60 : 160)); char s[5]; snprintf(s, sizeof s, "%d", SHT[i][3]); TXC(x, y - 3, s, UI_RGB(10, 10, 30)); }
-    R(0, 106, 240, 10, 150, 100 + 20, 60); R(0, 106, 240, 2, 250, 200, 120); for (int i = 0; i < 6; i++) R(i * 42, 118, 30, 42, 160 - (i & 1) * 18, 105, 55);
-    NUM(4, 2, "SCORE", ag_pts, UI_WHITE); { char s[16]; snprintf(s, sizeof s, "BALLS %d", kballs); TXC(120, 2, s, UI_AMBER); }
-    R(kx - 6, 120, 12, 5, 250, 220, 60); if (kst == 0) { DSC(kx, 135, 5, UI_RGB(240, 130, 50)); if (kpow > 0 || (ag_t & 8)) { R(kx - 1, 114 - kpow / 2, 2, 12 + kpow / 2, 255, 255, 255); } }
-    if (kst == 1) { DSC(kbx, kby, 5 - ktm / 8, UI_RGB(240, 130, 50)); } if (kst == 2 && kres == 0) DSC(klx + ktm / 2, kly + ktm * 3, 4, UI_RGB(240, 130, 50));
-    R(10, 150, 60, 6, 20, 20, 44); R(10, 150, kpow * 60 / 100, 6, kpow > 85 ? 255 : 80, kpow > 85 ? 200 : 220, 80); TX(76, 149, "POWER", UI_RGB(170, 210, 250));
-    if (kst == 0) TXC(150, 150, "HOLD X, LET GO", UI_RGB(170, 210, 250));
+void ski_draw(void){
+    R(0,14,240,146,20,70,70);R(0,14,240,100,12,50,60);
+    int aiming=skee.phase==SKEE_AIM,ly=skee_landing_y(skee.power);
+    SkeeScore preview=aiming?skee_score(skee.aim,ly):(SkeeScore){-1,0};
+    for(int i=0;i<SKEE_RINGS;i++){
+        int x=skee_rings[i][0],y=skee_rings[i][1],r=skee_rings[i][2];
+        if((aiming&&preview.ring==i)||(!aiming&&skee.ring==i))DSC(x,y,r+2,UI_AMBER);
+        DSC(x,y,r,UI_RGB(14,20,30));
+        DSC(x,y,r-2,UI_RGB(i==0?250:i<3?250:i<5?250:90,i==0?200:i<3?120:i<5?60:200,i<5?60:160));
+        char s[5];snprintf(s,sizeof s,"%d",skee_rings[i][3]);TXC(x,y-3,s,UI_RGB(10,10,30));
+    }
+    R(0,106,240,10,150,120,60);R(0,106,240,2,250,200,120);
+    for(int i=0;i<6;i++)R(i*42,118,30,42,160-(i&1)*18,105,55);
+    NUM(4,2,"SCORE",ag_pts,UI_WHITE);
+    {char s[16];snprintf(s,sizeof s,"BALLS %d",skee.balls);TXC(120,2,s,UI_AMBER);}
+    if(skee.hot){char s[12];snprintf(s,sizeof s,"HOT %d/3",skee.hot);TX(182,2,s,UI_AMBER);}
+    R(skee.aim-6,120,12,5,250,220,60);
+    if(aiming){
+        DSC(skee.aim,SKEE_RELEASE_Y,5,UI_RGB(240,130,50));
+        // Exact landing cursor; its four corners leave the ring value visible.
+        if(skee.power>0){
+            R(skee.aim-7,ly-7,5,1,255,255,255);R(skee.aim-7,ly-7,1,5,255,255,255);
+            R(skee.aim+3,ly-7,5,1,255,255,255);R(skee.aim+7,ly-7,1,5,255,255,255);
+            R(skee.aim-7,ly+7,5,1,255,255,255);R(skee.aim-7,ly+3,1,5,255,255,255);
+            R(skee.aim+3,ly+7,5,1,255,255,255);R(skee.aim+7,ly+3,1,5,255,255,255);
+        }
+        char text[24];snprintf(text,sizeof text,"AIM: %d POINTS",preview.points);TXC(120,124,text,UI_WHITE);
+    }else if(skee.phase==SKEE_FLIGHT){
+        DSC(skee.x+2,skee.y+2,MAX(2,5-skee.tick/8),UI_RGB(30,45,40));
+        DSC(skee.x,skee.y,MAX(3,5-skee.tick/8),UI_RGB(240,130,50));
+    }else if(skee.phase==SKEE_SETTLE){
+        // A scored ball sinks at its actual impact point; a miss rolls away
+        // from the same point. Neither can jump back to the launch rail.
+        if(skee.points&&skee.tick<12)DSC(skee.landingX,skee.landingY,MAX(1,3-skee.tick/4),UI_RGB(240,130,50));
+        else if(!skee.points)DSC(CLAMP(skee.landingX+skee.tick/2,4,236),MIN(154,skee.landingY+skee.tick*3),3,UI_RGB(240,130,50));
+    }
+    R(10,150,60,6,20,20,44);R(10,150,skee.power*60/100,6,skee.power>85?255:80,skee.power>85?200:220,80);
+    TX(76,149,"POWER",UI_RGB(170,210,250));
+    if(aiming)TXC(160,150,"HOLD X, LET GO",UI_RGB(170,210,250));
 }
 
 // ================= AIR HOCKEY =================

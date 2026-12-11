@@ -145,6 +145,8 @@ jobs:
         run: cc -std=c99 -O2 -Wall -Wextra -Werror test/hockey_motion_test.c -o /tmp/hockey_motion_test && /tmp/hockey_motion_test
       - name: Play Air Hockey matches through the production update loop
         run: python3 test/hockey_play_test.py
+      - name: Verify all Skee-Bore rings and complete nine-ball gameplay
+        run: cc -std=c99 -O2 -Wall -Wextra -Werror test/skee_round_test.c -o /tmp/skee_round_test && /tmp/skee_round_test
       - name: Verify everyday goals and aspiration rewards
         run: python3 test/wants_regression.py
       - name: Verify speed-bounded skate chase camera focus
