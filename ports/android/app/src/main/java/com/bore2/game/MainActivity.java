@@ -1869,23 +1869,44 @@ public final class MainActivity extends Activity {
         advanceTime(v[1]);updateDetails();saveLife();actionPose(IndoorPose.WORK,VenueRules.WORK);
         notice(promoted?"Promoted to "+career.rank()+"! Earned $"+pay:hire?"Job accepted · Earned $"+pay:"Shift complete: earned $"+pay);
     }
-    private boolean roommateMealWindow(){
+    private int roommateMealStart(int maxWait){
         int key=household.member();
-        if(key<0||!atHome())return false;
+        if(key<0||!atHome())return -1;
         ResidentSchedule.Grid grid=residentGridAt(homeX,homeY,6);
-        if(grid==null)return false;
-        return HomeSupplies.sharedWindow(minute,t->{
-            ResidentSchedule.Entry e=grid.locatedAt(seed,key,rentedKey(),weekday,t);
-            return e!=null&&e.phase==ResidentSchedule.HOME&&e.location==rentedKey();
-        });
+        if(grid==null)return -1;
+        return HomeSupplies.nextSharedStart(weekday,minute,maxWait,new HomeCareSchedule(grid,seed,key,rentedKey()));
+    }
+    private boolean roommateMealWindow(){return roommateMealStart(0)==minute;}
+    private boolean mealOfferCurrent(ActivityOpening.At offered,int member){
+        return offered!=null&&offered.equals(openingAt(InteriorPlan.KITCHEN))&&atHome()&&household.member()==member;
+    }
+    private void showSharedMealWait(ActivityOpening.At offered,int member,int start){
+        if(!mealOfferCurrent(offered,member)||start<=minute||start-minute>60||roommateMealStart(60)!=start)return;
+        int elapsed=start-minute;
+        new AlertDialog.Builder(this).setTitle("Wait for "+resident(member).name)
+            .setMessage("Your roommate should be free for a meal at "+clock(start)+".\n\n"+waitPreview(elapsed)+"\n\nCooking is a separate choice; no groceries are used while waiting.")
+            .setPositiveButton("Wait",(d,i)->{
+                if(!mealOfferCurrent(offered,member)||roommateMealStart(60)!=start){notice("The meal window has changed");return;}
+                commitWait(elapsed);
+                if(atHome()&&atService(InteriorPlan.KITCHEN)&&household.member()==member&&roommateMealWindow())eatMeal();
+            }).setNegativeButton("Cancel",null).show();
     }
     private void eatMeal(){
         if(atHome()){
             if(!atService(InteriorPlan.KITCHEN))return;
-            if(roommateMealWindow()){
+            int member=household.member(),start=roommateMealStart(60);
+            if(start>=minute){
+                ActivityOpening.At offered=openingAt(InteriorPlan.KITCHEN);
+                if(offered==null)return;
+                String name=resident(member).name;
+                String together=start==minute?"Cook with "+name:"Wait for "+name+" · "+(start-minute)+" min";
                 new AlertDialog.Builder(this).setTitle("Cook at home")
-                    .setItems(new String[]{"Cook for yourself","Cook with "+resident(household.member()).name},(d,i)->cookHomeMeal(i==1))
-                    .setNegativeButton("Cancel",null).show();
+                    .setItems(new String[]{"Cook for yourself",together},(d,i)->{
+                        if(!mealOfferCurrent(offered,member))return;
+                        if(i==0)cookHomeMeal(false);
+                        else if(start==minute)cookHomeMeal(true);
+                        else showSharedMealWait(offered,member,start);
+                    }).setNegativeButton("Cancel",null).show();
             }else cookHomeMeal(false);
             return;
         }

@@ -19,9 +19,27 @@ final class HomeSupplies {
         return funds-price(item);
     }
     static boolean sharedWindow(int minute,java.util.function.IntPredicate available){
-        if(minute<0||minute+30>=1440||available==null)return false;
+        if(minute<0||minute>=1410||available==null)return false;
         for(int t=minute;t<=minute+30;t++)if(!available.test(t))return false;
         return true;
+    }
+    /** Earliest complete 30-minute meal at home, including its final minute.
+     *  Read only certified intervals; point-only providers remain supported. */
+    static int nextSharedStart(int weekday,int minute,int maxWait,HomeCare.Schedule schedule){
+        if(weekday<0||weekday>=7||minute<0||minute>=1410||maxWait<0||maxWait>60||schedule==null)return -1;
+        int lastStart=Math.min(1409,minute+maxWait),end=lastStart+30,start=-1;
+        for(int t=minute;t<=end;){
+            if(start<0&&t>lastStart)return -1;
+            int phase=schedule.phase(weekday,t),until=schedule.stableUntil(weekday,t,phase);
+            if(until<=t||until>1440)until=t+1;
+            if(phase==HomeCare.HOME){
+                if(start<0)start=t;
+                if(start>lastStart)return -1;
+                if(until>start+30)return start;
+            }else start=-1;
+            t=until;
+        }
+        return -1;
     }
     int cook(int funds,boolean shared){
         int servings=shared?2:1,used=Math.min(stock,servings),cost=(servings-used)*5;
