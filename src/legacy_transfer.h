@@ -286,6 +286,44 @@ static inline int lt_complete(const LtPages*s,LtRecord*out){
     for(size_t i=n;i<(size_t)s->total*LT_PAYLOAD;i++)if(s->data[i])return 0;
     return lt_decode(s->data,n,out);
 }
+/* Original A/B/C share-code decoder, frozen to the original format-17
+   field dictionary. It cannot supply names, age-days or live stats. */
+static inline unsigned lt_share_rad(int f,int modern){
+    if(f==0)return 251;if(f==1)return 5;if(f==2)return 5;if(f==3)return 4;
+    if(f<9)return 11;
+    int id=f-9;
+    if(!modern){
+        switch(id){case LT_EYES:return 15;case LT_NOSE:return 9;case LT_CHEEK:return 8;
+        case LT_FEARS:return 5;case LT_MUZZLE:return 4;case LT_FTAIL:return 4;case LT_PATCOL:return 6;}
+    }
+    return lt_limits[id];
+}
+static inline int lt_read_share(const char*code,LtRecord*out){
+    while(*code==' '||*code=='-')code++;
+    int version=lt_digit((unsigned char)*code);
+    if(version<0||version>2)return 0;
+    code++;
+    int nf=9+LT_LOOK_N-(version==0),digits=0;uint8_t v[9+LT_LOOK_N]={0},b[72]={0};
+    for(;*code;code++){
+        if(*code==' '||*code=='-'||*code=='\n'||*code=='\r'||*code=='\t')continue;
+        int d=lt_digit((unsigned char)*code);if(d<0||++digits>115)return 0;
+        unsigned c=(unsigned)d;
+        for(int i=0;i<72;i++){c+=(unsigned)b[i]*32u;b[i]=(uint8_t)c;c>>=8;}
+        if(c)return 0;
+    }
+    for(int f=0;f<nf;f++){
+        unsigned d=lt_share_rad(f,version==2),rem=0;
+        for(int i=71;i>=0;i--){rem=(rem<<8)|b[i];b[i]=(uint8_t)(rem/d);rem%=d;}
+        v[f]=(uint8_t)rem;
+    }
+    for(int i=0;i<72;i++)if(b[i])return 0;
+    uint32_t check=0x2fu;
+    for(int f=1;f<nf;f++)check=(check*31u+v[f]+1u)%1000003u;
+    if(v[0]!=check%251u)return 0;
+    LtRecord r={0};memcpy(r.first,"BORE",5);r.stage=v[1];r.asp=v[2];r.ltw=v[3];
+    memcpy(r.traits,v+4,5);memcpy(r.look,v+9,LT_LOOK_N);
+    if(!lt_valid(&r))return 0;*out=r;return 1;
+}
 /* Preserve each source mastery level on the sequel's 0..10 scale and
    fractional progress to the next tier (two destination levels per
    source level). This is a proposed conversion, not a grant of perks. */
