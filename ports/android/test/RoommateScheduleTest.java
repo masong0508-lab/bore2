@@ -35,7 +35,7 @@ public final class RoommateScheduleTest {
             }
             HomeCareSchedule schedule=new HomeCareSchedule(g,1234,id,id);
             for(int m=0;m<1440;m+=17)
-                check(Household.nextInvitationMinute(day,m,schedule)==next[m],"real-grid invitation forecast "+day+":"+m);
+                check(HomeCare.nextInvitationMinute(day,m,schedule)==next[m],"real-grid invitation forecast "+day+":"+m);
         }
         System.out.println("Roommate schedule: same identity, new residence, commuting, no duplicate and move-out PASS");
     }

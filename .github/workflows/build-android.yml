@@ -122,6 +122,11 @@ jobs:
           java -cp /tmp/bore-mobile com.bore2.game.CameraCacheTest
           java -cp /tmp/bore-mobile com.bore2.game.SceneCoverageTest
           java -cp /tmp/bore-mobile com.bore2.game.NeighborhoodWindowTest /tmp/bore-scene-boundary.bin
+      - name: Check household identity and rent rules compile without simulation or renderer dependencies
+        run: |
+          J=ports/android/app/src/main/java/com/bore2/game
+          mkdir -p /tmp/bore-household-empty /tmp/bore-household-alone
+          javac --release 17 -Xlint:all -Werror -sourcepath /tmp/bore-household-empty -d /tmp/bore-household-alone "$J/Household.java"
       - name: Keep residents visible during native scene swaps
         run: python3 ports/android/test/scene_population_test.py
       - name: Verify household arrivals through the production action clock

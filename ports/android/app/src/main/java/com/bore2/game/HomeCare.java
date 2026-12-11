@@ -11,6 +11,18 @@ final class HomeCare {
         /** Exclusive local-minute bound for this phase. Point-only schedules certify one minute. */
         default int stableUntil(int weekday,int minute,int phase){return minute+1;}
     }
+    static boolean invitationAvailable(int phase){return phase==HOME||phase==LEISURE;}
+    /** Earliest available minute today. Never infer availability from a commute. */
+    static int nextInvitationMinute(int weekday,int minute,Schedule schedule){
+        if(weekday<0||weekday>=7||minute<0||minute>=1440||schedule==null)return -1;
+        for(int t=minute;t<1440;){
+            int phase=schedule.phase(weekday,t);
+            if(invitationAvailable(phase))return t;
+            int until=schedule.stableUntil(weekday,t,phase);
+            t=until>t&&until<=1440?until:t+1;
+        }
+        return -1;
+    }
     int dirt(){return dirt;}
     int energy(){return energy;}
     int food(){return food;}

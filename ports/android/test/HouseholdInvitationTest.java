@@ -27,22 +27,22 @@ public final class HouseholdInvitationTest {
         int[] phases=new int[1440];Arrays.fill(phases,HomeCare.WORK);
         Arrays.fill(phases,720,750,HomeCare.COMMUTE);Arrays.fill(phases,750,840,HomeCare.LEISURE);
         Schedule points=new Schedule(phases,0),intervals=new Schedule(phases,1);
-        check(Household.nextInvitationMinute(2,600,points)==750,"first free minute");
-        check(Household.nextInvitationMinute(2,600,intervals)==750,"certified free minute");
+        check(HomeCare.nextInvitationMinute(2,600,points)==750,"first free minute");
+        check(HomeCare.nextInvitationMinute(2,600,intervals)==750,"certified free minute");
         check(points.reads==151&&intervals.reads==3,"busy schedule reads "+points.reads+" -> "+intervals.reads);
         check(Household.invitationWait(690,750)==60&&Household.invitationWait(689,750)==0,"one hour wait limit");
         check(Household.invitationWait(750,750)==0&&Household.invitationWait(1400,1440)==0,"no rewind or midnight wait");
-        check(Household.nextInvitationMinute(2,1439,intervals)==-1,"no free minute today");
+        check(HomeCare.nextInvitationMinute(2,1439,intervals)==-1,"no free minute today");
         phases[1439]=HomeCare.HOME;
-        check(Household.nextInvitationMinute(2,1439,intervals)==1439,"last minute valid");
-        check(Household.nextInvitationMinute(-1,600,intervals)==-1&&Household.nextInvitationMinute(2,1440,intervals)==-1&&Household.nextInvitationMinute(2,600,null)==-1,"invalid inputs");
+        check(HomeCare.nextInvitationMinute(2,1439,intervals)==1439,"last minute valid");
+        check(HomeCare.nextInvitationMinute(-1,600,intervals)==-1&&HomeCare.nextInvitationMinute(2,1440,intervals)==-1&&HomeCare.nextInvitationMinute(2,600,null)==-1,"invalid inputs");
         Random rng=new Random(20261210L);int checks=0;
         for(int trial=0;trial<256;trial++){
             for(int t=0;t<1440;){int end=Math.min(1440,t+1+rng.nextInt(120));Arrays.fill(phases,t,end,rng.nextInt(7)-1);t=end;}
             for(int i=0;i<8;i++){
                 int minute=rng.nextInt(1440),expected=reference(phases,minute);
                 for(int mode=0;mode<4;mode++){
-                    check(Household.nextInvitationMinute(2,minute,new Schedule(phases,mode))==expected,"schedule parity "+trial+":"+i+":"+mode);checks++;
+                    check(HomeCare.nextInvitationMinute(2,minute,new Schedule(phases,mode))==expected,"schedule parity "+trial+":"+i+":"+mode);checks++;
                 }
             }
         }

@@ -1230,7 +1230,7 @@ public final class MainActivity extends Activity {
             household.canInvite(key,rentedKey(),contacts.affinity(key),rentDebt,true)&&validRoommateResidence(key);
     }
     private int roommateInvitationMinute(int key,ResidentSchedule.Grid grid){
-        return grid==null?-1:Household.nextInvitationMinute(weekday,minute,new HomeCareSchedule(grid,seed,key,key));
+        return grid==null?-1:HomeCare.nextInvitationMinute(weekday,minute,new HomeCareSchedule(grid,seed,key,key));
     }
     private void chooseRoommate(){
         ActivityOpening.At offered=roommateInvitationAt();if(offered==null)return;
