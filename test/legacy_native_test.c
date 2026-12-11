@@ -111,4 +111,39 @@ static void archive(void){
     assert(save_read(0,load)&&!loaded.present);
     puts("Production save transport: v56 unchanged, v57 history restored, every archive byte corruption and truncation rejected");
 }
-int main(void){mapping();archive();return 0;}
+static void roster(void){
+    LtRecord r;fill(&r);legacy_archive_clear(&origin);
+    for(int i=0;i<LT_ARCHIVE_MAX;i++){
+        r.first[0]=(char)('A'+i);r.stats[0]=(u32)i;
+        assert(legacy_archive_add(&origin,&r));
+        LtRecord duplicate=r;duplicate.stats[0]++;
+        assert(!legacy_archive_can_add(&origin,&duplicate));
+        assert(!legacy_archive_add(&origin,&duplicate));
+    }
+    assert(legacy_archive_count(&origin)==8&&legacy_archive_version(&origin)==58);
+    r.first[0]='Z';assert(!legacy_archive_add(&origin,&r));
+    assert(save_write_version(0,body,legacy_archive_version(&origin)));
+    assert(card[263]==58&&stored==388+8*242+1);
+    assert(card[630]==7);
+    legacy_archive_clear(&loaded);assert(save_read(0,load)&&legacy_archive_count(&loaded)==8);
+    u8 a[LT_MAX],b[LT_MAX];
+    for(int i=0;i<8;i++){
+        int n=lt_encode(legacy_archive_at(&origin,i),a,sizeof a);
+        assert(n==240&&lt_encode(legacy_archive_at(&loaded,i),b,sizeof b)==n&&!memcmp(a,b,240));
+    }
+    LtArchive before=loaded;
+    /* Refuse oversized counts, a corrupted final record, a duplicate
+       record with a valid CRC, and a truncated card without replacing
+       the already loaded archive. */
+    card[630]=8;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));card[630]=7;
+    card[stored-1]^=1;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));card[stored-1]^=1;
+    u8 second[242];memcpy(second,card+631,242);memcpy(card+631,card+388,242);
+    assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));
+    memcpy(card+631,second,242);
+    stored--;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));stored++;
+    assert(save_read(0,load)&&legacy_archive_count(&loaded)==8);
+    legacy_archive_clear(&origin);assert(save_write(0,body)&&card[263]==56);
+    assert(save_read(0,load)&&!legacy_archive_count(&loaded));
+    puts("Multi-character v58 archive: eight exact records, duplicate/capacity guard, atomic invalid-read rejection and v56 reload passed");
+}
+int main(void){mapping();archive();roster();return 0;}
