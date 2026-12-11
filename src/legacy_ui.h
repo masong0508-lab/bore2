@@ -8,11 +8,12 @@ static LtRecord li_accepted;
 static char li_text[129];
 static int li_mode,li_old,li_n,li_row,li_col,li_bad,li_pending,li_changed,li_household;
 static const char *li_error;
+static int li_repair;
 static uint32_t li_key;
 static LegacyLookReport li_report;
 static void li_reset(void){
     li_mode=li_old=li_n=li_row=li_col=li_bad=li_pending=li_changed=li_household=0;
-    li_error=0;
+    li_error=0;li_repair=0;
     li_text[0]=0;memset(&li_pages,0,sizeof li_pages);
 }
 static void li_check_draft(void){
@@ -75,6 +76,23 @@ static void li_submit(void){
     li_record=candidate;li_bad=0;li_error=0;li_mode=2;
 }
 static void li_update(int pr){
+    if(li_mode==3){
+        /* A valid individual page may have been copied from the wrong
+           card, or a full set failed its packet check. Replace only the
+           chosen page; keep every other page and the accepted draft. */
+        int total=li_pages.total;
+        if(!total||total>LT_PAGES){li_mode=1;return;}
+        if(pr&PAD_CIRCLE){li_mode=1;return;}
+        if(pr&(PAD_LEFT|PAD_UP))li_repair=(li_repair+total-1)%total;
+        if(pr&(PAD_RIGHT|PAD_DOWN))li_repair=(li_repair+1)%total;
+        if(pr&PAD_CROSS){
+            li_pages.seen&=(uint16_t)~(1u<<li_repair);
+            memset(li_pages.data+li_repair*LT_PAYLOAD,0,LT_PAYLOAD);
+            if(!li_pages.seen){memset(&li_pages,0,sizeof li_pages);}
+            li_mode=1;li_n=li_bad=0;li_text[0]=0;li_error=0;
+        }
+        return;
+    }
     if(li_mode==2){
         if(pr&PAD_CIRCLE){li_mode=1;return;}
         if(pr&PAD_CROSS){
@@ -86,6 +104,7 @@ static void li_update(int pr){
         return;
     }
     if(pr&PAD_CIRCLE){if(li_household){li_reset();state=ST_PAUSE;}else li_mode=0;return;}
+    if((pr&PAD_R1)&&!li_old&&li_pages.total){li_mode=3;li_repair=0;return;}
     if((pr&PAD_L1)&&!li_household){
         li_old^=1;li_n=0;li_text[0]=0;li_bad=0;memset(&li_pages,0,sizeof li_pages);return;
     }
@@ -105,6 +124,20 @@ static void li_draw(void){
     char b[80];
     gfx_set_clear(188,204,222);gfx_camera_update();ui_backdrop();
     int top=ui_window(12,12,296,216,"IMPORT FROM BORE",IC_PEOPLE);
+    if(li_mode==3){
+        ui_text(24,top+5,1,"CHECK OR REPLACE A SINGLE PAGE",UI_BLUE2);
+        ui_textfit(24,top+18,272,"SELECT A PAGE. THE OTHERS STAY SAVED.",UI_SOFT);
+        for(int i=0;i<li_pages.total;i++){
+            int x=24+(i%2)*138,y=top+35+(i/2)*20;
+            int have=(li_pages.seen>>i)&1,on=i==li_repair;
+            ui_round(x,y,132,18,4,on?UI_HILITE:UI_PANEL,on?UI_BLUE2:UI_CARD,0);
+            snprintf(b,sizeof b,"PAGE %d  %s",i+1,have?"KEPT":"MISSING");
+            ui_textfit(x+5,y+5,122,b,on?UI_BLUE2:UI_INK);
+        }
+        ui_textfit(24,top+158,272,"X REMOVES THIS PAGE FOR RE-ENTRY",UI_INK);
+        ui_hints(160,top+179,"X REPLACE|O BACK",1);
+        return;
+    }
     if(li_mode==2){
         ui_text(24,top+4,1,li_old?"OLD CREATURE CODE":"FULL LEGACY CHARACTER",UI_BLUE2);
         snprintf(b,sizeof b,"%s %s",li_record.first,li_record.last);
@@ -139,13 +172,13 @@ static void li_draw(void){
         int n=0,start=i;while(i<li_n&&i-start<20){b[n++]=li_text[i++];if((i-start)%4==0&&i<li_n&&i-start<20)b[n++]=' ';}
         b[n]=0;ui_text(28,top+35+((start-begin)/20)*11,1,b,UI_INK);
     }
-    if(li_bad)ui_textfit(24,top+76,272,li_bad==4?"POSSIBLE DUPLICATE OR FULL HISTORY":li_bad==3?"BABY IMPORT NOT YET SUPPORTED":li_bad==2?"SET CHECK FAILED. TRIANGLE RESTART":"CHECK CODE / PAGE GROUP",UI_BLUE2);
+    if(li_bad)ui_textfit(24,top+76,272,li_bad==4?"POSSIBLE DUPLICATE OR FULL HISTORY":li_bad==3?"BABY IMPORT NOT YET SUPPORTED":li_bad==2?"SET CHECK FAILED. R1 CHECK PAGES":"CHECK CODE / PAGE GROUP",UI_BLUE2);
     else ui_text(24,top+76,1,"ENTER PAGES IN ANY ORDER",UI_SOFT);
     for(int row=0;row<4;row++)for(int col=0;col<8;col++){
         int x=25+col*34,y=top+88+row*18,on=row==li_row&&col==li_col;
         ui_round(x,y,30,16,3,on?UI_BLUE:UI_PANEL,on?UI_BLUE2:UI_HILITE,0);
         char k[2]={lt_alphabet[row*8+col],0};ui_textc(x+15,y+5,1,k,on?UI_WHITE:UI_INK);
     }
-    ui_textfit(24,top+164,272,li_household?"FULL NAMED CARDS ONLY   TRI CLEAR ALL":"L1 OLD / FULL   TRI CLEAR ALL",UI_SOFT);
+    ui_textfit(24,top+164,272,li_old?"L1 FULL CARDS   TRI CLEAR ALL":li_household?"R1 CHECK PAGES   TRI CLEAR ALL":"L1 OLD / FULL   R1 CHECK PAGES",UI_SOFT);
     ui_hints(160,top+180,"X TYPE|SQ DELETE|START CHECK|O CANCEL",1);
 }
