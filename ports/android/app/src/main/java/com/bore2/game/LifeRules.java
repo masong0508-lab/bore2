@@ -1,7 +1,6 @@
 package com.bore2.game;
 
-import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Arrays;
 
 /** Platform-neutral mobile life rules; lot IDs match src/bigmap.h. */
 final class LifeRules {
@@ -56,39 +55,49 @@ final class LifeRules {
     private static boolean matches(int lot,int kind){
         switch(kind){case HOMES:return isHome(lot);case WORK:return isWork(lot);case FOOD:return isFood(lot);case VENUES:return isVenue(lot);case CALENDAR:return isCalendarVenue(lot);default:return false;}
     }
+    // Encode distance once per candidate, with the original y/x tie order.
+    // Ten bits per coordinate suffice for the 1024-square native world.
+    private static long rank(int x,int y,int px,int py){
+        return ((Math.abs((long)x-px)+Math.abs((long)y-py))<<20)|((long)y<<10)|x;
+    }
+    private static int[] rankedLots(long[] ranks,int count,int max){
+        Arrays.sort(ranks,0,count);
+        int[] out=new int[Math.min(max,count)];
+        for(int i=0;i<out.length;i++)out[i]=pack((int)(ranks[i]&1023),(int)((ranks[i]>>>10)&1023));
+        return out;
+    }
     static int[] nearby(int[] tiles,int cx,int cy,int radius,int px,int py,int kind,int max){
-        if(radius<0||radius>16||max<=0||tiles==null)return new int[0];
+        if(radius<0||radius>16||max<=0||tiles==null||!inside(cx,cy))return new int[0];
         int side=2*radius+1;if(tiles.length!=side*side)return new int[0];
-        ArrayList<Integer> candidates=new ArrayList<>();
+        long[] ranks=new long[tiles.length];int count=0;
         for(int row=0;row<side;row++)for(int col=0;col<side;col++){
             int code=tiles[row*side+col],x=cx-radius+col,y=cy-radius+row;
-            if(inside(x,y)&&(code&7)!=0&&(kind==TALL?(((code>>>3)&63)==14||((code>>>3)&63)==15)&&((code>>>17)&7)>1:kind==HIGHLANDS?((code&7)==5&&((code>>>3)&63)==0):matches((code>>>3)&63,kind)))candidates.add(pack(x,y));
+            if(inside(x,y)&&(code&7)!=0&&(kind==TALL?(((code>>>3)&63)==14||((code>>>3)&63)==15)&&((code>>>17)&7)>1:kind==HIGHLANDS?((code&7)==5&&((code>>>3)&63)==0):matches((code>>>3)&63,kind)))ranks[count++]=rank(x,y,px,py);
         }
-        candidates.sort(Comparator.comparingInt((Integer p)->distance(px,py,x(p),y(p))).thenComparingInt(p->p));
-        int[] out=new int[Math.min(max,candidates.size())];for(int i=0;i<out.length;i++)out[i]=candidates.get(i);
-        return out;
+        return rankedLots(ranks,count,max);
     }
     /** Keep the move-in listings in the capital and on blocks with residential neighbors. */
     static int[] starterLots(int[] tiles,int cx,int cy,int radius,int capitalX,int capitalY,int max){
-        if(tiles==null||radius<1||radius>16||max<=0)return new int[0];
+        if(tiles==null||radius<1||radius>16||max<=0||!inside(cx,cy)||!inside(capitalX,capitalY))return new int[0];
         int side=2*radius+1,c=capitalX-cx+radius,r=capitalY-cy+radius;
         if(tiles.length!=side*side||c<0||r<0||c>=side||r>=side)return new int[0];
         int city=(tiles[r*side+c]>>>20)&255;
-        ArrayList<Integer> choices=new ArrayList<>(), quieter=new ArrayList<>();
+        long[] ranks=new long[tiles.length];int count=0,preferred=0;
         for(int i=0;i<tiles.length;i++){
-            int code=tiles[i];
-            if((code&7)==0||((code>>>20)&255)!=city||((code>>>9)&255)==0||!isHome((code>>>3)&63))continue;
-            int column=i%side,row=i/side;
+            int code=tiles[i],column=i%side,row=i/side,x0=cx+column-radius,y0=cy+row-radius;
+            if(!inside(x0,y0)||(code&7)==0||((code>>>20)&255)!=city||((code>>>9)&255)==0||!isHome((code>>>3)&63))continue;
             int neighbors=0;
-            for(int y=Math.max(0,row-2);y<=Math.min(side-1,row+2);y++)
-                for(int x=Math.max(0,column-2);x<=Math.min(side-1,column+2);x++)
-                    if(isHome((tiles[y*side+x]>>>3)&63))neighbors++;
-            int lot=pack(cx+column-radius,cy+row-radius);
-            if(neighbors>=3)choices.add(lot);else quieter.add(lot);
+            for(int y=Math.max(0,row-2);y<=Math.min(side-1,row+2)&&neighbors<3;y++)
+                for(int x=Math.max(0,column-2);x<=Math.min(side-1,column+2)&&neighbors<3;x++){
+                    int cell=tiles[y*side+x];
+                    if(inside(cx+x-radius,cy+y-radius)&&(cell&7)!=0&&isHome((cell>>>3)&63))neighbors++;
+                }
+            // Isolated lots are fallback only, never ahead of a neighborhood.
+            long key=rank(x0,y0,capitalX,capitalY);
+            if(neighbors>=3)preferred++;else key|=1L<<60;
+            ranks[count++]=key;
         }
-        if(choices.isEmpty())choices=quieter;
-        choices.sort(Comparator.comparingInt((Integer p)->distance(capitalX,capitalY,x(p),y(p))).thenComparingInt(p->p));
-        return choices.stream().limit(max).mapToInt(Integer::intValue).toArray();
+        return rankedLots(ranks,count,preferred>0?Math.min(max,preferred):max);
     }
     private LifeRules(){}
 }
