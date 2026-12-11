@@ -103,6 +103,8 @@ jobs:
         run: cc -std=c99 -Wall -Wextra -Werror test/house_footprint_test.c -o /tmp/house_footprint && /tmp/house_footprint
       - name: Verify pending-house proxy and prioritized roof handoff
         run: cc -std=c99 -Wall -Wextra -Werror test/world_stream_models_test.c -o /tmp/world_stream_models && /tmp/world_stream_models
+      - name: Compare single-pass world generation priority against reference
+        run: cc -O2 -std=c99 -Wall -Wextra -Werror test/world_stream_generation_test.c -o /tmp/world_stream_generation && /tmp/world_stream_generation
       - name: Verify bounded audio transfers and stop acknowledgements
         run: cc -std=c99 -Wall -Wextra -Werror test/audio_slice_test.c -o /tmp/audio_slice_test && /tmp/audio_slice_test
       - name: Verify physical venue and transport access policy

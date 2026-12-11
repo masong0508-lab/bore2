@@ -60,13 +60,21 @@ static inline int stream_pick_roof(const unsigned char *dirty, int n, int span,
 // same camera/Sim score as roofs. Do not increase blocks generated per frame.
 static inline int stream_pick_generation(const unsigned char *dirty,int n,int span,
                                         int sx,int sy,int ex,int ey){
-    int best=-1,dist=3;
+    int urgent=-1,dist=3,best=-1,score_best=0x7fffffff;
     if(!dirty||n<=0||span<=0)return -1;
+    // One pass: only pending blocks need a player distance, and only
+    // nonurgent candidates need a camera distance. Preserve row-major ties.
     for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+        int i=y*n+x;
+        if(!dirty[i])continue;
         int d=stream_block_gap(sx,sy,x,y,span);
-        if(dirty[y*n+x]&&d<dist){best=y*n+x;dist=d;}
+        if(!d)return i;
+        if(d<dist){urgent=i;dist=d;}
+        if(urgent>=0)continue;
+        int score=d*2+stream_block_gap(ex,ey,x,y,span)*3;
+        if(score<score_best){best=i;score_best=score;}
     }
-    return best>=0?best:stream_pick_roof(dirty,n,span,sx,sy,ex,ey);
+    return urgent>=0?urgent:best;
 }
 // Preserve unfinished blocks that remain in the window, discard those
 // leaving it, and mark only newly entering blocks as pending. No forced
