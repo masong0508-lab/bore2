@@ -14,7 +14,8 @@ void citizens_rebuild(void);              // every model made again (the crowd a
 void citizens_update(int steps);          // once a frame from the life loop
 void citizens_draw(void);                 // inside draw_sims
 void citizens_draw_bubbles(void);         // speech over heads
-void citizens_hud(void);                  // who is in front of you, and your health in a fight
+void citizens_hud(void);                  // health during play
+void citizens_profile(void);              // details of the selected Talk target
 
 int         citizens_punch(void);         // X during a fight: throw a punch (1 if it was used)
 const char *citizens_hint(void);          // what X would do ("" if no citizen is near)
@@ -39,7 +40,7 @@ int         citizens_friends(void);       // (stories) how many people out there
 int  citizens_take(int pid, int at, int place);  // bring person pid to life: at home (place -1) or at a place (its index); the slot, or -1
 void citizens_release(int slot);                 // they are wanted elsewhere: gone as soon as nobody is looking
 int  citizens_place_of(int slot);                // where a living one was brought to life: the place, or -1 for home
-void citizens_outing_contact(int tx,int ty,int bonus); // completed venue session: meet one nearby real resident
+int citizens_outing_contact(int tx,int ty,int bonus); // true when a guest result was posted
 int  citizens_send_buyer(int tx, int ty);       // FARM LIFE: someone near the farm stand at that tile comes to buy (1: sent)
 int  citizens_walkers(s16 *xy, int max, int cx, int cz);   // (the traffic) the people out in the city within 28 tiles of (cx, cz): x, z pairs (z negative south), how many
 void citizens_shift(int dtx, int dty);           // the window moved by that many tiles: everyone with it

@@ -1,6 +1,7 @@
 /* Host replay of the shared PS1/Dreamcast action lifecycle. */
 #include <math.h>
 #include "../src/sim.c"
+#include "../src/life_feed.h"
 
 int home_city, nprops;
 u16 bfs_q[MW * MH];
@@ -21,7 +22,11 @@ void wants_event(Sim *s, int event, int value) { wants[event]++; }
 void wants_fear(Sim *s, int kind) { abort(); }
 void wants_reroll(Sim *s) { rerolls++; }
 int wants_skill_level(int raw) { return SKL(raw); }
-void citizens_outing_contact(int x, int y, int bonus) { }
+static int guest_present;
+int citizens_outing_contact(int x, int y, int bonus) {
+    if(guest_present)sim_note("KAI +6  MET MIA");
+    return guest_present;
+}
 int pop_call_friend(int text) { calls++; return 1; }
 int job_on_shift(void) { return on_shift; }
 int home_is_here(void) { return world_zone == ZONE_HOME; }
@@ -212,6 +217,33 @@ static void venue(void) {
     CHECK(sim_outing_start(0), "return for a full tasting"); complete(s);
     CHECK(cash == 14984 && s->need[N_REST] == (34<<10) && wants[W_OUTING] == 1 && s->skill_cook == 24 && (story_visit[ZONE_CITY]&LIFE_LOCAL_OUTING),
           "completed cafe visit receives its full bonus once");
+    CHECK(!strcmp(last_note,outing_get(0)->done),"solo outing still shows the completion message");
+    CHECK(bm_ovr_set(500,500,BO_LOT,LOT_LIBRARY),"place library for a shared outing");
+    guest_present=1;note_qn=0;s->need[N_REST]=100<<10;
+    CHECK(sim_outing_start(3) && !note_qn,"progress card already names the outing");
+    complete(s);
+    CHECK(note_qn==1 && !strcmp(note_q[0],"KAI +6  MET MIA") && wants[W_COMMUNITY]==1,
+          "one shared result, no redundant completion toast");
+    guest_present=0;
+}
+static void messages(void){
+    LifeFeed f={0};
+    const unsigned start=~0u-12;
+    feed_push(&f,"",start);
+    CHECK(!f.count,"ignore empty notices");
+    feed_push(&f,"ONE",start);feed_push(&f,"TWO",start);feed_push(&f,"TWO",start+1);
+    CHECK(f.count==2 && !strcmp(f.text[0],"ONE"),"duplicate pending notice is coalesced");
+    feed_advance(&f,start+89,90);
+    CHECK(!strcmp(f.text[0],"ONE"),"visible through the configured time, even across a timer wrap");
+    feed_advance(&f,start+90,90);
+    CHECK(f.count==1 && !strcmp(f.text[0],"TWO"),"next message takes over without a stack");
+    feed_push(&f,"THREE",90);feed_push(&f,"FOUR",90);feed_push(&f,"FIVE",90);feed_push(&f,"SIX",90);
+    CHECK(f.count==4 && !strcmp(f.text[0],"TWO") && !strcmp(f.text[1],"FOUR") && !strcmp(f.text[3],"SIX"),
+          "full queue keeps the visible message and newest pending news");
+    feed_advance(&f,300,300);
+    CHECK(f.count==4,"long message setting is honored");
+    feed_advance(&f,2000,300);
+    CHECK(!f.count,"stale news expires after a long time away");
 }
 static void exits(void) {
     Sim *s = reset();
@@ -354,7 +386,7 @@ static void city_actions(void) {
     }
 }
 int main(void) {
-    homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();
+    messages(); homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();
     printf("%s console actions: %d checks, %d failures\n", PORT, checks, failures);
     return failures != 0;
 }

@@ -9,6 +9,7 @@
 #include "common.h"
 #include "gfx.h"
 #include "camera_lens.h"
+#include "life_feed.h"
 #include "skate_camera.h"
 #include "pad.h"
 #include "crowd.h"
@@ -378,21 +379,22 @@ static void draw_action_card(const Sim *s) {   // what the Bore is doing, with i
     if (s->action == ACT_NONE || s->action == ACT_WALK) return;
     const char *nm = act_label(s);
     int w = MAX(ui_tw(1, nm) + 14, 90);
-    ui_card(8, 156, w, 19);
-    ui_text(14, 159, 1, nm, UI_INK);   // (the bar is below the tails of g, p and y)
-    if (s->action == ACT_WORK) ui_bar(13, 170, w - 10, 4, MIN(100, job_worked * 100 / job_shift_len()), UI_GREEN);   // (the shift so far)
-    else if (s->action==ACT_OUTING) { int progress=outing_progress(s->act_var,s->act_t); if(progress>=0)ui_bar(13,170,w-10,4,progress,UI_BLUE); }
-    else if (act_total > 0 && act_total < 9999) ui_bar(13, 170, w - 10, 4, CLAMP(100 - s->act_t * 100 / act_total, 0, 100), UI_BLUE);
+    ui_card(8, 178, w, 19);
+    ui_text(14, 181, 1, nm, UI_INK);   // (the bar is below the tails of g, p and y)
+    if (s->action == ACT_WORK) ui_bar(13, 192, w - 10, 4, MIN(100, job_worked * 100 / job_shift_len()), UI_GREEN);   // (the shift so far)
+    else if (s->action==ACT_OUTING) { int progress=outing_progress(s->act_var,s->act_t); if(progress>=0)ui_bar(13,192,w-10,4,progress,UI_BLUE); }
+    else if (act_total > 0 && act_total < 9999) ui_bar(13, 192, w - 10, 4, CLAMP(100 - s->act_t * 100 / act_total, 0, 100), UI_BLUE);
 }
-#define NFEED 3
-#define FEED_VB 330                                     // a note shows this long (vblanks: five and a half seconds, whatever the frame rate)
-static char feed[NFEED][32]; static int feed_t[NFEED], prev_note_t;   // feed_t: when it came (VSync count), 0 none
-static void feed_push(const char *t) {
-    for (int i = 0; i < NFEED; i++) if (feed_t[i] && !strncmp(feed[i], t, 31)) { feed_t[i] = VSync(-1) | 1; return; }   // (the same again: just kept up)
-    for (int i = NFEED - 1; i > 0; i--) { strcpy(feed[i], feed[i - 1]); feed_t[i] = feed_t[i - 1]; }
-    strncpy(feed[0], t, 31); feed[0][31] = 0; feed_t[0] = VSync(-1) | 1;
+static LifeFeed feed;
+extern int sim_msg_t;   // Message Time, in vblanks
+static void feed_poll(void) {
+    extern char note_q[4][32]; extern int note_qn;
+    if(!note_qn)return;
+    unsigned now=VSync(-1);
+    feed_advance(&feed,now,sim_msg_t);
+    for(int i=0;i<note_qn;i++)feed_push(&feed,note_q[i],now);
+    note_qn=0;
 }
-static void feed_poll(void) { extern char note_q[4][32]; extern int note_qn; for (int i = 0; i < note_qn; i++) feed_push(note_q[i]); note_qn = 0; }   // every sim_note lands here
 // the notification toasts, after the Sims: a white card with a round coloured icon (green tick: good news, red: a problem, blue: news), slid in from the left, held,
 // slid out; the wording picks the icon. (The text is measured, the card fits it, the text is centred in the card's height.)
 static int toast_kind_(const char *t);
@@ -408,23 +410,25 @@ static int toast_kind_(const char *t) {
     for (unsigned k = 0; k < sizeof good / sizeof *good; k++) if (strstr(t, good[k])) return 0;
     return 2;
 }
-static void feed_draw(int y) {   // the notifications stack on the left, newest on top; each slides in, rests a few seconds, and slides away
-    int now = VSync(-1);
-    for (int i = 0; i < NFEED; i++) {
-        if (!feed_t[i]) continue;
-        int age = now - feed_t[i];
-        if (age > FEED_VB || age < 0) { feed_t[i] = 0; continue; }
-        char sb[40]; const char *t = font_shaped(feed[i], sb, sizeof sb);
-        int k = toast_kind(feed[i]);
-        int w = ui_tw(1, t) + 28, x = 8;
-        if (age < 10) x = 8 - (10 - age) * (w + 8) / 10;                                               // (in from the left, quickly)
-        else if (age > FEED_VB - 24) x = 8 - (age - (FEED_VB - 24)) * (w + 8) / 24;                    // (out to the left at the end)
-        static const u32 kc[3] = { UI_RGB(70, 190, 90), UI_RGB(226, 84, 70), UI_RGB(48, 150, 226) };
-        ui_card(x, y, w, 15);
-        ui_disc(x + 9, y + 7, 11, kc[k]); ui_icon(x + 3, y + 1, k == 0 ? IC_TICK : k == 1 ? IC_HELP : IC_CHAT, UI_WHITE);
-        ui_text_box(x + 18, y, w - 20, 15, TX_LEFT | TX_MID, 1, t, UI_INK);
-        y += 17;
-    }
+static int feed_draw(void) {
+    if(!feed.count)return 0;
+    unsigned now=VSync(-1);
+    feed_advance(&feed,now,sim_msg_t);
+    if(!feed.count)return 0;
+    int age=now-feed.start;
+    int hold=sim_msg_t;
+    char sb[40]; const char *t=font_shaped(feed.text[0],sb,sizeof sb);
+    int k=toast_kind(feed.text[0]);
+    int paired=k==0 && strstr(t,"  ");
+    int w=MIN(304,ui_tw(1,t)+(paired?34:26)), x=8, y=39;
+    if(age<8)x-=(8-age)*(w+8)/8;
+    else if(age>hold-12)x-=(age-hold+12)*(w+8)/12;
+    static const u32 kc[3]={UI_RGB(70,190,90),UI_RGB(226,84,70),UI_RGB(48,150,226)};
+    ui_card(x,y,w,15);
+    ui_disc(x+9,y+7,11,kc[k]); ui_icon(x+3,y+1,k==0?IC_TICK:k==1?IC_HELP:IC_CHAT,UI_WHITE);
+    if(paired)ui_row_lr(x+18,y,w-24,15,t,UI_INK,UI_BLUE2);
+    else ui_fit_box(x+18,y,w-22,15,TX_LEFT|TX_MID,t,UI_INK);
+    return 1;
 }
 
 // ---- the life ----
@@ -443,6 +447,7 @@ static void feed_draw(int y) {   // the notifications stack on the left, newest 
 #endif
 static void start_life(void) {
     if (life_started) return;
+    feed.count=0;
     life_slot = new_life_slot; new_life_slot = -1;
     memset(&life_save_info, 0, sizeof life_save_info);
     loading("MAKING A NEW LIFE", 20);
@@ -762,12 +767,24 @@ static void cheer_draw(void) {
 int dbg_hudb[8], dbg_hudh[8];   // (test readouts: the most bytes of packets, and the summed hblanks, of the HUD's parts: household, action card, needs, Bore card, hint, clock, weather and petals, want)
 #endif
 static u32 hkey(u32 h, const char *t) { while (*t) h = h * 16777619u ^ (u32)(u8)*t++; return h * 31u + 7u; }
+// Keep the button separate so both controllers preserve the target name's
+// casing. The lower row spans the card, including the space below the name.
+static void draw_live_prompt(const char *hint, const char *vehicle) {
+    ui_round(161,215,148,12,4,UI_RGB(70,176,238),UI_BLUE2,0);
+    if (hint[0]) {
+        ui_text_box(162,215,12,12,TX_CENTER|TX_MID,1,BORE_USE_LABEL,UI_WHITE);
+        ui_fit_box(176,215,130,12,TX_LEFT|TX_MID,hint,UI_WHITE);
+    } else {
+        // Preserve fuel and condition if the vehicle name is too long.
+        const char *gauges = ui_tw(1,vehicle)>140 ? strstr(vehicle,"  ") : NULL;
+        ui_fit_box(165,215,140,12,TX_CENTER|TX_MID,gauges ? gauges+2 : vehicle,UI_WHITE);
+    }
+}
 static void hud_life(void) {
     if (!nsims) return;
     Sim *s = &sims[player];
     char b[48];
     int m = s->mood;
-    u32 moodc = m > 15 ? UI_GREEN : m > -15 ? UI_RGB(236, 176, 40) : UI_RGB(228, 84, 70);
     u32 moodt = m > 15 ? UI_RGB(40, 140, 40) : m > -15 ? UI_RGB(170, 110, 10) : UI_RGB(200, 60, 50);   // (the same, deep enough to read on white)
 #ifdef AUTO_CITY
     extern int dbg_hudb[8], dbg_hudh[8]; int m0_ = gfx_prims_left(), h0_ = hb_now();
@@ -790,50 +807,47 @@ static void hud_life(void) {
     HM(0)
     draw_action_card(s);
     HM(1)
-    // the needs, bottom left: a white card, an icon and a bar for each (green, then yellow, then red)
+    // One row of needs. The Life panel retains the full-size meters.
     static const s8 nic[NEED_N] = { IC_FOOD, IC_DROP, IC_BED, IC_BUBBLES, IC_SOFA, IC_SMILE, IC_CHAT, IC_HOUSE };
     {   // (kept from frame to frame while no bar moves: see gfx_keep_begin)
         u32 k = 0x5bd1e995u + (u32)gfx_wide; for (int n = 0; n < NEED_N; n++) k = k * 131u + (u32)sim_need_val(s, n) + 1u;
         if (!gfx_keep_begin(0, k | 1u)) {
-            ui_card(8, 178, 162, 52);
+            ui_card(8, 201, 144, 29);
             for (int n = 0; n < NEED_N; n++) {
-                int v = sim_need_val(s, n), cx = 14 + (n >> 2) * 78, cy = 183 + (n & 3) * 11;
+                int v = sim_need_val(s, n), cx = 12 + n * 17;
                 int r, g, bb; need_rgb(v, &r, &g, &bb);
-                ui_icon(cx, cy - 1, nic[n], v < 20 ? UI_RGB(220, 60, 50) : UI_SOFT);
-                ui_bar(cx + 14, cy + 1, 60, 7, v, UI_RGB(r, g, bb));
+                ui_icon(cx + 2, 205, nic[n], v < 30 ? UI_BADT : UI_SOFT);
+                ui_bar(cx, 219, 15, 6, v, UI_RGB(r, g, bb));
             }
             gfx_keep_end(0);
         }
     }
     HM(2)
-    // the Bore, bottom right: the mood on a big round badge, the name, how they feel, what X would do
+    // The prompt names the current target. Detailed resident information
+    // belongs to the interaction menu, where the target stays still.
     const char *mood = m > 50 ? "STOKED" : m > 15 ? "HAPPY" : m > -15 ? "FINE" : m > -50 ? "SAD" : "MISERABLE";
-    if (s->bore.stage == AG_CHILD || s->bore.stage == AG_TEEN) sprintf(b, "GRADE %s", sim_grade(s->grade)); else sprintf(b, "LVL %d", job_level);   // (a kid: the school grade)
     const char *hint = on_board ? skate_hint() : sim_hint();
-    { const char *ch = on_board ? "" : citizens_hint(); if (ch[0] && !sim_front_service() && (s->action == ACT_NONE || s->action == ACT_WALK)) hint = ch; }   // (busy: X gets up)
-    {   // (kept from frame to frame while nothing on it changes: the key is everything it shows)
-        int lv = wants_level(s);
-        const char *vh = (!hint[0] && veh_on) ? veh_hud() : "";
-        u32 k = 0x1b873593u + (u32)gfx_wide + (u32)(mood[0] << 8) + (u32)(veh_on << 20) + (u32)(hint[0] ? 1 << 22 : 0) + (u32)(lv << 24) + (u32)(100 * s->asp_pts / ASP_MAX) * 4099u;
-        k = hkey(hkey(hkey(hkey(k, s->bore.first), mood), b), hint[0] ? hint : vh);
-        if (!gfx_keep_begin(1, k | 1u)) {
-            ui_card(178, 178, 134, 52);
-            ui_disc(196, 196, 28, moodc); ui_disc(196, 196, 24, UI_RGB(250, 252, 255));
-            draw_face_k(188, 188, m, 1);
-            ui_text(214, 182, 2, s->bore.first, UI_INK);
-            ui_text(214, 196, 1, mood, moodt);
-            ui_text(216 + ui_tw(1, mood) + 4, 196, 1, b, UI_SOFT);
-            ui_bar(214, 208, 94, 5, 100 * s->asp_pts / ASP_MAX, UI_RGB(aspLvCol[lv][0], aspLvCol[lv][1], aspLvCol[lv][2]));   // (the aspiration meter, under the mood)
-            if (hint[0]) { char hb_[48]; sprintf(hb_, "%s %s", BORE_USE_LABEL, hint); ui_round(184, 215, 124, 11, 4, UI_RGB(70, 176, 238), UI_BLUE2, 0); ui_textfit(189, 217, 114, hb_, UI_WHITE); }
-            else if (veh_on) { ui_round(154, 215, 154, 11, 4, UI_RGB(70, 176, 238), UI_BLUE2, 0); ui_textfit(159, 217, 144, vh, UI_WHITE); }   // (at the wheel: what it is, and the fuel)
-            else ui_hints(244, 214, "SEL PHONE", 1);
-            gfx_keep_end(1);
-        }
+    if (!on_board && (s->action == ACT_NONE || s->action == ACT_WALK)) {
+        const char *ch=citizens_hint();
+        if(ch[0] && !sim_front_service())hint=ch;
     }
-    if (cam_view == 2 && (s->action == ACT_NONE || s->action == ACT_WALK)) {   // FIRST PERSON: a dot in the middle of the view; with something to use in front, it grows and says what X does
-        if (hint[0]) { int w = ui_tw(1, hint) + 14; ui_disc(160, 120, 9, UI_WHITE); ui_disc(160, 120, 7, UI_BLUE);
-                       ui_round(160 - w / 2, 131, w, 11, 4, UI_RGB(70, 176, 238), UI_BLUE2, 0); ui_text(160 - w / 2 + 5, 133, 1, BORE_USE_LABEL, UI_WHITE); ui_text(160 - w / 2 + 14, 133, 1, hint, UI_WHITE); }
-        else { ui_disc(160, 120, 5, UI_RGB(40, 40, 40)); ui_disc(160, 120, 3, UI_WHITE); } }
+    const char *vh = !hint[0] && veh_on ? veh_hud() : "";
+    u32 k = 0x1b873593u + (u32)gfx_wide + (u32)(veh_on << 20) + (u32)(hint[0] ? 1 << 22 : 0);
+    k = hkey(hkey(hkey(k, s->bore.first), mood), hint[0] ? hint : vh);
+    if (!gfx_keep_begin(1, k | 1u)) {
+        ui_card(158,201,154,29);
+        int mw=ui_tw(1,mood);
+        ui_textfit(165,205,135-mw,s->bore.first,UI_INK);
+        ui_text(305-mw,205,1,mood,moodt);
+        if(hint[0] || veh_on)draw_live_prompt(hint,vh);
+        else ui_hints(235,214,"SEL PHONE",1);
+        gfx_keep_end(1);
+    }
+    // First person keeps the aiming dot. The action is already in the HUD.
+    if (cam_view == 2 && (s->action == ACT_NONE || s->action == ACT_WALK)) {
+        ui_disc(160,120,hint[0]?9:5,UI_WHITE);
+        ui_disc(160,120,hint[0]?7:3,UI_BLUE);
+    }
     HM(4)
     // the clock and the money, top right
     ui_card(216, 9, 96, 28);
@@ -842,7 +856,13 @@ static void hud_life(void) {
     if (ui_clock12) ui_text_base(222 + ui_tw(2, b) + 3, 12 + ui_cap(2), 1, clock_min / 60 % 24 < 12 ? "AM" : "PM", UI_SOFT);   // (on the time's baseline)
     sprintf(b, "$%ld", cash); ui_text(222, 25, 4, b, UI_RGB(40, 150, 50));   // (money in the number type)
     { static const u32 SC[4] = { UI_RGB(236, 120, 170), UI_RGB(236, 170, 30), UI_RGB(214, 110, 30), UI_RGB(80, 150, 220) };   // the season, and its festival on the last day
-      int se = sim_season(), fe = sim_festival(); { const char *sn = fe ? sim_festival_name(se) : sim_season_name(se); ui_badge(160 - (ui_tw(1, sn) + 10) / 2, 8, sn, fe ? UI_AMBER : SC[se], UI_WHITE); }
+      int se = sim_season(), fe = sim_festival();
+      const char *sn = fe ? sim_festival_name(se) : sim_season_name(se);
+      int sw = ui_tw(1, sn) + 10;
+      // Leave room for the last household portrait and the clock.
+      int sx = MAX(160 - sw/2, 24*nsims + 14);
+      if (sx + sw <= 212) ui_badge(sx, 8, sn, fe ? UI_AMBER : SC[se], UI_WHITE);
+      else if (!feed.count) ui_badge(8, 40, sn, fe ? UI_AMBER : SC[se], UI_WHITE);
       { int wx = world_zone == ZONE_ISLAND ? 0 : sim_weather();   // the weather: rain in streaks, hail in white pellets, snow in thick flakes (out of doors, and lighter through a window)
         int ou = sim_outdoors(s);
         if (wx == 1) for (int i = 0; i < (ou ? 90 : 30); i++) { int x = (i * 37 + frame * 3) % 340 - 10, y = (i * 53 + frame * (14 + i % 5)) % 240 - 8; gfx_rect_c(x, y, 1, 9, RGB(14, 20, 31), 1); gfx_rect_c(x + 1, y, 1, 7, RGB(20, 26, 31), 1); }
@@ -856,15 +876,15 @@ static void hud_life(void) {
     HM(5)
     { int ic = sim_speed <= 1 ? IC_PLAY : IC_FAST; ui_icon_disc(301, 29, 12, ic, sim_speed >= 3 ? UI_RGB(236, 150, 40) : UI_BLUE, UI_WHITE); }
     { int day_ = clock_min >= 360 && clock_min < 1200; ui_icon(282, 24, IC_SUN, day_ ? UI_RGB(236, 170, 30) : UI_RGB(120, 140, 200)); }
-    {   // the want, under the clock
+    // Share one line between routine goals and time-limited feedback.
+    if (!feed_draw()) {
         char t[32]; wants_text(s, (frame / 240) & 3, t);
         int w = ui_tw(1, t) + 22;
         ui_card(312 - w, 40, w, 14); ui_icon(316 - w, 41, IC_STAR, UI_RGB(236, 170, 30)); ui_text(330 - w, 43, 1, t, UI_INK);
-        if (wants_flash_t > 0 && state == ST_LIFE) { int fw = ui_tw(2, wants_flash) + 16; ui_card(160 - fw / 2, 86, fw, 18); ui_textc(160, 89, 2, wants_flash, wants_flash[0] == 'W' ? UI_RGB(40, 150, 50) : UI_RGB(200, 60, 50)); wants_flash_t--; }
     }
+    if (wants_flash_t > 0 && state == ST_LIFE) { int fw = ui_tw(2, wants_flash) + 16; ui_card(160 - fw / 2, 86, fw, 18); ui_textc(160, 89, 2, wants_flash, wants_flash[0] == 'W' ? UI_RGB(40, 150, 50) : UI_RGB(200, 60, 50)); wants_flash_t--; }
     if (story_id && story_ch < 5 && world_zone != ZONE_ISLAND) {   // the story: this chapter's next task, under the want
         char t[48]; if (story_hud(t)) { int w = ui_tw(1, t) + 22; ui_card(312 - w, 56, w, 14); ui_icon(316 - w, 57, IC_BOOK, UI_BLUE2); ui_text(330 - w, 59, 1, t, UI_INK); } }
-    { extern int citizens_card_on(void); feed_draw(citizens_card_on() ? 108 : 38); }   // (under the person card when it shows)
     if (venue_t && VSync(-1) - venue_t < 240) venue_draw(); else venue_t = 0;
     if (world_zone == ZONE_ISLAND) {   // the castaway's stores, and the secrets found
         int x = 218, y = 57; static const s8 ic[4] = { IC_WOOD, IC_STONE, IC_SPROUT, IC_FOOD };
@@ -1430,7 +1450,7 @@ static void life_draw(void) {
       t0 = hb_now(); gfx_prim_count = 0; draw_sims(); if (pet_kind && pet_zone == world_zone) { if (pet_kind == 1) items_draw_dog(pet_x, pet_z, pet_yaw, -sims[player].lvl * WALL_FULL, &pet_dog, pet_ph); else items_draw_pet(pet_x, pet_z, pet_yaw, -sims[player].lvl * WALL_FULL, pet_kind, pet_col, pet_ph); } ghost_draw(cam_yaw, frame); t_sims = hb_now() - t0; }
     { int t0 = hb_now(); draw_bubbles(); draw_streetsigns(); t_bub = hb_now() - t0; }
     prims_last = gfx_prim_count;
-    if (state != ST_OVER) { int t0 = hb_now(); hud_life(); t_hud = hb_now() - t0; }
+    if (state != ST_OVER && state != ST_PIE) { int t0 = hb_now(); hud_life(); t_hud = hb_now() - t0; }
 }
 
 // a menu's backdrop (life_draw + ui_dim): drawn in full for two frames (one in each half of the double buffer), then kept: the next frames only repaint the
@@ -2667,7 +2687,7 @@ static void opts_apply(void) {
     show_fps = 1;
 #endif
     audio_volumes(opt[O_MASTER], opt[O_MUSICV], opt[O_SFX]); if (audio_jukebox_shuffle() != opt[O_SHUFFLE]) audio_jukebox_toggle_shuffle();
-    { extern int sim_need_pct, sim_day_pct, sim_msg_t; static const u8 np[4] = { 0, 25, 50, 100 }; static const u16 dp[4] = { 50, 100, 200, 400 }; static const short mt[3] = { 90, 180, 300 };
+    { extern int sim_need_pct, sim_day_pct; static const u8 np[4] = { 0, 25, 50, 100 }; static const u16 dp[4] = { 50, 100, 200, 400 }; static const short mt[3] = { 90, 180, 300 };
       sim_need_pct = np[opt[O_NEEDS] & 3]; sim_day_pct = dp[opt[O_DAYLEN] & 3]; sim_msg_t = mt[opt[O_MSGT] % 3]; sim_rt_set(opt[O_REALTIME] & 1); }
     ui_clock12 = opt[O_CLOCK]; ui_thoughts = opt[O_THINK]; font_look = opt[O_TEXT] % 3; sim_cheat_opt(opt[O_CHEAT] & 1);
     aging = opt[O_AGING]; old_age = opt[O_OLDAGE]; pop_aging = opt[O_TOWNAGE];
@@ -3120,6 +3140,7 @@ static void save_body(void) {
     citizens_save();   // (version 53: the crowd townies who moved in: the same townies come back from the world seed, so the ones in your house are not in town too)
 }
 static void load_body(void) {
+    feed.count=0;
     u32 seed = ld_u32();
     if (save_ver >= 3) { bm_packed = ld_u8(); bm_gen = save_ver >= 56 ? ld_u8() : save_ver >= 55 ? 8 : save_ver >= 54 ? 7 : save_ver >= 38 ? 6 : save_ver >= 31 ? 5 : save_ver >= 17 ? 4 : 3; bm_gen=CLAMP(bm_gen,2,BM_GEN_CURRENT); wo_name_for(seed); } else { bm_packed = 1; bm_gen = 2; bm_cap_name[0] = 0; }   // (a save from before the TOWNS option: its world as it was made)
     bm_dials_default(); isl_dials_default(); pop_people = 3; pop_famsize = 1; traffic_level = 2;
@@ -3824,6 +3845,7 @@ static void pie_draw(void) {   // (the same panel as OPTIONS: a card with a slim
         ui_text_box(x - w / 2, y - 8, w, 16, TX_CENTER | TX_MID, 1, pie_opt[i], sel ? UI_WHITE : UI_INK);
     }
     ui_hints(160, 164, "DPAD PICK|X DO IT|O NEVER MIND", 1);
+    if(pie_cit)citizens_profile();
 }
 
 

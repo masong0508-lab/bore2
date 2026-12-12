@@ -579,7 +579,10 @@ static const char *rel_name(int r) { return r < -40 ? "ENEMY" : r < -10 ? "UNFRI
 const char *citizens_hint(void) {
     if (hostile_in_reach() >= 0 || fam_in_reach() >= 0) return "PUNCH";
     if (cur < 0) return "";
-    return cits[cur].mode == CM_SLEEP ? "WAKE" : "TALK";
+    static char prompt[NAME_LEN+8];
+    const Cit *c=&cits[cur];
+    snprintf(prompt,sizeof prompt,c->mode==CM_SLEEP ? "WAKE %s" : "TALK TO %s",c->first);
+    return prompt;
 }
 
 // ---- the pie menu -------------------------------------------------------------------------------------
@@ -667,20 +670,20 @@ static int outing_guest(int tx,int ty,int exclude){
     }
     return best;
 }
-COLD void citizens_outing_contact(int tx,int ty,int bonus){
-    if(world_zone!=ZONE_CITY||bonus<=0)return;
+COLD int citizens_outing_contact(int tx,int ty,int bonus){
+    if(world_zone!=ZONE_CITY||bonus<=0)return 0;
     int best=outing_guest(tx,ty,-1);
-    if(best<0)return;
+    if(best<0)return 0;
     Cit *c=&cits[best];int before=c->rel;
     meet(c);rel_add(c,bonus);
     pop_per[c->pid].rel=c->rel;pop_know(c->pid);pop_seen(c->pid);
-    say(c,"GOOD SESSION!");
     wants_event(&sims[player],W_NEIGHBOR,0);
     int new_friend=before<50&&c->rel>=50;
     if(new_friend)wants_event(&sims[player],W_TOWNFRIEND,0);
     // A streamed citizen can be in range before its model has a name.
     char name[24],note[32];
     pop_first(c->pid,name);
+    int gain=c->rel-before;
     if(bonus==OUTING_COMMUNITY_GAIN){
         int other=outing_guest(tx,ty,c->pid);
         if(other>=0){
@@ -688,13 +691,25 @@ COLD void citizens_outing_contact(int tx,int ty,int bonus){
             int meeting=bore_peer_outing(peer_meetings,c->seed,guest->seed,(unsigned)cfr>>5);
             if(meeting){
                 char partner[24];pop_first(guest->pid,partner);
-                snprintf(note,sizeof note,meeting==BORE_PEER_INTRODUCED?"%s MET %s":"%s & %s CAUGHT UP",name,partner);
+                // One result for the whole session. Keep a new friendship
+                // milestone even when the names need a separate line.
+                if(new_friend){
+                    snprintf(note,sizeof note,"NEW FRIEND %s +%d",name,gain);
+                    sim_note(note);
+                    snprintf(note,sizeof note,meeting==BORE_PEER_INTRODUCED?"%s MET %s":"%s SAW %s",name,partner);
+                }else{
+                    const char *fmt=meeting==BORE_PEER_INTRODUCED?"%s +%d  MET %s":
+                        strlen(name)+strlen(partner)<=20?"%s +%d  %s AGAIN":"%s +%d  SAW %s";
+                    snprintf(note,sizeof note,fmt,name,gain,partner);
+                }
                 sim_note(note);
+                return 1;
             }
         }
     }
-    snprintf(note,sizeof note,new_friend?"NEW FRIEND %s +%d":"WITH %s +%d",name,c->rel-before);
+    snprintf(note,sizeof note,new_friend?"NEW FRIEND %s +%d":"WITH %s +%d",name,gain);
     sim_note(note);
+    return 1;
 }
 static void rom_add(Cit *c, int d) { c->rom = (s8)CLAMP(c->rom + d, 0, 100); }
 static void chat_begin(Cit *c) {
@@ -2029,7 +2044,6 @@ static void bar(int x, int y, int w, int v, int r, int g, int b) {
     gfx_rect(x, y, w, 4, 30, 30, 36, 0);
     gfx_rect(x + 1, y + 1, (w - 2) * CLAMP(v, 0, 100) / 100, 2, r, g, b, 0);
 }
-int citizens_card_on(void) { return !(world_zone == ZONE_HOME && !home_guests) && cur >= 0; }   // (main: the notes go under it)
 void citizens_persona_text(u32 seed, int stage, char *l1, char *l2) {   // "ARIES, FORTUNE" and "OUTGOING 9, NEAT 2": the person's personality for a card (from the seed, nothing stored)
     Persona p; persona_of(seed, stage, &p);
     int i1 = 0, i2 = -1;
@@ -2038,30 +2052,32 @@ void citizens_persona_text(u32 seed, int stage, char *l1, char *l2) {   // "ARIE
     sprintf(l1, "%s, %s", look_sign_name(p.sign), look_asp_name(p.asp));
     sprintf(l2, "%s %d, %s %d", look_trait_name(i1), p.bar[i1], look_trait_name(i2), p.bar[i2]);
 }
+// Show details while choosing an interaction. Use the menu's fixed
+// target, even if another resident is now closer to the player.
+COLD void citizens_profile(void) {
+    if (pie_c < 0) return;
+    const Cit *c = &cits[pie_c];
+    char name[32], l1[40], l2[40], job[40];
+    snprintf(name,sizeof name,"%s %s",c->first,c->last);
+    citizens_persona_text(c->seed,c->stage,l1,l2);
+    const char *doing = c->pid!=NOPID && c->mplace!=NOPID && c->mode==CM_IDLE
+        ? pop_job_name(c->pid,job) : activity(c);
+    ui_card(28,185,264,45);
+    ui_textfit(36,190,123,name,UI_INK);
+    ui_textfit(36,201,123,doing,UI_BLUE2);
+    ui_text(36,213,1,rel_name(c->rel),c->rel<0?UI_BADT:UI_GOODT);
+    ui_bar(97,214,60,3,MAX(0,c->rel),UI_GREEN);
+    ui_bar(97,219,60,3,c->rom,UI_RGB(236,100,160));
+    ui_text(166,190,1,stage_nm(c->stage),UI_SOFT);
+    ui_textfit(166,201,119,l1,UI_INK);
+    ui_textfit(166,213,119,l2,UI_INK);
+}
 COLD void citizens_hud(void) {
     if (world_zone == ZONE_HOME && !home_guests) return;
-    const int X = 8, Y = 37;                                       // (on the left, under the household: the notes go under it)
-    if (cur >= 0) {
-        const Cit *c = &cits[cur];
-        char t[40], l1[40], l2[40]; sprintf(t, "%s %s", c->first, c->last);   // a white card (The Sims 4's): who they are, how they are to you
-        citizens_persona_text(c->seed, c->stage, l1, l2);
-        ui_card(X, Y, 150, 67);                                    // (the name, their personality: sign and wish, the two strongest bars, no traits yet; how they are to you, what they do)
-        ui_icon_disc(X + 12, Y + 11, 16, IC_CHAT, UI_BLUE, UI_WHITE);
-        ui_text(X + 24, Y + 3, 1, t, UI_INK);
-        sprintf(t, "%s, %s", stage_nm(c->stage), l1); if (ui_tw(1, t) > 122) strcpy(t, l1);
-        ui_text(X + 24, Y + 12, 1, t, UI_SOFT);
-        ui_text(X + 6, Y + 22, 1, l2, UI_INK);
-        ui_text(X + 6, Y + 31, 1, "NO TRAITS YET: THEY COME", UI_RGB(150, 100, 30));
-        ui_text(X + 6, Y + 39, 1, "WHEN THEY MOVE IN", UI_RGB(150, 100, 30));
-        ui_text(X + 6, Y + 48, 1, rel_name(c->rel), UI_RGB(40, 150, 50));
-        ui_bar(X + 70, Y + 48, 74, 3, c->rel > 0 ? c->rel : 0, UI_GREEN);
-        ui_bar(X + 70, Y + 52, 74, 3, c->rom, UI_RGB(236, 100, 160));
-        { char jb[40]; const char *d = (c->pid != NOPID && c->mplace != NOPID && c->mode == CM_IDLE) ? pop_job_name(c->pid, jb) : activity(c);
-          if (d != jb) { strncpy(jb, d, 39); jb[39] = 0; }
-          if (ui_tw(1, jb) > 138) { char *k = strchr(jb, ','); if (k) *k = 0; }
-          ui_text(X + 6, Y + 57, 1, jb, UI_BLUE2); }
+    if (fight_on || pl_hp < 100) {
+        ui_card(8,57,70,11);
+        ui_bar(12,59,62,7,pl_hp,pl_hp > 50 ? UI_GREEN : pl_hp > 25 ? UI_AMBER : UI_RED);
     }
-    if (fight_on || pl_hp < 100) { int hy = cur >= 0 ? Y + 69 : Y; ui_card(X, hy, 70, 11); ui_bar(X + 4, hy + 2, 62, 7, pl_hp, pl_hp > 50 ? UI_GREEN : pl_hp > 25 ? UI_RGB(236, 176, 40) : UI_RGB(228, 84, 70)); }
     if (fight_on) ui_hintbar(146, "X PUNCH");
 }
 

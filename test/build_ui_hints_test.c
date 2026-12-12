@@ -15,6 +15,7 @@
 int gfx_frame_no;
 static int font_min_x, font_max_x, draw_count, glyph_count, first_glyph_uv;
 static int saw_heading, saw_start, saw_done, saw_let_go, saw_put_back;
+static int saw_use, shortened;
 
 u16 *atlas_scratch(void) { static u16 scratch[16384]; return scratch; }
 TexRef atlas_alloc_page(int page, int w, int h) { return (TexRef){.tpage = 1}; }
@@ -34,6 +35,10 @@ const char *world_floor_name(int floor) { return "OAK"; }
 int gfx_text_ws(int style, const char *s) { return font_w(style, s); }
 int gfx_text_wi(int style, const char *s) { return font_ink_w(style, s); }
 void gfx_text_raw_s(int style, int x, int y, const char *s, int r, int g, int b) {
+    if(y>=215){
+        saw_use |= !strcmp(s, BORE_USE_LABEL);
+        shortened |= strstr(s,"...")!=NULL;
+    }
     saw_heading |= strstr(s, FLOOR_KEY) != NULL;
     saw_start |= (y == 220 && strcmp(s, "START") == 0);
     saw_done |= (y == 220 && strcmp(s, "DONE") == 0);
@@ -66,6 +71,7 @@ static void reset_capture(void) {
     font_min_x = SCREEN_W;
     font_max_x = draw_count = glyph_count = first_glyph_uv = 0;
     saw_heading = saw_start = saw_done = saw_let_go = saw_put_back = 0;
+    saw_use = shortened = 0;
 }
 
 static int check_footer(void) {
@@ -88,6 +94,16 @@ int main(void) {
     }
 
     for (font_look = LOOK_SIMS; font_look <= LOOK_CAPS; font_look++) {
+        const char *targets[]={"TALK TO SHEEGROOT","TALK TO ABCDEFGHIJK","WAKE ABCDEFGHIJK"};
+        for (unsigned i=0;i<sizeof targets/sizeof targets[0];i++){
+            reset_capture();
+            draw_live_prompt(targets[i],"");
+            if(!saw_use || shortened || font_min_x<161 || font_max_x>309 || glyph_count<10){
+                fprintf(stderr,"%s look %d clipped live prompt %s [%d,%d)\n",
+                        PORT,font_look,targets[i],font_min_x,font_max_x);
+                failed=1;
+            }
+        }
         for (build_tool = BT_BUY; build_tool < NTOOL; build_tool++)
             failed |= check_footer();
 

@@ -730,7 +730,7 @@ int sim_outing_start(int id){
     begin_action(s,ACT_OUTING,sim_tile_x(s),sim_tile_y(s));
     s->act_var=(u8)id;s->act_t=o->duration;s->dest_x=(u8)sim_tile_x(s);s->dest_y=(u8)sim_tile_y(s);s->gait.wave=0;
     s->need[N_REST]=MAX(0,s->need[N_REST]-(o->energy<<10));
-    sim_note(o->title);return 1;
+    return 1; // The live action card already shows the title and progress.
 }
 static void outing_done(Sim *s){
     int id=s->act_var;
@@ -744,13 +744,14 @@ static void outing_done(Sim *s){
     *skill=MIN(4400,*skill+o->gain);
     s->grade=(u8)outing_link_grade(s->grade,living_outing_group(id)==SC_SCHOOL-SC_VENUE_FIRST&&id%2==0,
         s->bore.stage==AG_CHILD||s->bore.stage==AG_TEEN);
+    int guest=0;
     if(s==&sims[player]&&!s->lvl){
         int bonus=outing_link_social_gain(o->kind==OUT_COMMUNITY,o->social);
-        if(bonus)citizens_outing_contact(sim_tile_x(s),sim_tile_y(s),bonus);
+        if(bonus)guest=citizens_outing_contact(sim_tile_x(s),sim_tile_y(s),bonus);
     }
     if(o->kind==OUT_COMMUNITY)tr_ev(s->tr,EV_KIND,1);
     sim_moodlet(s,o->kind==OUT_LEARN?ML_INSPIRED:ML_FUN_TIME);
-    if(s==&sims[player]){story_visit[ZONE_CITY]|=LIFE_LOCAL_OUTING;sim_note(o->done);audio_voice(VOICE_YAHOO);}
+    if(s==&sims[player]){story_visit[ZONE_CITY]|=LIFE_LOCAL_OUTING;if(!guest)sim_note(o->done);audio_voice(VOICE_YAHOO);}
     wants_event(s,W_OUTING,0);
     if(o->kind==OUT_LEARN)wants_event(s,W_CLASS,0);
     if(o->kind==OUT_COMMUNITY)wants_event(s,W_COMMUNITY,0);

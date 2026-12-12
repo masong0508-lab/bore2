@@ -3,15 +3,16 @@
 #include "../src/citizens.c"
 
 Sim sims[MAX_SIMS];
-int player, world_zone, pop_nper;
+int player, nsims, world_zone, pop_nper;
 static Per roster[5];
 Per *pop_per=roster;
 static int seen, friend_events, encounters;
-static char note[32],previous[32];
+static char note[32];
+static int notifications;
 void pop_know(int pid){assert(pid>=0&&pid<pop_nper);}
 void pop_seen(int pid){seen=pid;}
 const char *pop_first(int pid,char *out){return strcpy(out,pid==1?"KAI":"MIA");}
-void sim_note(const char *s){assert(strlen(s)<sizeof note);strcpy(previous,note);strcpy(note,s);}
+void sim_note(const char *s){assert(strlen(s)<sizeof note);notifications++;strcpy(note,s);}
 void wants_event(Sim *s,int kind,int value){
     assert(s==&sims[player]&&value==0);
     if(kind==W_NEIGHBOR)encounters++;
@@ -47,10 +48,12 @@ int main(void){
     // residents meet, independently of streaming slot or avatar creation.
     memset(peer_meetings,0,sizeof peer_meetings);
     add(0,2,15,15);add(1,1,17,21);
+    notifications=0;
     cfr=64;
     citizens_outing_contact(16,4,6);
     assert(roster[1].rel==27 && roster[2].rel==15 && seen==1);
-    assert(strstr(note,"KAI +6") && strstr(previous,"KAI MET MIA"));
+    assert(notifications==1 && strstr(note,"KAI +6") && strstr(note,"MET MIA"));
+    assert(!cits[MAIN0+1].say_t);
     assert(bore_peer_recent(peer_meetings,101,102,10)==1);
     citizens_outing_contact(16,4,6);
     assert(bore_peer_recent(peer_meetings,101,102,10)==1);
@@ -59,10 +62,23 @@ int main(void){
     assert(bore_peer_recent(peer_meetings,101,102,10)==1);
     citizens_outing_contact(16,4,6);
     assert(bore_peer_recent(peer_meetings,101,102,18)==2);
-    assert(strstr(previous,"CAUGHT UP"));
+    assert(strstr(note,"KAI +6") && strstr(note,"MIA AGAIN"));
     memset(peer_meetings,0,sizeof peer_meetings);
     cits[MAIN0].vanish=1;
     citizens_outing_contact(16,4,6);
     for(int k=0;k<BORE_PEER_SLOTS;k++)assert(!peer_meetings[k].stamp);
-    puts("Outings: same-block resident, friend milestone, persisted and capped gains passed");
+    // The action prompt follows the actual target, including changes of
+    // name or action. No prompt is retained when the resident leaves.
+    nsims=1;
+    cur=MAIN0+1;
+    strcpy(cits[cur].first,"KAI");
+    assert(!strcmp(citizens_hint(),"TALK TO KAI"));
+    cur=MAIN0+2;
+    strcpy(cits[cur].first,"ABCDEFGHIJK");
+    assert(!strcmp(citizens_hint(),"TALK TO ABCDEFGHIJK"));
+    cits[cur].mode=CM_SLEEP;
+    assert(!strcmp(citizens_hint(),"WAKE ABCDEFGHIJK"));
+    cur=-1;
+    assert(!*citizens_hint());
+    puts("Outings: single result, friend milestone, capped gains and named prompts passed");
 }
