@@ -300,6 +300,33 @@ int main(int argc, char **argv) {
         puts("Physical lane graph: detour, map-edit invalidation and broken segment PASS");
         return 0;
     }
+    if(argc==2&&!strcmp(argv[1],"--continuity-test")){
+        bm_new(42);traffic_clear();
+        world_wbx=10;world_wby=10;world_zone=ZONE_CITY;
+        memset(floorMap,FL_GRASS,sizeof floorMap);world_stamp++;
+        gbox(BLK,BLK,3*BLK-1,BLK+BM_LOT0-1,FL_ASPHALT);
+        sims[player].x=70*TILE;sims[player].z=-70*TILE;
+        Car *c=&car[0];memset(c,0,sizeof *c);
+        c->gx=(s16)(bx_()+BLK+8);c->gy=(s16)(by_()+BLK+LNB);
+        c->d=1;c->trip=1;c->lim=V_ST;c->v=V_ST;c->type=3;c->col=4;
+        int gx=c->gx;
+        assert(off(c,0)&&retain_trip(c)&&c->dormant);
+        for(int i=1;i<=24;i++)dormant_step(c,0,i);
+        assert(c->gx==gx+1&&c->p==64&&c->trip==1&&c->type==3&&c->col==4);
+        /* Broken next gate halts coarse travel without discarding the trip. */
+        gbox(BLK+10,BLK,BLK+10,BLK+BM_LOT0-1,FL_GRASS);
+        int p=c->p;dormant_step(c,0,32);assert(c->p==p&&c->dormant);
+        /* Shift the map window while retaining absolute position/identity. */
+        world_wbx=11;world_wby=11;world_stamp++;
+        memset(floorMap,FL_GRASS,sizeof floorMap);
+        gbox(0,0,2*BLK-1,BM_LOT0-1,FL_ASPHALT);
+        sims[player].x=22*TILE;sims[player].z=-20*TILE;
+        assert(!off(c,0));
+        dormant_step(c,0,33);
+        assert(!c->dormant&&c->gx==gx+1&&c->p==p&&c->trip==1&&c->type==3&&c->col==4);
+        traffic_clear();assert(!c->lim);
+        puts("Native retained vehicle: coarse progress, blocked gate, rebase and identity PASS");return 0;
+    }
     if(argc==2&&!strcmp(argv[1],"--parking-test")){
         int x,z,yaw;
         world_wbx=100;world_wby=200;world_zone=ZONE_CITY;

@@ -12,6 +12,7 @@
 #include "traffic.h"
 #include "vehicle_stability.h"
 #include "traffic_route.h"
+#include "traffic_continuity.h"
 #include "bigmap.h"
 #include "citizens.h"
 #include "pop.h"
@@ -27,7 +28,7 @@ int traffic_level = 2, traffic_cheat;
 // right of way); jg: gates to that mouth (0: none ahead); lim: the street's speed (0: no car here)
 typedef struct {
     s16 gx,gy,p,jx,jy;u16 wph,wait,trip;
-    u8 d,mv,v,vt;u8 type:3,col:3;u8 nm,jg,lim;
+    u8 d,mv,v,vt;u8 type:3,col:3,dormant:1;u8 nm,jg,lim;
 } Car;
 _Static_assert(sizeof(Car)==24,"Preserve stock PS1 traffic memory");
 static Car car[NCAR];
@@ -235,7 +236,7 @@ static int gather(const Car *c, Circ *o) {   // the cars, the vehicles parked in
             }
         }
     }
-    for (int j = 0; j < NCAR && n < NOB - 2; j++) { const Car *k = &car[j]; if (k == c || !k->lim || ABS(k->gx - c->gx) + ABS(k->gy - c->gy) > 13) continue;
+    for (int j = 0; j < NCAR && n < NOB - 2; j++) { const Car *k = &car[j]; if (k == c || !k->lim || k->dormant || ABS(k->gx - c->gx) + ABS(k->gy - c->gy) > 13) continue;
         int x, y, yaw; pose(k, k->p >> 3, &x, &y, &yaw); n = body(o, n, x, y, yaw); }
     for (int t = 0; t < VEH_N && n < NOB - 2; t++) { const Park *p = &park[t]; if (!p->on) continue;
         int x = p->x - bx_() * TILE, y = p->y - by_() * TILE; if (ABS(x - x0) + ABS(y - y0) > 3200) continue;
@@ -260,7 +261,7 @@ int traf_gw[40];
 static int grant(const Car *c, int ci, const Circ *o, int n) {   // may it go: nobody on a crossing path has the road or has waited longer, and the way out is clear
     int m = c->nm & 3;
     if (c->jx >= 0) { u32 mk = jmask(c->d, m);
-        for (int j = 0; j < NCAR; j++) { const Car *k = &car[j]; if (j == ci || !k->lim || k->jx != c->jx || k->jy != c->jy || k->d == c->d || !(k->jg || (k->nm & 4))) continue;
+        for (int j = 0; j < NCAR; j++) { const Car *k = &car[j]; if (j == ci || !k->lim || k->dormant || k->jx != c->jx || k->jy != c->jy || k->d == c->d || !(k->jg || (k->nm & 4))) continue;
             if ((mk & jmask(k->d, k->nm & 3)) && ((k->nm & 4) || (k->wait > c->wait && dstop(k) < 200))) { GWHY(ci, 100 + j); return 0; } } }
     int dE = c->jg * TILE - (c->p >> 3), L = m ? ALEN[m] : BM_LOT0 * TILE;
     for (int t = 1; t <= 3; t++) { int x, y, yaw; ahead(c, dE + (t < 3 ? L * t / 3 : L + 330), &x, &y, &yaw); if (hit(o, n, x, y, 110)) { GWHY(ci, 10 + t); return 0; } }
@@ -294,6 +295,50 @@ static int off(const Car *c, int ex) {   // away: out of the map window's reach,
     int dd = ABS(tx - ptx()) + ABS(ty - pty());
     return dd > R_OUT + ex || (dd > 19 && (tx < 4 || ty < 4 || tx >= 4 * BLK - 4 || ty >= 4 * BLK - 4));   // (the window is four blocks, 72 tiles, of the 80: past its edge there is no street, a car near you turns round there)
 }
+/* A sleeping journey reuses its Car slot, including the destination,
+ * vehicle type, color, absolute gate, fraction and heading. No new save
+ * fields. Restrict coarse motion to proven mid-block straight lanes;
+ * uncertain roads, rivers and junctions wait for detailed simulation. */
+static int dormant_lane(int gx,int gy,int d){
+    if(!bore_traffic_midgate(gx,gy,d,BM_N,BLK,BM_LOT0))return 0;
+    if((unsigned)(gx-bx_())<4*BLK&&(unsigned)(gy-by_())<4*BLK)return cell_ok(gx,gy,d);
+    BInfo b;bm_block(gx/BLK,gy/BLK,&b);
+    if(b.lot==LOT_RIVER)return 0;
+    int rd=b.road&3;
+    if(b.road&BR_MEGA){
+        int part=BR_PART(b.road);
+        if(part&1)rd&=~2;
+        if(part&2)rd&=~1;
+    }
+    return !!(rd&((d&1)?1:2));
+}
+static int retain_trip(Car *c){
+    if(!c->trip||c->mv||c->jg||(c->nm&4)||!dormant_lane(c->gx,c->gy,c->d))return 0;
+    c->dormant=1;c->wait=0;c->nm=0;c->jx=c->jy=-1;
+    return 1;
+}
+static void dormant_step(Car *c,int ci,int tk){
+    if(!off(c,0)){
+        /* Resume only on a real loaded lane with room for the full car.
+         * Never let a sleeping car participate in visible collisions. */
+        if(!dormant_lane(c->gx,c->gy,c->d))return;
+        if(!cell_ok(c->gx+DX[c->d],c->gy+DY[c->d],c->d))return;
+        Circ o[NOB];int n=gather(c,o),x,y,a;pose(c,c->p>>3,&x,&y,&a);
+        if(hit(o,n,x,y,1100))return;
+        c->dormant=0;c->wait=0;c->lim=(u8)street_lim(c->gx,c->gy,c->d);
+        c->v=0;c->vt=c->lim>>1;plan(c);return;
+    }
+    if((tk+ci)&7)return;
+    if(c->wait<59992)c->wait+=8;
+    int d=c->d,nx=c->gx+DX[d],ny=c->gy+DY[d],p;
+    int speed=MIN(c->lim,160);
+    int cross=bore_traffic_coarse_progress(c->p,speed,8,TILE<<3,&p);
+    /* Check both gates before progressing; a blocked or unloaded
+     * junction is deliberately not simulated with fabricated geometry. */
+    if(!dormant_lane(c->gx,c->gy,d)||!dormant_lane(nx,ny,d))return;
+    c->p=(s16)p;c->wph=(c->wph+speed*12)&4095;
+    if(cross){c->gx=(s16)nx;c->gy=(s16)ny;}
+}
 static void arrive(Car *c) {   // the end of a piece: the next gate, and the next piece
     int d = c->d, m = c->mv;
     c->p -= ALEN[m] << 3;
@@ -302,7 +347,11 @@ static void arrive(Car *c) {   // the end of a piece: the next gate, and the nex
     else { int n = m == M_LEFT ? (d + 1) & 3 : (d + 3) & 3, r = m == M_LEFT ? 4 : 1; c->gx += (DX[d] + DX[n]) * r; c->gy += (DY[d] + DY[n]) * r; c->d = (u8)n; }
     c->mv = M_STR; d = c->d;
     int gx = c->gx, gy = c->gy;
-    if (off(c, 0) || !cell_ok(gx, gy, d)) { KILL(c, off(c, 0) ? 1 : 2); return; }
+    if(off(c,0)){
+        if(!retain_trip(c)) { KILL(c,1); }
+        return;
+    }
+    if(!cell_ok(gx,gy,d)){KILL(c,2);return;}
     if (!(gx % BLK) || !(gy % BLK) || m) c->lim = (u8)street_lim(gx, gy, d);
     if ((c->nm & 4) && !c->jg && c->jx >= 0 && (gx < c->jx - 1 || gx > c->jx + 6 || gy < c->jy - 1 || gy > c->jy + 6)) c->nm = 0;   // (out of the junction: others may go)
     if (c->jg) { if (!--c->jg) { c->mv = c->nm & 3; c->nm |= 4; } return; }
@@ -313,7 +362,8 @@ static void arrive(Car *c) {   // the end of a piece: the next gate, and the nex
 }
 static void step_car(Car *c, int ci, int tk) {
     if (!((tk + ci) & 3)) {
-        if (off(c, 0) || (c->wait > 1200 && off(c, -12))) { KILL(c, 4); return; }   // (a car held up for twenty seconds, out of sight: gone)
+        if(off(c,0)){if(!retain_trip(c)){KILL(c,4);}return;}
+        if(c->wait>1200&&off(c,-12)){KILL(c,4);return;}
         if (c->jg || !(c->nm & 8) || !((tk + ci) & 4)) ctl(c, ci); }
     int v = c->v, vt = c->vt;
     v = v < vt ? MIN(v + 2, vt) : MAX(v - (v > vt + 24 ? 8 : 4), vt);
@@ -324,7 +374,12 @@ static void step_car(Car *c, int ci, int tk) {
 static int spawn(void) {
     int px = ptx(), py = pty(), i;
     for (i = 0; i < NCAR && car[i].lim; i++) ;
-    if (i == NCAR) return 0;
+    if(i==NCAR){
+        /* Keep local density: if all slots are occupied, replace only
+         * the oldest dormant trip, and only after a valid spawn. */
+        for(int j=0;j<NCAR;j++)if(car[j].dormant&&(i==NCAR||car[j].wait>car[i].wait))i=j;
+        if(i==NCAR)return 0;
+    }
     for (int k = 0; k < 6; k++) {
         int tx = px + rnd(61) - 30, ty = py + rnd(61) - 30, dd = ABS(tx - px) + ABS(ty - py), d = rnd(4), gx, gy;
         if (dd < R_IN || dd > R_IN + 8 || tx < 8 || ty < 8 || tx >= 4 * BLK - 8 || ty >= 4 * BLK - 8) continue;
@@ -334,12 +389,12 @@ static int spawn(void) {
         if (gx % BLK < BM_LOT0 + 2 && gy % BLK < BM_LOT0 + 2) continue;   // (not in a junction)
         int ok = 1; for (int j = -2; j < 6 && ok; j++) ok = cell_ok(gx + DX[d] * j, gy + DY[d] * j, d);
         if (!ok) continue;
-        Car *c = &car[i]; memset(c, 0, sizeof *c); c->gx = (s16)gx; c->gy = (s16)gy; c->d = (u8)d; c->lim = (u8)street_lim(gx, gy, d); c->jx = c->jy = -1;
+        Car candidate;Car *c=&candidate; memset(c, 0, sizeof *c); c->gx = (s16)gx; c->gy = (s16)gy; c->d = (u8)d; c->lim = (u8)street_lim(gx, gy, d); c->jx = c->jy = -1;
         { Circ o[NOB]; int n = gather(c, o); int x, y, yaw; ahead(c, 450, &x, &y, &yaw); if (hit(o, n, x, y, 1100)) c->lim = 0; }   // (nobody within a car and a half or so of it)
         if (!c->lim) continue;
         c->type = VT[rnd(8)]; c->col = (u8)rnd(6);
         c->trip=trip_destination(gx,gy,bm_hash(gx,gy,bm_seed()^(unsigned)i));
-        c->vt = c->v = c->lim >> 1; plan(c);
+        c->vt = c->v = c->lim >> 1; plan(c);car[i]=candidate;
 #ifdef TRAF_DBG
         traf_g[i]++;
 #endif
@@ -357,27 +412,30 @@ static void people(void) {   // everyone on foot the cars must give way to: your
 void traffic_update(int steps) {
     if (world_zone != ZONE_CITY || world_wbx < 0) return;
     int want = target(), n = 0; static u8 tk; if (honk_t > 0) honk_t -= steps;
-    for (int i = 0; i < NCAR; i++) if (car[i].lim) n++;
+    for(int i=0;i<NCAR;i++)if(car[i].lim&&!car[i].dormant)n++;
     static int pwx=-1,pwy=-1,pride=-1;
     if(!(tk&4)||pwx!=world_wbx||pwy!=world_wby||pride!=veh_on){
         people();pwx=world_wbx;pwy=world_wby;pride=veh_on;
     }
     for (int s = 0; s < steps; s++) {
         tk++;
-        for (int i = 0; i < NCAR; i++) if (car[i].lim) {
-            step_car(&car[i], i, tk);
-            if(!car[i].lim)n--; // account for cars retired at a road or stream boundary
+        n=0;
+        for(int i=0;i<NCAR;i++)if(car[i].lim){
+            Car *c=&car[i];
+            if(c->dormant){if(want)dormant_step(c,i,tk);else c->lim=0;}
+            else step_car(c,i,tk);
+            if(c->lim&&!c->dormant)n++;
         }
         if (n < want) n += spawn();
     }
-    for (int i = 0; i < NCAR && n > want; i++) if (car[i].lim && off(&car[i], -14)) { KILL(&car[i], 5); n--; }   // (the dial turned down: the cars out of sight go)
+    for (int i = 0; i < NCAR && n > want; i++) if (car[i].lim && !car[i].dormant && off(&car[i], -14)) { KILL(&car[i], 5); n--; }   // (the dial turned down: the cars out of sight go)
 }
 /* Moving-car poses are evaluated once in traffic_draw. */
 #ifdef TRAF_DBG
 int traf_why; unsigned traf_dbg_jmask(int d, int m) { return jmask(d, m); }
 int traf_dbg_gen(int i) { return traf_g[i]; }   // (why the last car went: the audit tells the ones that go in sight)
 int traf_dbg_info(int i, char *out) { const Car *c = &car[i]; return sprintf(out, "d%d mv%d p%d jg%d nm%d jx,jy %d,%d v%d vt%d wait%d lim%d g %d,%d", c->d, c->mv, c->p >> 3, c->jg, c->nm, c->jx, c->jy, c->v, c->vt, c->wait, c->lim, c->gx - bx_(), c->gy - by_()); }
-int traf_dbg_get(int i, int *x, int *y, int *yaw, int *type, int *v) { const Car *c = &car[i]; if (!c->lim) return 0; int xx, yy; pose(c, c->p >> 3, &xx, &yy, yaw); *x = xx + bx_() * TILE; *y = yy + by_() * TILE; *type = c->type; *v = c->v; return 1; }
+int traf_dbg_get(int i, int *x, int *y, int *yaw, int *type, int *v) { const Car *c = &car[i]; if (!c->lim||c->dormant) return 0; int xx, yy; pose(c, c->p >> 3, &xx, &yy, yaw); *x = xx + bx_() * TILE; *y = yy + by_() * TILE; *type = c->type; *v = c->v; return 1; }
 #endif
 #ifdef VEH_SHOT
 int veh_shot_f;
@@ -462,7 +520,7 @@ void traffic_draw(void) {
      * permanent memory and no stale pose after a stream rebase. */
     int cx[NCAR],cy[NCAR];s16 ca[NCAR];
     int bx=bx_(),by=by_(),tx=px/TILE,ty=py/TILE;
-    for(int i=0;i<NCAR;i++){const Car *c=&car[i];if(!c->lim)continue;
+    for(int i=0;i<NCAR;i++){const Car *c=&car[i];if(!c->lim||c->dormant)continue;
         /* A six-tile left turn can be well away from its starting gate. */
         if(ABS(c->gx-bx-tx)+ABS(c->gy-by-ty)>30)continue;
         int x,y,a;pose(c,c->p>>3,&x,&y,&a);
@@ -488,7 +546,7 @@ int traffic_vehicle_blocked(int type,int x,int z,int yaw){
     if(world_zone!=ZONE_CITY||world_wbx<0||type<0||type>=VEH_N)return 0;
     int y=-z,sn=isin(yaw),cs=icos(yaw),hw=bore_vehicle_half_width(type),hl=bore_vehicle_half_length(type);
     for(int j=0;j<NCAR;j++){
-        const Car *c=&car[j];if(!c->lim)continue;
+        const Car *c=&car[j];if(!c->lim||c->dormant)continue;
         int cx,cy,a;pose(c,c->p>>3,&cx,&cy,&a);
         if(ABS(cx-x)+ABS(cy-y)>2400)continue;
         if(bore_vehicle_box_overlap(x,y,sn,cs,hw,hl,cx,cy,isin(a),icos(a),bore_vehicle_half_width(c->type),bore_vehicle_half_length(c->type)))return 1;

@@ -53,8 +53,10 @@ jobs:
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/vehicle_stability_test.c -o /tmp/vehicle_stability && /tmp/vehicle_stability
       - name: Verify bounded heading-aware traffic graph
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/traffic_route_test.c -o /tmp/traffic_route && /tmp/traffic_route
+      - name: Verify coarse native vehicle continuity
+        run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/traffic_continuity_test.c -o /tmp/traffic_continuity && /tmp/traffic_continuity
       - name: Verify real traffic parking across world-window rebases
-        run: make -C ports/host/traffic trafsim && ports/host/traffic/trafsim --parking-test && ports/host/traffic/trafsim --trip-test
+        run: make -C ports/host/traffic trafsim && ports/host/traffic/trafsim --parking-test && ports/host/traffic/trafsim --trip-test && ports/host/traffic/trafsim --continuity-test
       - name: Verify safe shaped garden borders and access gaps
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Iports/host/shim -Isrc test/parcel_plan_test.c -o /tmp/parcel_plan && /tmp/parcel_plan
       - name: Verify shared river, causeway and courtyard surfaces
