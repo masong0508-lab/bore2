@@ -55,6 +55,34 @@ int main(void) {
     bore_peer_met(peer,1,2,BORE_PEER_TIME_MASK-2u);
     assert(bore_peer_recent(peer,2,1,1u)==-1);
     assert(bore_peer_recent(peer,1,2,6u)==1);
+    unsigned char record[BORE_PEER_SAVE_BYTES];
+    BorePeerMeeting loaded[BORE_PEER_SLOTS];
+    assert(BORE_PEER_SAVE_BYTES==40);
+    unsigned long save_checks=0;
+    for(unsigned age=0;age<=80;age++)for(unsigned strength=1;strength<=3;strength++){
+        memset(peer,0,sizeof peer);
+        for(unsigned k=0;k<strength;k++)bore_peer_met(peer,0x12345678u,0xfedcba98u,100+8*k);
+        unsigned slot=100+8*(strength-1)+age;
+        bore_peer_pack(peer,slot,record);
+        for(unsigned dest=0;dest<64;dest++){
+            assert(bore_peer_unpack(loaded,dest,record,sizeof record));
+            for(unsigned k=0;k<16;k++){
+                assert(bore_peer_recent(peer,0xfedcba98u,0x12345678u,slot+k)==
+                       bore_peer_recent(loaded,0x12345678u,0xfedcba98u,dest+k));
+                assert(bore_peer_recent(peer,1,0x12345678u,slot+k)==
+                       bore_peer_recent(loaded,1,0x12345678u,dest+k));
+                save_checks+=2;
+            }
+        }
+        for(int n=0;n<BORE_PEER_SAVE_BYTES;n++){
+            assert(!bore_peer_unpack(loaded,0,record,n));
+            assert(bore_peer_recent(loaded,0x12345678u,0xfedcba98u,10)==0);
+        }
+        unsigned char bad[BORE_PEER_SAVE_BYTES];memcpy(bad,record,sizeof bad);
+        memcpy(bad+13,bad+4,9); // reject a duplicated identity pair
+        assert(!bore_peer_unpack(loaded,0,bad,sizeof bad));
+    }
+    printf("Native peer save: %lu relative cooldown and familiarity checks PASS\n",save_checks);
     int sociable=0,quiet=0;
     for(unsigned a=1;a<=32;a++)for(unsigned b=1;b<=32;b++)for(unsigned slot=0;slot<32;slot++){
         int p=bore_encounter_pause(a,b,slot,0),q=bore_encounter_pause(a,b,slot,1);

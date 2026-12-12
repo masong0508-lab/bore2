@@ -51,7 +51,7 @@ static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int q
     if((h&7u)>=(quiet?1u:4u))return 0;
     return 60+(int)((h>>8)%61u);
 }
-/* Four exact identity pairs, never recycled actor slots. Runtime only.
+/* Four exact identity pairs, never recycled actor slots.
  * A cooldown avoids repeated greetings; a remembered pair is preferred. */
 #define BORE_PEER_SLOTS 4
 typedef struct { unsigned a,b,stamp; } BorePeerMeeting;
@@ -90,6 +90,37 @@ static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsign
         if(!m[i].stamp||(m[best].stamp&&bore_peer_age(m[i].stamp,slot)>bore_peer_age(m[best].stamp,slot)))best=i;
     }
     m[best]=(BorePeerMeeting){a,b,(meetings<<30)|((slot+1u)&BORE_PEER_TIME_MASK)};
+}
+/* Fixed, endian-independent record. Cooldowns use relative ages rather
+ * than the old session's frame clock. A missing or invalid record clears
+ * only acquaintance history, never the household or player contacts. */
+#define BORE_PEER_SAVE_BYTES (BORE_PEER_SLOTS*9+4)
+static inline void bore_peer_pack(const BorePeerMeeting *m,unsigned slot,unsigned char *out){
+    out[0]='P';out[1]='E';out[2]=1;out[3]=BORE_PEER_SLOTS;
+    for(int i=0;i<BORE_PEER_SLOTS;i++){
+        unsigned char *p=out+4+i*9;
+        unsigned a=m[i].stamp?m[i].a:0,b=m[i].stamp?m[i].b:0;
+        for(int j=0;j<4;j++){p[j]=(unsigned char)(a>>(8*j));p[4+j]=(unsigned char)(b>>(8*j));}
+        unsigned age=bore_peer_age(m[i].stamp,slot);
+        p[8]=m[i].stamp?(unsigned char)((m[i].stamp>>30)<<6|(age>63u?63u:age)):0;
+    }
+}
+static inline int bore_peer_unpack(BorePeerMeeting *m,unsigned slot,const unsigned char *in,int len){
+    for(int i=0;i<BORE_PEER_SLOTS;i++)m[i]=(BorePeerMeeting){0,0,0};
+    if(!in||len<BORE_PEER_SAVE_BYTES||in[0]!='P'||in[1]!='E'||in[2]!=1||in[3]!=BORE_PEER_SLOTS)return 0;
+    for(int i=0;i<BORE_PEER_SLOTS;i++){
+        const unsigned char *p=in+4+i*9;
+        unsigned a=0,b=0,k=p[8]>>6;
+        for(int j=0;j<4;j++){a|=(unsigned)p[j]<<(8*j);b|=(unsigned)p[4+j]<<(8*j);}
+        if(!k){if(a||b||p[8])goto bad;continue;}
+        if(a>=b)goto bad;
+        for(int j=0;j<i;j++)if(m[j].stamp&&m[j].a==a&&m[j].b==b)goto bad;
+        m[i]=(BorePeerMeeting){a,b,(k<<30)|((slot+1u-(p[8]&63u))&BORE_PEER_TIME_MASK)};
+    }
+    return 1;
+bad:
+    for(int i=0;i<BORE_PEER_SLOTS;i++)m[i]=(BorePeerMeeting){0,0,0};
+    return 0;
 }
 /* The two renderers share activity and phase, not geometry. Angles are
  * native PS1/DC joint units; handheld lift/reach are model-space units.
