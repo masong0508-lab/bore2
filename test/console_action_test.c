@@ -21,7 +21,34 @@ void story_event(int ev, int arg) { story_count++; last_event = ev; }
 void wants_event(Sim *s, int event, int value) { wants[event]++; }
 void wants_fear(Sim *s, int kind) { abort(); }
 void wants_reroll(Sim *s) { rerolls++; }
+int wants_desperate(const Sim *s) { return 0; }
+int wants_level(const Sim *s) { return 0; }
 int wants_skill_level(int raw) { return SKL(raw); }
+// A deterministic weekday shift. The simulation owns the clock, attendance,
+// school transitions and pay. External calendar recipients count callbacks.
+const Career careers[CAR_N] = { [CAR_FACTORY] = { .from=9, .to=15, .days=31 } };
+char job_place[24] = "THE FACTORY";
+int job_pay(void) { return 800; }
+const char *job_title(void) { return "WORKER"; }
+const char *hour_name(int h, char *out) { return "9 AM"; }
+static int world_hours, world_midnights, vblanks;
+void pop_hour(void) { world_hours++; }
+void pop_midnight(void) { world_midnights++; }
+int VSync(int mode) { return vblanks; }
+u32 dc_rtc_min(void) { return 0; }
+void dc_rumble(int strength, int duration) { abort(); }
+void gotchi_minute(void) {}
+void wants_minute(Sim *s) {}
+void wants_roll_all(Sim *s) { abort(); }
+int citizens_send_buyer(int x, int y) { abort(); }
+void crowd_forget(int id) { abort(); }
+void look_default(Bore *b) { abort(); }
+void look_random(Bore *b) { abort(); }
+void look_release(Bore *b) { abort(); }
+void look_fix(Bore *b) { abort(); }
+int look_count(int row) { abort(); }
+int look_allowed(const Bore *b, int row, int v) { abort(); }
+const char *look_stage_name(int stage) { abort(); }
 static int guest_present;
 int citizens_outing_contact(int x, int y, int bonus) {
     if(guest_present)sim_note("KAI +6  MET MIA");
@@ -385,7 +412,95 @@ static void city_actions(void) {
         }
     }
 }
+static void pacing(void) {
+    Sim *s = reset();
+    for (int pct = 50; pct <= 400; pct *= 2) {
+        sim_day_pct = pct;
+        for (sim_speed = 1; sim_speed <= 3; sim_speed++) {
+            clock_phase = 0;
+            int per = sim_speed == 3 ? 1 : 90 * pct / 100 / (sim_speed == 2 ? 3 : 1);
+            int elapsed = 0;
+            for (int k = 1; k <= per * 60; k++) elapsed += clock_due(s);
+            CHECK(elapsed == 60 && !clock_phase, "one hour at each day length and speed");
+        }
+    }
+    sim_speed = 1; sim_day_pct = 100;
+    for (int k = 0; k < 45; k++) CHECK(!clock_due(s), "normal minute still in progress");
+    sim_day_pct = 200;
+    for (int k = 0; k < 89; k++) CHECK(!clock_due(s), "retime keeps elapsed half minute");
+    CHECK(clock_due(s), "longer minute completes exactly");
+    s->action = ACT_SLEEP; s->act_var = 2;
+    CHECK(!clock_due(s), "massage keeps the regular clock");
+    s->act_var = 0;
+    CHECK(clock_due(s), "sleep still advances a minute per step");
+    s->action = ACT_WORK;
+    CHECK(clock_due(s), "work still advances a minute per step");
+    sim_day_pct = 100;
+    for (int k = 0; k < 4; k++) {
+        s = reset(); s->asp_pts = 6000;
+        sim_need_pct = k ? 25 << (k - 1) : 0;
+        int pulses = k ? 5400 / (16 >> (k - 1)) : 0;
+        for (walk_tick = 1; walk_tick <= 5400; walk_tick++) tick_needs(s);
+        CHECK(s->need[N_FOOD] == (40 << 10) - pulses * 6, "one normal hour of passive hunger");
+        CHECK(s->need[N_SOCIAL] == (40 << 10) - pulses * 3, "even Slow retains small social losses");
+        CHECK(s->need[N_REST] == (40 << 10) - pulses * 7, "daytime energy uses the chosen needs pace");
+    }
+    s = reset(); sim_need_pct = 50; rt_on = 1;
+    for (walk_tick = 1; walk_tick <= 120; walk_tick++) tick_needs(s);
+    CHECK(s->need[N_FOOD] == (40 << 10) - 6, "real time keeps its own hunger cadence");
+    rt_on = 0; sim_need_pct = 0;
+    s->mood = 20; mood_phase[0] = 0;
+    for (walk_tick = 1; walk_tick < 192; walk_tick++) tick_needs(s);
+    CHECK(s->mood == 20, "even a large mood drop is buffered");
+    tick_needs(s);
+    CHECK(s->mood == 19, "mood falls by one point at a time");
+    s->asp_pts = 6000; s->ml[0].id = 1; s->ml[0].val = 45;
+    for (walk_tick = 193; walk_tick <= 240; walk_tick++) tick_needs(s);
+    CHECK(s->mood == 20, "a small positive moodlet gap recovers promptly");
+    s->tr->fx[E_MOOD_MIN] = 9; s->mood = -50; tick_needs(s);
+    CHECK(s->mood >= -10, "trait floor still applies immediately");
+    s = reset(); s->mood = -10; mood_phase[0] = 0; s->asp_pts = 6000;
+    for (int i = 0; i < NEED_N; i++) s->need[i] = 40 << 10;
+    s->ml[0].id = 1; s->ml[0].val = 1;
+    for (walk_tick = 1; walk_tick <= 48; walk_tick++) tick_mood(s);
+    CHECK(s->mood == -9, "even a one-point improvement is felt");
+    s->ml[0].id = 0;
+    for (walk_tick = 49; walk_tick <= 432; walk_tick++) tick_mood(s);
+    CHECK(s->mood == -10, "a small setback settles without overshoot");
+    sim_need_pct = 50; clock_phase = 0; walk_tick = 0;
+}
+static void schedule(void) {
+    Sim *s = reset(), *child = &sims[1];
+    child->bore.stage = AG_CHILD;
+    clock_day = 1; day_count = 1; clock_min = 479; job_car = CAR_FACTORY;
+    job_none = 0; job_worked = 0; baby_due = -1;
+    for (int i = 0; i < 89; i++) clock_tick();
+    CHECK(clock_min == 479 && !child->away, "first 89 steps do not trigger school early");
+    clock_tick();
+    CHECK(clock_min == 480 && child->away && world_hours == 1, "bus arrives at 8 AM once");
+    for (int i = 0; i < 5400; i++) clock_tick();
+    CHECK(clock_min == 540 && child->away && !job_worked, "one normal hour until work");
+    s->action = ACT_WORK; on_shift = 1;
+    for (int i = 0; i < 359; i++) clock_tick();
+    CHECK(clock_min == 899 && cash == 15000 && child->away, "no early wage or school return");
+    on_shift = 0; clock_tick();
+    CHECK(clock_min == 900 && cash > 15000 && !child->away && child->grade == 66,
+          "work pays and school ends together at 3 PM");
+    int paid = cash; s->action = ACT_NONE;
+    for (int i = 0; i < 90; i++) clock_tick();
+    CHECK(cash == paid && child->grade == 66 && world_hours == 8, "one payment and grade per shift");
+    job_none = 1; sim_skip_days(2);
+    CHECK(day_count == 3 && world_midnights == 2 && clock_min == 480, "scripted skips process each midnight");
+    rt_base = 1440 + 600; sim_rt_set(1); sim_speed = 3;
+    for (vblanks = 0; vblanks < 3600; vblanks++) clock_tick();
+    CHECK(clock_min == 600, "real time ignores accelerated speed");
+    clock_tick(); CHECK(clock_min == 601, "real minute advances once");
+    sim_skip_days(2);
+    CHECK(clock_min == 601 && world_midnights == 2, "scripted skips respect real time");
+    sim_rt_set(0); rt_base = 0; sim_speed = 1; day_count = clock_day = job_none = 0;
+}
 int main(void) {
+    pacing(); schedule();
     messages(); homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();
     printf("%s console actions: %d checks, %d failures\n", PORT, checks, failures);
     return failures != 0;

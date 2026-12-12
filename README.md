@@ -75,15 +75,23 @@ jobs, homes, the people, goals, photos) and the BORE PHONE MAX ($900: every app,
 BOREBOY ($120) and the BOREBOY ADVANCE ($220), played from the phone's GAMES for fun. Locked apps show a padlock and say what
 unlocks them. Each phone has its own look (grey, black, gold). Saves keep what you own (version 10; older lives keep every app).
 
-OPTIONS has nine pages, like the GBA game's: GRAPHICS, PEOPLE, LIGHT, CAMERA, SCREEN (shape, frame rate, clock, message time), AUDIO (master, music and sound volumes 0 to 10 on the GBA's curve, title music, game music, shuffle), GAME (how fast needs fall, how long a day is (6/12/24/48 real minutes at normal speed), ages, ghosts), CHEATS, and DATA (reset graphics, audio, the game, or everything). A gold dot marks a page that is not as it came. They are saved with each save game (version 41; older saves load with the new rows at their defaults, and an old music level becomes the music slider). VIEW DISTANCE says how far the view really reaches at this camera; SPEED HELPER (on) pulls the view in when the game gets slow, off it draws all you picked.
+**Time and needs on PlayStation and Dreamcast**
 
-REAL TIME (OPTIONS, GAME; off as it comes): the clock runs at real speed and shows your own time of day, weekday and season (the
+Open **Options → Time → Day length** to pick a pace. At normal speed, Short takes about 18 minutes per day, Normal takes 36, Long takes 72 and Epic takes 144. On Normal you get about 90 seconds per game hour. Sleeping and working still fast-forward. Movement, conversations and meals keep their usual pace.
+
+**Options → Game → Needs** controls passive losses separately. With both settings on Normal, an awake Bore with neutral traits loses about four food points per game hour. Mood follows needs, surroundings, aspirations and recent events gradually. It recovers more quickly than it falls. A direct event such as being comforted can still change it immediately.
+
+For handheld controls see [DS/DSi time settings](docs/DS_PLAY_GUIDE.md) and [Android walking time](ports/android/README.md#walking-time).
+
+Settings are saved with each game. SCREEN includes VIEW DISTANCE and SPEED HELPER. When enabled, SPEED HELPER brings the view in if the game gets slow.
+
+**Real time** is off by default. Enable it in **Options → Time**. The clock runs at real speed and shows your own time of day, weekday and season (the
 season by the month: MARCH spring, JUNE summer, SEPTEMBER autumn, DECEMBER winter; the festival is the month's first SATURDAY). Shops,
 work, school and night follow it. The PlayStation has no clock chip, so switching it on asks the time and date (SET THE CLOCK, the
 overlay CLOCK.OVL: `src/clock_ui.c`); the vblanks keep it while the console is on (50 a second on a PAL machine). After loading a save
 when the clock has not been set since the console came on, it asks IS IT STILL 9:41 PM? (X keeps it, or change it). The Dreamcast reads
-its own clock, with no question. Needs fall per real minute as two of a normal day's game minutes (hungry about every 5 hours awake;
-NEEDS still scales it; DAY LENGTH reads REAL TIME). Sleep and work still go fast: sleep fills REST in seconds and you wake rested even
+its own clock, with no question. Real-time needs keep their separate rate, with about five hours awake from full to hungry.
+NEEDS still scales it and DAY LENGTH reads REAL TIME. Sleep and work still go fast: sleep fills REST in seconds and you wake rested even
 at night (housemates sleep the real night through); at work the shift's minutes are done a minute a step and you go home, paid when the shift ends. The clock never leaves the
 real one. The minutes gone by since the last look (a load, the clock set later) are played through, at most a day of them (bills,
 pay, birthdays; past a day the rest is skipped); needs do not fall for that time. Saved from version 44 (the real minute at the save).

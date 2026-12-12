@@ -298,7 +298,7 @@ def main():
     walked=wait_state(lambda s:s.get("tileX")==started["tileX"]+1 and s.get("tileY")==started["tileY"])
     # This deterministic home-yard step is flat (160 ms); short walks now
     # retain fractional game minutes rather than rounding each step up.
-    total=started.get("walkRemainder",0)+160
+    total=started.get("walkRemainder",0)+80  # 160 ms tile at the 2.4 s default
     assert walked["minute"]==(started["minute"]+total//1200)%1440,walked
     assert walked["walkRemainder"]==total%1200,walked
     assert walked["lifeX"]==walked["tileX"]//18 and walked["lifeY"]==walked["tileY"]//18,walked

@@ -184,7 +184,7 @@ public final class MainActivity extends Activity {
 
         largeLabels=interfacePrefs.getBoolean("large",false);
         showHints=interfacePrefs.getBoolean("hints",true);
-        walkPace=LifeRules.walkPace(interfacePrefs.getInt("walkPace",0));
+        walkPace=LifeRules.walkPace(interfacePrefs.getInt("walkPace",LifeRules.DEFAULT_WALK_PACE));
         shell=new FrameLayout(this);
         shell.setBackgroundColor(BG);
         root=new LinearLayout(this);
@@ -534,7 +534,7 @@ public final class MainActivity extends Activity {
     }
     private void walkingClockSettings(){
         if(outdoorRoute!=null||travelRoute!=null){notice("Finish moving before changing the walking clock");return;}
-        String[] labels={"Classic · 1.2 seconds/minute","Relaxed · 2.4 seconds/minute","Slow · 4.8 seconds/minute","Very slow · 12 seconds/minute"};
+        String[] labels={"Classic · 1.2 seconds/minute","Normal · 2.4 seconds/minute","Slow · 4.8 seconds/minute","Very slow · 12 seconds/minute"};
         new AlertDialog.Builder(this).setTitle("Outdoor walking clock")
             .setSingleChoiceItems(labels,walkPace,(d,i)->{
                 walkPace=LifeRules.walkPace(i);

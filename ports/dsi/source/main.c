@@ -27,7 +27,7 @@ static const Opt OPT[] = {
     { "Music source", "Songs|Synth", &o_msrc, 1, 0 }, { "Song", "Auto|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90|91|92|93|94|95|96|97|98|99|100|101|102|103|104|105|106|107|108|109|110|111|112|113|114|115|116|117|118|119|120|121|122|123|124|125|126|127|128", &o_song, 1, 0 },
     { "Roofs", "Cutaway|Always|Hide", &o_roof, 0, 0 },
     // (D33, from the PS1 OPTIONS: these are saved in their own block after the others, so old saves load with the defaults)
-    { "Needs speed", "Off|Slow|Normal|Fast", &o_need, 2, 2 }, { "Day length", "6 min|12 min|24 min|48 min|96 min|192 min|384 min|768 min", &o_day, 2, 4 }, { "Message time", "Short|Normal|Long", &o_msgt, 2, 1 },
+    { "Needs speed", "Off|Slow|Normal|Fast", &o_need, 2, 2 }, { "Day length", "6 min|12 min|24 min|48 min|144 min|192 min|384 min|768 min", &o_day, 2, 4 }, { "Message time", "Short|Normal|Long", &o_msgt, 2, 1 },
     { "Title music", "Off|On", &o_tmus, 1, 1 }, { "Game music", "Off|On", &o_gmus, 1, 1 }, { "Shuffle songs", "In order|At random", &o_shuf, 1, 1 },
     { "Reset game", "tap", 0, 3, 2 },
     // (D40) the 3D look (Classic: as before D40; Rich: a sky, haze in the distance, highlights; Toon: Rich with outlines round every thing) and the detail (Auto: DSi when the CPU is the DSi's fast one)
@@ -4112,10 +4112,10 @@ static void off_show_bands(u16 *dst, u32 mask) {   // (D70) only the bands of 16
     scr = dst;
 }
 static const char *mood_word(int v) { return v >= 85 ? "Ecstatic" : v >= 65 ? "Happy" : v >= 45 ? "Fine" : v >= 30 ? "Cranky" : v >= 15 ? "Gloomy" : "Miserable"; }   // (D65) the Sims' mood words
-static void thought_bubble(const Sim *m) {   // (D65) the sim's thought, in the Needs header: a bubble with a plumbob: what it wants most (the lowest need), or that life is good
+static void thought_bubble(const Sim *m, int feeling) {   // (D65) the sim's thought, in the Needs header: a bubble with a plumbob: what it wants most (the lowest need), or that life is good
     int lo = 0; for (int k = 1; k < 6; k++) if (m->need[k] < m->need[lo]) lo = k;
     static const char *const WANT[6] = { "I'm starving!", "So bored...", "I need a nap", "Let's chat!", "Gotta go!", "I need a bath" };
-    int low = m->need[lo] < 40; const char *ph = low ? WANT[lo] : mood(m) >= 75 ? "Life is good!" : "Just chilling";
+    int low = m->need[lo] < 40; const char *ph = low ? WANT[lo] : feeling >= 75 ? "Life is good!" : "Just chilling";
     int w = tw(FS_BODY, ph) + 24, x = 246 - w; rect(66, 75, 181, 14, PANH);
     rect(x + 1, 75, w - 2, 14, 0xFFFF); rect(x, 76, w, 12, 0xFFFF); rect(x + 1, 75, w - 2, 1, C15(2, 5, 14)); rect(x + 1, 88, w - 2, 1, C15(2, 5, 14)); rect(x - 1, 77, 1, 10, C15(2, 5, 14)); rect(x + w, 77, 1, 10, C15(2, 5, 14));
     rect(x - 4, 83, 3, 3, 0xFFFF); rect(x - 7, 86, 2, 2, 0xFFFF);   // the thought's little dots
@@ -4124,14 +4124,15 @@ static void thought_bubble(const Sim *m) {   // (D65) the sim's thought, in the 
 static void status_vals(int clear) {   // (D39) what changes by the minute on the Live top screen (mood, clock, funds, needs): redrawn on its own, straight on the screen, not the whole screen
     if ((on_board || mg_ui) && cur_sim == ctl) return;   // (D44: the skate screen is up; D46: a game)
     const Sim *m = &sims[cur_sim]; char t[48];
-    rect(112, 26, 70, 9, C15(24, 28, 31)); rect(113, 27, 68 * mood(m) / 100, 7, need_col(mood(m))); text_box(112, 26, 70, 9, FS_SMALL, C15(1, 4, 10), AL_C, mood_word(mood(m)));
+    int feeling = mood(m);
+    rect(112, 26, 70, 9, C15(24, 28, 31)); rect(113, 27, 68 * feeling / 100, 7, need_col(feeling)); text_box(112, 26, 70, 9, FS_SMALL, C15(1, 4, 10), AL_C, mood_word(feeling));
     if (clear) { rect(78, 41, 170, 10, PAN); rect(78, 53, 170, 10, PAN); }
     int mn = minutes % 1440, h12 = (mn / 60) % 12 ? (mn / 60) % 12 : 12;
     { char tm[12], rest[24]; const char *dn = DAYN[(minutes / 1440) % 7]; sprintf(tm, "%d:%02d", h12, mn % 60); sprintf(rest, "%s  %s", mn / 60 >= 12 ? "PM" : "AM", SEASN[fm_season()]);   // (D65: the day, the clock in the NUMBER font, then AM/PM and the season)
       int x = 79, y = box_mid(41, 10, FS_BODY) - 1; text(x, y, FS_BODY, C15(24, 28, 31), dn); x += tw(FS_BODY, dn) + 6; text(x, y, FS_NUM, TXT, tm); x += tw(FS_NUM, tm) + 5; text(x, y, FS_BODY, C15(24, 28, 31), rest); }
     text_box(76, 53, 40, 10, FS_BODY, C15(31, 31, 20), AL_L, "Funds"); sprintf(t, "%d", funds); text_box(112, 53, 64, 10, FS_NUM, C15(31, 31, 20), AL_L, t); if (o_pm) { sprintf(t, "%dfps %dq", fps_now, polys_last / 2); text_box(176, 53, 72, 10, FS_SMALL, polys_last > 2900 ? C15(31, 12, 8) : C15(24, 28, 31), AL_R, t); }
     if (info_pg >= 1) return;
-    if (zone != Z_ISLAND) thought_bubble(m);
+    if (zone != Z_ISLAND) thought_bubble(m, feeling);
     for (int k = 0; k < 6; k++) { int cx = 14 + (k & 1) * 120, cy = 94 + (k >> 1) * 30;
         rect(cx + 3, cy + 3, 8, 8, need_col(m->need[k])); rect(cx + 18, cy + 7, 84, 8, C15(2, 6, 14)); rect(cx + 19, cy + 8, 82 * m->need[k] / 100, 6, need_col(m->need[k])); }
 }
@@ -4596,7 +4597,7 @@ static void draw_hud_i(void) {
     if(popup==6){contacts_draw();return;}
     if(travel_ui){travel_draw();return;}if(craft_ui){craft_draw();return;}if(farm_ui){farm_draw();return;}
     rect(2, 2, 26, 26, PANB); rect(3, 3, 24, 24, C15(14, 22, 28)); rect(8, 12, 14, 10, C15(26, 14, 10)); rect(6, 8, 18, 5, C15(24, 6, 6)); rect(13, 16, 4, 6, C15(8, 8, 10));   // MAP: a little house
-    for (int i = 0; i < nsim; i++) { int x = 132 + i * 21; rect(x, 2, 20, 27, i == ctl ? C15(31, 31, 12) : PANB); rect(x + 1, 3, 18, 25, C15(14, 22, 28)); face(x + 2, 4, 16, &sims[i]); rect(x + 1, 24, 18, 4, C15(2, 6, 14)); rect(x + 1, 24, 18 * mood(&sims[i]) / 100, 4, need_col(mood(&sims[i]))); }   // the household
+    for (int i = 0; i < nsim; i++) { int x = 132 + i * 21; rect(x, 2, 20, 27, i == ctl ? C15(31, 31, 12) : PANB); rect(x + 1, 3, 18, 25, C15(14, 22, 28)); face(x + 2, 4, 16, &sims[i]); rect(x + 1, 24, 18, 4, C15(2, 6, 14)); int feeling = mood(&sims[i]); rect(x + 1, 24, 18 * feeling / 100, 4, need_col(feeling)); }   // the household
     rect(0, 158, 34, 34, PANB); face(2, 160, 30, &sims[ctl]);
     rect(36, 168, 24, 22, PANB); rect(37, 169, 22, 20, PAN); text_box(37, 169, 22, 20, FS_HEAD, TXT, AL_C, speed == 1 ? ">" : speed == 2 ? ">>" : ">>>");
     rect(62, 168, 30, 22, PANB); rect(63, 169, 28, 20, cam_on ? C15(8, 26, 8) : PAN); text_box(63, 169, 28, 20, FS_BODY, TXT, AL_C, "Cam");
@@ -5503,9 +5504,20 @@ static void sims_step(int frames) {
             m->tx = (1 + (frames * 7 + i * 5) % 11) * 16;
             m->ty = (1 + (frames * 3 + i * 9) % 12) * 16; m->act = -1;
         }
-        { int np = ds_need_interval(o_need, o_rt);   // Active ticks: Off, 40s, 20s, 10s per neutral point at 1x; social is half-rate.
-          if (np && ((frames + i * 9) % np) == 0) for (int n = 0; n < 6; n++) if (m->need[n] > 4 && n != 3) { m->need[n] -= trf_fall(&dtr[i], n, night_now()); if (m->need[n] < 4) m->need[n] = 4; }   // (D73: the traits change how fast a need falls)
-          if (np && ((frames + i * 9) % (np * 2)) == 0 && m->need[3] > 4) { m->need[3] -= trf_fall(&dtr[i], 3, 0); if (m->need[3] < 4) m->need[3] = 4; } }
+        // At 1x a neutral point lasts 200/100/50 seconds. Social falls
+        // on alternate pulses, so it needs no second division on quiet ticks.
+        int np = ds_need_interval(o_need, o_rt), phase = frames + i * 9;
+        if (np && phase % np == 0) {
+            int night = night_now();
+            for (int n = 0; n < 6; n++) if (n != 3 && m->need[n] > 4) {
+                m->need[n] -= trf_fall(&dtr[i], n, night);
+                if (m->need[n] < 4) m->need[n] = 4;
+            }
+            if (m->need[3] > 4 && phase % (2 * np) == 0) {
+                m->need[3] -= trf_fall(&dtr[i], 3, 0);
+                if (m->need[3] < 4) m->need[3] = 4;
+            }
+        }
         if (((frames + i * 9) % 70) == 5 && !m->act_left) {
             if (m->need[2] <= 6) { m->need[2] = 35; m->need[1] = cl100(m->need[1] - 15); if (i == ctl) say("Zzz... passed out!"); life_fear(i, FR_PASS); }
             if (m->need[4] <= 6) { m->need[4] = 60; m->need[5] = cl100(m->need[5] - 25); m->need[1] = cl100(m->need[1] - 10); if (i == ctl) say("Oh no, an accident!"); life_fear(i, FR_WET); } }

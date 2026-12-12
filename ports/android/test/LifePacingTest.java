@@ -4,6 +4,10 @@ public final class LifePacingTest {
     static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
     public static void main(String[] args){
         int minutes=0,remainder=0;
+        check(LifeRules.walkClockMs(LifeRules.DEFAULT_WALK_PACE)==2400,"normal walking takes 2.4 seconds per game minute");
+        check(LifeRules.walkClockUnits(160,LifeRules.DEFAULT_WALK_PACE)==80,"a normal paved tile earns 1/15 minute");
+        check(LifeRules.needAfterTime(100,0,1440,LifeRules.FUN_DECAY_MINUTES)==92,"eight passive fun points per day");
+        check(LifeRules.needAfterTime(100,0,1440,LifeRules.SOCIAL_DECAY_MINUTES)==94,"six passive social points per day");
         for(int i=0;i<100;i++){
             int[] t=LifeRules.walkClock(remainder,160);minutes+=t[0];remainder=t[1];
         }

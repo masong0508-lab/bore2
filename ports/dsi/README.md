@@ -12,7 +12,7 @@ In Live mode, tap the world to walk or choose an interaction. Open **Menu** with
 
 Use **Menu → Game → Save** before leaving a life. Continue resumes the saved lot directly. **Save and title** retains the session if saving fails. Keep the emulator or cartridge save alongside the ROM when replacing a build. The port detects supported 8 KiB and 64 KiB save chips; available space affects how many edited lots fit. The Safe save-space setting keeps two copies for recovery. See the current save tests below for the behavior covered in CI.
 
-**Settings → Time** puts day duration, simulation speed, need decay and menu pausing together. The new default is about four real seconds per game minute at 1×, with gentler passive needs and menu pausing enabled. See the [DS play guide](../../docs/DS_PLAY_GUIDE.md) for controls, migration behavior, real-time mode and save instructions.
+**Settings → Time** puts day duration, simulation speed, need decay and menu pausing together. The new default is about six real seconds per game minute at 1×, with gentler passive needs and menu pausing enabled. See the [DS play guide](../../docs/DS_PLAY_GUIDE.md) for controls, migration behavior, real-time mode and save instructions.
 
 ## Build from the repository
 

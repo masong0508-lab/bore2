@@ -21,6 +21,12 @@ After moving in, tap **Home** to step inside. Existing rental agreements keep th
 Inside a building, the controls switch to that room’s stations, stairs and available actions. Use **Menu** for the journal, saving, music, settings or help. **Save and title** keeps your progress.
 
 
+## Walking time
+
+**Settings → Walking clock** starts on Normal. Every 2.4 seconds of outdoor walking advances one game minute, or 15 ordinary paved tiles. Choose Classic for the previous 1.2 seconds, Slow for 4.8 or Very slow for 12. An explicit choice and any partial minute already walked carry over. The setting leaves your movement speed and the duration of trips, jobs and waits alone.
+
+Fun now loses one point every three game hours and Social every four. Wait previews include these changes. Individual activities can still cost or restore needs immediately.
+
 ## Music and headphone playback
 
 Open **Game → Music** or use the indoor menu. **Choose track** lets you search by title or artist within the current set. Select **Sound mode** during a song to compare mixes. Your selection is saved on this device.

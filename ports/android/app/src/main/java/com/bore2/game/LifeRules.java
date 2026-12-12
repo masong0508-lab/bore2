@@ -6,7 +6,7 @@ import java.util.Arrays;
 final class LifeRules {
     static final int HOMES=0, WORK=1, FOOD=2, VENUES=3, TALL=4, HIGHLANDS=5, CALENDAR=6;
     static final int LEASE=75, DAILY_RENT=12, LIMIT=1_000_000;
-    static final int FUN_DECAY_MINUTES=120,SOCIAL_DECAY_MINUTES=180;
+    static final int FUN_DECAY_MINUTES=180,SOCIAL_DECAY_MINUTES=240;
     static boolean isHome(int lot){return lot>=1&&lot<=5;}
     static int starterPrice(int lot){return switch(lot){
         case 2 -> 75; case 1 -> 100; case 3 -> 125; case 4 -> 150; case 5 -> 175; default -> 0;
@@ -38,8 +38,8 @@ final class LifeRules {
     }
     // Retain sub-minute travel time across separate short walks and saves.
     static final int WALK_CLOCK_MS=1200;
-    static final int WALK_PACE_COUNT=4;
-    static int walkPace(int pace){return pace>=0&&pace<WALK_PACE_COUNT?pace:0;}
+    static final int WALK_PACE_COUNT=4, DEFAULT_WALK_PACE=1;
+    static int walkPace(int pace){return pace>=0&&pace<WALK_PACE_COUNT?pace:DEFAULT_WALK_PACE;}
     static int walkClockMs(int pace){
         return WALK_CLOCK_MS*(switch(walkPace(pace)){case 1 -> 2;case 2 -> 4;case 3 -> 10;default -> 1;});
     }

@@ -155,7 +155,7 @@ def make_fixture(build):
         'rom_sha256':manifest['rom_sha256'],'source_sha256':manifest['source_sha256'],
         'changed_fields':['ctl=cur_sim=0','members placed in distinct clear existing home cells on floor0',
                           'all needs90 except member1 hunger20','idle actions, zero action remainders',
-                          '1x, 96-minute day, passive loss off, menu pause on, real-time off, autosave off',
+                          '1x, 144-minute day, passive loss off, menu pause on, real-time off, autosave off',
                           'persisted active/minute phase reset to0'],
         'member_cells':poses,'food_objects':food,'approach_distance_cells':3,'raw_edits':edits})
 
@@ -208,13 +208,13 @@ def evaluate(states,logs,saves,fixture,tracks):
         check(f'controlled member remains manual at frame{frame}',state['ctl']==0 and state['members'][0]['position'][:2]==start['members'][0]['position'][:2] and state['members'][0]['needs']==start['members'][0]['needs'] and state['actions'][0]['act']==-1)
     check('no autonomous spending',all(states['care'][f]['funds']==start['funds'] for f in RUNS['care']['ram']))
     check('native active simulation advances across ordinary care',240<=done['active_ticks']-states['care'][260]['active_ticks']<=450)
-    check('96-minute setting advances game time by active phase',done['minutes']==start['minutes']+done['active_ticks']//240 and done['minute_ticks']==done['active_ticks']%240)
+    check('144-minute setting advances game time by active phase',done['minutes']==start['minutes']+done['active_ticks']//360 and done['minute_ticks']==done['active_ticks']%360)
     check('household panel is reachable and pauses care/walking',pause['menu_open']==1 and household['popup']==7 and pause['active_ticks']==household['active_ticks'] and flow.member_poses(pause)==flow.member_poses(household) and flow.persisted_members(pause)==flow.persisted_members(household))
     check('care result saves and reaches title',saved['mode']==5 and saves['care']['core']['nsim']==start['nsim'])
     events=len(bytes.fromhex(resume['members'][0]['trait_events']))
     check('saved member identity, needs and progress match exact native state',flow.save_identity(saves['care'],events)==flow.persisted_members(saved) and flow.save_poses(saves['care'])==flow.member_poses(saved))
     version,minute_ticks,ticks=struct.unpack('<HHI',flow.block(saves['care'],0x4350))
-    check('cold Continue pauses before timing or action advance',version==1 and resume['menu_open']==1 and resume['active_ticks']==ticks and resume['minute_ticks']==minute_ticks and resume['minutes']==saves['care']['core']['minutes'])
+    check('cold Continue pauses before timing or action advance',version==2 and resume['menu_open']==1 and resume['active_ticks']==ticks and resume['minute_ticks']==minute_ticks and resume['minutes']==saves['care']['core']['minutes'])
     check('cold Continue preserves every member position/floor/needs/identity/progress',flow.save_identity(saves['care'],events)==flow.persisted_members(resume) and flow.save_poses(saves['care'])==flow.member_poses(resume))
     check('cold household inspection pauses without new care reward',states['resume'][320]['popup']==7 and flow.persisted_members(resume)==flow.persisted_members(states['resume'][320]) and flow.member_poses(resume)==flow.member_poses(states['resume'][320]) and resume['active_ticks']==states['resume'][320]['active_ticks'])
     check('selected complete soundtrack remains ready',all(states[name][frame]['mus_n']==tracks and states[name][frame]['mus_ok']==1 for name in RUNS for frame in RUNS[name]['ram']))

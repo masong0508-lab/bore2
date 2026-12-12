@@ -3,10 +3,19 @@
 #include "ds_pacing.h"
 
 int main(void) {
-    const int lengths[] = {6,12,24,48,96,192,384,768};
+    const int lengths[] = {6,12,24,48,144,192,384,768};
     unsigned comparisons=0;
     unsigned char save[DS_PACING_SAVE_SIZE];
-    assert(DS_DAY_CHOICES==8 && ds_day_minutes(DS_DAY_DEFAULT)==96);
+    assert(DS_DAY_CHOICES==8 && ds_day_minutes(DS_DAY_DEFAULT)==144);
+    // Old saves store 240 active ticks per minute on the default setting.
+    for(unsigned tick=0;tick<=240;tick++){
+        DsPacing loaded;
+        unsigned char old_save[12]={'P','C',8,0,1,0,(unsigned char)tick,0,123,0,0,0};
+        int size=ds_pacing_restore(&loaded,old_save,sizeof old_save,DS_DAY_DEFAULT);
+        if(tick==240) assert(!size && !loaded.ticks && !loaded.minute_ticks);
+        else assert(size==12 && loaded.ticks==123 && loaded.minute_ticks==tick*3/2);
+        assert(ds_pacing_restore(&loaded,old_save,sizeof old_save,5)==12 && loaded.minute_ticks==tick);
+    }
     for(int from=0;from<8;from++){
         unsigned old=(unsigned)ds_day_ticks(from);
         assert(ds_day_minutes(from)==lengths[from]);
@@ -33,7 +42,7 @@ int main(void) {
     }
     DsPacing bad={DS_PACING_TICK_MAX+1u,9999};
     ds_pacing_retime(&bad,-1,7);assert(bad.ticks==0 && bad.minute_ticks==0);
-    assert(ds_need_interval(1,0)==2400 && ds_need_interval(3,1)==10575);
+    assert(ds_need_interval(1,0)==12000 && ds_need_interval(3,1)==10575);
     assert(ds_day_index(8)==DS_DAY_DEFAULT);
     bad.ticks=DS_PACING_TICK_MAX;assert(ds_pacing_next(&bad)==1);
     printf("DS day pacing: %u exact phase, save/reload and next-minute cases PASS\n",comparisons);

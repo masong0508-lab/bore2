@@ -58,8 +58,12 @@ static int school_age(const Sim *k); static void care_start(Sim *s, int baby, in
 static void gather_done(Sim *s); static void raft_sail(void);
 int  life_minutes(void) { return day_count * 1440 + clock_min; }
 
-// BORE tuning (sims.h), per logic step in 1/1024 points
-#define STEPS_MIN 30
+// One game minute is 90 active steps at Normal. A common phase lets the
+// player change day length or speed without losing a partially spent minute.
+static int clock_phase, work_cap = -1;
+static s16 mood_phase[MAX_SIMS];  // transient, like the clock fraction
+#define MINUTE_UNITS 360
+// Passive rates per need pulse, action gains per logic step, in 1/1024 points.
 #define RATE_FOOD 6
 #define RATE_WC 5
 #define RATE_REST 7
@@ -236,6 +240,7 @@ static void turn_to(Sim *s, int target, int rate) {
 
 static void need_gains(Sim *s, const int *snap);
 void sim_init(void) {
+    clock_phase = 0; work_cap = -1; sim_speed = 1;
     tr_new_life(); gotchi_reset(); dj_xp = 0; dj_heat = 0; band_reset(); realm_reset();   // (a new life: no realm yet; a loaded one brings its own)
     pet_kind = 0; pet_zone = -1; pet_hun = 100; bus_pass = 0; rap_sheet = 0; space_done = 0; memset(space_tech, 0, 3); memset(pk_data, 0, sizeof pk_data); memset(pk_ext, 0, sizeof pk_ext); col_lvl = col_major = col_on = col_cls = col_gpa = col_study = 0; memset(col_g, 0, 3); astro_xp = 0; art_n = novel = 0; art_q = royalty = 0; fm_fert = fm_fz = fm_pest = fm_up = fm_wc = fm_ordk = fm_ordq = fm_ordt = fm_fair = 0; memset(fm_n, 0, 4); memset(fm_g, 0, 4); memset(fm_dry, 0, 4); memset(fm_stock, 0, sizeof fm_stock); fm_wet = fm_hens = fm_cows = fm_fed = 0; fm_egg = fm_milk = fm_pe = fm_pm = 0; fm_hh = fm_ch = 70; fm_pet = 0; fm_buyers = 0; fm_earned = 0; for (int t = 0; t < VEH_N; t++) veh_cond[t] = 100; memset(crime_n, 0, sizeof crime_n); crime_evid = crime_def = 0; dog_default(&pet_dog); nsims = 0; player = 0; clock_min = 8 * 60; clock_day = 0; day_count = 0; rt_last = 0; cash = 15000; last_note[0] = 0; note_qn = 0;
     job_level = 0; job_car = CAR_FACTORY; job_take(CAR_FACTORY, -1, -1, "THE FACTORY"); job_none = 1;
@@ -248,6 +253,7 @@ void sim_init(void) {
 
 void sim_add(const Bore *b, int mx, int my, int ai) {
     if (nsims >= MAX_SIMS) return;
+    mood_phase[nsims] = 0;
     Sim *s = &sims[nsims++];
     memset(s, 0, sizeof *s); s->tr = &tr_null;
     s->bore = *b;
@@ -1044,32 +1050,60 @@ static void arrive(Sim *s) {   // an AI sim reached the end of its path
 }
 
 #include "traits_glue.inc"
+// Sample the whole mood target on the existing staggered trait tick.
+// Carry the fractional pull so even a one-point gap eventually closes.
+// With neutral traits, fall one point in 3.2 s and recover one in 0.8 s.
+static void tick_mood(Sim *s) {
+    int i = (int)(s - sims), floor = tr_floor(s->tr);
+    s->mood = CLAMP(s->mood, floor, 100);
+    if ((walk_tick + (u32)i) & 15) return;
+    int sum = 0;
+    for (int n = 0; n < NEED_N; n++) sum += s->need[n] >> 10;
+    int m = sum / NEED_N - 50 + moodlet_sum(s) + (s->asp_pts - 6000) / 150;
+    if (s->tr != &tr_null) {
+        s->tr->mc = (s8)CLAMP(trait_mood(s), -100, 100);
+        m += s->tr->mc;
+    }
+    if (wants_desperate(s)) m -= 40;
+    if (wants_level(s) == ASP_PLATINUM) m = 100;
+    m = CLAMP(m, floor, 100);
+    int phase = mood_phase[i], pull = tr_scale(s->tr, E_MOOD_PULL, 100);
+    if (m < s->mood) {
+        phase = MIN(0, phase) - pull;
+        if (phase <= -1200) { s->mood--; phase += 1200; }
+    } else if (m > s->mood) {
+        phase = MAX(0, phase) + pull;
+        if (phase >= 300) { s->mood++; phase -= 300; }
+    } else phase = 0;
+    mood_phase[i] = (s16)phase;
+}
 static void tick_needs(Sim *s) {
-    int sleeping = s->action == ACT_SLEEP, np = rt_on ? (walk_tick % 120 ? 0 : (sim_need_pct == 100 ? 150 : sim_need_pct * 2)) : sim_need_pct;   // (REAL TIME: a real minute takes what two of a normal day's game minutes do)
-    #define NR(r) ((r) * np / 100)   // (OPTIONS > GAME > NEEDS: off, slow, normal, fast)
-    #define ND(r, n) need_fall(s, n, r, np)   // (TRAITS: the same fall, scaled by E_DEC_*)
-    s->need[N_FOOD] -= sleeping ? ND(RATE_FOOD / 3, N_FOOD) : ND(RATE_FOOD, N_FOOD);
-    s->need[N_WC] -= sleeping ? ND(RATE_WC / 3, N_WC) : ND(RATE_WC, N_WC);
-    if (!sleeping) s->need[N_REST] -= is_night() ? ND(RATE_REST * 3 / 2, N_REST) : ND(RATE_REST, N_REST);
-    s->need[N_CLEAN] -= ND(RATE_CLEAN, N_CLEAN);
-    if (s->action != ACT_SIT && s->action != ACT_SLEEP) s->need[N_COMFY] -= ND(RATE_COMFY, N_COMFY);
-    if (s->action != ACT_FUN && s->action != ACT_READ) s->need[N_FUN] -= ND(RATE_FUN, N_FUN);
-    if (s->action != ACT_TALK && s->action != ACT_PHONE) s->need[N_SOCIAL] -= ND(RATE_SOCIAL, N_SOCIAL);
-    #undef NR
-    #undef ND
+    // Change the pulse interval instead of rounding away small losses such
+    // as social on Slow. Stagger housemates and keep RTC on its own cadence.
+    int np = 0;
+    if (rt_on) {
+        if (!(walk_tick % 120)) np = sim_need_pct == 100 ? 150 : sim_need_pct * 2;
+    } else if (sim_need_pct) {
+        int mask = sim_need_pct == 100 ? 3 : sim_need_pct == 50 ? 7 : 15;
+        if (!((walk_tick + (u32)(s - sims)) & mask)) np = 100;
+    }
+    if (np) {
+        int sleeping = s->action == ACT_SLEEP;
+        #define ND(r, n) need_fall(s, n, r, np)
+        s->need[N_FOOD] -= ND(sleeping ? RATE_FOOD / 3 : RATE_FOOD, N_FOOD);
+        s->need[N_WC] -= ND(sleeping ? RATE_WC / 3 : RATE_WC, N_WC);
+        if (!sleeping) s->need[N_REST] -= ND(is_night() ? RATE_REST * 3 / 2 : RATE_REST, N_REST);
+        s->need[N_CLEAN] -= ND(RATE_CLEAN, N_CLEAN);
+        if (s->action != ACT_SIT && !sleeping) s->need[N_COMFY] -= ND(RATE_COMFY, N_COMFY);
+        if (s->action != ACT_FUN && s->action != ACT_READ) s->need[N_FUN] -= ND(RATE_FUN, N_FUN);
+        if (s->action != ACT_TALK && s->action != ACT_PHONE) s->need[N_SOCIAL] -= ND(RATE_SOCIAL, N_SOCIAL);
+        #undef ND
+    }
     int target;   // (the room's score is a look at the 25 tiles round the sim, and it only moves the need a 256th a step: looked at every 8th step is plenty)
     { static u8 rs_age[16]; static s16 rs_val[16]; int si = (int)(s - sims) & 15; if (!(rs_age[si]++ & 7)) rs_val[si] = (s16)world_room_score(sim_tile_x(s), sim_tile_y(s)); target = rs_val[si] << 10; }
     s->need[N_ROOM] += (target - s->need[N_ROOM]) / 256;
     for (int i = 0; i < NEED_N; i++) s->need[i] = CLAMP(s->need[i], 0, 100 << 10);
-    // mood: the needs feed HAPPY
-    int sum = 0; for (int i = 0; i < NEED_N; i++) sum += s->need[i] >> 10;
-    int m = (sum / NEED_N - 50) * 2;
-    m = m / 2 + moodlet_sum(s);                                           // the needs AND the moodlets (Sims 3)
-    m += (s->asp_pts - 6000) / 150;                                        // the aspiration meter colours the mood
-    if (s->tr != &tr_null) { if (!((walk_tick + (u32)(s - sims)) & 15)) s->tr->mc = (s8)CLAMP(trait_mood(s), -100, 100); m += s->tr->mc; }   // (TRAITS: E_MOOD_BASE and the mood conditions, looked at every 16th step)
-    if (wants_desperate(s)) m -= 40;
-    if (wants_level(s) == ASP_PLATINUM) m = 100;                            // PLATINUM: nothing can bring it down
-    { int fl = tr_floor(s->tr); m = CLAMP(m, fl, 100); s->mood += tr_scale(s->tr, E_MOOD_PULL, m - s->mood) / 64; if (s->mood < fl) s->mood = fl; }   // (TRAITS: E_MOOD_MIN, E_MOOD_PULL)
+    tick_mood(s);
     // the thought bubble: the most urgent need you can do something about (not COMFY or ROOM: those are where you are, not what you need)
     int worst = -1, wv = 101;
     for (int n = 0; n < NEED_N; n++) { if (n == N_COMFY || n == N_ROOM) continue; int v = s->need[n] >> 10; if (v < wv) { wv = v; worst = n; } }
@@ -1540,22 +1574,24 @@ COLD static void rt_follow(u32 now) {   // REAL TIME: the clock to the real one,
     while (d--) clock_minute();
     rt_put(now);
 }
+static int clock_due(const Sim *s) {
+    // Sleep and work are compressed, but a massage uses the regular clock.
+    if (sim_speed == 3 || s->action == ACT_WORK || (s->action == ACT_SLEEP && s->act_var != 2)) return 1;
+    int units = sim_day_pct == 50 ? 8 : sim_day_pct == 200 ? 2 : sim_day_pct == 400 ? 1 : 4;
+    clock_phase += sim_speed == 2 ? 3 * units : units;
+    if (clock_phase < MINUTE_UNITS) return 0;
+    clock_phase -= MINUTE_UNITS;
+    return 1;
+}
 static void clock_tick(void) {
-    static int acc = 0, wcap = -1;
     if (sim_rt) { u32 now = sim_rt_now(); rt_on = now != 0;
         if (rt_on) { rt_follow(now);
             if (sims[player].action == ACT_WORK && is_work()) {   // at work: the shift's work done in a blink (a minute a step), paid when the shift ends
-                const Career *cr = &careers[job_car]; if (wcap < 0) wcap = MIN((cr->to - cr->from) * 60, job_worked + cr->to * 60 - clock_min);
-                if (job_worked < wcap) job_worked++; else { finish_action(&sims[player]); sim_note("SHIFT DONE. PAID WHEN IT ENDS"); }
-            } else wcap = -1;
+                const Career *cr = &careers[job_car]; if (work_cap < 0) work_cap = MIN((cr->to - cr->from) * 60, job_worked + cr->to * 60 - clock_min);
+                if (job_worked < work_cap) job_worked++; else { finish_action(&sims[player]); sim_note("SHIFT DONE. PAID WHEN IT ENDS"); }
+            } else work_cap = -1;
             return; } }
-    int spm = STEPS_MIN * sim_day_pct / 100;   // (OPTIONS > GAME > DAY LENGTH)
-    if ((sims[player].action == ACT_SLEEP && sims[player].act_var != 2) || sims[player].action == ACT_WORK) spm = 1;   // asleep or at work: the hours fly (not on a massage table)
-    if (sim_speed == 2) spm /= 3; if (sim_speed == 3) spm = 1;
-    if (spm < 1) spm = 1;
-    if (++acc < spm) return;
-    acc = 0;
-    clock_minute();
+    if (clock_due(&sims[player])) clock_minute();
 }
 COLD static void clock_minute(void) {
     clock_min++;
@@ -1692,7 +1728,14 @@ static void crime_midnight(void) {   // the detectives: what you got away with c
 #endif
     if (rap_sheet >= 1 && !crime_total() && (int)(look_rand() % 100) < rap_sheet * 2) { sim_note("A TIP-OFF! THE POLICE ARE HERE"); sim_arrest(3); }
 }
-void sim_skip_days(int n) { crime_skip = 1; for (int i = 0; i < n; i++) { clock_min = 1440; clock_tick(); } clock_min = 8 * 60; crime_skip = 0; }   // (HARD TIME: the days served go by)
+void sim_skip_days(int n) {
+    // A scripted day crosses midnight once, independent of the player's
+    // speed and the partially elapsed minute. RTC owns its own calendar.
+    if (rt_on) return;
+    crime_skip = 1;
+    for (int i = 0; i < n; i++) { clock_min = 1439; clock_minute(); }
+    clock_min = 8 * 60; clock_phase = 0; crime_skip = 0;
+}
 static void pet_tick(void) {   // the pet follows you about, gets hungry, and cheers you up while it is fed
     if (!pet_kind || !nsims) return;
     Sim *p = &sims[player]; int dx = p->x - pet_x, dz = p->z - pet_z;

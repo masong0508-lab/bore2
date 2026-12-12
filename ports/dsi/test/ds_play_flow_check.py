@@ -524,11 +524,11 @@ def evaluate(states, ram, saves, count):
           all(states[name][frame]["mus_n"] == count and states[name][frame]["mus_ok"] == 1
               for name, spec in RUNS.items() for frame in spec["shots"]))
     check("New life opens the creator, lists homes and enters Live after purchase", p[80]["mode"] == 5 and p[145]["mode"] == 4 and p[180]["mode"] == 0 and p[300]["mode"] == 1 and 0 < p[300]["funds"] < p[180]["funds"])
-    check("new-life defaults are 96 minutes/day, normal needs and menu pause",
+    check("new-life defaults are 144 minutes/day, normal needs and menu pause",
           all(p[300][n] == v for n, v in {"o_day": 4, "o_need": 2, "o_pause": 1, "o_pacing": 1, "speed": 1, "o_spd": 0}.items()))
     elapsed = p[1260]["active_ticks"] - p[300]["active_ticks"]
-    clock_ticks = (p[1260]["minutes"] - p[300]["minutes"]) * 240 + p[1260]["minute_ticks"] - p[300]["minute_ticks"]
-    check("default game minute takes 240 active ticks", elapsed == clock_ticks and 930 <= elapsed <= 970, {"elapsed_ticks": elapsed, "accounted_clock_ticks": clock_ticks})
+    clock_ticks = (p[1260]["minutes"] - p[300]["minutes"]) * 360 + p[1260]["minute_ticks"] - p[300]["minute_ticks"]
+    check("default game minute takes 360 active ticks", elapsed == clock_ticks and 930 <= elapsed <= 970, {"elapsed_ticks": elapsed, "accounted_clock_ticks": clock_ticks})
     check("Home/People/Household are named modal routes",
           p[1340]["menu_open"] == 1 and p[1340]["menu_tab"] == 0 and p[1400]["menu_tab"] == 1 and p[1460]["popup"] == 7)
     check("switching menu tabs and opening Household keeps simulation paused",
@@ -567,7 +567,7 @@ def evaluate(states, ram, saves, count):
         delta = state["active_ticks"] - ticks
         progress = (state["minutes"] - saved["core"]["minutes"]) * 480 + state["minute_ticks"] - remainder
         check(f"{name} cold load pauses before any simulation advance and restores both timing phases",
-              version == 1 and ticks > 1000 and state["menu_open"] == 1 and delta == progress == 0 and
+              version == 2 and ticks > 1000 and state["menu_open"] == 1 and delta == progress == 0 and
               state["minutes"] == saved["core"]["minutes"] and state["minute_ticks"] == remainder,
               {"saved_ticks": ticks, "saved_remainder": remainder, "resumed_delta": delta, "accounted_delta": progress})
     check("settings inspection after cold load remains paused", r[500]["active_ticks"] == r[580]["active_ticks"] and identities(rr[500]) == identities(rr[580]))

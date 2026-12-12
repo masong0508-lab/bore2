@@ -35,7 +35,7 @@ public final class WalkClockPaceTest {
             check(LifeRules.walkClockUnits(-1,pace)==0,"negative duration");
             check(LifeRules.walkClockUnits(Integer.MAX_VALUE,pace)>0,"bounded conversion");
         }
-        check(LifeRules.walkPace(-1)==0&&LifeRules.walkPace(4)==0&&LifeRules.walkPace(Integer.MAX_VALUE)==0,"invalid preference fallback");
+        check(LifeRules.walkPace(-1)==1&&LifeRules.walkPace(4)==1&&LifeRules.walkPace(Integer.MAX_VALUE)==1,"invalid preference fallback");
         System.out.println("Walking clock: "+checks+" pacing and partition comparisons PASS");
     }
 }

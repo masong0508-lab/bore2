@@ -122,29 +122,29 @@ static void run(int ticks,int batch){
     while(ticks){int n=ticks<batch?ticks:batch;simulation_advance(n,mode,live_modal_open());ticks-=n;}
 }
 static void clock_boundaries(void){
-    reset();CHECK(o_day==4,"new default is 96-minute day");
-    run(239,1);CHECK(minutes==700,"default clock waits 239 active ticks");
-    run(1,1);CHECK(minutes==701&&minute_calls==1,"tick240 advances exactly one minute");
-    static const int per[8]={15,30,60,120,240,480,960,1920};
+    reset();CHECK(o_day==4,"new default is 144-minute day");
+    run(359,1);CHECK(minutes==700,"default clock waits 359 active ticks");
+    run(1,1);CHECK(minutes==701&&minute_calls==1,"tick360 advances exactly one minute");
+    static const int per[8]={15,30,60,120,360,480,960,1920};
     for(int day=0;day<8;day++)for(int fast=1;fast<=3;fast++){
         reset();o_day=day;speed=fast;o_need=0;
         run(1920,4);CHECK(minutes==700+1920*fast/per[day],"all day lengths and fast-forward speeds");
         CHECK(city_calls==1920*fast,"day length does not change movement logic ticks");
     }
-    reset();minutes=1439;run(240,4);CHECK(minutes==1440&&day_calls==1,"midnight fires once");
+    reset();minutes=1439;run(360,4);CHECK(minutes==1440&&day_calls==1,"midnight fires once");
 }
 static void decay_and_actions(void){
-    static const int intervals[4]={0,2400,1200,600};
+    static const int intervals[4]={0,12000,6000,3000};
     for(int option=0;option<4;option++){
         reset();o_need=option;int n=intervals[option];
-        if(!n){sims[0].need[0]=48;run(4800,4);CHECK(sims[0].need[0]==48,"Off neither drains nor fills needs");continue;}
+        if(!n){sims[0].need[0]=48;run(12000,4);CHECK(sims[0].need[0]==48,"Off neither drains nor fills needs");continue;}
         run(n-1,1);CHECK(sims[0].need[0]==100,"need does not fall before its interval");
         run(1,1);CHECK(sims[0].need[0]==99&&sims[0].need[3]==100,"one point at interval, social is slower");
         run(n,4);CHECK(sims[0].need[0]==98&&sims[0].need[3]==99,"social half rate");
     }
     reset();dtr[0].fx[E_DEC_FOOD]=2;TrState expected=dtr[0];int loss=0;
     for(int k=0;k<10;k++)loss+=trf_fall(&expected,0,0);
-    run(12000,4);CHECK(sims[0].need[0]==100-loss,"production trait decay survives pacing");
+    run(60000,4);CHECK(sims[0].need[0]==100-loss,"production trait decay survives pacing");
     for(int day=0;day<8;day++){
         reset();o_day=day;o_need=0;sims[0].x=sims[0].wx=0;sims[0].tx=160;sims[0].ty=0;
         run(32,4);CHECK(sims[0].x==32,"day choices preserve walking pace");
@@ -157,17 +157,17 @@ static void decay_and_actions(void){
 static void gate_checks(void){
     for(int k=0;k<8;k++){
         reset();int *flags[]={&menu_open,&popup,&jobui,&juke,&travel_ui,&craft_ui,&farm_ui,&mg_ui};*flags[k]=1;
-        run(2400,4);CHECK(minutes==700&&sims[0].need[0]==100&&city_calls==0,"menu pauses world and needs");
+        run(12000,4);CHECK(minutes==700&&sims[0].need[0]==100&&city_calls==0,"menu pauses world and needs");
     }
     reset();simulation_advance(4,M_LIVE,1);CHECK(city_calls==0,"closing modal frame remains paused");
     reset();menu_open=1;simulation_advance(4,M_LIVE,0);CHECK(city_calls==0,"opening modal frame remains paused");
     reset();mode=M_TITLE;simulation_advance(4,M_LIVE,0);CHECK(city_calls==0,"mode exit does not tick old Live branch");
-    reset();o_pause=0;menu_open=1;run(240,4);CHECK(minutes==701&&city_calls==240,"Pause Off permits live menu simulation");
-    reset();mode=M_BUY;run(2400,4);CHECK(minutes==700&&sims[0].need[0]==100,"furnishing pauses by default");
-    reset();mode=M_BUILD;run(2400,4);CHECK(minutes==700&&sims[0].need[0]==100,"building pauses by default");
-    reset();mode=M_BUY;o_pause=0;speed=2;run(120,4);CHECK(minutes==701,"editor opt-out uses same fast-forward pace");
+    reset();o_pause=0;menu_open=1;run(360,4);CHECK(minutes==701&&city_calls==360,"Pause Off permits live menu simulation");
+    reset();mode=M_BUY;run(12000,4);CHECK(minutes==700&&sims[0].need[0]==100,"furnishing pauses by default");
+    reset();mode=M_BUILD;run(12000,4);CHECK(minutes==700&&sims[0].need[0]==100,"building pauses by default");
+    reset();mode=M_BUY;o_pause=0;speed=2;run(180,4);CHECK(minutes==701,"editor opt-out uses same fast-forward pace");
     reset();mode=M_LIVE;simulation_advance(4,M_BUILD,0);CHECK(city_calls==0,"editor closing frame is consumed");
-    reset();o_pause=0;mg_ui=1;run(2400,4);CHECK(minutes==700,"minigame simulation stays separate");
+    reset();o_pause=0;mg_ui=1;run(12000,4);CHECK(minutes==700,"minigame simulation stays separate");
 }
 static void option_checks(void){
     unsigned char old[40]={0},ox[32]={0};old[11]=2;
@@ -189,12 +189,12 @@ static void option_checks(void){
     for(int rtc=0;rtc<2;rtc++)for(int need=1;need<4;need++)
         CHECK(DS_PACING_TICK_MAX%(2u*(unsigned)ds_need_interval(need,rtc))==0,"tick wrap preserves every need cadence");
     for(int rtc=0;rtc<2;rtc++)for(int need=1;need<4;need++){
-        reset();o_rt=rtc;o_need=need;live_pacing.ticks=DS_PACING_TICK_MAX-1;live_pacing.minute_ticks=239;
+        reset();o_rt=rtc;o_need=need;live_pacing.ticks=DS_PACING_TICK_MAX-1;live_pacing.minute_ticks=359;
         run(1,1);CHECK(minutes==(rtc?700:701)&&live_pacing.ticks==DS_PACING_TICK_MAX&&sims[0].need[0]==99&&sims[0].need[3]==99,"last bounded tick keeps minute and need boundaries");
-        run(1,1);CHECK(live_pacing.ticks==1&&live_pacing.minute_ticks==(rtc?239u:1u)&&sims[0].need[0]==99,"tick wrap neither duplicates nor drops clock phase");
+        run(1,1);CHECK(live_pacing.ticks==1&&live_pacing.minute_ticks==(rtc?359u:1u)&&sims[0].need[0]==99,"tick wrap neither duplicates nor drops clock phase");
         run(ds_need_interval(need,rtc)-1,4);CHECK(sims[0].need[0]==98&&sims[0].need[3]==99,"normal and RTC need cadence stay exact across wrap");
     }
-    reset();o_day=-1;run(240,1);CHECK(minutes==701,"invalid day index uses slower default");
+    reset();o_day=-1;run(360,1);CHECK(minutes==701,"invalid day index uses slower default");
     reset();o_day=1;ds_pacing_normalize(&live_pacing,o_day);unsigned char block[DS_PACING_SAVE_SIZE];
     run(29,1);unsigned before=live_pacing.ticks;unsigned phase=live_pacing.minute_ticks;
     CHECK(ds_pacing_pack(&live_pacing,block,sizeof block)==DS_PACING_SAVE_SIZE,"bounded pacing block packs");
@@ -212,10 +212,10 @@ static void option_checks(void){
         CHECK(live_pacing.ticks==0&&live_pacing.minute_ticks==0,"corrupt extension leaves clean phase");
     }
     memset(block+8,255,4);CHECK(!ds_pacing_restore(&live_pacing,block,sizeof block,o_day),"unbounded tick rejected");
-    reset();run(1199,1);Sim direct=sims[0];DsPacing state=live_pacing;int clock=minutes;
-    ds_pacing_pack(&live_pacing,block,sizeof block);run(2401,1);Sim expected_sim=sims[0];DsPacing expected_time=live_pacing;int expected_clock=minutes;
+    reset();run(5999,1);Sim direct=sims[0];DsPacing state=live_pacing;int clock=minutes;
+    ds_pacing_pack(&live_pacing,block,sizeof block);run(12001,1);Sim expected_sim=sims[0];DsPacing expected_time=live_pacing;int expected_clock=minutes;
     sims[0]=direct;live_pacing=state;minutes=clock;CHECK(ds_pacing_restore(&live_pacing,block,sizeof block,o_day)>0,"restore just before need boundary");
-    run(2401,4);CHECK(!memcmp(&sims[0],&expected_sim,sizeof direct)&&!memcmp(&live_pacing,&expected_time,sizeof state)&&minutes==expected_clock,"split/reload and batched execution match");
+    run(12001,4);CHECK(!memcmp(&sims[0],&expected_sim,sizeof direct)&&!memcmp(&live_pacing,&expected_time,sizeof state)&&minutes==expected_clock,"split/reload and batched execution match");
 #endif
 }
 int main(void){clock_boundaries();decay_and_actions();gate_checks();option_checks();printf("DS pacing: %d checks, %d failures\n",checks,fails);return fails?1:0;}

@@ -63,15 +63,15 @@ Open **Menu → Game → Settings**, then choose the **Time** page.
 
 | Setting | Effect |
 | --- | --- |
-| Day length | Choose approximately 6, 12, 24, 48, 96, or 192 real minutes for a complete game day at 1×. The new default is 96 minutes. |
+| Day length | Choose approximately 6, 12, 24, 48, 144, 192, 384 or 768 real minutes for a complete game day at 1×. The default is 144 minutes. |
 | Game speed | 1× is ordinary play. 2× and 3× fast-forward the simulation, including the game clock, activities, and passive need decay. |
-| Needs speed | Off stops passive loss. Slow, Normal, and Fast use approximately 40, 20, and 10 real seconds per neutral need point at 1×. |
+| Needs speed | Off stops passive loss. Slow, Normal, and Fast use approximately 200, 100, and 50 real seconds per neutral need point at 1×. |
 | Pause in menus | On by default. Pauses ordinary household simulation while reading Live menus and dialogs or furnishing/building. Off lets those panels continue. Settings and the title screen remain paused. |
 | Real time | Follows the DS's clock instead of the selected game-day duration. It catches up to that clock when you resume and uses its existing, much slower passive need loss. |
 
 Social need falls at half the other needs' passive rate. Traits can change the amount lost, and actions such as work or exercise still have their own costs. **Off** does not refill an already depleted need.
 
-At the new default and 1×, one game minute takes about four real seconds. The game clock's change does not slow ordinary walking or the duration of an interaction. Older saves using the former default day duration move to 96 minutes once; their identifiable custom day durations are retained.
+At 1× on the default day, one game minute takes about six real seconds. At Normal, most needs lose about 3.6 points per game hour and social loses about 1.8. Walking and interactions keep their usual pace. A save using the former 96-minute default switches to 144 minutes and keeps the fraction of a minute already earned. Other day lengths stay as selected.
 
 Working a shift still advances its six game hours at once in game-clock mode. Real-time mode keeps the DS clock instead.
 
