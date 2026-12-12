@@ -18,6 +18,7 @@ on:
       - "test/oldhook.py"
       - "test/oldsave_load.txt"
       - "test/ps1_oldsave_compat.sh"
+      - "test/ps1_home_continue.py"
       - ".github/scripts/install-ubuntu-packages.sh"
       - ".github/workflows/ps1-save-compat-qa.yml"
 concurrency:
@@ -41,6 +42,10 @@ jobs:
       - name: Check real PS1 v40, v41, and v53 memory-card saves
         timeout-minutes: 37
         run: bash test/ps1_oldsave_compat.sh "$PWD/out-ps1-oldsave"
+      - name: Buy a home and check the camera after a cold Continue
+        run: |
+          export PATH=/opt/mipsel/bin:/opt/psn00bsdk/bin:$PATH
+          python3 test/ps1_home_continue.py out-ps1-oldsave/current-build out-ps1-oldsave/home
       - name: Upload historical save regression evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,4 +56,5 @@ jobs:
             out-ps1-oldsave/*.log
             out-ps1-oldsave/*.mcd
             out-ps1-oldsave/*.route
+            out-ps1-oldsave/home/
           if-no-files-found: warn

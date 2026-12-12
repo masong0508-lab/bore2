@@ -40,3 +40,21 @@ Relevant scripts `test/ds.sh`, `test/ab.sh`, and `test/gviews.sh` use a DuckStat
 - Apply equivalent level-of-detail shape and visual-picking contracts to DS, with real emulator captures and touch-pick tests; review Dreamcast's native PVR projection and geometry.
 
 This is a verified **source/CI partial Milestone 0 change**, not a certified full 3D renderer replacement.
+
+## The first view after Continue
+
+The title menu can load the newest save immediately. Once the game switches to Live, it now draws the household. Drawing one more menu frame replaced the camera with the orbit used for the title scene.
+
+The regular follow camera starts at the saved actor. On the family's city lot it faces the house from the street, as it does on move-in. The camera stays within the full-detail range for the player on PS1 and Dreamcast. Existing first-person and chase modes keep their own controls. No camera fields were added to the memory card.
+
+These two 320 × 240 frames use the same PS1 card and controller sequence in DuckStation with OpenBIOS and 2 MiB of RAM.
+
+| Before on `c777786` | After the camera change |
+| --- | --- |
+| ![A roof obscures the player after Continue](ps1_continue_roof.png) | ![Dixie stands at the front door after Continue](ps1_continue_door.png) |
+
+To reproduce the controller check, build the PS1 `iso_lite` target and run `python3 test/ps1_home_continue.py build out-home` with the regression runner and SDK available. It creates a household on a temporary card, buys a home, saves, restarts and chooses Continue. It compares the household, finances, lot, player, camera position and angle between runs. Both sets of screenshots are available for visual review in the save compatibility workflow.
+
+The same move-in, VMU save and cold Continue were also played in Flycast.
+
+![Dreamcast Continue with the family visible from the street](dc_continue_door.png)

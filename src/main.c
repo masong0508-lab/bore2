@@ -2199,6 +2199,17 @@ static void nhood_hop(int dx, int dy) {            // the nearest lot that way (
     }
     if (best >= 0) { nh_sel = best; audio_voice(VOICE_FINISHED); }
 }
+// Keep the roof behind the household on move-in and on a cold Continue.
+static void frame_city_home(void) {
+    cam_yaw = bm_lot_face(home_bx, home_by) == LF_SOUTH ? 300 : 2348;
+    // Keep the player within full-model range even at the front door.
+    cam_pitch = 550;
+#ifdef BORE_DC
+    cam_dist = 2200;
+#else
+    cam_dist = 1700;
+#endif
+}
 static void nhood_update(void) {
     nh_t++;
     if (PRESSED(PAD_CIRCLE)) { if (nh_first) pause_quit(); else state = BACK_TO(); return; }
@@ -2219,14 +2230,7 @@ static void nhood_update(void) {
         if (!home_for_sale(nh_bx[nh_sel], nh_by[nh_sel])) { sim_note("TOO LATE, THAT ONE IS SOLD"); audio_voice(VOICE_NAH); return; }
         if (nh_first) {
             if (home_buy(nh_bx[nh_sel], nh_by[nh_sel], HB_KEEP)) {
-                // Frame the move-in from the street side so the roof stays behind the household.
-                cam_yaw = bm_lot_face(home_bx, home_by) == LF_SOUTH ? 300 : 2348;
-                cam_pitch = 810;
-#ifdef BORE_DC
-                cam_dist = 3400;
-#else
-                cam_dist = 2400;
-#endif
+                frame_city_home();
                 state = ST_LIFE;
             }
             return;
@@ -3242,7 +3246,12 @@ static int load_game(int slot) {   // 1: the saved life is up and running
     life_started = 1; save_msg = 0; life_slot = slot; nh_pending = mode_pending = 0;
     memset(&life_save_info, 0, sizeof life_save_info);
     save_info(slot, &life_save_info);
-    cam_yaw = 2600; cam_pitch = 640; cam_dist = 1500; frame = 0;
+    // Begin at the saved actor, without easing across from the title room.
+    const Sim *s = &sims[player];
+    cam_fx = s->x; cam_fz = s->z;
+    cam_fy = -200 - s->lvl * WALL_FULL - (s->lvl ? 0 : world_gh(s->x, s->z));
+    cam_yaw = 2600; cam_dist = 1500; frame = 0; // opts_apply restored the camera height
+    if (cam_view == 0 && home_city && home_is_here()) frame_city_home();
     sim_note("WELCOME BACK");
     game_music_check();
     rts_pending = sim_rt && !sim_rt_now();   // (REAL TIME with no clock set since the console came on: IS IT STILL ...?)
@@ -6454,7 +6463,12 @@ int main(void) {
                 { static int ar; if (++ar == 60 && (ovl = ovl_load("CUT.OVL"))) { ovl->open(AUTO_CUT > 1 ? AUTO_CUT : 0); state = ST_CUT; break; } }   // (test builds: straight into the Missy film, AUTO_CUT steps in)
 #endif
                 title_update(); title_draw(); break;
-            case ST_MENU: menu_update(); menu_draw(); break;
+            case ST_MENU:
+                menu_update();
+                // Continue can load immediately. Drawing the title again
+                // would replace the restored camera with its orbit.
+                if (state == ST_LIFE) life_draw(); else menu_draw();
+                break;
             case ST_CREATE: create_update(steps); if (state == ST_CREATE) create_draw(); else if (state == ST_NAME) name_draw(); else if (state == ST_LIFE) life_draw(); break;
             case ST_LIFE:
 #ifdef AUTO_PARTY
