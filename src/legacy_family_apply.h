@@ -26,6 +26,12 @@ static inline int legacy_family_apply(const LhHouse*h,const LtRecord*cards,unsig
     for(int i=0;i<plan.count;i++){
         unsigned card=plan.card_index[i],slot=resident_slots[card];
         if(slot>=(unsigned)resident_count||(used&(1u<<slot)))return LF_SLOT;
+        slots[i]=(uint8_t)slot;uids[i]=residents[slot].uid;used|=1u<<slot;
+    }
+    /* Classify malformed slot permutations before examining any identity.
+       A duplicate destination slot must fail regardless of card order. */
+    for(int i=0;i<plan.count;i++){
+        unsigned card=plan.card_index[i],slot=slots[i];
         const Sim*s=&residents[slot];const LtRecord*r=&cards[card];
         /* Only freshly mapped, unchanged resident drafts are accepted.
            The controller must establish the explicit slot association. */
@@ -36,7 +42,6 @@ static inline int legacy_family_apply(const LhHouse*h,const LtRecord*cards,unsig
            ||memcmp(s->bore.first,expected.first,NAME_LEN)||memcmp(s->bore.last,expected.last,NAME_LEN)
            ||memcmp(s->bore.tr,expected.tr,5)||memcmp(s->bore.look,expected.look,LK_COUNT))
             return LF_IDENTITY;
-        slots[i]=(uint8_t)slot;uids[i]=s->uid;used|=1u<<slot;
     }
     LhNativeLinks links;
     status=lhp_bind(h,&plan,uids,&links);if(status!=LHP_OK)return status;
