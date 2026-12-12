@@ -202,13 +202,13 @@ final class InteriorView extends View {
             return;
         }
         if(intentions==null||intentions.length!=ids.length)intentions=new int[ids.length];
-        boolean a=false,b=false;
+        int serviceA=-1,serviceB=-1;
         if(plan.commercial&&priorityId<0&&first>=0&&second>=0&&first!=second){
-            for(int k=0;k<ids.length;k++)if(roles[k]==VenueRules.MEET){
-                if(ids[k]==first)a=true;if(ids[k]==second)b=true;
+            for(int k=0;k<ids.length;k++)if(LocalResidents.peerService(roles[k])){
+                if(ids[k]==first)serviceA=roles[k];if(ids[k]==second)serviceB=roles[k];
             }
         }
-        if(!a||!b)first=second=-1;
+        if(serviceA<0||serviceA!=serviceB||plan.slotFor(serviceA)<0)first=second=-1;
         boolean pairChanged=first!=socialFirst||second!=socialSecond;
         socialFirst=first;socialSecond=second;
         boolean newRoom=crowd==null||crowdSeed!=seed;
@@ -747,10 +747,16 @@ final class InteriorView extends View {
                     int peer=peerAtStation(i);
                     mode=IndoorPose.IDLE;
                     if(peer>=0){
-                        face=IndoorPose.peerFacing(cell,crowd.cell(peer));
-                        long elapsed=now-(npcPoseUntil-ACTIVITY_MS);
-                        if(motionEnabled&&npcPoseUntil>now&&IndoorPose.peerSpeaking(id,socialFirst,socialSecond,elapsed))
-                            mode=IndoorPose.TALK;
+                        if(plan.actionAt(crowdSlots[i])==VenueRules.MEET){
+                            face=IndoorPose.peerFacing(cell,crowd.cell(peer));
+                            long elapsed=now-(npcPoseUntil-ACTIVITY_MS);
+                            if(motionEnabled&&npcPoseUntil>now&&IndoorPose.peerSpeaking(id,socialFirst,socialSecond,elapsed))
+                                mode=IndoorPose.TALK;
+                        }else{
+                            // Both actors are settled at their shared meal
+                            // or hobby. Reuse the real activity animation.
+                            mode=residentPose(i);
+                        }
                     }
                 }
             }

@@ -157,6 +157,40 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
         }
         return best;
     }
+    /** Established acquaintances may choose a shared service instead of
+     * another greeting. Never route a pair upstairs to an absent service,
+     * into a closed meal window, or monopolize the player's last approach. */
+    static int sharedService(SocialPair pair,PeerHistory history,int seed,int day,int minute,InteriorPlan floor){
+        if(pair==null||history==null||floor==null||!floor.commercial||day<0||minute<0||minute>=1440)
+            return VenueRules.MEET;
+        int known=history.strengthBefore(seed,pair.first(),pair.second(),day);
+        if(known<2||!ResidentSchedule.openAt(floor.lot,minute))return VenueRules.MEET;
+        int a=ResidentSchedule.trait(seed,pair.first()),b=ResidentSchedule.trait(seed,pair.second());
+        int interestA=MobileContacts.favoriteForTrait(a),interestB=MobileContacts.favoriteForTrait(b);
+        boolean sharedInterest=interestA==interestB;
+        // Keep ordinary chats in rotation; long-term preferences remain
+        // deterministic across scene refresh, menu opening and reload.
+        int choice=pairHash(pair.first(),pair.second(),day*48+minute/30)&3;
+        if(choice==0)return VenueRules.MEET;
+        if(choice==1&&VenueRules.mealOpen(floor.lot,minute)&&roomForPair(floor,VenueRules.MEAL))
+            return VenueRules.MEAL;
+        if(sharedInterest&&roomForPair(floor,VenueRules.ACTIVITY))return VenueRules.ACTIVITY;
+        if(known>=3&&VenueRules.mealOpen(floor.lot,minute)&&roomForPair(floor,VenueRules.MEAL))
+            return VenueRules.MEAL;
+        return VenueRules.MEET;
+    }
+    private static boolean roomForPair(InteriorPlan floor,int service){
+        int slot=floor.slotFor(service),approaches=0;
+        if(slot<0)return false;
+        for(int d=0;d<4;d++)if(floor.canUse(InteriorPlan.neighbor(floor.objects[slot],d),slot))approaches++;
+        return approaches>=3;
+    }
+    static boolean peerService(int service){
+        return service==VenueRules.MEET||service==VenueRules.MEAL||service==VenueRules.ACTIVITY;
+    }
+    static String peerActivity(int service){
+        return service==VenueRules.MEAL?"sharing a meal":service==VenueRules.ACTIVITY?"sharing an activity":"meeting";
+    }
     int venueRole(ResidentSchedule.Entry person, boolean hasActivity) {
         if (person.home == priority) return VenueRules.MEET;
         if (person.phase == ResidentSchedule.WORK) return VenueRules.WORK;
