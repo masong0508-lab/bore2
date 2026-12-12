@@ -205,8 +205,8 @@ static int work_hours(int p, int day, int *a, int *b) {     // today's shift at 
 static int leisure(int p, int f, int day, int slot, int offset, int *place) {   // out for a couple of hours: somewhere fun in their town (-1: they stay in)
     const Per *q = &pop_per[p];
     u32 h = bm_hash((int)q->seed & 0x7FFF, day * 16 + slot, q->seed);
-    int chance = q->stage == AG_ELDER ? 30 : q->stage == AG_ADULT ? 40 : 60;
-    if (q->trait == 9) chance += 25; if (q->trait == 2 || q->trait == 8) chance -= 15;   // outgoing / lazy, loner
+    int base = q->stage == AG_ELDER ? 30 : q->stage == AG_ADULT ? 40 : 60;
+    int chance=neighborhood_leisure_chance(q->trait,base,day>=5,q->flags&PF_HOMEBODY);
     if ((int)(h % 100u) >= chance) return 0;
     const Fam *fm = &pop_fam[f < 0 ? pop_fam_of(p) : f];
     int set = fm->set; if (set >= 64 || !set_pn[set]) return 0;
@@ -226,7 +226,7 @@ static int leisure(int p, int f, int day, int slot, int offset, int *place) {   
         if(index>=n)index-=n;
         int ok = q->stage <= AG_TEEN ? (l == LOT_PARK || l == LOT_SKATE || l == LOT_POOL || l == LOT_ARCADE || l == LOT_SQUARE || l == LOT_DINER || l == LOT_CAFE || l == LOT_CINEMA || l == LOT_LIBRARY)
                : q->stage == AG_ELDER ? (l == LOT_PARK || l == LOT_SQUARE || l == LOT_DINER || l == LOT_SHOP || l == LOT_INN || l == LOT_CAFE || l == LOT_LIBRARY || l == LOT_GALLERY || l == LOT_RESTAURANT || l == LOT_CINEMA)
-               : (l != LOT_SCHOOL && l != LOT_OFFICE && l != LOT_TOWER && l != LOT_CLINIC&&l!=LOT_RIVER&&l!=LOT_EMPTY);
+               : neighborhood_adult_leisure(l);
         if(!ok||!neighborhood_open(l,opens)||!neighborhood_open(l,closes))continue;
         int dist=ABS(pop_place[i].bx-fm->bx)+ABS(pop_place[i].by-fm->by);
         int v=neighborhood_score(q->trait,l,dist,dice>>24);
@@ -244,13 +244,16 @@ static int where_f(int p, int f, int *place) {   // (f: their household when the
     int a, b;
     // A scheduled shift takes precedence over ordinary bedtime. In particular,
     // late venue staff must not vanish before closing, even across midnight.
-    if (st >= AG_ADULT && m>=360 && work_hours(p, day, &a, &b) && m >= a && m < b) { *place = q->job; return AT_WORK; }
+    int workday=st>=AG_ADULT&&m>=360&&work_hours(p,day,&a,&b);
+    if (workday && m >= a && m < b) { *place = q->job; return AT_WORK; }
     if (sleep) return AT_SLEEP;
     if (st == AG_BABY) return AT_HOME;
     if ((st == AG_CHILD || st == AG_TEEN) && q->job != 0xFFFF && day < 5 && m >= 480 && m < 900) { *place = q->job; return AT_SCHOOL; }
-    if (q->flags & PF_HOMEBODY) return AT_HOME;
+    // A homebody has a smaller outing probability, not a permanent house arrest.
     int from = st <= AG_TEEN ? 600 : st == AG_ELDER ? 540 : 1020, to = st <= AG_TEEN ? 1170 : st == AG_ELDER ? 1020 : 1320;
-    if (day >= 5 && st == AG_ADULT) from = 600;
+    // Real shift days off (including weekdays), and residents without a job,
+    // have daytime leisure. Workers still prioritize their assigned shift.
+    if (!workday && st == AG_ADULT) from = 600;
     if (m >= from && m < to && leisure(p, f, day, m / 120, offset, place)) return AT_OUT;
     return AT_HOME;
 }

@@ -55,6 +55,22 @@ public final class ResidentScheduleTest {
             if(changed)varied++;
         }
         check(varied>80,"weekly leisure variety");
+        int late=0,early=0;
+        for(int t=0;t<16;t++){
+            int choices=0;
+            for(int lot=0;lot<35;lot++)if(ResidentSchedule.leisureLot(lot)&&ResidentSchedule.preference(t,lot)>0)choices++;
+            check(choices>=2,"every personality has venue interests");
+            for(int seed=0;seed<128;seed++)for(int day=0;day<7;day++){
+                for(int m=0;m<1440;m+=6)
+                    check(ResidentSchedule.leisureAt(t,seed,home,day,m)==ResidentSchedule.leisureAt(t,seed,home,day,NeighborhoodMotion.boundary(m)),"leisure policy stable inside cache segments");
+                if(ResidentSchedule.leisureAt(t,seed,home,day,1140))late++;
+                if(ResidentSchedule.leisureAt(t,seed,home,day,540))early++;
+            }
+        }
+        check(late>0&&late<16*128*7&&early==2*128*2,"varied weekend and evening routines");
+        check(!ResidentSchedule.openAt(25,659)&&ResidentSchedule.openAt(25,660),"restaurant hours");
+        check(ResidentSchedule.openAt(24,1139)&&!ResidentSchedule.openAt(24,1140),"salon hours");
+        System.out.println("All 16 personality preferences and varied leisure boundaries PASS");
         System.out.println("Weekly leisure variety: "+varied+" residents choose different parks");
         System.out.println("Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS");
     }
