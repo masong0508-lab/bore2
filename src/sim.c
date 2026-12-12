@@ -225,8 +225,11 @@ static int moodlet_sum(const Sim *s) { int m = 0; for (int i = 0; i < 6; i++) if
 static int iatan2(int y, int x) {
     if (x == 0 && y == 0) return 0;
     int ax = ABS(x), ay = ABS(y);
-    int a; // 0..512 for the first octant
-    if (ax >= ay) a = (ay * 512) / (ax + (ay >> 1)); else a = 1024 - (ax * 512) / (ay + (ax >> 1));
+    // Fit atan on the first octant, in 1/4096 turns. Both branches
+    // reach exactly 512 on the diagonal so steering cannot jump across it.
+    int q = MIN(ax, ay) * 1024 / MAX(ax, ay);
+    int a = (q * (690 * 1024 - 178 * q) + (1 << 19)) >> 20;
+    if (ay > ax) a = 1024 - a;
     if (x < 0) a = 2048 - a;
     if (y < 0) a = -a;
     return a & 4095;
@@ -379,6 +382,21 @@ static int walk(Sim *s, int dx, int dz) {   // returns 1 if it moved at all
     if (dz && footprint_free(s->x, s->z + dz)) { s->z += dz; moved = 1; }
     ramp_pass = 0;
     return moved;
+}
+static void settle_gait(Sim *s) {
+    s->gait.run = 0;
+    s->gait.amp = MAX(0, s->gait.amp - 512);
+}
+// Advance from the distance actually cleared by collision and slope tests.
+// Approximate length with max + 3/8 min, keeping square roots off the walking path.
+static void stride(Sim *s, int x, int z, int amp, int run, int back) {
+    int dx = ABS(s->x - x), dz = ABS(s->z - z);
+    int distance = MAX(dx, dz) + ((3 * MIN(dx, dz) + 4) >> 3);
+    if (!distance) { settle_gait(s); return; }
+    // Longer steps at a run. Backpedalling plays the cycle in reverse.
+    s->gait.phase = (s->gait.phase + distance * (back ? -17 : run ? 13 : 17)) & 4095;
+    s->gait.amp = amp;
+    s->gait.run = run;
 }
 static int speed_of(const Sim *s) {
     int sp = WALK_SPEED * stSpd[s->bore.stage % 5] / 100;
@@ -558,7 +576,7 @@ static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the
     if (s->pause_t) {
         s->pause_t--; s->spd = 0;
         turn_to(s, s->look_yaw, 70);
-        s->gait.amp = s->gait.amp > 300 ? s->gait.amp - 300 : 0;
+        settle_gait(s);
         return 1;
     }
     int last = s->path_i == s->path_n - 1;
@@ -595,6 +613,7 @@ static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the
     if (s->spd < tgt) s->spd = (s16)MIN(tgt, s->spd + 60); else s->spd = (s16)MAX(tgt, s->spd - 120);
     int sp = s->spd / 100 + ((int)(walk_tick & 7) < (s->spd % 100) * 8 / 100 ? 1 : 0);   // the hundredths come out right over eight steps
     if (last && sp > dist) sp = dist;
+    int ox = s->x, oz = s->z;
     int moved = sp > 0 ? walk(s, mulq(isin(s->yaw), sp), -mulq(icos(s->yaw), sp)) : 0;
     if (sp > 0 && !moved && !footprint_free(s->x, s->z)) { s->x += mulq(isin(s->yaw), sp); s->z -= mulq(icos(s->yaw), sp); moved = 1; }   // stuck inside something: step out, as before
     // held up? wait a moment, then plan again, then give up on this walk
@@ -605,8 +624,7 @@ static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the
         if (!sim_find_path(s, s->dest_x, s->dest_y)) { s->path_n = 0; s->spd = 0; return 0; }
         if (!(look_rand() & 1)) sim_say(s, "EXCUSE ME");
     }
-    s->gait.run = 0; s->gait.amp = CLAMP(1800 + s->spd * 3 / 2, 1800, 4096);                                // slow strolls swing less
-    s->gait.phase = (s->gait.phase + sp * 16 + 20) & 4095;                                  // the legs keep up with the ground
+    stride(s, ox, oz, CLAMP(1800 + s->spd * 3 / 2, 1800, 4096), 0, 0);
     return 1;
 }
 
@@ -1923,7 +1941,7 @@ void sim_player_move(int dx, int dz, int run) {
     if (on_board) { skate_step(s, dx, dz); world_lvl = 0; return; }   // riding (skate.c)
     if (veh_on) { veh_drive(s, dx, dz); return; }
     if (!dx && !dz) {
-        s->gait.amp = s->gait.amp > 300 ? s->gait.amp - 300 : 0; s->gait.run = 0;
+        settle_gait(s);
         world_lvl = 0; return; }
     // REAL 3D WALKING: the Bore turns toward the push first and only ever moves the way it FACES -
     // far from the push direction it pivots on the spot, so it never slides sideways like a 2D sprite.
@@ -1934,10 +1952,9 @@ void sim_player_move(int dx, int dz, int run) {
     int align = 4096 - ABS(diff) * 2; if (align < 0) align = 0;              // 4096 facing it .. 0 facing away
     int sp0 = speed_of(s); if (run) sp0 = sp0 * 2;
     int sp = ((sp0 * mag) >> 12) * align >> 12;
+    int ox = s->x, oz = s->z;
     if (sp) walk(s, (isin(s->yaw) * sp) >> 12, -((icos(s->yaw) * sp) >> 12));
-    s->gait.amp = MAX(1600, (mag * align) >> 12);                            // pivoting: small steps; under way: the full swing
-    s->gait.phase = (s->gait.phase + (((run ? 230 : 150) * MAX(mag, 2048)) >> 12)) & 4095;
-    s->gait.run = run && mag > 2400 && align > 2048;                         // (a run only when really going: a nudge is a walk)
+    stride(s, ox, oz, MAX(1600, (mag * align) >> 12), run && mag > 2400 && align > 2048, 0);
     world_lvl = 0;
 }
 
@@ -1953,11 +1970,17 @@ void sim_player_tank(int fwd, int turn, int run) {   // first person: left and r
     if (veh_on) { int w = (s->yaw + turn * 7) & 4095; if (fwd < 0) { veh_back = 1; veh_drive(s, (isin(s->yaw) * -fwd) >> 12, -((icos(s->yaw) * -fwd) >> 12)); veh_back = 0; if(veh_on){int a=(s->yaw+turn/2)&4095;if(veh_footprint_free(veh_on-1,s->x,s->z,a))s->yaw=a;} return; } veh_drive(s, fwd > 0 ? (isin(w) * fwd) >> 12 : turn ? (isin(w) * 900) >> 12 : 0, fwd > 0 ? -((icos(w) * fwd) >> 12) : turn ? -((icos(w) * 900) >> 12) : 0); return; }   // (first person: up drives, left and right steer)
     if (on_board) { int w = (s->yaw + turn * 6) & 4095; skate_step(s, fwd > 0 ? (isin(w) * fwd) >> 12 : turn ? (isin(w) * 1200) >> 12 : 0, fwd > 0 ? -((icos(w) * fwd) >> 12) : turn ? -((icos(w) * 1200) >> 12) : 0); world_lvl = 0; return; }   // (first person on a board: up pushes, left and right carve)
     s->yaw = (s->yaw + turn) & 4095;
-    if (!fwd) { s->gait.amp = turn ? 1600 : (s->gait.amp > 300 ? s->gait.amp - 300 : 0); if (turn) s->gait.phase = (s->gait.phase + 90) & 4095; world_lvl = 0; return; }
+    if (!fwd) {
+        if (turn) {
+            s->gait.run = 0; s->gait.amp = 1600; s->gait.phase = (s->gait.phase + 90) & 4095;
+        } else settle_gait(s);
+        world_lvl = 0; return;
+    }
+    int ox = s->x, oz = s->z;
     int sp = speed_of(s); if (run && fwd > 0) sp = sp * 2;
     sp = (sp * fwd) >> 12; if (fwd < 0) sp = sp * 2 / 3;                // (backing up: slower)
     walk(s, (isin(s->yaw) * sp) >> 12, -((icos(s->yaw) * sp) >> 12));
-    s->gait.amp = 4096; s->gait.phase = (s->gait.phase + (fwd < 0 ? -130 : run ? 230 : 150)) & 4095; s->gait.run = run && fwd > 0;
+    stride(s, ox, oz, MAX(1600, ABS(fwd)), run && fwd > 2400, fwd < 0);
     world_lvl = 0;
 }
 static int front_tile(const Sim *s, int *mx, int *my) {

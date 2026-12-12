@@ -83,7 +83,7 @@ enum { UI_OK, UI_BACK, UI_MOVE, WN_PET, WN_FUN, WN_PETFEED, EV_CARES,
 #endif
 #define OBJ_ID(o) ((o)->id)
 #define OBJ_LV(o) ((o)->lv)
-typedef struct { int x,y,tx,ty,act,act_left,act_amt,face,act_obj,age,need[6]; } Sim;
+typedef struct { int x,y,wx,wy,tx,ty,act,act_left,act_amt,face,act_obj,age,need[6]; } Sim;
 typedef struct { int x,y,id,lv,rot; } Obj;
 typedef struct { int x,y,visible; } Cit;
 static Sim sims[6]; static Obj objs[4]; static Cit cits[CITN];
@@ -97,7 +97,7 @@ static int jobui, juke, travel_ui, craft_ui, farm_ui, mg_ui, on_board;
 static int cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
 static int live_yaw,yaw_t,live_pitch,live_dist;
 static int cur_sim,nsim,ctl,info_pg,life_ver,ui_ver,contact_sel,speed,o_spd,msg_t;
-static int dog_have,funds,nobj,LV,mark_x,mark_y,mark_t,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
+static int dog_have,funds,nobj,LV,pick,lot_bx,lot_by,sel_x,sel_y,soc_page;
 static int home_bx=3,home_by=4;
 static int is_home(int x,int y){return x==home_bx&&y==home_by;}
 static int life_goals_mask(void){return home_bx>=0;}
@@ -187,7 +187,7 @@ static void reset(void) {
     menu_sel=menu_tab=action_sel=household_sel=help_page=buy_categories=0; popup_i=0; popup_n=2; cam_on=1; cam_pan=0; cam_free=1; cam_drag=0; cam_lx=100;cam_ly=80;
     live_yaw=yaw_t=5000;live_pitch=4500;live_dist=10000;camx=400;camz=700;cam_deff=9000;
     cur_sim=ctl=0;nsim=3;info_pg=life_ver=ui_ver=contact_sel=0;speed=1;o_spd=0;
-    dog_have=0;funds=3500;nobj=1;LV=mark_x=mark_y=mark_t=pick=lot_bx=lot_by=sel_x=sel_y=soc_page=0;vbl_n=10;
+    dog_have=0;funds=3500;nobj=1;LV=pick=lot_bx=lot_by=sel_x=sel_y=soc_page=0;vbl_n=10;
     memset(life,0,sizeof life);job_taken=job_worked=0;memset(sims,0,sizeof sims);memset(objs,0,sizeof objs);memset(cits,0,sizeof cits);memset(slv,0,sizeof slv);
     for(int i=0;i<nsim;i++){sims[i].x=sims[i].y=160;sims[i].age=30;}
     contact_total=12;call_count=touch_kind=menu_action=move_sounds=msg_t=0;(void)crt;
@@ -384,6 +384,22 @@ static void action_lists(void) {
     gm_open();gm_frame(KEY_START|KEY_A,0,0);CHECK(!mg_ui,"Games Start consumes simultaneous A");
     reset();gm_open();gm_frame(KEY_TOUCH,100,170);CHECK(!mg_ui,"Games touch Back remains reachable");
 }
+static void walk_commands(void) {
+    reset();cam_on=0;
+    Sim *m=&sims[ctl];
+    m->act=-1;m->act_left=0;m->wx=m->tx=m->x;m->wy=m->ty=m->y;
+    CHECK(!free_walk(m),"idle has no target");
+    live_touch(114,82); // host picker returns the ground at (4,4)
+    CHECK(free_walk(m)&&m->tx==64&&m->ty==64,"ground accepts a walk");
+    m->x=66; m->y=64; m->wx=80;m->wy=64; m->tx=128;
+    live_touch(114,82);
+    CHECK(!free_walk(m)&&m->x==66&&m->tx==66&&m->wx==66&&m->wy==64,"tap self stops without snapping");
+    m->act=2;m->wx=m->tx=96;
+    live_touch(114,82);
+    CHECK(!free_walk(m)&&m->act==2&&m->tx==96,"tap self preserves an errand");
+    m->act=-1;m->act_left=7;
+    CHECK(!free_walk(m),"ongoing action suppresses walk marker");
+}
 static void live_and_other_owners(void) {
     reset();cam_on=0;
     dispatch(KEY_TOUCH,KEY_TOUCH,48,179);CHECK(speed==2&&o_spd==1,"HUD speed updates saved preference");
@@ -425,7 +441,7 @@ static void live_and_other_owners(void) {
     dispatch(KEY_TOUCH,0,220,140);CHECK(same_camera(c),"minigame closure cannot resume an old drag");
 }
 int main(void) {
-    exclusive_modals();menu_choices();transitions();navigation();action_lists();live_and_other_owners();
+    exclusive_modals();menu_choices();transitions();navigation();action_lists();walk_commands();live_and_other_owners();
 #ifdef DAYS_JOURNAL
     journal_controls();
 #endif
@@ -444,7 +460,7 @@ unit = STUBS + games_code + '\n#include "' + str(ROOT / 'ports/dsi/source/ds_men
 unit += "\n".join(function(name) for name in ("hit", "open_opts", "job_choose", "job_keys", "juke_keys", "pet_open", "pet_choose", "pet_touch", "menu_do", "menu_clamp", "menu_tab_change", "menu_touch", "household_choose", "household_touch", "help_touch", "contacts_clamp", "contacts_keys", "contacts_touch", "interaction_count", "interaction_clamp", "interaction_choose", "interaction_page", "interaction_touch", "live_hud_hit"))
 if re.search(r"^static void days_choose\(", source, re.M):
     unit += "\n#define DAYS_JOURNAL 1\n" + function("days_choose")
-unit += "\n" + predicate + "\n" + function("live_touch") + "\n" + dispatcher
+unit += "\n" + predicate + "\n" + function("free_walk") + "\n" + function("live_touch") + "\n" + dispatcher
 unit += "\nstatic void production_camera_toolbar(void) {\n" + toolbar + "\n}\n"
 speed_assignment = re.search(r"speed = o_spd \+ 1;", function("apply_opts"))[0]
 unit += "static void production_apply_speed(void) {" + speed_assignment + "}\n" + TESTS

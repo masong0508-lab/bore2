@@ -16,7 +16,9 @@ In **Create a Bore → Basics**, press **X** or tap a name field. Type by touch 
 
 ## Everyday controls
 
-Tap the world to walk. Tap a person or an object to open its available interactions, then choose an action. A blocked destination reports that it cannot be reached. The top screen shows the selected resident and their needs or life information.
+Tap clear ground to walk. A small yellow square marks the destination until you arrive. Tap another clear spot to change course, or tap your walking Bore to stop. The stop gesture only applies to a walk you started by tapping the ground.
+
+Tap a person or an object to open its available interactions, then choose an action. A blocked destination reports that it cannot be reached. The top screen shows the selected resident and their needs or life information.
 
 **Start** or the visible **Menu** button opens the navigation. Use Up/Down to select a row, Left/Right or L/R to change sections, A to choose, and B to go back. Rows and tabs also work by touch.
 

@@ -1084,13 +1084,13 @@ static void life_update(int steps) {
         int turn = -((mx * 50) >> 12); if (cam_view == 2) { if (HELD(PAD_L1)) turn += 60; if (HELD(PAD_R1)) turn -= 60; }   // (yaw grows to the LEFT of a south-facing eye: right is a negative turn)
         { static int fp_turn; if (veh_on && cam_view != 2) turn = turn * 2 / 3; fp_turn += (turn - fp_turn) / 3; if (!turn && ABS(fp_turn) < 6) fp_turn = 0; turn = fp_turn;   // (a turn eases in and out, not a jerk)
           if (cam_view == 2 && ((PRESSED(PAD_L1) && HELD(PAD_R1)) || (PRESSED(PAD_R1) && HELD(PAD_L1)))) { s->yaw = (s->yaw + 2048) & 4095; fp_turn = turn = 0; } }   // L1 + R1 together: about face
-        if (!mz && !turn) { int n_ = on_board ? steps : 1; for (int k = 0; k < n_; k++) sim_player_tank(0, 0, 0); }
+        if (!mz && !turn) { int n_ = on_board || s->gait.amp ? steps : 1; for (int k = 0; k < n_; k++) sim_player_tank(0, 0, 0); }
         else for (int k = 0; k < steps; k++) sim_player_tank(mz, turn, HELD(PAD_SQUARE));
     } else if (mx || mz) {   // turn the push by the camera yaw: "up" = away from the camera
         int c = icos(cam_yaw), sn = isin(cam_yaw);
         int wx = (mx * c + mz * sn) >> 12, wz = (mz * c - mx * sn) >> 12;
         for (int k = 0; k < steps; k++) sim_player_move(wx, wz, HELD(PAD_SQUARE));
-    } else { int n_ = on_board ? steps : 1; for (int k = 0; k < n_; k++) sim_player_move(0, 0, 0); }   // (a board rolls on every step)
+    } else { int n_ = on_board || s->gait.amp ? steps : 1; for (int k = 0; k < n_; k++) sim_player_move(0, 0, 0); }   // (a board rolls on every step)
     moved_alone: ;
 #ifdef AUTO_SKATE
     moved_: ;
@@ -1402,8 +1402,15 @@ static void life_draw(void) {
     if (cam_view == 2) {   // FIRST PERSON: the eye in the Bore's head, looking the way it faces (fp_pitch up or down)
         int fx = isin(s->yaw), fz = -icos(s->yaw), eh = H * VOX - 60;   // (the face is (sin, -cos): sim.c's yaw)
         if (s->bore.stage == AG_CHILD) eh = eh * 3 / 4; else if (s->bore.stage == AG_BABY) eh /= 2;
-        cam.eye.vx = s->x - (fx * 40 >> 12); cam.eye.vz = s->z - (fz * 40 >> 12); cam.eye.vy = -eh - s->lvl * WALL_FULL - (s->lvl ? 0 : world_gh(s->x, s->z)) - (s->gait.amp > 2000 ? (ABS(isin(s->gait.phase * 2)) >> (HELD(PAD_SQUARE) ? 8 : 9)) : 0);   // (a step's bob, bigger running; on a hill the eye stands on the ground under you, as the body does: it was left at the flat's height, under the hillside)
-        if (s->gait.amp > 2000) { int sw = (isin(s->gait.phase) * (HELD(PAD_SQUARE) ? 26 : 16)) >> 12; cam.eye.vx += (fz * sw) >> 12; cam.eye.vz -= (fx * sw) >> 12; }   // (and a sway side to side, one way per foot)
+        cam.eye.vx = s->x - (fx * 40 >> 12); cam.eye.vz = s->z - (fz * 40 >> 12);
+        cam.eye.vy = -eh - s->lvl * WALL_FULL - (s->lvl ? 0 : world_gh(s->x, s->z));
+        if (s->gait.amp) {
+            // Rise once per passing foot. Both axes ease to rest as we stop.
+            int sn = isin(s->gait.phase), swing = sn * s->gait.amp >> 12;
+            int sw = swing * (s->gait.run ? 16 : 10) >> 12;
+            cam.eye.vy -= (s->gait.amp - (sn * swing >> 12)) >> (s->gait.run ? 8 : 9);
+            cam.eye.vx += (fz * sw) >> 12; cam.eye.vz -= (fx * sw) >> 12;
+        }
         int cp = icos(fp_pitch), sp = isin(fp_pitch);
         cam.at.vx = cam.eye.vx + ((fx * cp >> 12) * 600 >> 12); cam.at.vz = cam.eye.vz + ((fz * cp >> 12) * 600 >> 12); cam.at.vy = cam.eye.vy - (sp * 600 >> 12);
         gfx_camera_update();

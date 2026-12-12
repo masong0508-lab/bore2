@@ -84,6 +84,7 @@ public final class MainActivity extends Activity {
     private int cachedOutdoorX=-1,cachedOutdoorY=-1;
     private final Runnable outdoorTick=this::stepOutdoor;
     private static final int WALK_MS=160;
+    private static final String WALK_HINT="Tap to walk or turn · Drag to orbit";
     private final Handler travelHandler=new Handler(Looper.getMainLooper());
     private int[] travelRoute;
     private int travelIndex,travelCost,travelElapsed;
@@ -591,7 +592,7 @@ public final class MainActivity extends Activity {
         modeButton.setText(in3d?"Map":"3D");
         modeButton.setEnabled(world3d.available());otherMode.setEnabled(world3d.available());
         otherMode.setText(in3d?"Map":"3D");
-        hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":!in3d?"Drag to explore · Tap a lot · Center lot to travel":
+        hint.setText(walkMode?WALK_HINT:!in3d?"Drag to explore · Tap a lot · Center lot to travel":
                 currentScene()?
                 "Drag to orbit · Pinch to zoom · Tap a lot":"Loading 3D neighborhood…");
         if(!world3d.available())hint.setText("3D scene unavailable — map remains usable");
@@ -612,7 +613,7 @@ public final class MainActivity extends Activity {
         if(inInterior||!world3d.available())return;
         if(currentScene()){
             world3d.select(selectedX,selectedY);
-            hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":"Drag to orbit · Pinch to zoom · Tap a lot");updateStreetResidents();return;
+            hint.setText(walkMode?WALK_HINT:"Drag to orbit · Pinch to zoom · Tap a lot");updateStreetResidents();return;
         }
         final int x=sceneCenterX(),y=sceneCenterY();
         if(requestX==x&&requestY==y&&requestSeed==seed)return;
@@ -650,7 +651,7 @@ public final class MainActivity extends Activity {
                     // already adopted these same people with the new mesh.
                     world3d.residents(people,version);
                     world3d.select(selectedX,selectedY);updateStreetResidents();
-                    if(in3d&&!inInterior)hint.setText(walkMode?"Walk mode · Tap clear ground · Drag to orbit":"Drag to orbit · Pinch to zoom · Tap a lot");
+                    if(in3d&&!inInterior)hint.setText(walkMode?WALK_HINT:"Drag to orbit · Pinch to zoom · Tap a lot");
                 },failure);
                 world3d.select(selectedX,selectedY);
             });
@@ -770,7 +771,11 @@ public final class MainActivity extends Activity {
         Button b=new Button(this);b.setText(label);b.setTextSize(12);b.setAllCaps(false);
         b.setMinWidth(0);b.setMinimumWidth(0);b.setPadding(0,0,0,0);
         LifeDeck.skin(b,LifeDeck.TEAL,INK);walkControls.addView(b,new LinearLayout.LayoutParams(0,-1,1));
-        b.setOnClickListener(v->{if(walkMode&&outdoorRoute==null)walkTo(tileX+dx,tileY+dy,true);});
+        b.setOnClickListener(v->{
+            if(!walkMode)return;
+            int start=walkOrigin();
+            walkTo(OutdoorPath.x(start)+dx,OutdoorPath.y(start)+dy,true);
+        });
     }
     private void resetOutdoorPosition(){tileX=lifeX*18+2;tileY=lifeY*18+2;}
     private OutdoorPath makeOutdoorMap(){
@@ -788,17 +793,22 @@ public final class MainActivity extends Activity {
         walkMode=true;in3d=true;cx=lifeX;cy=lifeY;selectedX=lifeX;selectedY=lifeY;
         walkButton.setText("Stop walking");world3d.followPlayer(true);showMode();refresh();saveLife();
     }
+    private int walkOrigin(){
+        return outdoorRoute==null?OutdoorPath.pack(tileX,tileY):outdoorRoute[walkIndex];
+    }
     private void walkTo(int tx,int ty){walkTo(tx,ty,false);}
     private void walkTo(int tx,int ty,boolean direct){
-        if(!walkMode||outdoorRoute!=null)return;
+        if(!walkMode)return;
         if(!in3d||!currentScene()){notice("Loading the current neighborhood");return;}
-        OutdoorPath p=makeOutdoorMap();
-        int from=OutdoorPath.pack(tileX,tileY),to=OutdoorPath.pack(tx,ty);
-        int[] route=p==null||!OutdoorPath.valid(tx,ty)?null:direct?(p.canStep(from,to)?new int[]{to}:null):p.route(from,to);
+        boolean inFlight=outdoorRoute!=null;
+        OutdoorPath p=inFlight?outdoorMap:makeOutdoorMap();
+        int[] route=p==null||!OutdoorPath.valid(tx,ty)?null:
+                p.walkingRoute(walkOrigin(),OutdoorPath.pack(tx,ty),direct,inFlight);
         if(route==null){notice("Choose reachable ground, not a cliff, building or water");return;}
         if(route.length==0)return;
-        outdoorMap=p;outdoorRoute=route;walkIndex=walkDone=0;
-        beginOutdoorStep();
+        outdoorMap=p;outdoorRoute=route;walkIndex=0;
+        // Leave the active animation, callback and accumulated time intact.
+        if(!inFlight){walkDone=0;beginOutdoorStep();}
     }
     private void beginOutdoorStep(){
         if(outdoorRoute==null)return;

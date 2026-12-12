@@ -499,7 +499,60 @@ static void schedule(void) {
     CHECK(clock_min == 601 && world_midnights == 2, "scripted skips respect real time");
     sim_rt_set(0); rt_base = 0; sim_speed = 1; day_count = clock_day = job_none = 0;
 }
+static void gait_checks(void) {
+    int error = 0, jump = 0;
+    for (int t=0; t<4096; ++t) {
+        int yaw = yaw_towards(isin(t), -icos(t));
+        int next = yaw_towards(isin(t+1), -icos(t+1));
+        error = MAX(error, ABS(((yaw - t + 2048) & 4095) - 2048));
+        jump = MAX(jump, ABS(((next - yaw + 2048) & 4095) - 2048));
+    }
+    CHECK(error <= 4 && jump <= 2, "full stick sweep stays continuous within 0.36 degrees");
+    CHECK(yaw_towards(4096,-4096)==512 && yaw_towards(-4096,4096)==2560, "exact diagonals");
+    Sim *s = reset();
+    int z = s->z;
+    sim_player_tank(4096,0,0);
+    CHECK(s->z == z - WALK_SPEED && s->gait.phase > 0, "normal walking advances the stride");
+    int full = s->gait.phase;
+    s->gait.phase = 0;
+    sim_player_tank(2048,0,0);
+    CHECK(s->gait.phase > 0 && s->gait.phase < full, "partial stick shortens stride advance");
+    CHECK(s->gait.amp < 4096, "partial stick limits swing");
+    s->gait.phase = 0;
+    sim_player_tank(-4096,0,1);
+    CHECK(s->gait.phase > 4096-full && !s->gait.run, "backpedal reverses at walking pace");
+    s->gait.phase = 0;
+    sim_player_tank(4096,0,1);
+    CHECK(s->gait.phase > full && s->gait.run, "running has a longer stride");
+    // Both control modes push straight into the fixed edge of the lot.
+    s->z = -SIM_RADIUS;
+    s->yaw = 2048;
+    for(int first=0; first<2; first++) {
+        s->gait.amp=4096; s->gait.run=1; s->gait.phase=617;
+        int x=s->x;
+        for(int k=0;k<16;k++){
+            if(first) sim_player_tank(4096,0,1);
+            else sim_player_move(0,4096,1);
+        }
+        CHECK(s->x==x && s->z==-SIM_RADIUS, "blocked position is unchanged");
+        CHECK(s->gait.phase==617 && !s->gait.amp && !s->gait.run, "no running in place");
+    }
+    sim_player_tank(0,50,0);
+    CHECK(s->yaw==2098 && s->gait.amp>0 && !s->gait.run, "turn in place still animates");
+    s->yaw=1536; s->gait.phase=0;
+    int x=s->x;
+    sim_player_move(2896,2896,0);
+    CHECK(s->x>x && s->z==-SIM_RADIUS, "slide along the wall without crossing it");
+    CHECK(s->gait.phase*WALK_SPEED==(s->x-x)*full, "only the unblocked axis advances the stride");
+    s->yaw=0;
+    sim_player_move(0,-4096,0);
+    CHECK(s->z==-SIM_RADIUS-WALK_SPEED && s->gait.amp>0, "walk away immediately");
+    for(int i=0;i<14;i++) sim_player_move(0,0,0);
+    CHECK(!s->gait.amp && !s->gait.run, "release settles the stance");
+}
+
 int main(void) {
+    gait_checks();
     pacing(); schedule();
     messages(); homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();
     printf("%s console actions: %d checks, %d failures\n", PORT, checks, failures);

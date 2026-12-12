@@ -19,6 +19,14 @@ static int reference(const uint8_t *mat,uint32_t *out){
     return n;
 }
 int main(void){
+    // Both whole city blocks and their smaller patches must contain all
+    // four corners, including long, thin road and pavement rectangles.
+    for(int x=1;x<=GROUND_PATCH_SIDE;x++)for(int y=1;y<=GROUND_PATCH_SIDE;y++){
+        int w=x*256,h=y*256,r=ground_patch_radius(w,h);
+        assert(4*r*r>=w*w+h*h && 2*r<w+h);
+        assert(r==ground_patch_radius(h,w));
+        assert(ground_patch_radius(w-1,h)==r);
+    }
     TerrainRenderCache cache;
     int owner=TERRAIN_CACHE_NONE;
     assert(sizeof cache==4u*4u*GROUND_PATCH_CACHE*sizeof(uint32_t));

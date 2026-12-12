@@ -2958,16 +2958,22 @@ static void roof_gradient(int l,int x,int y,int *sx,int *sz) {
 }
 static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) {   // a roof corner, the eaves pushed out at the footprint's edge
     int h = rh_get(l, X, Y), ox = 0, oz = 0, OVH = 34;
-    // Most corners have all four neighbors in bounds. At the inclusive
-    // map edges missing tiles are air, as in the original rmask calls.
-    int nw = X && Y && rm_get(l,X-1,Y-1);
-    int ne = X < MW && Y && rm_get(l,X,Y-1);
-    int sw = X && Y < MH && rm_get(l,X-1,Y);
-    int se = X < MW && Y < MH && rm_get(l,X,Y);
-    if(!nw&&!sw)ox=-OVH;
-    if(!ne&&!se)ox=OVH;
-    if(!nw&&!ne)oz=OVH;
-    if(!sw&&!se)oz=-OVH;
+    // A row contributes two adjacent bits, west then east. Only read
+    // separate words at a 32-tile seam or an inclusive map boundary.
+    int north, south;
+    if ((X & 31) && X < MW && Y && Y < MH) {
+        int shift = (X & 31) - 1;
+        north = (roofM[l][Y-1][X>>5] >> shift) & 3;
+        south = (roofM[l][Y][X>>5] >> shift) & 3;
+    } else {
+        north = rmask(l,X-1,Y-1) | (rmask(l,X,Y-1) << 1);
+        south = rmask(l,X-1,Y) | (rmask(l,X,Y) << 1);
+    }
+    int sides = north | south;
+    if (!(sides & 1)) ox = -OVH;
+    if (!(sides & 2)) ox = OVH;
+    if (!north) oz = OVH;
+    if (!south) oz = -OVH;
     if (rc_sty == 2) { ox = ox / 2; oz = oz / 2; }               // a flat roof: a short lip, no slope
     int drop = (h == 0 && rc_sty != 2) ? (OVH * pitch) >> 8 : 0;
     setVector(v, X * TILE + ox, base - h * pitch + drop - (rc_sty == 2 ? 10 : 0), -Y * TILE + oz);
@@ -3036,6 +3042,15 @@ static int roof_merge_ok(int l, int x, int y, int b, int k) {   // a k x k squar
             if((roofM[l][y+j][x>>5]&mask)!=mask)return 0;
         }else for(int i=0;i<k;i++)if(!rm_get(l,x+i,y+j))return 0;
         for(int i=0;i<k;i++)if(bld[y+j][x+i]!=b)return 0;
+    }
+    // A rectangular gable varies on only one axis. Its height is a
+    // tent function, so a span on either side of the ridge is planar.
+    // Odd widths leave one flat tile across the top.
+    if (rc_rect_b && rc_axis) {
+        int a=rc_axis==1?y:x;
+        int lo=rc_axis==1?b_y0[rc_rect_b]:b_x0[rc_rect_b];
+        int hi=1+(rc_axis==1?b_y1[rc_rect_b]:b_x1[rc_rect_b]);
+        if (a>=lo && a+k<=hi) return 2*(a+k)<=lo+hi || 2*a>=lo+hi;
     }
     int h00=rh_get(l,x,y),ax=rh_get(l,x+1,y)-h00,ay=rh_get(l,x,y+1)-h00;
     // The first three samples already define the plane. No duplicate
@@ -3182,35 +3197,47 @@ static void roofs_draw(int fx, int fy) {
                 cache_lift=gfx_lift;cache_pitch=pitch;cache_style=rc_sty;
             }
             const XV *A = cc_roof_at(x, y), *B = cc_roof_at(x + sp, y), *C = cc_roof_at(x, y + sp), *DQ = cc_roof_at(x + sp, y + sp);
-            int sx,sz; roof_gradient(l,x,y,&sx,&sz);
-            int dhx=(sx*pitch)/2, dhz=(sz*pitch)/2;
-            // Most hip/gable/flat tiles have one of 25 normals per pitch.
-            // Cache exact lighting for the whole pass, including changes in
-            // diffuse strength when ambient is unchanged. Exotic slopes fall back.
-            int li=render_roof_light_index(pitch_idx,sx,sz), L=li>=0?roof_light[li]:0;
-            if(!L){
-                int len=isqrt(dhx*dhx+TILE*TILE+dhz*dhz);if(len<1)len=1;
-                L=gfx_light((-dhx*4096)/len,(-TILE*4096)/len,(-dhz*4096)/len);
-                if(li>=0)roof_light[li]=(u8)L;
+            // Gables have their own visibility. Reject only the roof surface,
+            // and keep near-plane clipping for tiles crossing the eye.
+            int near = nc_need4(A, B, C, DQ);
+            if (near || xv_vis4(A, B, C, DQ, !world_fp)) {
+                int ceiling = world_fp && b && b_see[b];
+                u32 c, uv[4] = {0};
+                if (ceiling) {
+                    int lc = CLAMP(gfx_light_amb() * 2, 80, 190);
+                    c = (u32)lc | ((u32)(lc - 4) << 8) | ((u32)(lc - 12) << 16);
+                } else {
+                    int sx,sz; roof_gradient(l,x,y,&sx,&sz);
+                    int dhx=(sx*pitch)/2, dhz=(sz*pitch)/2;
+                    // Most hip/gable/flat tiles have one of 25 normals per pitch.
+                    // Cache exact lighting for the whole pass, including changes in
+                    // diffuse strength when ambient is unchanged. Exotic slopes fall back.
+                    int li=render_roof_light_index(pitch_idx,sx,sz), L=li>=0?roof_light[li]:0;
+                    if(!L){
+                        int len=isqrt(dhx*dhx+TILE*TILE+dhz*dhz);if(len<1)len=1;
+                        L=gfx_light((-dhx*4096)/len,(-TILE*4096)/len,(-dhz*4096)/len);
+                        if(li>=0)roof_light[li]=(u8)L;
+                    }
+                    c = gfx_grade_tex((u32)MIN(255, (rc[0] * L) >> 7) | ((u32)MIN(255, (rc[1] * L) >> 7) << 8) | ((u32)MIN(255, (rc[2] * L) >> 7) << 16));
+                    // Across the slope, swapping the middle UVs for a quarter turn.
+                    u32 origin = roof_tex.u | ((u32)roof_tex.v << 8);
+                    int across = ABS(dhz) >= ABS(dhx);
+                    uv[0] = origin;
+                    uv[across ? 1 : 2] = origin + RTS - 1;
+                    uv[across ? 2 : 1] = origin + ((RTS - 1) << 8);
+                    uv[3] = origin + (RTS - 1) * 257;
+                }
+                if (near) {
+                    SVECTOR s4[4] SVEC_ALIGN;
+                    roof_corner(l,x,y,&s4[0],base,pitch); roof_corner(l,x+sp,y,&s4[1],base,pitch);
+                    roof_corner(l,x,y+sp,&s4[2],base,pitch); roof_corner(l,x+sp,y+sp,&s4[3],base,pitch);
+                    const u32 cc[4] = { c, c, c, c };
+                    nc_quad(&s4[0], &s4[1], &s4[2], &s4[3], cc, !ceiling, ceiling ? 0 : roof_tex.tpage, 0, uv, !world_fp);
+                } else if (ceiling) gfx_put_f4(A, B, C, DQ, c);
+                // One shade for the whole tile. A flat textured quad saves
+                // three packet words and applies fog only once.
+                else gfx_put_ft4(A, B, C, DQ, c, (u32)roof_tex.tpage << 16, 0, uv[0], uv[1], uv[2], uv[3], 0);
             }
-            u32 c = gfx_grade_tex((u32)MIN(255, (rc[0] * L) >> 7) | ((u32)MIN(255, (rc[1] * L) >> 7) << 8) | ((u32)MIN(255, (rc[2] * L) >> 7) << 16));
-            int u0 = roof_tex.u, v0 = roof_tex.v, u1 = u0 + RTS - 1, v1 = v0 + RTS - 1;
-            if (world_fp && b && b_see[b]) {   // first person, under your own roof: a plain plaster ceiling, not shingles
-                int lc = CLAMP(gfx_light_amb() * 2, 80, 190);
-                u32 pc = (u32)lc | ((u32)(lc - 4) << 8) | ((u32)(lc - 12) << 16);
-                if (nc_need4(A, B, C, DQ)) {   // (overhead and close: cut at the near plane, so the ceiling never has holes)
-                    SVECTOR s4[4] SVEC_ALIGN; roof_corner(l,x,y,&s4[0],base,pitch);roof_corner(l,x+sp,y,&s4[1],base,pitch);roof_corner(l,x,y+sp,&s4[2],base,pitch);roof_corner(l,x+sp,y+sp,&s4[3],base,pitch);
-                    const u32 cc[4] = { pc, pc, pc, pc }, uv0[4] = { 0, 0, 0, 0 };
-                    nc_quad(&s4[0], &s4[1], &s4[2], &s4[3], cc, 0, 0, 0, uv0, 0);
-                } else gfx_emit_f4(A, B, C, DQ, pc, 0);
-            } else if (nc_need4(A, B, C, DQ)) {   // (third person, close: the shingles are cut and split like the floor, so they hold their shape)
-                SVECTOR s4[4] SVEC_ALIGN; roof_corner(l,x,y,&s4[0],base,pitch);roof_corner(l,x+sp,y,&s4[1],base,pitch);roof_corner(l,x,y+sp,&s4[2],base,pitch);roof_corner(l,x+sp,y+sp,&s4[3],base,pitch);
-                const u32 cc[4] = { c, c, c, c };
-                const u32 uvA[4] = { (u32)u0 | ((u32)v0 << 8), (u32)u1 | ((u32)v0 << 8), (u32)u0 | ((u32)v1 << 8), (u32)u1 | ((u32)v1 << 8) };   // (courses across the slope)
-                const u32 uvB[4] = { (u32)u0 | ((u32)v0 << 8), (u32)u0 | ((u32)v1 << 8), (u32)u1 | ((u32)v0 << 8), (u32)u1 | ((u32)v1 << 8) };   // (courses down it)
-                nc_quad(&s4[0], &s4[1], &s4[2], &s4[3], cc, 1, roof_tex.tpage, 0, ABS(dhz) >= ABS(dhx) ? uvA : uvB, !world_fp);
-            } else if (ABS(dhz) >= ABS(dhx)) gfx_emit_gt4(A, B, C, DQ, c, c, c, c, roof_tex.tpage, 0, u0, v0, u1, v1, !world_fp);   // courses run across the slope (first person: seen from under it too)
-            else gfx_emit_ft4(A, B, C, DQ, c, roof_tex.tpage, 0, u0, v0, u0, v1, u1, v0, u1, v1, !world_fp, 0);
             if(big){
                 // sp is 2 or 4 and x is aligned; the group cannot straddle
                 // a 32-bit mask word. Mark each covered row in one store.
@@ -3541,7 +3568,7 @@ COLD static void ground_win(int hz){
             // off-screen patches before issuing any GTE or GPU work.
             int low=MIN(MIN(hh[0],hh[1]),MIN(hh[2],hh[3]));
             int high=MAX(MAX(hh[0],hh[1]),MAX(hh[2],hh[3]));
-            int rad=((X-x)+(Y-y))*TILE/2+(high-low)/2+64;
+            int rad=ground_patch_radius((X-x)*TILE,(Y-y)*TILE)+(high-low+1)/2+64;
             if(!gfx_visible((x+X)*TILE/2,-(low+high)/2,-(y+Y)*TILE/2,rad))continue;
             far_ground_patch(x*TILE,-y*TILE,X*TILE,-Y*TILE,colors[fl],hh);
         }

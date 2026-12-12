@@ -69,6 +69,16 @@ final class OutdoorPath {
         int x1=Math.min(SIDE,bx*18+18-ox),y1=Math.min(SIDE,by*18+18-oy);
         return nearestWithin(q,x0,y0,x1,y1);
     }
+    // The renderer and timer already own the step to 'from' during a
+    // redirect. Retain it at the front so it lands and is charged exactly once.
+    int[] walkingRoute(int from,int to,boolean direct,boolean inFlight){
+        int[] tail=direct?(canStep(from,to)?new int[]{to}:null):route(from,to);
+        if(tail==null||!inFlight)return tail;
+        int[] path=new int[tail.length+1];
+        path[0]=from;
+        System.arraycopy(tail,0,path,1,tail.length);
+        return path;
+    }
     int[] route(int from,int to){
         if(!open(from)||!open(to))return null;
         int start=index(from),goal=index(to),size=1;

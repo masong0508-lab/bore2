@@ -294,6 +294,22 @@ static void test_roof_group_rows(void){
         int old=roof_merge_reference(l,x,y,b,k),now=roof_merge_ok(l,x,y,b,k);
         assert(old==now);accepted+=now;checked++;
     }
+    // Sweep both axes and both merge sizes through odd and even ridges.
+    // Include the flat tile on odd spans and groups crossing a bit seam.
+    world_zone=ZONE_CITY; world_wbx=0; b_str[1]=1; rc_rect_b=1;
+    for(int y=23;y<43;y++)for(int x=23;x<43;x++){bld[y][x]=1;rm_set(0,x,y);}
+    b_x0[1]=b_y0[1]=23;
+    for(int width=2;width<=20;width++){
+        b_x1[1]=b_y1[1]=22+width;
+        for(int axis=1;axis<=2;axis++)for(int k=2;k<=4;k+=2)for(int i=0;i+k<=width;i++){
+            rc_axis=axis;
+            int x=23+(axis==2?i:0),y=23+(axis==1?i:0);
+            int now=roof_merge_ok(0,x,y,1,k);
+            assert(now==roof_merge_reference(0,x,y,1,k));
+            accepted+=now;checked++;
+        }
+    }
+    rc_axis=0;
     memset(roofM,0,sizeof roofM);memset(roofH,0,sizeof roofH);memset(bld,0,sizeof bld);
     memset(b_str,0,sizeof b_str);rc_rect_b=0;world_zone=zone;world_wbx=wbx;
     assert(accepted>100&&accepted<checked);

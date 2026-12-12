@@ -10,6 +10,7 @@
 #include "world_stream_models.h"
 #include "world_surface.h"
 #include "far_land_cache.h"
+#include "ground_patch.h"
 #include "frame_render_policy.h"
 #include "atlas.h"
 
@@ -441,7 +442,7 @@ static inline int in_cone(int x, int z, int rad, int dmax) {
     return lat * cone_c <= (fwd + rad) * cone_s + rad * 4096;
 }
 int far_ground_visible(int x0,int z0,int x1,int z1){
-    int rad=MAX(x1-x0,z0-z1)+2*TILE;
+    int rad=ground_patch_radius(x1-x0,z0-z1)+2*TILE;
     return in_cone((x0+x1)/2,(z0+z1)/2,rad,M2U(150));
 }
 void far_ground_patch(int x0,int z0,int x1,int z1,u32 color,const int *hh){

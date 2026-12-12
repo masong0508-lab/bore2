@@ -11,6 +11,17 @@ public final class OutdoorPathTest {
         int[] path=p.route(a,b);check(path!=null&&path.length==87,"shortest route via gap");
         int prior=a;for(int q:path){check(p.open(q)&&OutdoorPath.adjacent(prior,q),"no blocked/diagonal movement");prior=q;}
         check(prior==b,"destination");
+        check(Arrays.equals(path,p.walkingRoute(a,b,false,false)),"ordinary tap");
+        int landing=path[5],turn=OutdoorPath.pack(105,215);
+        int[] redirect=p.walkingRoute(landing,turn,false,true);
+        check(redirect[0]==landing&&redirect[redirect.length-1]==turn,"redirect after pending step");
+        for(int i=1;i<redirect.length;i++)check(p.canStep(redirect[i-1],redirect[i]),"continuous reroute");
+        int[] stop=p.walkingRoute(landing,landing,false,true);
+        check(Arrays.equals(stop,new int[]{landing}),"stop at next centre");
+        check(p.walkingRoute(landing,OutdoorPath.pack(126,205),false,true)==null,"redirect refuses wall");
+        int right=OutdoorPath.pack(OutdoorPath.x(landing)+1,OutdoorPath.y(landing));
+        check(Arrays.equals(p.walkingRoute(landing,right,true,true),new int[]{landing,right}),"direction after active step");
+        check(p.walkingRoute(landing,b,true,true)==null,"arrow never skips tiles");
         check(p.route(a,OutdoorPath.pack(126,205))==null,"wall target refused");
         check(p.route(a,OutdoorPath.pack(99,205))==null,"out of window refused");
         check(p.route(a,a).length==0,"same tile");

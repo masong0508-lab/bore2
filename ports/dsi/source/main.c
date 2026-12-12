@@ -853,7 +853,6 @@ enum { M_MAP, M_LIVE, M_BUY, M_BUILD, M_CAS, M_TITLE };
 #define IT_OF(o) (&ITEMS[OBJ_ID(o) < NITEM ? OBJ_ID(o) : 0])
 static const u16 FLOORC[5] = { C15(22, 16, 9), C15(26, 26, 24), C15(10, 16, 24), C15(21, 15, 13), C15(8, 8, 10) };
 static const u16 WALLC[12] = { C15(30, 28, 22), C15(28, 20, 16), C15(20, 24, 30), C15(30, 30, 30), C15(13, 8, 5), C15(28, 24, 14), PWALL_LIST };   // (D82: 7 .. 12 are the PS1's six plan-home materials: BRICK, CLAPBOARD, STUCCO, SHINGLE WALL, BEADBOARD, STONE WALL; a plan home's outside walls)   // 5 = a door, 6 = a fence
-static int mark_x = -1, mark_y, mark_t;
 static void set_mode(int m);
 static void live_clear_panels(void);
 static int opt_ret = -1;   // where Back in Options returns to (-1 = the title)
@@ -892,6 +891,10 @@ static int mode = M_MAP, cat, pick = -1, pcx = 6, pcy = 6, prot, tool, pal, cam 
 static const char *msg = "";
 typedef struct { int x, y, tx, ty, wx, wy, need[6], acc[6], act, act_left, act_amt, act_obj, face, rel, dirn, age, soc, tgt; u8 skin, hair, hcol, shirt, beard, fc, pm[PMN]; u16 cc[3]; } Sim;   // x, y in 1/16 cells; needs 0..100: hunger, fun, energy, social, bladder, hygiene
 #define SIM_MAX 6
+// Only a free walk owns the destination marker and tap-to-stop gesture.
+static int free_walk(const Sim *m) {
+    return m->act == -1 && !m->act_left && (m->tx != m->x || m->ty != m->y);
+}
 static Sim sims[SIM_MAX]; static int cur_sim, nsim = 3, ctl, minutes = 11 * 60 + 40;
 static u32 trg_seed_of(int i); static u32 psd[SIM_MAX];   // (D76) a Sim's personality seed (a townie who moved in: the one their card showed; a baby: from its parents). 0: from the name (old saves, Create-a-Sim). Save block 'PS'
 static u8 fid[SIM_MAX], fpar[SIM_MAX][2], fpt[SIM_MAX], fid_next = 1;   // (D62) who is whose: a stable id per sim, its two parents' ids, its partner's id (0: none). Its own save block ('FY'); old saves have none
@@ -1586,7 +1589,7 @@ static void lot_cross(void) {   // the sim you are playing left the lot's slot: 
         s2->wx -= ax; s2->wy -= ay;
     }
     { int ax = dx * SLC * 16, ay = dy * SLC * 16; dog.x -= ax; dog.y -= ay; dog.tx -= ax; dog.ty -= ay; dog.wx -= ax; dog.wy -= ay; }
-    city_shift(dx, dy); camx -= dx * 36 * T; camz -= dy * 36 * T; mark_x -= dx * SLC; mark_y -= dy * SLC; }
+    city_shift(dx, dy); camx -= dx * 36 * T; camz -= dy * 36 * T; }
 static void bar(int x, int y, int w, int v, u16 c) { rect(x, y, w, 6, C15(4, 4, 6)); rect(x + 1, y + 1, (w - 2) * v / 100, 4, c); }
 static void button(int x, int y, int w, int h, const char *t, u16 c, int on) {
     rect(x, y, w, h, on ? C15(31, 31, 20) : C15(2, 2, 4)); rect(x + 1, y + 1, w - 2, h - 2, on ? c : shade(c, 4));
@@ -3189,7 +3192,13 @@ world:
     if (st) { gy_off = 0; gx_pid(4); roof_draw(top); }   // (D42: each building's own roof over its own top storey)
     if (mode == M_LIVE) { if (mv) { PROF(2); gx_pid(56); draw_city(yaw); PROF(7); } if (wd) { gx_pid(3); draw_far_all(yaw); } }
     gy_off = -WHF * vl;
-    if (mv && mode == M_LIVE && mark_t > 0) { ground(tl(mark_x * 2), tl(mark_y * 2), tl(mark_x * 2 + 2), tl(mark_y * 2 + 2), -60-ds_relief_grade(mark_x,mark_y), C15(31, 31, 12)); mark_t--; }
+    if (mv && mode == M_LIVE && !on_board && slv[ctl] == vl && free_walk(&sims[ctl])) {
+        // Follow the actual destination across lot changes. Keep the edges
+        // of the ground tile visible, and clear the cue as soon as we stop.
+        int x = sims[ctl].tx / 16, y = sims[ctl].ty / 16;
+        int X = tl(x * 2 + 1), Z = tl(y * 2 + 1);
+        ground(X-T/2, Z-T/2, X+T/2, Z+T/2, -36-(vl ? 0 : ds_relief_grade(x,y)), C15(31,31,12));
+    }
     if (mv && (mode == M_BUY || mode == M_BUILD)) {   // the cursor
         ground(tl(pcx * 2), tl(pcy * 2), tl(pcx * 2 + 2), tl(pcy * 2 + 2), -80, C15(31, 31, 31));
         if (mode == M_BUY && pick >= 0) obj3d(pcx, pcy, &ITEMS[pick], prot, 1);
@@ -4489,7 +4498,7 @@ static void household_touch(int tx, int ty) {
 }
 static const char *const HELP_TITLE[DS_HELP_PAGES]={"Everyday life","People and activities","Time and saving","Starting a career","Dogs and the jukebox"};
 static const char *const HELP_TEXT[DS_HELP_PAGES][4]={
- {"Tap the world to walk. Tap furniture or a person to see what you can do.",
+ {"Tap ground to walk or turn. Tap your walking Bore to stop. Tap objects for actions.",
   "Actions: pad selects, A chooses, B goes back. Touch a named action to do it.",
   "Start opens Menu. Furnish: L/R categories, Left/Right pages. A chooses; A again places.",
   "Cam lets you drag the view. L/R turn; X/Y zoom. Done returns to walking."},
@@ -7062,7 +7071,15 @@ static void live_touch(int tx, int ty) {
     if (hit(0, 158, 34, 34, tx, ty)) { cur_sim = ctl; return; }
     for (int i = 0; i < nsim; i++) if (hit(132 + i * 21, 2, 20, 27, tx, ty)) { cur_sim = i; if (stage_of(sims[i].age) > 0) ctl = i; return; }
     int vl = slv[ctl], cx, cy; LV = vl; if (!pick_cell_h(tx, ty, 40 + vl * WHF, &cx, &cy)) return;
-    mark_x = cx; mark_y = cy; mark_t = 40;
+    Sim *walker = &sims[ctl];
+    if (free_walk(walker) && fdiv(walker->x + 8, 16) == cx && fdiv(walker->y + 8, 16) == cy) {
+        // Stop at the current position. The next walk uses the normal
+        // between-centres recovery and rechecks any edited walls.
+        walker->tx = walker->wx = walker->x;
+        walker->ty = walker->wy = walker->y;
+        cur_sim = ctl;
+        return;
+    }
     for (int i = 0; i < nsim; i++) { int sx = fdiv(sims[i].x + 8, 16), sy = fdiv(sims[i].y + 8, 16); if (slv[i] == vl && sx == cx && sy == cy) { cur_sim = i; if (i != ctl) { popup = 2; popup_i = i; soc_page = action_sel = 0; } return; } }
     if (!vl && dog_have && fdiv(dog.x + 8, 16) == cx && fdiv(dog.y + 8, 16) == cy) { pet_open(); return; }
     for (int k = 0; k < CITN && !vl; k++) { const Cit *c = &cits[k]; if (!cit_vis(c)) continue; int sx = fdiv(c->x + 8, 16), sy = fdiv(c->y + 8, 16); if (sx == cx && sy == cy) { popup = 3; popup_i = k; soc_page = action_sel = 0; return; } }
@@ -7073,7 +7090,7 @@ static void live_touch(int tx, int ty) {
         int nx, ny;
         if (obj_solid(cx, cy) ||
             ((cx != sx || cy != sy) && !next_cell(sx, sy, cx, cy, &nx, &ny))) {
-            mark_t = 0; say("Can't walk there"); return;
+            say("Can't walk there"); return;
         }
         cur_sim = ctl; sims[ctl].tx = cx * 16; sims[ctl].ty = cy * 16;
         sims[ctl].act = -1; sims[ctl].act_left = 0;

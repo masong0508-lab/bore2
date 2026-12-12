@@ -80,7 +80,7 @@ static struct {int x,y,hun;} dog;
 static int mode,opt_on,menu_open,menu_sel,menu_tab,popup,popup_i,popup_n,action_sel,household_sel,help_page,jobui,juke,travel_ui,craft_ui,farm_ui,farm_tab,mg_ui,on_board;
 static int travel_sel,craft_sel,cur_sim,ctl,nsim,info_pg,contact_sel,life_ver,ui_ver,nobj,LV,slv[6],uflr[UPN][GN][GN];
 static int live_yaw,yaw_t,live_pitch,live_dist,cam_on,cam_pan,cam_free,cam_drag,cam_lx,cam_ly,camx,camz,cam_deff;
-static int speed,o_spd,mark_x,mark_y,mark_t,soc_page,dog_have,nb_ok,zone,home_bx,home_by,lot_bx,lot_by,funds,minutes;
+static int speed,o_spd,soc_page,dog_have,nb_ok,zone,home_bx,home_by,lot_bx,lot_by,funds,minutes;
 static int msg_t,o_msgt,isl_wood,isl_stone,isl_leaves,isl_food,isl_spear,st_days,fm_built,fm_last,fm_cdone,fm_stock[4],fm_egg,fm_milk;
 static int dtr[6],vbl_n,hs_heat,opened_site,room_ok=1,ledger_skill,events,trip_count,arcade_tix;
 static int popup_code[8],soc_pick[8]; static const char *popup_lab[8],*msg;
@@ -185,7 +185,7 @@ unit += "\n" + "\n".join(function(n, True) for n in ("travel_reason", "travel_ch
 unit += "\n" + "\n".join(function(n) for n in ("travel_draw", "travel_touch", "craft_draw", "craft_touch", "farm_draw", "farm_touch", "contacts_clamp"))
 unit += "\n" + "\n".join(function(n, True) for n in ("contacts_status", "contacts_reason"))
 unit += "\n" + function("contacts_call") + "\n" + function("contacts_keys", True)
-unit += "\n" + "\n".join(function(n) for n in ("contacts_draw", "contacts_touch", "obj_acts", "live_hud_hit", "live_modal_open", "live_touch", "live_controls"))
+unit += "\n" + "\n".join(function(n) for n in ("contacts_draw", "contacts_touch", "obj_acts", "live_hud_hit", "live_modal_open", "free_walk", "live_touch", "live_controls"))
 # Execute the exact reached-service branch, with the surrounding movement and
 # object-adjacency precondition covered by the existing action/native tests.
 arrive = function("arrive")

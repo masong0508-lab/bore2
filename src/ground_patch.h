@@ -2,6 +2,12 @@
 #include <stdint.h>
 #include <string.h>
 enum { GROUND_PATCH_SIDE=18, GROUND_PATCH_MAX=324, GROUND_PATCH_CACHE=80 };
+// Bound a rectangle's half diagonal without a square root. For a >= b,
+// (a + b/2)^2 >= a^2 + b^2. Round up even for odd world-unit spans.
+static inline int ground_patch_radius(int w,int h){
+    int longer=w>h?w:h;
+    return (longer+w+h+3)>>2;
+}
 static inline uint32_t ground_patch_pack(int x,int y,int w,int h,int mat){
     return (uint32_t)x|((uint32_t)y<<5)|((uint32_t)w<<10)|((uint32_t)h<<15)|((uint32_t)mat<<20);
 }
