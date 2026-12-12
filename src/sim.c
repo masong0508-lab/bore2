@@ -289,6 +289,12 @@ static const char *legacy_admission_plan(LegacyArrival*out){
     return 0;
 }
 const char *sim_legacy_admission(void){LegacyArrival plan;return legacy_admission_plan(&plan);}
+const char *sim_legacy_family_admission(void){
+    if(nsims<2||player<0||player>=nsims)return "IMPORT THE FAMILY MEMBERS FIRST";
+    if(story_id&&story_ch<5)return "FINISH THE CURRENT STORY FIRST";
+    if(!home_is_here()||sims[player].away||sims[player].dead)return "GO HOME TO RESTORE FAMILY LINKS";
+    return 0;
+}
 int sim_legacy_add(const Bore*b){
     LegacyArrival plan;
     if(!b||b->stage<AG_CHILD||b->stage>=AG_N||legacy_admission_plan(&plan))return -1;
