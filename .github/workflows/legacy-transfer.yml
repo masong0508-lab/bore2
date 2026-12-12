@@ -37,3 +37,5 @@ jobs:
           ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-arrival
           cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-legacy-controller
           ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-controller
+          cc -DBORE_LEGACY_DRAW_OVERLAY=1 -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-legacy-overlay-controller
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-overlay-controller
