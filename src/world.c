@@ -2199,10 +2199,41 @@ static void wall_tile(int mx, int my, int h, int cut) {
     }
 }
 // ---- DOORS: a real door in every doorway. It stands shut (a painted leaf with a brass knob) and slides open while anybody is at it ----
-static u16 dpp[160][2]; static int ndpp;               // the tiles people stand on this frame (the player, the family, the crowd): the doors beside them open
-void world_doors_reset(void) { ndpp = 0; }
-void world_door_mark(int tx, int ty) { if (ndpp < 160) { dpp[ndpp][0] = (u16)tx; dpp[ndpp][1] = (u16)ty; ndpp++; } }
-static int door_busy(int mx, int my) { for (int i = 0; i < ndpp; i++) if (ABS((int)dpp[i][0] - mx) <= 1 && ABS((int)dpp[i][1] - my) <= 1) return 1; return 0; }
+// Local tile coordinates fit in bytes, including the one-tile outside
+// edge. Keep the original 160 marks and reserve 255 for irrelevant ones.
+static u16 dpp[160];static int ndpp;
+void world_doors_reset(void){ndpp=0;}
+void world_door_mark(int tx,int ty){
+    if(ndpp>=160)return;
+    unsigned x=(unsigned)tx<=MW?(unsigned)tx:255u,y=(unsigned)ty<=MH?(unsigned)ty:255u;
+    dpp[ndpp++]=(u16)(x|(y<<8));
+}
+static int door_busy(int mx,int my){
+    for(int i=0;i<ndpp;i++){
+        unsigned p=dpp[i];int x=(int)(p&255)-mx,y=(int)(p>>8)-my;
+        if(x>=-1&&x<=1&&y>=-1&&y<=1)return 1;
+    }
+    return 0;
+}
+/* Five faces of the door post, lintel, leaf or knob share eight corners.
+ * Retain exact face order, material shades and the near-plane fallback.
+ * The old BOX projected twenty vertices (five separate quads). */
+static void door_box(int xa,int xb,int ya,int yb,int za,int zb,int r,int g,int b){
+    static const u8 face[5][4]={{1,0,3,2},{4,5,6,7},{0,4,2,6},{5,1,7,3},{0,1,4,5}};
+    SVECTOR v[8] SVEC_ALIGN;XV p[8];
+    for(int i=0;i<8;i++)setVector(&v[i],i&1?xb:xa,i&2?yb:ya,i&4?zb:za);
+    gfx_xform(v,p,8);
+    for(int k=0;k<5;k++){
+        int rr=k<2?r:k<4?r*3/4:r*5/4,gg=k<2?g:k<4?g*3/4:g*5/4,bb=k<2?b:k<4?b*3/4:b*5/4;
+        u32 col=gfx_grade_flat((u32)CLAMP(rr,0,255)|((u32)CLAMP(gg,0,255)<<8)|((u32)CLAMP(bb,0,255)<<16));
+        const u8 *f=face[k];
+        const XV *A=&p[f[0]],*B=&p[f[1]],*C=&p[f[2]],*D=&p[f[3]];
+        if(nc_need4(A,B,C,D)){
+            const u32 colors[4]={col,col,col,col},uv[4]={0,0,0,0};
+            nc_quad(&v[f[0]],&v[f[1]],&v[f[2]],&v[f[3]],colors,0,0,0,uv,1);
+        }else gfx_emit_f4(A,B,C,D,col,1);
+    }
+}
 // a doorway: the wall line passes through the tile with an opening; posts at the sides and a lintel over the top
 static void door_tile(int mx, int my, int h) {
     int x0 = mx * TILE, x1 = x0 + TILE, zN = -my * TILE, zS = zN - TILE, cx = x0 + TILE / 2, cz = zN - TILE / 2;
@@ -2211,13 +2242,7 @@ static void door_tile(int mx, int my, int h) {
     if (!alongX && !alongZ) return;
     u16 fc = RGB(24, 20, 14); int L = CLAMP(gfx_light(0, 0, -ONE), 60, 200);
     int r = (R8(fc) * L) >> 7, g = (G8(fc) * L) >> 7, b = (B8(fc) * L) >> 7;
-    SVECTOR a, bb, c, d;
-    #define BOX(xa, xb, ya, yb, za, zb) { \
-        setVector(&a, xb, ya, za); setVector(&bb, xa, ya, za); setVector(&c, xb, yb, za); setVector(&d, xa, yb, za); wquad_f(&a, &bb, &c, &d, r, g, b, 1); \
-        setVector(&a, xa, ya, zb); setVector(&bb, xb, ya, zb); setVector(&c, xa, yb, zb); setVector(&d, xb, yb, zb); wquad_f(&a, &bb, &c, &d, r, g, b, 1); \
-        setVector(&a, xa, ya, za); setVector(&bb, xa, ya, zb); setVector(&c, xa, yb, za); setVector(&d, xa, yb, zb); wquad_f(&a, &bb, &c, &d, r * 3 / 4, g * 3 / 4, b * 3 / 4, 1); \
-        setVector(&a, xb, ya, zb); setVector(&bb, xb, ya, za); setVector(&c, xb, yb, zb); setVector(&d, xb, yb, za); wquad_f(&a, &bb, &c, &d, r * 3 / 4, g * 3 / 4, b * 3 / 4, 1); \
-        setVector(&a, xa, ya, za); setVector(&bb, xb, ya, za); setVector(&c, xa, ya, zb); setVector(&d, xb, ya, zb); wquad_f(&a, &bb, &c, &d, r * 5 / 4, g * 5 / 4, b * 5 / 4, 1); }
+    #define BOX(xa,xb,ya,yb,za,zb) door_box(xa,xb,ya,yb,za,zb,r,g,b);
     int P = 14;
     if (alongX) { BOX(x0, x0 + P, -h, 0, cz + WT, cz - WT) BOX(x1 - P, x1, -h, 0, cz + WT, cz - WT) BOX(x0, x1, -h, -h + 56, cz + WT, cz - WT) }
     else        { BOX(cx - WT, cx + WT, -h, 0, zN, zN - P) BOX(cx - WT, cx + WT, -h, 0, zS + P, zS) BOX(cx - WT, cx + WT, -h, -h + 56, zN, zS) }
