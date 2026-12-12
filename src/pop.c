@@ -187,9 +187,9 @@ void pop_family_kinds(int f, u8 *adults, u8 *kids, u8 *teens, u8 *elders, u8 *co
 
 // ---- the day: where everyone is ----
 s8 pop_offset(int p) { return (s8)((int)((pop_per[p].seed >> 20) % 61u) - 30); }
-static int work_hours(int p, int *a, int *b) {     // today's shift at their job (0: a day off)
+static int work_hours(int p, int day, int *a, int *b) {     // today's shift at their job (0: a day off)
     const Per *q = &pop_per[p]; if (q->job == 0xFFFF) return 0;
-    int lot = pop_place[q->job].lot, sh = shift_of(q), late = sh & 1, d = clock_day;
+    int lot = pop_place[q->job].lot, sh = shift_of(q), late = sh & 1, d = day;
     int off1 = (sh >> 1) % 7u, off2 = (off1 + 1 + ((sh >> 4) & 1)) % 7;
     switch (lot) {
         case LOT_OFFICE: case LOT_TOWER: case LOT_SCHOOL: if (d >= 5) return 0; *a = lot == LOT_SCHOOL ? 480 : 540; *b = lot == LOT_SCHOOL ? 960 : 1020; return 1;
@@ -202,9 +202,9 @@ static int work_hours(int p, int *a, int *b) {     // today's shift at their job
         default: if (d == off1 || d == off2) return 0; *a = late ? 840 : 360; *b = late ? 1320 : 840; if (lot == LOT_SHOP) { *a += 120; *b = MIN(*b + 60, 1320); } return 1;
     }
 }
-static int leisure(int p, int f, int slot, int *place) {   // out for a couple of hours: somewhere fun in their town (-1: they stay in)
+static int leisure(int p, int f, int day, int slot, int offset, int *place) {   // out for a couple of hours: somewhere fun in their town (-1: they stay in)
     const Per *q = &pop_per[p];
-    u32 h = bm_hash((int)q->seed & 0x7FFF, clock_day * 16 + slot, q->seed);
+    u32 h = bm_hash((int)q->seed & 0x7FFF, day * 16 + slot, q->seed);
     int chance = q->stage == AG_ELDER ? 30 : q->stage == AG_ADULT ? 40 : 60;
     if (q->trait == 9) chance += 25; if (q->trait == 2 || q->trait == 8) chance -= 15;   // outgoing / lazy, loner
     if ((int)(h % 100u) >= chance) return 0;
@@ -215,7 +215,8 @@ static int leisure(int p, int f, int slot, int *place) {   // out for a couple o
     int best=-1,score=-32767,n=set_pn[set],start=(int)((h>>8)%n);
     unsigned dice=h^0x9e3779b9u;
     int samples=MIN(10,n),index=start,stride=n/samples,remainder=n%samples,phase=0;
-    int opens=slot*120,closes=opens+119;
+    // The personal routine is staggered, but venue doors follow the world clock.
+    int opens=MAX(0,slot*120-offset),closes=MIN(1439,slot*120+119-offset);
     for(int t=0;t<samples;t++){
         dice=dice*1664525u+1013904223u;
         int i=set_p0[set]+index,l=pop_place[i].lot;
@@ -236,17 +237,21 @@ static int leisure(int p, int f, int slot, int *place) {   // out for a couple o
 }
 static int where_f(int p, int f, int *place) {   // (f: their household when the caller knows it, else -1)
     const Per *q = &pop_per[p]; *place = -1;
-    int m = clock_min + pop_offset(p); if (m < 0) m += 1440; if (m >= 1440) m -= 1440;
+    int offset=pop_offset(p),m=clock_min+offset,day=clock_day;
+    if(m<0){m+=1440;day=(day+6)%7;}
+    if(m>=1440){m-=1440;day=(day+1)%7;}
     int st = q->stage, sleep = st <= AG_CHILD ? (m >= 1230 || m < 420) : st == AG_ELDER ? (m >= 1290 || m < 390) : st == AG_TEEN ? (m >= 1380 || m < 420) : (m >= 1350 || m < 400);
+    int a, b;
+    // A scheduled shift takes precedence over ordinary bedtime. In particular,
+    // late venue staff must not vanish before closing, even across midnight.
+    if (st >= AG_ADULT && m>=360 && work_hours(p, day, &a, &b) && m >= a && m < b) { *place = q->job; return AT_WORK; }
     if (sleep) return AT_SLEEP;
     if (st == AG_BABY) return AT_HOME;
-    int a, b;
-    if ((st == AG_CHILD || st == AG_TEEN) && q->job != 0xFFFF && clock_day < 5 && m >= 480 && m < 900) { *place = q->job; return AT_SCHOOL; }
-    if (st >= AG_ADULT && work_hours(p, &a, &b) && m >= a && m < b) { *place = q->job; return AT_WORK; }
+    if ((st == AG_CHILD || st == AG_TEEN) && q->job != 0xFFFF && day < 5 && m >= 480 && m < 900) { *place = q->job; return AT_SCHOOL; }
     if (q->flags & PF_HOMEBODY) return AT_HOME;
     int from = st <= AG_TEEN ? 600 : st == AG_ELDER ? 540 : 1020, to = st <= AG_TEEN ? 1170 : st == AG_ELDER ? 1020 : 1320;
-    if (clock_day >= 5 && st == AG_ADULT) from = 600;
-    if (m >= from && m < to && leisure(p, f, m / 120, place)) return AT_OUT;
+    if (day >= 5 && st == AG_ADULT) from = 600;
+    if (m >= from && m < to && leisure(p, f, day, m / 120, offset, place)) return AT_OUT;
     return AT_HOME;
 }
 int pop_where(int p, int *place) { return where_f(p, -1, place); }
@@ -319,6 +324,7 @@ void pop_tick(void) {
     static int kc;                                   // the ones who know you first: 8 of them a frame (all 128 in 16 frames), wherever they are
     for (int k = 0; k < 8 && k < pop_kn_n; k++) { if (kc >= pop_kn_n) kc = 0; int p = kn_pid[kc++]; tick_one(p, pop_fam_of(p)); }
     static int cur, cf;                              // then 40 of everyone, in turn (their household walked along with them)
+    if(cur>=pop_nper){cur=0;cf=0;} // A new, smaller world may replace the old population.
     for (int k = 0; k < 40; k++) {
         int p = cur++; if (cur >= pop_nper) cur = 0;
         if (p == 0 || cf >= nfam || pop_fam[cf].first > p) cf = pop_fam_of(p);

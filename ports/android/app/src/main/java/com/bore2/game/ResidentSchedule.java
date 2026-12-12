@@ -139,7 +139,10 @@ final class ResidentSchedule {
             for(int cell:p.reachable){
                 int at=cell&63,u=at%7,v=at/7,d=cell>>>6,X=hx+u-3,Y=hy+v-3,lot=lot(X,Y);
                 boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&openAt(lot,minute):leisureLot(lot)&&openAt(lot,minute);
-                if(d>0&&match){int key=pack(X,Y);int s=5*preference(t,lot)-2*d+(mix(seed^home^key)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
+                if(d>0&&match){int key=pack(X,Y);// Free-time destinations may vary with the weekday, but work and lunch
+                    // stay familiar; the cache is already keyed by day.
+                    int salt=phase==LEISURE?day*0x9e3779b9:0;
+                    int s=5*preference(t,lot)-2*d+(mix(seed^home^key^salt)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
             }
             return p.remember(boundary,new Entry(home,best,best==residence?HOME:phase));
         }

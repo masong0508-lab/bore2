@@ -21,6 +21,7 @@ int main(void) {
     assert(ds_cit_activity(301,4,12,0)==DS_CIT_OUT);
     assert(ds_cit_activity(5,5,23,2)==DS_CIT_SLEEP);
     assert(strcmp(ds_cit_day_line(1,2,10,0),"School is keeping me busy.")==0);
+    unsigned varied=0;
     for (unsigned id=1; id<=256; id++) for (int stage=2; stage<=5; stage++) for (int day=0; day<7; day++) {
         int previous=-1, transitions=0, out=0;
         for (int hour=0; hour<24; hour++) {
@@ -30,8 +31,11 @@ int main(void) {
             if (a==DS_CIT_OUT) out++;
             previous=a;
         }
-        assert(transitions<=7); assert(out>0);
+        assert(transitions<=7); assert(out>0&&out<=6);
+        if(day>0)for(int hour=0;hour<24;hour++)if(ds_cit_activity(id,stage,hour,day)!=ds_cit_activity(id,stage,hour,day-1)){varied++;break;}
     }
+    assert(varied>1000);
+    printf("Identity/day outing variation: %u differing adjacent-day schedules PASS\n",varied);
     for (int dx=-1; dx<=1; dx++) for (int dy=-1; dy<=1; dy++) {
         int n=0; for (int j=0; j<9; j++) n+=ds_cit_incoming(j,dx,dy);
         assert(n==9-(3-(dx!=0))*(3-(dy!=0)));

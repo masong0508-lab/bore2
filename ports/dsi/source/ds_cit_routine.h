@@ -9,16 +9,24 @@ static inline int ds_cit_activity(unsigned id, int stage, int hour, int day) {
     if (hour < wake || hour >= bed) return DS_CIT_SLEEP;
     if (stage < 2) return DS_CIT_HOME;
     if (stage <= 3 && !weekend && hour >= 8 && hour < 14) return DS_CIT_SCHOOL;
+    int from=9,to=bed-1;
     if (stage == 4 && variant >= 2 && day != (int)((id >> 4) % 7) && day != (int)(((id >> 4) + 1) % 7)) {
         int start = variant <= 3 ? 7 : 13, end = start + 7;
         if (hour >= start && hour < end) return DS_CIT_WORK;
-    }
-    // Multi-hour errands / recreation, rather than toggling every hour.
-    if (stage <= 3) return hour >= (weekend ? 9 : 14) && hour < bed - 1 ? DS_CIT_OUT : DS_CIT_HOME;
-    if (stage == 5) return hour >= 8 + (variant & 1) && hour < 18 + (variant & 1) ? DS_CIT_OUT : DS_CIT_HOME;
-    if (variant <= 1) return hour >= 9 && hour < 21 ? DS_CIT_OUT : DS_CIT_HOME;
-    if (variant <= 3) return hour >= 10 && hour < 21 ? DS_CIT_OUT : DS_CIT_HOME;
-    return hour >= 8 && hour < 22 ? DS_CIT_OUT : DS_CIT_HOME;
+        // Late workers do their errands before work; early workers go out after.
+        from=start==7?end:8;to=start==7?bed-1:start;
+    }else if(stage<=3){from=weekend?9:14;to=bed-1;}
+    else if(stage==5){from=8+(variant&1);to=18+(variant&1);}
+    // A stable identity/day plan replaces twelve-hour street wandering.
+    // Use one contiguous 4-6 hour free-time block, with a staggered start.
+    unsigned rhythm=id*0x9e3779b9u^(unsigned)(day+1)*0x85ebca6bu;
+    rhythm^=rhythm>>16;rhythm*=0x7feb352du;rhythm^=rhythm>>15;
+    int length=4+(int)(rhythm%3u),available=to-from;
+    if(length>available)length=available;
+    int delay=available-length,maxdelay=stage<=3?1:2;
+    if(delay>maxdelay)delay=maxdelay;
+    from+=(int)((rhythm>>8)%(unsigned)(delay+1));
+    return hour>=from&&hour<from+length?DS_CIT_OUT:DS_CIT_HOME;
 }
 static inline const char *ds_cit_day_line(unsigned id, int stage, int hour, int day) {
     int activity = ds_cit_activity(id, stage, hour, day);
