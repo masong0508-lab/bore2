@@ -78,7 +78,7 @@ public final class MainActivity extends Activity {
     private Button dayButton,modeButton,travelButton,walkButton;
     private boolean walkMode;
     private LinearLayout walkControls;
-    private int tileX,tileY,walkIndex,walkDone,walkRemainder,walkPace;
+    private int tileX,tileY,walkIndex,walkStepUnits,walkRemainder,walkPace;
     private int[] outdoorRoute;
     private OutdoorPath outdoorMap,cachedOutdoorMap;
     private int cachedOutdoorX=-1,cachedOutdoorY=-1;
@@ -504,6 +504,7 @@ public final class MainActivity extends Activity {
     }
     private void journal(){
         if(travelRoute!=null)return;
+        if(outdoorRoute!=null)updateDetails();
         new AlertDialog.Builder(this).setTitle(playerName+"  ·  Day "+(lifeDay+1)).setMessage(lifeStatus.getText())
             .setPositiveButton("Close",null).setNeutralButton("Life goals",(d,i)->showGoals()).show();
     }
@@ -808,28 +809,33 @@ public final class MainActivity extends Activity {
         if(route.length==0)return;
         outdoorMap=p;outdoorRoute=route;walkIndex=0;
         // Leave the active animation, callback and accumulated time intact.
-        if(!inFlight){walkDone=0;beginOutdoorStep();}
+        if(!inFlight)beginOutdoorStep();
     }
     private void beginOutdoorStep(){
         if(outdoorRoute==null)return;
         int next=outdoorRoute[walkIndex],at=OutdoorPath.pack(tileX,tileY);
         int ms=outdoorMap.duration(at,next,WALK_MS);
         if(ms==0){finishOutdoor();return;}
+        walkStepUnits=LifeRules.walkClockUnits(ms,walkPace);
         world3d.playerTile(OutdoorPath.x(next),OutdoorPath.y(next),ms);
         travelHandler.postDelayed(outdoorTick,ms);
     }
     private void stepOutdoor(){
         if(outdoorRoute==null)return;
         int next=outdoorRoute[walkIndex++];
-        walkDone+=LifeRules.walkClockUnits(outdoorMap.duration(OutdoorPath.pack(tileX,tileY),next,WALK_MS),walkPace);
         tileX=OutdoorPath.x(next);tileY=OutdoorPath.y(next);
-        if(walkIndex>=outdoorRoute.length)finishOutdoor();else beginOutdoorStep();
+        // A redirect keeps this landing. A cancelled, unfinished step earns no time.
+        int[] elapsed=LifeRules.walkClock(walkRemainder,walkStepUnits);
+        walkRemainder=elapsed[1];
+        if(elapsed[0]>0)advanceTime(elapsed[0]);
+        if(walkIndex>=outdoorRoute.length){finishOutdoor();return;}
+        beginOutdoorStep();
+        if(elapsed[0]>0){showClockAndNeeds();updateStreetResidents();}
     }
     private void commitOutdoor(){
         travelHandler.removeCallbacks(outdoorTick);
         outdoorRoute=null;outdoorMap=null;
-        if(walkDone>0){int[] elapsed=LifeRules.walkClock(walkRemainder,walkDone);walkRemainder=elapsed[1];if(elapsed[0]>0)advanceTime(elapsed[0]);}
-        walkIndex=walkDone=0;
+        walkIndex=walkStepUnits=0;
         lifeX=tileX/18;lifeY=tileY/18;selectedX=lifeX;selectedY=lifeY;
         world3d.playerTile(tileX,tileY,0);saveLife();
     }
@@ -2405,10 +2411,14 @@ public final class MainActivity extends Activity {
         if(ownsHome)e.putBoolean(LifeBackup.HOME_OWNERSHIP,true);else e.remove(LifeBackup.HOME_OWNERSHIP);
         for(int i=0;i<skills.length;i++)e.putInt("skill"+i,skills[i]);e.apply();
     }
+    private void showClockAndNeeds(){
+        deck.show(appearance,playerName,weekdayName()+"  "+clock(minute),funds,energy,food,fun,social);
+        world3d.setClock(minute);
+    }
     private void updateDetails(){
         String text=NativeWorld.describe(selectedX,selectedY,weekday);
         selectedDescription=text;updateTitle();
-        deck.show(appearance,playerName,weekdayName()+"  "+clock(minute),funds,energy,food,fun,social);
+        showClockAndNeeds();
         updateGuide();
         int best=0;for(int i=1;i<skills.length;i++)if(skills[i]>skills[best])best=i;
         String day=new String[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}[weekday];
@@ -2434,7 +2444,6 @@ public final class MainActivity extends Activity {
         map.setContentDescription("San Boreas map. Selected lot: "+text+" · Block "+selectedX+", "+selectedY);
         world3d.setContentDescription("San Boreas 3D neighborhood. Selected lot: "+text+" · Block "+selectedX+", "+selectedY);
         if(inInterior&&interiorPlan!=null&&!interiorPlan.commercial)interiorView.setDirt(care.dirt());
-        world3d.setClock(minute);
         // The route already owns the next visual step. A HUD refresh must
         // not snap the actor back to the last committed outdoor tile.
         if(outdoorRoute==null)world3d.playerTile(tileX,tileY,0);

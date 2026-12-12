@@ -38,17 +38,21 @@ static void test_ground_window(void) {
     gh_cache_clear(0,0);
     int h[4];
     terrain_reads=4;
-    ground_heights(MW-3,MH-2,MW,MH,h);
+    ground_heights(CITY_TILES-3,CITY_TILES-2,CITY_TILES,CITY_TILES,h);
     assert(!terrain_reads);
-    assert(h[0]==MW-3-2*(MH-2) && h[1]==MW-2*(MH-2));
-    assert(h[2]==MW-2*MH && h[3]==MW-3-2*MH);
-    gh_cache[MH][MW]=123;
-    ground_heights(MW-3,MH-2,MW,MH,h);
+    assert(h[0]==CITY_TILES-3-2*(CITY_TILES-2) && h[1]==CITY_TILES-2*(CITY_TILES-2));
+    assert(h[2]==CITY_TILES-2*CITY_TILES && h[3]==CITY_TILES-3-2*CITY_TILES);
+    gh_cache[CITY_TILES][CITY_TILES]=123;
+    ground_heights(CITY_TILES-3,CITY_TILES-2,CITY_TILES,CITY_TILES,h);
     assert(h[2]==123);
     terrain_reads=2;
-    ground_heights(MW-3,MH-1,MW,MH,h);
-    assert(!terrain_reads && h[2]==123 && h[3]==MW-3-2*MH);
-    assert(h[0]==MW-3-2*(MH-1) && h[1]==MW-2*(MH-1));
+    ground_heights(CITY_TILES-3,CITY_TILES-1,CITY_TILES,CITY_TILES,h);
+    assert(!terrain_reads && h[2]==123 && h[3]==CITY_TILES-3-2*CITY_TILES);
+    assert(h[0]==CITY_TILES-3-2*(CITY_TILES-1) && h[1]==CITY_TILES-2*(CITY_TILES-1));
+    terrain_reads=1;
+    gh_live=1;
+    assert(gh_c(MW,MH)==MW-2*MH && terrain_reads==0);
+    gh_live=0;
 }
 
 static u32 packets[4096], order[OT_LEN];
@@ -99,9 +103,68 @@ static void fixture(int fl,int light) {
     gperm_ok=1;
 }
 
+static void test_ground_visibility(void) {
+    static const MATRIX views[]={
+        {{{4096,0,0},{0,4096,0},{0,0,4096}},{0,0,0}},
+        {{{2896,0,-2896},{-1448,3547,-1448},{2508,2048,2508}},{0,0,0}}
+    };
+    static const VECTOR shifts[]={
+        {GROUND_SHIFT,0,0,0},{-GROUND_SHIFT,0,0,0},
+        {0,GROUND_SHIFT,0,0},{0,-GROUND_SHIFT,0,0},
+        {0,0,GROUND_SHIFT,0},{0,0,-GROUND_SHIFT,0},
+        {GROUND_SHIFT/4,-GROUND_SHIFT/2,GROUND_SHIFT/4,0}
+    };
+    cam.view=views[0]; cam.eye=(VECTOR){0}; cam.at=(VECTOR){0,0,100,0};
+    assert(ground_view_begin()==GROUND_RECORD);
+    ground_known=ground_hidden[0][0]=1;
+    assert(ground_view_begin()==GROUND_STILL);
+    cam.eye.vx+=GROUND_SHIFT;
+    assert(ground_view_begin()==GROUND_MOVED && ground_hidden[0][0]==1);
+    assert(ground_view_begin()==GROUND_RECORD && !ground_known && !ground_hidden[0][0]);
+    assert(ground_view_begin()==GROUND_STILL);
+    cam.eye.vx-=GROUND_SHIFT+1;
+    assert(ground_view_begin()==GROUND_RECORD);
+    cam.at.vy++;
+    assert(ground_view_begin()==GROUND_RECORD);
+    cam.view=views[1];
+    assert(ground_view_begin()==GROUND_RECORD);
+    gfx_set_focal(200);
+    assert(ground_view_begin()==GROUND_RECORD);
+    gh_gen++;
+    assert(ground_view_begin()==GROUND_RECORD);
+
+    // Match the production culler, including near-plane signed rounding.
+    // Every rejection we keep must still hold at the translation limits.
+    for(int view=0;view<2;view++)for(int lens=200;lens<=320;lens+=60){
+        cam.view=views[view];gfx_set_focal(lens);
+        int kept=0,visible=0;
+        for(int x=-7400;x<=7400;x+=479)for(int y=-3500;y<=3500;y+=613)
+        for(int z=-5200;z<=8900;z+=283){
+            int r=128+((x^y^z)&1023);
+            u32 mask=0;
+            cam.eye=(VECTOR){0};
+            int pass=ground_in_view(x,y,z,r,&mask,1u<<31);
+            assert(pass==gfx_visible(x,y,z,r));
+            visible+=pass;
+            if(!mask)continue;
+            assert(!pass && mask==(1u<<31));
+            kept++;
+            for(unsigned i=0;i<sizeof shifts/sizeof *shifts;i++){
+                cam.eye=shifts[i];
+                assert(!gfx_visible(x,y,z,r));
+            }
+        }
+        assert(visible && kept);
+    }
+    cam.eye=(VECTOR){0};cam.view=views[0];gfx_set_focal(260);
+    u32 mask=0;
+    assert(!ground_in_view(32767,0,0,100,&mask,1) && !mask);
+}
+
 int main(void) {
     test_ground_window();
     InitGeom(); gte_SetGeomOffset(CENTER_X,CENTER_Y); gfx_set_focal(260);
+    test_ground_visibility();
     for(int cached=0;cached<=1;cached++) {
         fixture(FL_GRASS,200);
         /* At (7,7), the input noise gives 235,235,235,236 / 256 of 200. */

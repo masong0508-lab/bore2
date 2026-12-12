@@ -1,0 +1,75 @@
+package com.bore2.game;
+
+import java.util.Arrays;
+
+/** Production walking callbacks with a manually stepped timer and a flat street. */
+final class OutdoorWalkTest {
+    private static final int WALK_MS=160;
+    private final int[] cells=new int[54*54];
+    private final OutdoorWalkTest world3d=this,travelHandler=this;
+    private final Runnable outdoorTick=this::stepOutdoor;
+    private int walkIndex,walkStepUnits,walkPace,walkRemainder=1170;
+    private int tileX=108,tileY=205,lifeX,lifeY,cx,cy,selectedX,selectedY;
+    private int[] outdoorRoute;
+    private OutdoorPath outdoorMap;
+    private boolean walkMode=true,in3d=true,scheduled;
+    private int posts,moves,errors,minutes,shown,landed,updates;
+    private OutdoorPath makeOutdoorMap(){return OutdoorPath.create(100,200,cells);}
+    private void notice(String s){errors++;}
+    private void playerTile(int x,int y,int ms){if(ms>0)moves++;}
+    private void saveLife(){}
+    private void refresh(){shown=minutes;}
+    private boolean currentScene(){return true;}
+    private void advanceTime(int n){minutes+=n;}
+    private void showClockAndNeeds(){shown=minutes;}
+    private void updateStreetResidents(){updates++;}
+    private void postDelayed(Runnable r,int ms){
+        assert !scheduled&&r==outdoorTick&&ms==WALK_MS;
+        scheduled=true;
+        posts++;
+    }
+    private void removeCallbacks(Runnable r){scheduled=false;}
+
+    // WALK_CALLBACKS
+
+    private void verifyTime(){
+        assert minutes*1200+walkRemainder==1170+landed*LifeRules.walkClockUnits(WALK_MS,walkPace);
+        assert shown==minutes;
+    }
+    private void land(){
+        assert scheduled;
+        scheduled=false;
+        outdoorTick.run();
+        landed++;
+        verifyTime();
+    }
+    private void test(int pace){
+        walkPace=pace;
+        Arrays.fill(cells,1);
+        cells[18*54+8]=0;
+        walkTo(130,205);
+        land();land();land();
+        assert tileX==111&&tileY==205&&minutes==1&&updates==1;
+        for(int i=0;i<30;i++){
+            walkTo(112,212+i%5);
+            walkTo(108,218); // blocked destination must keep the accepted turn
+        }
+        assert posts==4&&moves==4&&errors==30;
+        land();land();
+        assert tileX==112&&tileY==206;
+        int next=walkOrigin();
+        walkTo(OutdoorPath.x(next),OutdoorPath.y(next));
+        land();
+        assert tileX==112&&tileY==207&&!scheduled&&outdoorRoute==null&&posts==6&&moves==6;
+        walkTo(135,207);
+        land();
+        commitOutdoor();
+        outdoorTick.run(); // late callback after the unfinished step was cancelled
+        assert !scheduled&&tileX==113&&tileY==207;
+        verifyTime();
+    }
+    public static void main(String[] args){
+        for(int i=0;i<4;i++)new OutdoorWalkTest().test(i);
+        System.out.println("Outdoor walking clock, redirects, live updates and cancellation at all four speeds PASS");
+    }
+}

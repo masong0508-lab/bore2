@@ -20,6 +20,13 @@ static int reference_sample(const BoreLandPatch *p,int x,int y){
 }
 int main(void){
     int seams=0,pads=0,points=0;
+    // Walk a plane in both axes at full animation precision. Every step
+    // should rise by the same amount across both diagonals and all knots.
+    BoreLandPatch slope;
+    for(int y=0;y<4;y++)for(int x=0;x<4;x++)
+        slope.h[y][x]=16*(2*bore_land_knots[x]+3*bore_land_knots[y]);
+    for(int y=0;y<=288;y++)for(int x=0;x<=288;x++)
+        assert(bore_land_sample16(&slope,x,y)==2*x+3*y);
     BoreLandPatch flat;
     for(int h=0;h<=BORE_LAND_MAX;h+=128){
         for(int y=0;y<4;y++)for(int x=0;x<4;x++)flat.h[y][x]=(uint16_t)h;
@@ -33,10 +40,11 @@ int main(void){
             assert(bore_land_sample(&p,9,9)==h);
             for(int v=0;v<=36;v++)for(int u=0;u<=36;u++){
                 int h2=bore_land_sample2(&p,u,v);assert(h2>=0&&h2<6000&&h2==reference_sample(&p,u,v));points++;
+                assert(bore_land_sample16(&p,8*u,8*v)==h2);
                 if((heights[y][x]&BORE_LAND_PAD)&&u>=10&&v>=10){assert(h2==h);pads++;}
             }
-            if(x<3){BoreLandPatch q=patch(x+1,y);for(int v=0;v<=36;v++){assert(bore_land_sample2(&p,36,v)==bore_land_sample2(&q,0,v));seams++;}}
-            if(y<3){BoreLandPatch q=patch(x,y+1);for(int u=0;u<=36;u++){assert(bore_land_sample2(&p,u,36)==bore_land_sample2(&q,u,0));seams++;}}
+            if(x<3){BoreLandPatch q=patch(x+1,y);for(int v=0;v<=288;v++){assert(bore_land_sample16(&p,288,v)==bore_land_sample16(&q,0,v));seams++;}}
+            if(y<3){BoreLandPatch q=patch(x,y+1);for(int u=0;u<=288;u++){assert(bore_land_sample16(&p,u,288)==bore_land_sample16(&q,u,0));seams++;}}
         }
     }
     for(int mode=0;mode<=4;mode++){int prev=0;for(int e=-100;e<=230;e++){

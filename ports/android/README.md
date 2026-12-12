@@ -25,7 +25,7 @@ Inside a building, the controls switch to that room’s stations, stairs and ava
 
 In **Walk mode**, tap clear ground to set a destination. Tap again to change course or press a direction to take one step after the current one. Your Bore finishes the step in progress before turning. An unreachable tap leaves the previous route in place. Each completed step counts once toward the clock.
 
-**Settings → Walking clock** starts on Normal. Every 2.4 seconds of outdoor walking advances one game minute, or 15 ordinary paved tiles. Choose Classic for the previous 1.2 seconds, Slow for 4.8 or Very slow for 12. An explicit choice and any partial minute already walked carry over. The setting leaves your movement speed and the duration of trips, jobs and waits alone.
+**Settings → Walking clock** starts on Normal. Every 2.4 seconds of outdoor walking advances one game minute, or 15 ordinary paved tiles. The clock, daylight and needs now update as you finish tiles, even if you keep changing direction. Stopping halfway through a step only counts the tiles you finished. Choose Classic for the previous 1.2 seconds, Slow for 4.8 or Very slow for 12. An explicit choice and any partial minute already walked carry over. The setting leaves your movement speed and the duration of trips, jobs and waits alone.
 
 Fun now loses one point every three game hours and Social every four. Wait previews include these changes. Individual activities can still cost or restore needs immediately.
 

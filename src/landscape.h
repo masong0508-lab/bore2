@@ -35,13 +35,15 @@ static inline void bore_land_build(BoreLandPatch *p,const uint16_t s[9]){
         p->h[y][x]=(uint16_t)((s[4]&BORE_LAND_PAD)?h:bore_land_lerp(top,bot,v,18));
     }
 }
-/* Half-tile input also lets handheld walkers sample the terrain underfoot.
- * Triangular interpolation matches the rendered diagonal on each patch. */
-static inline int bore_land_sample2(const BoreLandPatch *p,int x,int y){
-    x=x<0?0:x>36?36:x;y=y<0?0:y>36?36:y;
-    int i=x<10?0:x<18?1:2,j=y<10?0:y<18?1:2;
-    int w=2*(bore_land_knots[i+1]-bore_land_knots[i]),d=2*(bore_land_knots[j+1]-bore_land_knots[j]);
-    int u=x-2*bore_land_knots[i],v=y-2*bore_land_knots[j],n=w*d;
+/* Scale is 2 for half tiles or 16 for handheld actor positions. Both
+ * follow the rendered triangle diagonal, including at block boundaries.
+ * At 16 the largest denominator is 144*144, safe even at maximum height. */
+static inline int bore_land_sample_scaled(const BoreLandPatch *p,int x,int y,int scale){
+    int edge=18*scale;
+    x=x<0?0:x>edge?edge:x;y=y<0?0:y>edge?edge:y;
+    int i=x<5*scale?0:x<9*scale?1:2,j=y<5*scale?0:y<9*scale?1:2;
+    int w=scale*(bore_land_knots[i+1]-bore_land_knots[i]),d=scale*(bore_land_knots[j+1]-bore_land_knots[j]);
+    int u=x-scale*bore_land_knots[i],v=y-scale*bore_land_knots[j],n=w*d;
     int a=p->h[j][i],b=p->h[j][i+1],c=p->h[j+1][i],e=p->h[j+1][i+1];
     // The common flat lot/water case is exactly constant under either
     // triangular interpolation branch; avoid the multiplications/division.
@@ -49,6 +51,8 @@ static inline int bore_land_sample2(const BoreLandPatch *p,int x,int y){
     int U=u*d,V=v*w;
     return U>=V?(a*(n-U)+b*(U-V)+e*V+n/2)/n:(a*(n-V)+c*(V-U)+e*U+n/2)/n;
 }
+static inline int bore_land_sample2(const BoreLandPatch *p,int x,int y){return bore_land_sample_scaled(p,x,y,2);}
+static inline int bore_land_sample16(const BoreLandPatch *p,int x,int y){return bore_land_sample_scaled(p,x,y,16);}
 static inline int bore_land_sample(const BoreLandPatch *p,int x,int y){return bore_land_sample2(p,x*2,y*2);}
 /* Continuous summit shaping. Material changes never create height steps. */
 static inline int bore_land_relief(int elevation,int mode){

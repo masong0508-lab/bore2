@@ -1206,11 +1206,16 @@ static int ds_relief_active(void){
     ds_relief_on=hi-lo>=48;return ds_relief_on;
 }
 static int ds_relief_units(int h){return (h-ds_relief_base)*2*T/TILE;}
-static int ds_relief_grade(int cx,int cy){
-    if(!ds_relief_active())return 0;
-    int x=cx+BM_LOT0,y=cy+BM_LOT0,bx=fdiv(x,BM_BLK),by=fdiv(y,BM_BLK);
+// Actor positions are in sixteenths, with zero at the first cell centre.
+// Keep the fractional position through the local-to-block conversion.
+static int ds_walk_grade(int sx,int sy){
+    const int side=BM_BLK*16;
+    int x=sx+BM_LOT0*16+8,y=sy+BM_LOT0*16+8,bx=fdiv(x,side),by=fdiv(y,side);
     if(bx<-1||bx>1||by<-1||by>1)return 0;
-    return ds_relief_units(bore_land_sample2(&ds_relief_patches[by+1][bx+1],2*(x-bx*BM_BLK)+1,2*(y-by*BM_BLK)+1));
+    return ds_relief_units(bore_land_sample16(&ds_relief_patches[by+1][bx+1],x-bx*side,y-by*side));
+}
+static int ds_relief_grade(int cx,int cy){
+    return ds_relief_active()?ds_walk_grade(cx*16,cy*16):0;
 }
 static u8 pk_ok;   // (d83) the parked cars of the lots round this one are worked out (0: again)
 static int ds_surface_bx=-1,ds_surface_by=-1;
@@ -1963,9 +1968,7 @@ static void farm_extras(int ch, int x, int y, int base) {   // (D38) the PS1's f
             ob(hx - 4, hz - 6, hx + 4, hz + 3, 0, 8 - pk, C15(30, 30, 29)); ob(hx - 2, hz + 2, hx + 2, hz + 6, 6 - pk, 10 - pk, C15(28, 6, 5)); } }
 }
 static u8 ID2CH[NITEM]; static void ramp3d(int x, int y, int ch, int r, int base);   // (D45)
-static int ground_lift(int cx, int cy, int L) {   // base of people, objects and shadows: use the SAME visible terrain grade as the mesh
-    if (L > 0) return 40;
-    if (ds_relief_active())return ds_relief_grade(cx,cy);
+static int paved_lift(int cx,int cy){
     if (cx >= 0 && cy >= 0 && cx < GN && cy < GN)
         return ds_plot_ground_lift(&flr[0][0], GN, cx, cy, o_chk);
     int lx = ((cx % SLC) + SLC) % SLC, ly = ((cy % SLC) + SLC) % SLC;
@@ -1974,6 +1977,14 @@ static int ground_lift(int cx, int cy, int L) {   // base of people, objects and
         return ds_street_ground_lift(lx, ly, st_s(sx, sy), st_e(sx, sy),
                                      st_c(sx, sy), 1);
     return ds_street_ground_lift(lx, ly, 1, 1, 3, 0);
+}
+static int actor_lift(int sx,int sy,int level){
+    if(level>0)return 40;
+    if(ds_relief_active())return ds_walk_grade(sx,sy);
+    return paved_lift(fdiv(sx+8,16),fdiv(sy+8,16));
+}
+static int ground_lift(int cx,int cy,int level){
+    return actor_lift(cx*16,cy*16,level);
 }
 static void obj3d_in(int x, int y, const Item *it, int rot, int ghost) {   // every item is a little model built from several boxes (coordinates 0..80 across the cell, heights in tenths of a quarter-tile)
     (void)ghost; tx_want = -1; int id = (int)(it - ITEMS); u16 c = it->col, d = shade(c, 6), l = shade(c, 10), wd = LC(16, 10, 5), dk = LC(3, 3, 4);
@@ -2485,7 +2496,7 @@ static void draw_city(int yaw) {
         if(city_visible(&view,x,400,z,640))city_draw_insert(order,&nc,NCIT,k,city_draw_distance(x,z));
     }
     for(int j=0;j<nc;j++) { if(polys+30>2800)break; const Cit *c=&cits[order[j].id]; int sc=STSC[c->stage],x=c->x*2*T/16-GN*T+T,z=c->y*2*T/16-GN*T+T,sw=(((c->x+c->y)>>3)&1)?30:-30;
-        gy_off = -ground_lift(fdiv(c->x + 8, 16), fdiv(c->y + 8, 16), 0);   // (D41: on the pavement, not sunk in it)
+        gy_off = -actor_lift(c->x,c->y,0);   // (D41: on the pavement, not sunk in it)
         u16 pn = c->pants == 0 ? C15(6, 7, 12) : c->pants == 1 ? C15(10, 10, 14) : c->pants == 2 ? C15(14, 10, 6) : C15(8, 12, 8);
         block(x - 70 * sc / 100, z - 40 * sc / 100 + sw, x + 70 * sc / 100, z + 40 * sc / 100 + sw, 0, -300 * sc / 100, pn, pn);
         block(x - 90 * sc / 100, z - 50 * sc / 100, x + 90 * sc / 100, z + 50 * sc / 100, -300 * sc / 100, -590 * sc / 100, SH[c->shirt], SH[c->shirt]);
@@ -5233,7 +5244,7 @@ static int ground_lift(int cx, int cy, int L);
 #include "ds_dog_look.h"
 static void dog_draw(void) {
     if (!dog_have) return;
-    gy_off = -ground_lift(fdiv(dog.x + 8, 16), fdiv(dog.y + 8, 16), 0);
+    gy_off = -actor_lift(dog.x,dog.y,0);
     const DsDogPose pose = {
         dog.x * 2 * T / 16 - GN * T + T, dog.y * 2 * T / 16 - GN * T + T,
         dog.fx, dog.fz, dog_size == 0 ? 6 : dog_size == 2 ? 10 : 8
@@ -5777,6 +5788,10 @@ static void sim3d(int i, int yaw) {
         if(se&&!cached){ // no free entry: draw directly rather than overwrite a queued model
             se->key = key; se->n = 0; sml_miss++;
             sb_ = gxb; sn_ = gxn; sh_ = gxh; sk_ = gxk; sc_ = gx_cap; sm_ = gx_mat; snm_ = gx_nrm; scl_ = gx_col; gx_begin(se->w, SML_W); x = 0; z = 0; sq_q = 0; gy_off = 0; } }
+    // Cache models at the origin. Apply the same terrain offset exactly
+    // once for display lists, direct draws and the low-budget silhouette.
+    int lift=mode==M_CAS?0:actor_lift(m->x,m->y,slv[i]);
+    if(!se)gy_off=ogy-lift;
     if (!cached) {
     // legs, shoes, belt
     for (int sd = -1; sd <= 1; sd += 2) { int lx0 = sd > 0 ? 8 : -8 - lt, lx1 = sd > 0 ? 8 + lt : -8, o = sd * sw_l;
@@ -5845,17 +5860,20 @@ static void sim3d(int i, int yaw) {
         polys = model_start;
         if (gx_full) sml_full++; if (se->n > sml_maxn) sml_maxn = se->n; DC_FlushRange(se->w, (u32)se->n * 4); gxb = sb_; gxn = sn_; gxh = sh_; gxk = sk_; gx_cap = sc_; gx_mat = sm_; gx_nrm = snm_; gx_col = scl_; gx_full=saved_full;tx_want=saved_tx;gx_txp=saved_tp;gx_lv=0;gy_off = ogy; x = ox; z = oz; sq_q = oq; }
         if (ride) em_R = sk_Rm;   // (D44) side on to the board (skate_frame turns it)
-        if(se->n)sim_emit(se,ox,-ogy+ground_lift(fdiv(m->x+8,16),fdiv(m->y+8,16),slv[i])-(ride?board_lift*12/5+80-sk_cr:0),oz,oq);
+        if(se->n)sim_emit(se,ox,-ogy+lift-(ride?board_lift*12/5+80-sk_cr:0),oz,oq);
         else { // valid low-cost silhouette on a cache miss that exceeds its slot
-            tx_want=-1;gx_lv=0;
+            gy_off=ogy-lift;tx_want=-1;gx_lv=0;
             sb(ox,oz,-100,0,-65,100,lh,65,pants);
             sb(ox,oz,-sw,lh,-bz,sw,base,bz,sh);
             sb(ox,oz,-hw,base,-hw,hw,base+ht,hw,sk);
             tx_want=saved_tx;
         }
         em_R=0;
-        if (ride) skate_draw_board(-ogy + ground_lift(fdiv(m->x + 8, 16), fdiv(m->y + 8, 16), 0)); }
+        gy_off=ogy;
+        if (ride) skate_draw_board(-ogy+lift); }
+    gy_off=ogy-lift;
     if (i == ctl) { int py = (hb + ht + 190) * sb_sc / 100; sb_sc = 100; sq_q = 0; bx(x - 40, py, z - 40, x + 40, py + 120, z + 40, C15(6, 30, 6)); bx(x - 30, py - 90, z - 30, x + 30, py, z + 30, C15(5, 22, 5)); }
+    gy_off=ogy;
 }
 // ---- Create-a-Sim: the head on the top screen, the choices on the bottom ----
 static int cas_body, cas_ex_hold;   // 1 when the Body sliders are showing: the camera pulls back to show the whole figure
@@ -7284,7 +7302,7 @@ static void bub_calc(int b) {   // (every 3D frame in Live) which bubbles this f
             urg = m->need[w] < 12; per = i == ctl ? (urg ? 360 : 450) : (urg ? 450 : 900); dur = i == ctl ? (urg ? 240 : 150) : (urg ? 150 : 120);
             if ((int)(now - bb_t0[i]) < 0 || (int)((now - bb_t0[i]) % (u32)per) >= dur) continue; kind = w; }
         int sc = STSC[stage_of(m->age)], x = m->x * 2 * T / 16 - GN * T + T, z = m->y * 2 * T / 16 - GN * T + T;
-        cand[nc].wx = x; cand[nc].wz = z; cand[nc].y = ground_lift(fdiv(m->x + 8, 16), fdiv(m->y + 8, 16), slv[i]) + slv[i] * WHF - cam_y + 860 * sc / 100 + 70 + (urg && ((now >> 2) & 1) ? 12 : 0);
+        cand[nc].wx = x; cand[nc].wz = z; cand[nc].y = actor_lift(m->x,m->y,slv[i]) + slv[i] * WHF - cam_y + 860 * sc / 100 + 70 + (urg && ((now >> 2) & 1) ? 12 : 0);
         cand[nc].pr = i == ctl ? -1 : (x - camx) / 8 * ((x - camx) / 8) + (z - camz) / 8 * ((z - camz) / 8); cand[nc].kind = (s8)kind; cand[nc].urg = (s8)urg; nc++; }
     for (int k = 0; k < CITN && nc < 22; k++) { const Cit *c = &cits[k]; if (!cit_vis(c)) continue;   // the townspeople
         int kind = -1; int dx = c->x - sims[ctl].x, dy = c->y - sims[ctl].y;
@@ -7292,7 +7310,7 @@ static void bub_calc(int b) {   // (every 3D frame in Live) which bubbles this f
         else if (dx > -64 && dx < 64 && dy > -64 && dy < 64 && crel_peek(c->id) >= 3) { if ((int)(now - bb_citend[k]) >= 0 && bb_cit0[k] + 90 <= now) { bb_cit0[k] = now; bb_citend[k] = now + 600; } if ((int)(now - bb_cit0[k]) < 90) kind = 6; }
         if (kind < 0) continue;
         int sc = STSC[c->stage], x = c->x * 2 * T / 16 - GN * T + T, z = c->y * 2 * T / 16 - GN * T + T;
-        cand[nc].wx = x; cand[nc].wz = z; cand[nc].y = ground_lift(fdiv(c->x + 8, 16), fdiv(c->y + 8, 16), 0) - cam_y + 800 * sc / 100 + 70; cand[nc].pr = (x - camx) / 8 * ((x - camx) / 8) + (z - camz) / 8 * ((z - camz) / 8) + 4000; cand[nc].kind = (s8)kind; cand[nc].urg = 0; nc++; }
+        cand[nc].wx = x; cand[nc].wz = z; cand[nc].y = actor_lift(c->x,c->y,0) - cam_y + 800 * sc / 100 + 70; cand[nc].pr = (x - camx) / 8 * ((x - camx) / 8) + (z - camz) / 8 * ((z - camz) / 8) + 4000; cand[nc].kind = (s8)kind; cand[nc].urg = 0; nc++; }
     int n = 0; u8 used[24]; memset(used, 0, sizeof used);
     while (n < BUB_MAX) { int bi = -1; for (int k = 0; k < nc; k++) if (!used[k] && (bi < 0 || cand[k].pr < cand[bi].pr)) bi = k; if (bi < 0) break; used[bi] = 1;
         int sx, sy; if (!bub_proj(cand[bi].wx, cand[bi].wz, cand[bi].y, &sx, &sy)) continue;
@@ -7935,7 +7953,7 @@ int main(void) {
         { static int aa = 1; int want = !fight_on; if (want != aa) { gf_stop();aa = want; if (want) glEnable(GL_ANTIALIAS); else glDisable(GL_ANTIALIAS); } }   // (D59: BORTUA FIGHTER's ring has no edge blending: it showed the sky along the mat's seams)
         if (is_lot) {   // (D39) the lot: a new frame is written whenever the last one has been taken; the vblank interrupt sends it on the beat
             gf_on = 1;
-            { int want = mode == M_LIVE ? slv[ctl] * WHF+ds_relief_grade(fdiv(sims[ctl].x+8,16),fdiv(sims[ctl].y+8,16)) : (mode == M_BUY || mode == M_BUILD) ? ed_lv * WHF : 0; cam_y += (want - cam_y) / 6; if (want - cam_y > -8 && want - cam_y < 8) cam_y = want; }   // (D36) the camera rises to the storey
+            { int want = mode == M_LIVE ? slv[ctl] * WHF+(ds_relief_active()?ds_walk_grade(sims[ctl].x,sims[ctl].y):0) : (mode == M_BUY || mode == M_BUILD) ? ed_lv * WHF : 0; cam_y += (want - cam_y) / 6; if (want - cam_y > -8 && want - cam_y < 8) cam_y = want; }   // (D36) the camera rises to the storey
             if (gf_ready < 0 && !ui_heavy) {
                 static u32 st_sig = 1, w_sig = 1; static int st_n, st_polys, st_k, w_n, w_polys, w_k; static u8 st_mode = 255, f_st[2], f_w[2];
                 int b = gf_fly == 0 ? 1 : 0; GFrm *f = &gfr[b]; f->ns=f->bad=0; gf_serial++;

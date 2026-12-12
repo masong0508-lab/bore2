@@ -1809,7 +1809,9 @@ static int gh_raw(int X, int Y) {
 }
 // The ground's height at each corner of the window, kept (the land does not change while the window stays where it is: only a
 // move of the window, or a new city, wipes it). It used to be rebuilt every frame, 20 to 30 hb of work for the same numbers.
-static s16 gh_cache[MH + 1][MW + 1]; static int gh_cwx = -99, gh_cwy = -99, gh_cok; static u32 gh_gen;
+// Only the 4x4 loaded city uses this cache. Queries beyond its inclusive
+// edge still sample absolute terrain through gh_raw, including far roads.
+static s16 gh_cache[CITY_TILES + 1][CITY_TILES + 1]; static int gh_cwx = -99, gh_cwy = -99, gh_cok; static u32 gh_gen;
 static void gh_cache_clear(int fx, int fy) {
     (void)fx; (void)fy;
     if (!gh_cok || gh_cwx != world_wbx || gh_cwy != world_wby) { gh_cwx = world_wbx; gh_cwy = world_wby; memset(gh_cache, 0x7f, sizeof gh_cache); gh_cok = 1; gh_gen++; }
@@ -1817,12 +1819,12 @@ static void gh_cache_clear(int fx, int fy) {
 static int gh_live;   // (set through world_draw, when the cache is this window's: a corner is then a table read with no other checks)
 static __attribute__((noinline)) int gh_c_slow(int X, int Y) {
     if (world_zone != ZONE_CITY || world_wbx < 0) return 0;
-    if (!gh_cok || (unsigned)X > MW || (unsigned)Y > MH || gh_cwx != world_wbx || gh_cwy != world_wby) return gh_raw(X, Y);
+    if (!gh_cok || (unsigned)X > CITY_TILES || (unsigned)Y > CITY_TILES || gh_cwx != world_wbx || gh_cwy != world_wby) return gh_raw(X, Y);
     s16 *c = &gh_cache[Y][X]; if (*c == 0x7f7f) *c = (s16)gh_raw(X, Y);
     return *c;
 }
 static inline int gh_c(int X, int Y) {   // (inline: asked for a thousand times a frame, from every tile's corners)
-    if (gh_live && (unsigned)X <= MW && (unsigned)Y <= MH) { int v = gh_cache[Y][X]; if (v != 0x7f7f) return v; }
+    if (gh_live && (unsigned)X <= CITY_TILES && (unsigned)Y <= CITY_TILES) { int v = gh_cache[Y][X]; if (v != 0x7f7f) return v; }
     return gh_c_slow(X, Y);
 }
 int world_gh_c(int X, int Y) { return gh_c(X, Y); }
@@ -3529,6 +3531,57 @@ static inline void ground_heights(int x, int y, int X, int Y, int h[4]) {
     if (h[2] == 0x7f7f) h[2] = gh_c_slow(X,Y);
     if (h[3] == 0x7f7f) h[3] = gh_c_slow(x,Y);
 }
+// While translating a short distance, retain only strong rejections.
+// Borderline patches get the full test again as soon as the eye moves.
+enum { GROUND_SHIFT=TILE*2, GROUND_WORDS=(GROUND_PATCH_CACHE+31)/32 };
+static u32 ground_hidden[WB*WB][GROUND_WORDS];
+// Keep exact sphere/cone membership for a still camera. Light, terrain
+// vertices and ordering are still submitted anew on every draw.
+static u32 ground_shown[WB*WB][GROUND_WORDS];
+static unsigned ground_known;
+enum { GROUND_MOVED, GROUND_RECORD, GROUND_STILL };
+static int ground_view_begin(void){
+    static MATRIX basis;
+    static VECTOR eye,target,last;
+    static int lens;
+    static u32 gen;
+    int stopped=cam.eye.vx==last.vx && cam.eye.vy==last.vy && cam.eye.vz==last.vz;
+    last=cam.eye;
+    int move=ABS(cam.eye.vx-eye.vx)+ABS(cam.eye.vy-eye.vy)+ABS(cam.eye.vz-eye.vz);
+    if(lens==gfx_focal && gen==gh_gen && move<=GROUND_SHIFT &&
+       !memcmp(cam.view.m,basis.m,sizeof basis.m)){
+        if(!move && cam.at.vx==target.vx && cam.at.vy==target.vy && cam.at.vz==target.vz)
+            return GROUND_STILL;
+        if(!stopped)return GROUND_MOVED;
+    }
+    basis=cam.view;eye=cam.eye;target=cam.at;lens=gfx_focal;gen=gh_gen;
+    memset(ground_hidden,0,sizeof ground_hidden);
+    ground_known=0;
+    return GROUND_RECORD;
+}
+// For an unchanged orientation, an L1 eye shift of two tiles changes
+// each view coordinate by at most that distance (plus fixed-point rounding).
+// At our widest lens half/focal <= 0.8. Two shifts plus a guard covers
+// both the lateral motion and the depth change at every plane.
+static int ground_in_view(int x,int y,int z,int r,u32 *record,u32 bit){
+    VECTOR d,v;
+    setVector(&d,x-cam.eye.vx,y-cam.eye.vy,z-cam.eye.vz);
+    ApplyMatrixLV(&cam.view,&d,&v);
+    int pad=r+(r>>2);
+    int excess=Z_NEAR-r-v.vz;
+    if(excess<=0){
+        // Same signed truncation as render_sphere_axis. GTE coordinates
+        // and the six-tile radius fit the 32-bit cross products.
+        int adjust=v.vz<0?gfx_focal-1:0;
+        int dx=(ABS(v.vx)-pad)*gfx_focal-v.vz*CENTER_X-adjust;
+        int dy=(ABS(v.vy)-pad)*gfx_focal-v.vz*CENTER_Y-adjust;
+        if(dx<=0&&dy<=0)return 1;
+        if(MAX(dx,dy)<=(2*GROUND_SHIFT+32)*gfx_focal)return 0;
+    }else if(excess<=GROUND_SHIFT+16)return 0;
+    // Do not reuse a rejection near the signed input limits of the GTE.
+    if(record && ABS(d.vx)<32000 && ABS(d.vy)<32000 && ABS(d.vz)<32000)*record|=bit;
+    return 0;
+}
 COLD static void ground_win(int hz){
     (void)hz;
     _Static_assert(BM_BLK==GROUND_PATCH_SIDE,"ground patch size matches city");
@@ -3538,6 +3591,7 @@ COLD static void ground_win(int hz){
         ground_seen_stamp=world_stamp;ground_seen_edit=bm_edit_stamp;
     }
     far_local_begin(world_horizon);
+    int view=ground_view_begin();
     u32 fallback[GROUND_PATCH_MAX];
     int L=CLAMP(gfx_light(0,-ONE,0),40,200);
     u32 colors[NFLOORS];
@@ -3552,6 +3606,8 @@ COLD static void ground_win(int hz){
         int slot=ground_cache_slot(bx,by),sx=slot&3,sy=slot>>2;
         const u32 *patch=ground_cache[sy][sx];int n=ground_count[sy][sx];
         if(ground_key[slot]!=key){
+            memset(ground_hidden[slot],0,sizeof ground_hidden[slot]);
+            ground_known&=~(1u<<slot);
             /* Build a complete list once. Previously a dense block was
              * rasterized twice in its first frame after a map edit. */
             n=ground_rebuild(wx,wy,fallback,GROUND_PATCH_MAX);
@@ -3559,17 +3615,34 @@ COLD static void ground_win(int hz){
             else {ground_count[sy][sx]=255;patch=fallback;}
             ground_key[slot]=key;
         }else if(n==255){n=ground_rebuild(wx,wy,fallback,GROUND_PATCH_MAX);patch=fallback;}
+        // Dense edited lots still use the full temporary list, uncached.
+        int cacheable=patch!=fallback;
+        int reuse=cacheable && view==GROUND_STILL && (ground_known&(1u<<slot));
+        int record=cacheable && !reuse && view!=GROUND_MOVED;
+        if(record){
+            memset(ground_shown[slot],0,sizeof ground_shown[slot]);
+            ground_known|=1u<<slot;
+        }
         for(int i=0;i<n;i++){
+            int word=i>>5;
+            u32 bit=1u<<(i&31);
+            if(reuse){
+                u32 visible=ground_shown[slot][word]>>(i&31);
+                if(!visible){i|=31;continue;}
+                if(!(visible&1))continue;
+            }else if(cacheable && (ground_hidden[slot][word]&bit))continue;
             u32 p=patch[i];int x=ox+ground_patch_x(p),y=oy+ground_patch_y(p);
             int X=x+ground_patch_w(p),Y=y+ground_patch_h(p),fl=ground_patch_mat(p);
-            if(!far_ground_visible(x*TILE,-y*TILE,X*TILE,-Y*TILE))continue;
-            int hh[4]; ground_heights(x,y,X,Y,hh);
-            // Conservative sphere with actual terrain elevation. Cull
-            // off-screen patches before issuing any GTE or GPU work.
-            int low=MIN(MIN(hh[0],hh[1]),MIN(hh[2],hh[3]));
-            int high=MAX(MAX(hh[0],hh[1]),MAX(hh[2],hh[3]));
-            int rad=ground_patch_radius((X-x)*TILE,(Y-y)*TILE)+(high-low+1)/2+64;
-            if(!gfx_visible((x+X)*TILE/2,-(low+high)/2,-(y+Y)*TILE/2,rad))continue;
+            if(!reuse && !far_ground_visible(x*TILE,-y*TILE,X*TILE,-Y*TILE))continue;
+            int hh[4];ground_heights(x,y,X,Y,hh);
+            if(!reuse){
+                int low=MIN(MIN(hh[0],hh[1]),MIN(hh[2],hh[3]));
+                int high=MAX(MAX(hh[0],hh[1]),MAX(hh[2],hh[3]));
+                int rad=ground_patch_radius((X-x)*TILE,(Y-y)*TILE)+(high-low+1)/2+64;
+                if(!ground_in_view((x+X)*TILE/2,-(low+high)/2,-(y+Y)*TILE/2,rad,
+                                   record?&ground_hidden[slot][word]:NULL,bit))continue;
+                if(record)ground_shown[slot][word]|=bit;
+            }
             far_ground_patch(x*TILE,-y*TILE,X*TILE,-Y*TILE,colors[fl],hh);
         }
     }
