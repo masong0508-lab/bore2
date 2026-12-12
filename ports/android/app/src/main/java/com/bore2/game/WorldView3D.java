@@ -458,6 +458,7 @@ final class WorldView3D extends GLSurfaceView {
                 Matrix.perspectiveM(projection,0,SceneCoverage.FIELD_OF_VIEW,aspect,2.5f,220);
                 Matrix.setLookAtM(view,0,ex,ey,ez,tx,ty,tz,0,1,0);
                 Matrix.multiplyMM(vp,0,projection,0,view,0);
+                cameraCache.frustum(vp);
                 validMatrix=true;inverseDirty=true;
             }
             GLES20.glUseProgram(program);
@@ -480,24 +481,29 @@ final class WorldView3D extends GLSurfaceView {
             GLES20.glVertexAttribPointer(aSurface,1,GLES20.GL_UNSIGNED_BYTE,false,16,15);
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,mesh.length/6);
             GLES20.glDisableVertexAttribArray(aSurface);GLES20.glVertexAttrib1f(aSurface,0);
-            if(playerHere)drawActor();
-            drawResidents();
+            // All actors share material state; only vertex data and pose
+            // differ. Set these once instead of repeating per model.
+            if(playerHere||residents.length>0){
+                GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,0);
+                GLES20.glUniform1f(uPlayerVisible,0);GLES20.glUniform1f(uSelected,0);
+                GLES20.glEnableVertexAttribArray(aLimb);
+                if(playerHere)drawActor();
+                drawResidents();
+            }
             if(animating)WorldView3D.this.requestRender();
             GLES20.glDisableVertexAttribArray(aPosition);GLES20.glDisableVertexAttribArray(aColor);GLES20.glDisableVertexAttribArray(aLimb);
             GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,0);
         }
         private void bindActor(AvatarModel model){
-            GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,0);
-            GLES20.glUniform1f(uPlayerVisible,0);GLES20.glUniform1f(uSelected,0);
             FloatBuffer b=model.buffer;int stride=AvatarMesh.STRIDE*4;
             b.position(0);GLES20.glVertexAttribPointer(aPosition,3,GLES20.GL_FLOAT,false,stride,b);
             b.position(3);GLES20.glVertexAttribPointer(aColor,3,GLES20.GL_FLOAT,false,stride,b);
-            GLES20.glEnableVertexAttribArray(aLimb);b.position(6);GLES20.glVertexAttribPointer(aLimb,1,GLES20.GL_FLOAT,false,stride,b);b.position(0);
+            b.position(6);GLES20.glVertexAttribPointer(aLimb,1,GLES20.GL_FLOAT,false,stride,b);b.position(0);
         }
         private void drawActor(){
             if(!actorVisible||playerModel==null)return;
             bindActor(playerModel);GLES20.glUniform3f(uOffset,actorPX,actorPY+.035f,actorPZ);
-            GLES20.glUniform3f(uPose,1,swing,facing);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
+            GLES20.glUniform3f(uPose,1,swing,facing);
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,playerModel.count);
         }
         private void drawResidents(){
@@ -520,10 +526,9 @@ final class WorldView3D extends GLSurfaceView {
                     float nextZ=z-2f+lanePose[0],nextH=groundAt(x,nextZ);
                     if(Float.isFinite(nextH)){z=nextZ;h=nextH;turn=lanePose[1];gait=lanePose[2];}
                 }
-                AvatarModel model=residentModels[i/3];if(!Float.isFinite(h)||model==null)continue;
+                AvatarModel model=residentModels[i/3];if(!Float.isFinite(h)||model==null||!cameraCache.avatarVisible(x,h+.035f,z))continue;
                 bindActor(model);GLES20.glUniform3f(uOffset,x,h+.035f,z);
                 GLES20.glUniform3f(uPose,1,gait,turn);
-                GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,model.count);
             }
         }

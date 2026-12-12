@@ -5,7 +5,36 @@ final class CameraCache {
     private boolean valid;
     private int width,height;
     private float ex,ey,ez,tx,ty,tz;
-    void invalidate(){valid=false;}
+    private final float[] planes=new float[24];
+    private boolean frustumValid;
+    // Conservative sphere encloses the complete avatar, including shoes,
+    // all hairstyles and rotated limbs. Store planes once per camera change.
+    static final float AVATAR_RADIUS=2.1f;
+    void invalidate(){valid=false;frustumValid=false;}
+    void frustum(float[] matrix){
+        frustumValid=false;
+        if(matrix==null||matrix.length<16)return;
+        for(int i=0;i<6;i++){
+            int row=i/2,sign=(i&1)==0?1:-1,k=i*4;
+            float a=matrix[3]+sign*matrix[row],b=matrix[7]+sign*matrix[4+row],
+                c=matrix[11]+sign*matrix[8+row],d=matrix[15]+sign*matrix[12+row];
+            // L1 normal length overestimates Euclidean length. This is
+            // intentionally looser than a normalized sphere test.
+            float margin=(Math.abs(a)+Math.abs(b)+Math.abs(c))*AVATAR_RADIUS;
+            if(!Float.isFinite(margin)||!Float.isFinite(d)||margin<=0)return;
+            planes[k]=a;planes[k+1]=b;planes[k+2]=c;
+            planes[k+3]=d+margin+.01f;
+            if(!Float.isFinite(planes[k+3]))return;
+        }
+        frustumValid=true;
+    }
+    boolean avatarVisible(float x,float footY,float z){
+        if(!frustumValid||!Float.isFinite(x)||!Float.isFinite(footY)||!Float.isFinite(z))return true;
+        float y=footY+1f;
+        for(int i=0;i<24;i+=4)
+            if(planes[i]*x+planes[i+1]*y+planes[i+2]*z+planes[i+3]<0)return false;
+        return true;
+    }
     boolean update(int width,int height,float ex,float ey,float ez,float tx,float ty,float tz){
         if(valid&&this.width==width&&this.height==height&&
                 same(this.ex,ex)&&same(this.ey,ey)&&same(this.ez,ez)&&
