@@ -16,6 +16,7 @@ public final class VenueAttendanceTest {
         requiresFullAttendance();
         awardsEligibleGuestBeyondEight();
         usesCompletionTimeForCooldown();
+        chosenGuest();
         respectsDailyLimitAndFullBook();
         System.out.println("Venue attendance: uncapped admission, meetup reservation and shared activity rewards PASS");
     }
@@ -166,6 +167,28 @@ public final class VenueAttendanceTest {
         check(new MobileContacts.ActivityReward(WES,3).equals(award(contacts,guests,guests,WEDNESDAY,732,760,3,null)),
             "cooldown still active at admission can expire exactly at completion");
         check(contacts.save().equals("28377585,43,2,2,760,5"),"existing same-day count increases once and Books stays remembered");
+    }
+
+    private static void chosenGuest(){
+        var wes=entry(WES,HOTEL,ResidentSchedule.LEISURE);
+        var bea=entry(BEA,HOTEL,ResidentSchedule.LUNCH);
+        var both=List.of(bea,wes);
+        var contacts=new MobileContacts();
+        String original="28377585,98,2,1,747,5";
+        contacts.load(original);
+        check(contacts.activityGain(WES,WEDNESDAY,776,6)==0,"cooldown still running");
+        check(contacts.activityGain(WES,WEDNESDAY,777,6)==2,"preview caps at 100");
+        var admitted=VenueAttendance.admit(both,HOTEL,WEDNESDAY,732,777,null);
+        check(VenueAttendance.keepGuest(admitted,contacts,WES,WEDNESDAY,777,6)&&
+                admitted.equals(List.of(wes))&&contacts.save().equals(original),"choice is read only and pins Wes");
+        check(contacts.awardActivity(admitted,List.of(bea),HOTEL,WEDNESDAY,777,6)==null&&contacts.save().equals(original),
+                "no silent substitution if Wes leaves");
+        var reserved=VenueAttendance.admit(both,HOTEL,WEDNESDAY,732,777,loadMeetup(HOTEL,WEDNESDAY));
+        check(!VenueAttendance.keepGuest(reserved,contacts,WES,WEDNESDAY,777,6),"cannot spend a planned meetup");
+        var reward=contacts.awardActivity(admitted,both,HOTEL,WEDNESDAY,777,6);
+        check(new MobileContacts.ActivityReward(WES,2).equals(reward)&&contacts.affinity(BEA)==0&&
+                contacts.lastTopic(WES)==5,"chosen guest beats lower key without changing a remembered topic");
+        check(!VenueAttendance.keepGuest(admitted,contacts,WES,WEDNESDAY,777,6),"cannot replay the award");
     }
 
     private static void respectsDailyLimitAndFullBook(){

@@ -11,6 +11,11 @@ int main(void) {
     assert(outing_link_distance(17, 6, 18, 6, 18) == -1);
     assert(outing_link_distance(0, 0, -1, 0, 18) == -1);
     assert(outing_link_distance(0, 0, 0, 0, 0) == -1);
+    assert(!outing_link_prefer(-1, 9, 1, 3, 1, 5));
+    assert(outing_link_prefer(2, 0, 9, 3, 4, 5));
+    assert(outing_link_prefer(3, 5, 9, 3, 4, 5));
+    assert(outing_link_prefer(3, 4, 1, 3, 4, 5));
+    assert(!outing_link_prefer(3, 4, 9, 3, 4, 5));
     assert(outing_link_grade(60, 1, 1) == 64);
     assert(outing_link_grade(98, 1, 1) == 100);
     assert(outing_link_grade(60, 0, 1) == 60);

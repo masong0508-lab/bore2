@@ -82,7 +82,50 @@ static void test_scaled_projection(void) {
     printf("scaled proxy projection: %d near/far corners and ground packets agree\n", checked);
 }
 
+/* Packet fingerprint from 6e5f2ca, including clipped/empty cases. Each
+ * terrain call owns a fresh ordering table. Ignore only address links. */
+static void test_ground_packets(void) {
+    unsigned hash=2166136261u, count=0, drawn=0, clipped=0;
+    int saved_focal=gfx_focal;
+    VECTOR saved_eye=feye;
+    feye=(VECTOR){7,-151,11};
+    far_gte();
+    for(int lens=200;lens<=320;lens+=30){
+        gfx_set_focal(lens);
+        for(int fog=0;fog<3;fog++){
+            hz_r=230;hz_g=180;hz_b=127;hz_d0=fog==1?1450:350;
+            hz_max=fog?206:0;hz_inv=1900;
+            for(int z=-512;z<=6000;z+=241)for(int x=-3800;x<=3600;x+=347)
+            for(int k=0;k<5;k++){
+                int h[4]={19,32,-90,-80};
+                if(k==1)h[2]=h[0]; /* zero slope, non-level terrain */
+                if(k==2)h[2]=930;
+                if(k==3)h[2]=-1030;
+                u32 *p=projection_packets();
+                far_nclip=0;
+                ground_quad(x,x+256*(k+1),z+750,z,235,17,118,
+                            k&1?OT_GROUND_WIN:OT_GROUND_FAR,k?h:NULL);
+                u32 *end=(u32*)gfx_pk_next;
+                hash=(hash^(unsigned)(end-p))*16777619u;
+                drawn+=end!=p;clipped+=far_nclip;count++;
+                while(p<end){
+                    unsigned n=*p>>24;
+                    assert((n==6||n==8)&&p+n+1<=end);
+                    for(unsigned i=1;i<=n;i++)hash=(hash^p[i])*16777619u;
+                    p+=n+1;
+                }
+            }
+        }
+    }
+    gfx_set_focal(saved_focal);feye=saved_eye;
+    hz_max=hz_d0=hz_inv=hz_r=hz_g=hz_b=0;
+    far_nclip=far_nquad=far_prims=0;
+    assert(hash==0x6ae91435u && drawn==29679 && clipped==9825);
+    printf("Ground packets: %u cases, %u drawn, %u clipped, fingerprint %08x\n",count,drawn,clipped,hash);
+}
+
 void test_far_projection(void) {
+    test_ground_packets();
     test_far_near_intersection();
     test_scaled_projection();
     const int lenses[] = {230, 260, 200, 320};

@@ -12,6 +12,13 @@ static inline int outing_link_distance(int ax,int ay,int bx,int by,int block) {
     int d=dx*dx+dy*dy;
     return d<=16?d:-1;
 }
+// Nearest local first. At equal range favor the stronger bond, then a
+// stable identity so streaming actor slots cannot change the decision.
+static inline int outing_link_prefer(int d,int rel,int id,int best_d,int best_rel,int best_id) {
+    if (d < 0) return 0;
+    if (d != best_d) return d < best_d;
+    return rel != best_rel ? rel > best_rel : id < best_id;
+}
 static inline int outing_link_grade(int grade,int study,int student) {
     if(!study||!student)return grade;
     return grade>=96?100:grade+4;

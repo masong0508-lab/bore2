@@ -4260,21 +4260,34 @@ static void outing_start_ds(int id){
     popup=0;life_ver++;say(o->title);
 }
 // Handheld contacts use the existing persistent table and daily talk budget.
-static void outing_contact_ds(int i){
-    const Sim *m=&sims[i];if(i!=ctl||slv[i]||m->x<0||m->y<0)return;
-    int best=-1,bd=17;
+static const char *outing_contact_ds(int i){
+    const Sim *m=&sims[i];if(i!=ctl||slv[i]||m->x<0||m->y<0)return NULL;
+    // A new guest may not fit in a protected contact list. Keep the
+    // closest existing guest too, without acquiring any speculative slots.
+    int dist[2]={17,17},rel[2]={0,0},id[2]={0,0};
     for(int k=0;k<CITN;k++){
         const Cit *c=&cits[k];if(!cit_vis(c)||!c->id||c->stage<2||c->x<0||c->y<0)continue;
+        int d=outing_link_distance(m->x/16,m->y/16,c->x/16,c->y/16,SLC);
+        if(d<0)continue;
         const CRel *old=ds_contact_find(crt,c->id);
         if(old&&(old->taken||old->rel>=10||(old->talks&DS_CONTACT_TALK_MASK)>=4))continue;
-        int d=outing_link_distance(m->x/16,m->y/16,c->x/16,c->y/16,SLC);
-        if(d>=0&&d<bd){best=k;bd=d;}
+        int group=old!=NULL,r=old?old->rel:0;
+        if(outing_link_prefer(d,r,c->id,dist[group],rel[group],id[group])){
+            dist[group]=d;rel[group]=r;id[group]=c->id;
+        }
     }
-    if(best<0)return;
-    CRel *cr=crel(cits[best].id);if(!cr)return;
-    int before=cr->rel;cr->rel++;cr->talks++;
+    CRel *cr=NULL;
+    if(dist[0]<dist[1])cr=crel(id[0]);
+    if(!cr&&id[1])cr=crel(id[1]);
+    if(!cr)return NULL;
+    cr->rel++;cr->talks++;
     life_ev(i,WN_NEIGHBOR,0);
-    if(before<3&&cr->rel>=3){life_ev(i,WN_FRIEND,0);life_ev(i,WN_TOWNFRIEND,0);}
+    if(cr->rel==3){life_ev(i,WN_FRIEND,0);life_ev(i,WN_TOWNFRIEND,0);}
+    // say retains the pointer until the toast expires.
+    static char line[40];
+    snprintf(line,sizeof line,cr->rel==3?"New friend %s %s +1":"Joined by %s %s +1",
+             FNAMES[cr->id%12],LNAMES[(cr->id/12)%8]);
+    return line;
 }
 static void outing_done_ds(int i,int id){
     if(!outing_complete(id,outing_group_ds(i),0))return;
@@ -4283,8 +4296,10 @@ static void outing_done_ds(int i,int id){
     m->need[2]=cl100(m->need[2]+o->rest);m->need[3]=cl100(m->need[3]+o->social);
     if(o->skill==OUT_SK_FARM)fm_sk(i,o->gain);
     if(i==ctl){
-        if(outing_link_social_gain(o->kind==OUT_COMMUNITY,o->social))outing_contact_ds(i);
-        if(o->kind==OUT_COMMUNITY)trg_ev(EV_KIND,1);say(o->done);sfx(3);
+        if(o->kind==OUT_COMMUNITY)trg_ev(EV_KIND,1);
+        const char *guest=outing_link_social_gain(o->kind==OUT_COMMUNITY,o->social)?outing_contact_ds(i):NULL;
+        say(guest?guest:o->done);
+        sfx(3);
     }
     life_ev(i,WN_OUTING,0);if(o->kind==OUT_LEARN)life_ev(i,WN_CLASS,0);if(o->kind==OUT_COMMUNITY)life_ev(i,WN_COMMUNITY,0);
     life_ver++;

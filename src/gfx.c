@@ -541,6 +541,15 @@ int gfx_quad_gt(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVEC
 // Meshes (the Bores' blocks, the world's tiles) share corners between faces: each corner is transformed once (three at a time on the
 // GTE) into an XV, and the faces are emitted from those, with the back-face test done on the CPU from the screen positions. The colours
 // handed in are already graded (gfx_grade_*), so emitting is a handful of stores.
+static inline void xform_three(const SVECTOR *v, XV *o) {
+    GTE_FENCE(); gte_ldv3c((SVECTOR *)v); gte_rtpt();
+    gte_stsxy3(&o[0].x, &o[1].x, &o[2].x);
+    gte_stsz3(&o[0].z, &o[1].z, &o[2].z);
+}
+static inline void xform_one(const SVECTOR *v, XV *o) {
+    GTE_FENCE(); gte_ldv0((SVECTOR *)v); gte_rtps();
+    gte_stsxy(&o->x); gte_stsz(&o->z);
+}
 void gfx_xform(const SVECTOR *v, XV *o, int n) {
     // the GTE loads words: an SVECTOR array that sits on a 2-byte boundary (they are structs of shorts) would crash a real
     // PlayStation with an address error. Such an array is copied to an aligned one first (callers declare theirs SVEC_ALIGN).
@@ -551,14 +560,18 @@ void gfx_xform(const SVECTOR *v, XV *o, int n) {
         for (int k = 0; k < n; k += 24) { int m = MIN(24, n - k); memcpy(tmp, v + k, m * sizeof(SVECTOR)); gfx_xform(tmp, o + k, m); }
         return;
     }
-    int i = 0;
-    for (; i + 3 <= n; i += 3) {
-        GTE_FENCE(); gte_ldv3c((SVECTOR *)&v[i]);
-        gte_rtpt();
-        gte_stsxy3(&o[i].x, &o[i + 1].x, &o[i + 2].x);
-        gte_stsz3(&o[i].z, &o[i + 1].z, &o[i + 2].z);
+    // Terrain and walls supply a quad, roof cache misses a single
+    // corner. Use the same GTE operations without traversing two loops.
+    int i;
+    if (n == 4) {
+        xform_three(v, o);
+        xform_one(v + 3, o + 3);
+    } else if (n == 1) {
+        xform_one(v, o);
+    } else {
+        for (i = 0; i + 3 <= n; i += 3) xform_three(v+i, o+i);
+        for (; i < n; i++) xform_one(v+i, o+i);
     }
-    for (; i < n; i++) { GTE_FENCE(); gte_ldv0((SVECTOR *)&v[i]); gte_rtps(); gte_stsxy(&o[i].x); gte_stsz(&o[i].z); }
     if (gfx_bb_on) for (i = 0; i < n; i++) if (o[i].z >= Z_NEAR) bb_add(o[i].x, o[i].y);
 }
 u32 gfx_grade_flat(u32 c) { return grade_rgb(c & 255, (c >> 8) & 255, (c >> 16) & 255); }

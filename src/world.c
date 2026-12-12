@@ -2103,7 +2103,9 @@ static void wface(const TexRef *t, int ax, int az, int bx, int bz, int yTop, int
     // heights and direction: worked out once a frame for each kind (a few) instead of with six divisions per face
     static struct { int key, fr, dv0, dv1, Lt, Lb, L; } memo[16];
     int key = ((yTop & 0x3ff) | ((yBot & 0x3ff) << 10) | (cut << 20) | ((nx > 0) << 21) | ((nx < 0) << 22) | ((nz > 0) << 23) | ((nz < 0) << 24)) ^ (h << 6);
-    int slot_ = (key ^ (key >> 7) ^ (key >> 13)) & 15;
+    // Include the face normal, otherwise all four orientations of a
+    // given wall section evict one another's shading and UV calculations.
+    int slot_ = (key ^ (key >> 7) ^ (key >> 13) ^ (key >> 21)) & 15;
     if (memo[slot_].key != key || memo[slot_].fr != frame_t) {
         int vspan = cut ? 23 * h / WALL_FULL : 23; if (vspan < 2) vspan = 2;
         int L = CLAMP(gfx_light(nx, 0, nz), 40, 200);
@@ -2366,6 +2368,7 @@ span_done:
 }
 static u8 bld[MH][MW];
 #define NBLD 251
+static u8 b_x0[NBLD], b_y0[NBLD], b_x1[NBLD], b_y1[NBLD];
 static u8 b_lod[NBLD];                           // (version 7: a house or block of flats past 9 tiles keeps its upper storeys as one box: see lod_up)
 // A rectangular box must NEVER cover an L-shaped house's open yard or court.
 // Keep just 251 bits derived from the roof-region flood (about 32 bytes).
@@ -2393,6 +2396,20 @@ static __attribute__((noinline)) int item_lift(int mx, int my, int lvl) {
 }
 static int defer_city_props;
 static int dbg_prop_lite,dbg_prop_omitted;
+// Both masks cover exactly MW columns. Reject an empty row before the
+// five view-plane tests, including their divisions. The roof ring must
+// still rotate on empty rows so marks never survive into the next group.
+static inline int render_row_empty(const u32 *row) {
+    u32 bits = 0;
+    for (int w = 0; w < (MW + 31) / 32; w++) bits |= row[w];
+    return bits == 0;
+}
+// An entire run shares one detail decision, even for an L-shaped
+// building. Stop at a change of owner, including courtyard tiles.
+static inline int building_run_end(const u8 *row, int x, int limit, int id) {
+    while (x < limit && row[x+1] == id) ++x;
+    return x;
+}
 static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, int focus) {
     // the camera's forward on the ground (unit, 4096), to decide which walls stand between it and the focus
     int cdx = cam.at.vx - cam.eye.vx, cdz = cam.at.vz - cam.eye.vz;
@@ -2403,12 +2420,13 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     extern s16 bfs_par[MH][MW]; u8 (*done)[MW] = (u8 (*)[MW])bfs_par;   // (scratch for this draw: the route finder's parents, lent. The roofs that also borrow it
                                                                          // are rebuilt at the top of world_draw, before any layer is drawn, and a route is only looked for in the update)
     const int hm = world_zone == ZONE_CITY && world_wbx >= 0 ? 1500 : 0;                      // (on the hills a tile stands up to this far above where the flat would put it)
-    TileView tvF, tvT;
-    tile_view_init(&tvF, TILE, 0, -TILE);                           // a 2x2 floor block's centre
+    TileView tvT;
     tile_view_init(&tvT, TILE / 2, -WALL_FULL / 2, -TILE / 2);      // a tile's centre, half a wall up
-    // 2x2 blocks of one floor draw as a single quad
-    for (int my = ey0; my <= ey1; my++) memset(&done[my][ex0], 0, ex1 - ex0 + 1);
+    // Only the floor pass uses done. Exterior upper storeys never read it.
     if (!shell) { PROF_BEGIN();
+    TileView tvF;
+    tile_view_init(&tvF, TILE, 0, -TILE);
+    for (int my = ey0; my <= ey1; my++) memset(&done[my][ex0], 0, ex1 - ex0 + 1);
     for (int my = y0; my <= y1; my += 2) {
       TileView row=tile_view_row(&tvF,my);
       int bx0 = x0, bx1 = x1; tile_row_span(&row, 0, TILE * 2 + 64, TILE * 3 + 64, TILE * 4 + hm + 64, &bx0, &bx1);
@@ -2427,7 +2445,6 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
         int group=render_floor_group(hidden);
         if(ok&&group==2){done[my][mx]=done[my][mx+1]=done[my+1][mx]=done[my+1][mx+1]=2;continue;}
         if(!group)ok=0;
-        done[my][mx] = done[my][mx + 1] = done[my + 1][mx] = done[my + 1][mx + 1] = 0;
         if (!ok) continue;
         int vx, vy, vz; tile_view(&row, mx, 0, &vx, &vy, &vz);
         if (vz < -TILE * 2) continue;
@@ -2442,6 +2459,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     int lx0 = ex0, lx1 = ex1, ly0 = ey0, ly1 = ey1;
     if (lvl) { lx0 = MAX(lx0, lvl_bb[lvl][0]); ly0 = MAX(ly0, lvl_bb[lvl][1]); lx1 = MIN(lx1, lvl_bb[lvl][2]); ly1 = MIN(ly1, lvl_bb[lvl][3]); }
     for (int my = ly0; my <= ly1; my++) { const u32 *em = shell ? lvl_edge[lvl][my] : 0;   // (a storey seen from outside: only its edge)
+      if (em && render_row_empty(em)) continue;
       TileView row=tile_view_row(&tvT,my);
       int sx0 = lx0, sx1 = lx1; tile_row_span(&row, 0, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);
       for (int mx = sx0; mx <= sx1; mx++) {
@@ -2452,8 +2470,20 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
         int id=bld[my][mx],city=world_zone==ZONE_CITY&&world_wbx>=0;
         int inR=(mx>=rx0&&mx<=rx1&&my>=ry0&&my<=ry1)||(id&&b_see[id]);
         if(city&&id){
-            if(!b_str[id])continue;
-            if(!b_see[id]&&!world_roof_show)inR=0; // closed building: exterior only
+            if (!b_str[id] || (shell && (b_see[id] || b_lod[id]))) {
+                mx = building_run_end(bld[my],mx,sx1,id);
+                continue;
+            }
+            if (!b_see[id] && !world_roof_show) {
+                // Every interior cell of a verified rectangle has four
+                // same-owner neighbors. Leave both exterior edges intact.
+                if (!lvl && b_rect_get(id) && my > b_y0[id] && my < b_y1[id] &&
+                    mx > b_x0[id] && mx < b_x1[id]) {
+                    mx = b_x1[id]-1;
+                    continue;
+                }
+                inR=0;
+            }
         }
         if(!inR&&!in_range(mx,my))continue;                     // past the range (a building cut by it is drawn whole)
         if (shell || !inR) {                                         // a storey seen from outside, or a far part of a building: its outside walls only
@@ -2564,7 +2594,7 @@ static int enclose(char c) { return c == 'W' || c == 'E' || c == 'e' || c == 'D'
 // The buildings: every connected indoor area of the ground storey, its footprint (a box round it), how many storeys it has, its
 // roof (in SAN BOREAS each building has its own: style, colour and pitch from its own dice; elsewhere the build-mode choice)
 // and its wall colour (for the far skyline).
-static u8 b_x0[NBLD], b_y0[NBLD], b_x1[NBLD], b_y1[NBLD], b_top[NBLD], b_sty[NBLD], b_col[NBLD], b_pit[NBLD];
+static u8 b_top[NBLD], b_sty[NBLD], b_col[NBLD], b_pit[NBLD];
 static u16 b_wall[NBLD]; static int nbld;
 extern u16 bfs_q[]; extern s16 bfs_par[MH][MW];   // (sim.c's route-finding buffers: the roof rebuild borrows them)
 static u8 lvl_bb[NLEVELS][4];                     // each storey's built-on box (x0, y0, x1, y1)
@@ -3029,15 +3059,19 @@ static void roofs_draw(int fx, int fy) {
         for (int b = 1; b <= nbld; b++) if (b_x0[b] != 255 && b_sty[b] == 2 && b_top[b] == l && b_y0[b] < MH) { if (b_x0[b] < fr_lo[b_y0[b]]) fr_lo[b_y0[b]] = b_x0[b]; if (b_x0[b] > fr_hi[b_y0[b]]) fr_hi[b_y0[b]] = b_x0[b]; }
         for (int y = ly0; y <= ly1; y++) { const u32 *row = roofM[l][y];
           if (y > ly0) memset(skip_r[(y - 1) & 3], 0, sizeof skip_r[0]); skip_cur = skip_r[y & 3];   // (the merged squares' lower rows)
+          if (render_row_empty(row)) continue;
           TileView viewrow=tile_view_row(&tv,y);
           int sx0 = lx0, sx1 = lx1; tile_row_span(&viewrow, 0, TILE + 64, TILE * 2 + 64, TILE * 3 + 64, &sx0, &sx1);
           if (fr_lo[y] <= fr_hi[y]) { if (sx0 > sx1) sx0 = sx1 = fr_lo[y]; if (fr_lo[y] < sx0) sx0 = fr_lo[y]; if (fr_hi[y] > sx1) sx1 = fr_hi[y]; sx0 = MAX(sx0, lx0); sx1 = MIN(sx1, lx1); }
           for (int x = sx0; x <= sx1; x++) {
-            { u32 w = row[x >> 5] >> (x & 31); if (!w) { x |= 31; continue; } if (!(w & 1)) continue; }   // (32 tiles of open air at a time)
-            if ((skip_cur[x >> 5] >> (x & 31)) & 1) continue;
-            if (!in_range(x, y)) continue;
+            { u32 w = (row[x >> 5] & ~skip_cur[x >> 5]) >> (x & 31); if (!w) { x |= 31; continue; } if (!(w & 1)) continue; }   // (32 tiles of open air at a time)
             int b = bld[y][x];
-            if (b && b_see[b] && !world_fp && (!world_roof_show || l > world_view_lvl)) { if (!world_roof_show) continue; }   // the building you are in (or look through) shows its rooms (first person: its roof is the ceiling)
+            if (b && ((world_zone == ZONE_CITY && world_wbx >= 0 && !b_str[b]) ||
+                      (b_see[b] && !world_fp && !world_roof_show))) {
+                x = building_run_end(bld[y],x,sx1,b);
+                continue;
+            }
+            if (!in_range(x, y)) continue;
             if(b!=cur_b){
                 cur_b=b; pitch_idx=(b_pit[b]&15)%NROOF_PITCH;
                 pitch=roofPitch[pitch_idx]; rc=roofCol[b_col[b]%NROOF_COL]; rc_sty=b_sty[b];
@@ -3052,7 +3086,12 @@ static void roofs_draw(int fx, int fy) {
             int flat = rc_sty == 2 && b && b_top[b] == l && b_rect_get(b);
             if (flat) lift_to(world_zone == ZONE_CITY && world_wbx >= 0 ? gh_c(b_x0[b], b_y0[b]) : 0);
             if (flat) {                // a flat roof: the building's whole top in one slab (drawn from its first tile)
-                if (x != b_x0[b] || y != b_y0[b]) { if (!rm_get(l, b_x0[b], b_y0[b])) {} else continue; }
+                if (x != b_x0[b] || y != b_y0[b]) {
+                    if (rm_get(l, b_x0[b], b_y0[b])) {
+                        x = building_run_end(bld[y],x,sx1,b);
+                        continue;
+                    }
+                }
                 else {
                     int X0 = b_x0[b] * TILE - 17, X1 = (b_x1[b] + 1) * TILE + 17, Z0 = -b_y0[b] * TILE + 17, Z1 = -(b_y1[b] + 1) * TILE - 17, Y = base - 10;
                     SVECTOR a, bb, cc, dd; setVector(&a, X0, Y, Z0); setVector(&bb, X1, Y, Z0); setVector(&cc, X0, Y, Z1); setVector(&dd, X1, Y, Z1);
@@ -3067,6 +3106,7 @@ static void roofs_draw(int fx, int fy) {
                         if (wd > 100 && dp > 100) { roof_unit(X0 + 70 + (hh_ * 53) % wd, Z1 + 70 + (hh_ * 37) % dp, Y, 26, 30);
                                                     if (wd > 400 && dp > 300) roof_unit(X0 + 70 + (hh_ * 91 + 200) % wd, Z1 + 70 + (hh_ * 61 + 150) % dp, Y, 40, 44); } }
 #endif
+                    x = building_run_end(bld[y],x,sx1,b);
                     continue;
                 }
             }
@@ -3401,6 +3441,17 @@ static int ground_rebuild(int wx,int wy,u32 *out,int cap){
     }
     return ground_patch_build(mat,out,cap);
 }
+// Only called by ground_win after gh_cache_clear. A patch is wholly
+// inside the loaded window, and its right/bottom corners are inclusive.
+// Keep the original clockwise fill order for cold or mixed cache entries.
+static inline void ground_heights(int x, int y, int X, int Y, int h[4]) {
+    const s16 *top = gh_cache[y], *bottom = gh_cache[Y];
+    h[0] = top[x]; h[1] = top[X]; h[2] = bottom[X]; h[3] = bottom[x];
+    if (h[0] == 0x7f7f) h[0] = gh_c_slow(x,y);
+    if (h[1] == 0x7f7f) h[1] = gh_c_slow(X,y);
+    if (h[2] == 0x7f7f) h[2] = gh_c_slow(X,Y);
+    if (h[3] == 0x7f7f) h[3] = gh_c_slow(x,Y);
+}
 COLD static void ground_win(int hz){
     (void)hz;
     _Static_assert(BM_BLK==GROUND_PATCH_SIDE,"ground patch size matches city");
@@ -3435,7 +3486,7 @@ COLD static void ground_win(int hz){
             u32 p=patch[i];int x=ox+ground_patch_x(p),y=oy+ground_patch_y(p);
             int X=x+ground_patch_w(p),Y=y+ground_patch_h(p),fl=ground_patch_mat(p);
             if(!far_ground_visible(x*TILE,-y*TILE,X*TILE,-Y*TILE))continue;
-            int hh[4]={gh_c(x,y),gh_c(X,y),gh_c(X,Y),gh_c(x,Y)};
+            int hh[4]; ground_heights(x,y,X,Y,hh);
             // Conservative sphere with actual terrain elevation. Cull
             // off-screen patches before issuing any GTE or GPU work.
             int low=MIN(MIN(hh[0],hh[1]),MIN(hh[2],hh[3]));

@@ -2257,7 +2257,10 @@ public final class MainActivity extends Activity {
         int[][] options={a,b};
         ActivityOpening.At offered=activityOpeningAt();
         int[] waits=new int[options.length];
-        String[] labels=new String[2];
+        boolean choose=offered!=null&&((a[0]==0&&ActivityOpening.contactGain(a)>0)||
+                (b[0]==0&&ActivityOpening.contactGain(b)>0));
+        String[] labels=new String[choose?3:2];
+        if(choose)labels[2]="Choose a guest…";
         for(int i=0;i<2;i++){
             int[] v=options[i];
             if(offered!=null)waits[i]=ActivityOpening.waitMinutes(minute,v);
@@ -2267,9 +2270,13 @@ public final class MainActivity extends Activity {
                 (waits[i]>0?"\nWait until opening · "+waits[i]+" min":"");
         }
         AlertDialog.Builder activities=new AlertDialog.Builder(this).setTitle("Local activities").setItems(labels,(d,i)->{
+            if(i==2){
+                if(offered!=null&&offered.equals(activityOpeningAt()))showActivityGuests(offered,options);
+                return;
+            }
             int id=options[i][ActivityOpening.ID];
             if(waits[i]>0)showActivityOpeningWait(offered,i,id,waits[i]);
-            else finishActivity(i,id);
+            else finishActivity(i,id,-1);
         }).setNegativeButton("Close",null);
         if(atFetchPark()&&dog!=null){
             FamilyDog companion=dog;
@@ -2298,17 +2305,51 @@ public final class MainActivity extends Activity {
             }).setNegativeButton("Cancel",(d,i)->returnToActivities.run())
             .setOnCancelListener(d->returnToActivities.run()).show();
     }
-    private void finishActivity(int slot,int expected){
+    private java.util.ArrayList<ResidentSchedule.Entry> activityGuests(int[] activity){
+        return VenueAttendance.admitThroughout(venueEntries(),LifeRules.pack(lifeX,lifeY),lifeDay,
+                minute,minute+activity[10],meetup,key->residentAgenda(resident(key)));
+    }
+    private void showActivityGuests(ActivityOpening.At offered,int[][] options){
+        // Only build the full guest lists on request, never during rendering.
+        record Choice(int slot,int key){}
+        java.util.ArrayList<Choice> choices=new java.util.ArrayList<>();
+        java.util.ArrayList<String> rows=new java.util.ArrayList<>();
+        for(int slot=0;slot<options.length;slot++){
+            int[] activity=options[slot];
+            int gain=ActivityOpening.contactGain(activity);
+            if(activity[0]!=0||gain==0)continue;
+            for(ResidentSchedule.Entry guest:activityGuests(activity)){
+                int reward=contacts.activityGain(guest.home,lifeDay,minute+activity[10],gain);
+                if(reward==0)continue;
+                int bond=contacts.affinity(guest.home);
+                choices.add(new Choice(slot,guest.home));
+                rows.add(resident(guest.home).name+" · "+bond+" → "+(bond+reward)+" relationship\n"+
+                        NativeWorld.activityText(activity[ActivityOpening.ID],0)+" · $"+activity[2]+" · "+activity[10]+" min");
+            }
+        }
+        Runnable back=()->{if(offered.equals(activityOpeningAt()))showActivities();};
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle("Start an activity together")
+                .setNegativeButton("Back",(d,i)->back.run()).setOnCancelListener(d->back.run());
+        if(rows.isEmpty())dialog.setMessage("Nobody is free to join for the whole session. You can still go solo.");
+        else dialog.setItems(rows.toArray(new String[0]),(d,i)->{
+            if(!offered.equals(activityOpeningAt()))return;
+            Choice choice=choices.get(i);
+            finishActivity(choice.slot(),options[choice.slot()][ActivityOpening.ID],choice.key());
+        });
+        dialog.show();
+    }
+    private void finishActivity(int slot,int expected,int guest){
         if(lifeX!=selectedX||lifeY!=selectedY)return;
         if(VenueRules.supported(selectedLot())&&!atService(VenueRules.ACTIVITY))return;
         int[] v=NativeWorld.activity(lifeX,lifeY,weekday,slot,minute,funds,energy);
         if(!ActivityOpening.validEntry(v)||v[1]!=expected){notice("The venue schedule changed");return;}
         if(v[0]!=0){notice(NativeWorld.activityText(v[0],2));return;}
         int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay,startMinute=minute,startPlace=LifeRules.pack(lifeX,lifeY);
-        MeetupPlan startMeetup=meetup;
-        java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?
-            VenueAttendance.admitThroughout(venueEntries(),startPlace,startDay,startMinute,startMinute+v[10],startMeetup,
-                key->residentAgenda(resident(key))):null;
+        java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?activityGuests(v):null;
+        if(guest>=0&&!VenueAttendance.keepGuest(before,contacts,guest,startDay,startMinute+v[10],contactGain)){
+            notice("Your guest is no longer available");
+            return;
+        }
         funds-=v[2];energy=clamp100(energy-v[3]+v[7]);fun=clamp100(fun+v[4]);
         social=clamp100(social+v[5]);food=clamp100(food+v[6]);
         if(v[8]>=0&&v[8]<skills.length)skills[v[8]]=Math.min(4400,skills[v[8]]+v[9]);

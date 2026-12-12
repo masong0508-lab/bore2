@@ -35,7 +35,7 @@ def block_at(start):
 
 
 def function(name, optional=False):
-    m = re.search(r"^static (?:const char \*|unsigned|u32|int \*|int|void)\s*" + name + r"\([^\n]*?\)\s*\{", source, re.M)
+    m = re.search(r"^static (?:CRel \*|const char \*|unsigned|u32|int \*|int|void)\s*" + name + r"\([^\n]*?\)\s*\{", source, re.M)
     if not m:
         if optional:
             return ""
@@ -52,6 +52,8 @@ typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32;
 #define OUTINGS_IMPLEMENTATION
 #include "world_access.h"
 #include "ds_contacts.h"
+#include "outing_links.h"
+enum { WN_NEIGHBOR=30,WN_FRIEND,WN_TOWNFRIEND,WN_OUTING,WN_CLASS,WN_COMMUNITY,EV_KIND };
 #include "ds_cit_routine.h"
 #include "ds_menu.h"
 #undef sprintf
@@ -168,7 +170,7 @@ tables = source[source.index("#define FB_N 6"):source.index("static void farm_dr
 # New service helpers are emitted separately below, not twice with this block.
 tables = tables[:tables.index("static int fl_rate")]
 craft = source[source.index("typedef struct { const char *nm; u8 wood"):source.index("static int has_ch")]
-functions = ("hit", "say", "zone_open", "travel_go", "fm_have", "fm_take", "fl_rate", "fl_stand", "fl_days", "fl_settle", "fl_contract", "fl_rows")
+functions = ("hit", "say", "crel", "outing_contact_ds", "outing_done_ds", "zone_open", "travel_go", "fm_have", "fm_take", "fl_rate", "fl_stand", "fl_days", "fl_settle", "fl_contract", "fl_rows")
 gather = re.search(r"enum \{ G_[^;]+;", source)[0]
 unit = STUBS + tables + craft + gather + "\nstatic int fl_sel=-1;\n"
 unit += "\n".join(function(n) for n in functions)
@@ -267,6 +269,30 @@ static void farm_checks(void){
     CHECK(farm_tab==2&&fm_cdone==1&&!fm_stock[0]&&funds==121,"Fulfilled contract consumes its exact amount and pays once");
     skill=ledger_skill;key(KEY_A);CHECK(funds==121&&fm_cdone==1&&ledger_skill==skill,"Completed contract does not pay or train again");
 }
+static void outing_checks(void){
+    reset();nb[1][1].lot=LOT_LIBRARY;
+    for(int i=1;i<=64;i++)crel(i)->rel=3;
+    cits[0]=(Cit){.stage=3,.id=77,.visible=1};
+    cits[1]=(Cit){.stage=3,.id=2,.x=32,.visible=1};
+    cits[2]=(Cit){.stage=3,.id=3,.x=16,.visible=1};
+    CRel *known=crel(3);known->talks=DS_CONTACT_CALLED|3;
+    outing_done_ds(0,2);
+    CHECK(known->rel==4&&known->talks==(DS_CONTACT_CALLED|4)&&crel(2)->rel==3,"Full protected list still awards the nearest eligible existing guest");
+    CHECK(msg&&strstr(msg,"D One")&&strstr(msg,"+1"),"Participant and relationship gain shown");
+    CHECK(!ds_contact_find(crt,77),"Failed acquisition never evicts a protected record");
+    outing_done_ds(0,2);
+    CHECK(known->rel==4&&crel(2)->rel==4,"Daily limit skips the previous guest");
+    reset();nb[1][1].lot=LOT_LIBRARY;
+    cits[0]=(Cit){.stage=3,.id=7,.x=16,.visible=1};
+    cits[1]=(Cit){.stage=3,.id=2,.y=16,.visible=1};
+    known=crel(2);known->rel=2;
+    outing_done_ds(0,2);
+    CHECK(known->rel==3&&msg&&strstr(msg,"New friend")&&strstr(msg,"C One"),"Familiar guest wins equal distance and receives friend feedback");
+    CHECK(!ds_contact_find(crt,7),"Previewing candidates creates no extra contacts");
+    slv[0]=1;outing_done_ds(0,2);
+    CHECK(known->rel==3&&msg&&!strcmp(msg,outing_get(2)->done),"No guest reward from another floor");
+    slv[0]=0;
+}
 static void contact_checks(void){
     reset();popup=6;CRel *c=ds_contact_acquire(crt,101);c->rel=4;cits[0]=(Cit){.on=1,.stage=2,.id=101};
     render(3);CHECK(!call_enabled,"Working or school contact is not shown callable");
@@ -317,7 +343,7 @@ static void site_checks(void){
     sims[0].act=WORLD_DS_PENDING;sims[0].act_amt=WORLD_HEIST;sims[0].act_obj=0;reached_service(0);CHECK(!opened_site,"Arrival revalidates age");
     sims[0].age=4;nb[1][1].lot=LOT_HOUSE;sims[0].act=WORLD_DS_PENDING;reached_service(0);CHECK(!opened_site,"Changed lot cannot retain a vehicle service");
 }
-int main(void){travel_checks();craft_checks();farm_checks();contact_checks();ownership_checks();site_checks();printf("DS services: %d checks, %d failures\n",checks,failures);return failures?1:0;}
+int main(void){travel_checks();craft_checks();farm_checks();outing_checks();contact_checks();ownership_checks();site_checks();printf("DS services: %d checks, %d failures\n",checks,failures);return failures?1:0;}
 '''
 unit += TESTS
 with tempfile.TemporaryDirectory(prefix="bore2-ds-services-") as temporary:

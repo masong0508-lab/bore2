@@ -182,15 +182,32 @@ static void ground_quad(int x0, int x1, int z0, int z1, int r, int g, int b, int
     int in=direct?4:0,behind=0;
     if(!direct)for(int i=0;i<4;i++){in+=fv_screen_safe(&v[i]);behind+=v[i].vz<ZN;}
     if(behind==4)return;
-    int sl = hh ? CLAMP(((h1 + h2 - h0 - h3) + (h3 + h2 - h0 - h1)) * 5 / ((x1 - x0 > 0 ? x1 - x0 : x0 - x1) / 8 + 1) , -70, 70) : 0;   // (the slope's light, from the north-west: the nearer to the sun a slope faces, the brighter)
-    u32 c[4]; for (int i = 0; i < 4; i++) c[i] = hazed(CLAMP(r + (r * sl >> 8), 0, 255), CLAMP(g + (g * sl >> 8), 0, 255), CLAMP(b + (b * sl >> 8), 0, 255), haze_f(v[i].z));
     far_nquad++;
+    // The direct path already rejected quads wholly outside one edge.
+    // Only software-reprojected coordinates can change that decision.
+    if (!direct && in == 4) {
+        int off = 15;
+        for (int i = 0; i < 4; i++) {
+            int x = v[i].sx, y = v[i].sy;
+            off &= (x < 0 ? 1 : x >= SCREEN_W ? 2 : 0) |
+                   (y < 0 ? 4 : y >= SCREEN_H ? 8 : 0);
+        }
+        if (off) return;
+    }
+    // The two directional slope differences sum to 2*(h2-h0).
+    // Flat pads need neither a MIPS divide nor per-channel slope lighting.
+    if (h2 != h0) {
+        int sl = CLAMP((h2 - h0) * 10 / (ABS(x1 - x0) / 8 + 1), -70, 70);
+        r = CLAMP(r + (r * sl >> 8), 0, 255);
+        g = CLAMP(g + (g * sl >> 8), 0, 255);
+        b = CLAMP(b + (b * sl >> 8), 0, 255);
+    }
+    u32 base = (u32)r | ((u32)g << 8) | ((u32)b << 16), c[4];
+    for (int i = 0; i < 4; i++) {
+        int fog = haze_f(v[i].z);
+        c[i] = fog ? hazed(r,g,b,fog) : base;
+    }
     if (in < 4) { far_nclip++; emit_clipped(v, c, 4, slot); return; }
-    int ox = (v[0].sx < 0) & (v[1].sx < 0) & (v[2].sx < 0) & (v[3].sx < 0);
-    ox |= (v[0].sx >= SCREEN_W) & (v[1].sx >= SCREEN_W) & (v[2].sx >= SCREEN_W) & (v[3].sx >= SCREEN_W);
-    ox |= (v[0].sy < 0) & (v[1].sy < 0) & (v[2].sy < 0) & (v[3].sy < 0);
-    ox |= (v[0].sy >= SCREEN_H) & (v[1].sy >= SCREEN_H) & (v[2].sy >= SCREEN_H) & (v[3].sy >= SCREEN_H);
-    if (ox) return;
     u32 *p = pk(8); if (!p) return;                              // G4: corners 0 1 3 2 (the GPU's order: a b c d = TL TR BL BR)
     p[1] = 0x38000000u | c[0]; p[2] = FXY(v[0].sx, v[0].sy); p[3] = c[1]; p[4] = FXY(v[1].sx, v[1].sy);
     p[5] = c[3]; p[6] = FXY(v[3].sx, v[3].sy); p[7] = c[2]; p[8] = FXY(v[2].sx, v[2].sy);

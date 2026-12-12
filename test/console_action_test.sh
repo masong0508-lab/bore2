@@ -15,5 +15,11 @@ for port in ps1 dreamcast; do
         src/bigmap.c src/fmt.c src/traits.c src/save.c \
         -lm -o "$temp_dir/$port"
     "$temp_dir/$port" || failed=1
+    "${CC:-cc}" -std=gnu11 -O1 -fsanitize=bounds -fno-sanitize-recover=bounds \
+        -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Wno-attributes \
+        -ffunction-sections -fdata-sections -Wl,--gc-sections \
+        -Iports/dreamcast/psx -Isrc -Iassets "${defines[@]}" \
+        test/outing_contact_test.c src/fmt.c -lm -o "$temp_dir/contact-$port"
+    "$temp_dir/contact-$port" || failed=1
 done
 exit "$failed"

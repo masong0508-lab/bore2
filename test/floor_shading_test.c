@@ -8,7 +8,42 @@
 int ram8, dbg_miss[4];
 extern int gfx_grade;
 void *xalloc(u32 bytes) { (void)bytes; assert(!"unexpected expanded-RAM allocation"); return NULL; }
-int bm_ground_corner(int x, int y) { (void)x; (void)y; assert(!"unexpected terrain cache miss"); return 0; }
+static int terrain_reads;
+int bm_ground_corner(int x, int y) {
+    assert(terrain_reads > 0 && "unexpected terrain cache miss");
+    --terrain_reads;
+    return x - 2*y;
+}
+
+static void test_ground_window(void) {
+    u32 bits[(MW+31)/32]={0};
+    assert(render_row_empty(bits));
+    for (int x=0;x<MW;x++) {
+        bits[x>>5]=1u<<(x&31);
+        assert(!render_row_empty(bits));
+        bits[x>>5]=0;
+    }
+    const u8 owners[]={0,3,3,3,0,3,3,4};
+    assert(building_run_end(owners,1,7,3)==3);
+    assert(building_run_end(owners,2,2,3)==2);
+    assert(building_run_end(owners,5,7,3)==6);
+
+    world_zone=ZONE_CITY; world_wbx=world_wby=0;
+    gh_cache_clear(0,0);
+    int h[4];
+    terrain_reads=4;
+    ground_heights(MW-3,MH-2,MW,MH,h);
+    assert(!terrain_reads);
+    assert(h[0]==MW-3-2*(MH-2) && h[1]==MW-2*(MH-2));
+    assert(h[2]==MW-2*MH && h[3]==MW-3-2*MH);
+    gh_cache[MH][MW]=123;
+    ground_heights(MW-3,MH-2,MW,MH,h);
+    assert(h[2]==123);
+    terrain_reads=2;
+    ground_heights(MW-3,MH-1,MW,MH,h);
+    assert(!terrain_reads && h[2]==123 && h[3]==MW-3-2*MH);
+    assert(h[0]==MW-3-2*(MH-1) && h[1]==MW-2*(MH-1));
+}
 
 static u32 packets[4096], order[OT_LEN];
 static int failures, checked;
@@ -59,6 +94,7 @@ static void fixture(int fl,int light) {
 }
 
 int main(void) {
+    test_ground_window();
     InitGeom(); gte_SetGeomOffset(CENTER_X,CENTER_Y); gfx_set_focal(260);
     for(int cached=0;cached<=1;cached++) {
         fixture(FL_GRASS,200);

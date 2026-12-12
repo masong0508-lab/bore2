@@ -39,5 +39,15 @@ final class VenueAttendance {
         return admitted;
     }
 
+    /** The player may choose one guest instead of automatic matchmaking.
+     * Check the whole session again before charging. A stale choice must
+     * never transfer its reward to a different person. */
+    static boolean keepGuest(List<ResidentSchedule.Entry> admitted,MobileContacts contacts,
+            int guest,int day,int finish,int gain){
+        if(admitted==null||contacts.activityGain(guest,day,finish,gain)==0)return false;
+        admitted.removeIf(entry->entry.home!=guest);
+        return !admitted.isEmpty();
+    }
+
     private VenueAttendance(){}
 }

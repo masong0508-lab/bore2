@@ -107,8 +107,10 @@ final class MobileContacts {
         return gain;
     }
     record ActivityReward(int key,int gain){}
-    private boolean activityEligible(int key,int day,int minute){
-        return affinity(key)<100&&conversationBudget(key,day,minute,false).ready();
+    /** Read-only offer, using the same completion-time budget as the award. */
+    int activityGain(int key,int day,int minute,int gain){
+        if((gain!=3&&gain!=6)||!conversationBudget(key,day,minute,false).ready())return 0;
+        return Math.min(100-affinity(key),gain);
     }
     /** Award once to a real local resident who was free at both endpoints.
      * The ordinary contact budget is shared; do not invent a conversation topic. */
@@ -119,7 +121,7 @@ final class MobileContacts {
                 minute<0||minute>=1440||(gain!=3&&gain!=6))return null;
         int best=-1;
         for(ResidentSchedule.Entry a:before){
-            if(a==null||!MeetupPlan.available(a,a.home,place)||!activityEligible(a.home,day,minute))continue;
+            if(a==null||!MeetupPlan.available(a,a.home,place)||activityGain(a.home,day,minute,gain)==0)continue;
             if(best>=0&&a.home>=best)continue;
             for(ResidentSchedule.Entry b:after)if(MeetupPlan.available(b,a.home,place)){best=a.home;break;}
         }

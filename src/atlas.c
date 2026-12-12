@@ -65,7 +65,7 @@ void atlas_init(void) {
 // Shelves: each page is a stack of rows (a shelf is one row of one height). A new texture goes into the shelf whose height wastes least
 // (any page asked for), and only opens a new shelf when none has room: tiny textures no longer sit alone on tall rows.
 static TexRef alloc_in(int first, int last, int w, int h, int count) {
-    TexRef t = { 0, 0, 0, 0, 0 };
+    TexRef t = {0};
     if(w<=0||h<=0||w>256||h>256)return t;
     int aw = (w + 1) & ~1;              // even widths: the transfer is in words
     int bp = -1, bs = -1, bw = 9999;
@@ -131,7 +131,7 @@ u16 *atlas_scratch_hi(void) { return upload_buf + 128 * 64; }   // (the texture 
 u16 *atlas_scratch(void) { return upload_buf; }   // 128x128 pixels of scratch (free between uploads)
 void atlas_vram_load(int x, int y, int w, int h, const u16 *pixels) { RECT r; setRECT(&r, x, y, w, h); vram_load(&r, pixels); }
 TexRef atlas_add_aligned(int w, int h, int a, const u16 *pixels) {   // u and v multiples of a (a texture window can repeat it)
-    TexRef t = { 0, 0, 0, 0, 0 };
+    TexRef t = {0};
     if(w<=0||h<=0||w>256||h>256||a<=0)return t;
     for (int i = 0; i < PAGES; i++) {
         int pw = i < 2 ? 256 : 128;

@@ -89,6 +89,8 @@ This advances OW-004 and adds safeguards for OW-002/003. It leaves the broad mil
 - [ ] **OW-101 Stable citizen state:** home, household, location, needs, work or school commitment, personal schedule, relationships, relevant memories and current task remain consistent across travel, load and time skip.
 - [ ] **OW-102 Tiered autonomy:** near citizens have full navigation and interactions; offscreen citizens update schedules and important events cheaply. Give known contacts and story-critical citizens priority, as the performance notes already recommend.
 - [ ] **OW-103 Social consequences:** friendships, rivalries, invitations, family moves, work, mood and significant events should feed at least two systems (e.g. a social memory affects a later invitation).
+  - 2026-12-12, partial progress. Shared outings now name the neighbor and show the relationship gain on both consoles and DS/DSi. A full handheld contact list still allows a nearby existing contact to join. Android lets the player choose a guest and previews the capped gain. Admission respects the guest's schedule, planned meetups and contact limits. This uses existing relationships and save formats.
+
 - [ ] **OW-104 Interruption recovery:** if a path becomes blocked, an object is taken, a shop shuts, a conversation ends or a story begins, NPCs replan without hanging, duplicating or teleporting through geometry.
 
 **Exit:** a complete in-game week with representative households and 100+ citizen stress scenes has no stuck critical actors, inexplicable identity changes or save/load divergence.
@@ -132,3 +134,20 @@ This advances OW-004 and adds safeguards for OW-002/003. It leaves the broad mil
 For each OW item record **status, responsible port(s), issue/PR, tested commit SHA, reproducible demonstration, acceptance test and current blocker**. Only mark completed after the code is merged, the relevant tests pass and a native screenshot or playthrough demonstrates player-visible changes. Keep the existing port histories; update this cross-cutting plan rather than deleting older findings.
 
 **Rule:** coherent world → dependable saves/tests → autonomous people → meaningful places → added breadth and polish.
+
+### Local rendering measurements, 2026-12-12
+
+Compared with main `6e5f2ca7e809fe5784b4e08637985a6c47bd2a72`, ordinary 127-track bank, DuckStation/OpenBIOS, stock 2 MiB. Use `test/ps1_stream_motion.sh` for the 7,200-vblank seeded city replay. No speed or radius override was applied to that replay.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Mean emulated FPS | 12.32 | 12.72 |
+| Mean world time in horizontal blanking intervals | 863.19 | 846.50 |
+| Mean detail radius in tiles | 5.06 | 5.06 |
+| Window crossings | 4 | 5 |
+| Frames with packet overflow | 0 | 0 |
+| Peak packet bytes | 51,184 | 50,280 |
+
+The replay advances with game timing, so the two runs cover slightly different streets. For a controlled comparison, a separate `AUTO_CITY=1 AB_LOCK4=1 AB_FREEZE=150` replay ran for 5,200 vblanks. Mean world time fell from 697.83 to 674.45 horizontal blanking intervals. The same street image appeared one game frame earlier in the new build. The baseline capture at script tick 5,000 matched a capture at tick 4,994 byte for byte. These samples do not establish hardware performance or meet the 30 FPS goal.
+
+`bash test/projection_regression.sh` compares the emitted ground packet fingerprint with the baseline over 46,200 lens, slope, fog and clipping cases. It also covers mixed terrain cache hits at the window boundary and checks that skipped building runs stop at courtyards and adjacent owners.

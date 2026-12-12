@@ -28,6 +28,9 @@ void *xalloc(size_t n) { return calloc(1, n); }
 void world_gh_reset(void) {}
 
 // ---- what traffic.c needs of the rest of the game ----
+// Linked from compat_math.c. The host psxgte shim only defines types.
+int isin(int a);
+int icos(int a);
 u8 floorMap[MH][MW];
 int world_zone = ZONE_CITY, world_wbx = -1, world_wby = -1;
 Sim sims[MAX_SIMS]; int nsims = 1, player = 0, veh_on = 0;
