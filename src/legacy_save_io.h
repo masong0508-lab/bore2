@@ -20,19 +20,21 @@ static inline void legacy_archive_write(const LtArchive*a){
         if(n)sv_n(packet,n);
     }
 }
-/* Stage the whole archive before replacing the previous world's history.
-   v57 keeps its exact one-record representation, v58 adds a count and
-   additional canonical records. Ordinary v56 reads no extra bytes. */
-static inline int legacy_archive_read(LtArchive*a,int version){
-    if(version<SAVE_LEGACY_VERSION){legacy_archive_clear(a);return 1;}
+/* Stage the entire archive. A positive prefix is the already-read
+   length of the older pre-PE candidate. The raw archive format is
+   unchanged; only the enclosing save version advances. */
+static inline int legacy_archive_read_tail(LtArchive*a,int version,int prefix){
+    if(prefix<0||(prefix&&(version<57||version>58))){ld_fail();return 0;}
+    if(!prefix&&version<SAVE_LEGACY_VERSION){legacy_archive_clear(a);return 1;}
+    int roster=prefix?version==58:version>=SAVE_LEGACY_ROSTER_VERSION;
     LtArchive pending={0};int count=1;
     for(int i=0;i<count;i++){
         uint8_t packet[LT_MAX]={0};
-        int n=ld_u16();LtRecord r;
+        int n=!i&&prefix?prefix:ld_u16();LtRecord r;
         if(!mcard_rok()||n<10||n>LT_MAX){ld_fail();return 0;}
         ld_n(packet,n);
         if(!mcard_rok()||!lt_decode(packet,(size_t)n,&r)||!legacy_archive_add(&pending,&r)){ld_fail();return 0;}
-        if(!i&&version>=SAVE_LEGACY_ROSTER_VERSION){
+        if(!i&&roster){
             int extra=ld_u8();
             if(!mcard_rok()||extra<1||extra>=LT_ARCHIVE_MAX){ld_fail();return 0;}
             count+=extra;
@@ -40,4 +42,5 @@ static inline int legacy_archive_read(LtArchive*a,int version){
     }
     *a=pending;return 1;
 }
+static inline int legacy_archive_read(LtArchive*a,int version){return legacy_archive_read_tail(a,version,0);}
 #endif
