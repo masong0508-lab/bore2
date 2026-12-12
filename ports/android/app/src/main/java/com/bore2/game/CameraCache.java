@@ -28,6 +28,19 @@ final class CameraCache {
         }
         frustumValid=true;
     }
+    // A resident can move from z-2 through z+1, including its fallback
+    // position at z. Reject only if the entire lane and all terrain heights
+    // miss one plane. A person currently out of frame can still walk in.
+    boolean laneVisible(float x,float z,float low,float high){
+        if(!frustumValid||!Float.isFinite(low)||!Float.isFinite(high)||low>high||
+           !Float.isFinite(x)||!Float.isFinite(z))return true;
+        for(int i=0;i<24;i+=4){
+            float y=(planes[i+1]>=0?high:low)+.035f+1f;
+            float end=planes[i+2]>=0?z+1f:z-2f;
+            if(planes[i]*x+planes[i+1]*y+planes[i+2]*end+planes[i+3]<0)return false;
+        }
+        return true;
+    }
     boolean avatarVisible(float x,float footY,float z){
         if(!frustumValid||!Float.isFinite(x)||!Float.isFinite(footY)||!Float.isFinite(z))return true;
         float y=footY+1f;

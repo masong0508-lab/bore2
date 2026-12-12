@@ -14,6 +14,18 @@ static inline DsStride ds_stride(int x, int y, int facing, int moving) {
     return (DsStride){k + 1, swing[k], lift[k]};
 }
 
+// Street directions are east, south, west, north. These walkers advance
+// one sixteenth at a time. Interpolate the household poses between keys
+// and keep the shorter legs under the hips. Stops plant both feet.
+static inline DsStride ds_street_stride(int x,int y,int dir,int stopped){
+    if(stopped)return (DsStride){0,0,0};
+    int sign=dir<2?1:-1;
+    unsigned blend=((unsigned)(x+y)*sign)&3;
+    DsStride a=ds_stride(x,y,dir^1,1),b=ds_stride(x+4*sign,y,dir^1,1);
+    int t=(int)blend;
+    return (DsStride){a.pose,(a.swing*(4-t)+b.swing*t)/8,(a.lift*(4-t)+b.lift*t)/4};
+}
+
 /* Day, sunset, night and mint remain fixed presets. Auto interpolates
    the same sky and light palettes, including in real-time clock mode. */
 typedef struct { int from, to, weight; } DsSky;

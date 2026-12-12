@@ -23,6 +23,17 @@ static void test_ground_window(void) {
         assert(!render_row_empty(bits));
         bits[x>>5]=0;
     }
+    // Candidate rows are independent of camera and exposure. Replace the
+    // same row on a map mutation, including columns across word boundaries.
+    static const int props[]={0,7,31,32,35,63,64,CITY_TILES-1};
+    for(int pass=0;pass<2;pass++){
+        world_stamp++;
+        memset(lifeMap[1],'.',MW);
+        lifeMap[1][12]='W';lifeMap[1][13]='D';
+        if(!pass)for(unsigned n=0;n<sizeof props/sizeof *props;n++)lifeMap[1][props[n]]='h';
+        const u32 *row=city_prop_row(1);
+        for(int x=0;x<CITY_TILES;x++)assert(((row[x>>5]>>(x&31))&1u)==(lifeMap[1][x]=='h'));
+    }
     const u8 owners[]={0,3,3,3,0,3,3,4};
     assert(building_run_end(owners,1,7,3)==3);
     assert(building_run_end(owners,2,2,3)==2);
@@ -109,12 +120,12 @@ static void test_ground_visibility(void) {
         {{{2896,0,-2896},{-1448,3547,-1448},{2508,2048,2508}},{0,0,0}}
     };
     static const VECTOR shifts[]={
-        {GROUND_SHIFT,0,0,0},{-GROUND_SHIFT,0,0,0},
-        {0,GROUND_SHIFT,0,0},{0,-GROUND_SHIFT,0,0},
-        {0,0,GROUND_SHIFT,0},{0,0,-GROUND_SHIFT,0},
-        {GROUND_SHIFT/4,-GROUND_SHIFT/2,GROUND_SHIFT/4,0}
+        {GROUND_SHIFT,0,0},{-GROUND_SHIFT,0,0},
+        {0,GROUND_SHIFT,0},{0,-GROUND_SHIFT,0},
+        {0,0,GROUND_SHIFT},{0,0,-GROUND_SHIFT},
+        {GROUND_SHIFT/4,-GROUND_SHIFT/2,GROUND_SHIFT/4}
     };
-    cam.view=views[0]; cam.eye=(VECTOR){0}; cam.at=(VECTOR){0,0,100,0};
+    cam.view=views[0]; cam.eye=(VECTOR){0}; cam.at=(VECTOR){0,0,100};
     assert(ground_view_begin()==GROUND_RECORD);
     ground_known=ground_hidden[0][0]=1;
     assert(ground_view_begin()==GROUND_STILL);

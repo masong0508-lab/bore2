@@ -91,6 +91,19 @@ public final class WorldView3D {
   }
   require(world.failedCount==invalidFailures+4,"each malformed population reports failure");
   System.out.println("Scene resident first-frame, coordinates, ground, failed upload, supersession, context recreation, empty and invalid population PASS");
+  // Under an identity projection the lane at -6.5 cannot enter view.
+  float[] identity={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
+  scene.setCrowdAnimation(true);
+  scene.cameraCache.frustum(identity);scene.residentLanes=-1;
+  GLES20.actorDraws=0;scene.drawResidents();
+  require(scene.residentLanes==0&&GLES20.actorDraws==0,"no animation redraw for hidden streets");
+  scene.setResidents(new int[]{1809,1809,123,1802,1802,456},7);
+  scene.cameraCache.frustum(new float[]{1,0,0,0,0,1,0,0,0,0,1,0,0,-4,0,1});
+  scene.drawResidents();
+  require(scene.residentLanes==1&&GLES20.actorDraws==1,"roster change admits visible lane");
+  scene.invalidateCamera();GLES20.actorDraws=0;scene.onDrawFrame(null);
+  require(scene.residentLanes==3&&GLES20.actorDraws==2,"camera change wakes hidden lanes");
+  scene.setCrowdAnimation(false);
   // Simulate a delayed GL event while the UI movement clock keeps going.
   scene.movePlayer(1802,1802,0,1000);
   SystemClock.now=1120;scene.movePlayer(1803,1802,200,1100);scene.actorPose();

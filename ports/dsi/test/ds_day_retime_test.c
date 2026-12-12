@@ -18,6 +18,20 @@ static void check_presentation(void) {
         assert(k < 16 ? next.swing <= s.swing : next.swing >= s.swing);
         assert(k % 16 < 4 ? !s.lift : k < 16 ? s.lift < 0 : s.lift > 0);
     }
+    const int dx[]={1,0,-1,0},dy[]={0,1,0,-1};
+    for(int dir=0;dir<4;dir++)for(int t=-64;t<64;t++){
+        int x=t*dx[dir],y=t*dy[dir];
+        DsStride a=ds_street_stride(x,y,dir,0);
+        DsStride rest=ds_street_stride(x,y,dir,1);
+        DsStride next=ds_street_stride(x+dx[dir],y+dy[dir],dir,0);
+        DsStride other=ds_street_stride(x+16*dx[dir],y+16*dy[dir],dir,0);
+        assert(!rest.pose&&!rest.swing&&!rest.lift);
+        assert(a.swing==-other.swing&&a.lift==-other.lift);
+        assert(a.swing>=-56&&a.swing<=56&&a.lift>=-42&&a.lift<=42);
+        assert(next.swing-a.swing<=10&&next.swing-a.swing>=-10);
+        assert(!a.lift||a.lift*(next.swing-a.swing)>0);
+        if(t%16==0)assert(!a.lift&&(a.swing==56||a.swing==-56));
+    }
     int last = 2 * 256;
     for (int minute = 0; minute <= 1440; minute++) {
         DsSky s = ds_sky(minute, 4, 0), rtc = ds_sky(minute, 0, 1);

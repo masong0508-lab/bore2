@@ -3659,6 +3659,27 @@ int world_tree_visible(int x,int y){
     int b=bld[y][x];
     return !b||b_see[b]||world_roof_show;
 }
+// Cache ground-level candidates only. Interior exposure, distance, the
+// camera and the packet budget are applied anew, in the original order.
+static inline int prop_cell(char c){
+    return c!='.'&&c!=' '&&c!='D'&&!is_wall(c);
+}
+static const u32 *city_prop_row(int y){
+    enum { WORDS=(CITY_TILES+31)/32 };
+    _Static_assert(CITY_TILES%32,"spare bit in final word marks a valid row");
+    static u32 rows[CITY_TILES][WORDS];
+    static int stamp;
+    if(stamp!=world_stamp){
+        memset(rows,0,sizeof rows);
+        stamp=world_stamp;
+    }
+    u32 *row=rows[y];
+    if(!(row[WORDS-1]>>31)){
+        for(int x=0;x<CITY_TILES;x++)if(prop_cell(lifeMap[y][x]))row[x>>5]|=1u<<(x&31);
+        row[WORDS-1]|=1u<<31;
+    }
+    return row;
+}
 static void city_props(int fx,int fy,int t,int band,int l){
     extern int world_item_r;
     int ir=MAX(world_item_r,world_detail_r),x0=MAX(0,MIN(ex0,fx-ir)),x1=MIN(CITY_TILES-1,MAX(ex1,fx+ir));
@@ -3667,10 +3688,18 @@ static void city_props(int fx,int fy,int t,int band,int l){
     if(!band){x0=MAX(x0,fx-5);x1=MIN(x1,fx+5);y0=MAX(y0,fy-5);y1=MIN(y1,fy+5);}
     TileView tv;tile_view_init(&tv,TILE/2,-WALL_FULL/2,-TILE/2);
     int ex=cam.eye.vx/TILE,ey=-cam.eye.vz/TILE;
-    for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){
-        if(band&&ABS(y-fy)<=5&&x>=fx-5&&x<=fx+5){x=fx+5;continue;}
+    for(int y=y0;y<=y1;y++){
+      const u32 *row=l?NULL:city_prop_row(y);
+      int skip=band&&ABS(y-fy)<=5;
+      for(int x=x0;x<=x1;x++){
+        if(skip&&x>=fx-5&&x<=fx+5){x=fx+5;continue;}
+        if(row){
+            u32 bits=row[x>>5]>>(x&31);
+            if(!bits){x|=31;continue;}
+            if(!(bits&1))continue;
+        }
         char c=dm[y][x];
-        if(c=='.'||c==' '||c=='D'||is_wall(c))continue;
+        if(!row&&!prop_cell(c))continue;
         int b=bld[y][x],inside=x>=rx0&&x<=rx1&&y>=ry0&&y<=ry1;
         if(b&&!b_see[b]&&!world_roof_show)continue;
         if(!inside&&!(b&&b_see[b])&&(l||b||c=='r'||ABS(x-fx)>ir||ABS(y-fy)>ir))continue;
@@ -3685,12 +3714,15 @@ static void city_props(int fx,int fy,int t,int band,int l){
         if(tree&&band&&MAX(ABS(x-ex),ABS(y-ey))>7)continue;
 #endif
         if(room<512||(tree&&room<2048)){dbg_prop_omitted++;continue;}
-        lift_to(item_lift(x,y,l));
+        int lift=item_lift(x,y,l);
+        if(c!='r'&&!items_prop_visible(c,x,y,lift))continue;
+        lift_to(lift);
         if(c=='r'){rug_tile(x,y);continue;}
         int rot=items_rotates(c)?world_item_facing(x,y):0,along=items_along(c)?world_along(x,y,c):0;
         int lite=items_draw_budgeted(c,x,y,rot,along,t,room);
         if(tree&&lite!=2)oi_bits[y*OI_ROW+(x>>3)]|=(u8)(1u<<(x&7));
         dbg_prop_lite+=lite==1;dbg_prop_omitted+=lite==2;
+      }
     }
     lift_to(0);
 }

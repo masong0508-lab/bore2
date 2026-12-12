@@ -2482,6 +2482,20 @@ static int pcar_solid(int cx, int cy) {   // (d83) a car parked on a drive is no
     for (int k = 0; k < npk_; k++) { const Car *c = &pkc[k]; int ox = MIN(cx * 16 + 8, c->x + 4) - MAX(cx * 16 - 8, c->x - 4), oy = MIN(cy * 16 + 8, c->y + 7) - MAX(cy * 16 - 8, c->y - 7); if (ox > 0 && oy > 0 && ox * oy >= 64) return 1; }
     return 0; }
 static int city_draw_distance(int x,int z) {int dx=(x-camx)>>4,dz=(z-camz)>>4;return dx*dx+dz*dz;}
+// Dynamic street models are drawn after the camera is set. Only one
+// side per axis can face the eye. Preserve the block winding and normals.
+// Four boxes cost 24 triangles here, down from 30 for three full boxes.
+static void pedestrian_box(int x,int z,int w,int d,int base,int top,u16 wall,u16 cap){
+    int x0=x-w,x1=x+w,z0=z-d,z1=z+d,y0=-base,y1=-top;
+    u16 side=shade(wall,6);
+#define PED_FACE(normal,...) do{if(gxb)qd_n(__VA_ARGS__,normal);else qd(__VA_ARGS__);}while(0)
+    if(lod_ez<z)PED_FACE(NRM_NZ,x0,y0,z0,x1,y0,z0,x1,y1,z0,x0,y1,z0,wall);
+    else PED_FACE(NRM_PZ,x1,y0,z1,x0,y0,z1,x0,y1,z1,x1,y1,z1,wall);
+    if(lod_ex>x)PED_FACE(NRM_PX,x1,y0,z0,x1,y0,z1,x1,y1,z1,x1,y1,z0,side);
+    else PED_FACE(NRM_NX,x0,y0,z1,x0,y0,z0,x0,y1,z0,x0,y1,z1,side);
+    PED_FACE(NRM_UP,x0,y1,z0,x1,y1,z0,x1,y1,z1,x0,y1,z1,cap);
+#undef PED_FACE
+}
 static void draw_city(int yaw) {
     static const u16 SK[6] = { C15(30, 24, 20), C15(27, 20, 15), C15(22, 15, 10), C15(16, 10, 6), C15(11, 7, 4), C15(29, 22, 17) };
     static const u16 SH[6] = { C15(26, 26, 26), C15(24, 8, 8), C15(8, 14, 26), C15(8, 22, 10), C15(28, 22, 8), C15(16, 8, 22) };
@@ -2493,14 +2507,30 @@ static void draw_city(int yaw) {
     for(int k=0;k<CITN&&polys<=2800;k++) {
         const Cit *c=&cits[k];if(!cit_vis(c))continue;
         int x=c->x*2*T/16-GN*T+T,z=c->y*2*T/16-GN*T+T;
-        if(city_visible(&view,x,400,z,640))city_draw_insert(order,&nc,NCIT,k,city_draw_distance(x,z));
+        if(city_visible(&view,x,400+actor_lift(c->x,c->y,0),z,640))city_draw_insert(order,&nc,NCIT,k,city_draw_distance(x,z));
     }
-    for(int j=0;j<nc;j++) { if(polys+30>2800)break; const Cit *c=&cits[order[j].id]; int sc=STSC[c->stage],x=c->x*2*T/16-GN*T+T,z=c->y*2*T/16-GN*T+T,sw=(((c->x+c->y)>>3)&1)?30:-30;
-        gy_off = -actor_lift(c->x,c->y,0);   // (D41: on the pavement, not sunk in it)
+    for(int j=0;j<nc;j++){
+        if(polys+24>2800)break;
+        const Cit *c=&cits[order[j].id];
+        int sc=STSC[c->stage],x=c->x*2*T/16-GN*T+T,z=c->y*2*T/16-GN*T+T;
+        int eastWest=!(c->dir&1),sign=c->dir<2?1:-1;
+        DsStride step=ds_street_stride(c->x,c->y,c->dir,c->stop>0);
+        int rise=abs(step.lift)/3,hip=(300+rise)*sc/100,neck=(590+rise)*sc/100;
+        gy_off=-actor_lift(c->x,c->y,0);
         u16 pn = c->pants == 0 ? C15(6, 7, 12) : c->pants == 1 ? C15(10, 10, 14) : c->pants == 2 ? C15(14, 10, 6) : C15(8, 12, 8);
-        block(x - 70 * sc / 100, z - 40 * sc / 100 + sw, x + 70 * sc / 100, z + 40 * sc / 100 + sw, 0, -300 * sc / 100, pn, pn);
-        block(x - 90 * sc / 100, z - 50 * sc / 100, x + 90 * sc / 100, z + 50 * sc / 100, -300 * sc / 100, -590 * sc / 100, SH[c->shirt], SH[c->shirt]);
-        block(x - 60 * sc / 100, z - 60 * sc / 100, x + 60 * sc / 100, z + 60 * sc / 100, -590 * sc / 100, -800 * sc / 100, SK[c->skin], c->stage == 5 ? C15(25, 25, 26) : HR[c->hair]); }
+        int w=30*sc/100,d=38*sc/100;
+        for(int leg=-1;leg<=1;leg+=2){
+            int along=leg*sign*step.swing*sc/100,across=leg*sign*36*sc/100;
+            int dx=eastWest?along:across,dz=eastWest?-across:along;
+            int up=MAX(0,leg*step.lift)*sc/100;
+            pedestrian_box(x+dx,z+dz,eastWest?d:w,eastWest?w:d,up,hip,pn,pn);
+        }
+        int halfWidth=90*sc/100,halfDepth=50*sc/100,head=60*sc/100;
+        pedestrian_box(x,z,eastWest?halfDepth:halfWidth,eastWest?halfWidth:halfDepth,
+                       hip,neck,SH[c->shirt],SH[c->shirt]);
+        pedestrian_box(x,z,head,head,neck,(800+rise)*sc/100,SK[c->skin],
+                       c->stage==5?C15(25,25,26):HR[c->hair]);
+    }
     gy_off = 0;
     if (!pk_ok) pk_build(); Car *pk = pkc; int npk = (t7() && mode == M_LIVE) ? npk_ : 0;
     CityDraw vehicles[NCAR+7];int nv=0,active=CARN;

@@ -19,6 +19,10 @@ public final class CameraCacheTest {
         check(c.avatarVisible(0,-1,0),"central actor");
         check(!c.avatarVisible(8,-1,0),"offscreen actor rejected");
         check(c.avatarVisible(2,-1,0),"boundary sphere retained");
+        check(c.laneVisible(0,5,-1,-1),"lane enters frame at near end");
+        check(!c.laneVisible(0,6,-1,-1),"entire lane outside");
+        check(c.laneVisible(0,0,-100,10),"hill crosses view");
+        check(c.laneVisible(0,50,Float.NaN,0),"unknown heights fail open");
         c.invalidate();check(c.avatarVisible(8,-1,0),"invalid camera fails open");
         c.frustum(new float[16]);check(c.avatarVisible(8,-1,0),"degenerate projection fails open");
         java.util.Random rng=new java.util.Random(4321);
@@ -31,6 +35,11 @@ public final class CameraCacheTest {
             float x=(rng.nextFloat()-.5f)*40,y=(rng.nextFloat()-.5f)*20,z=(rng.nextFloat()-.5f)*40;
             c.frustum(matrix);
             boolean visible=c.avatarVisible(x,y,z);
+            boolean lane=c.laneVisible(x,z,y-1,y+2);
+            for(int step=0;step<=12;step++){
+                float h=y-1+step*.25f,p=z-2+step*.25f;
+                check(lane||!c.avatarVisible(x,h+.035f,p),"visible stride inside rejected lane");
+            }
             if(!visible)rejected++;
             for(int j=0;j<8;j++){
                 float dx=rng.nextFloat()*4-2,dy=rng.nextFloat()*4-2,dz=rng.nextFloat()*4-2;

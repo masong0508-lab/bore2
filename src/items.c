@@ -395,13 +395,29 @@ int items_height(char ch) {
 
 // ---- the material cache: every Mat becomes one texture in the atlas ----
 #define MAXMAT 800   // (703 are made; was 900: 1.2 KB. A full table would remake a texture on every call: keep 90 or more of room)
-static const Mat *mat_key[MAXMAT];
+// Only boot needs material deduplication. The lower atlas half stages
+// DMA. In the upper half, keep the lookup after the largest paint buffer.
+// IDs still follow first use. The table never fills, even at MAXMAT.
+enum { MAT_SLOTS=2048, MAT_PIXELS=32*32 };
+_Static_assert(MAXMAT<MAT_SLOTS && (MAT_SLOTS&(MAT_SLOTS-1))==0,"material hash size");
+_Static_assert((MAT_PIXELS+MAT_SLOTS)*sizeof(u16)+MAXMAT*sizeof(const Mat*)<=128*64*sizeof(u16),
+               "material lookup fits the upper atlas scratch");
 static TexRef mat_tex[MAXMAT];
 static int nmat;
 static u16 material_id(const Mat *m) {
-    for (int i = 0; i < nmat; i++) if (mat_key[i] == m) return (u16)(i+1);
+    u16 *mbuf=atlas_scratch_hi();
+    u16 *slots=mbuf+MAT_PIXELS;
+    u8 *keys=(u8 *)(slots+MAT_SLOTS);
+    uintptr_t hash=(uintptr_t)m>>2;
+    unsigned i=(hash^(hash>>11))&(MAT_SLOTS-1);
+    while(slots[i]){
+        const Mat *key;
+        memcpy(&key,keys+(slots[i]-1)*sizeof key,sizeof key);
+        if(key==m)return slots[i];
+        i=(i+1)&(MAT_SLOTS-1);
+    }
     if(nmat>=MAXMAT)return 0;
-    int w = m->w, h = m->h; u16 *mbuf = atlas_scratch_hi();   // (up to 32 x 32)
+    int w = m->w, h = m->h;   // (up to 32 x 32)
     if (w > 32) w = 32; if (h > 32) h = 32;
     for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
         char ch = m->rows[y][x];
@@ -410,8 +426,8 @@ static u16 material_id(const Mat *m) {
         mbuf[y * w + x] = c;
     }
     TexRef t = atlas_add_spill(w, h, mbuf);
-    mat_key[nmat] = m; mat_tex[nmat] = t;
-    return (u16)++nmat;
+    memcpy(keys+nmat*sizeof m,&m,sizeof m); mat_tex[nmat] = t;
+    return slots[i]=(u16)++nmat;
 }
 // every box face's texture, resolved once: box_ref[box][face] is its material + 1 in mat_tex (0: no face there)
 #define MAXBOX 1000
@@ -463,10 +479,34 @@ static void life_size(void) {
             }
         }
 }
+// Both placements rotate around the tile centre. Include the shadow's
+// 36-unit fringe and the two-unit thickness of zero-height panels.
+typedef struct { u16 mid, radius; } ItemBounds;
+static ItemBounds item_bounds[NDEFS];
+static ItemBounds bounds_of(const ItemDef *d){
+    int x=0,z=0,top=0;
+    for(int pass=0;pass<2;pass++){
+        const IBox *b=pass?d->bv:d->b;
+        int n=pass?d->nv:d->n;
+        for(int i=0;b&&i<n;i++){
+            x=MAX(x,MAX(ABS(b[i].a0-4),ABS(b[i].a1-4)));
+            z=MAX(z,MAX(ABS(b[i].b0-4),ABS(b[i].b1-4)));
+            top=MAX(top,b[i].z1);
+        }
+    }
+    x=x*IUNIT+36;z=z*IUNIT+36;
+    int mid=top*IZ/2;
+    // gfx_visible pads by 1.25. At focal 200 the widest side plane
+    // needs 1.281, so keep an extra 1/32 and fixed-point rounding room.
+    int r=isqrt(x*x+z*z+mid*mid);
+    return (ItemBounds){mid,r+(r>>5)+12};
+}
 COLD void items_init(void) {
     nmat = 0; nbox = 0;
+    memset(atlas_scratch_hi()+MAT_PIXELS,0,MAT_SLOTS*sizeof(u16));
     if (!nlifeBox) life_size();
     for (int i = 0; i < NDEFS; i++) {
+        item_bounds[i]=bounds_of(&defs[i]);
         cache_boxes(defs[i].b, defs[i].n, &box_base[i][0]); if (defs[i].bv) cache_boxes(defs[i].bv, defs[i].nv, &box_base[i][1]); else box_base[i][1] = -1;
     }
 }
@@ -512,11 +552,16 @@ static void draw_box(const IBox *bx, const BoxMaterials *ref, int r, int ox, int
     (void)t;
     { int h = bx->z1 - bx->z0; box_ao = bx->z0 == 0 ? (h > 8 ? 176 : 150) : 214; }   // on the floor: a dark foot (stronger on low things); higher up: a soft one
     // world faces: 0 south (+v), 1 east (+u), 2 north (-v), 3 west (-u) show local face (wf - r)
-    const TexRef *mS = side_tex(ref, (0 - r) & 3), *mE = side_tex(ref, (1 - r) & 3), *mN = side_tex(ref, (2 - r) & 3), *mW = side_tex(ref, (3 - r) & 3);
-    // only the sides that face the eye (the rest could never show)
-    int fS = cam.eye.vz < zS && mS->tpage, fE = cam.eye.vx > x1 && mE->tpage, fN = cam.eye.vz > zN && mN->tpage, fW = cam.eye.vx < x0 && mW->tpage;
-    int fT = ref->top && cam.eye.vy < y0;
-    int fB = ref->top && bx->z0 > 0 && cam.eye.vy > y1;
+    const TexRef *mS = cam.eye.vz < zS ? side_tex(ref,(-r)&3) : &no_tex;
+    const TexRef *mE = cam.eye.vx > x1 ? side_tex(ref,(1-r)&3) : &no_tex;
+    const TexRef *mN = cam.eye.vz > zN ? side_tex(ref,(2-r)&3) : &no_tex;
+    const TexRef *mW = cam.eye.vx < x0 ? side_tex(ref,(3-r)&3) : &no_tex;
+    int fS=mS->tpage,fE=mE->tpage,fN=mN->tpage,fW=mW->tpage;
+    // The identity matrix raises the model by gfx_lift. Test the eye
+    // in that same local space, including on hills and upper storeys.
+    int eye_y=cam.eye.vy+gfx_lift;
+    int fT = ref->top && eye_y < y0;
+    int fB = ref->top && bx->z0 > 0 && eye_y > y1;
     if (!(fS | fE | fN | fW | fT | fB)) return;
     // the 8 corners, transformed once (k: bit 0 = x1, bit 1 = south, bit 2 = bottom)
     SVECTOR cv[8]; XV v[8];
@@ -1247,6 +1292,17 @@ void items_draw(char ch, int mx, int my, int rot, int along, int t) {
     if (ch == '"' || ch == (char)0xFB || ch == (char)0xFC) dc_lamp_glow(ch, r, ox, oz);
 #endif
     if (ch == (char)0xDB || ch == (char)0xDC) farm_extras(ch, mx, my, t);
+}
+
+// Procedural extras can extend beyond the static boxes.
+int items_prop_visible(char ch,int x,int y,int lift){
+    const ItemDef *d=def_of(ch);
+    if(!d||ch=='|'||ch=='+'||ch=='B'||is_ramp_c(ch)||ch==(char)0xDB||ch==(char)0xDC)return 1;
+#ifdef BORE_DC
+    if(ch=='"'||ch==(char)0xFB||ch==(char)0xFC)return 1; // night glow
+#endif
+    ItemBounds b=item_bounds[d-defs];
+    return gfx_visible(x*TILE+TILE/2,-lift-b.mid,-(y*TILE+TILE/2),b.radius);
 }
 
 // Budget-aware world props. When a many-box model cannot fit, keep its

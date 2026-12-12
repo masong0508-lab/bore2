@@ -41,7 +41,14 @@ final class WorldView3D extends GLSurfaceView {
     private Runnable firstFrameTimeout;
     private int watchedWidth,watchedHeight;
     private int lastClock=-1;
-    private final Runnable crowdTick=new Runnable(){public void run(){if(!available()||!crowdActive||!crowdPresent)return;requestRender();ui.postDelayed(this,CROWD_FRAME_MS);}};
+    private final Runnable crowdTick=new Runnable(){
+        public void run(){
+            if(!available()||!crowdActive||!crowdPresent)return;
+            // Camera, mesh, roster and player changes request their own frames.
+            if(scene.residentLanes!=0)requestRender();
+            ui.postDelayed(this,CROWD_FRAME_MS);
+        }
+    };
     WorldView3D(Context context,Picker pick,Runnable failed){
         super(context);
         renderFailure=new RenderFailure(task->ui.post(task),()->{
@@ -246,6 +253,10 @@ final class WorldView3D extends GLSurfaceView {
             // supporting shoe at ground height throughout the step.
             "else if(abs(aLimb)>.5){float foot=clamp((.76-p.y)/.60,0.,1.);float lift=max(0.,side*uPose.w);"+
             "p.z+=foot*(4.*(1.-foot)*lift-side*s*.76);p.y+=mix(-drop,lift,foot);}else{p.y-=drop;}"+
+            // Transfer weight toward the supporting leg, keeping both
+            // shoes anchored. The shoulders counter-rotate with the hips.
+            "p.x-=.30*uPose.w*clamp((aPosition.y-.16)/.60,0.,1.);"+
+            "p.z+=.18*s*aPosition.x*clamp((aPosition.y-.76)/.55,0.,1.);"+
             "p.xz=vec2(dot(uPose.xy,p.xz),dot(vec2(-uPose.y,uPose.x),p.xz));}"+
             "p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vPosition=p;}";
         private static final String FS=
@@ -310,6 +321,8 @@ final class WorldView3D extends GLSurfaceView {
         private int[] residents=new int[0];
         private final float[] residentY=new float[16];
         private int residentsRevision=-1,residentGroundRevision=-1;
+        // Published by GL for the UI crowd timer. -1 means not tested yet.
+        private volatile int residentLanes=-1;
         void setResidents(int[] people,int id){
             if(people==null||people.length%3!=0||people.length>48)return;
             if(residentsRevision==id&&java.util.Arrays.equals(residents,people))return;
@@ -474,7 +487,7 @@ final class WorldView3D extends GLSurfaceView {
                 Matrix.perspectiveM(projection,0,SceneCoverage.FIELD_OF_VIEW,aspect,2.5f,220);
                 Matrix.setLookAtM(view,0,ex,ey,ez,tx,ty,tz,0,1,0);
                 Matrix.multiplyMM(vp,0,projection,0,view,0);
-                cameraCache.frustum(vp);
+                cameraCache.frustum(vp);residentLanes=-1;
                 validMatrix=true;inverseDirty=true;
             }
             GLES20.glUseProgram(program);
@@ -532,10 +545,20 @@ final class WorldView3D extends GLSurfaceView {
             if(residentGroundRevision!=revision){
                 for(int i=0;i<residents.length;i+=3)
                     residentY[i/3]=groundAt(residents[i]-baseX+.5f,residents[i+1]-baseY+.5f);
-                residentGroundRevision=revision;
+                residentGroundRevision=revision;residentLanes=-1;
+            }
+            int lanes=residentLanes;
+            if(lanes<0){
+                lanes=0;
+                if(groundIndex!=null)for(int i=0;i<residents.length;i+=3){
+                    float x=residents[i]-baseX+.5f,z=residents[i+1]-baseY+.5f;
+                    if(cameraCache.laneVisible(x,z,groundIndex.minY,groundIndex.maxY))lanes|=1<<(i/3);
+                }
+                residentLanes=lanes;
             }
             long now=crowdClock.time(SystemClock.uptimeMillis());
             for(int i=0;i<residents.length;i+=3){
+                if(groundIndex!=null&&(lanes&(1<<(i/3)))==0)continue;
                 int key=residents[i+2],style=ResidentSchedule.mix(key);
                 float x=residents[i]-baseX+.5f,z=residents[i+1]-baseY+.5f,h=residentY[i/3];
                 float turn=(style&3)*1.5707963f,gait=0,lift=0;
