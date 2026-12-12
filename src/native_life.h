@@ -40,6 +40,11 @@ static inline unsigned bore_encounter_hash(unsigned a,unsigned b,unsigned slot){
     h^=h>>16;h*=0x7feb352du;h^=h>>15;
     return h;
 }
+/* A stable compatibility preference, not fabricated interaction history.
+ * Callers supply a small distance band in their own coordinate system. */
+static inline int bore_encounter_rank(unsigned a,unsigned b,int ta,int tb,int distance){
+    return (int)(bore_encounter_hash(a,b,0)&15u)*8+(ta==tb?12:0)-4*distance;
+}
 static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int quiet){
     if(a==b)return 0;
     unsigned h=bore_encounter_hash(a,b,slot);

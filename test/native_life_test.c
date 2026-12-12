@@ -22,6 +22,10 @@ int main(void) {
     for(unsigned a=1;a<=32;a++)for(unsigned b=1;b<=32;b++)for(unsigned slot=0;slot<32;slot++){
         int p=bore_encounter_pause(a,b,slot,0),q=bore_encounter_pause(a,b,slot,1);
         assert(p==bore_encounter_pause(b,a,slot,0));
+        int ta=a&3u,tb=b&3u,rank=bore_encounter_rank(a,b,ta,tb,2);
+        assert(rank==bore_encounter_rank(b,a,tb,ta,2));
+        assert(rank-bore_encounter_rank(a,b,ta,tb,5)==12);
+        assert(rank>=-8&&rank<=124);
         assert(!p||(p>=60&&p<=120));
         assert(!q||q==p);
         if(a==b)assert(!p&&!q);

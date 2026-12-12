@@ -2296,18 +2296,26 @@ static void cit_ambient_encounter(int frames){
     // Keep both pedestrians on tile centres so changing direction cannot
     // send them diagonally off the pavement when the pause ends.
     if((a->x&15)||(a->y&15))return;
+    Cit *best=0;int best_rank=-32767,best_pause=0;
+    unsigned sa=a->ps?a->ps:a->id;
+    int ta=(int)((sa>>1)&3u);
     for(int step=1;step<n&&step<=8;step++){
         Cit *b=&cits[(k+step)%n];
         if(!b->on||b->stop||b->stage<2||(b->x&15)||(b->y&15))continue;
         int dx=b->x-a->x,dy=b->y-a->y;
         if((dx&&dy)||(!dx&&!dy)||dx < -32||dx > 32||dy < -32||dy > 32)continue;
         if(!cit_street((a->x+b->x)/32,(a->y+b->y)/32)||cit_activity(b)!=DS_CIT_OUT)continue;
-        unsigned sa=a->ps?a->ps:a->id,sb=b->ps?b->ps:b->id;
-        int pause=bore_encounter_pause(sa,sb,(unsigned)frames>>5,((sa>>1)&3u)==3u||((sb>>1)&3u)==3u);
+        unsigned sb=b->ps?b->ps:b->id;
+        int tb=(int)((sb>>1)&3u);
+        int pause=bore_encounter_pause(sa,sb,(unsigned)frames>>5,ta==1||ta==3||tb==1||tb==3);
         if(!pause)continue;
-        a->dir=dx>0?0:dy>0?1:dx<0?2:3;b->dir=(a->dir+2)&3;
-        a->stop=b->stop=pause;
-        return;
+        int rank=bore_encounter_rank(sa,sb,ta,tb,(abs(dx)+abs(dy))/8);
+        if(rank>best_rank){best=b;best_rank=rank;best_pause=pause;}
+    }
+    if(best){
+        int dx=best->x-a->x,dy=best->y-a->y;
+        a->dir=dx>0?0:dy>0?1:dx<0?2:3;best->dir=(a->dir+2)&3;
+        a->stop=best->stop=best_pause;
     }
 }
 static void city_step(int frames) {

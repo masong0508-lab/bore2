@@ -56,7 +56,34 @@ public final class LocalResidentsTest {
         check(select(schedule, PLACE, working, tower, 0).access(11, false, true) == ABSENT,
             "a ready saved plan cannot move a working contact to the Meet floor");
         meetupStation(tower);
-        System.out.println("LocalResidents floor, menu, adjacency and priority checks passed");
+        socialPairs();
+        System.out.println("LocalResidents floor, menu, adjacency, priority and autonomous social pair checks passed");
+    }
+
+    private static void socialPairs(){
+        List<ResidentSchedule.Entry> people=new ArrayList<>();
+        for(int id=1;id<=6;id++)people.add(new ResidentSchedule.Entry(id,PLACE,ResidentSchedule.LEISURE));
+        people.add(new ResidentSchedule.Entry(7,PLACE,ResidentSchedule.WORK));
+        people.add(new ResidentSchedule.Entry(8,PLACE,ResidentSchedule.LUNCH));
+        LocalResidents local=new LocalResidents(people,-1);
+        List<ResidentSchedule.Entry> reversed=new ArrayList<>(people);
+        java.util.Collections.reverse(reversed);
+        LocalResidents other=new LocalResidents(reversed,-1);
+        int encounters=0;
+        for(int day=0;day<7;day++)for(int minute=0;minute<1440;minute+=30){
+            LocalResidents.SocialPair p=local.socialPair(1234,day,minute,true);
+            check(java.util.Objects.equals(p,other.socialPair(1234,day,minute,true)),"order independent pair");
+            check(java.util.Objects.equals(p,local.socialPair(1234,day,minute+29,true)),"stable social interval");
+            check(local.socialPair(1234,day,minute,false)==null,"no meeting space");
+            check(new LocalResidents(people,1).socialPair(1234,day,minute,true)==null,"appointment priority");
+            if(p!=null){
+                check(p.first()!=p.second()&&p.first()>=1&&p.second()<=6,"free-time people only");
+                check(p.partner(p.first())==p.second()&&p.partner(p.second())==p.first()&&p.partner(7)==-1,"mutual pair");
+                encounters++;
+            }
+        }
+        check(encounters>0,"venue encounters occur");
+        check(new LocalResidents(List.of(people.get(6),people.get(7)),-1).socialPair(1234,0,720,true)==null,"no on-shift or eating pair");
     }
 
     private static LocalResidents select(List<ResidentSchedule.Entry> entries,int place,MeetupPlan plan,BuildingPlan building,int floor){

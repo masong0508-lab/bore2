@@ -1714,6 +1714,7 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
     if(a->mode!=CM_IDLE||a->say_t||a->vanish||a->cop||a->stage<AG_CHILD||i==cur||i==pie_c)return;
     if(ABS(sims[player].x-a->x)>6*TILE||ABS(sims[player].z-a->z)>6*TILE||indoors_at(a->x,a->z))return;
     if(citizen_context(a)!=BC_OUT)return;
+    Cit *best=0;int best_rank=-32767,best_pause=0;
     for(int k=1;k<n&&k<=12;k++){
         int j=lv[(start+k)%n];Cit *b=&cits[j];
         if(b->zone!=world_zone||b->mode!=CM_IDLE||b->say_t||b->vanish||b->cop||b->stage<AG_CHILD||j==cur||j==pie_c)continue;
@@ -1723,13 +1724,23 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
         if(distance<64*64||distance>2*TILE*2*TILE)continue;
         int pause=bore_encounter_pause((unsigned)a->seed,(unsigned)b->seed,(unsigned)frame>>5,
             a->pers==PE_SHY||a->pers==PE_GRUFF||b->pers==PE_SHY||b->pers==PE_GRUFF);
-        if(!pause||indoors_at(b->x,b->z)||!body_free(a->x+dx/2,a->z+dz/2,0)||citizen_context(b)!=BC_OUT)continue;
-        a->t=b->t=(u16)pause;
-        a->yaw=(u16)yaw_to(dx,dz);b->yaw=(u16)yaw_to(-dx,-dz);
-        a->gait.wave=40;b->gait.wave=28;
-        say(a,"NICE DAY, ISN'T IT?");say(b,"GOOD TO SEE YOU OUT");
-        a->say_t=b->say_t=(u16)pause;
-        return;
+        if(!pause)continue;
+        int rank=bore_encounter_rank(a->seed,b->seed,a->pers,b->pers,(ABS(dx)+ABS(dz))/(TILE/2));
+        if(rank<=best_rank||indoors_at(b->x,b->z)||!body_free(a->x+dx/2,a->z+dz/2,0)||citizen_context(b)!=BC_OUT)continue;
+        best=b;best_rank=rank;best_pause=pause;
+    }
+    if(best){
+        int dx=best->x-a->x,dz=best->z-a->z;
+        a->t=best->t=(u16)best_pause;
+        a->yaw=(u16)yaw_to(dx,dz);best->yaw=(u16)yaw_to(-dx,-dz);
+        a->gait.wave=40;best->gait.wave=28;
+        // Vary the exchange by the pair and time, without inventing a
+        // relationship or giving the player unearned social progress.
+        static const char *const opener[]={"NICE DAY, ISN'T IT?","HOW ARE THINGS?","OUT FOR A WALK?","HELLO THERE!"};
+        static const char *const reply[]={"GOOD TO SEE YOU OUT","NOT TOO BAD, THANKS","JUST GETTING SOME AIR","HI! HOW'S YOUR DAY?"};
+        unsigned v=bore_encounter_hash(a->seed,best->seed,(unsigned)frame>>5)&3u;
+        say(a,opener[v]);say(best,reply[v]);
+        a->say_t=best->say_t=(u16)best_pause;
     }
 }
 COLD void citizens_update(int steps) {   // (built small: the work is in step_one)

@@ -1647,10 +1647,11 @@ public final class MainActivity extends Activity {
         java.util.List<ResidentSchedule.Entry> people=locals.entries();
         int[] keys=new int[people.size()],roles=new int[people.size()],intentions=new int[people.size()];
         boolean activity=interiorPlan.slotFor(VenueRules.ACTIVITY)>=0;
+        LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,interiorPlan.commercial&&interiorPlan.slotFor(VenueRules.MEET)>=0);
         for(int i=0;i<keys.length;i++){
             ResidentSchedule.Entry person=people.get(i);keys[i]=person.home;
             intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
-            roles[i]=interiorPlan.commercial?locals.venueRole(person,activity):householdRole(intentions[i]);
+            roles[i]=interiorPlan.commercial?(pair!=null&&pair.partner(person.home)>=0?VenueRules.MEET:locals.venueRole(person,activity)):householdRole(intentions[i]);
         }
         interiorView.setPeople(seed,keys,roles,intentions,locals.priority());
     }
@@ -1664,20 +1665,23 @@ public final class MainActivity extends Activity {
         int place=LifeRules.pack(lifeX,lifeY);
         return LocalResidents.select(venueEntries(),place,meetup,lifeDay,minute,buildingPlan,inInterior?roomFloor:-1);
     }
-    private java.util.ArrayList<MobileContacts.Resident> localResidents(){
-        java.util.ArrayList<MobileContacts.Resident> people=new java.util.ArrayList<>();
-        for(ResidentSchedule.Entry e:localEntries().menu())people.add(resident(e.home));
-        return people;
-    }
     private void showLocals(){
         if(!atSelected()){notice("Travel to this lot to meet people");return;}
         if(atHome()){showPhone();return;}
         if(requestVenueService(VenueRules.MEET))return;
         if(inInterior&&!atService(VenueRules.MEET))return;
-        java.util.ArrayList<MobileContacts.Resident> people=localResidents();
+        LocalResidents locals=localEntries();
+        java.util.ArrayList<MobileContacts.Resident> people=new java.util.ArrayList<>();
+        for(ResidentSchedule.Entry e:locals.menu())people.add(resident(e.home));
         if(people.isEmpty()){notice("Nobody is here right now. Try a nearby workplace during the day, food venue at lunch or park in the evening.");return;}
+        LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,!inInterior||interiorPlan.slotFor(VenueRules.MEET)>=0);
         String[] labels=new String[people.size()];
-        for(int i=0;i<labels.length;i++){MobileContacts.Resident r=people.get(i);labels[i]=r.name+" · "+MobileContacts.TRAITS[r.trait]+" · relationship "+contacts.affinity(r.key);}
+        for(int i=0;i<labels.length;i++){
+            MobileContacts.Resident r=people.get(i);
+            int partner=pair==null?-1:pair.partner(r.key);
+            labels[i]=r.name+" · "+MobileContacts.TRAITS[r.trait]+" · relationship "+contacts.affinity(r.key)
+                +(partner>=0?" · meeting "+resident(partner).name:"");
+        }
         new AlertDialog.Builder(this).setTitle("People here").setItems(labels,(d,i)->showConversation(people.get(i)))
             .setNegativeButton("Close",null).show();
     }

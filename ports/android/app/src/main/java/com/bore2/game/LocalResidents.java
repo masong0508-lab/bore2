@@ -41,6 +41,43 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
         return new LocalResidents(entries, priority);
     }
 
+    /** One mutually exclusive, deterministic free-time encounter per floor.
+     * A scheduled player appointment always has first claim on the station. */
+    record SocialPair(int first,int second) {
+        int partner(int id){return id==first?second:id==second?first:-1;}
+    }
+    private static int tone(int seed,int home){
+        int trait=ResidentSchedule.trait(seed,home);
+        return trait==1?1:trait==6?2:trait==8||trait==13?3:0;
+    }
+    private static int pairHash(int a,int b,int slot){
+        if((a^Integer.MIN_VALUE)>(b^Integer.MIN_VALUE)){int q=a;a=b;b=q;}
+        int h=a*0x9e3779b9+b*0x85ebca6b+slot*0xc2b2ae35;
+        h^=h>>>16;h*=0x7feb352d;return h^(h>>>15);
+    }
+    SocialPair socialPair(int seed,int day,int minute,boolean meetingSpace){
+        if(!meetingSpace||priority>=0||day<0||minute<0||minute>=1440)return null;
+        int count=Math.min(entries.size(),MENU_LIMIT),slot=day*48+minute/30;
+        SocialPair best=null;int bestRank=Integer.MIN_VALUE;
+        for(int i=0;i<count;i++){
+            ResidentSchedule.Entry a=entries.get(i);
+            if(a.phase!=ResidentSchedule.LEISURE)continue;
+            int sa=ResidentSchedule.mix(seed^a.home),ta=tone(seed,a.home);
+            for(int k=i+1;k<count;k++){
+                ResidentSchedule.Entry b=entries.get(k);
+                if(b.phase!=ResidentSchedule.LEISURE||a.home==b.home||a.location!=b.location)continue;
+                int sb=ResidentSchedule.mix(seed^b.home),tb=tone(seed,b.home);
+                boolean quiet=ta==1||ta==3||tb==1||tb==3;
+                if((pairHash(sa,sb,slot)&7)>=(quiet?1:4))continue;
+                int rank=(pairHash(sa,sb,0)&15)*8+(ta==tb?12:0);
+                int first=Math.min(a.home,b.home),second=Math.max(a.home,b.home);
+                if(rank>bestRank||(rank==bestRank&&(first<best.first()||(first==best.first()&&second<best.second())))){
+                    bestRank=rank;best=new SocialPair(first,second);
+                }
+            }
+        }
+        return best;
+    }
     int venueRole(ResidentSchedule.Entry person, boolean hasActivity) {
         if (person.home == priority) return VenueRules.MEET;
         if (person.phase == ResidentSchedule.WORK) return VenueRules.WORK;
