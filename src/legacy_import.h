@@ -5,6 +5,7 @@
 #define BORE2_LEGACY_IMPORT_H
 #include "legacy_transfer.h"
 #include "sim.h"
+#include "wants.h"
 typedef struct { unsigned changed,unsupported; } LegacyLookReport;
 static const int16_t legacy_dest[LT_LOOK_N]={
     LK_SHAPE,LK_SKIN,LK_EYES,LK_MOUTH,LK_EARS,LK_HSTYLE,LK_HCOL,LK_TOP,LK_BOT,LK_BASE,LK_EARSZ,LK_EARLF,
@@ -80,11 +81,28 @@ static inline uint32_t legacy_draft_key(const Bore*b){
     memcpy(v+LK_COUNT+8,b->first,NAME_LEN);memcpy(v+LK_COUNT+8+NAME_LEN,b->last,NAME_LEN);
     return lt_crc(v,sizeof v);
 }
+/* A new-life want rolled before imported skills were applied can
+ * already be satisfied by the old game. Retire only those stale skill
+ * goals; the normal wants minute rolls a new goal, without reward. */
+static inline void legacy_skill_baseline(Sim*s){
+    for(int i=0;i<4;i++){
+        int kind=s->want[i].kind;
+        int level=kind==W_SK_COOK?SKL(s->skill_cook):kind==W_SK_BODY?SKL(s->skill_body):-1;
+        if(level>=0&&level>=s->want[i].arg)memset(&s->want[i],0,sizeof s->want[i]);
+    }
+    if(s->tr){
+        tr_ev_quiet(s->tr,EV_SK_COOK,SKL(s->skill_cook));
+        tr_ev_quiet(s->tr,EV_SK_LOGIC,SKL(s->skill_logic));
+        tr_ev_quiet(s->tr,EV_SK_BODY,SKL(s->skill_body));
+        tr_ev_quiet(s->tr,EV_SK_CHAR,SKL(s->skill_char));
+        tr_ev_quiet(s->tr,EV_SK_CREAT,SKL(s->skill_creat));
+    }
+}
 /* Called exactly once for the new resident, after the normal starter
    household has been made. No imported cash, unlock IDs, achievement
    flags, arbitrary effects, or world-specific values are granted. */
 static inline void legacy_apply_life(const LtRecord*r,Sim*s,int stage_length){
-    if(s->bore.stage!=r->stage)return;
+    if(!lt_valid(r)||s->bore.stage!=r->stage)return;
     s->age_days=(u8)(stage_length>0&&r->age>=stage_length?stage_length-1:r->age);
     if(r->present&LT_NEEDS){
         for(int i=0;i<7;i++)if(r->need_mask&(1u<<i))s->need[i]=(int)r->needs[i]<<10;
@@ -95,6 +113,7 @@ static inline void legacy_apply_life(const LtRecord*r,Sim*s,int stage_length){
         s->skill_body=(int)lt_skill_convert(r->skills[2],0);
         s->skill_char=(int)lt_skill_convert(r->skills[3],0);
         s->skill_creat=(int)lt_skill_convert(r->skills[4],0);
+        legacy_skill_baseline(s);
     }
     if(r->present&LT_EFFECTS)s->asp_pts=(int)r->meter*12;
 }
