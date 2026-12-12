@@ -541,8 +541,10 @@ void gfx_xform(const SVECTOR *v, XV *o, int n) {
     // the GTE loads words: an SVECTOR array that sits on a 2-byte boundary (they are structs of shorts) would crash a real
     // PlayStation with an address error. Such an array is copied to an aligned one first (callers declare theirs SVEC_ALIGN).
     if ((u32)v & 3) {
-        static SVECTOR tmp[64] SVEC_ALIGN;
-        for (int k = 0; k < n; k += 64) { int m = MIN(64, n - k); memcpy(tmp, v + k, m * sizeof(SVECTOR)); gfx_xform(tmp, o + k, m); }
+        // This is only the misaligned-input fallback. A multiple of the
+        // GTE's three-vertex batch avoids a scalar tail at each chunk.
+        static SVECTOR tmp[24] SVEC_ALIGN;
+        for (int k = 0; k < n; k += 24) { int m = MIN(24, n - k); memcpy(tmp, v + k, m * sizeof(SVECTOR)); gfx_xform(tmp, o + k, m); }
         return;
     }
     int i = 0;

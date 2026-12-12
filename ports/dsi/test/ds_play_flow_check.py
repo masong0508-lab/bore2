@@ -248,8 +248,24 @@ def decode_save(path):
                      "objects": objects, "upper": upper, "raw": raw[begin:off]})
     blocks = []
     while off < len(raw):
+        if off + 4 > len(raw):
+            raise ValueError("Truncated save extension header")
         tag, length = struct.unpack_from("<HH", raw, off)
-        size = length * 4 if tag == 0x504f else length
+        if tag == 0x4550:  # PE: version byte, count byte, four 9-byte pairs
+            if length != 0x0401 or off + 40 != len(raw):
+                raise ValueError("Invalid peer history extension")
+            size = 36
+            seen = set()
+            for a, b, packed in struct.iter_unpack("<IIB", raw[off+4:off+40]):
+                if not packed >> 6:
+                    if a or b or packed:
+                        raise ValueError("Invalid empty peer record")
+                elif a >= b or (a,b) in seen:
+                    raise ValueError("Invalid or duplicate peer identity")
+                else:
+                    seen.add((a,b))
+        else:
+            size = length * 4 if tag == 0x504f else length
         if off + 4 + size > len(raw):
             raise ValueError("Truncated save extension")
         blocks.append({"tag": tag, "length": length, "data": raw[off + 4:off + 4 + size]})

@@ -44,7 +44,9 @@ static void vram_load(const RECT *r, const void *data) {
 #define PAGE_X 640   // pages 0 and 1 are 256 wide at x=640; page 2 is the 128-wide strip at x=896
 static struct { int x, y, rowh; u16 tpage; int base_y; } pg[PAGES];
 #define MAXSH 64
-static struct { u16 y, h, x; } shl[PAGES][MAXSH]; static u8 nsh[PAGES];
+// A shelf occupies positive height within a 256-row page. Store height
+// minus one to retain 1..256 exactly; x may be 257 after a full-width upload.
+static struct { u8 y, hm1; u16 x; } shl[PAGES][MAXSH]; static u8 nsh[PAGES];
 
 static int used; int atlas_fails, atlas_fail_wh;   // (the last texture that did not fit: w, h, the first page tried)
 u16 bfs_q[128 * 128];   // the largest texture we upload at once (wallpapers are 8x24, items up to 24x24); between uploads it is also
@@ -64,13 +66,14 @@ void atlas_init(void) {
 // (any page asked for), and only opens a new shelf when none has room: tiny textures no longer sit alone on tall rows.
 static TexRef alloc_in(int first, int last, int w, int h, int count) {
     TexRef t = { 0, 0, 0, 0, 0 };
+    if(w<=0||h<=0||w>256||h>256)return t;
     int aw = (w + 1) & ~1;              // even widths: the transfer is in words
     int bp = -1, bs = -1, bw = 9999;
     for (int i = first; i <= last; i++) {
         int pw = i < 2 ? 256 : 128;
         if (w > pw) continue;
         for (int k = 0; k < nsh[i]; k++) {
-            int sw = shl[i][k].h - h;
+            int sw = (int)shl[i][k].hm1 + 1 - h;
             if (sw >= 0 && sw < bw && shl[i][k].x + aw <= pw) { bw = sw; bp = i; bs = k; }
         }
     }
@@ -83,7 +86,7 @@ static TexRef alloc_in(int first, int last, int w, int h, int count) {
         int pw = i < 2 ? 256 : 128, ph = 256;
         if (w > pw || nsh[i] >= MAXSH || pg[i].y + h + 1 > ph) continue;
         int k = nsh[i]++;
-        shl[i][k].y = (u16)pg[i].y; shl[i][k].h = (u16)h; shl[i][k].x = (u16)(aw + 1);
+        shl[i][k].y = (u8)pg[i].y; shl[i][k].hm1 = (u8)(h-1); shl[i][k].x = (u16)(aw + 1);
         t.tpage = pg[i].tpage; t.u = 0; t.v = (u8)pg[i].y; t.w = (u8)w; t.h = (u8)h; t.cap = (u8)w;
         pg[i].y += h + 1; used += aw * h;
         return t;
@@ -129,12 +132,13 @@ u16 *atlas_scratch(void) { return upload_buf; }   // 128x128 pixels of scratch (
 void atlas_vram_load(int x, int y, int w, int h, const u16 *pixels) { RECT r; setRECT(&r, x, y, w, h); vram_load(&r, pixels); }
 TexRef atlas_add_aligned(int w, int h, int a, const u16 *pixels) {   // u and v multiples of a (a texture window can repeat it)
     TexRef t = { 0, 0, 0, 0, 0 };
+    if(w<=0||h<=0||w>256||h>256||a<=0)return t;
     for (int i = 0; i < PAGES; i++) {
         int pw = i < 2 ? 256 : 128;
         int y = (pg[i].y + a - 1) / a * a;
         if (w > pw || y + h > 256 || nsh[i] >= MAXSH) continue;
         int k = nsh[i]++;
-        shl[i][k].y = (u16)y; shl[i][k].h = (u16)h; shl[i][k].x = (u16)(((w + 1) & ~1) + 1);
+        shl[i][k].y = (u8)y; shl[i][k].hm1 = (u8)(h-1); shl[i][k].x = (u16)(((w + 1) & ~1) + 1);
         pg[i].y = y + h + 1;
         t.tpage = pg[i].tpage; t.u = 0; t.v = (u8)y; t.w = (u8)w; t.h = (u8)h; t.cap = (u8)w;
         used += ((w + 1) & ~1) * h;
