@@ -55,5 +55,18 @@ int main(void){
     }
     assert(rejected>100000);
     printf("Native traffic circle parity: %u cases, %u avoid squared distance\n",cases,rejected);
+    unsigned trips=0;
+    for(int d=0;d<4;d++)for(int arms=0;arms<16;arms++)for(int x=-8;x<=8;x++)for(int y=-8;y<=8;y++){
+        int p=bore_trip_turn(arms,d,0,0,x,y),best=bore_vehicle_abs(x)+bore_vehicle_abs(y),want=-1;
+        for(int m=0;m<3;m++){
+            int e=(d+(m==1?-1:m==2?1:0)+4)&3;
+            if(!(arms&(1<<e)))continue;
+            int X=(e==1)-(e==3),Y=(e==0)-(e==2);
+            int cost=bore_vehicle_abs(x-X)+bore_vehicle_abs(y-Y);
+            if(cost<best){best=cost;want=m;}
+        }
+        assert(p==want);trips++;
+    }
+    printf("Traffic destination routing: %u legal junction/goal decisions PASS\n",trips);
     puts("vehicle stability: footprints, rebases, junctions and nearest actual render poses PASS");
 }

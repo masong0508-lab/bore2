@@ -13,6 +13,7 @@
 #include "vehicle_stability.h"
 #include "bigmap.h"
 #include "citizens.h"
+#include "pop.h"
 
 #define NCAR 40   // (24 bytes a car; the traffic level's own table tops out at 18, the cheats go on to 40)
 #define BLK BM_BLK
@@ -23,7 +24,11 @@ int traffic_level = 2, traffic_cheat;
 // gx, gy: the gate; p: along the piece (1/8 of 1/256 tile); jx, jy: the junction square ahead or just left (its top-left tile; -1: a turn round); d: heading (0 south, 1 east, 2 north, 3 west);
 // mv: the piece (0 straight, 1 right turn, 2 left turn, 3 turn round); v, vt: speed and the speed it wants (1/8 of 1/256 tile a vblank); nm: the piece it takes at the junction mouth (+4: it has the
 // right of way); jg: gates to that mouth (0: none ahead); lim: the street's speed (0: no car here)
-typedef struct { s16 gx, gy, p, jx, jy; u16 wph, wait; u8 d, mv, v, vt, type, col, nm, jg, lim; } Car;
+typedef struct {
+    s16 gx,gy,p,jx,jy;u16 wph,wait,trip;
+    u8 d,mv,v,vt;u8 type:3,col:3;u8 nm,jg,lim;
+} Car;
+_Static_assert(sizeof(Car)==24,"Preserve stock PS1 traffic memory");
 static Car car[NCAR];
 #ifdef TRAF_DBG
 static u8 traf_g[NCAR];   // (the audit: how many cars each slot has had)
@@ -110,6 +115,49 @@ static int street_lim(int gx, int gy, int d) {   // how fast this street is driv
     if (bm_gen >= 7) { const Settle *s = bm_set(b.set); return (((d & 1) ? by - s->y : bx - s->x) & 3) ? V_ST : V_AV; }
     return ((d & 1) ? by : bx) % 4 ? V_ST : V_AV;
 }
+/* A trip points into the generated population's actual home or venue
+ * roster, not a random corner. Only a successful spawn does this search.
+ * The selected destination remains fixed until reached or the car retires. */
+static u16 trip_destination(int gx,int gy,unsigned identity){
+    if(!pop_nper)return 0;
+    int bx=gx/BLK,by=gy/BLK;
+    for(int n=0;n<9;n++){
+        int j=(n+(int)(identity%9u))%9;
+        int X=bx+j%3-1,Y=by+j/3-1;
+        for(int u=0;u<4;u++){
+            int f=pop_family_at(X,Y,(u+(int)(identity&3u))&3);
+            if(f<0)continue;
+            const Fam *fm=&pop_fam[f];
+            for(int k=0;k<fm->n;k++){
+                int p=fm->first+(k+(int)(identity%fm->n))%fm->n;
+                const Per *q=&pop_per[p];
+                if((q->flags&PF_GONE)||q->stage<AG_ADULT)continue;
+                int pl=-1,at=pop_where(p,&pl);
+                if(at>=AT_WORK&&pl>=0&&pl<pop_nplace){
+                    const Place *v=&pop_place[pl];
+                    if(v->bx!=bx||v->by!=by)return (u16)(pl+1);
+                }else if(at==AT_HOME&&(fm->bx!=bx||fm->by!=by))return (u16)(0x8000u|(unsigned)(f+1));
+            }
+        }
+    }
+    return 0;
+}
+static int trip_turn(Car *c,int arms,int jx,int jy){
+    unsigned trip=c->trip;
+    if(!trip)return -1;
+    unsigned idx=(trip&0x7fffu)-1u;
+    int tx,ty;
+    if(trip&0x8000u){
+        if(idx>=(unsigned)pop_famcap){c->trip=0;return -1;}
+        tx=pop_fam[idx].bx;ty=pop_fam[idx].by;
+    }else{
+        if(idx>=(unsigned)pop_nplace){c->trip=0;return -1;}
+        tx=pop_place[idx].bx;ty=pop_place[idx].by;
+    }
+    int x=jx/BLK,y=jy/BLK;
+    if(x==tx&&y==ty){c->trip=0;return -1;}
+    return bore_trip_turn(arms,c->d,x,y,tx,ty);
+}
 static void plan(Car *c) {   // a junction up to four gates ahead: pick the way through it now (straight 6, right 2, left 2 of those with a street)
     int d = c->d;
     for (int k = 1; k <= 4; k++) {
@@ -117,8 +165,10 @@ static void plan(Car *c) {   // a junction up to four gates ahead: pick the way 
         if (!jfind(gx, gy, d, &jx, &jy)) continue;
         int a = jarms(jx, jy), l = (d + 1) & 3, r = (d + 3) & 3;
         if (!(a & ((1 << l) | (1 << r)))) return;   // (nothing to the side: a plain street, or a dead end)
-        int w[3] = { (a >> d) & 1 ? 6 : 0, (a >> r) & 1 ? 2 : 0, (a >> l) & 1 ? 2 : 0 }, q = rnd(w[0] + w[1] + w[2]), m = 0;
-        while (q >= w[m]) q -= w[m++];
+        int w[3] = { (a >> d) & 1 ? 6 : 0, (a >> r) & 1 ? 2 : 0, (a >> l) & 1 ? 2 : 0 };
+        int total=w[0]+w[1]+w[2];if(!total)return;
+        int q=rnd(total),m=trip_turn(c,a,jx,jy);
+        if(m<0){m=0;while(q>=w[m])q-=w[m++];}
         c->jx = (s16)jx; c->jy = (s16)jy; c->jg = (u8)k; c->nm = (u8)m; return;
     }
 }
@@ -244,6 +294,7 @@ static int spawn(void) {
         { Circ o[NOB]; int n = gather(c, o); int x, y, yaw; ahead(c, 450, &x, &y, &yaw); if (hit(o, n, x, y, 1100)) c->lim = 0; }   // (nobody within a car and a half or so of it)
         if (!c->lim) continue;
         c->type = VT[rnd(8)]; c->col = (u8)rnd(6);
+        c->trip=trip_destination(gx,gy,bm_hash(gx,gy,bm_seed()^(unsigned)i));
         c->vt = c->v = c->lim >> 1; plan(c);
 #ifdef TRAF_DBG
         traf_g[i]++;
