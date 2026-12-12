@@ -79,7 +79,9 @@ int main(void) {
             assert(bore_peer_recent(loaded,0x12345678u,0xfedcba98u,10)==0);
         }
         unsigned char bad[BORE_PEER_SAVE_BYTES];memcpy(bad,record,sizeof bad);
-        memcpy(bad+13,bad+4,9); // reject a duplicated identity pair
+        int occupied=0;while(occupied<BORE_PEER_SLOTS&&!(bad[4+9*occupied+8]>>6))occupied++;
+        assert(occupied<BORE_PEER_SLOTS);
+        memcpy(bad+4+9*((occupied+1)%BORE_PEER_SLOTS),bad+4+9*occupied,9); // duplicate the actual occupied pair
         assert(!bore_peer_unpack(loaded,0,bad,sizeof bad));
     }
     printf("Native peer save: %lu relative cooldown and familiarity checks PASS\n",save_checks);
