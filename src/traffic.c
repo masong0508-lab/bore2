@@ -11,6 +11,7 @@
 #include "save.h"
 #include "traffic.h"
 #include "vehicle_stability.h"
+#include "traffic_route.h"
 #include "bigmap.h"
 #include "citizens.h"
 #include "pop.h"
@@ -30,6 +31,9 @@ typedef struct {
 } Car;
 _Static_assert(sizeof(Car)==24,"Preserve stock PS1 traffic memory");
 static Car car[NCAR];
+/* One byte per junction; bit 7 means the directed edges are cached. */
+static u8 route_cache[BORE_ROUTE_N];
+static int route_wx=-1,route_wy=-1,route_stamp;
 #ifdef TRAF_DBG
 static u8 traf_g[NCAR];   // (the audit: how many cars each slot has had)
 #endif
@@ -69,7 +73,7 @@ static int ptx(void) { return sim_tile_x(&sims[player]); }
 static int pty(void) { return sim_tile_y(&sims[player]); }
 static int honk_t;
 void traffic_honk(void) { honk_t = 60; }   // cars near you give way for a moment
-void traffic_clear(void) { for (int i = 0; i < NCAR; i++) car[i].lim = 0; }
+void traffic_clear(void) { for (int i = 0; i < NCAR; i++) car[i].lim = 0; route_wx=-1; }
 
 // ---- where a car is: a pure function of its piece (window units, 1/256 tile) ----
 static void posxy(int X, int Y, int d, int mv, int p, int *ox, int *oy, int *oyaw) {
@@ -103,6 +107,39 @@ static int jarms(int jx, int jy) {   // 0 if the square is not all road; else 16
         if (cell_ok(gx, gy, d) && cell_ok(gx + DX[d], gy + DY[d], d) && cell_ok(gx + 2 * DX[d], gy + 2 * DY[d], d)) a |= 1 << d;
     }
     return a;
+}
+/* Check complete physical lane segments, not just the first three
+ * road cells at a junction. Cache lazily for the current window and
+ * invalidate on tile edits, streaming, and traffic_clear. */
+static unsigned char route_edges(void *ctx,int node){
+    (void)ctx;
+    if(route_cache[node]&128)return route_cache[node]&15;
+    int jx=bx_()+(node%BORE_ROUTE_SIDE)*BLK;
+    int jy=by_()+(node/BORE_ROUTE_SIDE)*BLK;
+    int arms=jarms(jx,jy),mask=0;
+    for(int d=0;d<4;d++){
+        if(!(arms&(1<<d))||bore_route_neighbor(node,d)<0)continue;
+        if(!jarms(jx+DX[d]*BLK,jy+DY[d]*BLK))continue;
+        int gx=jx+(d==1?BM_LOT0:d==3?0:d==0?LNA:LNB);
+        int gy=jy+(d==0?BM_LOT0:d==2?0:d==1?LNB:LNA);
+        int ok=1;
+        for(int k=0;k<BLK-BM_LOT0&&ok;k++)
+            ok=cell_ok(gx+DX[d]*k,gy+DY[d]*k,d);
+        if(ok)mask|=1<<d;
+    }
+    route_cache[node]=(u8)(128|mask);
+    return (unsigned char)mask;
+}
+static int route_turn(int x,int y,int tx,int ty,int heading){
+    if(world_wbx<0||world_wby<0)return -1;
+    x-=world_wbx;y-=world_wby;tx-=world_wbx;ty-=world_wby;
+    if(x<0||y<0||tx<0||ty<0||x>=BORE_ROUTE_SIDE||y>=BORE_ROUTE_SIDE||
+       tx>=BORE_ROUTE_SIDE||ty>=BORE_ROUTE_SIDE)return -1;
+    if(route_wx!=world_wbx||route_wy!=world_wby||route_stamp!=world_stamp){
+        memset(route_cache,0,sizeof route_cache);
+        route_wx=world_wbx;route_wy=world_wby;route_stamp=world_stamp;
+    }
+    return bore_route_turn(y*BORE_ROUTE_SIDE+x,heading,ty*BORE_ROUTE_SIDE+tx,route_edges,0);
 }
 // the tiles of a junction square (5 x 5, a bit each) a car sweeps on its way through, by heading d and piece m (straight, right, left): the car's box (400 x 230) walked along the piece
 static const u32 JMK[4][3] = {
@@ -156,6 +193,13 @@ static int trip_turn(Car *c,int arms,int jx,int jy){
     }
     int x=jx/BLK,y=jy/BLK;
     if(x==tx&&y==ty){c->trip=0;return -1;}
+    int m=route_turn(x,y,tx,ty,c->d);
+    if(m>=0){
+        int d=(c->d+(m==1?3:m==2?1:0))&3;
+        if(arms&(1<<d))return m;
+    }
+    /* No complete local path (including destinations outside the active
+     * window): retain the existing safe greedy/exploratory policy. */
     return bore_trip_turn(arms,c->d,x,y,tx,ty);
 }
 static void plan(Car *c) {   // a junction up to four gates ahead: pick the way through it now (straight 6, right 2, left 2 of those with a street)

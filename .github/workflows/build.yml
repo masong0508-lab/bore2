@@ -51,6 +51,8 @@ jobs:
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/terrain_render_cache_test.c -o /tmp/terrain_render_cache && /tmp/terrain_render_cache
       - name: Verify vehicle footprints and non-wrapping traffic rebases
         run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/vehicle_stability_test.c -o /tmp/vehicle_stability && /tmp/vehicle_stability
+      - name: Verify bounded heading-aware traffic graph
+        run: cc -O2 -std=c99 -Wall -Wextra -Werror -Isrc test/traffic_route_test.c -o /tmp/traffic_route && /tmp/traffic_route
       - name: Verify real traffic parking across world-window rebases
         run: make -C ports/host/traffic trafsim && ports/host/traffic/trafsim --parking-test && ports/host/traffic/trafsim --trip-test
       - name: Verify safe shaped garden borders and access gaps

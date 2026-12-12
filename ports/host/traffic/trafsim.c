@@ -30,6 +30,7 @@ void world_gh_reset(void) {}
 // ---- what traffic.c needs of the rest of the game ----
 u8 floorMap[MH][MW];
 int world_zone = ZONE_CITY, world_wbx = -1, world_wby = -1;
+int world_stamp;
 Sim sims[MAX_SIMS]; int nsims = 1, player = 0, veh_on = 0;
 int sim_tile_x(const Sim *s) { return s->x / TILE; }
 int sim_tile_y(const Sim *s) { return (-s->z) / TILE; }
@@ -71,6 +72,7 @@ static void gbox(int x0, int y0, int x1, int y1, int f) { for (int y = y0; y <= 
 static int river_br_(const BInfo *b) { return bm_gen < 7 || ((b->road & BR_MEGA) ? (b->road & 1) : (b->road & 2)); }
 #define WB 4
 static void make_floor(void) {
+    world_stamp++;
     memset(floorMap, FL_GRASS, sizeof floorMap);
     for (int wy = 0; wy < WB; wy++) for (int wx = 0; wx < WB; wx++) {
         int bx = world_wbx + wx, by = world_wby + wy, ox = wx * BM_BLK, oy = wy * BM_BLK; BInfo b; bm_block(bx, by, &b);
@@ -281,7 +283,21 @@ int main(int argc, char **argv) {
         c.trip=0x8002;c.d=1;
         assert(trip_turn(&c,15,10*BLK,11*BLK)==0&&c.trip==0x8002);
         assert(trip_turn(&c,15,11*BLK,11*BLK)==-1&&!c.trip);
+        /* Synthetic physical detour; no direct east road until edited. */
+        world_wbx=10;world_wby=10;
+        memset(floorMap,FL_GRASS,sizeof floorMap);world_stamp++;
+        gbox(BLK,BLK,BLK+BM_LOT0-1,2*BLK+BM_LOT0-1,FL_ASPHALT);
+        gbox(BLK,2*BLK,2*BLK+BM_LOT0-1,2*BLK+BM_LOT0-1,FL_ASPHALT);
+        gbox(2*BLK,BLK,2*BLK+BM_LOT0-1,2*BLK+BM_LOT0-1,FL_ASPHALT);
+        assert(route_turn(11,11,12,11,1)==1);
+        gbox(BLK,BLK,2*BLK+BM_LOT0-1,BLK+BM_LOT0-1,FL_ASPHALT);
+        world_stamp++;
+        assert(route_turn(11,11,12,11,1)==0);
+        /* A break halfway along the new street must not be accepted. */
+        gbox(BLK+9,BLK,BLK+9,BLK+BM_LOT0-1,FL_GRASS);world_stamp++;
+        assert(route_turn(11,11,12,11,1)==1);
         puts("Assigned workplace/home trips: persistent target, legal exits and arrival PASS");
+        puts("Physical lane graph: detour, map-edit invalidation and broken segment PASS");
         return 0;
     }
     if(argc==2&&!strcmp(argv[1],"--parking-test")){
