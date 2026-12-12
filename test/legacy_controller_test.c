@@ -81,6 +81,14 @@ static void family_controller(void){
     li_update(PAD_CIRCLE);assert(state==ST_PAUSE);
     li_open_family();family_pages(&h);
     assert(li_mode==4&&li_family_slots[0]==255&&li_family_slots[1]==255);
+    assert(li_family_count==2&&li_family_archive[0]==1&&li_family_archive[1]==0);
+    /* Corrupt the frozen packet during a simulated idle period. Idle
+       updates use only the validated indices; confirmation must reject it. */
+    li_pages.data[6]^=1;
+    for(int i=0;i<600;i++)li_update(0);
+    assert(li_mode==4&&!li_error&&!memcmp(before,sims,sizeof before));
+    li_update(PAD_CROSS);assert(li_error&&li_mode==4&&!memcmp(before,sims,sizeof before));
+    li_pages.data[6]^=1;li_error=0;
     li_update(PAD_CROSS);assert(li_error&&li_mode==4&&!memcmp(before,sims,sizeof before));
     li_update(PAD_RIGHT);assert(li_family_slots[0]==1);
     li_update(PAD_DOWN);li_update(PAD_RIGHT);assert(li_family_slots[1]==0);
@@ -99,7 +107,7 @@ static void family_controller(void){
     li_open_family();family_pages(&h);assert(li_mode==4);
     li_update(PAD_RIGHT);assert(li_family_slots[0]==255);
     li_update(PAD_CIRCLE);li_update(PAD_CIRCLE);assert(state==ST_PAUSE);
-    puts("Legacy household controller: reversed pages and cards, exact resident selection, missing record, cancelled review, admission and conflicting-link refusal, confirmed directed score restoration passed");
+    puts("Legacy household controller: reversed pages and cards, exact resident selection, missing record, cancelled review, admission and conflicting-link refusal, 600 idle frames without redecoding, corrupt confirmation refusal and confirmed directed score restoration passed");
 }
 int main(void){
     LtRecord r=make(0),second=make(1);
