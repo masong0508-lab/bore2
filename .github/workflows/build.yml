@@ -210,6 +210,7 @@ jobs:
           mipsel-none-elf-nm --defined-only --print-size build/bore2.elf > build/resident-symbols.txt
           python3 test/ps1_stack_headroom.py build/resident-symbols.txt | tee build/resident-memory.txt
       - name: Memory report (what the game's RAM goes on)
+        if: ${{ always() && hashFiles('build/bore2.elf') != '' }}
         continue-on-error: true
         run: |
           export PATH=/opt/mipsel/bin:$PATH
@@ -225,8 +226,17 @@ jobs:
               if m and int(m.group(2),16)>0: r.append((int(m.group(2),16), m.group(1), m.group(3)))
           [print(*x) for x in sorted(r, reverse=True)[:25]]"
           } | tee build/memreport.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: memreport, path: "build/memreport.txt" }
+      - name: Preserve diagnostic memory evidence even when the reserve gate fails
+        if: ${{ always() && hashFiles('build/bore2.elf') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: memreport
+          path: |
+            build/memreport.txt
+            build/resident-symbols.txt
+            build/resident-memory.txt
+            build/bore2.map
+          if-no-files-found: warn
       - name: Name the files for release
         run: |
           mkdir -p out/packs

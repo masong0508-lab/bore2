@@ -250,6 +250,53 @@ static void test_roof_group_rows(void){
     assert(accepted>100&&accepted<checked);
     printf("Roof groups: %d exact decisions (%d accepted); %d row projection parity cases\n",checked,accepted,rows);
 }
+static void door_box_reference(int xa,int xb,int ya,int yb,int za,int zb,int r,int g,int b){
+    SVECTOR a,bb,c,d;
+    #define BOX(xa, xb, ya, yb, za, zb) { \
+        setVector(&a, xb, ya, za); setVector(&bb, xa, ya, za); setVector(&c, xb, yb, za); setVector(&d, xa, yb, za); wquad_f(&a, &bb, &c, &d, r, g, b, 1); \
+        setVector(&a, xa, ya, zb); setVector(&bb, xb, ya, zb); setVector(&c, xa, yb, zb); setVector(&d, xb, yb, zb); wquad_f(&a, &bb, &c, &d, r, g, b, 1); \
+        setVector(&a, xa, ya, za); setVector(&bb, xa, ya, zb); setVector(&c, xa, yb, za); setVector(&d, xa, yb, zb); wquad_f(&a, &bb, &c, &d, r * 3 / 4, g * 3 / 4, b * 3 / 4, 1); \
+        setVector(&a, xb, ya, zb); setVector(&bb, xb, ya, za); setVector(&c, xb, yb, zb); setVector(&d, xb, yb, za); wquad_f(&a, &bb, &c, &d, r * 3 / 4, g * 3 / 4, b * 3 / 4, 1); \
+        setVector(&a, xa, ya, za); setVector(&bb, xb, ya, za); setVector(&c, xa, ya, zb); setVector(&d, xb, ya, zb); wquad_f(&a, &bb, &c, &d, r * 5 / 4, g * 5 / 4, b * 5 / 4, 1); }
+    BOX(xa,xb,ya,yb,za,zb)
+    #undef BOX
+}
+static void test_door_shared_projection(void){
+    Camera prior=cam;int oldf=gfx_focal,oldlift=gfx_lift,oldfp=world_fp,oldloose=nc_loose;
+    extern int gfx_grade;int oldgrade=gfx_grade;
+    static u32 saved[4096];
+    unsigned cases=0,nonempty=0;
+    for(int lens=200;lens<=320;lens+=30)for(int z=40;z<=1600;z+=130)for(int side=0;side<4;side++)for(int flags=0;flags<4;flags++){
+        cam.view=(MATRIX){{{4096,0,0},{0,4096,0},{0,0,4096}},{0,0,z}};
+        if(side&1){cam.view.m[0][0]=0;cam.view.m[0][2]=4096;cam.view.m[2][0]=-4096;cam.view.m[2][2]=0;}
+        if(side&2)for(int i=0;i<3;i++){cam.view.m[0][i]=-cam.view.m[0][i];cam.view.m[2][i]=-cam.view.m[2][i];}
+        gfx_lift=(flags&1)?57:0;gfx_set_identity();gfx_set_focal(lens);
+        world_fp=flags&1;nc_loose=(flags>>1)&1;gfx_grade=flags&1;
+        gfx_floor_pass=0;gfx_zbias=gfx_zbase=0;
+        u32 *base=projection_packets();nc_tick++;gfx_overflow=0;
+        door_box_reference(-74,74,-190,0,24,-24,150,99,30);
+        size_t n=(size_t)(gfx_pk_next-(char*)base);
+        assert(n<=sizeof saved&&!gfx_overflow);memcpy(saved,base,n);nonempty+=n!=0;
+        projection_packets();nc_tick++;gfx_overflow=0;
+        door_box(-74,74,-190,0,24,-24,150,99,30);
+        assert((size_t)(gfx_pk_next-(char*)base)==n&&!gfx_overflow&&!memcmp(saved,base,n));cases++;
+    }
+    // All ordinary local marks, both sides of map boundaries, and a full
+    // 160-entry crowd match the old unsigned-coordinate behavior.
+    world_doors_reset();
+    int x[160],y[160];
+    for(int i=0;i<160;i++){
+        x[i]=(int)(roof_rand()%100)-10;y[i]=(int)(roof_rand()%100)-10;world_door_mark(x[i],y[i]);
+    }
+    for(int Y=0;Y<MH;Y++)for(int X=0;X<MW;X++){
+        int expected=0;
+        for(int i=0;i<160;i++)if(ABS((int)(u16)x[i]-X)<=1&&ABS((int)(u16)y[i]-Y)<=1){expected=1;break;}
+        assert(door_busy(X,Y)==expected);
+    }
+    world_doors_reset();cam=prior;gfx_lift=oldlift;gfx_set_identity();gfx_set_focal(oldf);world_fp=oldfp;nc_loose=oldloose;gfx_grade=oldgrade;
+    assert(nonempty>100);
+    printf("Door renderer: %u exact packet streams (%u nonempty); %d presence checks; 20 -> 8 vertices per box PASS\n",cases,nonempty,MW*MH);
+}
 void test_near_projection(void) {
     // A square hip and both gable orientations must preserve two broad
     // slopes in the non-city skyline. A pointed pyramid emits only triangles.
@@ -264,6 +311,7 @@ void test_near_projection(void) {
     }
     test_roof_crest();
     test_roof_group_rows();
+    test_door_shared_projection();
     test_near_attributes();
     test_near_ratio();
     const int lenses[] = {230, 260, 200, 320};
