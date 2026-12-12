@@ -2227,11 +2227,11 @@ static void door_box(int xa,int xb,int ya,int yb,int za,int zb,int r,int g,int b
         int rr=k<2?r:k<4?r*3/4:r*5/4,gg=k<2?g:k<4?g*3/4:g*5/4,bb=k<2?b:k<4?b*3/4:b*5/4;
         u32 col=gfx_grade_flat((u32)CLAMP(rr,0,255)|((u32)CLAMP(gg,0,255)<<8)|((u32)CLAMP(bb,0,255)<<16));
         const u8 *f=face[k];
-        const XV *A=&p[f[0]],*B=&p[f[1]],*C=&p[f[2]],*D=&p[f[3]];
-        if(nc_need4(A,B,C,D)){
+        const XV *A=&p[f[0]],*B=&p[f[1]],*C=&p[f[2]],*DQ=&p[f[3]];
+        if(nc_need4(A,B,C,DQ)){
             const u32 colors[4]={col,col,col,col},uv[4]={0,0,0,0};
             nc_quad(&v[f[0]],&v[f[1]],&v[f[2]],&v[f[3]],colors,0,0,0,uv,1);
-        }else gfx_emit_f4(A,B,C,D,col,1);
+        }else gfx_emit_f4(A,B,C,DQ,col,1);
     }
 }
 // a doorway: the wall line passes through the tile with an opening; posts at the sides and a lintel over the top
