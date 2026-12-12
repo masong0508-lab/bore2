@@ -32,7 +32,9 @@ static inline int legacy_family_apply(const LhHouse*h,const LtRecord*cards,unsig
         Bore expected={0};legacy_map(r,&expected);
         memcpy(expected.first,r->first,LT_NAME);memcpy(expected.last,r->last,LT_NAME);
         look_fix(&expected);
-        if(s->dead||s->away||legacy_draft_key(&s->bore)!=legacy_draft_key(&expected))
+        if(s->dead||s->away||s->bore.stage!=expected.stage||s->bore.asp!=expected.asp||s->bore.ltw!=expected.ltw
+           ||memcmp(s->bore.first,expected.first,NAME_LEN)||memcmp(s->bore.last,expected.last,NAME_LEN)
+           ||memcmp(s->bore.tr,expected.tr,5)||memcmp(s->bore.look,expected.look,LK_COUNT))
             return LF_IDENTITY;
         slots[i]=(uint8_t)slot;uids[i]=s->uid;used|=1u<<slot;
     }
