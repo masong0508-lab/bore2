@@ -11,6 +11,10 @@
 #include "audio.h"
 #include "ovl.h"
 #include "cas_pick.h"
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+#define BORE_LEGACY_DRAW_IMPLEMENTATION 1
+#include "legacy_draw_view.h"
+#endif
 #include <psxgpu.h>
 #include <psxpad.h>
 #include <stdio.h>
@@ -338,6 +342,9 @@ static void draw_modal(void) {
     ui_button(164, top + 34, 104, 18, modal == 1 ? "NO, GO BACK" : "NO, STAY", IC_BX + 1, msel == 1);
 }
 static void cr_draw(void) {
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(legacy_draw_current){legacy_draw_render(legacy_draw_current);return;}
+#endif
     char b[40];
     if (page) { tr_page_draw(); return; }
     // the name card, and what the pad does
