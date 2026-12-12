@@ -109,3 +109,19 @@ static inline int render_roof_projection_changed(int old_lift,int old_pitch,int 
 static inline int render_roof_perimeter(int x,int y,int span){
     return x==0||y==0||x==span-1||y==span-1;
 }
+
+/* Q8 interpolation on signed terrain corners. Keep the final rounding
+ * exactly the same, including negative terrain. Tile centers and axis
+ * samples have cheaper exact forms. No cache or additional RAM. */
+static inline int render_ground_height(int a,int b,int c,int d,int fx,int fy){
+    if(fx==128&&fy==128)return (a+b+c+d)>>2;
+    if(!fy)return (a*256+(b-a)*fx)>>8;
+    if(!fx)return (a*256+(c-a)*fy)>>8;
+    int ab=a*256+(b-a)*fx,cd=c*256+(d-c)*fx;
+    return (ab*(256-fy)+cd*fy)>>16;
+}
+/* Gable direction order: south, east, north, west. Inside a proven
+ * solid merged square, the internal edges cannot have a gable. */
+static inline int render_roof_edge_mask(int x,int y,int span){
+    return (y==span-1)|((x==span-1)<<1)|((y==0)<<2)|((x==0)<<3);
+}

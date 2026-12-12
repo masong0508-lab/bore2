@@ -2,7 +2,40 @@
 #include <stdio.h>
 #include "frame_render_policy.h"
 #include "ground_patch.h"
+static uint32_t terrain_rng=0xa1050f17u;
+static unsigned terrain_next(void){terrain_rng=terrain_rng*1664525u+1013904223u;return terrain_rng>>8;}
+static int ground_oracle(int a,int b,int c,int d,int x,int y){
+    int64_t n=(int64_t)a*(256-x)*(256-y)+(int64_t)b*x*(256-y)+(int64_t)c*(256-x)*y+(int64_t)d*x*y;
+    return (int)(n>=0?n/65536:-((-n+65535)/65536));
+}
+static void ground_roof_parity(void){
+    int heights[][4]={{0,0,0,0},{-32768,32767,32767,-32768},{32767,32767,32767,32767},{-32768,-32768,-32768,-32768},{-1023,525,-205,1499},{99,200,-180,-299},{0,1,0,1},{-1,0,-1,0}};
+    unsigned cases=0,old=0,now=0;
+    for(unsigned k=0;k<sizeof heights/sizeof heights[0];k++)for(int y=0;y<256;y++)for(int x=0;x<256;x++){
+        int *h=heights[k];assert(render_ground_height(h[0],h[1],h[2],h[3],x,y)==ground_oracle(h[0],h[1],h[2],h[3],x,y));cases++;
+    }
+    for(int k=0;k<400000;k++){
+        int a=(int)(terrain_next()%65536)-32768,b=(int)(terrain_next()%65536)-32768,c=(int)(terrain_next()%65536)-32768,d=(int)(terrain_next()%65536)-32768,x=terrain_next()&255,y=terrain_next()&255;
+        assert(render_ground_height(a,b,c,d,x,y)==ground_oracle(a,b,c,d,x,y));cases++;
+    }
+    for(int n=1;n<=4;n*=2)for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+        int mask=render_roof_edge_mask(x,y,n),dx[4]={0,1,0,-1},dy[4]={1,0,-1,0};
+        if(x==0||y==0||x==n-1||y==n-1)old+=4;
+        for(int k=0;k<4;k++){
+            int xx=x+dx[k],yy=y+dy[k];
+            assert(!!(mask&(1<<k))==(xx<0||yy<0||xx>=n||yy>=n));now+=!!(mask&(1<<k));
+        }
+    }
+    for(int span=2;span<=4;span*=2)for(int x=0;x+span<=80;x+=span){
+        uint32_t oldmask=0;
+        for(int i=0;i<span;i++)oldmask|=1u<<((x+i)&31);
+        assert((x>>5)==((x+span-1)>>5));
+        assert(oldmask==((1u<<span)-1u)<<(x&31));
+    }
+    printf("Terrain: %u exact height cases; merged roof edge probes %u -> %u PASS\n",cases,old,now);
+}
 int main(void){
+    ground_roof_parity();
     for(int mask=0;mask<16;mask++)assert(render_floor_group(mask)==(mask==0?1:mask==15?2:0));
     assert(render_group_fits(0,0,71,71,72,72));
     assert(!render_group_fits(70,71,71,71,72,72));

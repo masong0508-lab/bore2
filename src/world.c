@@ -1839,7 +1839,7 @@ int world_gh(int x, int z) {   // the ground under a point (world units): 0 wher
     int a = gh_c(tx, ty);
     if (!fx && !fy) return a;   // (on a tile corner, as the far ground's quads and roads are: the other three do not count)
     int b = fx ? gh_c(tx + 1, ty) : a, c = fy ? gh_c(tx, ty + 1) : a, d = fx && fy ? gh_c(tx + 1, ty + 1) : fx ? b : c;
-    return ((a * (256 - fx) + b * fx) * (256 - fy) + (c * (256 - fx) + d * fx) * fy) >> 16;
+    return render_ground_height(a,b,c,d,fx,fy);
 }
 static u8 gperm[256]; static int gperm_ok;
 static inline int gh8(int x, int y, int k) { return gperm[(gperm[(x + k) & 255] + y) & 255]; }
@@ -2385,9 +2385,9 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     for (int my = ey0; my <= ey1; my++) memset(&done[my][ex0], 0, ex1 - ex0 + 1);
     if (!shell) { PROF_BEGIN();
     for (int my = y0; my <= y1; my += 2) {
-      int bx0 = x0, bx1 = x1; tile_row_span(&tvF, my, TILE * 2 + 64, TILE * 3 + 64, TILE * 4 + hm + 64, &bx0, &bx1);   // (only the blocks the view can reach)
-      if (((bx0 - x0) & 1) && bx0 <= bx1) bx0++;
       TileView row=tile_view_row(&tvF,my);
+      int bx0 = x0, bx1 = x1; tile_row_span(&row, 0, TILE * 2 + 64, TILE * 3 + 64, TILE * 4 + hm + 64, &bx0, &bx1);
+      if (((bx0 - x0) & 1) && bx0 <= bx1) bx0++;
       for (int mx = bx0; mx <= bx1; mx += 2) {
         // Never mark beyond the active rectangle or the allocated map.
         if(!render_group_fits(mx,my,x1,y1,MW,MH))continue;
@@ -2417,8 +2417,8 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     int lx0 = ex0, lx1 = ex1, ly0 = ey0, ly1 = ey1;
     if (lvl) { lx0 = MAX(lx0, lvl_bb[lvl][0]); ly0 = MAX(ly0, lvl_bb[lvl][1]); lx1 = MIN(lx1, lvl_bb[lvl][2]); ly1 = MIN(ly1, lvl_bb[lvl][3]); }
     for (int my = ly0; my <= ly1; my++) { const u32 *em = shell ? lvl_edge[lvl][my] : 0;   // (a storey seen from outside: only its edge)
-      int sx0 = lx0, sx1 = lx1; tile_row_span(&tvT, my, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);   // (only the tiles the view can reach: the rest are never looked at)
       TileView row=tile_view_row(&tvT,my);
+      int sx0 = lx0, sx1 = lx1; tile_row_span(&row, 0, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);
       for (int mx = sx0; mx <= sx1; mx++) {
         if (em) { u32 w = em[mx >> 5] >> (mx & 31); if (!w) { mx |= 31; continue; } if (!(w & 1)) continue; }
         int wx = mx * TILE + TILE / 2, wz = -(my * TILE + TILE / 2);
@@ -2898,10 +2898,10 @@ static inline int in_range(int x,int y){
     return b&&b_str[b];
 }
 static u32 gab_col[4];   // (roofs_draw: the gable walls' colour facing each way, worked out once a frame)
-static void gables(int l, int x, int y, int base, int pitch) {   // the gable ends: where the roof stands above a footprint edge, a wall closes it
+static void gables(int l, int x, int y, int base, int pitch,int edges) {   // the gable ends: where the roof stands above a footprint edge, a wall closes it
     static const signed char ex[4] = { 0, 1, 0, -1 }, ey[4] = { 1, 0, -1, 0 };
     for (int k = 0; k < 4; k++) {
-        if (rmask(l, x + ex[k], y + ey[k])) continue;
+        if (!(edges&(1<<k))||rmask(l, x + ex[k], y + ey[k])) continue;
         int X1, Y1, X2, Y2;   // the edge's two corners, in the order that faces outward
         if (k == 0) { X1 = x; Y1 = y + 1; X2 = x + 1; Y2 = y + 1; } else if (k == 1) { X1 = x + 1; Y1 = y + 1; X2 = x + 1; Y2 = y; }
         else if (k == 2) { X1 = x + 1; Y1 = y; X2 = x; Y2 = y; } else { X1 = x; Y1 = y; X2 = x; Y2 = y + 1; }
@@ -3004,9 +3004,9 @@ static void roofs_draw(int fx, int fy) {
         for (int b = 1; b <= nbld; b++) if (b_x0[b] != 255 && b_sty[b] == 2 && b_top[b] == l && b_y0[b] < MH) { if (b_x0[b] < fr_lo[b_y0[b]]) fr_lo[b_y0[b]] = b_x0[b]; if (b_x0[b] > fr_hi[b_y0[b]]) fr_hi[b_y0[b]] = b_x0[b]; }
         for (int y = ly0; y <= ly1; y++) { const u32 *row = roofM[l][y];
           if (y > ly0) memset(skip_r[(y - 1) & 3], 0, sizeof skip_r[0]); skip_cur = skip_r[y & 3];   // (the merged squares' lower rows)
-          int sx0 = lx0, sx1 = lx1; tile_row_span(&tv, y, TILE + 64, TILE * 2 + 64, TILE * 3 + 64, &sx0, &sx1);
-          if (fr_lo[y] <= fr_hi[y]) { if (sx0 > sx1) sx0 = sx1 = fr_lo[y]; if (fr_lo[y] < sx0) sx0 = fr_lo[y]; if (fr_hi[y] > sx1) sx1 = fr_hi[y]; sx0 = MAX(sx0, lx0); sx1 = MIN(sx1, lx1); }
           TileView viewrow=tile_view_row(&tv,y);
+          int sx0 = lx0, sx1 = lx1; tile_row_span(&viewrow, 0, TILE + 64, TILE * 2 + 64, TILE * 3 + 64, &sx0, &sx1);
+          if (fr_lo[y] <= fr_hi[y]) { if (sx0 > sx1) sx0 = sx1 = fr_lo[y]; if (fr_lo[y] < sx0) sx0 = fr_lo[y]; if (fr_hi[y] > sx1) sx1 = fr_hi[y]; sx0 = MAX(sx0, lx0); sx1 = MIN(sx1, lx1); }
           for (int x = sx0; x <= sx1; x++) {
             { u32 w = row[x >> 5] >> (x & 31); if (!w) { x |= 31; continue; } if (!(w & 1)) continue; }   // (32 tiles of open air at a time)
             if ((skip_cur[x >> 5] >> (x & 31)) & 1) continue;
@@ -3096,9 +3096,19 @@ static void roofs_draw(int fx, int fy) {
                 nc_quad(&s4[0], &s4[1], &s4[2], &s4[3], cc, 1, roof_tex.tpage, 0, ABS(dhz) >= ABS(dhx) ? uvA : uvB, !world_fp);
             } else if (ABS(dhz) >= ABS(dhx)) gfx_emit_gt4(A, B, C, DQ, c, c, c, c, roof_tex.tpage, 0, u0, v0, u1, v1, !world_fp);   // courses run across the slope (first person: seen from under it too)
             else gfx_emit_ft4(A, B, C, DQ, c, roof_tex.tpage, 0, u0, v0, u0, v1, u1, v0, u1, v1, !world_fp, 0);
-            if (big) { for (int j = 0; j < sp; j++) for (int i = 0; i < sp; i++) { if(render_roof_perimeter(i,j,sp))gables(l, x + i, y + j, base, pitch); if (j) skip_r[(y + j) & 3][(x + i) >> 5] |= 1u << ((x + i) & 31); }
-                       x += sp - 1; }
-            else gables(l, x, y, base, pitch);
+            if(big){
+                // sp is 2 or 4 and x is aligned; the group cannot straddle
+                // a 32-bit mask word. Mark each covered row in one store.
+                u32 merged=((1u<<sp)-1u)<<(x&31);
+                for(int j=0;j<sp;j++){
+                    if(j)skip_r[(y+j)&3][x>>5]|=merged;
+                    for(int i=0;i<sp;i++){
+                        int edges=render_roof_edge_mask(i,j,sp);
+                        if(edges)gables(l,x+i,y+j,base,pitch,edges);
+                    }
+                }
+                x+=sp-1;
+            }else gables(l,x,y,base,pitch,15);
         } }
     }
     lift_to(0);
