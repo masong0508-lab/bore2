@@ -1,7 +1,7 @@
 /* Production adapter and real save.c, with only the memory card hardware
  * replaced by an in-memory stream. No full-world or hardware claim. */
 #include <assert.h>
-#include "../src/legacy_import.h"
+#include "../src/legacy_family_apply.h"
 #include "../src/legacy_save_io.h"
 #include "../src/mcard.h"
 
@@ -146,4 +146,64 @@ static void roster(void){
     assert(save_read(0,load)&&!legacy_archive_count(&loaded));
     puts("Multi-character v58 archive: eight exact records, duplicate/capacity guard, atomic invalid-read rejection and v56 reload passed");
 }
-int main(void){mapping();archive();roster();return 0;}
+static void mastery(void){
+    LtRecord r;fill(&r);Sim s={0};TrState traits={0};s.tr=&traits;
+    legacy_map(&r,&s.bore);
+    s.want[0].kind=W_SK_COOK;s.want[0].arg=1;s.want[0].pts=1000;
+    s.want[1].kind=W_SK_BODY;s.want[1].arg=7;s.want[1].pts=2200;
+    s.want[2].kind=W_SK_FUN;s.want[2].arg=1;s.want[2].pts=1000;
+    s.want[3].kind=W_EAT;s.want[3].pts=500;
+    traits.tid[0]=12;traits.fx[E_SK_COOK]=3;
+    legacy_apply_life(&r,&s,20);
+    assert(!s.want[0].kind&&!s.want[0].pts&&s.want[1].kind==W_SK_BODY&&s.want[1].arg==7);
+    assert(s.want[2].kind==W_SK_FUN&&s.want[3].kind==W_EAT&&s.asp_pts==8400);
+    assert(traits.ev[EV_SK_COOK]==2&&traits.ev[EV_SK_LOGIC]==4&&traits.ev[EV_SK_BODY]==6&&traits.ev[EV_SK_CHAR]==8&&traits.ev[EV_SK_CREAT]==10);
+    assert(traits.tid[0]==12&&traits.fx[E_SK_COOK]==3&&!traits.wd[0]&&!traits.title);
+    s.tr=&tr_null;TrState empty=tr_null;legacy_apply_life(&r,&s,20);assert(!memcmp(&empty,&tr_null,sizeof empty));
+    Sim before=s;r.skills[0]=251;legacy_apply_life(&r,&s,20);assert(!memcmp(&before,&s,sizeof s));
+    puts("Imported mastery retains actual skill levels and meter, initializes trait levels quietly and retires only pre-completed skill wishes");
+}
+static void family(void){
+    LtRecord source[4],ordered[4];LhHouse h={0};h.count=4;
+    for(int i=0;i<4;i++){
+        fill(&source[i]);source[i].first[0]=(char)('A'+i);source[i].stage=i<2?AG_ADULT:AG_CHILD;
+        u8 bytes[LT_MAX];int n=lt_encode(&source[i],bytes,sizeof bytes);assert(n>0);h.card[i]=lt_get32(bytes+n-4);
+        for(int j=0;j<4;j++)if(i!=j)h.edge[i][j].daily=(int8_t)(i*20-j*20);
+    }
+    h.edge[0][1].kin=3;h.edge[1][0].kin=27;
+    for(int i=0;i<2;i++)for(int j=2;j<4;j++){h.edge[i][j].kin=7;h.edge[j][i].kin=10;}
+    h.edge[2][3].kin=h.edge[3][2].kin=13;
+    static Sim resident[5],before[5];const int slot[4]={2,0,3,1};
+    int cases=0;
+    for(int a=0;a<4;a++)for(int b=0;b<4;b++)if(a!=b)for(int c=0;c<4;c++)if(c!=a&&c!=b){
+        int d=6-a-b-c;const int perm[]={a,b,c,d};u8 indices[4];
+        memset(resident,0,sizeof resident);
+        for(int i=0;i<5;i++){resident[i].uid=(u8)(17+i*3);resident[i].rel[4]=-40;resident[i].need[0]=1234;resident[i].skill_body=321;resident[i].x=101*i;}
+        for(int i=0;i<4;i++){
+            ordered[i]=source[perm[i]];indices[i]=(u8)slot[perm[i]];
+            Sim*s=&resident[slot[i]];legacy_map(&source[i],&s->bore);
+            memcpy(s->bore.first,source[i].first,NAME_LEN);memcpy(s->bore.last,source[i].last,NAME_LEN);look_fix(&s->bore);
+        }
+        memcpy(before,resident,sizeof resident);
+        assert(legacy_family_apply(&h,ordered,4,indices,resident,5)==LHP_OK);
+        for(int i=0;i<4;i++){
+            Sim*s=&resident[slot[i]],*old=&before[slot[i]];
+            assert(s->uid==old->uid&&s->need[0]==1234&&s->skill_body==321&&s->x==old->x&&s->rel[4]==-40);
+            if(i<2)assert(s->partner==resident[slot[1-i]].uid&&!s->par[0]);
+            else assert(s->par[0]==resident[slot[0]].uid&&s->par[1]==resident[slot[1]].uid&&!s->partner);
+            for(int j=0;j<4;j++)assert(s->rel[slot[j]]==h.edge[i][j].daily);
+        }
+        assert(!memcmp(&before[4],&resident[4],sizeof(Sim)));
+        memcpy(before,resident,sizeof resident);
+        assert(legacy_family_apply(&h,ordered,4,indices,resident,5)==LHP_OK&&!memcmp(before,resident,sizeof resident));
+        u8 previous=indices[1];indices[1]=indices[0];
+        assert(legacy_family_apply(&h,ordered,4,indices,resident,5)==LF_SLOT&&!memcmp(before,resident,sizeof resident));indices[1]=previous;
+        resident[4].partner=resident[slot[0]].uid;memcpy(before,resident,sizeof resident);
+        assert(legacy_family_apply(&h,ordered,4,indices,resident,5)==LF_EXISTING_LINK&&!memcmp(before,resident,sizeof resident));
+        resident[4].partner=0;resident[slot[0]].bore.first[0]='Z';memcpy(before,resident,sizeof resident);
+        assert(legacy_family_apply(&h,ordered,4,indices,resident,5)==LF_IDENTITY&&!memcmp(before,resident,sizeof resident));
+        cases++;
+    }
+    printf("%d card permutations: exact native UID links, directed scores, external-link rejection and unchanged failed transactions passed\n",cases);
+}
+int main(void){mapping();archive();roster();mastery();family();return 0;}
