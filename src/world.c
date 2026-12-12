@@ -2299,6 +2299,13 @@ static void tile_view_init(TileView *tv, int wx0, int wy, int wz0) {   // (wx0, 
 static inline void tile_view(const TileView *tv, int mx, int my, int *vx, int *vy, int *vz) {
     *vx = (tv->bx + mx * tv->xx + my * tv->yx) >> 4; *vy = (tv->by + mx * tv->xy + my * tv->yy) >> 4; *vz = (tv->bz + mx * tv->xz + my * tv->yz) >> 4;
 }
+// Fold the row's Y translation into the origin exactly once. Keep the
+// original fixed-point rounding: no intermediate shift or loss of precision.
+static inline TileView tile_view_row(const TileView *tv,int my){
+    TileView r=*tv;
+    r.bx+=my*tv->yx;r.by+=my*tv->yy;r.bz+=my*tv->yz;
+    return r;
+}
 // does a wall tile (a ball of 340 round its centre, half a wall up) show? The view's edges lean out 0.696 (x) and 0.522 (y) a unit of depth
 static inline int tile_seen(const TileView *tv, int mx, int my) {
     int vx, vy, vz; tile_view(tv, mx, my, &vx, &vy, &vz);
@@ -2380,6 +2387,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     for (int my = y0; my <= y1; my += 2) {
       int bx0 = x0, bx1 = x1; tile_row_span(&tvF, my, TILE * 2 + 64, TILE * 3 + 64, TILE * 4 + hm + 64, &bx0, &bx1);   // (only the blocks the view can reach)
       if (((bx0 - x0) & 1) && bx0 <= bx1) bx0++;
+      TileView row=tile_view_row(&tvF,my);
       for (int mx = bx0; mx <= bx1; mx += 2) {
         // Never mark beyond the active rectangle or the allocated map.
         if(!render_group_fits(mx,my,x1,y1,MW,MH))continue;
@@ -2396,7 +2404,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
         if(!group)ok=0;
         done[my][mx] = done[my][mx + 1] = done[my + 1][mx] = done[my + 1][mx + 1] = 0;
         if (!ok) continue;
-        int vx, vy, vz; tile_view(&tvF, mx, my, &vx, &vy, &vz);
+        int vx, vy, vz; tile_view(&row, mx, 0, &vx, &vy, &vz);
         if (vz < -TILE * 2) continue;
         if (ABS(vx) > (vz * 3) / 4 + TILE * 3) continue;
         if (ABS(vy) > (vz * 5) / 8 + TILE * 4 + hm) continue;
@@ -2410,6 +2418,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     if (lvl) { lx0 = MAX(lx0, lvl_bb[lvl][0]); ly0 = MAX(ly0, lvl_bb[lvl][1]); lx1 = MIN(lx1, lvl_bb[lvl][2]); ly1 = MIN(ly1, lvl_bb[lvl][3]); }
     for (int my = ly0; my <= ly1; my++) { const u32 *em = shell ? lvl_edge[lvl][my] : 0;   // (a storey seen from outside: only its edge)
       int sx0 = lx0, sx1 = lx1; tile_row_span(&tvT, my, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);   // (only the tiles the view can reach: the rest are never looked at)
+      TileView row=tile_view_row(&tvT,my);
       for (int mx = sx0; mx <= sx1; mx++) {
         if (em) { u32 w = em[mx >> 5] >> (mx & 31); if (!w) { mx |= 31; continue; } if (!(w & 1)) continue; }
         int wx = mx * TILE + TILE / 2, wz = -(my * TILE + TILE / 2);
@@ -2428,7 +2437,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
             if(!lvl&&!is_wall(c)&&c!='D')continue;
             if(city&&!lvl&&id&&mx>0&&my>0&&mx<MW-1&&my<MH-1&&
                 bld[my][mx-1]==id&&bld[my][mx+1]==id&&bld[my-1][mx]==id&&bld[my+1][mx]==id)continue;
-            if(!tile_seen(&tvT,mx,my))continue;
+            if(!tile_seen(&row,mx,0))continue;
             lift_to(hm?gh_c(mx,my):0);
             if(c=='D'){door_tile(mx,my,WALL_FULL);if(lvl)fascia(mx,my);continue;}
             if (!is_wall(c) || !(open_air(mx - 1, my) || open_air(mx + 1, my) || open_air(mx, my - 1) || open_air(mx, my + 1) || !lvl)) { if (lvl && shell) fascia(mx, my); continue; }
@@ -2441,8 +2450,8 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
         { int b = bld[my][mx];                                       // inside a building you are not in: its roof hides the rooms (only its walls show)
           if (b && !b_see[b] && !is_wall(c) && c != 'D' && !world_roof_show) continue; }
         // frustum: the tile centre in view space (a wall tile fits a ball of 340 round it; things on a tile can stand taller)
-        if (is_wall(c) || c == '.') { if (!tile_seen(&tvT, mx, my)) continue; }
-        else { int vx, vy, vz, pm = (nat_on && !lvl && nat_plant_char(c)) ? TILE * 2 : 0; tile_view(&tvT, mx, my, &vx, &vy, &vz);   // (a plant reaches further)
+        if (is_wall(c) || c == '.') { if (!tile_seen(&row, mx, 0)) continue; }
+        else { int vx, vy, vz, pm = (nat_on && !lvl && nat_plant_char(c)) ? TILE * 2 : 0; tile_view(&row, mx, 0, &vx, &vy, &vz);   // (a plant reaches further)
           if (vz < -TILE - pm) continue;
           if (ABS(vx) > (vz * 3) / 4 + TILE * 2 + pm) continue;
           if (ABS(vy) > (vz * 5) / 8 + TILE * 3 + pm + hm) continue; }
@@ -2905,9 +2914,28 @@ static void gables(int l, int x, int y, int base, int pitch) {   // the gable en
 // a 2x2 of roof tiles far off that lie in one plane, under one building: drawn as one quad (half the roof's work out there)
 static int roof_merge_ok(int l, int x, int y, int b, int k) {   // a k x k square of one building's roof, all in one plane: one quad
     if (x + k > MW || y + k > MH) return 0;
-    for (int j = 0; j < k; j++) for (int i = 0; i < k; i++) if (!rm_get(l, x + i, y + j) || bld[y + j][x + i] != b || !in_range(x + i, y + j)) return 0;
-    int h00 = rh_get(l, x, y), ax = rh_get(l, x + 1, y) - h00, ay = rh_get(l, x, y + 1) - h00;
-    for (int j = 0; j <= k; j++) for (int i = 0; i <= k; i++) if (rh_get(l, x + i, y + j) != h00 + i * ax + j * ay) return 0;
+    // All accepted cells must have this same building ID. Consequently
+    // in_range can be proved for the entire rectangle before scanning.
+    if(world_zone==ZONE_CITY&&world_wbx>=0&&b){
+        if(!b_str[b])return 0;
+    }else if(!(b&&b_str[b])&&(x<rx0||y<ry0||x+k-1>rx1||y+k-1>ry1))return 0;
+    // The draw loop asks for aligned 2x2 and 4x4 groups. One mask
+    // comparison per row replaces the individual roof-bit queries.
+    u32 mask=((1u<<k)-1u)<<(x&31);
+    for(int j=0;j<k;j++){
+        if((x&31)+k<=32){
+            if((roofM[l][y+j][x>>5]&mask)!=mask)return 0;
+        }else for(int i=0;i<k;i++)if(!rm_get(l,x+i,y+j))return 0;
+        for(int i=0;i<k;i++)if(bld[y+j][x+i]!=b)return 0;
+    }
+    int h00=rh_get(l,x,y),ax=rh_get(l,x+1,y)-h00,ay=rh_get(l,x,y+1)-h00;
+    // The first three samples already define the plane. No duplicate
+    // height reads or per-corner multiplications for the remaining grid.
+    int row=h00;
+    for(int j=0;j<=k;j++,row+=ay){
+        int first=j==0?2:j==1?1:0,expect=row+first*ax;
+        for(int i=first;i<=k;i++,expect+=ax)if(rh_get(l,x+i,y+j)!=expect)return 0;
+    }
     return 1;
 }
 static void chimney(int l, int X, int Y, int base, int pitch) {   // a brick chimney through the roof, standing at that corner
@@ -2975,6 +3003,7 @@ static void roofs_draw(int fx, int fy) {
           if (y > ly0) memset(skip_r[(y - 1) & 3], 0, sizeof skip_r[0]); skip_cur = skip_r[y & 3];   // (the merged squares' lower rows)
           int sx0 = lx0, sx1 = lx1; tile_row_span(&tv, y, TILE + 64, TILE * 2 + 64, TILE * 3 + 64, &sx0, &sx1);
           if (fr_lo[y] <= fr_hi[y]) { if (sx0 > sx1) sx0 = sx1 = fr_lo[y]; if (fr_lo[y] < sx0) sx0 = fr_lo[y]; if (fr_hi[y] > sx1) sx1 = fr_hi[y]; sx0 = MAX(sx0, lx0); sx1 = MIN(sx1, lx1); }
+          TileView viewrow=tile_view_row(&tv,y);
           for (int x = sx0; x <= sx1; x++) {
             { u32 w = row[x >> 5] >> (x & 31); if (!w) { x |= 31; continue; } if (!(w & 1)) continue; }   // (32 tiles of open air at a time)
             if ((skip_cur[x >> 5] >> (x & 31)) & 1) continue;
@@ -3013,7 +3042,7 @@ static void roofs_draw(int fx, int fy) {
                     continue;
                 }
             }
-            int vx, vy, vz; tile_view(&tv, x, y, &vx, &vy, &vz);
+            int vx, vy, vz; tile_view(&viewrow, x, 0, &vx, &vy, &vz);
             if (vz < -TILE) continue;
             if (ABS(vx) > (vz * 3) / 4 + TILE * 2) continue;
             if (ABS(vy) > (vz * 5) / 8 + TILE * 3) continue;

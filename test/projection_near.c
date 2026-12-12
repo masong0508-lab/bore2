@@ -196,6 +196,60 @@ static void test_roof_crest(void){
     b_top[b]=b_sty[b]=b_pit[b]=0;
     b_x0[b]=b_y0[b]=b_x1[b]=b_y1[b]=0;
 }
+/* Compare exact production row folding and roof grouping with the old
+ * decisions. Exercise city ownership, hidden buildings, mixed masks,
+ * map/range edges, packed height fields and analytic roof profiles. */
+static int roof_merge_reference(int l,int x,int y,int b,int k){
+    if(x+k>MW||y+k>MH)return 0;
+    for(int j=0;j<k;j++)for(int i=0;i<k;i++)
+        if(!rm_get(l,x+i,y+j)||bld[y+j][x+i]!=b||!in_range(x+i,y+j))return 0;
+    int h00=rh_get(l,x,y),ax=rh_get(l,x+1,y)-h00,ay=rh_get(l,x,y+1)-h00;
+    for(int j=0;j<=k;j++)for(int i=0;i<=k;i++)
+        if(rh_get(l,x+i,y+j)!=h00+i*ax+j*ay)return 0;
+    return 1;
+}
+static unsigned roof_rng=0x93262a31u;
+static unsigned roof_rand(void){roof_rng=roof_rng*1664525u+1013904223u;return roof_rng>>8;}
+static void test_roof_group_rows(void){
+    int zone=world_zone,wbx=world_wbx;
+    int checked=0,accepted=0,rows=0;
+    for(int n=0;n<3000;n++){
+        TileView tv;
+        // Assign by member rather than relying on struct member aliasing.
+        tv=(TileView){(int)(roof_rand()%65536)-32768,(int)(roof_rand()%65536)-32768,
+            (int)(roof_rand()%65536)-32768,(int)(roof_rand()%8193)-4096,
+            (int)(roof_rand()%8193)-4096,(int)(roof_rand()%8193)-4096,
+            (int)(roof_rand()%8193)-4096,(int)(roof_rand()%8193)-4096,
+            (int)(roof_rand()%8193)-4096};
+        int y=(int)(roof_rand()%MH);TileView row=tile_view_row(&tv,y);
+        for(int x=0;x<MW;x++){
+            int a,b,c,d,e,f;tile_view(&tv,x,y,&a,&b,&c);tile_view(&row,x,0,&d,&e,&f);
+            assert(a==d&&b==e&&c==f&&tile_seen(&tv,x,y)==tile_seen(&row,x,0));rows++;
+        }
+    }
+    for(int n=0;n<12000;n++){
+        int k=n&1?2:4,x=(int)(roof_rand()%(MW-k+1)),y=(int)(roof_rand()%(MH-k+1)),b=n%3,l=0;
+        world_zone=(n&2)?ZONE_CITY:ZONE_HOME;world_wbx=(n&4)?0:-1;
+        b_str[1]=(n&8)!=0;b_str[2]=(n&16)!=0;
+        rx0=x-(n&1);ry0=y-(n&1);rx1=x+k-1-(n%5==0);ry1=y+k-1-(n%7==0);
+        rc_rect_b=0;
+        for(int j=0;j<k;j++)for(int i=0;i<k;i++){
+            bld[y+j][x+i]=(u8)b;
+            rm_set(l,x+i,y+j);
+        }
+        for(int j=0;j<=k;j++)for(int i=0;i<=k;i++)
+            rh_set(l,x+i,y+j,(n&32)?(i<=3?i:3):(n&64)?(int)(roof_rand()%4):2);
+        if(n%5==1)bld[y][x]=(u8)((b+1)%3);
+        if(n%5==2)roofM[l][y][x>>5]&=~(1u<<(x&31));
+        if(n%5==3){rc_rect_b=1;rc_axis=n%3;b_x0[1]=(u8)x;b_y0[1]=(u8)y;b_x1[1]=(u8)(x+k-1);b_y1[1]=(u8)(y+k-1);}
+        int old=roof_merge_reference(l,x,y,b,k),now=roof_merge_ok(l,x,y,b,k);
+        assert(old==now);accepted+=now;checked++;
+    }
+    memset(roofM,0,sizeof roofM);memset(roofH,0,sizeof roofH);memset(bld,0,sizeof bld);
+    memset(b_str,0,sizeof b_str);rc_rect_b=0;world_zone=zone;world_wbx=wbx;
+    assert(accepted>100&&accepted<checked);
+    printf("Roof groups: %d exact decisions (%d accepted); %d row projection parity cases\n",checked,accepted,rows);
+}
 void test_near_projection(void) {
     // A square hip and both gable orientations must preserve two broad
     // slopes in the non-city skyline. A pointed pyramid emits only triangles.
@@ -209,6 +263,7 @@ void test_near_projection(void) {
         assert(broad==2);
     }
     test_roof_crest();
+    test_roof_group_rows();
     test_near_attributes();
     test_near_ratio();
     const int lenses[] = {230, 260, 200, 320};
