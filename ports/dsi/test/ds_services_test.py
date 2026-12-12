@@ -58,6 +58,8 @@ typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32;
 #include "persona.c"
 enum { WN_NEIGHBOR=30,WN_FRIEND,WN_TOWNFRIEND,WN_OUTING,WN_CLASS,WN_COMMUNITY,EV_KIND };
 #include "ds_cit_routine.h"
+#include "ds_resident_home.h"
+static int town_resident,town_legacy;
 #include "ds_menu.h"
 #undef sprintf
 #undef snprintf
@@ -110,7 +112,7 @@ static void life_ev(int i,int ev,int n){(void)i;(void)ev;(void)n;events++;}
 static void trg_ev(int ev,int n){(void)ev;(void)n;events++;}
 static int cl100(int n){return CLAMP(n,0,100);}
 static int stage_of(int age){return age;}
-static int cit_activity(const Cit *c){return ds_cit_activity(c->id,c->stage,(minutes/60)%24,(minutes/1440)%7);}
+static inline int cit_activity(const Cit *c){return ds_cit_activity(c->id,c->stage,(minutes/60)%24,(minutes/1440)%7);}
 static int contact_count(int friends){return ds_contact_count(crt,friends);}
 static const char *relname(int rel){return rel>=3?"Friend":"Acquaintance";}
 static int hs_travel_blocked(void){return hs_heat>=80;}
@@ -188,7 +190,7 @@ unit += "\n" + "\n".join(function(n, True) for n in helpers)
 unit += "\n" + "\n".join(function(n) for n in ("fl_act", "has_ch", "isl_can", "isl_make"))
 unit += "\n" + "\n".join(function(n, True) for n in ("travel_reason", "travel_choose", "craft_reason", "craft_choose", "farm_choose", "service_keys", "service_touch"))
 unit += "\n" + "\n".join(function(n) for n in ("travel_draw", "travel_touch", "craft_draw", "craft_touch", "farm_draw", "farm_touch", "contacts_clamp"))
-unit += "\n" + "\n".join(function(n, True) for n in ("contacts_status", "contacts_reason"))
+unit += "\n" + "\n".join(function(n, True) for n in ("contact_stage", "contacts_status", "contacts_reason"))
 unit += "\n" + function("contacts_call") + "\n" + function("contacts_keys", True)
 unit += "\n" + "\n".join(function(n) for n in ("contacts_draw", "contacts_touch", "obj_acts", "live_hud_hit", "live_modal_open", "free_walk", "live_touch", "live_controls"))
 # Execute the exact reached-service branch, with the surrounding movement and
@@ -206,6 +208,7 @@ static void render(int which){drawn[0]=0;ntext=call_enabled=0;if(which==0)travel
 static void key(int k){int f=0;live_controls(k,k,1,0,0,&f);}
 static void tap(int x,int y){int f=0;live_controls(KEY_TOUCH,KEY_TOUCH,1,x,y,&f);}
 static void reset(void){
+    town_resident=town_legacy=0;
     memset(peer_meetings,0,sizeof peer_meetings);live_pacing.ticks=0;
     memset(sims,0,sizeof sims);memset(life,0,sizeof life);memset(crt,0,sizeof crt);memset(cits,0,sizeof cits);memset(objs,0,sizeof objs);memset(fm_stock,0,sizeof fm_stock);
     mode=M_LIVE;opt_on=menu_open=popup=jobui=juke=travel_ui=craft_ui=farm_ui=mg_ui=on_board=0;
@@ -353,6 +356,34 @@ static void street_checks(void){
     CHECK(!cit_mutual(a),"A removed street contact is not an introducer");
 }
 static void contact_checks(void){
+    reset();popup=6;town_resident=1;CRel *student=ds_contact_acquire(crt,1);student->rel=4;
+    render(3);CHECK(!call_enabled&&strstr(drawn,"14:00"),"Offscreen school displays the real return hour");
+    key(KEY_A);CHECK(popup==6&&student->rel==4&&!student->talks&&!events&&sims[0].need[3]==40,"Offscreen school cannot reward a call");
+    minutes=14*60;key(KEY_A);CHECK(!popup&&student->rel==5&&sims[0].need[3]==58,"School lets out at the suggested time");
+    reset();popup=6;town_resident=1;minutes=2*1440+600;
+    CRel *worker=ds_contact_acquire(crt,4);worker->rel=4;
+    key(KEY_A);CHECK(popup==6&&!worker->talks&&msg&&strstr(msg,"14:00"),"Offscreen shift blocks the call");
+    minutes=600;key(KEY_A);CHECK(!popup&&worker->rel==5,"Same worker answers on a day off");
+    reset();town_resident=1;int matches=0;
+    for(unsigned id=1;id<=128;id++){
+        CRel *friend=&crt[id%DS_CONTACT_CAP];
+        *friend=(CRel){.id=(u16)id,.rel=4};
+        unsigned r=ds_home_hash((unsigned)seed^id*0x9e3779b9u)%100;
+        int stage=r<16?2:r<30?3:r<86?4:5;
+        for(int h=0;h<168;h++){
+            minutes=h*60+59;
+            cits[2]=(Cit){.on=1,.id=(u16)id,.stage=stage};
+            int activity=cit_activity(&cits[2]);
+            int expected=ds_contact_can_call(friend,h%24);
+            if(expected==DS_CALL_OK&&activity!=DS_CIT_OUT&&activity!=DS_CIT_HOME)expected=DS_CALL_BUSY;
+            int near=contacts_status(id%DS_CONTACT_CAP);
+            cits[2].on=0;
+            if(near==expected&&contacts_status(id%DS_CONTACT_CAP)==expected)matches++;
+        }
+    }
+    CHECK(matches==128*168,"A whole week of calls agrees inside and outside the patch");
+    reset();popup=6;town_legacy=1;town_resident=1;ds_contact_acquire(crt,1)->rel=4;
+    key(KEY_A);CHECK(!popup,"Legacy contact without a stable home retains prior behavior");
     reset();popup=6;CRel *c=ds_contact_acquire(crt,101);c->rel=4;cits[0]=(Cit){.on=1,.stage=2,.id=101};
     render(3);CHECK(!call_enabled,"Working or school contact is not shown callable");
     key(KEY_A);render(3);CHECK(popup==6&&c->rel==4&&c->talks==0&&sims[0].need[3]==40,"Busy call retains contact and does not reward");

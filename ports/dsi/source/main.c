@@ -2304,7 +2304,7 @@ static void city_spawn_cit(int k, int j) {
             unsigned id=ds_home_select(popb,pop_nb,lot_bx+sx,lot_by+sy,(unsigned)seed,(unsigned)k,citizen_id_available,&k);
             if(!id)return;
             c->id=(u16)id;
-            h=hsh((u32)seed^id*0x9e3779b9u);
+            h=ds_home_hash((u32)seed^id*0x9e3779b9u);
         }else{
             h=hsh((u32)(lot_bx+sx)*73856093u^(u32)(lot_by+sy)*19349663u^(u32)k*83492791u^(town_legacy?0u:hsh((u32)seed^0x70574E49u)));
             c->id=(u16)((h>>8)|1);
@@ -2313,7 +2313,7 @@ static void city_spawn_cit(int k, int j) {
         if(crel_taken(c->id))return;
         for (int n = 0; n < NCIT; n++) if (n != k && cits[n].on && cits[n].id == c->id) return;   // (D76: their personality seed from the world seed and their unique id, as the PS1; an old save: 0, from the name)
        
-        int r = (int)(h % 100); c->stage = (u8)(r < 16 ? 2 : r < 30 ? 3 : r < 86 ? 4 : 5);
+        c->stage = (u8)ds_cit_stage(h);
         int lx = (h >> 8) & 1 ? 17 : 13, ly = (int)((h >> 12) % 18);   // (D40: on a pavement, not in a lane) if ((h >> 20) & 1) { int t = lx; lx = ly; ly = t; }
         int cx = sx * SLC + lx, cy = sy * SLC + ly; if (far_solid(cx, cy)) return;
         if (t7()) { int ok = 0; for (int t = 0; t < 8 && !ok; t++) { int a = (int)((h >> (t + 8)) & 1) ? 17 : 13, b = (int)((h >> (t * 3)) % 18), px = t & 1 ? b : a, py = t & 1 ? a : b; cx = sx * SLC + px; cy = sy * SLC + py; if (cit_street(cx, cy)) ok = 1; } if (!ok) return; }
@@ -4246,24 +4246,50 @@ static void contacts_clamp(void) {
     if (contact_sel < 0) contact_sel = 0;
     if (contact_sel >= n) contact_sel = n > 0 ? n - 1 : 0;
 }
+static int contact_stage(u16 id) {
+    // A home roster identity is stable across patch changes and cold loads.
+    // Older worlds used a block and an actor slot, recoverable only nearby.
+    if(town_resident&&!town_legacy)
+        return ds_cit_stage(ds_home_hash((u32)seed^(unsigned)id*0x9e3779b9u));
+    for(int k=0;k<NCIT;k++)if(cits[k].on&&cits[k].id==id)return cits[k].stage;
+    return -1;
+}
 static int contacts_status(int slot) {
     if(slot<0||slot>=DS_CONTACT_CAP)return DS_CALL_UNKNOWN;
     if(ctl<0||ctl>=nsim||stage_of(sims[ctl].age)<2)return 6;
-    const CRel *c=&crt[slot];int result=ds_contact_can_call(c,(minutes/60)%24);
-    if(result==DS_CALL_OK)for(int k=0;k<NCIT;k++)if(cits[k].on&&cits[k].id==c->id){
-        int a=cit_activity(&cits[k]);
-        if(a==DS_CIT_SLEEP||a==DS_CIT_WORK||a==DS_CIT_SCHOOL)result=DS_CALL_BUSY;
-        break;
-    }
-    return result;
+    const CRel *c=&crt[slot];
+    int hour=(minutes/60)%24,result=ds_contact_can_call(c,hour);
+    if(result!=DS_CALL_OK)return result;
+    int stage=contact_stage(c->id);
+    if(stage<0)return DS_CALL_OK;
+    int a=ds_cit_activity(c->id,stage,hour,(minutes/1440)%7);
+    return a==DS_CIT_HOME||a==DS_CIT_OUT?DS_CALL_OK:DS_CALL_BUSY;
 }
-static const char *contacts_reason(int status) {
+static const char *contacts_reason(int slot,int status) {
+    if(status==DS_CALL_BUSY&&slot>=0&&slot<DS_CONTACT_CAP){
+        const CRel *c=&crt[slot];
+        if((c->talks&DS_CONTACT_TALK_MASK)>=4)return "Talked enough today";
+        int stage=contact_stage(c->id),day=(minutes/1440)%7,hour=minutes/60%24;
+        if(stage>=0){
+            int now=ds_cit_activity(c->id,stage,hour,day);
+            for(int h=hour+1;h<21;h++){
+                int a=ds_cit_activity(c->id,stage,h,day);
+                if(a==DS_CIT_HOME||a==DS_CIT_OUT){
+                    static char hint[36];
+                    const char *why=now==DS_CIT_SCHOOL?"At school":now==DS_CIT_WORK?"Working":"Asleep";
+                    snprintf(hint,sizeof hint,"%s - call at %02d:00",why,h);
+                    return hint;
+                }
+            }
+            return "Busy until tomorrow";
+        }
+    }
     static const char *const reason[]={"Ready to call","Meet someone in town first","Make friends in person first","Already called today","Busy: try later or another friend","Call between 8am and 9pm","Too young to call"};
     return reason[status>=0&&status<7?status:DS_CALL_UNKNOWN];
 }
 static void contacts_call(void) {
     contacts_clamp();int slot=ds_contact_slot(crt,contact_sel),result=contacts_status(slot);
-    if(result!=DS_CALL_OK){say(contacts_reason(result));return;}
+    if(result!=DS_CALL_OK){say(contacts_reason(slot,result));return;}
     CRel *c=&crt[slot];ds_contact_call(c,(minutes/60)%24);
     sims[ctl].need[3]=cl100(sims[ctl].need[3]+18);
     life_ev(ctl,WN_CALL,0);life_ev(ctl,WN_CHAT,0);trg_ev(EV_CHATS,1);life_ver++;
@@ -4288,8 +4314,8 @@ static void contacts_draw(void) {
         int status=contacts_status(slot);snprintf(line,sizeof line,"%s - %s",relname(c->rel),status==DS_CALL_OK?"Ready":status==DS_CALL_ALREADY?"Called today":status==DS_CALL_BUSY?"Busy":"Unavailable");
         service_row(k,name,line,base+k==contact_sel,status==DS_CALL_OK);
     }
-    int status=contacts_status(ds_contact_slot(crt,contact_sel));
-    text_fit(8,158,FS_SMALL,240,msg_t>0?C15(31,23,12):C15(25,28,31),msg_t>0&&msg?msg:contacts_reason(status));
+    int slot=ds_contact_slot(crt,contact_sel),status=contacts_status(slot);
+    text_fit(8,158,FS_SMALL,240,msg_t>0?C15(31,23,12):C15(25,28,31),msg_t>0&&msg?msg:contacts_reason(slot,status));
     chip(8,168,48,24,"Prev",0);chip(60,168,48,24,"Next",0);chip(112,168,64,24,"Call",status==DS_CALL_OK);chip(184,168,64,24,"Back",0);
     snprintf(line,sizeof line,"%d / %d",n?base/5+1:0,(n+4)/5);text_box(184,0,64,16,FS_SMALL,TXT,AL_R,line);
 }

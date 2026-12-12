@@ -1847,17 +1847,56 @@ public final class MainActivity extends Activity {
         if(meetupStatus!=null)message+="\n"+meetupStatus;
         message+="\n\n"+ResidentAgendaText.current(current,agendaPlace(current,lifeDay))+"\n"+
             ResidentAgendaText.next(next,lifeDay,next==null?null:agendaPlace(next.entry(),next.day()));
+        ResidentAgenda.Point call=null;
         if(r.key!=household.member()){
-            ResidentAgenda.Point call=agenda.nextPhone(lifeDay,minute,(day,m)->contacts.conversationBudget(r.key,day,m,true).minute());
+            call=nextCall(r,agenda);
             message+="\n"+ResidentAgendaText.call(call,lifeDay);
         }
-        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(r.name+" · "+contacts.affinity(r.key)+"/100")
+        AlertDialog.Builder actions=new AlertDialog.Builder(this).setTitle(r.name+" · "+contacts.affinity(r.key)+"/100")
             .setMessage(message)
             .setPositiveButton(phone?"Call now":"Talk here",(d,i)->talkFromContacts(r,phone,appointment))
             .setNeutralButton("Arrange a meetup",(d,i)->arrangeMeetup(r))
-            .setNegativeButton("Back",(d,i)->showContactList()).show();
+            .setNegativeButton("Back",(d,i)->showContactList());
+        ActivityOpening.At offered=phone&&!readiness.ready()?phoneWaitAt(r):null;
+        int elapsed=offered==null?0:ResidentAgenda.phoneWait(call,lifeDay,minute,energy,food,meetup);
+        Button wait=null;
+        if(elapsed>0){
+            wait=new Button(this);
+            wait.setText("Wait until "+clock(minute+elapsed));
+            actions.setView(wait);
+        }
+        AlertDialog dialog=actions.show();
+        if(wait!=null)wait.setOnClickListener(v->{
+            dialog.dismiss();
+            showPhoneWait(r,offered,elapsed);
+        });
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(readiness.ready()&&
             (access==LocalResidents.MeetupAccess.READY||access==LocalResidents.MeetupAccess.ENTER));
+    }
+    private ResidentAgenda.Point nextCall(MobileContacts.Resident r,ResidentAgenda agenda){
+        return agenda.nextPhone(lifeDay,minute,(day,m)->contacts.conversationBudget(r.key,day,m,true).minute());
+    }
+    private ActivityOpening.At phoneWaitAt(MobileContacts.Resident r){
+        if(!resumed||replacingLife||!atHome()||travelRoute!=null||outdoorRoute!=null||decorating||
+                r.key==household.member()||r.key==rentedKey()||
+                (inInterior&&(!interiorCurrent()||interiorView.busy())))return null;
+        return new ActivityOpening.At(seed,generation,lifeDay,weekday,minute,rentedKey(),
+                inInterior?roomFloor:-1,inInterior?interiorView.cell():OutdoorPath.pack(tileX,tileY));
+    }
+    private boolean phoneWaitCurrent(MobileContacts.Resident r,ActivityOpening.At offered,int elapsed){
+        return offered.equals(phoneWaitAt(r))&&elapsed>0&&
+            ResidentAgenda.phoneWait(nextCall(r,residentAgenda(r)),lifeDay,minute,energy,food,meetup)==elapsed;
+    }
+    private void showPhoneWait(MobileContacts.Resident r,ActivityOpening.At offered,int elapsed){
+        if(!phoneWaitCurrent(r,offered,elapsed)){notice("The call time has changed");return;}
+        new AlertDialog.Builder(this).setTitle("Wait for "+r.name)
+            .setMessage(waitPreview(elapsed)+"\n\nYou can decide whether to call when they're free.")
+            .setNegativeButton("Cancel",(d,i)->{if(offered.equals(phoneWaitAt(r)))showContactActions(r);})
+            .setPositiveButton("Wait",(d,i)->{
+                if(!phoneWaitCurrent(r,offered,elapsed)){notice("The call time has changed");return;}
+                commitWait(elapsed);
+                showContactActions(r);
+            }).show();
     }
     private void talkFromContacts(MobileContacts.Resident r,boolean phone,MeetupPlan appointment){
         if(appointment!=null&&meetupAccess(r,appointment)==LocalResidents.MeetupAccess.ENTER){

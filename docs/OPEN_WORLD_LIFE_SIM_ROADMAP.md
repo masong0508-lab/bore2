@@ -187,3 +187,15 @@ The native four-pair record and Android's sixteen-pair history remain bounded. A
 For OW-101 and OW-103, run `bash test/console_action_test.sh` for live actor synchronization, repeated loads across 160 identities, name and price formatting, passing greetings, and scheduled attendance. Run `python3 ports/dsi/test/ds_services_test.py` for handheld routes and introductions. Android's `VenueAttendanceTest` and `LocalResidentsTest` cover daily limits, shared contacts, save continuity and crowded venues.
 
 On PS1 and Dreamcast, finish a community activity with **Chat with someone** as a current want. Try opening Talk and backing out before the first conversation. The first real chat can still mention a mutual acquaintance. Check that the green reward shares the timed notification row and leaves the reply visible. A second conversation uses the resident's regular dialogue and relationship rules. Run `python3 test/wants_regression.py` to check that the displayed points match the meter after traits and limits, including when a fear comes true.
+
+### Staying in touch across time and travel, 2026-12-12
+
+On **PS1 and Dreamcast**, call a friend who has been away, save and reload. You have already caught up today. Let a few days pass and the relationship changes just as it would in one continuous session. Someone who moves out of your household keeps their chosen first name in call messages. A new tenant starts with their own identity.
+
+The population save keeps up to 128 active contacts and counts up to 49 days apart for call priority. Beyond that, relationship strength and then resident ID settle ties. Friendship and romance can still change every day. The v57 stage byte keeps its original remainder modulo five. Its quotient now records the contact and time apart, which can change the compressed size. Existing readers retain the life stage. Older saves without that history rebuild the roster and start the clock at zero.
+
+On **DS/DSi**, open Contacts on a weekday morning. A student away from the current neighborhood follows the same school hours as a nearby student. The selected row's hint shows when you can try again today. Calling during class or a shift leaves the daily call available. Older worlds without stable resident IDs keep their previous behavior for contacts outside the loaded streets.
+
+On **Android**, open a busy friend's details at home. If they can answer within the next hour today, you can preview the exact wait and its effect on your needs. The option respects conversation limits, available energy and planned meetups. Waiting returns you to the contact. You decide whether to call.
+
+Run `bash test/console_action_test.sh` to compare seven days of continuous play with nightly reloads across 160 residents and to check long absences. The handheld checks in `ports/dsi/test/ds_services_test.py` cover 128 residents over a week. The DS services replay checks school, a successful call and a repeat attempt. The installed Android agenda replay cancels a preview, waits 13 minutes for lunch and compares the entire resulting save with a manual wait across the same noon boundary.

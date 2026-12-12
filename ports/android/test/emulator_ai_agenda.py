@@ -90,7 +90,7 @@ def assert_result(fixture, results, *, fixture_only):
     digest = results.get("installed_apk_sha256", "")
     assert re.fullmatch(r"[0-9a-f]{64}", digest) and digest == results.get("packaged_apk_sha256")
     assert fixture["tested_sources_modified"] is False
-    assert {"working", "busy-cancelled", "lunch", "lunch-cancelled", "before-call", "call-complete",
+    assert {"working", "phone-wait-preview", "busy-cancelled", "lunch", "lunch-cancelled", "phone-wait-complete", "before-call", "call-complete",
             "call-reloaded", "appointment", "station", "meetup-complete", "meetup-reloaded"} <= results["captures"].keys()
 
 
@@ -235,6 +235,14 @@ def native(f, output, results, apk):
     ui = details("Wes Brook", "working")
     assert_save(busy, world())
     capture("working", ui, busy)
+    text_tap("Wait until 12:12")
+    preview = dialog("Wait for Wes Brook")
+    require_lines(preview, "15 minutes · 12:12", "Energy −1 · Food −1 · Fun −1 · Social −1")
+    assert_save(busy, world())
+    capture("phone-wait-preview", preview, busy)
+    text_tap("Cancel")
+    assert_details(dialog("Wes Brook · 40/100"), "working")
+    assert_save(busy, world())
     cancel_details("busy-cancelled", busy)
     # Cold-load the saved life, then switch from Live to the My day tray.
     adb("shell", "am", "force-stop", PACKAGE)
@@ -258,6 +266,22 @@ def native(f, output, results, apk):
     assert_save(lunch, cancelled)
     start_game(resume=True)
     capture("lunch-cancelled", nodes(), cancelled)
+
+    # Cross the same noon boundary with a non-preset wait. The entire save
+    # must equal the manual wait above, including the unspent conversation.
+    short = install(outside_seed(f, 2, 719))
+    details("Wes Brook", "working")
+    text_tap("Wait until 12:12")
+    preview = dialog("Wait for Wes Brook")
+    require_lines(preview, "13 minutes · 12:12", "Energy −1 · Food −1 · Fun −1 · Social −1")
+    assert_save(short, world())
+    text_tap("Wait")
+    reached = until(world, lambda v: v.get("minute") == 732, "exact contact wait")
+    assert_save(lunch, reached)
+    ui = dialog("Wes Brook · 40/100")
+    assert_details(ui, "lunch")
+    capture("phone-wait-complete", ui, reached)
+    assert_save(reached, checkpoint())
 
     before = install(outside_seed(f, 2, 760))
     ui = details("Wes Brook", "before-call")

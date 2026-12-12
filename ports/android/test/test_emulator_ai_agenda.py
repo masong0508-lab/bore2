@@ -91,7 +91,7 @@ class AgendaEvidenceTest(unittest.TestCase):
 
     def test_native_summary_requires_all_captures_and_matching_provenance(self):
         fixture = dict(source_commit="1" * 40, tested_sources_modified=False)
-        labels = ("working", "busy-cancelled", "lunch", "lunch-cancelled", "before-call", "call-complete",
+        labels = ("working", "phone-wait-preview", "busy-cancelled", "lunch", "lunch-cancelled", "phone-wait-complete", "before-call", "call-complete",
                   "call-reloaded", "appointment", "station", "meetup-complete", "meetup-reloaded")
         captures = {label: dict(save={"lifeDay": 2}, buttons={}, screenshot=f"agenda-{label}.png",
                                 text=f"agenda-{label}.txt") for label in labels}

@@ -51,7 +51,13 @@ static const char *const fNm[128] = {
 static const char *const oldNm[16] = { "AGNES", "MABEL", "EDNA", "EARL", "WALT", "IRMA", "MERV", "NORMA", "PERCY", "WILBUR", "VELMA", "SYLVIA", "HAZEL", "OTIS", "ETTA", "GRETA" };
 static int name_of(u32 seed) { return (int)(((seed * 2654435761u) >> 9) & 127); }
 static int old_name(int i);
-const char *pop_first(int p, char *out) { int i = name_of(pop_per[p].seed); if (!old_name(i) && (pop_per[p].seed >> 20 & 1)) look_first_gen(pop_per[p].seed, out); else strcpy(out, fNm[i]); return out; }   // (from the seed alone: a name lasts a whole life)
+const char *pop_first(int p, char *out) {
+    if (pop_custom_look(p, out, NULL)) return out;
+    int i = name_of(pop_per[p].seed);
+    if (!old_name(i) && (pop_per[p].seed >> 20 & 1)) look_first_gen(pop_per[p].seed, out);
+    else strcpy(out, fNm[i]);
+    return out;
+}
 static u32 old_mask[4];   // which of the names are the old-fashioned ones (an elder is mostly given one)
 static int old_name(int i) {
     if (!old_mask[0] && !old_mask[1] && !old_mask[2] && !old_mask[3])
@@ -94,8 +100,13 @@ static void days_of(Per *q, int f) {   // what they do with their days at this s
     if (stage == AG_BABY || (stage == AG_ELDER && prn(100) < 50) || (stage == AG_ADULT && q->job == 0xFFFF && prn(2))) q->flags |= PF_HOMEBODY;
     if (q->trait == 8 && prn(2)) q->flags |= PF_HOMEBODY;               // a loner, mostly in
 }
+static void forget_tenant(int pid);
 static void set_person(Per *q, int f, int stage, int newborn) {   // somebody new: who they are from the dice, how far into this stage of life
-    if (gen_done) mark(regen_p, (int)(q - pop_per));
+    if (gen_done) {
+        int pid = (int)(q - pop_per);
+        forget_tenant(pid);
+        mark(regen_p, pid);
+    }
     q->seed = pr(); q->stage = (u8)stage; q->trait = (u8)prn(NTRAIT); q->flags = 0; q->slot = 255;
     q->rel = 0; q->rom = 0; q->hp = 100; q->met = 0; (void)pr();   // (the dice for the old shift byte: the world comes out the same)
     if (stage == AG_ELDER && prn(16) < 10) for (int t = 0; t < 64 && !old_name(name_of(q->seed)); t++) q->seed = pr();   // (mostly an old-fashioned name)
@@ -301,6 +312,7 @@ const char *pop_doing(int p, char *out) {
 // ---- bringing them to life around you ----
 int dbg_take_ok, dbg_take_fail, dbg_in;
 #define KN_MAX 128
+enum { CONTACT_DAYS_MAX = 49 }; // 50 nonzero tags fit beside the five life stages.
 static u16 kn_pid[KN_MAX]; static u8 kn_unseen[KN_MAX]; int pop_kn_n;   // WHO KNOWS YOU: the list (the strongest feelings, if more), and the days since each was last seen
 #if defined(AUTO_CITY) || defined(CIT_PROBE)
 int dbg_kn[4];   // (test readouts: calls made, steps of drift, the list's size at the last midnight)
@@ -350,7 +362,12 @@ void pop_know(int p) {
     if (p < 0 || p >= pop_nper || kn_find(p) >= 0) return;
     if (pop_kn_n < KN_MAX) { kn_pid[pop_kn_n] = (u16)p; kn_unseen[pop_kn_n++] = 0; return; }
     int w = -1, wv = 1 << 30;                        // (full: the one with the faintest feelings makes room, if the new one's are stronger)
-    for (int i = 0; i < pop_kn_n; i++) { const Per *o = &pop_per[kn_pid[i]]; int v = (o->flags & PF_GONE) ? -1 : ABS(o->rel) + o->rom; if (v < wv && o->slot == 255) { wv = v; w = i; } }
+    for (int i = 0; i < pop_kn_n; i++) {
+        const Per *o = &pop_per[kn_pid[i]];
+        int v = (o->flags & PF_GONE) ? -1 : ABS(o->rel) + o->rom;
+        // A reload can change the iteration order. Break ties by resident.
+        if (o->slot == 255 && (v < wv || (v == wv && kn_pid[i] < kn_pid[w]))) { wv = v; w = i; }
+    }
     const Per *q = &pop_per[p];
     if (w >= 0 && ABS(q->rel) + q->rom >= wv) { kn_pid[w] = (u16)p; kn_unseen[w] = 0; }
 }
@@ -369,7 +386,7 @@ int pop_call_friend(int text) {
         int activity = pop_where(pid, &pl);
         if (activity != AT_HOME && activity != AT_OUT) continue;
         int v = (int)kn_unseen[i] * 128 + q->rel;
-        if (v > score) { best = i; score = v; }
+        if (v > score || (v == score && pid < kn_pid[best])) { best = i; score = v; }
     }
     if (best < 0) return 0;
     int pid = kn_pid[best]; Per *q = &pop_per[pid];
@@ -400,7 +417,7 @@ static void known_midnight(void) {   // a day: the gone come off the list; those
     int n = 0;
     for (int i = 0; i < pop_kn_n; i++) {
         Per *q = &pop_per[kn_pid[i]]; if (q->flags & PF_GONE) continue;
-        u8 un = kn_unseen[i]; if (un < 255) un++;
+        u8 un = kn_unseen[i]; if (un < CONTACT_DAYS_MAX) un++;
         if (q->slot == 255 && un >= 3) { if (q->rel > 1) q->rel--; else if (q->rel < -1) q->rel++; if (un >= 5 && q->rom > 1) q->rom--; KN_DBG(1, dbg_kn[1] + 1); }
         kn_pid[n] = kn_pid[i]; kn_unseen[n++] = un;
     }
@@ -450,8 +467,43 @@ static int bit(const u8 *a, int i) { return (a[i >> 3] >> (i & 7)) & 1; }
 enum { PL_STAGE, PL_FLAGS, PL_REL, PL_ROM, PL_HP };   // (the save keeps each of these as a row of bytes, one a person)
 static int pl_get(const Per *q, int k) { return k == PL_STAGE ? q->stage : k == PL_FLAGS ? q->flags : k == PL_REL ? (u8)q->rel : k == PL_ROM ? (u8)q->rom : q->hp | q->met << 7; }   // (met rides in hp's top bit: older saves read as not met)
 static void pl_set(Per *q, int k, int v) { if (k == PL_STAGE) q->stage = (u8)(v % 5); else if (k == PL_FLAGS) q->flags = (u8)v; else if (k == PL_REL) q->rel = (s8)v; else if (k == PL_ROM) q->rom = (s8)v; else { q->hp = (u8)(v & 127); q->met = (u8)(v >> 7 & 1); } }
-static void plane(int k, int n) { u8 *t = (u8 *)bfs_q; for (int i = 0; i < n; i++) t[i] = (u8)pl_get(&pop_per[i], k); sv_rle(t, n); }
-static void unplane(int k, int n) { u8 *t = (u8 *)bfs_q; ld_rle(t, n); for (int i = 0; i < n; i++) pl_set(&pop_per[i], k, t[i]); }
+// Existing readers take the stage byte modulo five. Use the quotient for
+// roster membership and days apart. Zero is the original stage-only row.
+// Keep the compressed row in its original place, before the other planes.
+static void plane(int k, int n) {
+    u8 *t = (u8 *)bfs_q;
+    for (int i = 0; i < n; i++) t[i] = (u8)pl_get(&pop_per[i], k);
+    if (k == PL_STAGE) for (int i = 0; i < pop_kn_n; i++) {
+        int p = kn_pid[i];
+        if (p < n && !(pop_per[p].flags & PF_GONE))
+            t[p] += 5 * (1 + kn_unseen[i]);
+    }
+    sv_rle(t, n);
+}
+static void unplane(int k, int n) {
+    // Keep the stage row until custom residents have been restored. Both
+    // rows together use at most 10,400 bytes of the idle 32 KiB route queue.
+    u8 *t = (u8 *)bfs_q + (k == PL_STAGE ? PER_MAX : 0);
+    ld_rle(t, n);
+    for (int i = 0; i < n; i++) pl_set(&pop_per[i], k, t[i]);
+}
+static void restore_contacts(int n) {
+    const u8 *row = (const u8 *)bfs_q + PER_MAX;
+    pop_kn_n = 0;
+    if (save_ver >= 57) for (int p = 0; p < n; p++) {
+        int tag = row[p] / 5;
+        if (!tag) continue;
+        const Per *q = &pop_per[p];
+        if (tag > CONTACT_DAYS_MAX + 1 || pop_kn_n == KN_MAX ||
+            (q->flags & PF_GONE) || !(q->met || q->rel || q->rom || pop_custom_look(p,0,0))) {
+            pop_known_rebuild();
+            return;
+        }
+        kn_pid[pop_kn_n] = (u16)p;
+        kn_unseen[pop_kn_n++] = (u8)(tag - 1);
+    }
+    if (!pop_kn_n) pop_known_rebuild();
+}
 __attribute__((optimize("Os"))) void pop_save(void) {
     citizens_sync_relationships();
     int n = pop_nper;
@@ -472,7 +524,7 @@ __attribute__((optimize("Os"))) void pop_load(void) {   // (after pop_new from t
     for (int i = 0; i < n; i++) if (bit(regen_p, i) || bit(chg_p, i)) pop_per[i].job = (u16)ld_u16();
     for (int f = 0; f < nfam; f++) if (bit(regen_f, f)) { pop_fam[f].kind = (u8)ld_u8(); pop_fam[f].sur = (u16)ld_u16(); }
     pop_custom_load();
-    pop_known_rebuild();
+    restore_contacts(n);
 }
 
 // ---- MOVED OUT (borrowed from BORE on the GBA): one of your household goes to live in a home of their own in SAN BOREAS. The
@@ -481,6 +533,20 @@ __attribute__((optimize("Os"))) void pop_load(void) {   // (after pop_new from t
 #define NCUSTOM 8
 typedef struct { u16 pid; char first[NAME_LEN], last[NAME_LEN]; u8 look[LK_COUNT]; } PopCustom;
 static PopCustom cust[NCUSTOM];
+// PIDs identify household places. A new tenant gets a different life.
+static void forget_tenant(int pid) {
+    int i = kn_find(pid);
+    if (i >= 0) {
+        --pop_kn_n;
+        kn_pid[i] = kn_pid[pop_kn_n];
+        kn_unseen[i] = kn_unseen[pop_kn_n];
+    }
+    for (i = 0; i < ncust; i++) if (cust[i].pid == pid) {
+        --ncust;
+        memmove(cust+i, cust+i+1, (ncust-i)*sizeof *cust);
+        break;
+    }
+}
 const u8 *pop_custom_look(int pid, char *first, char *last) {
     for (int i = 0; i < ncust; i++) if (cust[i].pid == pid) { if (first) strcpy(first, cust[i].first); if (last) strcpy(last, cust[i].last); return cust[i].look; }
     return 0;

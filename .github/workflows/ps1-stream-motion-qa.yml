@@ -9,6 +9,7 @@ on:
       - "src/music_library.h"
       - "tools/winner_v9.py"
       - "src/world.c"
+      - "src/pop.c"
       - "src/roof_height_cache.h"
       - "test/roof_height_cache_test.c"
       - "src/bigmap.h"

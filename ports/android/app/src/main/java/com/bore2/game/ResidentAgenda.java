@@ -54,6 +54,15 @@ final class ResidentAgenda implements MeetupPlan.Schedule {
         return null;
     }
 
+    /** A short wait ends at the first callable minute. Keep the actual call optional. */
+    static int phoneWait(Point opportunity,int today,int now,int energy,int food,MeetupPlan plan){
+        if(opportunity==null||opportunity.day()!=today||opportunity.minute()>=DAY_MINUTES)return 0;
+        int target=opportunity.minute(),elapsed=target-now;
+        if(plan!=null&&plan.day==today&&plan.start<=target&&plan.state(today,now)!=MeetupPlan.MISSED)return 0;
+        int[] needs=LifeRules.waitNeeds(now,elapsed,energy,food);
+        return needs!=null&&needs[0]>=ContactReadiness.ENERGY_COST?elapsed:0;
+    }
+
     /** Find a free minute with budget, without predicting the player's ability to call. */
     Point nextPhone(int day,int minute,IntBinaryOperator nextConversation){
         if(!validQuery(day,minute)||nextConversation==null)return null;

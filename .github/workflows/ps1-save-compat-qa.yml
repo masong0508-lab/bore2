@@ -7,6 +7,8 @@ on:
   push:
     paths:
       - "src/save.*"
+      - "src/pop.*"
+      - "test/contact_memory_test.c"
       - "test/save_discard_test.py"
       - "src/sim.*"
       - "src/world.*"

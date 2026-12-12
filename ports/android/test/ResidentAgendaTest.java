@@ -167,6 +167,28 @@ public final class ResidentAgendaTest {
         }
     }
 
+    private static void waitingForACall(){
+        ResidentAgenda agenda=new ResidentAgenda(cafeGrid(true),SEED,HOME,HOME,DAY,0);
+        MobileContacts cooling=contacts(20,DAY,1,449);
+        String before=cooling.save();
+        var budget=phoneBudget(cooling);
+        var free=agenda.nextPhone(DAY,450,budget);
+        check(ResidentAgenda.phoneWait(free,DAY,450,2,50,null)==29,"exact minute cooldown clears");
+        var lunch=agenda.nextPhone(DAY,660,budget);
+        check(ResidentAgenda.phoneWait(lunch,DAY,660,3,50,null)==60,"lunch wait includes the hour boundary");
+        check(ResidentAgenda.phoneWait(lunch,DAY,659,80,50,null)==0,"no long skips");
+        check(ResidentAgenda.phoneWait(lunch,DAY,719,3,1,null)==1,"just enough energy after waiting one minute");
+        check(ResidentAgenda.phoneWait(lunch,DAY,719,2,50,null)==0,"would be too tired when lunch begins");
+        check(ResidentAgenda.phoneWait(lunch,DAY,720,80,50,null)==0,"call now instead");
+        check(ResidentAgenda.phoneWait(null,DAY,660,80,50,null)==0,"no invented opening");
+        var tomorrow=agenda.nextPhone(DAY,450,phoneBudget(contacts(20,DAY,3,449)));
+        check(ResidentAgenda.phoneWait(tomorrow,DAY,450,80,50,null)==0,"no midnight skip");
+        var appointment=MeetupPlan.load("1,1234,"+HOME+","+CAFE+","+DAY+",705",SEED,DAY,660,k->25,k->21);
+        check(appointment!=null&&ResidentAgenda.phoneWait(lunch,DAY,660,80,50,appointment)==0,
+                "a planned meetup takes priority");
+        check(before.equals(cooling.save()),"waiting preview leaves relationship history unchanged");
+    }
+
     private static void gridMeetupsMatchPointQueries(){
         ResidentScheduleCacheTest.Fixture fixture=new ResidentScheduleCacheTest.Fixture(2);
         ResidentSchedule.Grid grid=fixture.actual;
@@ -185,6 +207,7 @@ public final class ResidentAgendaTest {
         nextSettledChange();
         unavailableSchedulesAndClockBounds();
         phoneIntersectsScheduleAndBudget();
+        waitingForACall();
         gridMeetupsMatchPointQueries();
         System.out.println("ResidentAgenda: exact intervals, settled changes, clock bounds, phone budget and grid meetups PASS");
     }

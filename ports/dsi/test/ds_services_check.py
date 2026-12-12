@@ -242,7 +242,8 @@ def fixture(e, m, name, sites):
     prefix[1124:1508] = bytes(384)
     if name == "contacts":
         struct.pack_into("<HBBB", prefix, 1124, 64, 2, 0, 0)
-        struct.pack_into("<HBBB", prefix, 1130, 1, 4, 0, 0)
+        struct.pack_into("<HBBB", prefix, 1130, 1, 4, 0, 0)  # school until 14:00
+        struct.pack_into("<HBBB", prefix, 1136, 2, 4, 0, 0)  # free adult
     options = bytearray(block(original, 0x584f))
     options[0], options[2], options[16], options[17] = 0, 2, 1, 1  # needs off, long messages, current pacing, pause
     lives = bytearray(block(original, 0x4c46))
@@ -274,7 +275,7 @@ def fixture(e, m, name, sites):
                "minutes": 600, "funds": money, "day": day, "zone": zone, "lot": coords, "service_object": obj,
                "positions": [[6, 8], [1, 1], [11, 1]][:core["nsim"]], "needs": [90, 90, 90, 40, 90, 90],
                "caller_age": 30, "paychecks": 1, "island_materials": [20, 10, 20],
-               "farm_save_hex": farm.hex(), "contacts": [[64, 2, 0, 0], [1, 4, 0, 0]] if name == "contacts" else [],
+               "farm_save_hex": farm.hex(), "contacts": [[64, 2, 0, 0], [1, 4, 0, 0], [2, 4, 0, 0]] if name == "contacts" else [],
                "changed_options": {"Autosave": 0, "Needs speed": 0, "Message time": 2,
                                    "Pacing version": 1, "Pause in menus": 1},
                "geometry": "one clear ground floor; no walls; object at6,6; normal saved object identifier",
@@ -314,8 +315,9 @@ def routes(name, xy):
             [350, 440, 700, 780, 860, 940, 1060, 1140, 1220, 1340, 1420, 1500, 1580, 1660]
     if name == "contacts":
         return [key(100, 1), key(400, 8), tap(440, 158, 26), tap(480, 128, 74), key(560, 1),
-                key(640, 128), key(680, 1), key(760, 8), tap(800, 158, 26), tap(840, 128, 74),
-                key(920, 128), key(960, 1), key(1040, 2)], [350, 520, 600, 720, 880, 1000, 1080]
+                key(640, 128), key(680, 1), key(760, 128), key(800, 1), key(880, 8),
+                tap(920, 158, 26), tap(960, 128, 74), key(1040, 128), key(1080, 128),
+                key(1120, 1), key(1200, 2)], [350, 520, 600, 720, 840, 1000, 1160, 1240]
     return route + [key(480, 128), key(520, 128), key(560, 1), key(760, 128), key(840, 128),
                     key(920, 128), key(1000, 2)], [350, 440, 720, 800, 880, 960, 1040]
 
@@ -426,7 +428,7 @@ def verify(build, e, m):
         all_states[name] = states
     for name, frame, count in (("travel-poor", 780, 5), ("craft", 620, 5), ("craft", 980, 1),
             ("farm", 700, 5), ("farm", 1060, 2), ("farm", 1140, 5), ("farm", 1340, 1),
-            ("farm", 1420, 3), ("contacts", 600, 2)):
+            ("farm", 1420, 3), ("contacts", 600, 3)):
         rows = named_rows(e / f"{name}_{frame}.ppm", count)
         check(f"{name}/{frame}: every visible named row contains text", len(rows) == count and min(rows) >= 10, rows)
     def s(name, frame): return all_states[name][frame]
@@ -465,10 +467,14 @@ def verify(build, e, m):
     p = s("contacts", 600)
     check("unavailable contact stays selected with explanation", p["popup"] == 6 and p["contact_sel"] == 0 and "friends" in p["message"] and p["members"][0]["needs"][3] == 40)
     p = s("contacts", 720)
-    check("eligible pad call gives its exact social benefit once", p["popup"] == 0 and p["contacts"][1][1:3] == [5, 129] and p["members"][0]["needs"][3] == 58)
-    p = s("contacts", 1000)
-    check("repeat call retains friend and rejects double reward", p["popup"] == 6 and p["contact_sel"] == 1 and p["members"][0]["needs"][3] == 58 and "Already called" in p["message"])
-    check("Contacts B returns to Live", s("contacts", 1080)["popup"] == 0)
+    check("offscreen student gives the next free time without spending a call",
+          p["popup"] == 6 and p["contact_sel"] == 1 and "At school - call at 14:00" in p["message"]
+          and p["contacts"][1][1:3] == [4, 0] and p["members"][0]["needs"][3] == 40)
+    p = s("contacts", 840)
+    check("eligible pad call gives its exact social benefit once", p["popup"] == 0 and p["contacts"][2][1:3] == [5, 129] and p["members"][0]["needs"][3] == 58)
+    p = s("contacts", 1160)
+    check("repeat call retains friend and rejects double reward", p["popup"] == 6 and p["contact_sel"] == 2 and p["contacts"][2][1:3] == [5, 129] and p["members"][0]["needs"][3] == 58 and "Already called" in p["message"])
+    check("Contacts B returns to Live", s("contacts", 1240)["popup"] == 0)
     for name, site, lot, terrain, targets in (("water", 2, 16, 1, [5, 6, 5, 6]), ("air", 3, 33, None, [7, 8, 9, 7])):
         p = s(name, 720)
         check(name + ": real generated site and physical activity revalidation", p["site_block"][1] == lot and (terrain is None or p["site_block"][0] == terrain) and s(name, 440)["popup_codes"] == [97, 98, 88] and p["mg_ui"] == 3 and p["hs_site"] == site)

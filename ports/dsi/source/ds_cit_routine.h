@@ -2,6 +2,11 @@
 // No additional save state; stage numbers match STGN in main.c.
 #pragma once
 enum { DS_CIT_SLEEP, DS_CIT_HOME, DS_CIT_SCHOOL, DS_CIT_WORK, DS_CIT_OUT };
+// Spawn and offscreen phone lookup must use the same age distribution.
+static inline int ds_cit_stage(unsigned identity_hash) {
+    unsigned r=identity_hash%100u;
+    return r<16?2:r<30?3:r<86?4:5;
+}
 static inline int ds_cit_activity(unsigned id, int stage, int hour, int day) {
     int variant = (int)((id >> 1) % 6), weekend = day >= 5;
     int wake = stage == 5 ? 6 : stage <= 2 ? 7 : 6 + (variant & 1);
