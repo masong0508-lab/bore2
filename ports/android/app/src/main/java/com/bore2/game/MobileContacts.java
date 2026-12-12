@@ -10,6 +10,7 @@ final class MobileContacts {
     private static final String[] FIRST={"Ada","Alf","Arlo","Bea","Ben","Cleo","Dale","Ella","Finn","Hazel","Ivy","Jax","Juno","Kai","Leo","Luna","Mae","Milo","Nell","Nova","Otis","Pearl","Quinn","Rosa","Ruby","Sid","Sky","Sunny","Tess","Toby","Wes","Zora"};
     private static final String[] LAST={"Ash","Baker","Brook","Cedar","Clarke","Dale","Ellis","Frost","Grove","Hall","Hayes","Hill","Lane","Marsh","Moss","Reed","Rowan","Sage","Shaw","Stone","Vale","West","Woods","Young"};
     private static final int[] FAVORITES={1,5,4,2,1,4,1,3,5,3,3,4,4,5,1,3};
+    static int favoriteForTrait(int trait){return FAVORITES[trait&15];}
     private static int mix(int v){v^=v>>>16;v*=0x7feb352d;v^=v>>>15;v*=0x846ca68b;return v^(v>>>16);}
     static final class Resident {
         final int key,trait,favorite;final String name;

@@ -27,5 +27,20 @@ int main(void){
     assert(neighborhood_score(7,LOT_CAFE,2,0)>neighborhood_score(7,LOT_CAFE,6,0));
     assert(!neighborhood_open(LOT_LIBRARY,479)&&neighborhood_open(LOT_LIBRARY,480));
     assert(!neighborhood_open(LOT_BAR,900)&&neighborhood_open(LOT_BAR,960));
-    puts("Shared landscape plans, orientation, recognizable venues and resident preferences PASS");
+    for(int t=0;t<16;t++){
+        int useful=0;
+        for(int lot=0;lot<LOT_N;lot++)if(neighborhood_adult_leisure(lot)&&neighborhood_preference(t,lot)>0)useful++;
+        assert(useful>=2);
+        for(int base=30;base<=60;base+=10){
+            int normal=neighborhood_leisure_chance(t,base,0,0),quiet=neighborhood_leisure_chance(t,base,0,1);
+            assert(normal>=5&&normal<=95&&quiet>0&&quiet<normal);
+            assert(neighborhood_leisure_chance(t,base,1,0)>=normal);
+        }
+    }
+    assert(neighborhood_leisure_chance(9,40,0,0)>neighborhood_leisure_chance(8,40,0,0));
+    assert(!neighborhood_adult_leisure(LOT_HOUSE)&&!neighborhood_adult_leisure(LOT_RIVER)&&!neighborhood_adult_leisure(LOT_OFFICE));
+    assert(neighborhood_adult_leisure(LOT_DINER)&&neighborhood_adult_leisure(LOT_SPA));
+    assert(!neighborhood_open(LOT_RESTAURANT,659)&&neighborhood_open(LOT_RESTAURANT,660));
+    assert(neighborhood_open(LOT_SALON,1139)&&!neighborhood_open(LOT_SALON,1140));
+    puts("Shared landscape plans, orientation, recognizable venues and all 16 resident preferences PASS");
 }

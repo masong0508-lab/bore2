@@ -9,10 +9,12 @@ enum { BT_IDLE, BT_EAT, BT_COOK, BT_WORK, BT_READ, BT_WASH, BT_TALK, BT_EXERCISE
 static inline const char *bore_context_line(int activity, int tone, int affinity, int ask_day, unsigned variant) {
     int v = (int)(variant & 1u);
     if (!ask_day && (activity == BC_HOME || activity == BC_OUT || activity == BC_UNKNOWN)) {
+        // Relationship history takes precedence over generic temperament.
+        if (affinity < 0) return affinity <= -30 ? "I NEED A LITTLE SPACE" : "LET'S START OVER";
         if (affinity >= 50) return v ? "NICE TO SEE AN OLD FRIEND" : "GOOD TO SEE YOU AGAIN!";
+        if (affinity >= 15) return tone == 1 ? "OH. HELLO AGAIN" : v ? "NICE RUNNING INTO YOU AGAIN" : "HOW HAVE YOU BEEN?";
         if (tone == 1) return v ? "OH. HELLO THEN" : "HELLO. WHAT IS IT?";
         if (tone == 3) return v ? "OH, HI THERE" : "HELLO. NICE TO MEET YOU";
-        if (affinity < 0) return "LET'S START OVER";
         return tone == 2 ? "HOW LOVELY TO SEE YOU" : v ? "HI! HOW ARE THINGS?" : "HELLO! NICE TO MEET YOU";
     }
     switch (activity) {
@@ -30,6 +32,65 @@ static inline const char *bore_context_line(int activity, int tone, int affinity
     }
 }
 
+/* Ambient encounters use stable identity pairs rather than the global
+ * gameplay RNG. No relationship rewards or persistent state are changed. */
+static inline unsigned bore_encounter_hash(unsigned a,unsigned b,unsigned slot){
+    if(a>b){unsigned q=a;a=b;b=q;}
+    unsigned h=a*0x9e3779b9u+b*0x85ebca6bu+slot*0xc2b2ae35u;
+    h^=h>>16;h*=0x7feb352du;h^=h>>15;
+    return h;
+}
+/* A stable compatibility preference, not fabricated interaction history.
+ * Callers supply a small distance band in their own coordinate system. */
+static inline int bore_encounter_rank(unsigned a,unsigned b,int ta,int tb,int distance){
+    return (int)(bore_encounter_hash(a,b,0)&15u)*8+(ta==tb?12:0)-4*distance;
+}
+static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int quiet){
+    if(a==b)return 0;
+    unsigned h=bore_encounter_hash(a,b,slot);
+    if((h&7u)>=(quiet?1u:4u))return 0;
+    return 60+(int)((h>>8)%61u);
+}
+/* Four exact identity pairs, never recycled actor slots. Runtime only.
+ * A cooldown avoids repeated greetings; a remembered pair is preferred. */
+#define BORE_PEER_SLOTS 4
+typedef struct { unsigned a,b,stamp; } BorePeerMeeting;
+// Upper two bits of stamp hold the number of meetings (saturated at 3).
+// The frame scheduler's slot uses at most 27 bits, so this costs no RAM.
+#define BORE_PEER_TIME_MASK 0x3fffffffu
+static inline unsigned bore_peer_age(unsigned stamp,unsigned slot){
+    return (slot+1u-stamp)&BORE_PEER_TIME_MASK;
+}
+static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
+    if(a>b){unsigned q=a;a=b;b=q;}
+    int familiar=0;
+    for(int i=0;i<BORE_PEER_SLOTS;i++)if(m[i].stamp){
+        unsigned age=bore_peer_age(m[i].stamp,slot);
+        if(m[i].a==a&&m[i].b==b){
+            if(age<8u)return -1;
+            familiar=(int)(m[i].stamp>>30);
+        }
+        // A resident needs a short break after ANY encounter, even when
+        // a different potential partner is nearby. Same pair rests longer.
+        if(age<4u&&(m[i].a==a||m[i].a==b||m[i].b==a||m[i].b==b))return -1;
+    }
+    return familiar;
+}
+static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
+    if(a==b)return;
+    if(a>b){unsigned q=a;a=b;b=q;}
+    int best=0;unsigned meetings=1;
+    for(int i=0;i<BORE_PEER_SLOTS;i++){
+        if(m[i].stamp&&m[i].a==a&&m[i].b==b){
+            if(bore_peer_age(m[i].stamp,slot)<8u)return;
+            unsigned prior=m[i].stamp>>30;
+            meetings=prior<3u?prior+1u:3u;
+            best=i;break;
+        }
+        if(!m[i].stamp||(m[best].stamp&&bore_peer_age(m[i].stamp,slot)>bore_peer_age(m[best].stamp,slot)))best=i;
+    }
+    m[best]=(BorePeerMeeting){a,b,(meetings<<30)|((slot+1u)&BORE_PEER_TIME_MASK)};
+}
 /* The two renderers share activity and phase, not geometry. Angles are
  * native PS1/DC joint units; handheld lift/reach are model-space units.
  * Two quantized poses per task keep DS cache churn and PS1 sprite cost low. */

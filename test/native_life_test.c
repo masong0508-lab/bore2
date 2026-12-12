@@ -10,6 +10,66 @@ int main(void) {
     assert(strstr(bore_context_line(BC_REST,0,0,1,0),"REST"));
     assert(strcmp(bore_context_line(BC_HOME,0,70,0,0),bore_context_line(BC_HOME,0,0,0,0)));
     assert(strcmp(bore_context_line(BC_OUT,0,10,0,0),bore_context_line(BC_OUT,1,10,0,0)));
+    for(int a=BC_UNKNOWN;a<=BC_OUT;a++)if(a==BC_UNKNOWN||a==BC_HOME||a==BC_OUT){
+        for(int tone=0;tone<4;tone++)for(unsigned v=0;v<8;v++){
+            assert(!strcmp(bore_context_line(a,tone,-50,0,v),"I NEED A LITTLE SPACE"));
+            assert(!strcmp(bore_context_line(a,tone,-1,0,v),"LET'S START OVER"));
+            assert(strcmp(bore_context_line(a,tone,20,0,v),bore_context_line(a,tone,0,0,v)));
+            assert(strcmp(bore_context_line(a,tone,20,0,v),bore_context_line(a,tone,70,0,v)));
+        }
+    }
+    BorePeerMeeting peer[BORE_PEER_SLOTS]={{0}};
+    assert(bore_peer_recent(peer,17,2,3)==0);
+    bore_peer_met(peer,17,2,3);
+    assert(bore_peer_recent(peer,2,17,3)==-1);
+    assert(bore_peer_recent(peer,17,2,10)==-1);
+    assert(bore_peer_recent(peer,2,17,11)==1);
+    assert(bore_peer_recent(peer,17,3,3)==-1);
+    assert(bore_peer_recent(peer,3,2,6)==-1);
+    assert(bore_peer_recent(peer,17,3,7)==0);
+    assert(bore_peer_recent(peer,17,3,11)==0);
+    assert(bore_peer_recent(peer,99,100,3)==0);
+    bore_peer_met(peer,17,3,11);
+    assert(bore_peer_recent(peer,2,17,12)==-1);
+    assert(bore_peer_recent(peer,2,17,15)==1);
+    bore_peer_met(peer,17,2,12);
+    assert(bore_peer_recent(peer,17,2,12)==-1);
+    for(unsigned i=0;i<BORE_PEER_SLOTS;i++)bore_peer_met(peer,100+i,200+i,20+i);
+    assert(bore_peer_recent(peer,17,2,30)==0);
+    for(unsigned i=0;i<BORE_PEER_SLOTS;i++)assert(bore_peer_recent(peer,200+i,100+i,31)==1);
+    memset(peer,0,sizeof peer);
+    assert(bore_peer_recent(peer,100,200,32)==0);
+    assert(sizeof peer==48);
+    bore_peer_met(peer,12,34,100);
+    bore_peer_met(peer,34,12,100); // duplicate cannot grow familiarity
+    assert(bore_peer_recent(peer,12,34,108)==1);
+    bore_peer_met(peer,34,12,108);
+    assert(bore_peer_recent(peer,12,34,116)==2);
+    bore_peer_met(peer,12,34,116);
+    assert(bore_peer_recent(peer,34,12,124)==3);
+    bore_peer_met(peer,12,34,124);
+    assert(bore_peer_recent(peer,12,34,132)==3);
+    assert(bore_peer_recent(peer,12,99,127)==-1);
+    assert(bore_peer_recent(peer,12,99,128)==0);
+    memset(peer,0,sizeof peer);
+    bore_peer_met(peer,1,2,BORE_PEER_TIME_MASK-2u);
+    assert(bore_peer_recent(peer,2,1,1u)==-1);
+    assert(bore_peer_recent(peer,1,2,6u)==1);
+    int sociable=0,quiet=0;
+    for(unsigned a=1;a<=32;a++)for(unsigned b=1;b<=32;b++)for(unsigned slot=0;slot<32;slot++){
+        int p=bore_encounter_pause(a,b,slot,0),q=bore_encounter_pause(a,b,slot,1);
+        assert(p==bore_encounter_pause(b,a,slot,0));
+        int ta=a&3u,tb=b&3u,rank=bore_encounter_rank(a,b,ta,tb,2);
+        assert(rank==bore_encounter_rank(b,a,tb,ta,2));
+        assert(rank-bore_encounter_rank(a,b,ta,tb,5)==12);
+        assert(rank>=-8&&rank<=124);
+        assert(!p||(p>=60&&p<=120));
+        assert(!q||q==p);
+        if(a==b)assert(!p&&!q);
+        sociable+=p!=0;quiet+=q!=0;
+    }
+    assert(sociable>quiet&&quiet>0);
+    printf("Townie pair decisions: %d sociable, %d quiet encounters PASS\n",sociable,quiet);
     int lines=0, poses=0;
     for(int a=-1;a<=BC_N;a++)for(int tone=0;tone<4;tone++)for(int rel=-100;rel<=100;rel+=25)for(int ask=0;ask<2;ask++)for(unsigned n=0;n<8;n++){
         const char *s=bore_context_line(a,tone,rel,ask,n);

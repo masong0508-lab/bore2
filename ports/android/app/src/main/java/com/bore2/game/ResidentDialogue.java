@@ -31,7 +31,17 @@ final class ResidentDialogue {
         this.nextPlan=nextPlan==null?"":nextPlan.trim();
     }
     private String activity(){switch(phase){case 0:return "I'm at home."+(homePlan.isEmpty()?"":" "+homePlan);case 1:return "I'm at work at "+place+".";case 2:return "I'm having lunch at "+place+".";case 3:return "I'm enjoying some free time at "+place+".";case 4:return "I'm trying to get some rest.";case 5:return "I'm on my way somewhere.";default:return "I'm glad you checked in.";}}
-    String greeting(){String s=phone?"Thanks for calling. It's nice to hear you on the phone.":affinity>=30?"Good to see you again!":trait==1||trait==8?"Hello. What is it?":"Hi there!";if(last>=1&&last<=5&&affinity>=3)s+=" I remember talking about "+SUBJECT[last]+" with you.";return s+" "+activity();}
+    String greeting(){
+        boolean quiet=trait==1||trait==8;
+        String s;
+        if(phone)s=affinity>=50?"It's good to catch up on the phone.":"Thanks for calling. It's nice to hear you on the phone.";
+        else if(affinity>=50)s=quiet?"I'm glad you came by again.":"It's lovely to see you, my friend!";
+        else if(affinity>=30)s="Good to see you again!";
+        else if(affinity>=10)s=quiet?"Oh, hello again.":"Nice running into you again.";
+        else s=quiet?"Hello. What is it?":"Hi there!";
+        if(last>=1&&last<=5&&affinity>=3)s+=" I remember talking about "+SUBJECT[last]+" with you.";
+        return s+" "+activity();
+    }
     String reply(int topic){if(topic==6)return activity();if(topic<0||topic>=6)return "What would you like to discuss?";String line=topic==favorite?INTEREST[topic]:CASUAL[topic];if(trait==1||trait==8)line="To be honest, "+Character.toLowerCase(line.charAt(0))+line.substring(1);return line;}
     String[] followUps(int topic){return FOLLOW[topic>=0&&topic<FOLLOW.length?topic:0].clone();}
     String close(int topic,int reaction){if(reaction==1){if(topic==6)return dayPlan();return DETAIL[topic>=0&&topic<DETAIL.length?topic:0];}if(reaction==2)return "Fair enough. We don't have to agree on everything. Take care!";return topic==6?"Thanks. I appreciate you asking.":"I'm glad we could share that. Talk again soon!";}

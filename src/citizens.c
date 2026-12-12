@@ -77,6 +77,7 @@ typedef struct {
 typedef struct { u8 zone, home, n, fam; u8 mem[6]; u16 pfam; } Hh;   // a household: who lives in which of the zone's homes, under which surname (pfam: its pop.c family, or NOPID)
 
 static Cit cits[NCIT];
+static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
 static Hh hh[NHH]; static int nhh; static u8 formed[ZONE_N];
 // (a citizen is built in crowd.c's unpacking Bore: it is only ever needed between one unpack and the drawing that follows)
 static void party_leave_done(Cit *c);
@@ -339,6 +340,7 @@ COLD void citizens_init(void) {
     u32 wseed = world_seed();
     if (!moved_got) memset(moved_mask, 0, sizeof moved_mask);   // (a new life: nobody has moved in yet; a loaded one brought its list)
     memset(cits, 0, sizeof cits);
+    memset(peer_meetings,0,sizeof peer_meetings);
     for (int i = 0; i < NCIT; i++) {
         Cit *c = &cits[i];
         TownDna dna; c->seed = persona_town_seed(wseed, (u32)i); persona_town_dna(c->seed, &dna);   // (a pure function of the world seed and the slot)
@@ -1006,7 +1008,12 @@ static int go(Cit *c, int tx, int tz, int spd, int in, int n) {   // walk toward
     return 0;
 }
 #define BW 12                                    // routes are worked out inside a window of 25x25 tiles round the goal
-static u8 bdist[2 * BW + 1][2 * BW + 1]; static u16 bq[(2 * BW + 1) * (2 * BW + 1)];
+// The route/party searches run synchronously and only query collision tiles.
+ // Reuse the atlas/household path scratch: no search retains it on return
+ // (route_plan copies its waypoints into Cit.path before returning).
+extern u16 bfs_q[];
+#define bq bfs_q
+#define bdist (*(u8 (*)[2 * BW + 1][2 * BW + 1])(bfs_q + (2 * BW + 1) * (2 * BW + 1)))
 static int tile_ok(int x, int y, int in) {
     if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) return 0;
     int f = floorMap[y][x];
@@ -1247,7 +1254,7 @@ COLD static void party_entry(void) {            // where guests come in: inside 
 }
 // ---- THE GUEST LIST: who you know, by household (the screen is PARTY.OVL; the lists live here) ----
 PGroup pg_grp[PG_GROUPS]; PGuest pg_mem[PG_MEMS]; int pg_ng, pg_nm, party_open, party_go, party_score_now;
-static int party_ginv[PARTY_MAX];          // which of this party's guests were asked by name (the ones whose opinion of you moves)
+static u8 party_ginv[PARTY_MAX];          // which of this party's guests were asked by name (the ones whose opinion of you moves)
 static int party_nguests, party_score, party_ninv;
 static int pg_known_c(const Cit *c) { return c->rel != 0 || c->rom != 0; }
 static int pg_known_p(int p) { const Per *q = &pop_per[p]; if (q->slot != 255 && q->slot < NCIT) return pg_known_c(&cits[q->slot]); return q->rel != 0 || q->rom != 0; }
@@ -1705,6 +1712,48 @@ COLD static __attribute__((noinline)) int cit_spare_build(int left) {   // (citi
     int t0 = VSync(1); cit_build_now(c); cit_pend = -1; cit_pend_wait = 0;
     return VSync(1) - t0;
 }
+// One bounded attempt every 32 frames, only near the player. A pause
+// is ordinary idle time, so clock decisions and player actions can interrupt it.
+COLD static void ambient_encounter(const u8 *lv,int n,int frame){
+    if(n<2||fight_on||party_on||world_zone==ZONE_HOME)return;
+    int start=(int)(((unsigned)frame>>5)%(unsigned)n),i=lv[start];
+    Cit *a=&cits[i];
+    if(a->mode!=CM_IDLE||a->say_t||a->vanish||a->cop||a->stage<AG_CHILD||i==cur||i==pie_c)return;
+    if(ABS(sims[player].x-a->x)>6*TILE||ABS(sims[player].z-a->z)>6*TILE||indoors_at(a->x,a->z))return;
+    if(citizen_context(a)!=BC_OUT)return;
+    Cit *best=0;int best_rank=-32767,best_pause=0,best_known=0;
+    unsigned slot=(unsigned)frame>>5;
+    for(int k=1;k<n&&k<=12;k++){
+        int j=lv[(start+k)%n];Cit *b=&cits[j];
+        if(b->zone!=world_zone||b->mode!=CM_IDLE||b->say_t||b->vanish||b->cop||b->stage<AG_CHILD||j==cur||j==pie_c)continue;
+        int dx=b->x-a->x,dz=b->z-a->z;
+        if(ABS(dx)>2*TILE||ABS(dz)>2*TILE)continue;
+        int distance=dx*dx+dz*dz;
+        if(distance<64*64||distance>2*TILE*2*TILE)continue;
+        int known=bore_peer_recent(peer_meetings,a->seed,b->seed,slot);
+        if(known<0)continue;
+        int pause=bore_encounter_pause(a->seed,b->seed,slot,!known&&
+            (a->pers==PE_SHY||a->pers==PE_GRUFF||b->pers==PE_SHY||b->pers==PE_GRUFF));
+        if(!pause)continue;
+        int rank=bore_encounter_rank(a->seed,b->seed,a->pers,b->pers,(ABS(dx)+ABS(dz))/(TILE/2))+known*24;
+        if(rank<=best_rank||indoors_at(b->x,b->z)||!body_free(a->x+dx/2,a->z+dz/2,0)||citizen_context(b)!=BC_OUT)continue;
+        best=b;best_rank=rank;best_pause=pause;best_known=known;
+    }
+    if(best){
+        int dx=best->x-a->x,dz=best->z-a->z;
+        a->t=best->t=(u16)best_pause;
+        a->yaw=(u16)yaw_to(dx,dz);best->yaw=(u16)yaw_to(-dx,-dz);
+        a->gait.wave=40;best->gait.wave=28;
+        // Vary the exchange by the pair and time, without inventing a
+        // relationship or giving the player unearned social progress.
+        static const char *const opener[]={"NICE DAY, ISN'T IT?","HOW ARE THINGS?","OUT FOR A WALK?","HELLO THERE!"};
+        static const char *const reply[]={"GOOD TO SEE YOU OUT","NOT TOO BAD, THANKS","JUST GETTING SOME AIR","HI! HOW'S YOUR DAY?"};
+        unsigned v=bore_encounter_hash(a->seed,best->seed,(unsigned)frame>>5)&3u;
+        say(a,best_known?"NICE RUNNING INTO YOU AGAIN":opener[v]);say(best,reply[v]);
+        bore_peer_met(peer_meetings,a->seed,best->seed,slot);
+        a->say_t=best->say_t=(u16)best_pause;
+    }
+}
 COLD void citizens_update(int steps) {   // (built small: the work is in step_one)
     if (world_zone == ZONE_HOME && !home_guests && !party_on) { cur = -1; fight_on = 0; return; }
     int h0 = VSync(1);
@@ -1794,6 +1843,7 @@ COLD void citizens_update(int steps) {   // (built small: the work is in step_on
     { int cl = dbg_cc[0] - calls0; if (cl > dbg_cc[11]) dbg_cc[11] = cl; }
 #endif
     (void)calls0;
+    if(steps>0&&!(cfr&31)&&VSync(1)-h0<=CIT_HB_CAP)ambient_encounter(lv,nlv,cfr);
     cur = find_target_l(lv, nlv);   // (a party guest who came in from another zone this frame is on the list from the next)
 #ifdef AUTO_CARD   // (test builds: the card shows one person, pinned AUTO_CARD_AT - 300 steps before the end, the one nearest you then; AUTO_CARD & 2: at step AUTO_CARD_AT they move in with you, so the card in town and the traits page in the household are the same person. AUTO_CARD_N = n: n of them move in, one every 40 steps (a big household for the page shots))
 #ifndef AUTO_CARD_N

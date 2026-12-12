@@ -37,6 +37,41 @@ public final class ResidentScheduleTest {
         ResidentSchedule.Grid blocked=ResidentSchedule.Grid.create(100,100,10,barrier);
         check(blocked.where(1234,home,0,540).location==home,"no movement across isolated water");
         check(ResidentSchedule.Grid.create(100,100,10,new int[1])==null,"invalid grid");
+        // Equal-distance parks: a resident has a stable destination within
+        // the day but can choose a different one on another weekday.
+        int[] parks=new int[441];Arrays.fill(parks,code(0));
+        put(parks,100,100,1);put(parks,99,100,16);put(parks,101,100,16);
+        ResidentSchedule.Grid leisure=ResidentSchedule.Grid.create(100,100,10,parks);
+        int varied=0;
+        for(int seed=0;seed<128;seed++){
+            if(ResidentSchedule.trait(seed,home)==8)continue;
+            int first=-1;boolean changed=false;
+            for(int day=0;day<7;day++){
+                ResidentSchedule.Entry e=leisure.where(seed,home,day,1100);
+                check(e.phase==ResidentSchedule.LEISURE,"free-time destination");
+                check(leisure.where(seed,home,day,1120).location==e.location,"stable same-day choice");
+                if(first<0)first=e.location;else if(first!=e.location)changed=true;
+            }
+            if(changed)varied++;
+        }
+        check(varied>80,"weekly leisure variety");
+        int late=0,early=0;
+        for(int t=0;t<16;t++){
+            int choices=0;
+            for(int lot=0;lot<35;lot++)if(ResidentSchedule.leisureLot(lot)&&ResidentSchedule.preference(t,lot)>0)choices++;
+            check(choices>=2,"every personality has venue interests");
+            for(int seed=0;seed<128;seed++)for(int day=0;day<7;day++){
+                for(int m=0;m<1440;m+=6)
+                    check(ResidentSchedule.leisureAt(t,seed,home,day,m)==ResidentSchedule.leisureAt(t,seed,home,day,NeighborhoodMotion.boundary(m)),"leisure policy stable inside cache segments");
+                if(ResidentSchedule.leisureAt(t,seed,home,day,1140))late++;
+                if(ResidentSchedule.leisureAt(t,seed,home,day,540))early++;
+            }
+        }
+        check(late>0&&late<16*128*7&&early==2*128*2,"varied weekend and evening routines");
+        check(!ResidentSchedule.openAt(25,659)&&ResidentSchedule.openAt(25,660),"restaurant hours");
+        check(ResidentSchedule.openAt(24,1139)&&!ResidentSchedule.openAt(24,1140),"salon hours");
+        System.out.println("All 16 personality preferences and varied leisure boundaries PASS");
+        System.out.println("Weekly leisure variety: "+varied+" residents choose different parks");
         System.out.println("Resident schedules: unique location, daily rhythm, safe street slots, water barriers and stable snapshots PASS");
     }
 }

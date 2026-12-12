@@ -2180,6 +2180,7 @@ typedef struct { int x, y, dir, stop; u8 on, stage, skin, shirt, hair, pants; u1
 #include "vehicle_stability.h"
 typedef struct { int x, y, dx, dy; u16 col; int px, py, ang; s16 s, L, wt; s8 sg, lj, tx, ty; u8 on, st, tn, tj; } Car;   // (d83) x, y: its centre in 1/16 cells; dx, dy: its way (0, 0: not on the road); st: 0 straight, 1 in a turn (sg +1 right, -1 left, from px, py, s of L); lj: its street's slot; tj: the junction it has claimed (+1), tx ty its slot; tn: 0 straight 1 right 2 left; wt: steps held up
 static Cit cits[NCIT]; static CRel crt[64]; static Car cars[NCAR];
+static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
 static const char *const FNAMES[12] = { "Mia", "Leo", "Zoe", "Max", "Ivy", "Sam", "Ana", "Kai", "Eli", "Ola", "Dex", "Una" };
 static const char *const LNAMES[8] = { "Park", "Reyes", "Ford", "Nash", "Cole", "Vega", "Hart", "Lund" };
 static u32 hsh(u32 a) { a ^= a >> 16; a *= 0x7feb352dU; a ^= a >> 15; a *= 0x846ca68bU; a ^= a >> 16; return a; }
@@ -2288,12 +2289,46 @@ static void city_spawn(void) {
             if (c->dx) c->x = at; else c->y = at; if (car_inj(c) || car_near(c, 44)) { c->x = c->y = -9999; continue; } { static const u16 cc[6] = { C15(28, 6, 6), C15(8, 12, 28), C15(28, 26, 6), C15(10, 24, 10), C15(26, 26, 28), C15(4, 4, 6) }; c->col = cc[h % 6]; } c->on = 1; }
         if (!c->on) c->dx = c->dy = 0; }
 }
+// Bounded street greetings: existing stop timer and facing, no new save fields.
+static void cit_ambient_encounter(int frames){
+    int n=CITN;if(n<2||(frames&31))return;
+    int k=(int)(((unsigned)frames>>5)%(unsigned)n);Cit *a=&cits[k];
+    if(!a->on||a->stop||a->stage<2||cit_activity(a)!=DS_CIT_OUT)return;
+    // Keep both pedestrians on tile centres so changing direction cannot
+    // send them diagonally off the pavement when the pause ends.
+    if((a->x&15)||(a->y&15))return;
+    Cit *best=0;int best_rank=-32767,best_pause=0;
+    unsigned sa=a->ps?a->ps:a->id;
+    int ta=(int)((sa>>1)&3u);
+    for(int step=1;step<n&&step<=8;step++){
+        Cit *b=&cits[(k+step)%n];
+        if(!b->on||b->stop||b->stage<2||(b->x&15)||(b->y&15))continue;
+        int dx=b->x-a->x,dy=b->y-a->y;
+        if((dx&&dy)||(!dx&&!dy)||dx < -32||dx > 32||dy < -32||dy > 32)continue;
+        if(!cit_street((a->x+b->x)/32,(a->y+b->y)/32)||cit_activity(b)!=DS_CIT_OUT)continue;
+        unsigned sb=b->ps?b->ps:b->id;
+        int tb=(int)((sb>>1)&3u);
+        int known=bore_peer_recent(peer_meetings,sa,sb,(unsigned)frames>>5);
+        if(known<0)continue;
+        int pause=bore_encounter_pause(sa,sb,(unsigned)frames>>5,!known&&(ta==1||ta==3||tb==1||tb==3));
+        if(!pause)continue;
+        int rank=bore_encounter_rank(sa,sb,ta,tb,(abs(dx)+abs(dy))/8)+known*24;
+        if(rank>best_rank){best=b;best_rank=rank;best_pause=pause;}
+    }
+    if(best){
+        int dx=best->x-a->x,dy=best->y-a->y;
+        a->dir=dx>0?0:dy>0?1:dx<0?2:3;best->dir=(a->dir+2)&3;
+        a->stop=best->stop=best_pause;
+        bore_peer_met(peer_meetings,sa,best->ps?best->ps:best->id,(unsigned)frames>>5);
+    }
+}
 static void city_step(int frames) {
     static const int DXs[4] = { 1, 0, -1, 0 }, DYs[4] = { 0, 1, 0, -1 };
     for (int k = 0; k < CITN; k++) { Cit *c = &cits[k]; if (!c->on) continue; if (c->stop > 0) { c->stop--; continue; } if (((frames + k) & 1) || !cit_vis(c)) continue;
         if (!(c->x & 15) && !(c->y & 15)) { int cx = c->x / 16, cy = c->y / 16, d = c->dir; if (hsh((u32)(frames * 31 + k)) % 100 < 30) d = (d + (hsh((u32)frames + (u32)k) & 1 ? 1 : 3)) & 3;
             int found=0;for (int t = 0; t < 4; t++) { int dd = (d + t) & 3; if (cit_street(cx + DXs[dd], cy + DYs[dd])) { c->dir = dd; found=1;break; } } if(!found)continue; }
         c->x+=DXs[c->dir];c->y+=DYs[c->dir]; }
+    cit_ambient_encounter(frames);
     traffic_people_build(); car_step(frames);
 #ifdef DSTEST
     car_audit();
@@ -4866,6 +4901,7 @@ static int sav_apply(void) {   // 1 = loaded
     if (n + 20 <= rl) { s16 zs[10]; memcpy(zs, sav_raw + n, 20); if (zs[0] == 0x4E5A && zs[1] == 16 && zs[2] >= 0 && zs[2] < Z_N) { zone = zs[2]; isl_wood = zs[3]; isl_stone = zs[4]; isl_leaves = zs[5]; isl_food = zs[6]; isl_spear = zs[7]; isl_shells = zs[8]; isl_secrets = (u16)zs[9]; n += 20; } }   // (D37)
     farm_reset(); if (n + 4 <= rl) { u16 th[2]; memcpy(th, sav_raw + n, 4); if (th[0] == 0x4D46 && th[1] == sizeof(FarmSave) && n + 4 + (int)sizeof(FarmSave) <= rl) { FarmSave f; memcpy(&f, sav_raw + n + 4, sizeof f); fm_unpack(&f); n += 4 + (int)sizeof f; } }   // (D38; before: no farm)
     n += mg_unpack(sav_raw + n, rl - n);   // (D44 on; before: none of it)
+    memset(peer_meetings,0,sizeof peer_meetings);
     town_legacy = c.opt[39] != 0x5E; seed = c.seed; bm_gen = c.opt[38]>=7&&c.opt[38]<=BM_GEN_CURRENT ? c.opt[38] : 3; bm_new((u32)seed); pop_build(); cur_set = c.cur_set >= 0 && c.cur_set < BM_N * BM_N ? c.cur_set : bm_capital();
     st_days = c.days; st_born = c.born; st_died = c.died; minutes = c.minutes; funds = c.funds; nsim = c.nsim; ctl = c.ctl; cur_sim = c.cur_sim >= 0 && c.cur_sim < nsim ? c.cur_sim : ctl;
     life_goal_flags = c.opt[37] == 0x4C ? c.opt[36] & (GOAL_SLEEP | GOAL_VISIT | GOAL_OUTING | GOAL_PAY | GOAL_FRIEND) : 0;
@@ -6618,6 +6654,7 @@ static void draw_title(void) {
 #include "ds_trgame.h"  // (D73) the traits: who has which, the counters, the save block
 #include "ds_trui.h"    // (D73) the trait and wish pickers, the traits page
 static void new_household(u32 new_seed) {
+    memset(peer_meetings,0,sizeof peer_meetings);
     pacing_reset();
     zone = 0; isl_wood = isl_stone = isl_leaves = isl_spear = isl_shells = 0; isl_food = 3; isl_secrets = 0; farm_reset();
     if (bm_gen != BM_GEN_CURRENT || (u32)seed != new_seed) {

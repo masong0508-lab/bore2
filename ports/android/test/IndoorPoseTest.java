@@ -8,6 +8,18 @@ public final class IndoorPoseTest {
         for(int action=0;action<expected.length;action++)check(IndoorPose.forAction(action)==expected[action],"station action maps to its own pose");
         check(IndoorPose.forAction(-1)==IndoorPose.IDLE&&IndoorPose.forAction(100)==IndoorPose.IDLE,"unknown action remains idle");
         check(!IndoorPose.atGoal(25,new int[]{24,26,-1})&&IndoorPose.atGoal(26,new int[]{24,26,-1})&&!IndoorPose.atGoal(-1,new int[]{-1}),"pose only after reaching actual goal");
+        int[] seats={24,26,-1};
+        check(IndoorPose.peerSettled(24,26,3,3,seats,seats),"both social partners at distinct seats");
+        check(!IndoorPose.peerSettled(24,25,3,3,seats,seats),"no conversation before partner arrival");
+        check(!IndoorPose.peerSettled(24,26,3,4,seats,seats),"different stations cannot chat as a pair");
+        check(!IndoorPose.peerSettled(24,24,3,3,seats,seats),"no stacked actors");
+        check(IndoorPose.peerFacing(24,26)==1&&IndoorPose.peerFacing(26,24)==-1,"partners face each other");
+        check(IndoorPose.peerFacing(24,42)==0&&IndoorPose.peerFacing(-1,24)==0,"vertical or invalid facing is neutral");
+        for(int ms=-1;ms<=1200;ms++){
+            boolean a=IndoorPose.peerSpeaking(10,10,20,ms),b=IndoorPose.peerSpeaking(20,10,20,ms);
+            check(a==(ms>=0&&ms<600)&&b==(ms>=600&&ms<1200),"exact speaker turn");
+            check(!IndoorPose.peerSpeaking(30,10,20,ms),"unrelated actor cannot join conversation");
+        }
         check(Arrays.equals(frame(IndoorPose.IDLE,0,-1),frame(IndoorPose.IDLE,0,1)),"idle never animates");
         float[] standing=frame(IndoorPose.IDLE,0,0),rest=frame(IndoorPose.REST,1,0),eat=frame(IndoorPose.EAT,1,0);
         check(rest[IndoorPose.BODY_Y]>standing[IndoorPose.BODY_Y]+.08f,"rest lowers body");

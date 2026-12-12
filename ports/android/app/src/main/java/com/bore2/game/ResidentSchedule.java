@@ -18,20 +18,26 @@ final class ResidentSchedule {
     static boolean homeLot(int lot){return lot>=1&&lot<=5;}
     static boolean workLot(int lot){switch(lot){case 6:case 7:case 8:case 9:case 14:case 20:case 21:case 25:case 27:case 29:case 30:case 31:return true;default:return false;}}
     static boolean foodLot(int lot){switch(lot){case 6:case 7:case 10:case 15:case 21:case 25:case 30:case 31:return true;default:return false;}}
-    static boolean leisureLot(int lot){switch(lot){case 8:case 11:case 13:case 16:case 17:case 18:case 20:case 21:case 22:case 23:case 25:case 27:case 29:case 33:case 34:return true;default:return false;}}
+    static boolean leisureLot(int lot){switch(lot){case 6:case 7:case 8:case 11:case 13:case 16:case 17:case 18:case 20:case 21:case 22:case 23:case 24:case 25:case 27:case 28:case 29:case 31:case 33:case 34:return true;default:return false;}}
     static boolean openAt(int lot,int minute){
         switch(lot){
             case 27:case 29:case 20:return minute>=480&&minute<1140;
+            case 7:return minute>=360&&minute<1320;
+            case 25:return minute>=660&&minute<1320;
+            case 24:return minute>=540&&minute<1140;
             case 11:return minute>=540&&minute<1140;
             case 22:return minute>=960&&minute<1440;
             case 13:case 23:return minute>=660&&minute<1380;
             case 8:return minute>=360&&minute<1320;
-            case 21:case 6:return minute>=420&&minute<1260;
+            case 21:case 6:case 28:return minute>=420&&minute<1260;
             default:return true;
         }
     }
     static int preference(int trait,int lot){
         switch(trait){
+            case 0:return lot==16||lot==17||lot==13?4:0;
+            case 1:return lot==27||lot==7?4:0;
+            case 2:return lot==21||lot==23||lot==28?4:0;
             case 3:return lot==8||lot==11||lot==18?5:0;
             case 4:return lot==29||lot==27||lot==23?5:0;
             case 5:return lot==13||lot==34||lot==33?5:0;
@@ -39,11 +45,43 @@ final class ResidentSchedule {
             case 7:return lot==7||lot==21||lot==25?5:0;
             case 8:return lot==27||lot==16||lot==20?5:0;
             case 9:return lot==17||lot==22||lot==21?5:0;
+            case 10:return lot==6||lot==28||lot==29?4:0;
+            case 11:return lot==13||lot==7||lot==31?4:0;
+            case 12:return lot==13||lot==18||lot==17?5:0;
             case 13:return lot==27||lot==29?6:0;
             case 14:return lot==22||lot==21||lot==23?4:0;
             case 15:return lot==16||lot==11||lot==17?5:0;
             default:return lot==16||lot==21?2:0;
         }
+    }
+    // All cutoffs coincide with NeighborhoodMotion boundaries so the
+    // bounded schedule cache and commute forecasts remain exact.
+    static boolean leisureAt(int trait,int seed,int home,int day,int minute){
+        int start=day>=5?(trait==3||trait==15?540:600):1020;
+        if(minute<start||minute>=1260)return false;
+        int roll=mix(seed^home^day);
+        if(trait==8&&(roll&3)!=0)return false;
+        if(minute<1140)return true;
+        if(trait==9||trait==12||trait==14)return true;
+        if(trait==1||trait==2||trait==8)return (roll&3)==0;
+        return (roll&1)==0;
+    }
+    // Existing cohabiting residents keep their established home-care
+    // schedule; new autonomous outings apply to independent townies.
+    static boolean householdLeisureAt(int trait,int seed,int home,int day,int minute){
+        return minute>=(day>=5?600:1020)&&minute<1260&&(trait!=8||(mix(seed^home^day)&3)==0);
+    }
+    static boolean householdLeisureLot(int lot){
+        return leisureLot(lot)&&lot!=6&&lot!=7&&lot!=24&&lot!=28&&lot!=31;
+    }
+    static int establishedPreference(int trait,int lot){
+        switch(trait){
+            case 0:case 1:case 2:case 10:case 11:case 12:return lot==16||lot==21?2:0;
+            default:return preference(trait,lot);
+        }
+    }
+    static boolean establishedOpenAt(int lot,int minute){
+        return lot==7||lot==24||lot==25||lot==28||openAt(lot,minute);
     }
     static final class Entry {
         final int home,location,phase;
@@ -128,18 +166,23 @@ final class ResidentSchedule {
             int boundary=NeighborhoodMotion.boundary(minute);Entry cached=p.cached(boundary);
             if(cached!=null)return cached;
             int t=trait(seed,home),phase=HOME;
+            boolean household=home!=residence;
             if(minute<420||minute>=1320)phase=SLEEP;
             else if(day<5&&minute>=480&&minute<1020)phase=minute>=720&&minute<780?LUNCH:WORK;
-            else if((day>=5&&minute>=600&&minute<1260)||(day<5&&minute>=1020&&minute<1260)){
-                if(t!=8||(mix(seed^home^day)&3)==0)phase=LEISURE;
-            }
+            else if(household?householdLeisureAt(t,seed,home,day,minute):leisureAt(t,seed,home,day,minute))phase=LEISURE;
             if(phase==HOME||phase==SLEEP)return p.remember(boundary,new Entry(home,residence,phase));
             if(p.reachable==null)p.reachable=reachable(residence);
             int best=residence,score=Integer.MIN_VALUE;
             for(int cell:p.reachable){
                 int at=cell&63,u=at%7,v=at/7,d=cell>>>6,X=hx+u-3,Y=hy+v-3,lot=lot(X,Y);
-                boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&openAt(lot,minute):leisureLot(lot)&&openAt(lot,minute);
-                if(d>0&&match){int key=pack(X,Y);int s=5*preference(t,lot)-2*d+(mix(seed^home^key)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
+                boolean independentLeisure=phase==LEISURE&&!household;
+                boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&establishedOpenAt(lot,minute):
+                    independentLeisure?leisureLot(lot)&&openAt(lot,minute):householdLeisureLot(lot)&&establishedOpenAt(lot,minute);
+                if(d>0&&match){int key=pack(X,Y);// Free-time destinations may vary with the weekday, but work and lunch
+                    // stay familiar; the cache is already keyed by day.
+                    int salt=independentLeisure?day*0x9e3779b9:0;
+                    int interest=independentLeisure?preference(t,lot):establishedPreference(t,lot);
+                    int s=5*interest-2*d+(mix(seed^home^key^salt)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
             }
             return p.remember(boundary,new Entry(home,best,best==residence?HOME:phase));
         }

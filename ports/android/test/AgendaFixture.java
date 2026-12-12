@@ -63,18 +63,21 @@ public final class AgendaFixture {
             int slot = floor.slotFor(VenueRules.MEET);
             IndoorCrowd crowd = VenueFixture.crowd(cafe, floor.entry, people);
             int[] route = crowd.routeToAny(floor.entry, VenueFixture.stations(floor)[slot]);
+            int[] clear = java.util.stream.IntStream.range(0,InteriorPlan.N).filter(crowd::clear).toArray();
+            String collision = String.format(Locale.ROOT,"{\"clear\":%s,\"walls\":%s}",
+                Arrays.toString(clear),Arrays.toString(floor.walls));
             String saveKeys = Arrays.stream(LifeBackup.keys()).map(k -> "\"" + k + "\"").collect(Collectors.joining(","));
             System.out.printf(Locale.ROOT, """
                 {"seed":%d,"generation":%d,"capital":[%d,%d],"rental":[497,432,%d],
                  "lunch":%s,"work":%s,"milo_cafe":%s,"cleo_cafe":%s,
                  "wes":%s,"milo":%s,"cleo":%s,
-                 "plan":"%s","lot":%d,"entry":%d,"floor":%d,"menu_first":%d,"station":%s,"save_keys":[%s]}
+                 "plan":"%s","lot":%d,"entry":%d,"floor":%d,"menu_first":%d,"station":%s,"station_collision":%s,"save_keys":[%s]}
                 """, seed, generation, capitalX, capitalY, inn.grid().lot(497, 432),
                 lunch.json(), work.json(), miloCafe.json(), cleoCafe.json(),
                 resident(seed, wes, 2, wed, 717, 720, 726, 732, 760, 779, 780, 786, 790, 792),
                 resident(seed, milo, 0, mon, 719, 720, 779, 780), resident(seed, cleo, 5, sat, 1005, 1035, 1065),
                 plan.save(seed), floor.lot, floor.entry, cafe.building().floorFor(VenueRules.MEET),
-                locals.menu().get(0).home, VenueFixture.service(floor, slot, route), saveKeys);
+                locals.menu().get(0).home, VenueFixture.service(floor, slot, route), collision, saveKeys);
         }
     }
 }

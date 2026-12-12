@@ -94,6 +94,37 @@ def assert_result(fixture, results, *, fixture_only):
             "call-reloaded", "appointment", "station", "meetup-complete", "meetup-reloaded"} <= results["captures"].keys()
 
 
+def validate_station_route(entry, station, collision):
+    # The roster can change while the room geometry stays identical.
+    # Check the generated route against an independent shortest-path search.
+    from collections import deque
+    clear = set(collision["clear"])
+    walls = collision["walls"]
+    assert len(walls) == 324 and all(0 <= c < 324 for c in clear)
+    assert entry in clear and station["object"] not in clear
+    goals = {c for c in station["use_cells"] if c in clear}
+    assert goals
+    def adjacent(a, b):
+        dx, dy = b % 18 - a % 18, b // 18 - a // 18
+        direction = {(1,0):0,(0,1):1,(-1,0):2,(0,-1):3}.get((dx,dy))
+        return direction is not None and not (walls[a] & (1 << direction)) and not (walls[b] & (1 << ((direction+2)&3)))
+    route = station["route"]
+    assert route and route[-1] in goals
+    at = entry
+    for c in route:
+        assert c in clear and adjacent(at,c), (at,c,route)
+        at = c
+    q = deque([entry])
+    distance = {entry:0}
+    while q:
+        at = q.popleft()
+        for c in (at+1,at+18,at-1,at-18):
+            if c in clear and c not in distance and adjacent(at,c):
+                distance[c] = distance[at]+1
+                q.append(c)
+    assert len(route) == min(distance[c] for c in goals if c in distance)
+
+
 def validate_fixture(f):
     assert (f["seed"], f["generation"], f["capital"], f["rental"]) == (1234, 9, [498, 426], [497, 432, 1])
     for key, place in {"lunch": (498, 432, "THE SLEEPY INN", [28312050]),
@@ -114,7 +145,9 @@ def validate_fixture(f):
         assert (f[key]["id"], f[key]["name"], f[key]["trait"]) == (resident, name, trait)
         assert f[key]["schedule"] == [[t, resident, location, phase, end] for t, location, phase, end in expected], f[key]
     assert (f["plan"], f["lot"], f["entry"], f["floor"], f["menu_first"]) == (CLEO_PLAN, 21, 263, 0, 27394542)
-    assert f["station"] == {"object": 268, "use_cells": [-1, -1, 267, 250], "route": [264, 246, 247, 248, 249, 267]}
+    station = f["station"]
+    assert (station["object"],station["use_cells"]) == (268,[-1,-1,267,250]), station
+    validate_station_route(f["entry"],station,f["station_collision"])
 
 
 def fixture(output):

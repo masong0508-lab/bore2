@@ -11,7 +11,7 @@ import java.util.Arrays;
 
 /** Interactive cutaway home. Only walkable routes can trigger furniture actions. */
 final class InteriorView extends View {
-    interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);default void visitDog(){}}
+    interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);default void visitDog(){}default void peerMeeting(int first,int second){}}
     static final int WALK=-1,EXIT=-2,UP=-3,DOWN=-4,TALK=-5;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path surface=new Path();
@@ -21,6 +21,7 @@ final class InteriorView extends View {
     private AvatarStyle[] peopleStyles=new AvatarStyle[0];
     private int targetPerson=-1;
     private int crowdSeed,priorityResident=-1,preferredSeat;
+    private int socialFirst=-1,socialSecond=-1;
     private boolean retryAdmission;
     private int[] crowdKeys,crowdRoles=new int[0],crowdIntentions=new int[0];
     private int[][] crowdStations,crowdGoals;
@@ -61,8 +62,14 @@ final class InteriorView extends View {
         int slot=plan.slotFor(service);playerFacing=facingStation(at,slot);
         playerPose=mode;playerPoseUntil=SystemClock.uptimeMillis()+ACTIVITY_MS;wakePose();
     }
+    private void notePeerArrival(){
+        if(!motionEnabled||!poseVisible()||crowd==null||socialFirst<0||socialSecond<0)return;
+        int first=crowd.index(socialFirst);
+        if(first>=0&&peerAtStation(first)>=0)listener.peerMeeting(socialFirst,socialSecond);
+    }
     private void animateArrivals(){
         if(!motionEnabled||crowd==null||crowdGoals==null)return;
+        notePeerArrival();
         for(int i=0;i<crowd.size();i++)if(IndoorPose.atGoal(crowd.cell(i),crowdGoals[i])){
             npcPoseUntil=SystemClock.uptimeMillis()+ACTIVITY_MS;wakePose();return;
         }
@@ -117,7 +124,7 @@ final class InteriorView extends View {
     void setActive(boolean enabled){
         if(active==enabled)return;
         active=enabled;
-        if(!active)clearPlayerAction();else wakePose();
+        if(!active)clearPlayerAction();else {wakePose();notePeerArrival();}
         updateMotion();
     }
     void setMotionEnabled(boolean enabled){
@@ -169,7 +176,7 @@ final class InteriorView extends View {
     }
     private void availabilityChanged(){
         if(motionTick==null||tick==null)return; // View may notify during construction.
-        if(available())wakePose();else stopPose();
+        if(available()){wakePose();notePeerArrival();}else stopPose();
         updatePlayerMotion();updateMotion();
     }
     private int[] stationGoals(int slot){
@@ -182,8 +189,12 @@ final class InteriorView extends View {
         setPeople(seed,ids,roles,intentions,-1);
     }
     void setPeople(int seed,int[] ids,int[] roles,int[] intentions,int priorityId){
+        setPeople(seed,ids,roles,intentions,priorityId,-1,-1);
+    }
+    void setPeople(int seed,int[] ids,int[] roles,int[] intentions,int priorityId,int first,int second){
         if(!canRefreshPeople())return;
         if(decorating||ids==null||ids.length==0||roles==null||roles.length!=ids.length){
+            socialFirst=socialSecond=-1;
             if(crowd!=null||crowdKeys==null||crowdSeed!=seed){
                 clearMotion();crowd=null;crowdSeed=seed;crowdKeys=crowdRoles=crowdIntentions=new int[0];
                 crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];logRoster();
@@ -191,9 +202,18 @@ final class InteriorView extends View {
             return;
         }
         if(intentions==null||intentions.length!=ids.length)intentions=new int[ids.length];
+        boolean a=false,b=false;
+        if(plan.commercial&&priorityId<0&&first>=0&&second>=0&&first!=second){
+            for(int k=0;k<ids.length;k++)if(roles[k]==VenueRules.MEET){
+                if(ids[k]==first)a=true;if(ids[k]==second)b=true;
+            }
+        }
+        if(!a||!b)first=second=-1;
+        boolean pairChanged=first!=socialFirst||second!=socialSecond;
+        socialFirst=first;socialSecond=second;
         boolean newRoom=crowd==null||crowdSeed!=seed;
         boolean newRoster=newRoom||priorityId!=priorityResident||!Arrays.equals(ids,crowdKeys);
-        if(!newRoster&&Arrays.equals(roles,crowdRoles)&&Arrays.equals(intentions,crowdIntentions))return;
+        if(!newRoster&&!pairChanged&&Arrays.equals(roles,crowdRoles)&&Arrays.equals(intentions,crowdIntentions))return;
         crowdSeed=seed;crowdKeys=ids.clone();crowdRoles=roles.clone();crowdIntentions=intentions.clone();
         priorityResident=priorityId;
         int service=plan.commercial?VenueRules.MEET:InteriorPlan.SOFA;
@@ -253,6 +273,17 @@ final class InteriorView extends View {
             if(slot<0)slot=plan.slotFor(plan.commercial?VenueRules.WAIT:InteriorPlan.HOBBY);
             crowdSlots[i]=slot;crowdGoals[i]=slot>=0?crowdStations[slot]:new int[0];
         }
+    }
+    // The logical crowd reserves a destination before its visual walking
+    // animation completes. Wait for BOTH actors to finish before chatting.
+    private int peerAtStation(int index){
+        int id=crowd.id(index);
+        int partner=id==socialFirst?socialSecond:id==socialSecond?socialFirst:-1;
+        if(partner<0||crowdGoals==null)return -1;
+        int other=crowd.index(partner);
+        if(other<0||moving!=null&&(moving.index==index||moving.index==other))return -1;
+        return IndoorPose.peerSettled(crowd.cell(index),crowd.cell(other),crowdSlots[index],
+                crowdSlots[other],crowdGoals[index],crowdGoals[other])?other:-1;
     }
     boolean nearResident(int id){return !decorating&&!busy()&&crowd!=null&&crowd.adjacent(at,id);}
     private int[] route(int cell){return crowd==null?plan.route(at,cell):crowd.route(at,cell);}
@@ -344,6 +375,7 @@ final class InteriorView extends View {
         setContentDescription("Home cutaway. Tap a floor tile to walk or furniture to interact.");
     }
     void open(InteriorPlan p,int saved,int stair){
+        socialFirst=socialSecond=-1;
         clearPlayerAction();clearMotion();dogCell=paintedDog=-1;plan=p;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;motionCounter=0;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;landing=stair;at=p.walkable(saved)?saved:p.entry;
         setContentDescription(p.commercial?"Venue cutaway. Tap a floor tile or service station.":"Home cutaway. Tap a floor tile to walk or furniture to interact.");
         lo=18;hi=-1;top=18;bottom=-1;
@@ -357,7 +389,7 @@ final class InteriorView extends View {
         removeCallbacks(tick);pending=null;path=null;index=0;action=WALK;targetPerson=-1;playerPausedElapsed=-1;stopPose();
     }
     void cancel(){clearPlayerAction();updateMotion();}
-    void close(){companion(null);clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
+    void close(){socialFirst=socialSecond=-1;companion(null);clearPlayerAction();clearMotion();plan=null;crowd=null;crowdKeys=null;crowdRoles=new int[0];crowdStations=crowdGoals=null;peopleStyles=new AvatarStyle[0];decorating=false;selected=-1;}
     void use(int kind){
         if(plan==null||kind<0||kind>=plan.actionCount())return;
         if(decorating){selected=kind;listener.message(plan.labelAt(kind)+" selected");invalidate();return;}
@@ -710,6 +742,17 @@ final class InteriorView extends View {
             }else if(crowdGoals!=null&&IndoorPose.atGoal(cell,crowdGoals[i])){
                 mode=residentPose(i);face=facingStation(cell,crowdSlots[i]);
                 if(motionEnabled&&npcPoseUntil>now)wave=(float)Math.sin((now+(crowd.id(i)&255))*Math.PI/320);
+                int id=crowd.id(i);
+                if(id==socialFirst||id==socialSecond){
+                    int peer=peerAtStation(i);
+                    mode=IndoorPose.IDLE;
+                    if(peer>=0){
+                        face=IndoorPose.peerFacing(cell,crowd.cell(peer));
+                        long elapsed=now-(npcPoseUntil-ACTIVITY_MS);
+                        if(motionEnabled&&npcPoseUntil>now&&IndoorPose.peerSpeaking(id,socialFirst,socialSecond,elapsed))
+                            mode=IndoorPose.TALK;
+                    }
+                }
             }
             paintedModes[i]=mode;paintedFaces[i]=face;paintedWaves[i]=wave;
             depth.add(InteriorPlan.COUNT+i,x,y,y+.35f);

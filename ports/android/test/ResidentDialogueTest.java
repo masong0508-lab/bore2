@@ -37,6 +37,14 @@ public final class ResidentDialogueTest {
         }
         check(ResidentDialogue.adjustGain(8,0)==10&&ResidentDialogue.adjustGain(8,1)==8&&ResidentDialogue.adjustGain(8,2)==6,"reaction affects relationship gain");
         check(ResidentDialogue.adjustGain(2,2)==1&&ResidentDialogue.adjustGain(-1,0)==-1,"respectful disagreement and cooldown bounds");
+        for(int trait=0;trait<16;trait++){
+            String stranger=new ResidentDialogue(trait,1,0,ResidentSchedule.HOME,"home",-1,false).greeting();
+            String known=new ResidentDialogue(trait,1,15,ResidentSchedule.HOME,"home",-1,false).greeting();
+            String friend=new ResidentDialogue(trait,1,70,ResidentSchedule.HOME,"home",-1,false).greeting();
+            check(!stranger.equals(known)&&!known.equals(friend)&&!stranger.equals(friend),"relationship tiers differ for every temperament");
+            check(known.contains("again")&&known.contains("I'm at home."),"acquaintance remembers identity and current schedule");
+            check(!known.contains("I remember talking about"),"no invented topic history");
+        }
         futurePlans();
         readiness();
         System.out.println("ResidentDialogue: readiness, remembered topics, grounded schedules, 112 topic/trait combinations, 336 follow-ups PASS");
