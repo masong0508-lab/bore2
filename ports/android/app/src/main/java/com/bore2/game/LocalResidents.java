@@ -160,7 +160,7 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
     /** Established acquaintances may choose a shared service instead of
      * another greeting. Never route a pair upstairs to an absent service,
      * into a closed meal window, or monopolize the player's last approach. */
-    static int sharedService(SocialPair pair,PeerHistory history,int seed,int day,int minute,InteriorPlan floor){
+    static int sharedService(SocialPair pair,PeerHistory history,int seed,int day,int minute,InteriorPlan floor,int landing){
         if(pair==null||history==null||floor==null||!floor.commercial||day<0||minute<0||minute>=1440)
             return VenueRules.MEET;
         int known=history.strengthBefore(seed,pair.first(),pair.second(),day);
@@ -172,18 +172,34 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
         // deterministic across scene refresh, menu opening and reload.
         int choice=pairHash(pair.first(),pair.second(),day*48+minute/30)&3;
         if(choice==0)return VenueRules.MEET;
-        if(choice==1&&VenueRules.mealOpen(floor.lot,minute)&&roomForPair(floor,VenueRules.MEAL))
+        if(choice==1&&VenueRules.mealOpen(floor.lot,minute)&&pairSeats(floor,VenueRules.MEAL,landing)!=null)
             return VenueRules.MEAL;
-        if(sharedInterest&&roomForPair(floor,VenueRules.ACTIVITY))return VenueRules.ACTIVITY;
-        if(known>=3&&VenueRules.mealOpen(floor.lot,minute)&&roomForPair(floor,VenueRules.MEAL))
+        if(sharedInterest&&pairSeats(floor,VenueRules.ACTIVITY,landing)!=null)return VenueRules.ACTIVITY;
+        if(known>=3&&VenueRules.mealOpen(floor.lot,minute)&&pairSeats(floor,VenueRules.MEAL,landing)!=null)
             return VenueRules.MEAL;
         return VenueRules.MEET;
     }
-    private static boolean roomForPair(InteriorPlan floor,int service){
-        int slot=floor.slotFor(service),approaches=0;
-        if(slot<0)return false;
-        for(int d=0;d<4;d++)if(floor.canUse(InteriorPlan.neighbor(floor.objects[slot],d),slot))approaches++;
-        return approaches>=3;
+    // Pick one actual service approach and an adjacent companion cell.
+    // Leave a different service approach for the player. The real crowd
+    // solver still checks reachability of every committed movement step.
+    static int[] pairSeats(InteriorPlan floor,int service,int landing){
+        if(floor==null)return null;
+        int slot=floor.slotFor(service);
+        if(slot<0)return null;
+        int object=floor.objects[slot];
+        for(int d=0;d<4;d++){
+            int a=InteriorPlan.neighbor(object,d);
+            if(a==floor.entry||a==landing||!floor.canUse(a,slot))continue;
+            for(int k=0;k<4;k++){
+                int b=InteriorPlan.neighbor(a,k);
+                if(b==floor.entry||b==landing||!floor.canStep(a,b)||floor.canUse(b,slot))continue;
+                for(int r=0;r<4;r++){
+                    int spare=InteriorPlan.neighbor(object,r);
+                    if(spare!=a&&spare!=b&&floor.canUse(spare,slot))return new int[]{a,b};
+                }
+            }
+        }
+        return null;
     }
     static boolean peerService(int service){
         return service==VenueRules.MEET||service==VenueRules.MEAL||service==VenueRules.ACTIVITY;

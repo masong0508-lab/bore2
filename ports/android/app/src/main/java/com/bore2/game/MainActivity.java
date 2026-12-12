@@ -1654,7 +1654,7 @@ public final class MainActivity extends Activity {
         int[] keys=new int[people.size()],roles=new int[people.size()],intentions=new int[people.size()];
         boolean activity=interiorPlan.slotFor(VenueRules.ACTIVITY)>=0;
         LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,interiorPlan.commercial&&interiorPlan.slotFor(VenueRules.MEET)>=0,peerHistory);
-        int sharedService=LocalResidents.sharedService(pair,peerHistory,seed,lifeDay,minute,interiorPlan);
+        int sharedService=LocalResidents.sharedService(pair,peerHistory,seed,lifeDay,minute,interiorPlan,buildingPlan==null?-1:buildingPlan.landing);
         for(int i=0;i<keys.length;i++){
             ResidentSchedule.Entry person=people.get(i);keys[i]=person.home;
             intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
@@ -1683,7 +1683,7 @@ public final class MainActivity extends Activity {
         for(ResidentSchedule.Entry e:locals.menu())people.add(resident(e.home));
         if(people.isEmpty()){notice("Nobody is here right now. Try a nearby workplace during the day, food venue at lunch or park in the evening.");return;}
         LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,!inInterior||interiorPlan.slotFor(VenueRules.MEET)>=0,peerHistory);
-        int sharedService=LocalResidents.sharedService(pair,peerHistory,seed,lifeDay,minute,inInterior?interiorPlan:null);
+        int sharedService=LocalResidents.sharedService(pair,peerHistory,seed,lifeDay,minute,inInterior?interiorPlan:null,buildingPlan==null?-1:buildingPlan.landing);
         String[] labels=new String[people.size()];
         for(int i=0;i<labels.length;i++){
             MobileContacts.Resident r=people.get(i);

@@ -273,6 +273,14 @@ final class InteriorView extends View {
             if(slot<0)slot=plan.slotFor(plan.commercial?VenueRules.WAIT:InteriorPlan.HOBBY);
             crowdSlots[i]=slot;crowdGoals[i]=slot>=0?crowdStations[slot]:new int[0];
         }
+        int first=crowd.index(socialFirst),second=crowd.index(socialSecond);
+        if(first>=0&&second>=0&&crowdSlots[first]>=0&&crowdSlots[first]==crowdSlots[second]){
+            int service=plan.actionAt(crowdSlots[first]);
+            int[] seats=LocalResidents.pairSeats(plan,service,landing);
+            if(seats!=null){
+                crowdGoals[first]=new int[]{seats[0]};crowdGoals[second]=new int[]{seats[1]};
+            }
+        }
     }
     // The logical crowd reserves a destination before its visual walking
     // animation completes. Wait for BOTH actors to finish before chatting.
