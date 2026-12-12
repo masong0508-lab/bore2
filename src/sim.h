@@ -125,6 +125,7 @@ void sim_add(const Bore *b, int mx, int my, int ai);
 /* At-home, capacity-checked legacy admission. The model is owned by the
    caller until a successful add; then its face textures belong to the Sim. */
 const char *sim_legacy_admission(void);
+const char *sim_legacy_family_admission(void);
 int sim_legacy_add(const Bore *b);
 void sim_step(void);                       // one logic step (60 per second)
 void sim_player_move(int dx, int dz, int run);   // world-space push from the stick, -4096..4096 each
