@@ -53,6 +53,8 @@ stub = r'''
 #include <string.h>
 #include <stdlib.h>
 typedef unsigned char u8; typedef unsigned u32;
+#include "native_life.h"
+static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
 enum { M_MAP,M_LIVE,M_BUY,M_BUILD,M_CAS,M_TITLE,KEY_A=1,KEY_B=2,KEY_START=8,KEY_TOUCH=4096,
        BT_SEA=99,BM_GEN_CURRENT=8,UI_BACK=1,UI_OK=2,Z_CITY=0,GN=13,UPN=3 };
 typedef struct { int age,need[6],x,y,tx,ty,wx,wy,act,act_left; u8 skin,hair,hcol,shirt,beard,fc,pm[8],cc[6]; } Sim;
@@ -150,7 +152,9 @@ if new:
 + reset();mode=M_TITLE;int oldsave=save_calls;title_choose(1);
 + CHECK(title_new_kind==1&&title_confirm_sel==0&&mode==M_TITLE&&!reset_calls,"New life keeps existing save until explicit confirmation");
 + CHECK(save_calls==oldsave&&sav_have==0,"Selecting New life never writes over a save");
++ bore_peer_met(peer_meetings,12,18,5);
 + title_begin(0,5678);CHECK(mode==M_CAS&&seed==5678&&lsv_n==0&&nown==0&&lot_bx<0,"Confirmed new life clears prior edited lots and ownership in memory");
++ CHECK(bore_peer_recent(peer_meetings,12,18,5)==0,"Confirmed new life clears runtime peer history");
 + CHECK(sav_have==0&&!save_calls,"Confirmed new life still keeps old saved bytes");
 + reset();mode=M_TITLE;sav_have=-1;title_cards[0].saved=0;title_choose(1);CHECK(mode==M_CAS&&!save_calls,"Create a Bore starts existing creator without save write");
 + for(int who=0;who<6;who++){reset();household_sel=who;popup=7;household_choose();CHECK(ctl==who&&cur_sim==who&&!popup,"Every grown household member selectable");}
@@ -163,7 +167,7 @@ if new:
 with tempfile.TemporaryDirectory(prefix='ds-play-flow-') as tmp:
     c = Path(tmp)/'flow.c'; exe = Path(tmp)/'flow'
     c.write_text(stub + '\n'.join(parts) + tests)
-    subprocess.run(['cc','-std=c99','-Wall','-Wextra','-Wno-unused-function','-Wno-unused-variable','-Wno-misleading-indentation',str(c),'-o',str(exe)],check=True)
+    subprocess.run(['cc','-std=c99','-I'+str(ROOT/'src'),'-Wall','-Wextra','-Wno-unused-function','-Wno-unused-variable','-Wno-misleading-indentation',str(c),'-o',str(exe)],check=True)
     result = subprocess.run([str(exe)])
     if result.returncode: raise SystemExit(result.returncode)
 
@@ -226,7 +230,7 @@ int main(void){
         c=Path(tmp)/'editor.c';exe=Path(tmp)/'editor'
         c.write_text(stub + editor_stub + toolbar + function('editor_controls') +
                      '\nstatic void editor_frame(void)' + editor_body + editor_tests)
-        subprocess.run(['cc','-std=c99','-Wall','-Wextra','-Wno-unused-function','-Wno-unused-variable','-Wno-misleading-indentation',str(c),'-o',str(exe)],check=True)
+        subprocess.run(['cc','-std=c99','-I'+str(ROOT/'src'),'-Wall','-Wextra','-Wno-unused-function','-Wno-unused-variable','-Wno-misleading-indentation',str(c),'-o',str(exe)],check=True)
         result=subprocess.run([str(exe)])
         if result.returncode: raise SystemExit(result.returncode)
 

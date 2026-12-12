@@ -57,9 +57,18 @@ static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int q
 typedef struct { unsigned a,b,stamp; } BorePeerMeeting;
 static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
     if(a>b){unsigned q=a;a=b;b=q;}
-    for(int i=0;i<BORE_PEER_SLOTS;i++)if(m[i].stamp&&m[i].a==a&&m[i].b==b)
-        return slot+1u-m[i].stamp<8u?-1:1;
-    return 0;
+    int familiar=0;
+    for(int i=0;i<BORE_PEER_SLOTS;i++)if(m[i].stamp){
+        unsigned age=slot+1u-m[i].stamp;
+        if(m[i].a==a&&m[i].b==b){
+            if(age<8u)return -1;
+            familiar=1;
+        }
+        // A resident needs a short break after ANY encounter, even when
+        // a different potential partner is nearby. Same pair rests longer.
+        if(age<4u&&(m[i].a==a||m[i].a==b||m[i].b==a||m[i].b==b))return -1;
+    }
+    return familiar;
 }
 static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
     if(a==b)return;

@@ -24,7 +24,14 @@ int main(void) {
     assert(bore_peer_recent(peer,2,17,3)==-1);
     assert(bore_peer_recent(peer,17,2,10)==-1);
     assert(bore_peer_recent(peer,2,17,11)==1);
+    assert(bore_peer_recent(peer,17,3,3)==-1);
+    assert(bore_peer_recent(peer,3,2,6)==-1);
+    assert(bore_peer_recent(peer,17,3,7)==0);
     assert(bore_peer_recent(peer,17,3,11)==0);
+    assert(bore_peer_recent(peer,99,100,3)==0);
+    bore_peer_met(peer,17,3,11);
+    assert(bore_peer_recent(peer,2,17,12)==-1);
+    assert(bore_peer_recent(peer,2,17,15)==1);
     bore_peer_met(peer,17,2,12);
     assert(bore_peer_recent(peer,17,2,12)==-1);
     for(unsigned i=0;i<BORE_PEER_SLOTS;i++)bore_peer_met(peer,100+i,200+i,20+i);
