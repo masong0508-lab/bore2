@@ -51,6 +51,26 @@ static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int q
     if((h&7u)>=(quiet?1u:4u))return 0;
     return 60+(int)((h>>8)%61u);
 }
+/* Four exact identity pairs, never recycled actor slots. Runtime only.
+ * A cooldown avoids repeated greetings; a remembered pair is preferred. */
+#define BORE_PEER_SLOTS 4
+typedef struct { unsigned a,b,stamp; } BorePeerMeeting;
+static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
+    if(a>b){unsigned q=a;a=b;b=q;}
+    for(int i=0;i<BORE_PEER_SLOTS;i++)if(m[i].stamp&&m[i].a==a&&m[i].b==b)
+        return slot+1u-m[i].stamp<8u?-1:1;
+    return 0;
+}
+static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
+    if(a==b)return;
+    if(a>b){unsigned q=a;a=b;b=q;}
+    int best=0;
+    for(int i=0;i<BORE_PEER_SLOTS;i++){
+        if(m[i].stamp&&m[i].a==a&&m[i].b==b){best=i;break;}
+        if(!m[i].stamp||(m[best].stamp&&slot+1u-m[i].stamp>slot+1u-m[best].stamp))best=i;
+    }
+    m[best]=(BorePeerMeeting){a,b,slot+1u};
+}
 /* The two renderers share activity and phase, not geometry. Angles are
  * native PS1/DC joint units; handheld lift/reach are model-space units.
  * Two quantized poses per task keep DS cache churn and PS1 sprite cost low. */

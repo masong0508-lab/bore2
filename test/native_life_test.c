@@ -18,6 +18,20 @@ int main(void) {
             assert(strcmp(bore_context_line(a,tone,20,0,v),bore_context_line(a,tone,70,0,v)));
         }
     }
+    BorePeerMeeting peer[BORE_PEER_SLOTS]={{0}};
+    assert(bore_peer_recent(peer,17,2,3)==0);
+    bore_peer_met(peer,17,2,3);
+    assert(bore_peer_recent(peer,2,17,3)==-1);
+    assert(bore_peer_recent(peer,17,2,10)==-1);
+    assert(bore_peer_recent(peer,2,17,11)==1);
+    assert(bore_peer_recent(peer,17,3,11)==0);
+    bore_peer_met(peer,17,2,12);
+    assert(bore_peer_recent(peer,17,2,12)==-1);
+    for(unsigned i=0;i<BORE_PEER_SLOTS;i++)bore_peer_met(peer,100+i,200+i,20+i);
+    assert(bore_peer_recent(peer,17,2,30)==0);
+    for(unsigned i=0;i<BORE_PEER_SLOTS;i++)assert(bore_peer_recent(peer,200+i,100+i,31)==1);
+    memset(peer,0,sizeof peer);
+    assert(bore_peer_recent(peer,100,200,32)==0);
     int sociable=0,quiet=0;
     for(unsigned a=1;a<=32;a++)for(unsigned b=1;b<=32;b++)for(unsigned slot=0;slot<32;slot++){
         int p=bore_encounter_pause(a,b,slot,0),q=bore_encounter_pause(a,b,slot,1);

@@ -77,6 +77,7 @@ typedef struct {
 typedef struct { u8 zone, home, n, fam; u8 mem[6]; u16 pfam; } Hh;   // a household: who lives in which of the zone's homes, under which surname (pfam: its pop.c family, or NOPID)
 
 static Cit cits[NCIT];
+static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
 static Hh hh[NHH]; static int nhh; static u8 formed[ZONE_N];
 // (a citizen is built in crowd.c's unpacking Bore: it is only ever needed between one unpack and the drawing that follows)
 static void party_leave_done(Cit *c);
@@ -339,6 +340,7 @@ COLD void citizens_init(void) {
     u32 wseed = world_seed();
     if (!moved_got) memset(moved_mask, 0, sizeof moved_mask);   // (a new life: nobody has moved in yet; a loaded one brought its list)
     memset(cits, 0, sizeof cits);
+    memset(peer_meetings,0,sizeof peer_meetings);
     for (int i = 0; i < NCIT; i++) {
         Cit *c = &cits[i];
         TownDna dna; c->seed = persona_town_seed(wseed, (u32)i); persona_town_dna(c->seed, &dna);   // (a pure function of the world seed and the slot)
@@ -1719,7 +1721,8 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
     if(a->mode!=CM_IDLE||a->say_t||a->vanish||a->cop||a->stage<AG_CHILD||i==cur||i==pie_c)return;
     if(ABS(sims[player].x-a->x)>6*TILE||ABS(sims[player].z-a->z)>6*TILE||indoors_at(a->x,a->z))return;
     if(citizen_context(a)!=BC_OUT)return;
-    Cit *best=0;int best_rank=-32767,best_pause=0;
+    Cit *best=0;int best_rank=-32767,best_pause=0,best_known=0;
+    unsigned slot=(unsigned)frame>>5;
     for(int k=1;k<n&&k<=12;k++){
         int j=lv[(start+k)%n];Cit *b=&cits[j];
         if(b->zone!=world_zone||b->mode!=CM_IDLE||b->say_t||b->vanish||b->cop||b->stage<AG_CHILD||j==cur||j==pie_c)continue;
@@ -1727,12 +1730,14 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
         if(ABS(dx)>2*TILE||ABS(dz)>2*TILE)continue;
         int distance=dx*dx+dz*dz;
         if(distance<64*64||distance>2*TILE*2*TILE)continue;
-        int pause=bore_encounter_pause((unsigned)a->seed,(unsigned)b->seed,(unsigned)frame>>5,
-            a->pers==PE_SHY||a->pers==PE_GRUFF||b->pers==PE_SHY||b->pers==PE_GRUFF);
+        int known=bore_peer_recent(peer_meetings,a->seed,b->seed,slot);
+        if(known<0)continue;
+        int pause=bore_encounter_pause(a->seed,b->seed,slot,!known&&
+            (a->pers==PE_SHY||a->pers==PE_GRUFF||b->pers==PE_SHY||b->pers==PE_GRUFF));
         if(!pause)continue;
-        int rank=bore_encounter_rank(a->seed,b->seed,a->pers,b->pers,(ABS(dx)+ABS(dz))/(TILE/2));
+        int rank=bore_encounter_rank(a->seed,b->seed,a->pers,b->pers,(ABS(dx)+ABS(dz))/(TILE/2))+known*24;
         if(rank<=best_rank||indoors_at(b->x,b->z)||!body_free(a->x+dx/2,a->z+dz/2,0)||citizen_context(b)!=BC_OUT)continue;
-        best=b;best_rank=rank;best_pause=pause;
+        best=b;best_rank=rank;best_pause=pause;best_known=known;
     }
     if(best){
         int dx=best->x-a->x,dz=best->z-a->z;
@@ -1744,7 +1749,8 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
         static const char *const opener[]={"NICE DAY, ISN'T IT?","HOW ARE THINGS?","OUT FOR A WALK?","HELLO THERE!"};
         static const char *const reply[]={"GOOD TO SEE YOU OUT","NOT TOO BAD, THANKS","JUST GETTING SOME AIR","HI! HOW'S YOUR DAY?"};
         unsigned v=bore_encounter_hash(a->seed,best->seed,(unsigned)frame>>5)&3u;
-        say(a,opener[v]);say(best,reply[v]);
+        say(a,best_known?"NICE RUNNING INTO YOU AGAIN":opener[v]);say(best,reply[v]);
+        bore_peer_met(peer_meetings,a->seed,best->seed,slot);
         a->say_t=best->say_t=(u16)best_pause;
     }
 }
