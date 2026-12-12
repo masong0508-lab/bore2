@@ -29,9 +29,9 @@ static int shoot(SkeeRound *s,int x,int power){
     return score;
 }
 int main(void){
-    unsigned cases=0,reachable=0;
-    for(int x=20;x<=220;x++)for(int p=0;p<=100;p++){
-        SkeeScore a=skee_score(x,skee_landing_y(p)),b=reference(x,skee_landing_y(p));
+    unsigned cases=0,reachable=0,release_cases=0;
+    for(int x=0;x<240;x++)for(int y=0;y<160;y++){
+        SkeeScore a=skee_score(x,y),b=reference(x,y);
         assert(a.ring==b.ring&&a.points==b.points);cases++;
     }
     /* All eleven full-value rings must be reachable by actual 3px/4% input. */
@@ -51,6 +51,14 @@ int main(void){
         skee_begin(&s);int score=shoot(&s,x,power);
         assert(score==reference(x,skee_landing_y(power)).points&&s.phase==SKEE_AIM);
     }
-    printf("Skee-Bore: %u exact score cases, all %d rings reachable, 1625 input-driven shots and full nine-ball streak PASS\n",cases,SKEE_RINGS);
+    for(int x=20;x<=220;x++)for(int p=4;p<=100;p+=4)for(int d=-1;d<=1;d++){
+        skee_begin(&s);s.aim=x;s.power=p;
+        SkeeScore preview=skee_score(x,skee_landing_y(p));
+        assert(skee_step(&s,d<0,d>0,0)==SKEE_RELEASED);
+        assert(s.aim==x&&s.landingX==x&&s.landingY==skee_landing_y(p));
+        for(int t=0;t<SKEE_FLIGHT_TICKS;t++)skee_step(&s,d<0,d>0,0);
+        assert(s.ring==preview.ring&&s.points==preview.points);release_cases++;
+    }
+    printf("Skee-Bore: %u exact score cases, all %d rings reachable, 1625 input-driven shots, %u release cases and full nine-ball streak PASS\n",cases,SKEE_RINGS,release_cases);
     return 0;
 }

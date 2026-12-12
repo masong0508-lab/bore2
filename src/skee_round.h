@@ -23,13 +23,18 @@ static inline int skee_sqrt(unsigned n){
 }
 static inline int skee_landing_y(int power){return 106-skee_clamp(power,0,100)*78/100;}
 static inline SkeeScore skee_score(int x,int y){
-    int best=-1,bd=999;
+    int best=-1,bd=10;
     for(int i=0;i<SKEE_RINGS;i++){
         int dx=x-skee_rings[i][0],dy=y-skee_rings[i][1];
-        int d=skee_sqrt((unsigned)(dx*dx+dy*dy))-skee_rings[i][2];
-        if(d<bd){bd=d;best=i;}
+        int limit=skee_rings[i][2]+bd;
+        // floor(sqrt(d2)) - radius must be strictly less than bd.
+        // Reject distant rings and equal-score ties without a square root.
+        if(limit<=0||dx<=-limit||dx>=limit||dy<=-limit||dy>=limit)continue;
+        int d2=dx*dx+dy*dy;
+        if(d2>=limit*limit)continue;
+        bd=skee_sqrt((unsigned)d2)-skee_rings[i][2];best=i;
     }
-    if(best<0||bd>9)return (SkeeScore){-1,0};
+    if(best<0)return (SkeeScore){-1,0};
     return (SkeeScore){best,bd<=2?skee_rings[best][3]:skee_rings[best][3]/2};
 }
 static inline void skee_begin(SkeeRound *s){
@@ -39,7 +44,9 @@ static inline void skee_begin(SkeeRound *s){
 static inline int skee_step(SkeeRound *s,int left,int right,int held){
     if(s->phase==SKEE_DONE)return SKEE_COMPLETE;
     if(s->phase==SKEE_AIM){
-        s->aim=skee_clamp(s->aim+3*((right!=0)-(left!=0)),20,220);
+        // A release commits the last visible aim/power, even if the
+        // directional button is still down on the release frame.
+        if(held||s->power==0)s->aim=skee_clamp(s->aim+3*((right!=0)-(left!=0)),20,220);
         if(held){
             s->power+=s->dir*4;
             if(s->power>=100){s->power=100;s->dir=-1;}
