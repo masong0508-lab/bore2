@@ -46,6 +46,45 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
     record SocialPair(int first,int second) {
         int partner(int id){return id==first?second:id==second?first:-1;}
     }
+    // Session-only townie-to-townie acquaintance history. A day can add
+    // at most one meeting per pair. Read yesterday's strength for the
+    // whole day so recording an arrival cannot change the current plan.
+    static final class PeerHistory {
+        private static final int CAPACITY=16;
+        private record Meeting(int first,int second,int day,int strength,int previous){}
+        private final ArrayList<Meeting> recent=new ArrayList<>(CAPACITY);
+        private int world;
+        int strengthBefore(int seed,int a,int b,int day){
+            if(world!=seed||day<0||a==b)return 0;
+            int first=Math.min(a,b),second=Math.max(a,b);
+            for(Meeting m:recent)if(m.first==first&&m.second==second){
+                if(day<m.day)return 0;
+                return day==m.day?m.previous:m.strength;
+            }
+            return 0;
+        }
+        void met(int seed,int a,int b,int day){
+            if(day<0||a==b||!Household.validKey(a)||!Household.validKey(b))return;
+            if(world!=seed){recent.clear();world=seed;}
+            int first=Math.min(a,b),second=Math.max(a,b);
+            for(int i=0;i<recent.size();i++){
+                Meeting m=recent.get(i);
+                if(m.first==first&&m.second==second){
+                    if(day<=m.day)return;
+                    recent.set(i,new Meeting(first,second,day,Math.min(3,m.strength+1),m.strength));
+                    return;
+                }
+            }
+            if(recent.size()==CAPACITY){
+                int oldest=0;
+                for(int i=1;i<recent.size();i++)if(recent.get(i).day<recent.get(oldest).day)oldest=i;
+                // Never displace a pair that met today just to count another.
+                if(recent.get(oldest).day>=day)return;
+                recent.remove(oldest);
+            }
+            recent.add(new Meeting(first,second,day,1,0));
+        }
+    }
     private static int tone(int seed,int home){
         int trait=ResidentSchedule.trait(seed,home);
         return trait==1?1:trait==6?2:trait==8||trait==13?3:0;
@@ -56,6 +95,9 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
         h^=h>>>16;h*=0x7feb352d;return h^(h>>>15);
     }
     SocialPair socialPair(int seed,int day,int minute,boolean meetingSpace){
+        return socialPair(seed,day,minute,meetingSpace,null);
+    }
+    SocialPair socialPair(int seed,int day,int minute,boolean meetingSpace,PeerHistory history){
         if(!meetingSpace||priority>=0||day<0||minute<0||minute>=1440)return null;
         int count=Math.min(entries.size(),MENU_LIMIT),slot=day*48+minute/30;
         SocialPair best=null;int bestRank=Integer.MIN_VALUE;
@@ -68,10 +110,11 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
                 ResidentSchedule.Entry b=entries.get(k);
                 if(b.phase!=ResidentSchedule.LEISURE||a.home==b.home||a.location!=b.location)continue;
                 int sb=ResidentSchedule.mix(seed^b.home),tb=tone(seed,b.home);
-                boolean quiet=ta==1||ta==3||tb==1||tb==3;
+                int known=history==null?0:history.strengthBefore(seed,a.home,b.home,day);
+                boolean quiet=known==0&&(ta==1||ta==3||tb==1||tb==3);
                 if((pairHash(sa,sb,slot)&7)>=(quiet?1:4))continue;
                 int rank=(pairHash(sa,sb,0)&15)*8+(ta==tb?12:0)
-                    +(interest==MobileContacts.favoriteForTrait(sb&15)?32:0);
+                    +(interest==MobileContacts.favoriteForTrait(sb&15)?32:0)+known*24;
                 int first=Math.min(a.home,b.home),second=Math.max(a.home,b.home);
                 if(rank>bestRank||(rank==bestRank&&(first<best.first()||(first==best.first()&&second<best.second())))){
                     bestRank=rank;best=new SocialPair(first,second);

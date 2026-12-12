@@ -11,7 +11,7 @@ import java.util.Arrays;
 
 /** Interactive cutaway home. Only walkable routes can trigger furniture actions. */
 final class InteriorView extends View {
-    interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);default void visitDog(){}}
+    interface Listener {void arrived(int action,int cell);void message(String message);void moveFurniture(int slot,int cell);void talkResident(int key);default void visitDog(){}default void peerMeeting(int first,int second){}}
     static final int WALK=-1,EXIT=-2,UP=-3,DOWN=-4,TALK=-5;
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path surface=new Path();
@@ -62,8 +62,14 @@ final class InteriorView extends View {
         int slot=plan.slotFor(service);playerFacing=facingStation(at,slot);
         playerPose=mode;playerPoseUntil=SystemClock.uptimeMillis()+ACTIVITY_MS;wakePose();
     }
+    private void notePeerArrival(){
+        if(!motionEnabled||!poseVisible()||crowd==null||socialFirst<0||socialSecond<0)return;
+        int first=crowd.index(socialFirst);
+        if(first>=0&&peerAtStation(first)>=0)listener.peerMeeting(socialFirst,socialSecond);
+    }
     private void animateArrivals(){
         if(!motionEnabled||crowd==null||crowdGoals==null)return;
+        notePeerArrival();
         for(int i=0;i<crowd.size();i++)if(IndoorPose.atGoal(crowd.cell(i),crowdGoals[i])){
             npcPoseUntil=SystemClock.uptimeMillis()+ACTIVITY_MS;wakePose();return;
         }
@@ -118,7 +124,7 @@ final class InteriorView extends View {
     void setActive(boolean enabled){
         if(active==enabled)return;
         active=enabled;
-        if(!active)clearPlayerAction();else wakePose();
+        if(!active)clearPlayerAction();else {wakePose();notePeerArrival();}
         updateMotion();
     }
     void setMotionEnabled(boolean enabled){
@@ -170,7 +176,7 @@ final class InteriorView extends View {
     }
     private void availabilityChanged(){
         if(motionTick==null||tick==null)return; // View may notify during construction.
-        if(available())wakePose();else stopPose();
+        if(available()){wakePose();notePeerArrival();}else stopPose();
         updatePlayerMotion();updateMotion();
     }
     private int[] stationGoals(int slot){

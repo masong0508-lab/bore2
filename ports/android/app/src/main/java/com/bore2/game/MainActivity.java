@@ -102,6 +102,7 @@ public final class MainActivity extends Activity {
     private final Career career=new Career();
     private int homeX=-1,homeY=-1,rentDebt,careerShifts,trips,homeNights;
     private final MobileContacts contacts=new MobileContacts();
+    private final LocalResidents.PeerHistory peerHistory=new LocalResidents.PeerHistory();
     private final Household household=new Household();
     private MeetupPlan meetup;
     private int meetupsDone;
@@ -1083,6 +1084,9 @@ public final class MainActivity extends Activity {
             @Override public void message(String message){notice(message);}
             @Override public void moveFurniture(int slot,int cell){relocateFurniture(slot,cell);}
             @Override public void talkResident(int key){if(interiorCurrent()&&interiorView.nearResident(key))showConversation(resident(key));}
+            @Override public void peerMeeting(int first,int second){
+                if(!starting&&interiorCurrent()&&!decorating)peerHistory.met(seed,first,second,lifeDay);
+            }
         });
         interiorView.appearance(appearance);homePane.addView(interiorView,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout row=new LinearLayout(this);deck.room.addView(row);
@@ -1647,7 +1651,7 @@ public final class MainActivity extends Activity {
         java.util.List<ResidentSchedule.Entry> people=locals.entries();
         int[] keys=new int[people.size()],roles=new int[people.size()],intentions=new int[people.size()];
         boolean activity=interiorPlan.slotFor(VenueRules.ACTIVITY)>=0;
-        LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,interiorPlan.commercial&&interiorPlan.slotFor(VenueRules.MEET)>=0);
+        LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,interiorPlan.commercial&&interiorPlan.slotFor(VenueRules.MEET)>=0,peerHistory);
         for(int i=0;i<keys.length;i++){
             ResidentSchedule.Entry person=people.get(i);keys[i]=person.home;
             intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
@@ -1675,7 +1679,7 @@ public final class MainActivity extends Activity {
         java.util.ArrayList<MobileContacts.Resident> people=new java.util.ArrayList<>();
         for(ResidentSchedule.Entry e:locals.menu())people.add(resident(e.home));
         if(people.isEmpty()){notice("Nobody is here right now. Try a nearby workplace during the day, food venue at lunch or park in the evening.");return;}
-        LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,!inInterior||interiorPlan.slotFor(VenueRules.MEET)>=0);
+        LocalResidents.SocialPair pair=locals.socialPair(seed,lifeDay,minute,!inInterior||interiorPlan.slotFor(VenueRules.MEET)>=0,peerHistory);
         String[] labels=new String[people.size()];
         for(int i=0;i<labels.length;i++){
             MobileContacts.Resident r=people.get(i);

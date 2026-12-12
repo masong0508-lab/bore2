@@ -57,6 +57,7 @@ public final class LocalResidentsTest {
             "a ready saved plan cannot move a working contact to the Meet floor");
         meetupStation(tower);
         socialPairs();
+        peerHistory();
         System.out.println("LocalResidents floor, menu, adjacency, priority and autonomous social pair checks passed");
     }
 
@@ -84,6 +85,42 @@ public final class LocalResidentsTest {
         }
         check(encounters>0,"venue encounters occur");
         check(new LocalResidents(List.of(people.get(6),people.get(7)),-1).socialPair(1234,0,720,true)==null,"no on-shift or eating pair");
+    }
+
+    private static void peerHistory(){
+        LocalResidents.PeerHistory h=new LocalResidents.PeerHistory();
+        check(h.strengthBefore(1234,1,2,0)==0,"unmet pair");
+        h.met(1234,1,2,0);h.met(1234,2,1,0);
+        check(h.strengthBefore(1234,2,1,0)==0,"current-day plan remains unchanged");
+        check(h.strengthBefore(1234,2,1,1)==1,"first real meeting remembered");
+        h.met(1234,2,1,1);h.met(1234,1,2,1);
+        check(h.strengthBefore(1234,1,2,1)==1,"same-day meetings cannot farm familiarity");
+        check(h.strengthBefore(1234,1,2,2)==2,"second day increases familiarity");
+        h.met(1234,1,2,2);h.met(1234,1,2,3);
+        check(h.strengthBefore(1234,1,2,4)==3,"bounded familiarity");
+        check(h.strengthBefore(1234,1,3,4)==0,"unrelated identity unaffected");
+        check(h.strengthBefore(999,1,2,4)==0,"world isolation");
+        h.met(999,1,2,4);
+        check(h.strengthBefore(1234,1,2,5)==0,"new world clears old history");
+        for(int i=0;i<16;i++)h.met(999,10+i,50+i,5);
+        check(h.strengthBefore(999,1,2,6)==0,"bounded history evicts oldest");
+        for(int i=0;i<16;i++)check(h.strengthBefore(999,10+i,50+i,6)==1,"recent pair retained");
+        h.met(999,80,81,5);
+        check(h.strengthBefore(999,80,81,6)==0,"same-day capacity remains stable");
+        int quiet=1;
+        while(ResidentSchedule.trait(1234,quiet)!=8&&ResidentSchedule.trait(1234,quiet)!=13)quiet++;
+        int other=quiet+1;
+        LocalResidents pair=new LocalResidents(List.of(
+            new ResidentSchedule.Entry(quiet,PLACE,ResidentSchedule.LEISURE),
+            new ResidentSchedule.Entry(other,PLACE,ResidentSchedule.LEISURE)), -1);
+        LocalResidents.PeerHistory known=new LocalResidents.PeerHistory();
+        known.met(1234,quiet,other,0);
+        int strangers=0,familiar=0;
+        for(int minute=0;minute<1440;minute+=30){
+            if(pair.socialPair(1234,1,minute,true)!=null)strangers++;
+            if(pair.socialPair(1234,1,minute,true,known)!=null)familiar++;
+        }
+        check(familiar>strangers,"quiet resident becomes more willing to greet familiar company");
     }
 
     private static LocalResidents select(List<ResidentSchedule.Entry> entries,int place,MeetupPlan plan,BuildingPlan building,int floor){
