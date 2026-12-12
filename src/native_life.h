@@ -9,10 +9,12 @@ enum { BT_IDLE, BT_EAT, BT_COOK, BT_WORK, BT_READ, BT_WASH, BT_TALK, BT_EXERCISE
 static inline const char *bore_context_line(int activity, int tone, int affinity, int ask_day, unsigned variant) {
     int v = (int)(variant & 1u);
     if (!ask_day && (activity == BC_HOME || activity == BC_OUT || activity == BC_UNKNOWN)) {
+        // Relationship history takes precedence over generic temperament.
+        if (affinity < 0) return affinity <= -30 ? "I NEED A LITTLE SPACE" : "LET'S START OVER";
         if (affinity >= 50) return v ? "NICE TO SEE AN OLD FRIEND" : "GOOD TO SEE YOU AGAIN!";
+        if (affinity >= 15) return tone == 1 ? "OH. HELLO AGAIN" : v ? "NICE RUNNING INTO YOU AGAIN" : "HOW HAVE YOU BEEN?";
         if (tone == 1) return v ? "OH. HELLO THEN" : "HELLO. WHAT IS IT?";
         if (tone == 3) return v ? "OH, HI THERE" : "HELLO. NICE TO MEET YOU";
-        if (affinity < 0) return "LET'S START OVER";
         return tone == 2 ? "HOW LOVELY TO SEE YOU" : v ? "HI! HOW ARE THINGS?" : "HELLO! NICE TO MEET YOU";
     }
     switch (activity) {

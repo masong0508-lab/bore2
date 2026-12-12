@@ -10,6 +10,14 @@ int main(void) {
     assert(strstr(bore_context_line(BC_REST,0,0,1,0),"REST"));
     assert(strcmp(bore_context_line(BC_HOME,0,70,0,0),bore_context_line(BC_HOME,0,0,0,0)));
     assert(strcmp(bore_context_line(BC_OUT,0,10,0,0),bore_context_line(BC_OUT,1,10,0,0)));
+    for(int a=BC_UNKNOWN;a<=BC_OUT;a++)if(a==BC_UNKNOWN||a==BC_HOME||a==BC_OUT){
+        for(int tone=0;tone<4;tone++)for(unsigned v=0;v<8;v++){
+            assert(!strcmp(bore_context_line(a,tone,-50,0,v),"I NEED A LITTLE SPACE"));
+            assert(!strcmp(bore_context_line(a,tone,-1,0,v),"LET'S START OVER"));
+            assert(strcmp(bore_context_line(a,tone,20,0,v),bore_context_line(a,tone,0,0,v)));
+            assert(strcmp(bore_context_line(a,tone,20,0,v),bore_context_line(a,tone,70,0,v)));
+        }
+    }
     int lines=0, poses=0;
     for(int a=-1;a<=BC_N;a++)for(int tone=0;tone<4;tone++)for(int rel=-100;rel<=100;rel+=25)for(int ask=0;ask<2;ask++)for(unsigned n=0;n<8;n++){
         const char *s=bore_context_line(a,tone,rel,ask,n);
