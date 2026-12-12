@@ -3124,7 +3124,7 @@ static void save_body(void) {
     farm_save();   // (version 43: FARM LIFE deeper: the animals, the stand)
     sv_u32(rt_last);   // (version 44: REAL TIME: the real minute the clock was at)
     citizens_save();   // (version 53: the crowd townies who moved in: the same townies come back from the world seed, so the ones in your house are not in town too)
-    legacy_archive_write(&legacy_origin); // v57 only when present
+    legacy_archive_write(&legacy_origin); // appended v58/v59; ordinary v57 remains unchanged
 }
 static void load_body(void) {
     u32 seed = ld_u32();
@@ -3157,8 +3157,8 @@ static void load_body(void) {
     if (save_ver >= 5) story_load(); else story_reset();
     if (save_ver >= 43) farm_load();   // (older: the animals content, nothing sold yet)
     if (save_ver >= 44) rt_last = ld_u32();
-    if (save_ver >= 53) citizens_load();
-    legacy_archive_read(&legacy_origin,save_ver);
+    int legacy_prefix=save_ver>=53?citizens_load():0;
+    legacy_archive_read_tail(&legacy_origin,save_ver,legacy_prefix);
 }
 static int save_game(int slot) {
     loading("SAVING YOUR GAME", 50);
