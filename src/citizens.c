@@ -1006,7 +1006,12 @@ static int go(Cit *c, int tx, int tz, int spd, int in, int n) {   // walk toward
     return 0;
 }
 #define BW 12                                    // routes are worked out inside a window of 25x25 tiles round the goal
-static u8 bdist[2 * BW + 1][2 * BW + 1]; static u16 bq[(2 * BW + 1) * (2 * BW + 1)];
+// The route/party searches run synchronously and only query collision tiles.
+ // Reuse the atlas/household path scratch: no search retains it on return
+ // (route_plan copies its waypoints into Cit.path before returning).
+extern u16 bfs_q[];
+#define bq bfs_q
+#define bdist (*(u8 (*)[2 * BW + 1][2 * BW + 1])(bfs_q + (2 * BW + 1) * (2 * BW + 1)))
 static int tile_ok(int x, int y, int in) {
     if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) return 0;
     int f = floorMap[y][x];
@@ -1247,7 +1252,7 @@ COLD static void party_entry(void) {            // where guests come in: inside 
 }
 // ---- THE GUEST LIST: who you know, by household (the screen is PARTY.OVL; the lists live here) ----
 PGroup pg_grp[PG_GROUPS]; PGuest pg_mem[PG_MEMS]; int pg_ng, pg_nm, party_open, party_go, party_score_now;
-static int party_ginv[PARTY_MAX];          // which of this party's guests were asked by name (the ones whose opinion of you moves)
+static u8 party_ginv[PARTY_MAX];          // which of this party's guests were asked by name (the ones whose opinion of you moves)
 static int party_nguests, party_score, party_ninv;
 static int pg_known_c(const Cit *c) { return c->rel != 0 || c->rom != 0; }
 static int pg_known_p(int p) { const Per *q = &pop_per[p]; if (q->slot != 255 && q->slot < NCIT) return pg_known_c(&cits[q->slot]); return q->rel != 0 || q->rom != 0; }

@@ -128,7 +128,8 @@ class OverflowEvidenceTest(unittest.TestCase):
 class ActivityEvidenceTest(unittest.TestCase):
     def test_tasting_requires_free_guest_explanation(self):
         ready = "Tasting table ($14, 45 min)\n11:00–20:00 · Ready"
-        self.assertTrue(is_ready_tasting(ready + "\nFree guests in this venue may join."))
+        self.assertTrue(is_ready_tasting(ready + "\nGuests free for the whole session may join."))
+        self.assertFalse(is_ready_tasting(ready + "\nFree guests in this venue may join."))
         self.assertFalse(is_ready_tasting(ready))
 
     def setUp(self):

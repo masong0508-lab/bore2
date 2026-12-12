@@ -48,7 +48,7 @@ static struct { u16 y, h, x; } shl[PAGES][MAXSH]; static u8 nsh[PAGES];
 
 static int used; int atlas_fails, atlas_fail_wh;   // (the last texture that did not fit: w, h, the first page tried)
 u16 bfs_q[128 * 128];   // the largest texture we upload at once (wallpapers are 8x24, items up to 24x24); between uploads it is also
-#define upload_buf bfs_q   // sim.c's route-finding queue, the roof rebuild's, the build mode's room fill and the save's scratch (none of them
+#define upload_buf bfs_q   // sim.c's and citizens.c's route-finding queues, the roof rebuild's, the build mode's room fill and the save's scratch (none of them
                          // runs while an upload is under way, and none keeps anything in it after it returns)
 
 void atlas_init(void) {
