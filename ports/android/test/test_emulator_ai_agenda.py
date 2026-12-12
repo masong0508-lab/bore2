@@ -41,6 +41,20 @@ class AgendaEvidenceTest(unittest.TestCase):
             with self.subTest(new=new), self.assertRaises(AssertionError):
                 agenda.assert_call_reply([ui[0], {"text": ui[1]["text"].replace(old, new)}])
 
+    def test_station_route_checks_dynamic_occupancy_and_shortest_path(self):
+        station = {"object":268,"use_cells":[-1,-1,267,250],"route":[264,265,266,267]}
+        collision = {"clear":[263,264,265,266,267,246,247,248,249,250],"walls":[0]*324}
+        agenda.validate_station_route(263,station,collision)
+        for route in ([267],[264,265,266,265,266,267],[264,265,266,268],[264,265,266,250]):
+            with self.assertRaises(AssertionError):
+                agenda.validate_station_route(263,dict(station,route=route),collision)
+        with self.assertRaises(AssertionError):
+            agenda.validate_station_route(263,station,dict(collision,clear=[c for c in collision["clear"] if c!=265]))
+        walls = collision["walls"].copy()
+        walls[264]=1
+        with self.assertRaises(AssertionError):
+            agenda.validate_station_route(263,station,dict(collision,walls=walls))
+
     def test_station_entry_rejects_shortcuts_and_premature_charges(self):
         fixture = {"station": {"route": [264, 246, 247, 248, 249, 267], "use_cells": [-1, -1, 267, 250]},
                    "cleo_cafe": {"x": 497, "y": 418}, "lot": 21, "floor": 0}

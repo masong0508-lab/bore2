@@ -63,13 +63,15 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
             ResidentSchedule.Entry a=entries.get(i);
             if(a.phase!=ResidentSchedule.LEISURE)continue;
             int sa=ResidentSchedule.mix(seed^a.home),ta=tone(seed,a.home);
+            int interest=MobileContacts.favoriteForTrait(sa&15);
             for(int k=i+1;k<count;k++){
                 ResidentSchedule.Entry b=entries.get(k);
                 if(b.phase!=ResidentSchedule.LEISURE||a.home==b.home||a.location!=b.location)continue;
                 int sb=ResidentSchedule.mix(seed^b.home),tb=tone(seed,b.home);
                 boolean quiet=ta==1||ta==3||tb==1||tb==3;
                 if((pairHash(sa,sb,slot)&7)>=(quiet?1:4))continue;
-                int rank=(pairHash(sa,sb,0)&15)*8+(ta==tb?12:0);
+                int rank=(pairHash(sa,sb,0)&15)*8+(ta==tb?12:0)
+                    +(interest==MobileContacts.favoriteForTrait(sb&15)?32:0);
                 int first=Math.min(a.home,b.home),second=Math.max(a.home,b.home);
                 if(rank>bestRank||(rank==bestRank&&(first<best.first()||(first==best.first()&&second<best.second())))){
                     bestRank=rank;best=new SocialPair(first,second);
