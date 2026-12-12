@@ -798,7 +798,7 @@ COLD static void introduced_chat(Cit *c,int contact){
     for(int i=0;i<NCIT;i++)if(cits[i].say==line)cits[i].say_t=0;
     char first[24];
     pop_first(contact,first);
-    snprintf(line,sizeof line,"YOU KNOW %.12s TOO?",first);
+    snprintf(line,sizeof line,"%.12s? I KNOW THEM TOO!",first);
     say(c,line);
     rel_add(c,2);
 }

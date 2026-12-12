@@ -20,4 +20,3 @@ int  wants_desperate(const Sim *s);           // rock bottom: acting out
 void wants_text(const Sim *s, int slot, char *out);   // "CHAT WITH MOSS" (out: 32 chars)
 void fears_text(const Sim *s, int slot, char *out);
 int  wants_skill_level(int raw);              // a skill counter -> 0..10
-extern int wants_flash_t; extern char wants_flash[32];   // the last "WANT DONE +1500" / "FEAR -1000", for the HUD

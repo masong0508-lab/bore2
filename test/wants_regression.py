@@ -39,7 +39,8 @@ static int isl_secret_count(void) { return 0; }
 static void story_event(int e,int a) { (void)a; if(e==E_WANT) rewards++; }
 static void audio_voice(int v) { (void)v; }
 static void sim_proud(Sim *s) { (void)s; proud++; }
-static void sim_note(const char *s) { (void)s; }
+static char notice[32]; static int notices;
+static void sim_note(const char *s) { snprintf(notice,sizeof notice,"%s",s); notices++; }
 static int tr_scale(void *t,int e,int n) { (void)t; return e==E_ASP_GAIN ? n*2 : n; }
 """
 ps_tests = """
@@ -50,11 +51,22 @@ int main(void) {
     assert(s->fear[0].kind && s->fear[1].kind && s->fear[0].kind!=s->fear[1].kind);
     memset(s->want,0,sizeof s->want); s->want[0].kind=s->want[1].kind=W_EAT; s->want[0].pts=s->want[1].pts=500;
     s->asp_pts=9200; wants_event(s,W_EAT,0); assert(s->asp_pts==10200 && proud==1 && rewards==1);
+    assert(notices==2 && !strcmp(notice,"WANT DONE +1000")); /* platinum and the scaled gain */
     story_visit[ZONE_CITY]=1;
     wants_event(&sims[1],W_TOWNFRIEND,0); assert(story_visit[ZONE_CITY]==1);
     wants_event(s,W_TOWNFRIEND,0); assert(story_visit[ZONE_CITY]==(1|LIFE_TOWN_FRIEND));
     s->fear[0].kind=s->fear[1].kind=F_PEE; s->fear[0].pts=s->fear[1].pts=1000;
     wants_fear(s,F_PEE); assert(s->asp_pts==9200);
+    assert(notices==3 && !strcmp(notice,"FEAR CAME TRUE -1000"));
+    s->asp_pts=ASP_MAX-15; s->want[0].kind=W_CHAT; s->want[0].pts=500;
+    wants_event(s,W_CHAT,0);
+    assert(s->asp_pts==ASP_MAX && notices==4 && !strcmp(notice,"WANT DONE +15"));
+    sims[1].want[0].kind=W_EAT; sims[1].want[0].pts=500;
+    wants_event(&sims[1],W_EAT,0);
+    assert(sims[1].asp_pts==1000 && notices==4); /* no background household notices */
+    s->asp_pts=10; s->fear[0].kind=F_PEE; s->fear[0].pts=500;
+    wants_fear(s,F_PEE);
+    assert(!s->asp_pts && notices==5 && !strcmp(notice,"FEAR CAME TRUE -10"));
     memset(s->want,0,sizeof s->want); s->want[0].kind=W_SK_COOK; s->want[0].arg=1; s->want[0].pts=100;
     s->want[1].kind=W_SK_COOK; s->want[1].arg=3; s->want[1].pts=100; s->skill_cook=400;
     wants_minute(s); assert(s->want[1].kind==W_SK_COOK && s->want[1].arg==3);

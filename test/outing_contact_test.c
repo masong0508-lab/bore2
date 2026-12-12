@@ -108,7 +108,7 @@ int main(void){
     int mutual=mutual_contact(stranger);
     assert(mutual==1);
     meet(stranger);introduced_chat(stranger,mutual);
-    assert(stranger->rel==2&&strstr(stranger->say,"KAI")&&roster[2].met);
+    assert(stranger->rel==2&&!strcmp(stranger->say,"KAI? I KNOW THEM TOO!")&&roster[2].met);
     stranger->rel=0;
     assert(mutual_contact(stranger)==-1);
     pie_c=MAIN0;citizens_pie_close();assert(pie_c==-1);

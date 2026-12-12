@@ -404,7 +404,7 @@ static int toast_kind(const char *t) {   // (the wording of a note does not chan
     int k = toast_kind_(t); int i = tn++ % 6; strncpy(tk[i].t, t, 31); tk[i].t[31] = 0; tk[i].k = (s8)k; return k;
 }
 static int toast_kind_(const char *t) {
-    static const char *const bad[] = { "NO ", "NOT ", "CAN'T", "TOO ", "BROKE", "NEED", "LOCKED", "FULL", "FAIL", "OH NO", "HUNGRY", "TIRED", "BUSY", "STINK", "SAD", "LOST", "MISS", "LATE", "CLOSED" };
+    static const char *const bad[] = { "NO ", "NOT ", "CAN'T", "TOO ", "BROKE", "NEED", "LOCKED", "FULL", "FAIL", "OH NO", "HUNGRY", "TIRED", "BUSY", "STINK", "SAD", "LOST", "MISS", "LATE", "CLOSED", "FEAR CAME TRUE" };
     static const char *const good[] = { "+$", "PAID", "PAYDAY", "PROMOT", "DONE", "GOT ", "BOUGHT", "SAVED", "WELCOME", "NICE", "LEVEL", "NEW ", "WIN", "WON", "FOUND", "GOAL", "HAPPY", "GREAT", "FRIEND", "LOVE", "BIRTHDAY", "+" };
     for (unsigned k = 0; k < sizeof bad / sizeof *bad; k++) if (strstr(t, bad[k])) return 1;
     for (unsigned k = 0; k < sizeof good / sizeof *good; k++) if (strstr(t, good[k])) return 0;
@@ -892,7 +892,6 @@ static void hud_life(void) {
         int w = ui_tw(1, t) + 22;
         ui_card(312 - w, 40, w, 14); ui_icon(316 - w, 41, IC_STAR, UI_RGB(236, 170, 30)); ui_text(330 - w, 43, 1, t, UI_INK);
     }
-    if (wants_flash_t > 0 && state == ST_LIFE) { int fw = ui_tw(2, wants_flash) + 16; ui_card(160 - fw / 2, 86, fw, 18); ui_textc(160, 89, 2, wants_flash, wants_flash[0] == 'W' ? UI_RGB(40, 150, 50) : UI_RGB(200, 60, 50)); wants_flash_t--; }
     if (story_id && story_ch < 5 && world_zone != ZONE_ISLAND) {   // the story: this chapter's next task, under the want
         char t[48]; if (story_hud(t)) { int w = ui_tw(1, t) + 22; ui_card(312 - w, 56, w, 14); ui_icon(316 - w, 57, IC_BOOK, UI_BLUE2); ui_text(330 - w, 59, 1, t, UI_INK); } }
     if (venue_t && VSync(-1) - venue_t < 240) venue_draw(); else venue_t = 0;
@@ -1494,7 +1493,7 @@ static void life_draw(void) {
       t0 = hb_now(); gfx_prim_count = 0; draw_sims(); if (pet_kind && pet_zone == world_zone) { if (pet_kind == 1) items_draw_dog(pet_x, pet_z, pet_yaw, -sims[player].lvl * WALL_FULL, &pet_dog, pet_ph); else items_draw_pet(pet_x, pet_z, pet_yaw, -sims[player].lvl * WALL_FULL, pet_kind, pet_col, pet_ph); } ghost_draw(cam_yaw, frame); t_sims = hb_now() - t0; }
     { int t0 = hb_now();
       // Reserve the expanded rows while temporary cards or controls are up.
-      int top = venue_t || world_zone == ZONE_ISLAND || wants_flash_t > 0 ? 108 :
+      int top = venue_t || world_zone == ZONE_ISLAND ? 108 :
                 cheer_t ? 86 : story_id && story_ch < 5 ? 75 : 60;
       int hints = state == ST_LIFE && (hint_vb < 0 || VSync(-1) - hint_vb < 480);
       ui_labels_begin(top, hints ? 146 : 197);

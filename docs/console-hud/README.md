@@ -20,9 +20,19 @@ Press **X** on PlayStation or **A** on Dreamcast when the action prompt names a 
 | --- | --- |
 | ![The Dreamcast A prompt names Vic in the classroom.](school-dreamcast.png) | ![Vic’s details appear under the interaction menu.](talk-dreamcast.png) |
 
+## A shared acquaintance on Dreamcast
+
+| Finishing the school fair | First conversation | Next conversation |
+| --- | --- | --- |
+| ![Dex earns six points and meets Ollie.](fair-guests.png) | ![Ollie says “Dex? I know them too!” while the want reward appears in the notification row.](fair-introduction.png) | ![Ollie talks about school. The view stays clear under the reward.](fair-follow-up.png) |
+
+The fair gave Dex six relationship points with the player. Ollie earned none until the player spoke to them. Opening and closing Talk left Ollie a stranger. The first completed greeting earned ten points, including two for knowing Dex. The next earned Ollie's usual eight points. The separate **Want Done +1000** is the player's aspiration gain.
+
+This Flycast test used the school view at 10:05 on Monday. The test started one fair, moved the player into range of the second guest the game chose, then called the normal Talk menu functions and recorded the scores. The game generated the people, selected the pair and chose both replies. The replay controls stay out of the game builds.
+
 ## Capture notes
 
-The 320 × 240 frames came from a 2 MiB PlayStation running in DuckStation with OpenBIOS. The 640 × 480 Dreamcast frames came from Flycast. The previous HUD is from `fe99fbbe8a886c7df19a9036f9ccf8b6b6321563`. The updated frames use the source in this revision. Both replays used the same school and camera. The exact residents and timing vary as the simulation runs.
+The 320 × 240 frames came from a 2 MiB PlayStation running in DuckStation with OpenBIOS. The 640 × 480 Dreamcast frames came from Flycast. The previous HUD is from `fe99fbbe8a886c7df19a9036f9ccf8b6b6321563`. The original HUD comparison and Talk menus use the source in `df074a2`. Both replays used the same school and camera. The exact residents and timing vary as the simulation runs.
 
 A local test used `AUTO_CITY` and the `AUTO_LOTS` school view (index 11), held the clock at 10:05 on Monday, and called `sim_outing_start(21)` twice, after 180 and 2,500 steps. The game generated and scheduled the residents, selected the guests and rendered the results. A controller confirm opened Talk after the second fair. The regular builds have no forced time, trip or activity.
 

@@ -5,8 +5,6 @@
 #include "world.h"
 #include "island.h"
 
-int wants_flash_t; char wants_flash[32];
-
 // ---- what each want is worth, and what it is called ----
 static const u16 wPts[W_N] = { 0, 500, 500, 500, 500, 800, 500, 800, 800, 1000, 1500, 3000, 1000, 1500, 5000, 3000, 1500, 1500, 1500, 1500, 3000, 3000, 1000, 1500, 1000, 1000, 1000, 1500, 1000, 4000, 1500, 5000, 800, 2000, 1500, 1500, 1000, 1000, 500, 600, 800, 2000, 650, 900, 600, 900, 1400, 1500 };
 static const u16 fPts[F_N] = { 0, 1500, 1000, 3000, 1000, 2000, 1000, 3000 };
@@ -119,17 +117,22 @@ void wants_reroll(Sim *s) {   // the stale half rolls again
     for (int i = 0; i < 2; i++) if (look_rand() & 1) roll_fear(s, i);
 }
 
-static void flash(const Sim *s, const char *what, int pts) {
-    if ((int)(s - sims) != player) return;
-    sprintf(wants_flash, "%s %d", what, pts); wants_flash_t = 200;
-}
-static void gain(Sim *s, int pts) {
+static void gain(Sim *s, int pts, int fear) {
+    int before = s->asp_pts;
     if (pts > 0) pts = tr_scale(s->tr, E_ASP_GAIN, pts);
     if (pts > 0 && s->asp_pts < 10000 && s->asp_pts + pts >= 10000) {   // reaching PLATINUM: a proud moment
         sim_proud(s);
         if ((int)(s - sims) == player) sim_note("PLATINUM! NOTHING CAN BRING YOU DOWN");
     }
-    s->asp_pts += pts; if (s->asp_pts > ASP_MAX) s->asp_pts = ASP_MAX; if (s->asp_pts < 0) s->asp_pts = 0; }
+    s->asp_pts += pts; if (s->asp_pts > ASP_MAX) s->asp_pts = ASP_MAX; if (s->asp_pts < 0) s->asp_pts = 0;
+    // Use the timed HUD row so completing a goal cannot hide the reply
+    // that earned it. Show what reached the meter after traits and caps.
+    if (s == &sims[player]) {
+        char note[32];
+        sprintf(note, fear ? "FEAR CAME TRUE %d" : "WANT DONE +%d", s->asp_pts - before);
+        sim_note(note);
+    }
+}
 
 void wants_event(Sim *s, int kind, int arg) {
     if (kind <= W_NONE || kind >= W_N) return;
@@ -147,7 +150,7 @@ void wants_event(Sim *s, int kind, int arg) {
         matched |= 1 << i; memset(&s->want[i], 0, sizeof s->want[i]);
     }
     if (!matched) return;
-    gain(s, pts); flash(s, "WANT DONE", pts);
+    gain(s, pts, 0);
     if (s == &sims[player]) { story_event(E_WANT, 0); audio_voice(VOICE_YAHOO); }
     for (int i = 0; i < 4; i++) if (matched & (1 << i)) roll_want(s, i);
 }
@@ -159,7 +162,7 @@ void wants_fear(Sim *s, int kind) {
         matched |= 1 << i; memset(&s->fear[i], 0, sizeof s->fear[i]);
     }
     if (!matched) return;
-    gain(s, -pts); flash(s, "FEAR CAME TRUE", -pts);
+    gain(s, -pts, 1);
     if ((int)(s - sims) == player) audio_voice(VOICE_CRY);
     for (int i = 0; i < 2; i++) if (matched & (1 << i)) roll_fear(s, i);
 }
