@@ -14,6 +14,8 @@
 #ifdef BORE_LEGACY_DRAW_OVERLAY
 #define BORE_LEGACY_DRAW_IMPLEMENTATION 1
 #include "legacy_draw_view.h"
+#define BORE_LEGACY_FAMILY_IMPLEMENTATION 1
+#include "legacy_family_ops.h"
 #endif
 #include <psxgpu.h>
 #include <psxpad.h>
@@ -179,6 +181,9 @@ static int modal_update(int pr) {
     return 1;
 }
 static int cr_update(int held, int pr, int steps) {
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(legacy_family_current)return legacy_family_execute(legacy_family_current);
+#endif
     if (page == 2) return 0;   // (open(3) did its work when it opened)
     if (page) return tr_page_update(held, pr);
     t++; if (steps < 1) steps = 1;

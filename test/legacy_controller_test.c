@@ -32,9 +32,11 @@ void audio_voice(int v){(void)v;}
 #ifdef BORE_LEGACY_DRAW_OVERLAY
 #include "../src/ovl.h"
 static const OvlHead *ovl;
-static int overlayLoads,overlayLeaves,overlayDraws,overlayFail;
+static int overlayLoads,overlayLeaves,overlayDraws,overlayFail,overlayFamilyCalls;
 static void fake_draw(void);
-static const OvlHead fakeOverlay={OVL_MAGIC,0,0,fake_draw};
+static int fake_update(int held,int pressed,int steps);
+static const OvlHead fakeOverlay={OVL_MAGIC,0,fake_update,fake_draw};
+#define BORE_LEGACY_FAMILY_IMPLEMENTATION 1
 #endif
 #include "../src/legacy_ui.h"
 #ifdef BORE_LEGACY_DRAW_OVERLAY
@@ -43,7 +45,12 @@ const OvlHead*ovl_load(const char*file){
  overlayLoads++;
  return overlayFail?0:&fakeOverlay;
 }
-void ovl_leave(void){assert(!ovl&&!legacy_draw_current);overlayLeaves++;}
+void ovl_leave(void){assert(!ovl&&!legacy_draw_current&&!legacy_family_current);overlayLeaves++;}
+static int fake_update(int held,int pressed,int steps){
+ assert(!held&&!pressed&&!steps&&legacy_family_current&&ovl==&fakeOverlay&&!legacy_draw_current);
+ overlayFamilyCalls++;
+ return legacy_family_execute(legacy_family_current);
+}
 static void fake_draw(void){
  const LegacyDrawView*v=legacy_draw_current;
  assert(v&&v->pages==&li_pages&&v->record==&li_record&&v->archive==&legacy_origin);
@@ -188,6 +195,7 @@ int main(void){
     allow=0;li_open_household();assert(state==ST_LIFE&&!li_mode&&nsims==2);
     family_controller();
 #ifdef BORE_LEGACY_DRAW_OVERLAY
+    assert(overlayFamilyCalls>0&&!legacy_family_current);
     overlay_controller();
 #endif
     puts("Legacy controller: 10-page entry, selective repair, cancelled preview, founder keep, duplicate refusal, admission retry and household add passed");

@@ -1,10 +1,11 @@
 /* Creator-local transfer input. No new save format or network dependency.
  * The original card remains authoritative for fields not mapped to live
  * sequel data. Complete and validate all pages before editing the draft. */
-#include "legacy_family_apply.h"
+#include "legacy_family_ops.h"
 #include "legacy_draw_view.h"
 #ifdef BORE_LEGACY_DRAW_OVERLAY
 const LegacyDrawView *legacy_draw_current;
+const LegacyFamilyRequest *legacy_family_current;
 #endif
 static LtPages li_pages;
 static LtRecord li_record;
@@ -79,9 +80,24 @@ static const char*li_family_error(int status){
     default:return "FAMILY LINKS NEED REVIEW";
     }
 }
+static int li_family_dispatch(const LegacyFamilyRequest*r){
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(!ovl||!ovl->update||legacy_family_current)return LHP_INVALID;
+    legacy_family_current=r;
+    int result=ovl->update(0,0,0);
+    legacy_family_current=0;
+    return result;
+#else
+    return legacy_family_execute(r);
+#endif
+}
 static int li_family_read(LhHouse*h,const LtRecord**cards){
-    if(!lh_complete(&li_pages,h))return LHP_INVALID;
-    return legacy_family_records(h,&legacy_origin,cards);
+    LegacyFamilyRequest r={.op=LF_READ,.pages=&li_pages,.house=h,.archive=&legacy_origin,.cards=cards};
+    return li_family_dispatch(&r);
+}
+static int li_family_match(const LtRecord*card,const Sim*resident){
+    LegacyFamilyRequest r={.op=LF_MATCH,.card=card,.resident=resident};
+    return li_family_dispatch(&r)==1;
 }
 static void li_family_update(int pr){
     if(!pr)return;  // idle frames do not parse packets or hash archive records
@@ -96,7 +112,7 @@ static void li_family_update(int pr){
             int at=li_family_slots[li_row]==255?0:li_family_slots[li_row]+1;
             for(int k=0;k<=nsims;k++){
                 at=(at+(pr&PAD_LEFT?nsims:1))%(nsims+1);
-                if(!at||legacy_family_identity(card,&sims[at-1]))break;
+                if(!at||li_family_match(card,&sims[at-1]))break;
             }
             li_family_slots[li_row]=at?(u8)(at-1):255;li_error=0;
         }
@@ -106,7 +122,8 @@ static void li_family_update(int pr){
     if(why){li_error=why;return;}
     LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
     if(status!=LHP_OK){li_error=li_family_error(status);return;}
-    status=legacy_family_apply_refs(&h,cards,h.count,li_family_slots,sims,nsims,li_mode==5);
+    LegacyFamilyRequest r={.op=LF_APPLY,.house=&h,.cards=cards,.slots=li_family_slots,.residents=sims,.count=nsims,.apply=li_mode==5};
+    status=li_family_dispatch(&r);
     if(status!=LHP_OK){li_error=li_family_error(status);return;}
     if(li_mode==4){li_mode=5;li_error=0;return;}
     li_reset();state=ST_LIFE;sim_note("FAMILY LINKS RESTORED. SAVE YOUR WORLD.");audio_voice(VOICE_MOVE_YES);

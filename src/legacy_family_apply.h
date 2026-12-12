@@ -20,16 +20,23 @@ static inline int legacy_family_records(const LhHouse*h,const LtArchive*a,const 
     LhPlan plan;int status=lhp_graph(h,&plan);
     if(status!=LHP_OK)return status;
     uint8_t stages[LH_N];
-    for(int i=0;i<h->count;i++){
-        const LtRecord*found=0;
-        for(int j=0;j<legacy_archive_count(a);j++){
-            const LtRecord*r=legacy_archive_at(a,j);
-            if(lh_card_slot(h,r)==i){if(found)return LHP_CARD;found=r;}
+    const LtRecord*matched[LH_N]={0};
+    /* Encode each archived card at most once, not once for every
+       household row. lhp_graph already validated distinct manifest CRCs. */
+    for(int j=0,n=legacy_archive_count(a);j<n;j++){
+        const LtRecord*r=legacy_archive_at(a,j);
+        uint8_t packet[LT_MAX];int size=lt_encode(r,packet,sizeof packet);
+        if(!size)continue;
+        uint32_t id=lt_get32(packet+size-4);
+        for(int i=0;i<h->count;i++)if(h->card[i]==id){
+            if(matched[i])return LHP_CARD;
+            matched[i]=r;stages[i]=r->stage;break;
         }
-        if(!found)return LHP_CARD;
-        cards[i]=found;stages[i]=found->stage;
     }
-    return lhp_ages(&plan,stages);
+    for(int i=0;i<h->count;i++)if(!matched[i])return LHP_CARD;
+    status=lhp_ages(&plan,stages);
+    if(status==LHP_OK)for(int i=0;i<h->count;i++)cards[i]=matched[i];
+    return status;
 }
 static inline int legacy_family_identity(const LtRecord*r,const Sim*s){
     if(s->dead||s->away)return 0;
