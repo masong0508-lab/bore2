@@ -16,6 +16,12 @@ public final class ResidentDialogueTest {
         ResidentDialogue atLunch=new ResidentDialogue(7,3,0,2,"the diner",-1,true);
         check(atLunch.greeting().contains("phone")&&atLunch.reply(6).contains("lunch"),"phone and lunch context");
         check(atLunch.reply(3).contains("cooking")&&atLunch.followUps(3)[1].contains("recipe"),"food conversation stays on topic");
+        for(int affinity:new int[]{49,50,60}){
+            String greeting=new ResidentDialogue(0,1,affinity,ResidentSchedule.HOME,"home",2,true).greeting();
+            String opening=affinity<50?"Thanks for calling.":"It's good to catch up on the phone.";
+            check(greeting.startsWith(opening)&&greeting.contains("I remember talking about exercise with you."),
+                    "phone greeting and remembered topic at affinity "+affinity);
+        }
         ResidentDialogue unknown=new ResidentDialogue(0,1,0,-1,null,-1,true);
         check(!unknown.reply(6).contains("work")&&!unknown.reply(6).contains("null"),"unknown schedule not invented");
         String plan="I'm going to get something to eat.";

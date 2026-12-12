@@ -404,7 +404,9 @@ def native(f, output, results, apk):
     panel("reloaded-meal", name, "Food 91/100", "Meals: 1", "Last task: Had a meal")
     text_tap("Close")
     contact_detail("reloaded-memory", name, 68, True, "Ready to talk.", True, memory)
-    contact_detail("ready-phone", contact_name, 60, False, "Ready to talk.", True, "Thanks for calling.")
+    # This contact is already a friend and remembers the exercise conversation.
+    contact_detail("ready-phone", contact_name, 60, False, "Ready to talk.", True,
+                   "It's good to catch up on the phone. I remember talking about exercise with you.")
     after_reload = world()
     equal_except(saved, after_reload, {"roomCell"})
     results["shared_meal"] = {"before": before, "after": after, "reloaded": after_reload}
