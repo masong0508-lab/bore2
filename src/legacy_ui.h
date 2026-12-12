@@ -2,6 +2,10 @@
  * The original card remains authoritative for fields not mapped to live
  * sequel data. Complete and validate all pages before editing the draft. */
 #include "legacy_family_apply.h"
+#include "legacy_draw_view.h"
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+const LegacyDrawView *legacy_draw_current;
+#endif
 static LtPages li_pages;
 static LtRecord li_record;
 /* A new preview may be cancelled without losing the earlier accepted card. */
@@ -37,12 +41,22 @@ static void li_open(void){
     li_mode=1;li_old=li_n=li_row=li_col=li_bad=0;
     li_text[0]=0;memset(&li_pages,0,sizeof li_pages);
 }
+static int li_open_draw_overlay(void){
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    /* Never replace a live overlay. CREATE already draws the founder
+       importer; household entry opens its renderer from ordinary life. */
+    if(ovl)return 0;
+    ovl=ovl_load("CREATE.OVL");if(!ovl)return 0;
+#endif
+    return 1;
+}
 static void li_open_household(void){
     const char*why=sim_legacy_admission();
     if(why){sim_note(why);audio_voice(VOICE_NAH);state=ST_LIFE;return;}
     if(legacy_archive_count(&legacy_origin)>=LT_ARCHIVE_MAX){
         sim_note("LEGACY HISTORY IS FULL");audio_voice(VOICE_NAH);state=ST_LIFE;return;
     }
+    if(!li_open_draw_overlay()){audio_voice(VOICE_NAH);state=ST_LIFE;return;}
     li_reset();li_mode=1;li_household=1;state=ST_LEGACY_ADD;
 }
 /* Scope 2 reuses the same page-entry buffer. No additional archived
@@ -51,6 +65,7 @@ static void li_open_family(void){
     const char*why=sim_legacy_family_admission();
     if(!why&&legacy_archive_count(&legacy_origin)<2)why="IMPORT EVERY FULL MEMBER CARD FIRST";
     if(why){sim_note(why);audio_voice(VOICE_NAH);state=ST_LIFE;return;}
+    if(!li_open_draw_overlay()){audio_voice(VOICE_NAH);state=ST_LIFE;return;}
     li_reset();li_mode=1;li_household=2;state=ST_LEGACY_ADD;
 }
 static const char*li_family_error(int status){
@@ -143,7 +158,7 @@ static void li_submit(void){
     li_report=legacy_map(&candidate,&sample);
     li_record=candidate;li_bad=0;li_error=0;li_mode=2;
 }
-static void li_update(int pr){
+static void li_update_core(int pr){
     if(li_mode==4||li_mode==5){li_family_update(pr);return;}
     if(li_mode==3){
         /* A valid individual page may have been copied from the wrong
@@ -189,80 +204,26 @@ static void li_update(int pr){
     }
     if(pr&PAD_START)li_submit();
 }
+static void li_update(int pr){
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    int household=state==ST_LEGACY_ADD;
+#endif
+    li_update_core(pr);
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(household&&state!=ST_LEGACY_ADD&&ovl){ovl=0;ovl_leave();}
+#endif
+}
 static void li_draw(void){
-    char b[80];
-    gfx_set_clear(188,204,222);gfx_camera_update();ui_backdrop();
-    int top=ui_window(12,12,296,216,li_household==2?"RESTORE FAMILY LINKS":"IMPORT FROM BORE",IC_PEOPLE);
-    if(li_mode==4||li_mode==5){
-        if(!li_family_count){ui_textfit(24,top+20,272,li_family_error(LHP_CARD),UI_BLUE2);ui_hints(160,top+179,"O BACK",1);return;}
-        ui_textfit(24,top+4,272,li_mode==5?"CONFIRM: REPLACE GROUP DAILY SCORES":"MATCH ORIGINAL CARD TO CURRENT BORE",UI_BLUE2);
-        for(int i=0;i<li_family_count;i++){
-            const LtRecord*card=legacy_archive_at(&legacy_origin,li_family_archive[i]);
-            int y=top+20+i*15,slot=li_family_slots[i],on=i==li_row&&li_mode==4;
-            ui_round(22,y,276,14,3,on?UI_HILITE:UI_PANEL,on?UI_BLUE2:UI_CARD,0);
-            snprintf(b,sizeof b,"%d %s",i+1,card?card->first:"MISSING");ui_textfit(28,y+3,110,b,UI_INK);
-            if(slot<nsims){snprintf(b,sizeof b,"%s %s",sims[slot].bore.first,sims[slot].bore.last);ui_textfit(150,y+3,140,b,UI_INK);}
-            else ui_textfit(150,y+3,140,"UNMATCHED",UI_SOFT);
-        }
-        ui_textfit(24,top+145,272,li_error?li_error:"PARENTS / PARTNERS / DAILY SCORES",UI_BLUE2);
-        ui_textfit(24,top+158,272,"OTHER ORIGINAL HISTORY IS NOT APPLIED",UI_SOFT);
-        ui_hints(160,top+179,li_mode==5?"X APPLY|O BACK":"D PAD MATCH|X REVIEW|O BACK",1);return;
-    }
-    if(li_mode==3){
-        ui_text(24,top+5,1,"CHECK OR REPLACE A SINGLE PAGE",UI_BLUE2);
-        ui_textfit(24,top+18,272,"SELECT A PAGE. THE OTHERS STAY SAVED.",UI_SOFT);
-        for(int i=0;i<li_pages.total;i++){
-            int x=24+(i%2)*138,y=top+35+(i/2)*20;
-            int have=(li_pages.seen>>i)&1,on=i==li_repair;
-            ui_round(x,y,132,18,4,on?UI_HILITE:UI_PANEL,on?UI_BLUE2:UI_CARD,0);
-            snprintf(b,sizeof b,"PAGE %d  %s",i+1,have?"KEPT":"MISSING");
-            ui_textfit(x+5,y+5,122,b,on?UI_BLUE2:UI_INK);
-        }
-        ui_textfit(24,top+158,272,"X REMOVES THIS PAGE FOR RE-ENTRY",UI_INK);
-        ui_hints(160,top+179,"X REPLACE|O BACK",1);
-        return;
-    }
-    if(li_mode==2){
-        ui_text(24,top+4,1,li_old?"OLD CREATURE CODE":"FULL LEGACY CHARACTER",UI_BLUE2);
-        snprintf(b,sizeof b,"%s %s",li_record.first,li_record.last);
-        ui_textfit(24,top+19,270,b,UI_INK);
-        snprintf(b,sizeof b,"%s  /  %s",look_stage_name(li_record.stage),look_asp_name(li_record.asp));
-        ui_textfit(24,top+33,270,b,UI_INK);
-        snprintf(b,sizeof b,"LOOK ADJUSTMENTS: %u   UNMAPPED: %u",li_report.changed,li_report.unsupported);
-        ui_textfit(24,top+48,270,b,UI_SOFT);
-        ui_text(24,top+63,1,"VOICE, GENDER AND EXTRA SLIDERS: NOT YET",UI_SOFT);
-        if(li_record.present&LT_SKILLS){
-            static const char*const nm[]={"COOKING","LOGIC","BODY","CHARISMA","CREATIVITY"};
-            for(int i=0;i<5;i++){
-                snprintf(b,sizeof b,"%s: %u/10",nm[i],lt_skill_convert(li_record.skills[i],0)/400);
-                ui_text(24,top+77+11*i,1,b,UI_INK);
-            }
-        }else ui_text(24,top+83,1,"NO SKILL DATA ON THIS CARD",UI_SOFT);
-        ui_text(24,top+135,1,"NEEDS / AGE / 5 SKILLS / METER IF PRESENT",UI_INK);
-        ui_textfit(24,top+147,272,li_household?"NEW HOUSEMATE / NO OLD CASH OR REWARDS":"SOURCE HISTORY SAVED WITH NEW LIFE",UI_SOFT);
-        ui_textfit(24,top+159,272,li_error?li_error:li_household?"NO FAMILY LINKS ARE ASSUMED":"CHANGING DRAFT CLEARS PENDING STATS",UI_SOFT);
-        ui_hints(160,top+179,li_household?"X ADD RESIDENT|O BACK":"X IMPORT DRAFT|O BACK",1);return;
-    }
-    snprintf(b,sizeof b,li_old?"A/B/C SHARE CODE  %d/128":"LEGACY PAGE  %d/50",li_n);
-    ui_text(24,top+4,1,b,UI_BLUE2);
-    if(!li_old){
-        int have=0;for(int i=0;i<LT_PAGES;i++)have+=(li_pages.seen>>i)&1;
-        snprintf(b,sizeof b,"PAGES RECEIVED %d / %d",have,li_pages.total);
-        ui_text(24,top+17,1,b,UI_SOFT);
-    }else ui_text(24,top+17,1,"LOOK AND PERSONALITY ONLY",UI_SOFT);
-    ui_round(22,top+31,276,42,4,UI_WHITE,UI_PANEL,0);
-    int begin=li_n>60?((li_n-1)/20-2)*20:0;
-    for(int i=begin;i<li_n;){
-        int n=0,start=i;while(i<li_n&&i-start<20){b[n++]=li_text[i++];if((i-start)%4==0&&i<li_n&&i-start<20)b[n++]=' ';}
-        b[n]=0;ui_text(28,top+35+((start-begin)/20)*11,1,b,UI_INK);
-    }
-    if(li_bad)ui_textfit(24,top+76,272,li_error?li_error:li_bad==4?"POSSIBLE DUPLICATE OR FULL HISTORY":li_bad==3?"BABY IMPORT NOT YET SUPPORTED":li_bad==2?"SET CHECK FAILED. R1 CHECK PAGES":"CHECK CODE / PAGE GROUP",UI_BLUE2);
-    else ui_text(24,top+76,1,"ENTER PAGES IN ANY ORDER",UI_SOFT);
-    for(int row=0;row<4;row++)for(int col=0;col<8;col++){
-        int x=25+col*34,y=top+88+row*18,on=row==li_row&&col==li_col;
-        ui_round(x,y,30,16,3,on?UI_BLUE:UI_PANEL,on?UI_BLUE2:UI_HILITE,0);
-        char k[2]={lt_alphabet[row*8+col],0};ui_textc(x+15,y+5,1,k,on?UI_WHITE:UI_INK);
-    }
-    ui_textfit(24,top+164,272,li_old?"L1 FULL CARDS   TRI CLEAR ALL":li_household==2?"ENTER RELATIONSHIP COMPANION PAGES":li_household?"R1 CHECK PAGES   TRI CLEAR ALL":"L1 OLD / FULL   R1 CHECK PAGES",UI_SOFT);
-    ui_hints(160,top+180,"X TYPE|SQ DELETE|START CHECK|O CANCEL",1);
+    LegacyDrawView v={
+      .pages=&li_pages,.record=&li_record,.archive=&legacy_origin,
+      .text=li_text,.error=li_error,.family_slots=li_family_slots,.family_archive=li_family_archive,.report=li_report,
+      .mode=li_mode,.old=li_old,.n=li_n,.row=li_row,.col=li_col,.bad=li_bad,
+      .household=li_household,.repair=li_repair,.family_count=li_family_count
+    };
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(!ovl)return;
+    legacy_draw_current=&v;ovl->draw();legacy_draw_current=0;
+#else
+    legacy_draw_render(&v);
+#endif
 }
