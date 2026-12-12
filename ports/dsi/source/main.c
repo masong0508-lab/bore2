@@ -4839,6 +4839,20 @@ static int sav_pack(int big) {   // returns the packed size in sav_buf (header i
         best+=nbytes;
     }
     cl = rle(r, best, sav_buf + sizeof(SavHdr), budget + 4 + nown * 4 + 4 + (int)sizeof(LifeSave) + 4 + NOPT - OPT_OLD + 8 + 4 + SIM_MAX + 20 + 4 + (int)sizeof(FarmSave) + mgsz + DS_PACING_SAVE_SIZE + pet_space); if (cl < 0) return 0;
+    // Acquaintance history is optional on a nearly full cartridge. Try it
+    // after the complete original payload: never sacrifice an edited lot,
+    // minigame, household, or pet just to save a townie's memory.
+    int peers=0;
+    for(int i=0;i<BORE_PEER_SLOTS;i++)peers|=peer_meetings[i].stamp!=0;
+    if(peers&&best+BORE_PEER_SAVE_BYTES<=(int)sizeof sav_raw){
+        bore_peer_pack(peer_meetings,live_pacing.ticks>>5,r+best);
+        int extra=rle(r,best+BORE_PEER_SAVE_BYTES,sav_buf+sizeof(SavHdr),capacity-(int)sizeof(SavHdr));
+        if(extra>=0){best+=BORE_PEER_SAVE_BYTES;cl=extra;}
+        else{
+            cl=rle(r,best,sav_buf+sizeof(SavHdr),capacity-(int)sizeof(SavHdr));
+            if(cl<0)return 0;
+        }
+    }
     SavHdr h = { SAV_MAGIC, (sav_worlds > 1 ? sav_order : (u32)sav_seq) + 1, crc32b(sav_buf + sizeof(SavHdr), cl), (u32)cl, (u32)best }; memcpy(sav_buf, &h, sizeof h); return (int)sizeof h + cl;
 }
 static int sav_write(void) {
@@ -4908,6 +4922,13 @@ static int sav_apply(void) {   // 1 = loaded
     pacing_load_options(c.opt, ox_have ? ox : 0, ox_n);
     pacing_reset(); n+=ds_pacing_restore(&live_pacing, sav_raw + n, rl - n, o_day);
     pet_assign(dog_have?pet_read(sav_raw+n,rl-n):pet_roster[0]);
+    // The previous optional dog profile stays exactly where old readers
+    // expect it. Read the new record only at the end of a recognized tail.
+    int peer_at=n;
+    if(dog_have&&rl-n>=PET_SAVE_BYTES&&sav_raw[n]=='D'&&sav_raw[n+1]=='1'&&sav_raw[n+2]==12&&!sav_raw[n+3])
+        peer_at+=PET_SAVE_BYTES;
+    if(rl-peer_at==BORE_PEER_SAVE_BYTES)
+        bore_peer_unpack(peer_meetings,live_pacing.ticks>>5,sav_raw+peer_at,rl-peer_at);
     pet_page=pet_is_cas=pet_typing=0;
     speed = o_spd + 1;
     o_dirty = 1; memcpy(sname, tn, sizeof sname); memcpy(sims, ts, sizeof sims); memcpy(crt, tc, sizeof crt); popup = contact_sel = 0; for (int i = 0; i < tn_l; i++) lsv[i] = tl[i]; lsv_n = tn_l; lsv_next = 0; trg_after_load();
