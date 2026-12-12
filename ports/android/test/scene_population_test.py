@@ -141,7 +141,7 @@ final class GLES20 {
  static void glUniform3f(int handle,float X,float Y,float Z){if(handle==locations.get("uOffset")){x=X;y=Y;z=Z;}}
  static void glShaderSource(int a,String b){}
 '''
-for name in ['glActiveTexture','glBindTexture','glUniform1i','glAttachShader','glClear','glClearColor','glCompileShader','glDeleteProgram','glDeleteShader','glDepthFunc','glDisable','glDisableVertexAttribArray','glEnable','glEnableVertexAttribArray','glLinkProgram','glUniform1f','glUniform2f','glUseProgram','glVertexAttrib1f','glViewport']:
+for name in ['glActiveTexture','glBindTexture','glUniform1i','glAttachShader','glClear','glClearColor','glCompileShader','glDeleteProgram','glDeleteShader','glDepthFunc','glDisable','glDisableVertexAttribArray','glEnable','glEnableVertexAttribArray','glLinkProgram','glUniform1f','glUniform2f','glUniform4f','glUseProgram','glVertexAttrib1f','glViewport']:
  gles+=' static void '+name+'(float... values){}\n'
 gles+='}\n'
 with tempfile.TemporaryDirectory(prefix='bore-renderer-') as temp:

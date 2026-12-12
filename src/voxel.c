@@ -786,9 +786,9 @@ int voxel_scale = 4096;   // 4096 = life size (SKY AND SEA draws a smaller one)
 void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
     quads = 0; cur = b; yaw = MODEL_ANGLE(yaw);
     MATRIX obj; SVECTOR rot = { 0, (short)yaw, 0, 0 }; VECTOR p = *pos;
-    walk_sin = (isin(g->phase) * g->amp) >> 12;                       // -4096..4096
-    int bob = g->amp ? (ABS(isin(g->phase * 2)) * 5 * g->amp) >> 24 : 0;
-    p.vy -= bob;
+    // The articulated stance below already sets the hip height from the
+    // longer leg. A second vertical wave would lift both feet off the floor.
+    walk_sin = g->amp ? (isin(g->phase) * g->amp) >> 12 : 0;
     RotMatrix(&rot, &obj);
     if (voxel_scale != 4096) for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) obj.m[i][j] = (short)(obj.m[i][j] * voxel_scale >> 12);   // (a pilot in a boat: a small person)
     TransMatrix(&obj, &p);
@@ -829,8 +829,7 @@ void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
     if (moving) { rollL -= 60; rollR += 60; armL = armL * 5 / 4; armR = armR * 5 / 4; lean = g->amp > 3800 ? 90 : 40;      // a stride leans in
                   headNod = -40 + (ABS(walk_sin) >> 8); }                                              // and the head bobs
     if (moving && !g->sit && !g->skate && !lie) {   // THE GAIT: legs and arms swing against each other, the swing leg's knee folds as it comes through, the planted foot stays on the floor
-        int A = rn ? 560 : 330, am = g->amp, sn = (isin(g->phase) * am) >> 12;
-        int sw = (sn * A) >> 12;
+        int sw = (walk_sin * (rn ? 560 : 330)) >> 12;
         legL = sw; legR = -sw;
         armL = -((sw * (rn ? 13 : 9)) >> 3); armR = -armL;
         rollL = rn ? -45 : -105; rollR = -rollL;
@@ -870,7 +869,10 @@ void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
     // ---- the elbows and the knees: a little bend at rest, the knee folding as the leg swings through a step, the shins down off a seat ----
     int elL = -260, elR = -260, knL = 60, knR = 60, twist = 0;
     if (moving && gaitK) {
-        int cL = MAX(0, -icos(g->phase)), cR = MAX(0, icos(g->phase));            // the leg coming forward folds (the other is planted or pushing off)
+        int cross = icos(g->phase);
+        int cL = MAX(0, -cross), cR = MAX(0, cross);            // the leg coming forward folds (the other is planted or pushing off)
+        // Shoulders turn against the leading leg. Ease out with the stride.
+        twist = walk_sin >> (rn ? 5 : 6);
         knL = gaitB + (((gaitK * cL) >> 12) * g->amp >> 12); knR = gaitB + (((gaitK * cR) >> 12) * g->amp >> 12);
         elL = (rn ? -1000 : -380) - (ABS(armL) >> 2); elR = (rn ? -1000 : -380) - (ABS(armR) >> 2);
     } else if (moving) { elL = -420 - (ABS(armL) >> 1); elR = -420 - (ABS(armR) >> 1); knL = 120 + MAX(0, -legL) * 3 / 2 + (ABS(legL) >> 2); knR = 120 + MAX(0, -legR) * 3 / 2 + (ABS(legR) >> 2); }
@@ -917,18 +919,16 @@ void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
     // (the poses above are written with forward as -z: the model's face is +z, so every swing forward or back is turned round here)
     joint_matrix(&gm[G_LLEG], &obj, -legL, legRollL, b->w_lgx, hip, 0);
     joint_matrix(&gm[G_RLEG], &obj, -legR, legRollR, b->w_rgx, hip, 0);
-    joint_matrix(&gm[G_LARM], &obj, -armL, rollL, b->w_lax, shoulder, 0);
-    joint_matrix(&gm[G_RARM], &obj, -armR, rollR, b->w_rax, shoulder, 0);
     if (twist) {   // the upper body turns on the hips (the legs stay planted): the arms and the head ride with it
         MATRIX up; MATRIX r; SVECTOR rr = { 0, (short)twist, 0, 0 }; VECTOR pv0 = { b->w_tx, hip, 0 }, rp, tt;
         RotMatrix(&rr, &r); ApplyMatrixLV(&r, &pv0, &rp); setVector(&tt, pv0.vx - rp.vx, pv0.vy - rp.vy, pv0.vz - rp.vz); TransMatrix(&r, &tt);
         CompMatrixLV(&obj, &r, &up);
-        joint_matrix(&gm[G_LARM], &up, -armL, rollL, b->w_lax, shoulder, 0);
-        joint_matrix(&gm[G_RARM], &up, -armR, rollR, b->w_rax, shoulder, 0);
-        joint_matrix(&gm[G_HEAD], &up, -headNod, headTilt, b->h_cx, b->h_cy0 - b->h_lift, b->h_cz);
-        gm[G_BODY] = up;   // (the torso turns too; the legs were set from the hips before it)
-    } else
-    joint_matrix(&gm[G_HEAD], &obj, -headNod, headTilt, b->h_cx, b->h_cy0 - b->h_lift, b->h_cz);   // the neck
+        gm[G_BODY] = up;
+    }
+    // Compose each joint just once against the finished torso.
+    joint_matrix(&gm[G_LARM], &gm[G_BODY], -armL, rollL, b->w_lax, shoulder, 0);
+    joint_matrix(&gm[G_RARM], &gm[G_BODY], -armR, rollR, b->w_rax, shoulder, 0);
+    joint_matrix(&gm[G_HEAD], &gm[G_BODY], -headNod, headTilt, b->h_cx, b->h_cy0 - b->h_lift, b->h_cz);   // the neck
     // the lower arms and legs hang off the elbows and knees (the joints' own matrices compose onto the limb's)
     if (b->j_ok & 1) joint_matrix(&gm[G_LFORE], &gm[G_LARM], -elL, 0, b->j_el[0][0], b->j_el[0][1], b->j_el[0][2]); else gm[G_LFORE] = gm[G_LARM];
     if (b->j_ok & 2) joint_matrix(&gm[G_RFORE], &gm[G_RARM], -elR, 0, b->j_el[1][0], b->j_el[1][1], b->j_el[1][2]); else gm[G_RFORE] = gm[G_RARM];
@@ -1069,9 +1069,9 @@ static void lod_cells(const LodBore *m, int cx0, int cx1, int cy0, int cy1, cons
 void voxel_draw_lod(const LodBore *m, const VECTOR *pos, int yaw, const Gait *g) {
     quads = 0; yaw = MODEL_ANGLE(yaw);
     MATRIX obj; SVECTOR rot = { 0, (short)yaw, 0, 0 }; VECTOR p = *pos;
-    int ws = (isin(g->phase) * g->amp) >> 12;
-    int bob = g->amp ? (ABS(isin(g->phase * 2)) * 5 * g->amp) >> 24 : 0;
-    p.vy -= bob;
+    int ws = g->amp ? (isin(g->phase) * g->amp) >> 12 : 0;
+    // Shorten the stance as the straight low-detail legs spread apart.
+    if (!g->sit && !g->sleep && !g->lie && !g->skate) p.vy += (ws * ws) >> 20;
     RotMatrix(&rot, &obj);
     TransMatrix(&obj, &p);
     int lie = g->lie; if (g->sleep && !lie) lie = 4096;

@@ -184,15 +184,19 @@ int main(int argc, char **argv) {
         sims[3].action = ACT_SWIM;
         sims[4].action = ACT_OUTING; sims[4].act_var = 4; sims[4].act_t = 540;
         priority[1] = 50; priority[2] = 90; priority[3] = 10; priority[4] = 40;
+        body_clock = 65536u + 93;  // animation wraps independently of display frames
         next_frame();
         check(sims[1].gait.lie == 1170, "pose preparation advanced lie-down more than once");
         check(scored_pos[1].vy == ((-6 * IZ * 1170) >> 12) - 17 &&
               scored_pos[1].vz == sims[1].z - ((TILE / 2 * 1170) >> 12), "bed priority used the wrong shifted anchor");
         check(scored_pos[2].vy == -47 && scored_pos[3].vy == 13, "seat/swim priority used the wrong ground height");
-        check(scored_gait[1].clock == frame && scored_gait[1].bed == 1, "priority used a stale pose");
+        check(scored_gait[1].clock == 93 && scored_gait[1].bed == 1, "priority used a stale pose");
         check(scored_gait[4].activity == BT_EXERCISE, "outing pose missing from current household render");
         sims[4].action = ACT_NONE; sims[4].act_t = 0; next_frame();
         check(scored_gait[4].activity == BT_IDLE, "completed outing retained exercise pose");
+        check(scored_gait[1].clock == 93, "redraw advanced a paused animation");
+        body_clock += 4; next_frame();
+        check(scored_gait[1].clock == 97, "active steps lost between frames");
     } else if (!strcmp(argv[1], "vehicle")) {
         setup(3); player = 1; hidden = 1u << player; veh_on = 3; record_order = 1;
         expected_pins = 5; priority[0] = 10; priority[2] = 90;

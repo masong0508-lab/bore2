@@ -16,12 +16,24 @@ static inline int xv_cull(const XV *a, const XV *b, const XV *c) {   // 1 = faci
 static inline int xv_vis4(const XV *a, const XV *b, const XV *c, const XV *d, int cull) {
     if (a->z < Z_NEAR || b->z < Z_NEAR || c->z < Z_NEAR || d->z < Z_NEAR) return 0;
     if (cull && xv_cull(a, b, c)) return 0;
-    return (xv_outcode(a->x, a->y) & xv_outcode(b->x, b->y) & xv_outcode(c->x, c->y) & xv_outcode(d->x, d->y)) == 0;
+    // Only reject a shared clipping plane. Usually the first corner
+    // is inside, so there is no need to read the remaining coordinates.
+    if (a->x < 0 && b->x < 0 && c->x < 0 && d->x < 0) return 0;
+    if (a->x >= SCREEN_W && b->x >= SCREEN_W && c->x >= SCREEN_W && d->x >= SCREEN_W) return 0;
+    if (a->y < 0 && b->y < 0 && c->y < 0 && d->y < 0) return 0;
+    if (a->y >= SCREEN_H && b->y >= SCREEN_H && c->y >= SCREEN_H && d->y >= SCREEN_H) return 0;
+    return 1;
 }
 static inline int xv_vis3(const XV *a, const XV *b, const XV *c, int cull) {
     if (a->z < Z_NEAR || b->z < Z_NEAR || c->z < Z_NEAR) return 0;
     if (cull && xv_cull(a, b, c)) return 0;
-    return (xv_outcode(a->x, a->y) & xv_outcode(b->x, b->y) & xv_outcode(c->x, c->y)) == 0;
+    // Only reject a shared clipping plane. Usually the first corner
+    // is inside, so there is no need to read the remaining coordinates.
+    if (a->x < 0 && b->x < 0 && c->x < 0) return 0;
+    if (a->x >= SCREEN_W && b->x >= SCREEN_W && c->x >= SCREEN_W) return 0;
+    if (a->y < 0 && b->y < 0 && c->y < 0) return 0;
+    if (a->y >= SCREEN_H && b->y >= SCREEN_H && c->y >= SCREEN_H) return 0;
+    return 1;
 }
 static inline u32 *xv_alloc(int words) {
     u32 *p = (u32 *)gfx_pk_next;

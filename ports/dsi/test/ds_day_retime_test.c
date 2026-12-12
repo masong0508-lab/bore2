@@ -2,7 +2,42 @@
 #include <stdio.h>
 #include "ds_pacing.h"
 
+#include "ds_presentation.h"
+
+static void check_presentation(void) {
+    DsStride still = ds_stride(17, 32, 1, 0);
+    assert(!still.pose && !still.lift && !still.swing);
+    for (int k = 0; k < 32; k++) {
+        DsStride s = ds_stride(32 + k, 32, 1, 1);
+        DsStride other = ds_stride(32 + k + 16, 32, 1, 1);
+        assert(s.pose == k / 4 + 1 && s.swing == -other.swing && s.lift == -other.lift);
+        assert(s.pose == ds_stride(32, 32 + k, 0, 1).pose);
+        assert(s.pose == ds_stride(32, 32 - k, 2, 1).pose);
+        assert(s.pose == ds_stride(32 - k, 32, 3, 1).pose);
+        DsStride next = ds_stride(33 + k, 32, 1, 1);
+        assert(k < 16 ? next.swing <= s.swing : next.swing >= s.swing);
+        assert(k % 16 < 4 ? !s.lift : k < 16 ? s.lift < 0 : s.lift > 0);
+    }
+    int last = 2 * 256;
+    for (int minute = 0; minute <= 1440; minute++) {
+        DsSky s = ds_sky(minute, 4, 0), rtc = ds_sky(minute, 0, 1);
+        assert(s.from == rtc.from && s.to == rtc.to && s.weight == rtc.weight);
+        assert(s.weight >= 0 && s.weight <= 256);
+        int level = s.from * (256 - s.weight) + s.to * s.weight;
+        assert(level - last >= -5 && level - last <= 5);
+        assert(minute < 720 ? level <= last : level >= last);
+        if (minute == 720) assert(level == 0);
+        if (minute == 1440) assert(level == 512);
+        last = level;
+        for (int p = 0; p < 4; p++) {
+            DsSky fixed = ds_sky(minute, p, 0);
+            assert(fixed.from == p && fixed.to == p && !fixed.weight);
+        }
+    }
+}
+
 int main(void) {
+    check_presentation();
     const int lengths[] = {6,12,24,48,144,192,384,768};
     unsigned comparisons=0;
     unsigned char save[DS_PACING_SAVE_SIZE];

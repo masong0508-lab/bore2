@@ -564,21 +564,35 @@ static void sk_quad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, int r, int g
     int L = gfx_light(nx, ny, nz);
     gfx_quad_f(a, b, c, d, MIN(255, (r * L) >> 7), MIN(255, (g * L) >> 7), MIN(255, (bl * L) >> 7), 1);
 }
-static __attribute__((noinline)) void sk_face(const XV *A, const XV *B, const XV *C, const XV *DQ, const s16 *n, int r, int g, int b) {   // (sk_box's fast path: one face, if it shows)
+// One five-face palette per vehicle material, valid for one draw at a
+// single light angle. Other boxes use their own RGB without a palette.
+static __attribute__((noinline)) void sk_face(const XV *v, int f, u32 *palette, int r, int g, int b) {
+    static const u8 fc[5][4] = { { 0, 1, 2, 3 }, { 1, 5, 3, 7 }, { 5, 4, 7, 6 }, { 4, 0, 6, 2 }, { 4, 5, 0, 1 } };   // (the faces below, in their order; k: bit 0 x1, bit 1 bottom, bit 2 z1)
+    static const s16 fn[5][3] = { { 0, 0, -ONE }, { ONE, 0, 0 }, { 0, 0, ONE }, { -ONE, 0, 0 }, { 0, -ONE, 0 } };
+    const XV *A = v + fc[f][0], *B = v + fc[f][1], *C = v + fc[f][2], *DQ = v + fc[f][3];
     if (!xv_vis4(A, B, C, DQ, 1)) return;
-    int L = gfx_light(n[0], n[1], n[2]);
-    gfx_put_f4(A, B, C, DQ, gfx_grade_flat((u32)MIN(255, (r * L) >> 7) | ((u32)MIN(255, (g * L) >> 7) << 8) | ((u32)MIN(255, (b * L) >> 7) << 16)));
+    u32 col = palette ? palette[f] : 0;
+    if (col) col--;
+    else {
+        int L = gfx_light(fn[f][0], fn[f][1], fn[f][2]);
+        col = gfx_grade_flat((u32)MIN(255, (r * L) >> 7) | ((u32)MIN(255, (g * L) >> 7) << 8) | ((u32)MIN(255, (b * L) >> 7) << 16));
+        if (palette) palette[f] = col + 1; // keep zero available for a cache miss
+    }
+    gfx_put_f4(A, B, C, DQ, col);
     gfx_prim_count++;
 }
-static void sk_box(int x0, int x1, int y0, int y1, int z0, int z1, int r, int g, int b) {   // y0 top (smaller), z0 < z1
+static void sk_box_lit(int x0, int x1, int y0, int y1, int z0, int z1, int r, int g, int b, u32 *palette) {
     if (!gfx_bb_on) {   // the fast path: the 8 corners transformed once (not 4 for each of the 5 faces), each face tested and coloured only if it shows
-        static const u8 fc[5][4] = { { 0, 1, 2, 3 }, { 1, 5, 3, 7 }, { 5, 4, 7, 6 }, { 4, 0, 6, 2 }, { 4, 5, 0, 1 } };   // (the faces below, in their order; k: bit 0 x1, bit 1 bottom, bit 2 z1)
-        static const s16 fn[5][3] = { { 0, 0, -ONE }, { ONE, 0, 0 }, { 0, 0, ONE }, { -ONE, 0, 0 }, { 0, -ONE, 0 } };
-        const s16 X[2] = { (s16)(x0 * sk_k >> 4), (s16)(x1 * sk_k >> 4) }, Y[2] = { (s16)(y0 * sk_k >> 4), (s16)(y1 * sk_k >> 4) }, Z[2] = { (s16)(z0 * sk_k >> 4), (s16)(z1 * sk_k >> 4) };
         SVECTOR cv[8] SVEC_ALIGN; XV v[8];
-        for (int k = 0; k < 8; k++) setVector(&cv[k], X[k & 1], Y[(k >> 1) & 1], Z[k >> 2]);
+        x0 = x0 * sk_k >> 4; x1 = x1 * sk_k >> 4;
+        y0 = y0 * sk_k >> 4; y1 = y1 * sk_k >> 4;
+        z0 = z0 * sk_k >> 4; z1 = z1 * sk_k >> 4;
+        setVector(&cv[0], x0, y0, z0); setVector(&cv[1], x1, y0, z0);
+        setVector(&cv[2], x0, y1, z0); setVector(&cv[3], x1, y1, z0);
+        setVector(&cv[4], x0, y0, z1); setVector(&cv[5], x1, y0, z1);
+        setVector(&cv[6], x0, y1, z1); setVector(&cv[7], x1, y1, z1);
         gfx_xform(cv, v, 8);
-        for (int f = 0; f < 5; f++) sk_face(&v[fc[f][0]], &v[fc[f][1]], &v[fc[f][2]], &v[fc[f][3]], fn[f], r, g, b);
+        for (int f = 0; f < 5; f++) sk_face(v, f, palette, r, g, b);
         return;
     }
     SVECTOR A, B, C, DD;
@@ -587,6 +601,9 @@ static void sk_box(int x0, int x1, int y0, int y1, int z0, int z1, int r, int g,
     setVector(&A, x1, y0, z1); setVector(&B, x0, y0, z1); setVector(&C, x1, y1, z1); setVector(&DD, x0, y1, z1); sk_quad(&A, &B, &C, &DD, r, g, b, 0, 0, ONE);
     setVector(&A, x0, y0, z1); setVector(&B, x0, y0, z0); setVector(&C, x0, y1, z1); setVector(&DD, x0, y1, z0); sk_quad(&A, &B, &C, &DD, r, g, b, -ONE, 0, 0);
     setVector(&A, x0, y0, z1); setVector(&B, x1, y0, z1); setVector(&C, x0, y0, z0); setVector(&DD, x1, y0, z0); sk_quad(&A, &B, &C, &DD, r, g, b, 0, -ONE, 0);
+}
+static void sk_box(int x0, int x1, int y0, int y1, int z0, int z1, int r, int g, int b) {
+    sk_box_lit(x0, x1, y0, y1, z0, z1, r, g, b, NULL);
 }
 static void sk_slab(int w, int z0, int ya, int z1, int yb, int T) {   // one deck section from z0 (top at ya) to z1 (top at yb)
     SVECTOR A, B, C, DD; int x0 = -w, x1 = w;
@@ -622,17 +639,19 @@ static const u8 vcol[6][3] = { { 200, 48, 48 }, { 56, 96, 190 }, { 232, 196, 60 
 int items_veh_open;                                       // set by the caller while the vehicle under the driver is drawn: no roof
 static int veh_lod, veh_cs;                               // 1: far, simple model; which side the camera is on (-1 the model's -x side, 1 its +x, 0 above)
 static u8 vtone[10][3];
+static u32 veh_palette[10][5];
 enum { K_BODY, K_LOW, K_ACC, K_GLASS, K_DARK, K_CHROME, K_HEAD, K_TAIL, K_WHITE, K_SEAT };
 enum { F_MIR = 1, F_OPEN = 2, F_NEAR = 4, F_FAR = 8 };    // mirror across x; only with the top open; only up close; only far off
 typedef struct { s16 x0, x1, y0, y1, z0, z1; u8 k, f; } VB;
 #define VBX(x0, x1, y0, y1, z0, z1, k, f) { x0, x1, y0, y1, z0, z1, k, f }
 static void veh_tones(int ci) {
+    memset(veh_palette, 0, sizeof veh_palette);
     const u8 *c = vcol[ci % 6]; int i;
     for (i = 0; i < 3; i++) { vtone[K_BODY][i] = c[i]; vtone[K_LOW][i] = c[i] * 7 / 10; vtone[K_ACC][i] = (ci & 1) ? 232 - i * 4 : 46 + i * 3; }
     static const u8 fix[7][3] = { { 130, 176, 214 }, { 38, 38, 44 }, { 196, 202, 214 }, { 255, 238, 160 }, { 224, 40, 40 }, { 236, 238, 244 }, { 54, 50, 62 } };
     for (i = 0; i < 7; i++) for (int j = 0; j < 3; j++) vtone[K_GLASS + i][j] = fix[i][j];
 }
-static void veh_box(int k, int x0, int x1, int y0, int y1, int z0, int z1) { sk_box(x0, x1, y0, y1, z0, z1, vtone[k][0], vtone[k][1], vtone[k][2]); }
+static void veh_box(int k, int x0, int x1, int y0, int y1, int z0, int z1) { sk_box_lit(x0, x1, y0, y1, z0, z1, vtone[k][0], vtone[k][1], vtone[k][2], veh_palette[k]); }
 static void veh_rows(const VB *v, int n) {
     for (; n > 0; n--, v++) {
         int f = v->f;
@@ -1017,6 +1036,10 @@ static const VB B_BUS[] = {   // the city bus (model units at the cars' scale): 
     VBX(122, 142, -204, -176, 300, 308, K_DARK, F_NEAR | F_MIR),                          // the mirrors
 };
 void items_draw_bus(int x, int z, int yaw, int y) {   // the city bus; yaw is the model's own turn (as stands at a stop)
+    // Include mirrors, wheels and bumpers at 28/16 scale. Skip the entire
+    // model before submitting dozens of boxes when the stop is off screen.
+    int up = gfx_lift_fn ? gfx_lift_fn(x, z) : gfx_lift;
+    if (!gfx_bb_on && !gfx_visible(x, y - up - 228, z, 720)) return;
     VECTOR p; setVector(&p, x, y, z); gfx_set_object(&p, yaw & 4095); sk_k = 28;
     { int ex = cam.eye.vx - x, ez = cam.eye.vz - z, c = icos(yaw), s = isin(yaw), ox = (ex * c - ez * s) >> 12; veh_cs = ox > 120 ? 1 : ox < -120 ? -1 : 0; veh_lod = 0; }
     veh_tones(1); items_veh_open = 0;

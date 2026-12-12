@@ -337,13 +337,7 @@ int gfx_light(int nx, int ny, int nz) {
     return gfx_cel ? gfx_cel_tone(v) : v;
 }
 
-// ------------------------------------------------------------------ clipping (Cohen-Sutherland outcodes)
-static inline int outcode(int x, int y) {
-    int r = 0;
-    if (x < 0) r |= 1; else if (x >= SCREEN_W) r |= 2;
-    if (y < 0) r |= 4; else if (y >= SCREEN_H) r |= 8;
-    return r;
-}
+// ------------------------------------------------------------------ screen clipping
 int gfx_bb_on; int gfx_bb[4];          // while on, the screen box of everything projected (a sprite render measures its person)
 static inline void bb_add(int x, int y) {
     if (x < gfx_bb[0]) gfx_bb[0] = x; if (x > gfx_bb[2]) gfx_bb[2] = x;
@@ -351,12 +345,23 @@ static inline void bb_add(int x, int y) {
 }
 static inline int quad_offscreen(const DVECTOR *a, const DVECTOR *b, const DVECTOR *c, const DVECTOR *d) {
     if (gfx_bb_on) { bb_add(a->vx, a->vy); bb_add(b->vx, b->vy); bb_add(c->vx, c->vy); bb_add(d->vx, d->vy); }
-    int ca = outcode(a->vx, a->vy), cb = outcode(b->vx, b->vy), cc = outcode(c->vx, c->vy), cd = outcode(d->vx, d->vy);
-    return (ca & cb & cc & cd) != 0;
+    // Only reject a shared clipping plane. Usually the first corner
+    // is inside, so there is no need to read the remaining coordinates.
+    if (a->vx < 0 && b->vx < 0 && c->vx < 0 && d->vx < 0) return 1;
+    if (a->vx >= SCREEN_W && b->vx >= SCREEN_W && c->vx >= SCREEN_W && d->vx >= SCREEN_W) return 1;
+    if (a->vy < 0 && b->vy < 0 && c->vy < 0 && d->vy < 0) return 1;
+    if (a->vy >= SCREEN_H && b->vy >= SCREEN_H && c->vy >= SCREEN_H && d->vy >= SCREEN_H) return 1;
+    return 0;
 }
 static inline int tri_offscreen(const DVECTOR *a, const DVECTOR *b, const DVECTOR *c) {
     if (gfx_bb_on) { bb_add(a->vx, a->vy); bb_add(b->vx, b->vy); bb_add(c->vx, c->vy); }
-    return (outcode(a->vx, a->vy) & outcode(b->vx, b->vy) & outcode(c->vx, c->vy)) != 0;
+    // Only reject a shared clipping plane. Usually the first corner
+    // is inside, so there is no need to read the remaining coordinates.
+    if (a->vx < 0 && b->vx < 0 && c->vx < 0) return 1;
+    if (a->vx >= SCREEN_W && b->vx >= SCREEN_W && c->vx >= SCREEN_W) return 1;
+    if (a->vy < 0 && b->vy < 0 && c->vy < 0) return 1;
+    if (a->vy >= SCREEN_H && b->vy >= SCREEN_H && c->vy >= SCREEN_H) return 1;
+    return 0;
 }
 #define zbias gfx_zbias
 static int fog_near = 0, fog_far = 0;   // depth fade: colours darken from fog_near to fog_far (0 = off)
@@ -572,6 +577,12 @@ void gfx_xform(const SVECTOR *v, XV *o, int n) {
         xform_one(v + 3, o + 3);
     } else if (n == 1) {
         xform_one(v, o);
+    } else if (n == 8) {
+        // Vehicle and prop boxes always submit eight unique corners.
+        xform_three(v, o);
+        xform_three(v + 3, o + 3);
+        xform_one(v + 6, o + 6);
+        xform_one(v + 7, o + 7);
     } else {
         for (i = 0; i + 3 <= n; i += 3) xform_three(v+i, o+i);
         for (; i < n; i++) xform_one(v+i, o+i);

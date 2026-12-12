@@ -232,20 +232,35 @@ final class WorldView3D extends GLSurfaceView {
     private int loadCityTexture(){return CitySurfaceTexture.load(getContext().getAssets());}
     private final class SceneRenderer implements Renderer {
         private static final String VS=
-            "attribute vec3 aPosition;attribute vec3 aColor;attribute float aLimb;attribute float aSurface;uniform mat4 uVP;uniform vec3 uEye;uniform vec3 uOffset;uniform vec3 uPose;uniform vec3 uTint;"+
+            "attribute vec3 aPosition;attribute vec3 aColor;attribute float aLimb;attribute float aSurface;uniform mat4 uVP;uniform vec3 uEye;uniform vec3 uOffset;uniform vec4 uPose;uniform lowp float uActors;uniform vec3 uTint;"+
             "varying mediump vec2 vUV;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
-            "void main(){vec3 p=aPosition;float tag=max(aSurface-1.,0.);float kind=floor(tag*.5);float axis=mod(tag,2.);"+
+            "void main(){vec3 p=aPosition;if(uActors<.5){"+
+            "float tag=max(aSurface-1.,0.);float kind=floor(tag*.5);float axis=mod(tag,2.);"+
             "vec2 groundUV=mix(p.xz,p.zx,axis);vec2 wallUV=vec2(groundUV.x,-p.y);vUV=mix(groundUV*.5,wallUV*(kind<2.5?1.:.5),step(2.,kind));"+
-            "vWeights=max(vec4(0.),vec4(1.)-abs(vec4(0.,1.,2.,3.)-kind))*step(.5,aSurface);if(uPose.x>.5){"+
-            "if(abs(aLimb)>.5){bool arm=abs(aLimb)>1.5;float pivot=arm?1.32:.76;float a=sign(aLimb)*uPose.y*(arm?-1.:1.);float c=cos(a),s=sin(a);p.y-=pivot;p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z);p.y+=pivot;}"+
-            "float cs=cos(uPose.z),sn=sin(uPose.z);p.xz=vec2(cs*p.x+sn*p.z,-sn*p.x+cs*p.z);}p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vPosition=p;}";
+            "vWeights=max(vec4(0.),vec4(1.)-abs(vec4(0.,1.,2.,3.)-kind))*step(.5,aSurface);"+
+            "}else{vUV=vec2(0.);vWeights=vec4(0.);"+
+            // One pose per actor. Shorten the stance when the feet spread.
+            "float side=sign(aLimb),s=uPose.z,drop=.32*s*s;"+
+            "if(abs(aLimb)>1.5){float a=-side*s,c=sqrt(1.-s*s);p.y-=1.32;p.yz=vec2(c*p.y-a*p.z,a*p.y+c*p.z);p.y+=1.32-drop;}"+
+            // Keep soles horizontal. Bend the passing knee and leave the
+            // supporting shoe at ground height throughout the step.
+            "else if(abs(aLimb)>.5){float foot=clamp((.76-p.y)/.60,0.,1.);float lift=max(0.,side*uPose.w);"+
+            "p.z+=foot*(4.*(1.-foot)*lift-side*s*.76);p.y+=mix(-drop,lift,foot);}else{p.y-=drop;}"+
+            "p.xz=vec2(dot(uPose.xy,p.xz),dot(vec2(-uPose.y,uPose.x),p.xz));}"+
+            "p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vPosition=p;}";
         private static final String FS=
             "precision mediump float;uniform sampler2D uSurfaces;varying mediump vec2 vUV;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
             "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec3 uPlayer;uniform float uPlayerVisible;uniform vec2 uCoverage;uniform vec2 uCoverageOrigin;"+
-            "void main(){vec2 q=abs(vPosition.xz-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
-            "float grain=dot(texture2D(uSurfaces,vUV)-vec4(.70),vWeights);vec3 c=mix(vColor*(1.+grain*1.35),vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
+            "uniform lowp float uActors;uniform vec3 uContact;"+
+            "void main(){vec3 c=vColor;if(uActors<.5){vec2 q=abs(vPosition.xz-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
+            "float grain=dot(texture2D(uSurfaces,vUV)-vec4(.70),vWeights);c=mix(vColor*(1.+grain*1.35),vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
             "float nearGround=1.-smoothstep(.18,.45,abs(vPosition.y-uPlayer.y));float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d))*nearGround;"+
-            "c=mix(c,vec3(.35,.95,.80),edge*.7);vec2 coverage=abs(vPosition.xz-uCoverageOrigin);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(coverage.x,coverage.y));float f=max(smoothstep(85.,172.,vDist),boundary);"+
+            "c=mix(c,vec3(.35,.95,.80),edge*.7);"+
+            // A soft contact shadow follows the interpolated position on
+            // slopes. Reject surfaces above the feet, including roofs.
+            "vec2 delta=clamp((vPosition.xz-uContact.xz)*vec2(1.45,2.),-1.,1.);"+
+            "float shade=max(0.,1.-dot(delta,delta));c*=1.-.29*shade*shade*(1.-smoothstep(.07,.32,abs(vPosition.y-uContact.y)));}"+
+            "vec2 coverage=abs(vPosition.xz-uCoverageOrigin);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(coverage.x,coverage.y));float f=max(smoothstep(85.,172.,vDist),boundary);"+
             "gl_FragColor=vec4(mix(c,uSky,f),1.);}";
         private final Picker picker;
         private final float[] projection=new float[16],view=new float[16],vp=new float[16],inverse=new float[16];
@@ -256,14 +271,14 @@ final class WorldView3D extends GLSurfaceView {
         private RayIndex rayIndex;
         private float[] lighting=NeighborhoodMotion.light(600);
         private final NeighborhoodMotion.LaneClock crowdClock=new NeighborhoodMotion.LaneClock();
-        private final float[] lanePose=new float[3];
+        private final float[] lanePose=new float[4],walkPose=new float[2];
         void setCrowdAnimation(boolean moving){crowdClock.setActive(moving,SystemClock.uptimeMillis());}
         private float groundAt(float x,float z){return groundIndex==null?ActorMesh.ground(mesh,x,z):groundIndex.height(x,z);}
         private int pendingX,pendingY,pendingRevision,revision;
         private Runnable pendingReady,pendingFailure,activeFailure;
         private int originX,originY,selX=Integer.MIN_VALUE,selY,width,height,program,vbo;
         private int cityTexture,aSurface,uSurfaces;
-        private int aPosition,aColor,aLimb,uVP,uEye,uSelection,uSelected,uSky,uPlayer,uPlayerVisible,uOffset,uPose,uTint,uCoverage,uCoverageOrigin;
+        private int aPosition,aColor,aLimb,uVP,uEye,uSelection,uSelected,uSky,uPlayer,uPlayerVisible,uOffset,uPose,uContact,uActors,uTint,uCoverage,uCoverageOrigin;
         private final class AvatarModel {
             final FloatBuffer buffer;final int count;
             AvatarModel(AvatarStyle appearance,boolean detailed){
@@ -308,7 +323,7 @@ final class WorldView3D extends GLSurfaceView {
         private final SceneCoverage.FollowState follow=new SceneCoverage.FollowState();
         void setFollow(boolean enabled){follow.request(enabled);}
         void zoom(float factor){distance=follow.zoom(factor,distance);}
-        private float actorPX,actorPZ,actorPY,swing,facing,facingFrom,facingTo;
+        private float actorPX,actorPZ,actorPY,facing,facingFrom,facingTo;
         private boolean actorVisible,animating;
         void movePlayer(int x,int y,int ms,long issued){
             float prior=NeighborhoodMotion.walkFacing(facingFrom,facingTo,NeighborhoodMotion.walkProgress(stepStart,issued,stepMs));
@@ -337,8 +352,8 @@ final class WorldView3D extends GLSurfaceView {
             // Follow the visible triangular ground during a stride, not
             // an imaginary straight line between tile centre elevations.
             if(stepMs>0&&groundIndex!=null){float h=groundAt(actorPX,actorPZ);if(Float.isFinite(h))actorPY=h;}
-            animating=t<1f;swing=0f;
-            if(animating)swing=(float)Math.sin(t*Math.PI)*(((playerX+playerY)&1)==0?.48f:-.48f);
+            animating=t<1f;
+            NeighborhoodMotion.walkPose(t,playerX+playerY,walkPose);
         }
         private boolean dirty=true,validMatrix,inverseDirty;
         private final CameraCache cameraCache=new CameraCache();
@@ -414,6 +429,7 @@ final class WorldView3D extends GLSurfaceView {
             uSelection=GLES20.glGetUniformLocation(program,"uSelection");uSelected=GLES20.glGetUniformLocation(program,"uSelected");
             uSky=GLES20.glGetUniformLocation(program,"uSky");
             uPlayer=GLES20.glGetUniformLocation(program,"uPlayer");uPlayerVisible=GLES20.glGetUniformLocation(program,"uPlayerVisible");
+            uContact=GLES20.glGetUniformLocation(program,"uContact");uActors=GLES20.glGetUniformLocation(program,"uActors");
             uOffset=GLES20.glGetUniformLocation(program,"uOffset");uPose=GLES20.glGetUniformLocation(program,"uPose");uTint=GLES20.glGetUniformLocation(program,"uTint");
             uCoverage=GLES20.glGetUniformLocation(program,"uCoverage");
             uCoverageOrigin=GLES20.glGetUniformLocation(program,"uCoverageOrigin");
@@ -463,7 +479,7 @@ final class WorldView3D extends GLSurfaceView {
             }
             GLES20.glUseProgram(program);
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0);GLES20.glBindTexture(GLES20.GL_TEXTURE_2D,cityTexture);GLES20.glUniform1i(uSurfaces,0);
-            GLES20.glUniformMatrix4fv(uVP,1,false,vp,0);GLES20.glUniform3f(uOffset,0,0,0);GLES20.glUniform3f(uPose,0,0,0);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
+            GLES20.glUniformMatrix4fv(uVP,1,false,vp,0);GLES20.glUniform3f(uOffset,0,0,0);GLES20.glUniform1f(uActors,0);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
             GLES20.glUniform3f(uEye,ex,ey,ez);GLES20.glUniform3f(uSky,lighting[0],lighting[1],lighting[2]);
             GLES20.glUniform2f(uCoverage,SceneCoverage.fadeStart(following),SceneCoverage.halfSize(following));
             GLES20.glUniform2f(uCoverageOrigin,SceneCoverage.fogOrigin(tx,following),SceneCoverage.fogOrigin(tz,following));
@@ -471,6 +487,7 @@ final class WorldView3D extends GLSurfaceView {
             GLES20.glUniform1f(uSelected,selected?1:0);
             GLES20.glUniform2f(uSelection,selected?(selX-originX)*18f:0,selected?(selY-originY)*18f:0);
             boolean playerHere=actorVisible;
+            GLES20.glUniform3f(uContact,actorPX,playerHere&&playerModel!=null?actorPY:-100f,actorPZ);
             GLES20.glUniform1f(uPlayerVisible,playerHere&&!following?1:0);
             GLES20.glUniform3f(uPlayer,playerHere?(playerX/18-originX)*18f:0,actorPY,playerHere?(playerY/18-originY)*18f:0);
             GLES20.glDisableVertexAttribArray(aLimb);GLES20.glVertexAttrib1f(aLimb,0);
@@ -485,7 +502,7 @@ final class WorldView3D extends GLSurfaceView {
             // differ. Set these once instead of repeating per model.
             if(playerHere||residents.length>0){
                 GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,0);
-                GLES20.glUniform1f(uPlayerVisible,0);GLES20.glUniform1f(uSelected,0);
+                GLES20.glUniform1f(uActors,1);
                 GLES20.glEnableVertexAttribArray(aLimb);
                 if(playerHere)drawActor();
                 drawResidents();
@@ -500,10 +517,13 @@ final class WorldView3D extends GLSurfaceView {
             b.position(3);GLES20.glVertexAttribPointer(aColor,3,GLES20.GL_FLOAT,false,stride,b);
             b.position(6);GLES20.glVertexAttribPointer(aLimb,1,GLES20.GL_FLOAT,false,stride,b);b.position(0);
         }
+        private void setPose(float turn,float swing,float lift){
+            GLES20.glUniform4f(uPose,(float)Math.cos(turn),(float)Math.sin(turn),swing,lift);
+        }
         private void drawActor(){
             if(!actorVisible||playerModel==null)return;
             bindActor(playerModel);GLES20.glUniform3f(uOffset,actorPX,actorPY+.035f,actorPZ);
-            GLES20.glUniform3f(uPose,1,swing,facing);
+            setPose(facing,walkPose[0],walkPose[1]);
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,playerModel.count);
         }
         private void drawResidents(){
@@ -518,17 +538,17 @@ final class WorldView3D extends GLSurfaceView {
             for(int i=0;i<residents.length;i+=3){
                 int key=residents[i+2],style=ResidentSchedule.mix(key);
                 float x=residents[i]-baseX+.5f,z=residents[i+1]-baseY+.5f,h=residentY[i/3];
-                float turn=(style&3)*1.5707963f,gait=0;
+                float turn=(style&3)*1.5707963f,gait=0,lift=0;
                 // Separate safe x lanes, no per-frame full-mesh searches. If
                 // index allocation failed, retain the static resident.
                 if(crowdClock.started()&&groundIndex!=null){
                     NeighborhoodMotion.lanePose(key,now,lanePose);
                     float nextZ=z-2f+lanePose[0],nextH=groundAt(x,nextZ);
-                    if(Float.isFinite(nextH)){z=nextZ;h=nextH;turn=lanePose[1];gait=lanePose[2];}
+                    if(Float.isFinite(nextH)){z=nextZ;h=nextH;turn=lanePose[1];gait=lanePose[2];lift=lanePose[3];}
                 }
                 AvatarModel model=residentModels[i/3];if(!Float.isFinite(h)||model==null||!cameraCache.avatarVisible(x,h+.035f,z))continue;
                 bindActor(model);GLES20.glUniform3f(uOffset,x,h+.035f,z);
-                GLES20.glUniform3f(uPose,1,gait,turn);
+                setPose(turn,gait,lift);
                 GLES20.glDrawArrays(GLES20.GL_TRIANGLES,0,model.count);
             }
         }

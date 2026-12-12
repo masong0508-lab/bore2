@@ -9,14 +9,14 @@
 #else
 #define CHEAT_DEF 0
 #endif
-static int o_rep = 1, o_hint = 1, o_gtime, o_roof, o_aa = 1, o_out, o_shd = 1, o_det = 1, o_fps30, o_bri = 4, o_sky, o_chk = 1, o_spin = 2, o_turbo, o_cam = 1, o_spd, o_page, opt_on, o_dirty = 1, o_lit = 1, o_sty, o_pm, o_fog, o_smax, o_ocol, o_dd = 1, o_fogd = 1, o_trf = 3, o_vol = 7, o_mus = 6, o_sfx = 8, o_trk, o_ckl = 1, o_chm = 1, o_pan = 1, o_auto = 1, o_c24, o_tab, lit_on, lit_sgn = -1, o_msrc, o_song, o_need = 2, o_day = 4, o_pause = 1, o_pacing = 1, o_msgt = 1, o_tmus = 1, o_gmus = 1, o_shuf = 1, o_look = 1, o_detl, prof_full, fast_cpu, o_tex = 1, o_rt, rt_mon = -1, rt_md, rt_jump = 1, o_cheat = CHEAT_DEF, op_cc;   // (o_rt: Options > Game > Real time; the real month (0 Jan) and day; 1: put the clock straight to the real one, nothing played through)
+static int o_rep = 1, o_hint = 1, o_gtime, o_roof, o_aa = 1, o_out, o_shd = 1, o_det = 1, o_fps30, o_bri = 4, o_sky = 4, o_chk = 1, o_spin = 2, o_turbo, o_cam = 1, o_spd, o_page, opt_on, o_dirty = 1, o_lit = 1, o_sty, o_pm, o_fog, o_smax, o_ocol, o_dd = 1, o_fogd = 1, o_trf = 3, o_vol = 7, o_mus = 6, o_sfx = 8, o_trk, o_ckl = 1, o_chm = 1, o_pan = 1, o_auto = 1, o_c24, o_tab, lit_on, lit_sgn = -1, o_msrc, o_song, o_need = 2, o_day = 4, o_pause = 1, o_pacing = 1, o_msgt = 1, o_tmus = 1, o_gmus = 1, o_shuf = 1, o_look = 1, o_detl, prof_full, fast_cpu, o_tex = 1, o_rt, rt_mon = -1, rt_md, rt_jump = 1, o_cheat = CHEAT_DEF, op_cc;   // (o_rt: Options > Game > Real time; the real month (0 Jan) and day; 1: put the clock straight to the real one, nothing played through)
 
 // ---- the options: one table (name, the choices, the value, the tab it lives on, its default). Saved in table order, so new ones are only ever added at the end.
 typedef struct { const char *name, *vals; int *v; unsigned char tab, def; } Opt;
 static const Opt OPT[] = {
     { "Anti-alias", "Off|On", &o_aa, 0, 1 }, { "Outlines", "Off|On", &o_out, 0, 0 }, { "Shadows", "Off|On", &o_shd, 0, 1 }, { "Lighting", "Off|On", &o_lit, 0, 1 },
     { "Item detail", "Simple|Detailed", &o_det, 0, 1 }, { "Ground check", "Off|On", &o_chk, 0, 1 }, { "Frame rate", "Steady 30|Up to 60", &o_fps30, 3, 0 }, { "Brightness", "-4|-3|-2|-1|+0|+1|+2|+3|+4", &o_bri, 0, 4 },
-    { "Sky", "Day|Sunset|Night|Mint|Auto", &o_sky, 0, 0 }, { "Camera", "Close|Normal|Far", &o_cam, 2, 1 }, { "Map spin", "Off|Slow|Normal|Fast", &o_spin, 2, 2 }, { "Game speed", "1x|2x|3x", &o_spd, 2, 0 },
+    { "Sky", "Day|Sunset|Night|Mint|Auto", &o_sky, 0, 4 }, { "Camera", "Close|Normal|Far", &o_cam, 2, 1 }, { "Map spin", "Off|Slow|Normal|Fast", &o_spin, 2, 2 }, { "Game speed", "1x|2x|3x", &o_spd, 2, 0 },
     { "Turbo CPU", "Auto|On|Off", &o_turbo, 3, 0 }, { "Sim style", "Classic|Sims 3|Chunky", &o_sty, 0, 0 }, { "Poly meter", "Off|On", &o_pm, 0, 0 }, { "Fog", "Off|On", &o_fog, 0, 0 },
     { "Save space", "Safe|Max", &o_smax, 2, 0 },
     { "Outline color", "Dark|Black|White|Pink", &o_ocol, 0, 0 }, { "Draw distance", "Near|Normal|Far", &o_dd, 0, 1 }, { "Fog range", "Close|Normal|Far", &o_fogd, 0, 1 }, { "Traffic", "Off|Few|Some|All", &o_trf, 0, 3 },
@@ -53,6 +53,7 @@ static const char *opt_tok(int i, int n, char *b) { const char *p = OPT[i].vals;
 #include <stdarg.h>
 #include <string.h>
 #include "ds_pacing.h"
+#include "ds_presentation.h"
 
 static DsPacing live_pacing;
 static int pacing_rt_was;
@@ -475,6 +476,7 @@ static inline void gx_v(int x, int y, int z) {   // one vertex: the shortest com
     if (gx_lv) { if (z == gx_lz) { gx_c1(0x25, xy); goto done; } if (y == gx_ly) { gx_c1(0x26, (u32)(x & 0xFFFF) | ((u32)z << 16)); goto done; } if (x == gx_lx) { gx_c1(0x27, (u32)(y & 0xFFFF) | ((u32)z << 16)); goto done; } }
     gx_id(0x23); gxb[gxn++] = xy; gxb[gxn++] = (u32)(z & 0xFFFF);
 done: gx_lx = x; gx_ly = y; gx_lz = z; gx_lv = 1; }
+static u16 sky_key_light = RGB15(27, 25, 21), sky_fill_light = RGB15(7, 10, 17);
 static void gx_cam(int dist, int pitch, int yaw, int cx, int cy, int cz) {   // (D39) the projection, the camera, the lights and the material into the list (the CPU must not write to the GPU while a frame is being sent)
     int nr = dist >= 10240 ? 4096 * 3 / 4 : dist * 3 / 10 < 700 ? 700 : dist * 3 / 10, ymax = mulf32(nr, tanLerp(degreesToAngle(40) >> 1)), xmax = mulf32(ymax, 256 * 4096 / 192), fr = 4096 * gx_far;   // (D55: zoomed in, the near plane stays in front of the sim: the camera was nearer than 0.75 and the faces were cut into shards)   // (D40: the far plane goes with the view: 14 to 22 units)
     gx_c1(0x10, 0); gx_c0(0x15); gx_id(0x18); u32 *o = &gxb[gxn]; memset(o, 0, 64);
@@ -485,8 +487,8 @@ static void gx_cam(int dist, int pitch, int yaw, int cx, int cy, int cz) {   // 
     c = cosLerp(yaw); sn = sinLerp(yaw); gx_id(0x1A); o = &gxb[gxn]; o[0] = (u32)c; o[1] = 0; o[2] = (u32)-sn; o[3] = 0; o[4] = 4096; o[5] = 0; o[6] = (u32)sn; o[7] = 0; o[8] = (u32)c; gxn += 9;
     gx_id(0x1C); gxb[gxn++] = (u32)-cx; gxb[gxn++] = (u32)-cy; gxb[gxn++] = (u32)-cz;
     if (lit_on) { gx_c1(0x31, gx_spec);
-        gx_c1(0x32, (0u << 30) | ((u32)(-358 & 0x3FF) << 20) | ((u32)(-281 & 0x3FF) << 10) | (u32)(230 & 0x3FF)); gx_c1(0x33, (0u << 30) | RGB15(27, 25, 21));
-        gx_c1(0x32, (1u << 30) | ((u32)(358 & 0x3FF) << 20) | ((u32)(51 & 0x3FF) << 10) | (u32)(-358 & 0x3FF)); gx_c1(0x33, (1u << 30) | RGB15(7, 10, 17)); }
+        gx_c1(0x32, (0u << 30) | ((u32)(-358 & 0x3FF) << 20) | ((u32)(-281 & 0x3FF) << 10) | (u32)(230 & 0x3FF)); gx_c1(0x33, (0u << 30) | sky_key_light);
+        gx_c1(0x32, (1u << 30) | ((u32)(358 & 0x3FF) << 20) | ((u32)(51 & 0x3FF) << 10) | (u32)(-358 & 0x3FF)); gx_c1(0x33, (1u << 30) | sky_fill_light); }
     gx_c1(0x29, gx_base); gx_c1(0x40, GL_QUADS); gx_lv = 0;
 }
 static void gx_push(int x, int y, int z) { if (gxb) { gx_c0(0x11); gx_id(0x1C); gxb[gxn++] = (u32)x; gxb[gxn++] = (u32)y; gxb[gxn++] = (u32)z; gx_lv = 0; } else { glPushMatrix(); glTranslatef32(x, y, z); } }   // (a far lot drawn round its own centre: no 16-bit overflow)
@@ -5749,16 +5751,18 @@ static void sim3d(int i, int yaw) {
     u16 sk = skin_of(m), hc = stg == 5 ? C15(25, 25, 26) : hair_of(m), sh = shirt_of(m), pants = stg < 2 ? C15(24, 24, 28) : stg == 2 ? C15(8, 12, 22) : PANTC[csx[i].pants % 6], skd = shade(sk, 7);
     int hw = 100 + (P[8] - 50) / 2, ht = 200 + (P[9] - 50) / 2, lh = 320 + (P[22] - 50) * 2 + (P[26] - 50) * 3, base = 630 + (P[15] - 50) * 2 + (P[22] - 50) * 2 + (P[26] - 50) * 5,
         sw = 135 + (P[14] - 50), at = 50 + (P[21] - 50) / 2, lt = 90 + (P[23] - 50) / 2, bz = 85 + (P[24] - 50) * 2, al = 250 + (P[20] - 50) * 2, hb = base + 30;
-    int sw_l = mv ? sinLerp(gframes * 1100 + i * 700) * 70 / 4096 : 0;
-    int fx_e = lod ? 0 : expr_of(m), fx_b = lod || fx_e == EX_SLEEP ? 0 : (gframes + i * 41) % 130 < 5, fx_t = !lod && (m->act >= 100 || m->act == 3) && ((gframes >> 3) & 1);   // (D55) mood, blink, talking: part of the cached model's key
-    int task=sim_task_pose(m,lod,mv,ride);unsigned task_phase=task?bore_task_phase((unsigned)gframes,(unsigned)i):0;
+    DsStride step = ds_stride(m->x, m->y, sq_q, mv);
+    int sw_l = step.swing, rise = abs(step.lift) / 3;
+    lh += rise; base += rise; hb += rise;
+    unsigned pose_tick = mode == M_LIVE ? live_pacing.ticks : (unsigned)gframes;
+    int fx_e = lod ? 0 : expr_of(m), fx_b = lod || fx_e == EX_SLEEP ? 0 : (pose_tick + i * 41) % 130 < 5, fx_t = !lod && (m->act >= 100 || m->act == 3) && ((pose_tick >> 3) & 1);   // (D55) mood, blink, talking: part of the cached model's key
+    int task=sim_task_pose(m,lod,mv,ride);unsigned task_phase=task?bore_task_phase(pose_tick,(unsigned)i):0;
     SimL *se = 0; int cached = 0, ox = x, oz = z, oq = sq_q, ogy = gy_off, model_start = polys; u32 *sb_ = 0; int sn_ = 0, sh_ = 0, sk_ = 0, sc_ = 0;
     int saved_full=gx_full,saved_tx=tx_want,saved_tp=gx_txp;
     u32 sm_ = 0, snm_ = 0, scl_ = 0;
     if (gxb && dpass == 2) {   // (D39) the cached model: the key is everything its shape and colours come from
-        if (mv) sw_l = sinLerp((s16)(((gframes * 1100 + i * 700) & 32767) & ~4095)) * 70 / 4096;   // (the stride in eight steps)
         u32 key = 2166136261u; for (int q = 0; q < PMN; q++) key = (key ^ (u32)P[q]) * 16777619u;
-        key = (key ^ (u32)(fx_e | fx_b << 4 | fx_t << 5 | 1 << 6)) * 16777619u; key = (key ^ (u32)(stg | lod << 3 | (u32)m->hair << 4 | (u32)m->beard << 9 | (u32)lit_on << 13 | (u32)csx[i].hat << 14)) * 16777619u; key = (key ^ ((u32)sk | (u32)hc << 16)) * 16777619u; key = (key ^ ((u32)sh | (u32)pants << 16)) * 16777619u; key = (key ^ (u32)(sw_l + 1000)) * 16777619u; key = (key ^ ((u32)task*2u+task_phase)) * 16777619u;
+        key = (key ^ (u32)(fx_e | fx_b << 4 | fx_t << 5 | 1 << 6)) * 16777619u; key = (key ^ (u32)(stg | lod << 3 | (u32)m->hair << 4 | (u32)m->beard << 9 | (u32)lit_on << 13 | (u32)csx[i].hat << 14)) * 16777619u; key = (key ^ ((u32)sk | (u32)hc << 16)) * 16777619u; key = (key ^ ((u32)sh | (u32)pants << 16)) * 16777619u; key = (key ^ (u32)step.pose) * 16777619u; key = (key ^ ((u32)task*2u+task_phase)) * 16777619u;
         for (int q = 0; q < SML_N; q++) if (sml[q].key == key && sml[q].n) { se = &sml[q]; cached = 1; break; }
         if(!se){for(int t=0;t<SML_N;t++){SimL *candidate=&sml[sml_next];sml_next=(sml_next+1)%SML_N;if(!candidate->n||gf_serial-candidate->used>2){se=candidate;break;}}}
         if(se&&!cached){ // no free entry: draw directly rather than overwrite a queued model
@@ -5767,7 +5771,9 @@ static void sim3d(int i, int yaw) {
     if (!cached) {
     // legs, shoes, belt
     for (int sd = -1; sd <= 1; sd += 2) { int lx0 = sd > 0 ? 8 : -8 - lt, lx1 = sd > 0 ? 8 + lt : -8, o = sd * sw_l;
-        sb(x, z, lx0, 0, -60 + o, lx1, 55, 110 + o, C15(5, 4, 4)); sb(x, z, lx0, 55, -50 + o, lx1, lh, 60 + o, pants); }
+        int up = sd * step.lift > 0 ? sd * step.lift : 0;
+        sb(x, z, lx0, up, -60 + o, lx1, 55 + up, 110 + o, C15(5, 4, 4));
+        sb(x, z, lx0, 55 + up, -50 + o / 2, lx1, lh, 60 + o / 2, pants); }
     sb(x, z, -sw - 4, lh - 10, -89, sw + 4, lh + 40, bz + 4, C15(6, 4, 2)); sb(x, z, -18, lh - 6, bz + 4, 18, lh + 34, bz + 9, C15(30, 26, 8));
     // torso with a collar, neck, shoulders
     sb(x, z, -sw, lh + 40, -85, sw, base, bz, sh); sb(x, z, -sw - 6, base - 70, -90, sw + 6, base, bz + 6, shade(sh, 9));
@@ -5775,7 +5781,8 @@ static void sim3d(int i, int yaw) {
     // arms: same three boxes per arm; raise the forearm/hand for active tasks.
     for (int sd = -1; sd <= 1; sd += 2) { int ax0 = sd > 0 ? sw : -sw - at, ax1 = sd > 0 ? sw + at : -sw, o = -sd * sw_l;
         BoreArm hand=bore_task_arm(task,task_phase,sd>0);
-        int lift=hand.lift*al/250, reach=hand.reach*al/250;
+        int lift=hand.lift*al/250 + abs(o)/4, reach=hand.reach*al/250;
+        o = o / 2;
         sb(x,z,ax0,base-al*45/100,-at+o,ax1,base-10,at+o,sh);
         sb(x,z,ax0+4,base-al+lift,-at+4+o,ax1-4,base-al*45/100,at-4+o+reach,sk);
         sb(x,z,ax0+2,base-al-45+lift,-at+2+o+reach,ax1-2,base-al+lift,at+4+o+reach,sk);
@@ -6350,8 +6357,10 @@ static void plumb_icon(int x, int y, int sz, u16 c) {
     for (int k = 0; k < 8; k++) { int dx = k < 4 ? (k & 1 ? 1 : -1) * (sz / 2 - 2) : 0, dy = k >= 4 ? ((k & 1) ? 1 : -1) * (sz / 2 - 2) : 0; rect(cx + dx - 1, cy + dy - 1, 3, 3, c); }
     rect(cx - sz / 2 + 2, cy, sz - 4, 1, c); rect(cx, cy - sz / 2 + 2, 1, sz - 4, c);
 }
-static int sky_now(void) { if (o_sky < 4 && !o_rt) return o_sky;   // (Real time: the sky follows the clock)
-    int h = (minutes / 60) % 24; return h < 5 || h >= 20 ? 2 : h < 7 || h >= 18 ? 1 : 0; }
+static int sky_now(void) {
+    DsSky s = ds_sky(minutes, o_sky, o_rt);
+    return s.weight < 128 ? s.from : s.to;
+}
 static void snd_apply(void);
 // ---- (D40) THE LOOK: a sky drawn by the 2D engine behind the 3D (one colour a scanline, changed in each hblank by DMA, graded to the camera's horizon), haze that
 // fades the far land into it (the GPU's fog on alpha only), highlights from a shininess table, and in Toon outlines round every thing (edge marking by polygon id).
@@ -6361,7 +6370,11 @@ static void sky_vbl(void) {   // (vblank) restart the hblank DMA (channel 1) on 
     DMA_CR(1) = DMA_ENABLE | DMA_REPEAT | DMA_START_HBL | DMA_16_BIT | DMA_SRC_INC | DMA_DST_FIX | 1; }
 static u16 mix15(u16 a, u16 b, int t) { int r = (a & 31) + (((b & 31) - (a & 31)) * t >> 8), g = ((a >> 5) & 31) + ((((b >> 5) & 31) - ((a >> 5) & 31)) * t >> 8), bl = ((a >> 10) & 31) + ((((b >> 10) & 31) - ((a >> 10) & 31)) * t >> 8); return (u16)RGB15(r, g, bl); }
 static void sky_update(int pitch) {   // the sky for this camera: the horizon's line on the screen follows the tilt (40 degrees of view: 20 each side of the middle)
+    static int last_pd = -999;
+    static u16 last_hz, last_zn;
     int pd = pitch * 360 / 32768;   // degrees down
+    if (pd == last_pd && sky_hz == last_hz && sky_zn == last_zn) return;
+    last_pd = pd; last_hz = sky_hz; last_zn = sky_zn;
     for (int y = 0; y < 193; y++) { int e = -pd * 16 + (96 - y) * 20 * 16 / 96, t = e <= 0 ? 0 : e >= 40 * 16 ? 256 : e * 256 / (40 * 16); t = t * (512 - t) >> 8;   // (elevation in 1/16 degrees; eased)
         sky_tbl[y] = e < 0 ? mix15(sky_hz, C15(31, 31, 31), (-e > 64 ? 64 : -e) / 4) : mix15(sky_hz, sky_zn, t); }
     DC_FlushRange(sky_tbl, sizeof sky_tbl);
@@ -6379,11 +6392,26 @@ static int cpu_ticks;   // (D40) bus ticks of a fixed loop at start: about half 
 ITCM_CODE static void cpu_probe(void) {   // a register-only loop in the ITCM (no memory waits): its time is the CPU clock's alone
     TIMER_CR(2) = 0; TIMER_DATA(2) = 0; TIMER_CR(2) = TIMER_ENABLE | TIMER_DIV_64; __asm__ volatile("mov r0, #65536\n1: subs r0, r0, #1\n bne 1b" ::: "r0", "cc"); cpu_ticks = TIMER_DATA(2); TIMER_CR(2) = 0;
     fast_cpu = cpu_ticks > 0 && cpu_ticks < 1536; }   // (65536 turns of about 4 cycles: 2048 ticks at 67 MHz, 1024 at 134 MHz)
+static int sky_minute = -1;
+static void sky_colors(int rich) {
+    static const u16 clear[] = { RGB15(14,20,31), RGB15(31,18,12), RGB15(3,4,10), RGB15(14,28,22) };
+    static const u16 zenith[] = { RGB15(7,13,28), RGB15(9,7,19), RGB15(1,2,6), RGB15(8,20,19) };
+    static const u16 horizon[] = { RGB15(21,26,31), RGB15(31,21,13), RGB15(6,8,16), RGB15(22,30,26) };
+    static const u16 key[] = { RGB15(27,25,21), RGB15(28,19,13), RGB15(14,16,22), RGB15(27,25,21) };
+    static const u16 fill[] = { RGB15(7,10,17), RGB15(9,9,17), RGB15(7,9,15), RGB15(7,10,17) };
+    DsSky s = ds_sky(minutes, o_sky, o_rt);
+    int a = s.from, b = s.to, t = s.weight;
+    sky_minute = minutes;
+    sky_zn = mix15(zenith[a], zenith[b], t);
+    sky_hz = mix15(horizon[a], horizon[b], t);
+    sky_key_light = mix15(key[a], key[b], t);
+    sky_fill_light = mix15(fill[a], fill[b], t);
+    u16 c = mix15(clear[a], clear[b], t);
+    glClearColor(c & 31, (c >> 5) & 31, c >> 10, rich ? 0 : 31);
+    if (o_fog) glFogColor(c & 31, (c >> 5) & 31, c >> 10, rich ? 0 : 31);
+}
 static void apply_opts(void) {
     if (o_aa) glEnable(GL_ANTIALIAS); else glDisable(GL_ANTIALIAS);
-    static const u8 sk[4][3] = { { 14, 20, 31 }, { 31, 18, 12 }, { 3, 4, 10 }, { 14, 28, 22 } }; int sn = sky_now();
-    static const u16 SZ[4] = { C15(7, 13, 28), C15(9, 7, 19), C15(1, 2, 6), C15(8, 20, 19) }, SH[4] = { C15(21, 26, 31), C15(31, 21, 13), C15(6, 8, 16), C15(22, 30, 26) };
-    sky_zn = SZ[sn]; sky_hz = SH[sn];
     { static const u16 oc[4] = { RGB15(2, 2, 5), RGB15(0, 0, 0), RGB15(31, 31, 31), RGB15(31, 12, 20) }; int on = o_out || o_look == 2; u16 c = o_out ? oc[o_ocol] : RGB15(3, 3, 6);
       if (on) { glEnable(GL_OUTLINE); for (int k = 0; k < 8; k++) glSetOutlineColor(k, c); } else glDisable(GL_OUTLINE); }
     setBrightness(3, (o_bri - 4) * 3);
@@ -6391,10 +6419,11 @@ static void apply_opts(void) {
     prof_full = o_detl == 2 || (o_detl == 0 && (fast_cpu || isDSiMode()));
     { static const u8 RR[2][3] = { { 1, 2, 2 }, { 2, 3, 3 } }; ring_r = RR[prof_full][o_dd]; gx_far = 10 + ring_r * 4; if (o_look == 0) { ring_r = 1; gx_far = 12; } }   // (Classic: the D38 view)
     int rich = o_look > 0 && mode != M_TITLE && mode != M_CAS;
-    if (rich) { glClearColor(sk[sn][0], sk[sn][1], sk[sn][2], 0); REG_BLDCNT = BLEND_ALPHA | BLEND_SRC_BG0 | BLEND_DST_BACKDROP; sky_on = 1; }
-    else { glClearColor(sk[sn][0], sk[sn][1], sk[sn][2], 31); REG_BLDCNT = 0; sky_on = 0; }
+    sky_colors(rich);
+    if (rich) { REG_BLDCNT = BLEND_ALPHA | BLEND_SRC_BG0 | BLEND_DST_BACKDROP; sky_on = 1; }
+    else { REG_BLDCNT = 0; sky_on = 0; }
     { static const int fn[3] = { 10, 20, 30 }, ff[3] = { 45, 60, 80 }; int F = gx_far * 4096;   // (Fog on: thick, from close; Rich and Toon: a haze at the end of the view only)
-      if (o_fog) { glFogColor(sk[sn][0], sk[sn][1], sk[sn][2], rich ? 0 : 31); fog_setup(F / 100 * fn[o_fogd], F / 100 * ff[o_fogd], rich); }
+      if (o_fog) { fog_setup(F / 100 * fn[o_fogd], F / 100 * ff[o_fogd], rich); }
       else if (rich) { glFogColor(0, 0, 0, 0); fog_setup(F / 100 * 50, F / 100 * 94, 1); } else glDisable(GL_FOG); }
     { int sp = o_look == 0 ? 0 : o_look == 1 ? 1 : 2; static u8 shin[128] __attribute__((aligned(4)));   // highlights: a soft curve (Rich), two hard bands (Toon)
       for (int q = 0; q < 128; q++) { int t = q * 2; shin[q] = (u8)(sp == 2 ? (t > 200 ? 255 : t > 150 ? 110 : 0) : (t * t / 255) * t / 255); }
@@ -7865,7 +7894,6 @@ int main(void) {
             yaw = bb_yaw; pitch = bb_pitch; dist = bb_dist * (o_cam == 0 ? 85 : o_cam == 1 ? 100 : 125) / 100;
             }
         }
-        { static int skyh = -1; int hh = (minutes / 60) % 24; if ((o_sky == 4 || o_rt) && hh != skyh) o_dirty = 1; skyh = hh; }
         if (down & KEY_TOUCH) sfx(0);
         snd_tick();
         { static int lm = -9; if (mus_cur != lm) { lm = mus_cur; if (mode == M_LIVE && mus_cur >= 0) { static char nb[48]; sprintf(nb, "Now playing: %.22s", mus_name(mus_cur)); say(nb); } } }
@@ -7875,6 +7903,14 @@ int main(void) {
 #endif
         { static int lm = -1; if ((mode == M_TITLE || mode == M_CAS) != lm) { lm = mode == M_TITLE || mode == M_CAS; o_dirty = 1; } }
         if(o_dirty){gf_stop();apply_opts();} // do not change global GPU settings beneath a queued frame
+        else if ((o_sky == 4 || o_rt) && sky_minute != minutes) {
+            // Keep the queued frame's lights intact. Do not reapply options
+            // (including game speed, sound and fog tables) as time advances.
+            DsSky before = ds_sky(sky_minute, o_sky, o_rt), now = ds_sky(minutes, o_sky, o_rt);
+            if (before.from != now.from || before.to != now.to || before.weight != now.weight) {
+                gf_stop(); sky_colors(sky_on);
+            } else sky_minute = minutes;
+        }
         if (sky_on) sky_update(pitch);
         // (D39) the 3D: a steady 30 frames a second (or up to 60, Options > System > Frame rate); the passes in between do the game and the 2D screens, so the touch screen answers at 60
         static u32 next3d; int fight_on = mode == M_LIVE && mg_ui == 6, is_lot = (mode == M_LIVE || mode == M_BUY || mode == M_BUILD) && !fight_on;
@@ -7941,7 +7977,7 @@ int main(void) {
         gx_base = POLY_ALPHA(31) | POLY_CULL_NONE | POLY_ID(1) | (lit_on ? (POLY_FORMAT_LIGHT0 | POLY_FORMAT_LIGHT1) : 0);
         glPolyFmt(gx_base);
         if (lit_on) { glMaterialf(GL_SPECULAR, RGB15(0, 0, 0)); glMaterialf(GL_EMISSION, RGB15(0, 0, 0));
-            glLight(0, RGB15(27, 25, 21), floattov10(0.45f), floattov10(-0.55f), floattov10(-0.70f)); glLight(1, RGB15(7, 10, 17), floattov10(-0.7f), floattov10(0.1f), floattov10(0.7f)); }
+            glLight(0, sky_key_light, floattov10(0.45f), floattov10(-0.55f), floattov10(-0.70f)); glLight(1, sky_fill_light, floattov10(-0.7f), floattov10(0.1f), floattov10(0.7f)); }
         glBegin(GL_QUADS);
         tx_want = -1; far_lod = 0;   // (D55: no pattern may be left over from the Map's lot: it came through as a big checker on the Create-a-Sim head)
 #ifdef HAIRCYC

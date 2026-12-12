@@ -57,10 +57,12 @@ final class NeighborhoodMotion {
         if(phase<LANE_PERIOD-TURN_HALF_MS)return PI;
         return PI*(1f+smooth((phase-LANE_PERIOD+TURN_HALF_MS)/500f));
     }
+    private static float envelope(float u){
+        return Math.max(0f,Math.min(1f,8f*Math.min(u,1f-u)));
+    }
     private static float stride(float u,float progress){
         if(u<=0f||u>=1f)return 0f;
-        float envelope=Math.min(1f,8f*Math.min(u,1f-u));
-        return (float)Math.sin(progress*6f*Math.PI)*.42f*envelope;
+        return (float)Math.sin(progress*6f*Math.PI)*.42f*envelope(u);
     }
     static float pace(int id,long ms){int phase=lanePhase(id,ms);return position(phase,smooth(travel(phase)));}
     static float facing(int id,long ms){return turn(lanePhase(id,ms));}
@@ -69,6 +71,9 @@ final class NeighborhoodMotion {
     static void lanePose(int id,long ms,float[] out){
         int phase=lanePhase(id,ms);float u=travel(phase),progress=smooth(u);
         out[0]=position(phase,progress);out[1]=turn(phase);out[2]=stride(u,progress);
+        // Positive clearance lifts the right leg. The sign follows the
+        // forward velocity of that shoe, a quarter cycle ahead of swing.
+        out[3]=-(float)Math.cos(progress*6f*Math.PI)*.105f*envelope(u);
     }
     /** Render-thread clock: freeze the last active pose, without catch-up. */
     static final class LaneClock {
@@ -101,11 +106,20 @@ final class NeighborhoodMotion {
         else if(angle<-PI)angle+=2f*PI;
         return angle;
     }
+    // Ease from a neutral stance and return to it at each tile boundary.
+    static void walkPose(float t,int parity,float[] out){
+        if(t<=0f||t>=1f){out[0]=out[1]=0f;return;}
+        float direction=(parity&1)==0?1f:-1f;
+        out[0]=direction*.48f*(float)Math.sin(t*Math.PI);
+        out[1]=-direction*.12f*(float)Math.sin(2*t*Math.PI);
+    }
     static float[] light(int minute){
         int m=Math.floorMod(minute,1440);
         float day=Math.max(0f,Math.min(1f,Math.min((m-300)/180f,(1260-m)/180f)));
         float t=day*day*(3-2*day),warm=(float)Math.sin(Math.PI*t);
-        return new float[]{.15f+.53f*t+.08f*warm,.20f+.57f*t,.31f+.49f*t-.05f*warm,.48f+.52f*t,.53f+.47f*t,.67f+.33f*t-.08f*warm};
+        // Warm low-angle light on buildings, cooler open sky after dark.
+        return new float[]{.12f+.56f*t+.26f*warm,.18f+.61f*t+.04f*warm,.31f+.58f*t-.09f*warm,
+                           .45f+.55f*t+.22f*t*(1f-t),.52f+.48f*t,.69f+.31f*t-.17f*warm};
     }
     private NeighborhoodMotion(){}
 }

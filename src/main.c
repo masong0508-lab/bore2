@@ -519,6 +519,8 @@ static int lying_drop(const Bore *b) {   // a Bore lying on its back (voxel.c's 
 }
 int dbg_hh_spr, dbg_hh_full, dbg_hh_miss;
 #define LOD_DIST 1280   // beyond this many world units (5 tiles) from the camera's focus, people are drawn with the crowd model
+// Active simulation time keeps gestures and breathing independent of FPS.
+static unsigned body_clock;
 static void draw_sims(void) {
     crowd_frame();   // one cache epoch owns household and citizen images in this scene
     gfx_set_reserve(RESERVE_UI);   // the people may use what the world left, but not the HUD's share
@@ -557,11 +559,11 @@ static void draw_sims(void) {
                 p.vx += (dx * sm) >> 12; p.vz -= (dy * sm) >> 12; } }
         } else s->gait.bed = 0;
         if (s->action == ACT_SIT || s->action == ACT_WC || (s->action == ACT_EAT && s->gait.sit)) p.vy = -items_height(world_at(s->act_x, s->act_y)) / 2 + 10;
-        if (s->action == ACT_SWIM) p.vy = 30 + (isin((frame * 60) & 4095) >> 9);   // afloat, bobbing
+        if (s->action == ACT_SWIM) p.vy = 30 + (isin((body_clock * 60) & 4095) >> 9);   // afloat, bobbing
         if (i == player && on_board && !skate_bailing()) p.vy -= 24 + board_lift;   // standing on the deck
         if (i == player && veh_on) p.vy -= veh_seat(veh_on - 1) + 10;               // up on the seat
         if (i == player && on_board) skate_pose(&s->gait); else s->gait.skate = 0;
-        s->gait.mood = s->mood; s->gait.talk = s->action == ACT_TALK; s->gait.seed = i; s->gait.clock = frame;
+        s->gait.mood = s->mood; s->gait.talk = s->action == ACT_TALK; s->gait.seed = i; s->gait.clock = body_clock & 65535;
         s->gait.activity=BT_IDLE;
         if(s->act_t>0 && !(i==player&&(on_board||veh_on))) switch(s->action){
         case ACT_EAT:s->gait.activity=(s->act_var==1||s->act_var==8)?BT_COOK:BT_EAT;break;
@@ -1140,7 +1142,7 @@ static void life_update(int steps) {
     if (PRESSED(PAD_R3) && !HELD(PAD_L3) && nsims > 1 && !on_board && !veh_on) { sw_open(ST_LIFE); return; }   // R3: SWITCH SIM
     { extern int getenv_noshadow, dbg_noao, dbg_nograd; if (PRESSED(PAD_R3) && HELD(PAD_L3)) { static int mode; mode = (mode + 1) & 3; getenv_noshadow = mode == 1; dbg_noao = mode == 2; dbg_nograd = mode == 3; } }
     if (PRESSED(PAD_SELECT)) { extern void phone_open(void); phone_open(); }   // the phone in your pocket
-    { extern int dbg_sum_lg[4]; int t0 = hb_now(), t1, t2, t3; for (int k = 0; k < steps; k++) sim_step(); t1 = hb_now(); citizens_update(steps); t2 = hb_now(); traffic_update(steps); t3 = hb_now();
+    { extern int dbg_sum_lg[4]; int t0 = hb_now(), t1, t2, t3; for (int k = 0; k < steps; k++) sim_step(); body_clock += steps; t1 = hb_now(); citizens_update(steps); t2 = hb_now(); traffic_update(steps); t3 = hb_now();
       dbg_sum_lg[0] += t1 - t0; dbg_sum_lg[1] += t2 - t1; dbg_sum_lg[2] += t3 - t2; dbg_sum_lg[3] += steps; t_logic = t3 - t0;
 #ifdef AUTO_CITY
       { extern int dbg_lg_max[2], dbg_cit_hist[12], dbg_sim_hist[12]; if (t2 - t1 > dbg_lg_max[0]) dbg_lg_max[0] = t2 - t1; if (t1 - t0 > dbg_lg_max[1]) dbg_lg_max[1] = t1 - t0; dbg_cit_hist[MIN(11, MAX(0, t2 - t1) / 20)]++; dbg_sim_hist[MIN(11, MAX(0, t1 - t0) / 40)]++; }
@@ -1421,7 +1423,11 @@ static void life_draw(void) {
       int sm = (x * x * (768 - 2 * x)) >> 16; day = 20 + ((235 * sm) >> 8); warm = (sm * (256 - sm)) >> 8;   // (warm: 0 at full day and full night, 64 at the middle)
     }
     gfx_set_clear((20 * 8 * day) >> 8, (26 * 8 * day) >> 8, (31 * 8 * day) >> 8);
-    gfx_set_ambient(54 + (day * 36 >> 8), 48 + (day * 60 >> 8));
+    // Lower direct light near sunrise and sunset. Keep a diffuse skylight
+    // floor in the shade and leave more room for detail on sunlit surfaces.
+    int wx = world_zone == ZONE_ISLAND ? 0 : sim_weather();
+    int sun = wx ? 0 : MAX(0, 480 - ABS(t - 750));
+    gfx_set_ambient(54 + (day * 34 >> 8), 46 + (day * (24 + (sun >> 4)) >> 8));
     {   // the sky: deep blue up top down to a warm haze at the horizon, dimmed by the night
         int tr = (70 * day) >> 8, tg = (120 * day) >> 8, tb = (220 * day) >> 8;
         int br = (215 * day) >> 8, bg = (205 * day) >> 8, bb = (190 * day) >> 8;
@@ -1430,10 +1436,10 @@ static void life_draw(void) {
         if (world_zone == ZONE_CITY || world_zone == ZONE_HOME) {   // the season tints the sky
             static const u8 ST[4][6] = { { 130, 160, 235, 240, 215, 220 }, { 60, 130, 240, 250, 225, 170 }, { 120, 110, 170, 240, 160, 90 }, { 150, 160, 190, 225, 230, 245 } };
             const u8 *q = ST[sim_season()]; tr = (tr + ((q[0] * day) >> 8)) / 2; tg = (tg + ((q[1] * day) >> 8)) / 2; tb = (tb + ((q[2] * day) >> 8)) / 2; br = (br + ((q[3] * day) >> 8)) / 2; bg = (bg + ((q[4] * day) >> 8)) / 2; bb = (bb + ((q[5] * day) >> 8)) / 2; }
-        { int wx = world_zone == ZONE_ISLAND ? 0 : sim_weather(); if (wx) { int k = wx == 3 ? 10 : 12;   // weather greys the sky and dims the day
+        if (wx) { int k = wx == 3 ? 10 : 12;   // weather greys the sky and dims the day
               tr = (tr * (16 - k) + ((wx == 3 ? 170 : 90) * day >> 8) * k) / 16; tg = (tg * (16 - k) + ((wx == 3 ? 176 : 98) * day >> 8) * k) / 16; tb = (tb * (16 - k) + ((wx == 3 ? 190 : 112) * day >> 8) * k) / 16;
-              br = (br * (16 - k) + ((wx == 3 ? 200 : 120) * day >> 8) * k) / 16; bg = (bg * (16 - k) + ((wx == 3 ? 205 : 126) * day >> 8) * k) / 16; bb = (bb * (16 - k) + ((wx == 3 ? 214 : 138) * day >> 8) * k) / 16; } }
-        if (warm && !(world_zone != ZONE_ISLAND && sim_weather())) { int k = warm * 3;   // (the horizon goes gold and rose at dawn and dusk: up to about 3/4 at the middle; the top of the sky only a little)
+              br = (br * (16 - k) + ((wx == 3 ? 200 : 120) * day >> 8) * k) / 16; bg = (bg * (16 - k) + ((wx == 3 ? 205 : 126) * day >> 8) * k) / 16; bb = (bb * (16 - k) + ((wx == 3 ? 214 : 138) * day >> 8) * k) / 16; }
+        if (warm && !wx) { int k = warm * 3;   // (the horizon goes gold and rose at dawn and dusk: up to about 3/4 at the middle; the top of the sky only a little)
             br += (((250 * day >> 8) - br) * k) >> 8; bg += (((140 * day >> 8) - bg) * k) >> 8; bb += (((90 * day >> 8) - bb) * k) >> 8;
             tr += (((150 * day >> 8) - tr) * warm) >> 8; tg += (((120 * day >> 8) - tg) * warm) >> 8; tb += (((170 * day >> 8) - tb) * warm) >> 8; }
         u32 top = (u32)tr | ((u32)tg << 8) | ((u32)tb << 16), hor = (u32)br | ((u32)bg << 8) | ((u32)bb << 16);
