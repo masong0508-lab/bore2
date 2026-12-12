@@ -18,6 +18,17 @@ int main(void) {
             assert(strcmp(bore_context_line(a,tone,20,0,v),bore_context_line(a,tone,70,0,v)));
         }
     }
+    int sociable=0,quiet=0;
+    for(unsigned a=1;a<=32;a++)for(unsigned b=1;b<=32;b++)for(unsigned slot=0;slot<32;slot++){
+        int p=bore_encounter_pause(a,b,slot,0),q=bore_encounter_pause(a,b,slot,1);
+        assert(p==bore_encounter_pause(b,a,slot,0));
+        assert(!p||(p>=60&&p<=120));
+        assert(!q||q==p);
+        if(a==b)assert(!p&&!q);
+        sociable+=p!=0;quiet+=q!=0;
+    }
+    assert(sociable>quiet&&quiet>0);
+    printf("Townie pair decisions: %d sociable, %d quiet encounters PASS\n",sociable,quiet);
     int lines=0, poses=0;
     for(int a=-1;a<=BC_N;a++)for(int tone=0;tone<4;tone++)for(int rel=-100;rel<=100;rel+=25)for(int ask=0;ask<2;ask++)for(unsigned n=0;n<8;n++){
         const char *s=bore_context_line(a,tone,rel,ask,n);

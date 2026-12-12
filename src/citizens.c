@@ -1705,6 +1705,33 @@ COLD static __attribute__((noinline)) int cit_spare_build(int left) {   // (citi
     int t0 = VSync(1); cit_build_now(c); cit_pend = -1; cit_pend_wait = 0;
     return VSync(1) - t0;
 }
+// One bounded attempt every 32 frames, only near the player. A pause
+// is ordinary idle time, so clock decisions and player actions can interrupt it.
+COLD static void ambient_encounter(const u8 *lv,int n,int frame){
+    if(n<2||fight_on||party_on||world_zone==ZONE_HOME)return;
+    int start=(int)(((unsigned)frame>>5)%(unsigned)n),i=lv[start];
+    Cit *a=&cits[i];
+    if(a->mode!=CM_IDLE||a->say_t||a->vanish||a->cop||a->stage<AG_CHILD||i==cur||i==pie_c)return;
+    if(ABS(sims[player].x-a->x)>6*TILE||ABS(sims[player].z-a->z)>6*TILE||indoors_at(a->x,a->z))return;
+    if(citizen_context(a)!=BC_OUT)return;
+    for(int k=1;k<n&&k<=12;k++){
+        int j=lv[(start+k)%n];Cit *b=&cits[j];
+        if(b->zone!=world_zone||b->mode!=CM_IDLE||b->say_t||b->vanish||b->cop||b->stage<AG_CHILD||j==cur||j==pie_c)continue;
+        int dx=b->x-a->x,dz=b->z-a->z;
+        if(ABS(dx)>2*TILE||ABS(dz)>2*TILE)continue;
+        int distance=dx*dx+dz*dz;
+        if(distance<64*64||distance>2*TILE*2*TILE)continue;
+        int pause=bore_encounter_pause((unsigned)a->seed,(unsigned)b->seed,(unsigned)frame>>5,
+            a->pers==PE_SHY||a->pers==PE_GRUFF||b->pers==PE_SHY||b->pers==PE_GRUFF);
+        if(!pause||indoors_at(b->x,b->z)||!body_free(a->x+dx/2,a->z+dz/2,0)||citizen_context(b)!=BC_OUT)continue;
+        a->t=b->t=(u16)pause;
+        a->yaw=(u16)yaw_to(dx,dz);b->yaw=(u16)yaw_to(-dx,-dz);
+        a->gait.wave=40;b->gait.wave=28;
+        say(a,"NICE DAY, ISN'T IT?");say(b,"GOOD TO SEE YOU OUT");
+        a->say_t=b->say_t=(u16)pause;
+        return;
+    }
+}
 COLD void citizens_update(int steps) {   // (built small: the work is in step_one)
     if (world_zone == ZONE_HOME && !home_guests && !party_on) { cur = -1; fight_on = 0; return; }
     int h0 = VSync(1);
@@ -1794,6 +1821,7 @@ COLD void citizens_update(int steps) {   // (built small: the work is in step_on
     { int cl = dbg_cc[0] - calls0; if (cl > dbg_cc[11]) dbg_cc[11] = cl; }
 #endif
     (void)calls0;
+    if(steps>0&&!(cfr&31)&&VSync(1)-h0<=CIT_HB_CAP)ambient_encounter(lv,nlv,cfr);
     cur = find_target_l(lv, nlv);   // (a party guest who came in from another zone this frame is on the list from the next)
 #ifdef AUTO_CARD   // (test builds: the card shows one person, pinned AUTO_CARD_AT - 300 steps before the end, the one nearest you then; AUTO_CARD & 2: at step AUTO_CARD_AT they move in with you, so the card in town and the traits page in the household are the same person. AUTO_CARD_N = n: n of them move in, one every 40 steps (a big household for the page shots))
 #ifndef AUTO_CARD_N

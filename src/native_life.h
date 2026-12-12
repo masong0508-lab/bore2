@@ -32,6 +32,20 @@ static inline const char *bore_context_line(int activity, int tone, int affinity
     }
 }
 
+/* Ambient encounters use stable identity pairs rather than the global
+ * gameplay RNG. No relationship rewards or persistent state are changed. */
+static inline unsigned bore_encounter_hash(unsigned a,unsigned b,unsigned slot){
+    if(a>b){unsigned q=a;a=b;b=q;}
+    unsigned h=a*0x9e3779b9u+b*0x85ebca6bu+slot*0xc2b2ae35u;
+    h^=h>>16;h*=0x7feb352du;h^=h>>15;
+    return h;
+}
+static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int quiet){
+    if(a==b)return 0;
+    unsigned h=bore_encounter_hash(a,b,slot);
+    if((h&7u)>=(quiet?1u:4u))return 0;
+    return 60+(int)((h>>8)%61u);
+}
 /* The two renderers share activity and phase, not geometry. Angles are
  * native PS1/DC joint units; handheld lift/reach are model-space units.
  * Two quantized poses per task keep DS cache churn and PS1 sprite cost low. */

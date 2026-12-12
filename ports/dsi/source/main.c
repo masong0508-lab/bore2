@@ -2288,12 +2288,35 @@ static void city_spawn(void) {
             if (c->dx) c->x = at; else c->y = at; if (car_inj(c) || car_near(c, 44)) { c->x = c->y = -9999; continue; } { static const u16 cc[6] = { C15(28, 6, 6), C15(8, 12, 28), C15(28, 26, 6), C15(10, 24, 10), C15(26, 26, 28), C15(4, 4, 6) }; c->col = cc[h % 6]; } c->on = 1; }
         if (!c->on) c->dx = c->dy = 0; }
 }
+// Bounded street greetings: existing stop timer and facing, no new save fields.
+static void cit_ambient_encounter(int frames){
+    int n=CITN;if(n<2||(frames&31))return;
+    int k=(int)(((unsigned)frames>>5)%(unsigned)n);Cit *a=&cits[k];
+    if(!a->on||a->stop||a->stage<2||cit_activity(a)!=DS_CIT_OUT)return;
+    // Keep both pedestrians on tile centres so changing direction cannot
+    // send them diagonally off the pavement when the pause ends.
+    if((a->x&15)||(a->y&15))return;
+    for(int step=1;step<n&&step<=8;step++){
+        Cit *b=&cits[(k+step)%n];
+        if(!b->on||b->stop||b->stage<2||(b->x&15)||(b->y&15))continue;
+        int dx=b->x-a->x,dy=b->y-a->y;
+        if((dx&&dy)||(!dx&&!dy)||dx < -32||dx > 32||dy < -32||dy > 32)continue;
+        if(!cit_street((a->x+b->x)/32,(a->y+b->y)/32)||cit_activity(b)!=DS_CIT_OUT)continue;
+        unsigned sa=a->ps?a->ps:a->id,sb=b->ps?b->ps:b->id;
+        int pause=bore_encounter_pause(sa,sb,(unsigned)frames>>5,((sa>>1)&3u)==3u||((sb>>1)&3u)==3u);
+        if(!pause)continue;
+        a->dir=dx>0?0:dy>0?1:dx<0?2:3;b->dir=(a->dir+2)&3;
+        a->stop=b->stop=pause;
+        return;
+    }
+}
 static void city_step(int frames) {
     static const int DXs[4] = { 1, 0, -1, 0 }, DYs[4] = { 0, 1, 0, -1 };
     for (int k = 0; k < CITN; k++) { Cit *c = &cits[k]; if (!c->on) continue; if (c->stop > 0) { c->stop--; continue; } if (((frames + k) & 1) || !cit_vis(c)) continue;
         if (!(c->x & 15) && !(c->y & 15)) { int cx = c->x / 16, cy = c->y / 16, d = c->dir; if (hsh((u32)(frames * 31 + k)) % 100 < 30) d = (d + (hsh((u32)frames + (u32)k) & 1 ? 1 : 3)) & 3;
             int found=0;for (int t = 0; t < 4; t++) { int dd = (d + t) & 3; if (cit_street(cx + DXs[dd], cy + DYs[dd])) { c->dir = dd; found=1;break; } } if(!found)continue; }
         c->x+=DXs[c->dir];c->y+=DYs[c->dir]; }
+    cit_ambient_encounter(frames);
     traffic_people_build(); car_step(frames);
 #ifdef DSTEST
     car_audit();

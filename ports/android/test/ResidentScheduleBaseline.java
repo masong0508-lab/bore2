@@ -68,6 +68,23 @@ final class ResidentScheduleBaseline {
         if(trait==1||trait==2||trait==8)return (roll&3)==0;
         return (roll&1)==0;
     }
+    // Existing cohabiting residents keep their established home-care
+    // schedule; new autonomous outings apply to independent townies.
+    static boolean householdLeisureAt(int trait,int seed,int home,int day,int minute){
+        return minute>=(day>=5?600:1020)&&minute<1260&&(trait!=8||(mix(seed^home^day)&3)==0);
+    }
+    static boolean householdLeisureLot(int lot){
+        return leisureLot(lot)&&lot!=6&&lot!=7&&lot!=24&&lot!=28&&lot!=31;
+    }
+    static int establishedPreference(int trait,int lot){
+        switch(trait){
+            case 0:case 1:case 2:case 10:case 11:case 12:return lot==16||lot==21?2:0;
+            default:return preference(trait,lot);
+        }
+    }
+    static boolean establishedOpenAt(int lot,int minute){
+        return lot==7||lot==24||lot==25||lot==28||openAt(lot,minute);
+    }
     static final class Entry {
         final int home,location,phase;
         Entry(int home,int location,int phase){this.home=home;this.location=location;this.phase=phase;}
@@ -92,8 +109,9 @@ final class ResidentScheduleBaseline {
             if(!covers(hx,hy,REACH)||!homeLot(lot(hx,hy)))return null;
             if(day<0||day>6||minute<0||minute>=1440||minute<420||minute>=1320)return new Entry(home,residence,SLEEP);
             int t=trait(seed,home),phase=HOME;
+            boolean household=home!=residence;
             if(day<5&&minute>=480&&minute<1020)phase=minute>=720&&minute<780?LUNCH:WORK;
-            else if(leisureAt(t,seed,home,day,minute))phase=LEISURE;
+            else if(household?householdLeisureAt(t,seed,home,day,minute):leisureAt(t,seed,home,day,minute))phase=LEISURE;
             if(phase==HOME)return new Entry(home,residence,HOME);
             // Search the same bounded diamond around the home for every query.
             // Water/river blocks are deliberately excluded (conservative travel).
@@ -101,11 +119,14 @@ final class ResidentScheduleBaseline {
             int head=0,tail=1,best=residence,score=Integer.MIN_VALUE;queue[0]=24;dist[24]=0;
             while(head<tail){
                 int at=queue[head++],u=at%7,v=at/7,d=dist[at],X=hx+u-3,Y=hy+v-3,lot=lot(X,Y);
-                boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&openAt(lot,minute):leisureLot(lot)&&openAt(lot,minute);
+                boolean independentLeisure=phase==LEISURE&&!household;
+                boolean match=phase==WORK?workLot(lot):phase==LUNCH?foodLot(lot)&&establishedOpenAt(lot,minute):
+                    independentLeisure?leisureLot(lot)&&openAt(lot,minute):householdLeisureLot(lot)&&establishedOpenAt(lot,minute);
                 if(d>0&&match){int key=pack(X,Y);// Free-time destinations may vary with the weekday, but work and lunch
                     // stay familiar; the cache is already keyed by day.
-                    int salt=phase==LEISURE?day*0x9e3779b9:0;
-                    int s=5*preference(t,lot)-2*d+(mix(seed^home^key^salt)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
+                    int salt=independentLeisure?day*0x9e3779b9:0;
+                    int interest=independentLeisure?preference(t,lot):establishedPreference(t,lot);
+                    int s=5*interest-2*d+(mix(seed^home^key^salt)&7);if(s>score||(s==score&&key<best)){score=s;best=key;}}
                 if(d>=REACH)continue;
                 for(int k=0;k<4;k++){
                     int U=u+(k==0?1:k==2?-1:0),V=v+(k==1?1:k==3?-1:0);
