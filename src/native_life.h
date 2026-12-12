@@ -55,14 +55,20 @@ static inline int bore_encounter_pause(unsigned a,unsigned b,unsigned slot,int q
  * A cooldown avoids repeated greetings; a remembered pair is preferred. */
 #define BORE_PEER_SLOTS 4
 typedef struct { unsigned a,b,stamp; } BorePeerMeeting;
+// Upper two bits of stamp hold the number of meetings (saturated at 3).
+// The frame scheduler's slot uses at most 27 bits, so this costs no RAM.
+#define BORE_PEER_TIME_MASK 0x3fffffffu
+static inline unsigned bore_peer_age(unsigned stamp,unsigned slot){
+    return (slot+1u-stamp)&BORE_PEER_TIME_MASK;
+}
 static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
     if(a>b){unsigned q=a;a=b;b=q;}
     int familiar=0;
     for(int i=0;i<BORE_PEER_SLOTS;i++)if(m[i].stamp){
-        unsigned age=slot+1u-m[i].stamp;
+        unsigned age=bore_peer_age(m[i].stamp,slot);
         if(m[i].a==a&&m[i].b==b){
             if(age<8u)return -1;
-            familiar=1;
+            familiar=(int)(m[i].stamp>>30);
         }
         // A resident needs a short break after ANY encounter, even when
         // a different potential partner is nearby. Same pair rests longer.
@@ -73,12 +79,17 @@ static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned 
 static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
     if(a==b)return;
     if(a>b){unsigned q=a;a=b;b=q;}
-    int best=0;
+    int best=0;unsigned meetings=1;
     for(int i=0;i<BORE_PEER_SLOTS;i++){
-        if(m[i].stamp&&m[i].a==a&&m[i].b==b){best=i;break;}
-        if(!m[i].stamp||(m[best].stamp&&slot+1u-m[i].stamp>slot+1u-m[best].stamp))best=i;
+        if(m[i].stamp&&m[i].a==a&&m[i].b==b){
+            if(bore_peer_age(m[i].stamp,slot)<8u)return;
+            unsigned prior=m[i].stamp>>30;
+            meetings=prior<3u?prior+1u:3u;
+            best=i;break;
+        }
+        if(!m[i].stamp||(m[best].stamp&&bore_peer_age(m[i].stamp,slot)>bore_peer_age(m[best].stamp,slot)))best=i;
     }
-    m[best]=(BorePeerMeeting){a,b,slot+1u};
+    m[best]=(BorePeerMeeting){a,b,(meetings<<30)|((slot+1u)&BORE_PEER_TIME_MASK)};
 }
 /* The two renderers share activity and phase, not geometry. Angles are
  * native PS1/DC joint units; handheld lift/reach are model-space units.

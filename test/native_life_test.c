@@ -39,6 +39,22 @@ int main(void) {
     for(unsigned i=0;i<BORE_PEER_SLOTS;i++)assert(bore_peer_recent(peer,200+i,100+i,31)==1);
     memset(peer,0,sizeof peer);
     assert(bore_peer_recent(peer,100,200,32)==0);
+    assert(sizeof peer==48);
+    bore_peer_met(peer,12,34,100);
+    bore_peer_met(peer,34,12,100); // duplicate cannot grow familiarity
+    assert(bore_peer_recent(peer,12,34,108)==1);
+    bore_peer_met(peer,34,12,108);
+    assert(bore_peer_recent(peer,12,34,116)==2);
+    bore_peer_met(peer,12,34,116);
+    assert(bore_peer_recent(peer,34,12,124)==3);
+    bore_peer_met(peer,12,34,124);
+    assert(bore_peer_recent(peer,12,34,132)==3);
+    assert(bore_peer_recent(peer,12,99,127)==-1);
+    assert(bore_peer_recent(peer,12,99,128)==0);
+    memset(peer,0,sizeof peer);
+    bore_peer_met(peer,1,2,BORE_PEER_TIME_MASK-2u);
+    assert(bore_peer_recent(peer,2,1,1u)==-1);
+    assert(bore_peer_recent(peer,1,2,6u)==1);
     int sociable=0,quiet=0;
     for(unsigned a=1;a<=32;a++)for(unsigned b=1;b<=32;b++)for(unsigned slot=0;slot<32;slot++){
         int p=bore_encounter_pause(a,b,slot,0),q=bore_encounter_pause(a,b,slot,1);
