@@ -266,7 +266,8 @@ static void map_chip(int px_, int py_) {   // a tap on the strip under the map
 }
 #define DS_POP_MAX 2000                // the most bores you can meet, talk to and take into a household on this map (the PS1 has 3700)
 #define DS_FAM_MAX 640                 // the most households (the PS1 has 874 to 1748); every home on the map belongs to one of them
-typedef struct { u16 bx, by; u8 fam, per; } PopB;
+#include "ds_resident_home.h"
+typedef DsHomeRoster PopB;
 static PopB popb[DS_FAM_MAX]; static int pop_nb, pop_fam, pop_per, pop_born;
 /* Households for the DS's smaller memory budget. Old worlds retain their
  * original population order (so existing saves keep their towns). Version 8
@@ -289,6 +290,7 @@ static void pop_add(int bx, int by, int unique) {
     if (per < fam) fam = per;
     if (fam < 1) return;
     popb[pop_nb].bx = (u16)bx; popb[pop_nb].by = (u16)by;
+    popb[pop_nb].first=(u16)(pop_per+1);
     popb[pop_nb].fam = (u8)(fam > 255 ? 255 : fam);
     popb[pop_nb].per = (u8)(per > 255 ? 255 : per);
     pop_nb++; pop_fam += fam; pop_per += per;
@@ -2213,6 +2215,7 @@ static const char *cit_context_reply(const Cit *c,int affinity,int ask_day){
 }
 static int cit_vis(const Cit *c) { return c->on && (c->stop > 0 || cit_activity(c) == DS_CIT_OUT); }
 volatile unsigned town_sig, town_sig_seed = 777, pers_sig, pers_dist, pers_dup;   // (test readouts)
+static u8 town_resident; // new lives use immutable home roster identities
 static u8 town_legacy;   // (D75) 1: a save from before D75: its townies are made from the place alone, as they were (their relations and who moved in are kept by that id). Anything else: the save's world seed goes in as well, so another save has other people
 static u32 pers_key(const Cit *q) {   // (test builds) a townie's personality as one number: bars, sign, aspiration (from their seed; an old save's from the name)
     TrPers p; if (q->ps) trf_pers_from_seed(q->ps, q->stage, &p); else { char n[24], f[16], l[16]; cit_name(q, n); const char *sp = strchr(n, ' '); int k = sp ? (int)(sp - n) : (int)strlen(n); if (k > 15) k = 15; memcpy(f, n, (size_t)k); f[k] = 0; strncpy(l, sp ? sp + 1 : "", 15); l[15] = 0; trf_pers_from_name(f, l, q->stage, &p); }
@@ -2269,10 +2272,27 @@ static int car_claim(Car *c, int d, int i) {   // the junction square of this st
         if (ed & 1) ex = (jx * SLC + ln) * 16; else ey = (jy * SLC + ln) * 16;
         for (int k = 0; k < CARN; k++) { const Car *q = &cars[k]; if (q == c || !q->on || q->tj == ji + 1) continue; int a = q->x - ex, b = q->y - ey; if (a * a + b * b < 30 * 30) return 0; } }
     jcnt[ji]++; jax[ji] = (u8)(d & 1); if (tn) jtn[ji] = 1; c->tj = (u8)(ji + 1); c->tx = (s8)jx; c->ty = (s8)jy; c->tn = (u8)tn; return 1; }
+static int citizen_id_available(unsigned id,void *ctx){
+    int slot=*(const int *)ctx;
+    if(crel_taken((u16)id))return 0;
+    for(int n=0;n<NCIT;n++)if(n!=slot&&cits[n].on&&cits[n].id==id)return 0;
+    return 1;
+}
 static void city_spawn_cit(int k, int j) {
     Cit *c = &cits[k]; c->on = 0; c->stop = 0;
     int sy = j / 3 - 1, sx = j % 3 - 1;
-        u32 h = hsh((u32)(lot_bx + sx) * 73856093u ^ (u32)(lot_by + sy) * 19349663u ^ (u32)k * 83492791u ^ (town_legacy ? 0u : hsh((u32)seed ^ 0x70574E49u))); c->id = (u16)((h >> 8) | 1); c->ps = town_legacy ? 0u : persona_town_seed((u32)seed, c->id); if (crel_taken(c->id)) return;
+        u32 h;
+        if(town_resident&&!town_legacy){
+            unsigned id=ds_home_select(popb,pop_nb,lot_bx+sx,lot_by+sy,(unsigned)seed,(unsigned)k,citizen_id_available,&k);
+            if(!id)return;
+            c->id=(u16)id;
+            h=hsh((u32)seed^id*0x9e3779b9u);
+        }else{
+            h=hsh((u32)(lot_bx+sx)*73856093u^(u32)(lot_by+sy)*19349663u^(u32)k*83492791u^(town_legacy?0u:hsh((u32)seed^0x70574E49u)));
+            c->id=(u16)((h>>8)|1);
+        }
+        c->ps=town_legacy?0u:persona_town_seed((u32)seed,c->id);
+        if(crel_taken(c->id))return;
         for (int n = 0; n < NCIT; n++) if (n != k && cits[n].on && cits[n].id == c->id) return;   // (D76: their personality seed from the world seed and their unique id, as the PS1; an old save: 0, from the name)
        
         int r = (int)(h % 100); c->stage = (u8)(r < 16 ? 2 : r < 30 ? 3 : r < 86 ? 4 : 5);
@@ -4517,7 +4537,9 @@ static void interaction_draw(void) {
         if(c->ps)trf_pers_from_seed(c->ps,c->stage,&personality);
         else trf_pers_from_name(first,last,c->stage,&personality);
         int strongest=0;for(int q=1;q<5;q++)if(personality.bar[q]>personality.bar[strongest])strongest=q;
-        snprintf(context,sizeof context,"%s | Most %s | No traits yet",TRG_SIGN[personality.sign%12],TRG_BAR[strongest]);
+        const PopB *home=town_resident&&!town_legacy?ds_home_of(popb,pop_nb,c->id):0;
+        if(home)snprintf(context,sizeof context,"%s | %s | Home %u,%u",TRG_SIGN[personality.sign%12],TRG_BAR[strongest],(unsigned)home->bx,(unsigned)home->by);
+        else snprintf(context,sizeof context,"%s | Most %s | No traits yet",TRG_SIGN[personality.sign%12],TRG_BAR[strongest]);
         text_fit(8,29,FS_SMALL,240,C15(31,24,10),context);
     }
     int n=interaction_count(),base=action_sel/5*5;
@@ -4804,9 +4826,9 @@ static void fm_unpack(const FarmSave *f) { memcpy(fm_n, f->b, 4); memcpy(fm_g, f
 static int sav_pack(int big) {   // returns the packed size in sav_buf (header included), or 0 if even the basics do not fit
     if (lot_bx >= 0) lot_save();
     SavCore c; memset(&c, 0, sizeof c); c.opt[39] = 0x5E; c.opt[38] = bm_gen >= 7 ? bm_gen : 0;
-    c.opt[37] = 0x4C; c.opt[36] = life_goal_flags;
+    c.opt[37] = 0x4C; c.opt[36] = (u8)(life_goal_flags | ((town_resident&&!town_legacy)?0x80:0));
 #ifdef DS_OLDSAVE
-    c.opt[38] = 0;   // (test builds: write the save as a d78 did, to see it load as a world of version 3)
+    c.opt[38] = 0; c.opt[36]&=0x7f;   // historical D78 fixture keeps its original citizen identities
 #endif
  c.seed = seed;   // (D79: opt[38] 7: a world of the town plan (a d78 save has 0 there and keeps its old towns, bm_gen 3))   // (D75: opt[36..39] were never used: 0x5E says the townies are made from the world seed too)
      c.minutes = minutes; c.funds = funds; c.nsim = nsim; c.ctl = ctl; c.cur_sim = cur_sim; c.cur_set = cur_set; c.lot_bx = lot_bx; c.lot_by = lot_by; c.days = st_days; c.born = st_born; c.died = st_died;
@@ -4922,7 +4944,9 @@ static int sav_apply(void) {   // 1 = loaded
     farm_reset(); if (n + 4 <= rl) { u16 th[2]; memcpy(th, sav_raw + n, 4); if (th[0] == 0x4D46 && th[1] == sizeof(FarmSave) && n + 4 + (int)sizeof(FarmSave) <= rl) { FarmSave f; memcpy(&f, sav_raw + n + 4, sizeof f); fm_unpack(&f); n += 4 + (int)sizeof f; } }   // (D38; before: no farm)
     n += mg_unpack(sav_raw + n, rl - n);   // (D44 on; before: none of it)
     memset(peer_meetings,0,sizeof peer_meetings);
-    town_legacy = c.opt[39] != 0x5E; seed = c.seed; bm_gen = c.opt[38]>=7&&c.opt[38]<=BM_GEN_CURRENT ? c.opt[38] : 3; bm_new((u32)seed); pop_build(); cur_set = c.cur_set >= 0 && c.cur_set < BM_N * BM_N ? c.cur_set : bm_capital();
+    town_legacy = c.opt[39] != 0x5E;
+    town_resident=(u8)(!town_legacy&&c.opt[37]==0x4C&&(c.opt[36]&0x80)!=0);
+    seed = c.seed; bm_gen = c.opt[38]>=7&&c.opt[38]<=BM_GEN_CURRENT ? c.opt[38] : 3; bm_new((u32)seed); pop_build(); cur_set = c.cur_set >= 0 && c.cur_set < BM_N * BM_N ? c.cur_set : bm_capital();
     st_days = c.days; st_born = c.born; st_died = c.died; minutes = c.minutes; funds = c.funds; nsim = c.nsim; ctl = c.ctl; cur_sim = c.cur_sim >= 0 && c.cur_sim < nsim ? c.cur_sim : ctl;
     life_goal_flags = c.opt[37] == 0x4C ? c.opt[36] & (GOAL_SLEEP | GOAL_VISIT | GOAL_OUTING | GOAL_PAY | GOAL_FRIEND) : 0;
     pacing_load_options(c.opt, ox_have ? ox : 0, ox_n);
@@ -6681,6 +6705,7 @@ static void draw_title(void) {
 #include "ds_trgame.h"  // (D73) the traits: who has which, the counters, the save block
 #include "ds_trui.h"    // (D73) the trait and wish pickers, the traits page
 static void new_household(u32 new_seed) {
+    town_resident=1;town_legacy=0;
     memset(peer_meetings,0,sizeof peer_meetings);
     pacing_reset();
     zone = 0; isl_wood = isl_stone = isl_leaves = isl_spear = isl_shells = 0; isl_food = 3; isl_secrets = 0; farm_reset();

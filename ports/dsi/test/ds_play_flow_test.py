@@ -61,7 +61,7 @@ typedef struct { int age,need[6],x,y,tx,ty,wx,wy,act,act_left; u8 skin,hair,hcol
 enum { PMN=8 };
 typedef struct { int terrain; } BInfo;
 static Sim sims[6]; static char sname[6][20]; static u8 slv[6],flr[GN][GN],uflr[UPN][GN][GN];
-static int mode,lot_bx,lot_by,sel_x,sel_y,nsim,ctl,cur_sim,home_bx,home_by,nb_ok,zone,seed,frames,town_legacy,bm_gen;
+static int mode,lot_bx,lot_by,sel_x,sel_y,nsim,ctl,cur_sim,home_bx,home_by,nb_ok,zone,seed,frames,town_legacy,town_resident,bm_gen;
 static int nown,lsv_n,lsv_next,cur_set,map_x0,map_y0,dirty,forced,pick,ne_on,menu_open,popup,jobui,juke,travel_ui,craft_ui,farm_ui;
 static int cam_drag,cam_free,drag,drag_card,move_obj,life_ver,ui_ver,action_sel,household_sel,help_page,title_help,title_new_kind,title_confirm_sel,buy_categories;
 static int sav_have,slot_sel,title_rd,info_pg,ed_lv,LV,pcx,pcy,tool,pal,minutes,funds,held,down;
@@ -155,6 +155,7 @@ if new:
 + bore_peer_met(peer_meetings,12,18,5);
 + title_begin(0,5678);CHECK(mode==M_CAS&&seed==5678&&lsv_n==0&&nown==0&&lot_bx<0,"Confirmed new life clears prior edited lots and ownership in memory");
 + CHECK(bore_peer_recent(peer_meetings,12,18,5)==0,"Confirmed new life clears runtime peer history");
++ CHECK(town_resident&&!town_legacy,"New life uses stable residence identities");
 + CHECK(sav_have==0&&!save_calls,"Confirmed new life still keeps old saved bytes");
 + reset();mode=M_TITLE;sav_have=-1;title_cards[0].saved=0;title_choose(1);CHECK(mode==M_CAS&&!save_calls,"Create a Bore starts existing creator without save write");
 + for(int who=0;who<6;who++){reset();household_sel=who;popup=7;household_choose();CHECK(ctl==who&&cur_sim==who&&!popup,"Every grown household member selectable");}
