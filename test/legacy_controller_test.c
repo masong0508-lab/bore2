@@ -29,7 +29,44 @@ int sim_legacy_add(const Bore*b){
 int sim_stage_len(int stage){assert(stage<AG_N);return 18;}
 void sim_note(const char*s){assert(s&&*s);notes++;}
 void audio_voice(int v){(void)v;}
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+#include "../src/ovl.h"
+static const OvlHead *ovl;
+static int overlayLoads,overlayLeaves,overlayDraws,overlayFail;
+static void fake_draw(void);
+static const OvlHead fakeOverlay={OVL_MAGIC,0,0,fake_draw};
+#endif
 #include "../src/legacy_ui.h"
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+const OvlHead*ovl_load(const char*file){
+ assert(!strcmp(file,"CREATE.OVL")&&!ovl);
+ overlayLoads++;
+ return overlayFail?0:&fakeOverlay;
+}
+void ovl_leave(void){assert(!ovl&&!legacy_draw_current);overlayLeaves++;}
+static void fake_draw(void){
+ const LegacyDrawView*v=legacy_draw_current;
+ assert(v&&v->pages==&li_pages&&v->record==&li_record&&v->archive==&legacy_origin);
+ assert(v->mode==li_mode&&v->household==li_household&&v->n==li_n&&v->family_count==li_family_count);
+ overlayDraws++;
+}
+static void overlay_controller(void){
+ allow=1;overlayFail=1;
+ int loads=overlayLoads,leaves=overlayLeaves,draws=overlayDraws;
+ int people=nsims,archives=legacy_archive_count(&legacy_origin);
+ li_open_family();assert(state==ST_LIFE&&!ovl&&!li_mode&&overlayLoads==loads+1&&overlayLeaves==leaves);
+ overlayFail=0;li_open_family();assert(state==ST_LEGACY_ADD&&ovl==&fakeOverlay);
+ li_draw();assert(!legacy_draw_current&&overlayDraws==draws+1);
+ li_update(PAD_CIRCLE);assert(state==ST_PAUSE&&!ovl&&overlayLeaves==leaves+1);
+ assert(nsims==people&&legacy_archive_count(&legacy_origin)==archives);
+ /* In the creator, the existing overlay stays loaded when code entry
+    opens and closes. No second CD load or arena release. */
+ ovl=&fakeOverlay;li_open();li_draw();li_update(PAD_CIRCLE);
+ assert(ovl==&fakeOverlay&&!li_mode&&overlayLoads==loads+2&&overlayLeaves==leaves+1);
+ assert(overlayDraws==draws+2&&!legacy_draw_current);ovl=0;
+ puts("PS1 transfer draw adapter: synchronous read-only view, load refusal, household cancellation, creator reuse and arena release passed");
+}
+#endif
 static LtRecord make(int id){
     LtRecord r={0};memcpy(r.first,"ORIGINAL",9);r.first[0]=(char)('A'+id);
     memcpy(r.last,"BORE",5);r.stage=AG_ADULT;r.age=10;r.asp=AS_KNOW;r.ltw=1;
@@ -150,6 +187,9 @@ int main(void){
     assert(!sims[1].partner&&!sims[1].par[0]&&!sims[1].par[1]&&wallet==24000);
     allow=0;li_open_household();assert(state==ST_LIFE&&!li_mode&&nsims==2);
     family_controller();
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    overlay_controller();
+#endif
     puts("Legacy controller: 10-page entry, selective repair, cancelled preview, founder keep, duplicate refusal, admission retry and household add passed");
     return 0;
 }
