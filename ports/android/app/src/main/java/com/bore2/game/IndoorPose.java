@@ -9,6 +9,17 @@ final class IndoorPose {
         switch(action){case 0:case 4:case 9:return REST;case 1:return COOK;case 2:case 5:case 7:return WORK;case 3:case 8:return TALK;case 6:return EAT;case 10:return READ;case 11:return EXERCISE;default:return IDLE;}
     }
     static boolean atGoal(int at,int[] goals){if(at<0||at>=324||goals==null)return false;for(int cell:goals)if(at==cell)return true;return false;}
+    static boolean peerSettled(int a,int b,int slotA,int slotB,int[] goalsA,int[] goalsB){
+        return a!=b&&slotA>=0&&slotA==slotB&&atGoal(a,goalsA)&&atGoal(b,goalsB);
+    }
+    static int peerFacing(int a,int b){
+        if(a<0||a>=324||b<0||b>=324)return 0;
+        return Integer.compare(b%18,a%18);
+    }
+    static boolean peerSpeaking(int id,int first,int second,long elapsed){
+        return first>=0&&second>=0&&first!=second&&elapsed>=0&&elapsed<1200
+            &&id==(elapsed<600?first:second);
+    }
     static void sample(int mode,int facing,float wave,float[] out){
         float w=Float.isFinite(wave)?Math.max(-1f,Math.min(1f,wave)):0;
         int side=facing<0?-1:facing>0?1:0;

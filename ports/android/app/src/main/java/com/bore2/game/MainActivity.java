@@ -1653,7 +1653,8 @@ public final class MainActivity extends Activity {
             intentions[i]=interiorPlan.commercial?HomeRoutine.IDLE:roommateIntention(person);
             roles[i]=interiorPlan.commercial?(pair!=null&&pair.partner(person.home)>=0?VenueRules.MEET:locals.venueRole(person,activity)):householdRole(intentions[i]);
         }
-        interiorView.setPeople(seed,keys,roles,intentions,locals.priority());
+        interiorView.setPeople(seed,keys,roles,intentions,locals.priority(),
+                pair==null?-1:pair.first(),pair==null?-1:pair.second());
     }
     private java.util.ArrayList<ResidentSchedule.Entry> venueEntries(){
         int lot=selectedLot();
