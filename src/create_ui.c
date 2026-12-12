@@ -11,6 +11,12 @@
 #include "audio.h"
 #include "ovl.h"
 #include "cas_pick.h"
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+#define BORE_LEGACY_DRAW_IMPLEMENTATION 1
+#include "legacy_draw_view.h"
+#define BORE_LEGACY_FAMILY_IMPLEMENTATION 1
+#include "legacy_family_ops.h"
+#endif
 #include <psxgpu.h>
 #include <psxpad.h>
 #include <stdio.h>
@@ -20,7 +26,7 @@ extern Bore cas_edit;
 extern int cas_fx, cas_fy, cas_dist, cas_pitch, cas_turn, cas_step, cas_go, cas_rs;
 #define E cas_edit
 
-enum { K_PICK, K_PICKZ, K_COL, K_SLIDE, K_AGE, K_FIRST, K_LAST, K_SIGN, K_ASP, K_LTW, K_TRAIT, K_THEME, K_RAND };   // PICKZ: a pick whose 0 is NONE (the dice leaves it off half the time)
+enum { K_PICK, K_PICKZ, K_COL, K_SLIDE, K_AGE, K_FIRST, K_LAST, K_SIGN, K_ASP, K_LTW, K_TRAIT, K_THEME, K_RAND, K_LEGACY };   // PICKZ: a pick whose 0 is NONE (the dice leaves it off half the time)
 typedef struct { const char *l; u8 id, k; } Rw;
 typedef struct { const char *nm; const Rw *r; u8 n, cam; } Cat;
 typedef struct { const char *nm; s8 icon; const Cat *c; u8 n; } Stp;
@@ -31,7 +37,7 @@ enum { CAM_BODY, CAM_FACE, CAM_HEAD, CAM_TORSO, CAM_LEGS, CAM_FEET };
 #define S(l, id) { l, id, K_SLIDE }
 
 // ---- the steps: what each category holds (every row of the old seven tabs is here) ----
-static const Rw rMe[] = { { "FIRST NAME", 0, K_FIRST }, { "LAST NAME", 0, K_LAST }, { "AGE", 0, K_AGE }, P("SHAPE", LK_SHAPE), C("SKIN", LK_SKIN), S("SKIN TONE", LK_TONE), { "RANDOMIZE", 0, K_RAND } };
+static const Rw rMe[] = { { "FIRST NAME", 0, K_FIRST }, { "LAST NAME", 0, K_LAST }, { "AGE", 0, K_AGE }, P("SHAPE", LK_SHAPE), C("SKIN", LK_SKIN), S("SKIN TONE", LK_TONE), { "RANDOMIZE", 0, K_RAND }, { "IMPORT FROM BORE", 0, K_LEGACY } };
 static const Rw rBody[] = { S("HEIGHT", LK_HEIGHT), S("WEIGHT", LK_WEIGHT), S("TORSO", LK_TORSO), S("ARMS", LK_ARMS), S("STANCE", LK_STANCE), S("BUTT", LK_BUTT), S("NECK", LK_NECK),
     S("NECK WIDTH", LK_NECKW), S("SHOULDERS", LK_SHOULW), S("CHEST", LK_CHESTW), S("BELLY", LK_BELLYW), S("WAIST", LK_WAISTW), S("HIPS", LK_HIPW) };
 static const Rw rLimb[] = { S("LEGS", LK_LEGW), S("THIGHS", LK_THIGHW), S("CALVES", LK_CALFW), S("FEET", LK_FOOTSZ), S("ARM WIDTH", LK_ARMW), S("UPPER ARMS", LK_UARMW), S("FOREARMS", LK_FARMW), S("HANDS", LK_HANDSZ) };
@@ -138,7 +144,7 @@ static void change(const Rw *r, int dir) {
         case K_LTW: E.ltw = (u8)((E.ltw + LTN + dir) % LTN); break;
         case K_TRAIT: v = E.tr[r->id - LK_TRAIT0] + dir; E.tr[r->id - LK_TRAIT0] = (u8)(v < 0 ? 0 : v > 10 ? 10 : v); break;
         case K_SLIDE: v = ((E.look[r->id] + 4) % 9) + dir; v = v < 0 ? 0 : v > 8 ? 8 : v; E.look[r->id] = (u8)((v + 5) % 9); look_build(&E); break;   // (stored 0 is the middle: shown as 0 = least .. 8 = most, stopping at both ends)
-        case K_FIRST: case K_LAST: case K_RAND: return;
+        case K_FIRST: case K_LAST: case K_RAND: case K_LEGACY: return;
         default:
             cnt = look_count(r->id); v = E.look[r->id];
             for (int k = 0; k < cnt; k++) { v = (v + cnt + dir) % cnt; if (look_allowed(&E, r->id, v)) break; }
@@ -175,6 +181,9 @@ static int modal_update(int pr) {
     return 1;
 }
 static int cr_update(int held, int pr, int steps) {
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(legacy_family_current)return legacy_family_execute(legacy_family_current);
+#endif
     if (page == 2) return 0;   // (open(3) did its work when it opened)
     if (page) return tr_page_update(held, pr);
     t++; if (steps < 1) steps = 1;
@@ -205,6 +214,7 @@ static int cr_update(int held, int pr, int steps) {
         if (pr & PAD_CROSS) {
             if (r->k == K_FIRST) return 3;
             if (r->k == K_LAST) return 4;
+            if (r->k == K_LEGACY) { if (!inlife) return 5; audio_voice(VOICE_NAH); return 1; }
             if (r->k == K_RAND) { look_random(&E); dirty = 1; audio_voice(VOICE_LAUGH); }   // (the whole Bore, name too)
             else { go(step + 1, 0); audio_voice(VOICE_AGREE); }
         }
@@ -256,6 +266,7 @@ static void value_line(const Rw *r, int y, int sel) {
         case K_FIRST: s = E.first; break;
         case K_LAST: s = E.last; break;
         case K_RAND: s = "PRESS X: A NEW BORE"; break;
+        case K_LEGACY: s = inlife ? "NEW LIFE ONLY" : "X ENTER A CODE"; break;
         case K_SIGN: s = look_sign_name(look_sign_of(&E)); break;
         case K_ASP: s = look_asp_name(E.asp); break;
         case K_LTW: sprintf(b, "GOAL %d", E.ltw + 1); s = b; break;
@@ -270,7 +281,7 @@ static void draw_rows(void) {
         if (sel) { ui_round(CX0, y, CW, RH - 1, 6, UI_RGB(226, 242, 254), UI_HILITE, 0); gfx_rect(CX0, y + 3, 2, RH - 7, 38, 146, 222, 0); }
         ui_text(CX0 + 6, y + 2, 1, r->l, sel ? UI_BLUE2 : UI_SOFT);
         if (r->k == K_FIRST || r->k == K_LAST || r->k == K_RAND) ui_icon(CX0 + CW - 16, y, IC_DICE, sel ? UI_BLUE : UI_LINE);
-        if (r->k != K_FIRST && r->k != K_LAST && r->k != K_RAND) { ui_text(CX0 + 4, y + 12, 1, "<", sel ? UI_BLUE : UI_LINE); ui_text(CX0 + CW - 11, y + 12, 1, ">", sel ? UI_BLUE : UI_LINE); }
+        if (r->k != K_FIRST && r->k != K_LAST && r->k != K_RAND && r->k != K_LEGACY) { ui_text(CX0 + 4, y + 12, 1, "<", sel ? UI_BLUE : UI_LINE); ui_text(CX0 + CW - 11, y + 12, 1, ">", sel ? UI_BLUE : UI_LINE); }
         value_line(r, y + 11, sel);
     }
     if (n > NVIS) { int th = NVIS * RH * NVIS / n, ty = RY0 + (NVIS * RH - th) * first / (n - NVIS); gfx_rect(CX0 + CW + 1, RY0, 2, NVIS * RH, 200, 208, 220, 0); gfx_rect(CX0 + CW + 1, ty, 2, th, 38, 146, 222, 0); }
@@ -336,6 +347,9 @@ static void draw_modal(void) {
     ui_button(164, top + 34, 104, 18, modal == 1 ? "NO, GO BACK" : "NO, STAY", IC_BX + 1, msel == 1);
 }
 static void cr_draw(void) {
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    if(legacy_draw_current){legacy_draw_render(legacy_draw_current);return;}
+#endif
     char b[40];
     if (page) { tr_page_draw(); return; }
     // the name card, and what the pad does

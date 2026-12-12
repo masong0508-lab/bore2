@@ -4,7 +4,6 @@
 
 static char NAME[20] = "BASLUS-00000BORE2-1";
 static void pick(int slot) { NAME[18] = (char)('1' + CLAMP(slot, 0, 8)); }
-#define VERSION 57
 int save_ver;                                     // the version of the save last read (2: before the TOWNS option)
 static u32 count;                                 // payload bytes so far
 static int ld_bad;
@@ -101,14 +100,16 @@ static void icon(u8 *sec, u16 *pal) {   // a little green voxel cube: 16 x 16, 4
         sec[y * 8 + x / 2] |= (u8)(c << ((x & 1) * 4));
     }
 }
-int save_format(void) { return VERSION; }   // (what the options' ABOUT page says)
-static const u8 magic[8] = { 'B', 'O', 'R', 'E', '2', 'S', 'V', VERSION };
+int save_format(void) { return SAVE_LEGACY_ROSTER_VERSION; }   // (what the options' ABOUT page says)
+static const u8 magic[8] = { 'B', 'O', 'R', 'E', '2', 'S', 'V', SAVE_LEGACY_ROSTER_VERSION };
 
 static SaveInfo info_out;
 void save_set_info(const SaveInfo *i) { info_out = *i; }
 u32 save_last_bytes;   // (the size of the last save, for the tests)
-int save_write(int slot, void (*body)(void)) {
-    bad_msg = 0; pick(slot);
+int save_write_version(int slot, void (*body)(void), int version) {
+    bad_msg = 0;
+    if (version != SAVE_WORLD_VERSION && version != SAVE_LEGACY_VERSION && version != SAVE_LEGACY_ROSTER_VERSION) { bad_msg = "UNSUPPORTED SAVE FORMAT"; return 0; }
+    pick(slot);
     counting = 1; count = 0; body(); counting = 0; save_last_bytes = count;   // (how big it is: its blocks)
     int nb = (int)((count + 384 + 8191) / 8192);
     if (!mcard_wbegin(NAME, nb)) return 0;
@@ -116,7 +117,7 @@ int save_write(int slot, void (*body)(void)) {
     icon(sec, pal);
     u8 title[128]; char tt[32]; snprintf(tt, sizeof tt, "BORE 2 %s DAY %d", info_out.name, info_out.day + 1); mcard_title_sector(title, tt, nb, pal);
     mcard_wput(title, 128); mcard_wput(sec, 128);
-    u8 head[128]; memset(head, 0, 128); memcpy(head, magic, 8); memcpy(head + 16, &info_out, sizeof info_out);   // (not valid yet: the byte at 8 is set once all of it is on the card)
+    u8 head[128]; memset(head, 0, 128); memcpy(head, magic, 8); head[7] = (u8)version; memcpy(head + 16, &info_out, sizeof info_out);   // (not valid yet: the byte at 8 is set once all of it is on the card)
     mcard_wput(head, 128);
     count = 0;
     body();
@@ -125,11 +126,12 @@ int save_write(int slot, void (*body)(void)) {
     if (!mcard_wpatch(2, head)) { mcard_last_err = MC_WRITE; return 0; }
     return 1;
 }
+int save_write(int slot, void (*body)(void)) { return save_write_version(slot, body, SAVE_WORLD_VERSION); }
 int save_info(int slot, SaveInfo *out) {   // 1: a save of this version is in that slot (out: who, how far)
     pick(slot); bad_msg = 0;
     if (!mcard_rbegin(NAME)) return 0;
     u8 skip[256], head[128]; mcard_rget(skip, 256); mcard_rget(head, 128);
-    if (!mcard_rok() || memcmp(head, magic, 7) || (head[7] < 2 || head[7] > VERSION) || head[8] != 1) return 0;
+    if (!mcard_rok() || memcmp(head, magic, 7) || (head[7] < 2 || head[7] > SAVE_LEGACY_ROSTER_VERSION) || head[8] != 1) return 0;
     memcpy(out, head + 16, sizeof *out); out->name[NAME_LEN - 1] = 0;
     return 1;
 }
@@ -140,7 +142,7 @@ int save_read(int slot, void (*body)(void)) {
     u8 skip[256], head[128]; mcard_rget(skip, 256); mcard_rget(head, 128);
     if (!mcard_rok()) return 0;
     if (memcmp(head, magic, 7) || head[8] != 1) { bad_msg = "THAT SAVE IS NOT FINISHED"; return 0; }
-    if (head[7] < 2 || head[7] > VERSION) { bad_msg = "THAT SAVE IS FROM ANOTHER VERSION"; return 0; }
+    if (head[7] < 2 || head[7] > SAVE_LEGACY_ROSTER_VERSION) { bad_msg = "THAT SAVE IS FROM ANOTHER VERSION"; return 0; }
     save_ver = head[7];
     body();
     if (!mcard_rok() || ld_bad) { if (!bad_msg && !ld_bad) bad_msg = 0; if (ld_bad) bad_msg = "THE SAVE IS DAMAGED"; return 0; }

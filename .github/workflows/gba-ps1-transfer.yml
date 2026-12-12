@@ -1,0 +1,51 @@
+name: GBA to PS1 transfer interoperability
+on:
+  push:
+    branches: [legacy-transfer-gba-ps1-final]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/legacy*'
+      - 'test/legacy_controller_test.c'
+      - '.github/workflows/gba-ps1-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  crossport:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out exact original GBA export fixture
+        uses: actions/checkout@v4
+        with:
+          repository: masong0508-lab/bore-gba
+          ref: 6ff5ac01871c68f978e8e8a5b98d97062641117c
+          path: original-bore-fixture
+          persist-credentials: false
+      - name: Capture actual GBA UI pages and compare frozen transfer dictionaries
+        run: |
+          set -euo pipefail
+          for f in legacy_transfer.h legacy_household.h legacy_household_plan.h; do
+            cmp "original-bore-fixture/source/$f" "src/$f"
+          done
+          BORE_CROSSPORT_FIXTURE=1 python3 original-bore-fixture/tools/test_legacy_export.py | tee /tmp/gba-transfer-pages.txt
+          test "$(grep -c '^GBA_PAGE ' /tmp/gba-transfer-pages.txt)" = 30
+      - name: Import GBA pages through PS1 controller and CREATE overlay paths
+        run: |
+          set -euo pipefail
+          for overlay in 0 1; do
+            defs=()
+            if [ "$overlay" = 1 ]; then defs=(-DBORE_LEGACY_DRAW_OVERLAY=1); fi
+            cc "${defs[@]}" -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-crossport
+            ASAN_OPTIONS=detect_leaks=0 /tmp/bore-crossport
+            ASAN_OPTIONS=detect_leaks=0 /tmp/bore-crossport /tmp/gba-transfer-pages.txt
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gba-transfer-screen-fixture
+          path: /tmp/gba-transfer-pages.txt
+          if-no-files-found: ignore

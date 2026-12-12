@@ -12,6 +12,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify the PS1 SDK heap and render-stack memory gate
         run: python3 test/test_ps1_stack_headroom.py
+      - name: Verify legacy character wire format and original-founder archive
+        run: |
+          cc -std=c11 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc test/test_legacy_transfer.c -o /tmp/bore-legacy-transfer
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-transfer
+          cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_native_test.c src/look.c src/persona.c src/save.c src/fmt.c src/traits.c -o /tmp/bore-legacy-native
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-native
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc test/legacy_arrival_test.c -o /tmp/bore-legacy-arrival
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-arrival
+          cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-legacy-controller
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-controller
+          cc -DBORE_LEGACY_DRAW_OVERLAY=1 -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-legacy-overlay-controller
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-overlay-controller
       - name: Verify native Build Mode hint bounds and controller glyphs
         run: bash test/build_ui_hints_test.sh
       - name: Verify console cancellation owns conflicting action inputs
@@ -198,6 +210,7 @@ jobs:
           mipsel-none-elf-nm --defined-only --print-size build/bore2.elf > build/resident-symbols.txt
           python3 test/ps1_stack_headroom.py build/resident-symbols.txt | tee build/resident-memory.txt
       - name: Memory report (what the game's RAM goes on)
+        if: ${{ always() && hashFiles('build/bore2.elf') != '' }}
         continue-on-error: true
         run: |
           export PATH=/opt/mipsel/bin:$PATH
@@ -213,8 +226,17 @@ jobs:
               if m and int(m.group(2),16)>0: r.append((int(m.group(2),16), m.group(1), m.group(3)))
           [print(*x) for x in sorted(r, reverse=True)[:25]]"
           } | tee build/memreport.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: memreport, path: "build/memreport.txt" }
+      - name: Preserve diagnostic memory evidence even when the reserve gate fails
+        if: ${{ always() && hashFiles('build/bore2.elf') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: memreport
+          path: |
+            build/memreport.txt
+            build/resident-symbols.txt
+            build/resident-memory.txt
+            build/bore2.map
+          if-no-files-found: warn
       - name: Name the files for release
         run: |
           mkdir -p out/packs
