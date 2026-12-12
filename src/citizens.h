@@ -8,7 +8,7 @@
 
 void citizens_init(void);                 // a new life: roll the hundred (bodies are built as each zone is first seen)
 void citizens_save(void);                 // (the memory card, version 53) the crowd townies who moved in with you
-void citizens_load(void);
+int citizens_load(void); // 0: native tail; positive: old candidate archive length; -1: invalid tail
 void citizens_enter(int zone);            // after arriving in a zone: put its people out on the streets
 void citizens_rebuild(void);              // every model made again (the crowd arena was lent to KINGDOM MODE)
 void citizens_update(int steps);          // once a frame from the life loop

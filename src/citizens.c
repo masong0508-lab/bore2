@@ -4,6 +4,7 @@
 #include "wants.h"
 #include "social_activity.h"
 #include "native_life.h"
+#include "legacy_peer_tail.h"
 #include "outing_links.h"
 #include "ui.h"
 #include "sim.h"
@@ -100,15 +101,10 @@ void citizens_save(void) {
     bore_peer_pack(peer_meetings,(unsigned)cfr>>5,data);
     sv_n(data,sizeof data);
 }
-void citizens_load(void) {
+int citizens_load(void) {
     ld_n(moved_mask,sizeof moved_mask);
-    memset(peer_meetings,0,sizeof peer_meetings);
-    if(save_ver>=57){
-        unsigned char data[BORE_PEER_SAVE_BYTES];
-        ld_n(data,sizeof data);
-        bore_peer_unpack(peer_meetings,(unsigned)cfr>>5,data,sizeof data);
-    }
     moved_got=1;
+    return legacy_peer_read(peer_meetings,(unsigned)cfr>>5,save_ver);
 }
 static char pie_title[NAME_LEN + 2];
 static u8 pie_code[8]; static int pie_c = -1;

@@ -22,6 +22,9 @@
 #include "world_surface.h"
 #include "roof_height_cache.h"
 #include "roof_profile.h"
+#ifdef WALLS_DISC
+#include "terrain_corner_cache.h"
+#endif
 #include "nature.h"
 #include "island.h"
 #include "save.h"
@@ -1512,7 +1515,16 @@ static inline int near_wall(int mx, int my) { return ao[my][mx] | ao[my][mx + 1]
 // ---- corner caches: a tile corner is shared by four tiles, so it is transformed once a frame (per layer) and kept here ----
 #define CW 28                                        // the window the caches cover, in tiles (the draw range is 25)
 typedef struct { XV v[CW + 1][CW + 1]; u16 st[CW + 1][CW + 1]; u16 gen; int x0, y0, y; } CornerCache;
+#ifdef WALLS_DISC
+/* Roof projection runs after all draw_layer calls and roof rebuilding.
+ * The route finder runs only during update; no geometry/cache capacity is
+ * reduced. Reset stamps each pass because the scratch has been borrowed. */
+extern s16 bfs_par[MH][MW];
+typedef char roof_projection_fits_[sizeof(CornerCache)<=sizeof(bfs_par)?1:-1];
+#define cc_roof (*(CornerCache *)(void *)bfs_par)
+#else
 static CornerCache cc_roof;
+#endif
 static void cc_begin(CornerCache *c, int x0, int y0, int y) {
     c->x0 = x0; c->y0 = y0; c->y = y;
     if (++c->gen == 0) { memset(c->st, 0, sizeof c->st); c->gen = 1; }
@@ -1806,20 +1818,47 @@ static int gh_raw(int X, int Y) {
 }
 // The ground's height at each corner of the window, kept (the land does not change while the window stays where it is: only a
 // move of the window, or a new city, wipes it). It used to be rebuilt every frame, 20 to 30 hb of work for the same numbers.
-static s16 gh_cache[MH + 1][MW + 1]; static int gh_cwx = -99, gh_cwy = -99, gh_cok; static u32 gh_gen;
+#ifdef WALLS_DISC
+/* Store exact signed heights with full local coordinate tags. 32x32
+ * adjacent corners cannot alias; eviction only causes a recomputation. */
+typedef char ground_corner_tags_fit_[(MW<128&&MH<128)?1:-1];
+static BoreTerrainCornerCache gh_cache;
+#else
+static s16 gh_cache[MH + 1][MW + 1];
+#endif
+static int gh_cwx = -99, gh_cwy = -99, gh_cok; static u32 gh_gen;
 static void gh_cache_clear(int fx, int fy) {
     (void)fx; (void)fy;
-    if (!gh_cok || gh_cwx != world_wbx || gh_cwy != world_wby) { gh_cwx = world_wbx; gh_cwy = world_wby; memset(gh_cache, 0x7f, sizeof gh_cache); gh_cok = 1; gh_gen++; }
+    if (!gh_cok || gh_cwx != world_wbx || gh_cwy != world_wby) {
+        gh_cwx = world_wbx; gh_cwy = world_wby;
+#ifdef WALLS_DISC
+        bore_corner_clear(&gh_cache);
+#else
+        memset(gh_cache, 0x7f, sizeof gh_cache);
+#endif
+        gh_cok = 1; gh_gen++;
+    }
 }
 static int gh_live;   // (set through world_draw, when the cache is this window's: a corner is then a table read with no other checks)
 static __attribute__((noinline)) int gh_c_slow(int X, int Y) {
     if (world_zone != ZONE_CITY || world_wbx < 0) return 0;
     if (!gh_cok || (unsigned)X > MW || (unsigned)Y > MH || gh_cwx != world_wbx || gh_cwy != world_wby) return gh_raw(X, Y);
+#ifdef WALLS_DISC
+    int v; if(bore_corner_get(&gh_cache,X,Y,&v))return v;
+    v=(s16)gh_raw(X,Y); bore_corner_put(&gh_cache,X,Y,v); return v;
+#else
     s16 *c = &gh_cache[Y][X]; if (*c == 0x7f7f) *c = (s16)gh_raw(X, Y);
     return *c;
+#endif
 }
 static inline int gh_c(int X, int Y) {   // (inline: asked for a thousand times a frame, from every tile's corners)
-    if (gh_live && (unsigned)X <= MW && (unsigned)Y <= MH) { int v = gh_cache[Y][X]; if (v != 0x7f7f) return v; }
+    if (gh_live && (unsigned)X <= MW && (unsigned)Y <= MH) {
+#ifdef WALLS_DISC
+        int v; if(bore_corner_get(&gh_cache,X,Y,&v))return v;
+#else
+        int v = gh_cache[Y][X]; if(v != 0x7f7f)return v;
+#endif
+    }
     return gh_c_slow(X, Y);
 }
 int world_gh_c(int X, int Y) { return gh_c(X, Y); }
@@ -3006,6 +3045,9 @@ static void roof_unit(int X, int Z, int Y, int w, int hgt) {   // (Dreamcast) a 
 #endif
 static void roofs_draw(int fx, int fy) {
     if (!roof_tex_ok) roof_tex_make();
+#ifdef WALLS_DISC
+    memset(cc_roof.st,0,sizeof cc_roof.st); cc_roof.gen=0;
+#endif
     // The light is constant in this roof pass (world axes). A zero entry is
     // unused; gfx_light always returns at least 16 for ordinary world shading.
     u8 roof_light[75] = {0};

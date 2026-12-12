@@ -1,0 +1,41 @@
+name: Legacy Transfer wire compatibility
+on:
+  push:
+    branches: [main, legacy-transfer-v1, legacy-transfer-integration, legacy-transfer-memory-next, legacy-transfer-memory-synced]
+    paths:
+      - 'src/legacy*'
+      - 'test/test_legacy_transfer.c'
+      - 'test/legacy_native_test.c'
+      - 'test/legacy_arrival_test.c'
+      - 'test/legacy_controller_test.c'
+      - 'src/sim.c'
+      - 'src/sim.h'
+      - 'src/look.c'
+      - 'src/save.c'
+      - 'src/save.h'
+      - '.github/workflows/legacy-transfer.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: legacy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  codec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original A/B/C cards and full packet pages
+        run: |
+          cc -std=c11 -O2 -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc test/test_legacy_transfer.c -o /tmp/bore-legacy-transfer
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-transfer
+      - name: Verify real look mapping and versioned archive card I/O
+        run: |
+          cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_native_test.c src/look.c src/persona.c src/save.c src/fmt.c src/traits.c -o /tmp/bore-legacy-native
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-native
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -Isrc test/legacy_arrival_test.c -o /tmp/bore-legacy-arrival
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-arrival
+          cc -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-legacy-controller
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-controller
+          cc -DBORE_LEGACY_DRAW_OVERLAY=1 -std=gnu11 -O1 -fno-pie -no-pie -fsanitize=address,undefined -fno-sanitize-recover=all -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--wrap=look_build -Wl,--wrap=look_release -Wno-attributes -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Iports/dreamcast/psx -Isrc -Iassets test/legacy_controller_test.c src/look.c src/persona.c src/fmt.c src/traits.c -o /tmp/bore-legacy-overlay-controller
+          ASAN_OPTIONS=detect_leaks=0 /tmp/bore-legacy-overlay-controller

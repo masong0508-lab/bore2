@@ -36,7 +36,7 @@ static int lk_cnt(int id) {   // the GBA counts, with the bigger FACE tab's
     switch (id) {
         case LK_EYES: return NEYE_ALL; case LK_MOUTH: return NMOUTH_ALL; case LK_EARS: return NEAR_ALL; case LK_BROW: return NBROW_ALL;
         case LK_NOSE: return NNOSE_ALL; case LK_CHEEK: return NCHEEK_ALL; case LK_GLASS: return NGLASS_ALL;
-        default: return lkCnt[id];
+        default: return lkCnt[id] ? lkCnt[id] : lkSlide(id) ? 9 : 0;
     }
 }
 _Static_assert(LK_X_END <= LK_COUNT, "LK_COUNT in look.h must hold every look");

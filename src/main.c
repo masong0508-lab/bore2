@@ -27,6 +27,8 @@ static u32 *logo_buf(void) { extern void *crowd_arena(void); return (u32 *)crowd
 #include "world.h"
 #include "arrival_plan.h"
 #include "sim.h"
+#include "legacy_import.h"
+#include "legacy_save_io.h"
 #include "citizens.h"
 #include "wants.h"
 #include "audio.h"
@@ -184,13 +186,17 @@ static const char *const camViewNm[3] = { "THE SIMS CAMERA", "CAMERA BEHIND YOU"
 const void *cas_pick;         // CREATE.OVL's hook for the traits engine's pickers (docs/CAS_SIMS3DS_WORKFLOW.md section 9)
 Bore cas_edit;                 // the creature on the creator's table (CREATE.OVL edits it too)
 #define edit cas_edit
+static void li_finish_life(void);
+static void li_open_household(void);
+static void li_open_family(void);
+static LtArchive legacy_origin;
 #define title_bore (sims[MAX_SIMS - 1].bore)   // (the title's Bore borrows the last sim slot: no life is on while the title shows)
 static int frame;
 static int t_vb;
 
 // ---- states ----
 static void party_begin(void);
-enum { ST_TITLE, ST_MENU, ST_CREATE, ST_LIFE, ST_PAUSE, ST_BUILD, ST_JUKEBOX, ST_HELP, ST_TRAVEL, ST_STORY, ST_WANTS, ST_PIE, ST_PANEL, ST_MAP, ST_DIR, ST_OPTS, ST_JOBS, ST_OVER, ST_HOMES, ST_CRAFT, ST_PHONE, ST_SLOTS, ST_NHOOD, ST_WORLDS, ST_NAME, ST_SPICK, ST_SCARD, ST_WMAKE, ST_CONFIRM, ST_ARCADE, ST_REALM, ST_GOTCHI, ST_PARTY, ST_DJ, ST_SUPER, ST_DOG, ST_PRISON, ST_SPACE, ST_MODE, ST_NHED, ST_CUT, ST_SWITCH, ST_RTSET };
+enum { ST_TITLE, ST_MENU, ST_CREATE, ST_LIFE, ST_PAUSE, ST_BUILD, ST_JUKEBOX, ST_HELP, ST_TRAVEL, ST_STORY, ST_WANTS, ST_PIE, ST_PANEL, ST_MAP, ST_DIR, ST_OPTS, ST_JOBS, ST_OVER, ST_HOMES, ST_CRAFT, ST_PHONE, ST_SLOTS, ST_NHOOD, ST_WORLDS, ST_NAME, ST_SPICK, ST_SCARD, ST_WMAKE, ST_CONFIRM, ST_ARCADE, ST_REALM, ST_GOTCHI, ST_PARTY, ST_DJ, ST_SUPER, ST_DOG, ST_PRISON, ST_SPACE, ST_MODE, ST_NHED, ST_CUT, ST_SWITCH, ST_RTSET, ST_LEGACY_ADD };
 static void sw_open(int back);   // SWITCH SIM (below)
 #ifdef AUTO_GOTCHI
 static void opts_dbg(int tab, int sel, int back);
@@ -485,6 +491,7 @@ static void start_life(void) {
         a->rel[1] = m->rel[0] = 40; a->rel[2] = k->rel[0] = m->rel[2] = k->rel[1] = 30;
     }
     story_reset(); }
+    li_finish_life();
 #if !defined(AUTO_TEXT) && !defined(AUTO_PKLIFE) && !defined(AUTO_CITY) && !defined(AUTO_PARTY) && !defined(AUTO_SUPER) && !defined(AUTO_PLACES) && !defined(AUTO_TOUR) && !defined(AUTO_SCENE) && !defined(AUTO_PHONE) && !defined(AUTO_ISLE) && !defined(AUTO_HOME) && !defined(AUTO_GROW) && !defined(AUTO_SAVE) && !defined(AUTO_TOWER) && !defined(AUTO_FLOAT) && !defined(AUTO_STREAM) && !defined(AUTO_STORY) && !defined(AUTO_GOTCHI) && !defined(AUTO_GFIRST) && !defined(AUTO_DJ) && !defined(AUTO_RESORT) && !defined(AUTO_SCREENS)
     nh_pending = life_mode == 0; cash = life_mode == 2 ? 1000 : wmFundsV[go_funds % 6]; mode_pending = life_mode; life_mode = 0;   // the family picks its home on THE NEIGHBORHOOD screen (The Sims: $20,000 to start), and life_update moves them in
 #endif
@@ -3118,6 +3125,7 @@ static void save_body(void) {
     farm_save();   // (version 43: FARM LIFE deeper: the animals, the stand)
     sv_u32(rt_last);   // (version 44: REAL TIME: the real minute the clock was at)
     citizens_save();   // (version 53: the crowd townies who moved in: the same townies come back from the world seed, so the ones in your house are not in town too)
+    legacy_archive_write(&legacy_origin); // appended v58/v59; ordinary v57 remains unchanged
 }
 static void load_body(void) {
     u32 seed = ld_u32();
@@ -3150,7 +3158,8 @@ static void load_body(void) {
     if (save_ver >= 5) story_load(); else story_reset();
     if (save_ver >= 43) farm_load();   // (older: the animals content, nothing sold yet)
     if (save_ver >= 44) rt_last = ld_u32();
-    if (save_ver >= 53) citizens_load();
+    int legacy_prefix=save_ver>=53?citizens_load():0;
+    legacy_archive_read_tail(&legacy_origin,save_ver,legacy_prefix);
 }
 static int save_game(int slot) {
     loading("SAVING YOUR GAME", 50);
@@ -3158,7 +3167,8 @@ static int save_game(int slot) {
     strncpy(in.name, sims[player].bore.last, NAME_LEN - 1); in.day = (u16)day_count; in.nsims = (u8)nsims; in.zone = (u8)world_zone; in.cash = (s32)cash;
     in.order = life_save_order + 1;
     save_set_info(&in);
-    if (save_write(slot, save_body)) { life_slot = slot; life_save_order = in.order; life_save_info = in; sim_note("WORLD SAVED"); audio_voice(VOICE_WIN); return 1; }
+    int version=legacy_archive_version(&legacy_origin);
+    if (save_write_version(slot, save_body, version)) { life_slot = slot; life_save_order = in.order; life_save_info = in; sim_note("WORLD SAVED"); audio_voice(VOICE_WIN); return 1; }
     sim_note(save_error()); audio_voice(VOICE_NAH); return 0;
 }
 static int load_game(int slot) {   // 1: the saved life is up and running
@@ -3631,6 +3641,19 @@ void gotchi_pause_open(void) {
     if (!gotchi_any()) { sim_note("NO BOREAGOTCHI YET: $5000 AT ELECTRONICS SHOPS. HERE IS THE GUIDE"); sim_want_gotchi = 4; state = ST_LIFE; return; }
     sim_want_gotchi = 1; state = ST_LIFE;
 }
+static void add_bore_pick(int which){
+    if(which==1){li_open_household();return;}
+    if(which==2){li_open_family();return;}
+    /* The original random resident option still uses its old model dice;
+       admission is now checked before consuming the household's space. */
+    const char*why=sim_legacy_admission();
+    if(why){sim_note(why);audio_voice(VOICE_NAH);state=ST_LIFE;return;}
+    Bore b;look_default(&b);b.stage=(u8)(AG_CHILD+look_rand()%3);look_random(&b);
+    int i=sim_legacy_add(&b);
+    if(i<0){look_release(&b);sim_note("NO SAFE HOUSEHOLD ARRIVAL");audio_voice(VOICE_NAH);}
+    else{sim_note("A NEW BORE MOVED IN");audio_voice(VOICE_MOVE_YES);}
+    state=ST_LIFE;
+}
 static void pause_update(void) {
     if (NAVP(PAD_UP)) menu_sel = (menu_sel + NPAUSE - 1) % NPAUSE;
     if (NAVP(PAD_DOWN)) menu_sel = (menu_sel + 1) % NPAUSE;
@@ -3647,8 +3670,11 @@ static void pause_update(void) {
             case 7: { TexRef te = edit.tex_eye, tm = edit.tex_mouth; edit = sims[player].bore; edit.tex_eye = te; edit.tex_mouth = tm; look_build(&edit); }   // (the creator draws on its own faces)
                     if (!world_backup()) { sim_note("NO ROOM FOR THE STUDIO JUST NOW. TRY AT HOME"); state = ST_LIFE; break; }
                     world_gen_studio(); create_open(ST_LIFE); break;
-            case 8: { Bore b; look_default(&b); b.stage = (u8)(AG_CHILD + look_rand() % 3); look_random(&b);
-                      sim_add(&b, sim_tile_x(&sims[player]), sim_tile_y(&sims[player]) + 1, 1); sim_note("A NEW BORE MOVED IN"); audio_voice(VOICE_MOVE_YES); state = ST_LIFE; } break;
+            case 8: {
+                static const char*const choices[]={"ADD A RANDOM BORE","IMPORT FROM BORE","RESTORE FAMILY LINKS","BACK"};
+                confirm_open("ADD A BORE","IMPORT RESIDENTS OR RESTORE THEIR FAMILY LINKS.",0);
+                cf_n=4;cf_lab=choices;cf_pick=add_bore_pick;cf_sel=3;
+            } break;
             case 3: if ((ovl = ovl_load("KINGDOM.OVL"))) { ovl->open(0); state = ST_REALM; } else state = ST_LIFE; break;
             case 2: build_x = sim_tile_x(&sims[player]); build_y = sim_tile_y(&sims[player]); room_on = 0; build_msg_t = 0; state = ST_BUILD;
                      if (world_zone == ZONE_CITY && !world_own_lot(build_x, build_y) && !world_prop_lot(build_x, build_y)) { int tx, ty; if (world_own_door(&tx, &ty)) { build_x = tx; build_y = ty - 1; } }   // (in SAN BOREAS: on your own lot)
@@ -4007,17 +4033,27 @@ static void sw_draw(void) {
     ui_hints(160, top + 198, "X PLAY THEM|SQ WAIT OR FREE WILL|O BACK", 1);
 }
 // ---- the Bore panel: MOOD / WANTS / SKILLS / PEOPLE / JOB tabs (the Sims 2 panel) ----
-static const char *const panelTab[6] = { "MOOD", "WANTS", "SKILLS", "PEOPLE", "JOB", "TRAITS" };
+static const char *const panelTab[7] = { "MOOD", "WANTS", "SKILLS", "PEOPLE", "JOB", "TRAITS", "LEGACY" };
+#include "legacy_history_ui.h"
 static void panel_update(void) {
-    if (PRESSED(PAD_R1) || NAVP(PAD_RIGHT)) panel_tab = (panel_tab + 1) % 6;
-    if (PRESSED(PAD_L1) || NAVP(PAD_LEFT)) panel_tab = (panel_tab + 5) % 6;
+    int tabs=legacy_origin.present?7:6;
+    if(panel_tab>=tabs)panel_tab=0;
+    if (PRESSED(PAD_R1) || NAVP(PAD_RIGHT)) panel_tab = (panel_tab + 1) % tabs;
+    if (PRESSED(PAD_L1) || NAVP(PAD_LEFT)) panel_tab = (panel_tab + tabs-1) % tabs;
+    if(panel_tab==6){
+        int count=legacy_archive_count(&legacy_origin);
+        if(legacy_history_index>=count)legacy_history_index=0;
+        if(PRESSED(PAD_TRIANGLE)){legacy_history_index=(legacy_history_index+1)%count;legacy_history_page=0;}
+        if(PRESSED(PAD_UP))legacy_history_page=(legacy_history_page+2)%3;
+        if(PRESSED(PAD_DOWN)||PRESSED(PAD_CROSS))legacy_history_page=(legacy_history_page+1)%3;
+    }
     if (panel_tab == 5) { int nm = 0; for (int i = 0; i < nsims; i++) nm |= tr_names_missing(sims[i].tr); if (nm) { loading("TRAIT NAMES", 50); if ((ovl = ovl_load("CREATE.OVL"))) { ovl->open(3); ovl = 0; ovl_leave(); } } }   // (the names of assigned traits are in CREATE.OVL: they are read in once, behind a loading frame, when the page that shows them opens)
     if (panel_tab == 5 && PRESSED(PAD_CROSS)) { if ((ovl = ovl_load("CREATE.OVL"))) { ovl->open(2); state = ST_SPACE; } else audio_voice(VOICE_NAH); return; }   // (the full list of traits and wishes: the page in CREATE.OVL)
     if (PRESSED(PAD_SELECT)) sw_open(ST_PANEL);
     if (PRESSED(PAD_CIRCLE)) state = ST_PAUSE;
     if (PRESSED(PAD_START)) state = ST_LIFE;
 }
-static const s8 panelIc[6] = { IC_SMILE, IC_STAR, IC_BOOK, IC_HEART, IC_CASE, IC_BOLT };
+static const s8 panelIc[7] = { IC_SMILE, IC_STAR, IC_BOOK, IC_HEART, IC_CASE, IC_BOLT, IC_STAR };
 static void panel_draw(void) {   // the Bore panel: who they are and how they feel up top, then five tabs
     menu_bg(0);
     Sim *s = &sims[player];
@@ -4039,9 +4075,10 @@ static void panel_draw(void) {   // the Bore panel: who they are and how they fe
     ui_text(42 + ui_tw(1, mood) + 8, top + 11, 1, look_asp_name(s->bore.asp), UI_SOFT);
     ui_meter(176, top + 11, 130, m);
     int kid = s->bore.stage == AG_CHILD || s->bore.stage == AG_TEEN;   // (a kid's fifth tab is SCHOOL)
-    for (int i = 0, x = 10; i < 6; i++) {   // the tabs: a picture and a word, the open one blue and wide (the others: the picture)
+    int tabs=legacy_origin.present?7:6;if(panel_tab>=tabs)panel_tab=0;
+    for (int i = 0, x = 10; i < tabs; i++) {   // the tabs: a picture and a word, the open one blue and wide (the others: the picture)
         const char *tn = i == 4 && kid ? "SCHOOL" : panelTab[i];
-        int on = i == panel_tab, tw = on ? 72 : 44, w = 15 + ui_tw(1, tn), x0 = x + (tw - 1 - (on ? w : 12)) / 2;
+        int on = i == panel_tab, tw = on ? 72 : (tabs==7?38:44), w = 15 + ui_tw(1, tn), x0 = x + (tw - 1 - (on ? w : 12)) / 2;
         ui_round(x, top + 25, tw - 1, 17, 6, on ? UI_RGB(70, 176, 238) : UI_RGB(238, 243, 249), on ? UI_BLUE2 : UI_RGB(222, 229, 238), 0);
         ui_icon(x0, top + 27, i == 4 && kid ? IC_BOOK : panelIc[i], on ? UI_WHITE : UI_BLUE);
         if (on) ui_text(x0 + 15, top + 30, 1, tn, UI_WHITE);
@@ -4136,6 +4173,10 @@ static void panel_draw(void) {   // the Bore panel: who they are and how they fe
           if (need) { ui_bar(12, y0 + 98, 200, 9, MIN(100, 100 * pr / need), UI_GREEN); sprintf(b, "%d OF %d", MIN(pr, need), need); ui_text(220, y0 + 98, 1, b, UI_INK); }
           else ui_text(12, y0 + 98, 1, au ? (st < AG_CHILD ? "NO WISH UNTIL THEY ARE A CHILD" : "NO WISH RIGHT NOW") : "NO WISH CHOSEN YET", UI_SOFT);
           ui_hints(160, y0 + 118, au ? "X ALL TRAITS|L1 R1 TAB" : "X ALL TRAITS AND WISHES|L1 R1 TAB", 1); }
+    } else if (panel_tab == 6) {
+        int count=legacy_archive_count(&legacy_origin);
+        if(legacy_history_index>=count)legacy_history_index=0;
+        legacy_history_draw(legacy_archive_at(&legacy_origin,legacy_history_index),y0);
     } else if (kid) {   // SCHOOL: the grade, today at school, the homework, the report card
         int g = s->grade, sd = clock_day < 5 && day_count > 0;   // (no school on the day you move in)
         u32 gc = g >= 85 ? UI_GREEN : g >= 70 ? UI_RGB(70, 176, 238) : g >= 55 ? UI_AMBER : UI_RED;
@@ -4253,8 +4294,9 @@ static void name_draw(void) {
 }
 // CREATE A BORE is CREATE.OVL (src/create_ui.c): the seven steps, the category tabs, the dice, the summary. It edits `edit` and sets
 // where the studio camera looks (cas_*); this file draws the studio and the Bore, and runs the name keyboard it asks for.
+#include "legacy_ui.h"
 static void create_open(int from) {   // the studio is made (world_gen_studio): ask the questions
-    prev_state = from; cas_go = -1;
+    li_reset(); prev_state = from; cas_go = -1;
 #ifdef AUTO_CHEAT
     tr_cheat_ok = 1; sim_cheat_opt(1);   // (test builds: the cheat traits on)
 #endif
@@ -4263,7 +4305,9 @@ static void create_open(int from) {   // the studio is made (world_gen_studio): 
 }
 static void create_update(int steps) {
     int hd_ = ~btn & 0xffff, pr_ = hd_ & btn_prev;
-    if (!ovl) { state = ST_MENU; return; }
+    if (!ovl) { li_reset(); state = ST_MENU; return; }
+    if (li_mode) { li_update(pr_); return; }
+    li_check_draft();
 #ifdef AUTO_FACE
     {   // (test builds: every face part in turn, a third of a second each, face on)
         static int t0 = -1, last = -1, cat = 0, item = 0; static const u8 ids[9] = { LK_EYES, LK_MOUTH, LK_BROW, LK_NOSE, LK_CHEEK, LK_GLASS, LK_X_MAKEUP, LK_X_LIPS, LK_EARS };
@@ -4287,7 +4331,9 @@ static void create_update(int steps) {
 #endif
     cas_rs = analog ? rs_x : 0;
     int r = ovl->update(hd_, pr_, steps);
+    li_check_draft();
     if (r == 1) return;
+    if (r == 5) { if (prev_state != ST_LIFE) li_open(); return; }
     if (r >= 3) { name_open(r == 3 ? edit.first : edit.last, NAME_LEN - 1, r == 3 ? "ENTER FIRST NAME" : "ENTER LAST NAME", 0); return; }
     world_restore();
     if (prev_state == ST_LIFE) ovl_leave(); else crowd_reset();
@@ -4300,12 +4346,13 @@ static void create_update(int steps) {
         else life_enter();
         audio_voice(VOICE_YAHOO);
     }
-    else { if (prev_state != ST_LIFE) new_life_slot = -1; state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU; }
+    else { li_reset(); if (prev_state != ST_LIFE) new_life_slot = -1; state = prev_state == ST_LIFE ? ST_LIFE : ST_MENU; }
 }
 #ifndef CAS_RES
 #define CAS_RES (21 * 1024)
 #endif
 static void create_draw(void) {
+    if (li_mode) { li_draw(); return; }
     // the studio: a little parlour with the Bore in the middle
     gfx_set_clear(14, 16, 24);
     gfx_set_ambient(86, 100);
@@ -4347,6 +4394,7 @@ static void create_draw(void) {
     voxel_draw(&edit, &p, (2048 - cas_turn) & 4095, &g);   // (the face to the camera at cas_turn 0)
     gfx_shadow(&p, 70);
     if (ovl) ovl->draw();
+    if(li_pending||li_changed)ui_textfit(8,226,304,li_pending?"LEGACY STATS READY ON KEEP":"DRAFT CHANGED: LEGACY STATS CLEARED",UI_WHITE);
 }
 
 // ---- build mode ----
@@ -6408,7 +6456,8 @@ int main(void) {
                     life_draw(); break; } }   // (test builds: the city stands still after AB_FREEZE frames, still drawn: two builds' pictures can be laid over each other)
 #endif
                 { int t0 = hb_now(); life_update(steps_raw); t_upd = hb_now() - t0; } life_draw(); if (state == ST_LIFE) big_flash(); break;
-            case ST_PAUSE: pause_update(); pause_draw(); break;
+            case ST_PAUSE: pause_update(); if(state==ST_CONFIRM)confirm_draw(); else pause_draw(); break;
+            case ST_LEGACY_ADD: li_update(~btn & btn_prev & 0xffff); if(state==ST_LEGACY_ADD)li_draw(); else if(state==ST_PAUSE)pause_draw(); else life_draw(); break;
             case ST_BUILD: build_update(); build_draw(); break;
             case ST_JUKEBOX: juke_update(); juke_draw(); break;
             case ST_HELP: help_update(); help_draw(); break;
@@ -6432,7 +6481,7 @@ int main(void) {
             case ST_OVER: over_update(); over_draw(); break;
             case ST_HOMES: homes_update(); if (state == ST_HOMES) homes_draw(); else if (state == ST_CONFIRM) confirm_draw(); else life_draw(); break;
             case ST_CRAFT: craft_update(); craft_draw(); break;
-            case ST_CONFIRM: confirm_update(); if (state == ST_CONFIRM) confirm_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else life_draw(); break;
+            case ST_CONFIRM: confirm_update(); if (state == ST_CONFIRM) confirm_draw(); else if (state == ST_LEGACY_ADD) li_draw(); else if (state == ST_PAUSE) pause_draw(); else if (state == ST_HOMES) homes_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_WORLDS) worlds_draw(); else life_draw(); break;
             case ST_NAME: name_update(); if (state == ST_NAME) name_draw(); else if (state == ST_CREATE) create_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else if (state == ST_MAP) map_draw(); else life_draw(); break;
             case ST_WORLDS: worlds_update(); if (state == ST_WORLDS) worlds_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_MODE) mode_draw(); else if (state == ST_WMAKE) wm_draw(); else if (state == ST_NHED) ne_draw(); else if (state != ST_CREATE) life_draw(); break;
             case ST_MODE: mode_update(); if (state == ST_MODE) mode_draw(); else if (state == ST_MENU) menu_draw(); else if (state == ST_WORLDS) worlds_draw(); else if (state == ST_WMAKE) wm_draw(); else life_draw(); break;
