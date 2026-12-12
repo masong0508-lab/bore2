@@ -46,11 +46,12 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
     record SocialPair(int first,int second) {
         int partner(int id){return id==first?second:id==second?first:-1;}
     }
-    // Session-only townie-to-townie acquaintance history. A day can add
+    // Townie-to-townie acquaintance history. A day can add
     // at most one meeting per pair. Read yesterday's strength for the
     // whole day so recording an arrival cannot change the current plan.
     static final class PeerHistory {
-        private static final int CAPACITY=16;
+        static final String KEY="peerHistory";
+        private static final int CAPACITY=16, MAX_TEXT=640;
         private record Meeting(int first,int second,int day,int strength,int previous){}
         private final ArrayList<Meeting> recent=new ArrayList<>(CAPACITY);
         private int world;
@@ -63,26 +64,59 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
             }
             return 0;
         }
-        void met(int seed,int a,int b,int day){
-            if(day<0||a==b||!Household.validKey(a)||!Household.validKey(b))return;
+        boolean met(int seed,int a,int b,int day){
+            if(day<0||day>LifeRules.LIMIT||a==b||!Household.validKey(a)||!Household.validKey(b))return false;
             if(world!=seed){recent.clear();world=seed;}
             int first=Math.min(a,b),second=Math.max(a,b);
             for(int i=0;i<recent.size();i++){
                 Meeting m=recent.get(i);
                 if(m.first==first&&m.second==second){
-                    if(day<=m.day)return;
+                    if(day<=m.day)return false;
                     recent.set(i,new Meeting(first,second,day,Math.min(3,m.strength+1),m.strength));
-                    return;
+                    return true;
                 }
             }
             if(recent.size()==CAPACITY){
                 int oldest=0;
                 for(int i=1;i<recent.size();i++)if(recent.get(i).day<recent.get(oldest).day)oldest=i;
                 // Never displace a pair that met today just to count another.
-                if(recent.get(oldest).day>=day)return;
+                if(recent.get(oldest).day>=day)return false;
                 recent.remove(oldest);
             }
             recent.add(new Meeting(first,second,day,1,0));
+            return true;
+        }
+        String save(int seed){
+            if(world!=seed||recent.isEmpty())return "";
+            StringBuilder out=new StringBuilder("1,").append(seed);
+            for(Meeting m:recent)out.append(';').append(m.first).append(',').append(m.second)
+                .append(',').append(m.day).append(',').append(m.strength).append(',').append(m.previous);
+            return out.toString();
+        }
+        // Parse all records before admitting any. An old or missing record
+        // means an empty history; a damaged record never partly restores.
+        boolean load(String data,int seed,int currentDay){
+            recent.clear();world=seed;
+            if(data==null||data.isEmpty())return true;
+            if(data.length()>MAX_TEXT||currentDay<0||currentDay>LifeRules.LIMIT)return false;
+            String[] rows=data.split(";",-1);
+            if(rows.length<2||rows.length>CAPACITY+1||!rows[0].equals("1,"+seed))return false;
+            ArrayList<Meeting> restored=new ArrayList<>(CAPACITY);
+            try{
+                for(int i=1;i<rows.length;i++){
+                    String[] v=rows[i].split(",",-1);
+                    if(v.length!=5)return false;
+                    int a=Integer.parseInt(v[0]),b=Integer.parseInt(v[1]),day=Integer.parseInt(v[2]),
+                        strength=Integer.parseInt(v[3]),previous=Integer.parseInt(v[4]);
+                    if(!Household.validKey(a)||!Household.validKey(b)||a>=b||day<0||day>currentDay
+                        ||previous<0||previous>3||strength!=Math.min(3,previous+1))return false;
+                    for(Meeting old:restored)if(old.first==a&&old.second==b)return false;
+                    restored.add(new Meeting(a,b,day,strength,previous));
+                }
+            }catch(NumberFormatException ex){return false;}
+            recent.addAll(restored);
+            if(!save(seed).equals(data)){recent.clear();return false;}
+            return true;
         }
     }
     private static int tone(int seed,int home){

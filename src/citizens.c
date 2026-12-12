@@ -78,6 +78,7 @@ typedef struct { u8 zone, home, n, fam; u8 mem[6]; u16 pfam; } Hh;   // a househ
 
 static Cit cits[NCIT];
 static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
+static int cfr;
 static Hh hh[NHH]; static int nhh; static u8 formed[ZONE_N];
 // (a citizen is built in crowd.c's unpacking Bore: it is only ever needed between one unpack and the drawing that follows)
 static void party_leave_done(Cit *c);
@@ -93,8 +94,22 @@ int dbg_cardname; char dbg_cardwho[4][16];
 #endif
 static u32 crng = 0x9E3779B9u;
 static u8 moved_mask[(50 + 7) / 8]; static u8 moved_got;   // the crowd townies (slots 0..49) who moved in with you: the save keeps the list (version 53), so they are not out in town as well
-void citizens_save(void) { sv_n(moved_mask, sizeof moved_mask); }
-void citizens_load(void) { ld_n(moved_mask, sizeof moved_mask); moved_got = 1; }
+void citizens_save(void) {
+    unsigned char data[BORE_PEER_SAVE_BYTES];
+    sv_n(moved_mask, sizeof moved_mask);
+    bore_peer_pack(peer_meetings,(unsigned)cfr>>5,data);
+    sv_n(data,sizeof data);
+}
+void citizens_load(void) {
+    ld_n(moved_mask,sizeof moved_mask);
+    memset(peer_meetings,0,sizeof peer_meetings);
+    if(save_ver>=57){
+        unsigned char data[BORE_PEER_SAVE_BYTES];
+        ld_n(data,sizeof data);
+        bore_peer_unpack(peer_meetings,(unsigned)cfr>>5,data,sizeof data);
+    }
+    moved_got=1;
+}
 static char pie_title[NAME_LEN + 2];
 static u8 pie_code[8]; static int pie_c = -1;
 
@@ -340,7 +355,7 @@ COLD void citizens_init(void) {
     u32 wseed = world_seed();
     if (!moved_got) memset(moved_mask, 0, sizeof moved_mask);   // (a new life: nobody has moved in yet; a loaded one brought its list)
     memset(cits, 0, sizeof cits);
-    memset(peer_meetings,0,sizeof peer_meetings);
+    if(!moved_got)memset(peer_meetings,0,sizeof peer_meetings);
     for (int i = 0; i < NCIT; i++) {
         Cit *c = &cits[i];
         TownDna dna; c->seed = persona_town_seed(wseed, (u32)i); persona_town_dna(c->seed, &dna);   // (a pure function of the world seed and the slot)
@@ -1757,7 +1772,7 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
 COLD void citizens_update(int steps) {   // (built small: the work is in step_one)
     if (world_zone == ZONE_HOME && !home_guests && !party_on) { cur = -1; fight_on = 0; return; }
     int h0 = VSync(1);
-    static int cfr; cfr++;
+    cfr++;
     if (world_zone == ZONE_CITY) pop_tick();
     static u8 lv[NCIT], lst[NCIT]; int nlv = 0;   // who is here: one look at every slot a frame, and everything after works from this list
     for (int i = 0; i < NCIT; i++) if (cits[i].zone == world_zone && cits[i].mode != CM_GONE) lv[nlv++] = (u8)i;

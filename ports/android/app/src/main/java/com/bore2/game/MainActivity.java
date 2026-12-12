@@ -172,6 +172,7 @@ public final class MainActivity extends Activity {
         trips=LifeRules.credit(prefs.getInt("trips",0),0);homeNights=LifeRules.credit(prefs.getInt("homeNights",0),0);
         for(int i=0;i<skills.length;i++)skills[i]=Math.max(0,Math.min(4400,prefs.getInt("skill"+i,0)));
         contacts.load(prefs.getString("contacts",""));savedDecor=prefs.getString("homeDecor","");
+        peerHistory.load(prefs.getString(LocalResidents.PeerHistory.KEY,""),seed,lifeDay);
         String savedHousehold=prefs.getString("household","");
         int previousMember=Household.savedMember(savedHousehold,seed,rentedKey());
         if(previousMember>=0)household.load(savedHousehold,seed,rentedKey(),contacts.affinity(previousMember),validRoommateResidence(previousMember));
@@ -1085,7 +1086,8 @@ public final class MainActivity extends Activity {
             @Override public void moveFurniture(int slot,int cell){relocateFurniture(slot,cell);}
             @Override public void talkResident(int key){if(interiorCurrent()&&interiorView.nearResident(key))showConversation(resident(key));}
             @Override public void peerMeeting(int first,int second){
-                if(!starting&&interiorCurrent()&&!decorating)peerHistory.met(seed,first,second,lifeDay);
+                if(!starting&&!replacingLife&&interiorCurrent()&&!decorating
+                    &&peerHistory.met(seed,first,second,lifeDay))saveLife();
             }
         });
         interiorView.appearance(appearance);homePane.addView(interiorView,new LinearLayout.LayoutParams(-1,0,1));
@@ -2333,6 +2335,8 @@ public final class MainActivity extends Activity {
              .putInt("avatarStyle",appearance.encode()).putString("avatarName",playerName).putString("homeDecor",savedDecor).putString("household",household.save(seed)).putInt("roommate",household.member())
              .putInt("supplyStock",supplies.stock()).putInt("furnitureUpgrades",supplies.upgrades()).putInt("upgradeHome",rentedKey())
              .putString("homeCare",care.save(seed,rentedKey(),household.member())).putInt("homeDirt",care.dirt());
+        String peers=peerHistory.save(seed);
+        if(peers.isEmpty())e.remove(LocalResidents.PeerHistory.KEY);else e.putString(LocalResidents.PeerHistory.KEY,peers);
         if(dog==null)e.remove(FamilyDog.KEY);else e.putString(FamilyDog.KEY,dog.save(seed));
         if(ownsHome)e.putBoolean(LifeBackup.HOME_OWNERSHIP,true);else e.remove(LifeBackup.HOME_OWNERSHIP);
         for(int i=0;i<skills.length;i++)e.putInt("skill"+i,skills[i]);e.apply();

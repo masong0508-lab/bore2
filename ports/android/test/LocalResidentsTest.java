@@ -99,6 +99,14 @@ public final class LocalResidentsTest {
         h.met(1234,1,2,2);h.met(1234,1,2,3);
         check(h.strengthBefore(1234,1,2,4)==3,"bounded familiarity");
         check(h.strengthBefore(1234,1,3,4)==0,"unrelated identity unaffected");
+        String saved=h.save(1234);
+        LocalResidents.PeerHistory restored=new LocalResidents.PeerHistory();
+        check(restored.load(saved,1234,4)&&restored.save(1234).equals(saved),"canonical history round trip");
+        check(restored.strengthBefore(1234,1,2,4)==3,"reload preserves familiarity");
+        check(!restored.load(saved+";1,2,4,3,2",1234,4)&&restored.save(1234).isEmpty(),"duplicate record rejected atomically");
+        check(!restored.load(saved,999,4)&&restored.save(999).isEmpty(),"foreign world history rejected");
+        check(!restored.load(saved,1234,0),"future history rejected");
+        check(restored.load("",1234,4)&&restored.save(1234).isEmpty(),"legacy life starts with no history");
         check(h.strengthBefore(999,1,2,4)==0,"world isolation");
         h.met(999,1,2,4);
         check(h.strengthBefore(1234,1,2,5)==0,"new world clears old history");
