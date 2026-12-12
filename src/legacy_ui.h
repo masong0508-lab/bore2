@@ -1,6 +1,7 @@
 /* Creator-local transfer input. No new save format or network dependency.
  * The original card remains authoritative for fields not mapped to live
  * sequel data. Complete and validate all pages before editing the draft. */
+#include "legacy_family_apply.h"
 static LtPages li_pages;
 static LtRecord li_record;
 /* A new preview may be cancelled without losing the earlier accepted card. */
@@ -9,6 +10,7 @@ static char li_text[129];
 static int li_mode,li_old,li_n,li_row,li_col,li_bad,li_pending,li_changed,li_household;
 static const char *li_error;
 static int li_repair;
+static uint8_t li_family_slots[LH_N];
 static uint32_t li_key;
 static LegacyLookReport li_report;
 static void li_reset(void){
@@ -41,6 +43,53 @@ static void li_open_household(void){
     }
     li_reset();li_mode=1;li_household=1;state=ST_LEGACY_ADD;
 }
+/* Scope 2 reuses the same page-entry buffer. No additional archived
+ * household copy: the exact full cards are looked up in world history. */
+static void li_open_family(void){
+    const char*why=sim_legacy_family_admission();
+    if(!why&&legacy_archive_count(&legacy_origin)<2)why="IMPORT EVERY FULL MEMBER CARD FIRST";
+    if(why){sim_note(why);audio_voice(VOICE_NAH);state=ST_LIFE;return;}
+    li_reset();li_mode=1;li_household=2;state=ST_LEGACY_ADD;
+}
+static const char*li_family_error(int status){
+    switch(status){
+    case LHP_CARD:return "IMPORT EVERY EXACT FULL MEMBER CARD";
+    case LHP_CAPACITY:return "FAMILY MEMBERS STILL MISSING";
+    case LF_SLOT:return "MATCH EACH MEMBER TO A DIFFERENT BORE";
+    case LF_IDENTITY:return "RESIDENT NO LONGER MATCHES THIS CARD";
+    case LF_EXISTING_LINK:return "EXISTING FAMILY LINK WOULD CONFLICT";
+    case LHP_AGE:return "INCOMPATIBLE PARENT OR PARTNER AGE";
+    default:return "FAMILY LINKS NEED REVIEW";
+    }
+}
+static int li_family_read(LhHouse*h,const LtRecord**cards){
+    if(!lh_complete(&li_pages,h))return LHP_INVALID;
+    return legacy_family_records(h,&legacy_origin,cards);
+}
+static void li_family_update(int pr){
+    if(pr&PAD_CIRCLE){li_mode=li_mode==5?4:1;li_error=0;return;}
+    LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
+    if(status!=LHP_OK){li_error=li_family_error(status);return;}
+    if(li_mode==4){
+        if(pr&PAD_UP)li_row=(li_row+h.count-1)%h.count;
+        if(pr&PAD_DOWN)li_row=(li_row+1)%h.count;
+        if(pr&(PAD_LEFT|PAD_RIGHT)){
+            int at=li_family_slots[li_row]==255?0:li_family_slots[li_row]+1;
+            for(int k=0;k<=nsims;k++){
+                at=(at+(pr&PAD_LEFT?nsims:1))%(nsims+1);
+                if(!at||legacy_family_identity(cards[li_row],&sims[at-1]))break;
+            }
+            li_family_slots[li_row]=at?(u8)(at-1):255;li_error=0;
+        }
+    }
+    if(!(pr&PAD_CROSS))return;
+    const char*why=sim_legacy_family_admission();
+    if(why){li_error=why;return;}
+    status=legacy_family_apply_refs(&h,cards,h.count,li_family_slots,sims,nsims,li_mode==5);
+    if(status!=LHP_OK){li_error=li_family_error(status);return;}
+    if(li_mode==4){li_mode=5;li_error=0;return;}
+    li_reset();state=ST_LIFE;sim_note("FAMILY LINKS RESTORED. SAVE YOUR WORLD.");audio_voice(VOICE_MOVE_YES);
+}
 static int li_add_resident(void){
     if(!legacy_archive_can_add(&legacy_origin,&li_record)){
         li_error="POSSIBLE DUPLICATE OR FULL HISTORY";return 0;
@@ -65,6 +114,12 @@ static void li_submit(void){
         if(!lt_page_add(&li_pages,li_text)){li_bad=1;return;}
         li_n=0;li_text[0]=0;li_bad=0;
         if(li_pages.seen!=(1u<<li_pages.total)-1)return;
+        if(li_household==2){
+            LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
+            if(status!=LHP_OK){li_bad=2;li_error=li_family_error(status);return;}
+            li_bad=0;li_error=0;li_mode=4;li_row=0;
+            memset(li_family_slots,255,sizeof li_family_slots);return;
+        }
         if(!lt_complete(&li_pages,&candidate)){li_bad=2;return;}
     }
     if(!legacy_can_lead(&candidate)){li_bad=3;return;}
@@ -76,6 +131,7 @@ static void li_submit(void){
     li_record=candidate;li_bad=0;li_error=0;li_mode=2;
 }
 static void li_update(int pr){
+    if(li_mode==4||li_mode==5){li_family_update(pr);return;}
     if(li_mode==3){
         /* A valid individual page may have been copied from the wrong
            card, or a full set failed its packet check. Replace only the
@@ -123,7 +179,22 @@ static void li_update(int pr){
 static void li_draw(void){
     char b[80];
     gfx_set_clear(188,204,222);gfx_camera_update();ui_backdrop();
-    int top=ui_window(12,12,296,216,"IMPORT FROM BORE",IC_PEOPLE);
+    int top=ui_window(12,12,296,216,li_household==2?"RESTORE FAMILY LINKS":"IMPORT FROM BORE",IC_PEOPLE);
+    if(li_mode==4||li_mode==5){
+        LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
+        if(status!=LHP_OK){ui_textfit(24,top+20,272,li_family_error(status),UI_BLUE2);ui_hints(160,top+179,"O BACK",1);return;}
+        ui_textfit(24,top+4,272,li_mode==5?"CONFIRM: REPLACE GROUP DAILY SCORES":"MATCH ORIGINAL CARD TO CURRENT BORE",UI_BLUE2);
+        for(int i=0;i<h.count;i++){
+            int y=top+20+i*15,slot=li_family_slots[i],on=i==li_row&&li_mode==4;
+            ui_round(22,y,276,14,3,on?UI_HILITE:UI_PANEL,on?UI_BLUE2:UI_CARD,0);
+            snprintf(b,sizeof b,"%d %s",i+1,cards[i]->first);ui_textfit(28,y+3,110,b,UI_INK);
+            if(slot<nsims){snprintf(b,sizeof b,"%s %s",sims[slot].bore.first,sims[slot].bore.last);ui_textfit(150,y+3,140,b,UI_INK);}
+            else ui_textfit(150,y+3,140,"UNMATCHED",UI_SOFT);
+        }
+        ui_textfit(24,top+145,272,li_error?li_error:"PARENTS / PARTNERS / DAILY SCORES",UI_BLUE2);
+        ui_textfit(24,top+158,272,"OTHER ORIGINAL HISTORY IS NOT APPLIED",UI_SOFT);
+        ui_hints(160,top+179,li_mode==5?"X APPLY|O BACK":"D PAD MATCH|X REVIEW|O BACK",1);return;
+    }
     if(li_mode==3){
         ui_text(24,top+5,1,"CHECK OR REPLACE A SINGLE PAGE",UI_BLUE2);
         ui_textfit(24,top+18,272,"SELECT A PAGE. THE OTHERS STAY SAVED.",UI_SOFT);
@@ -172,13 +243,13 @@ static void li_draw(void){
         int n=0,start=i;while(i<li_n&&i-start<20){b[n++]=li_text[i++];if((i-start)%4==0&&i<li_n&&i-start<20)b[n++]=' ';}
         b[n]=0;ui_text(28,top+35+((start-begin)/20)*11,1,b,UI_INK);
     }
-    if(li_bad)ui_textfit(24,top+76,272,li_bad==4?"POSSIBLE DUPLICATE OR FULL HISTORY":li_bad==3?"BABY IMPORT NOT YET SUPPORTED":li_bad==2?"SET CHECK FAILED. R1 CHECK PAGES":"CHECK CODE / PAGE GROUP",UI_BLUE2);
+    if(li_bad)ui_textfit(24,top+76,272,li_error?li_error:li_bad==4?"POSSIBLE DUPLICATE OR FULL HISTORY":li_bad==3?"BABY IMPORT NOT YET SUPPORTED":li_bad==2?"SET CHECK FAILED. R1 CHECK PAGES":"CHECK CODE / PAGE GROUP",UI_BLUE2);
     else ui_text(24,top+76,1,"ENTER PAGES IN ANY ORDER",UI_SOFT);
     for(int row=0;row<4;row++)for(int col=0;col<8;col++){
         int x=25+col*34,y=top+88+row*18,on=row==li_row&&col==li_col;
         ui_round(x,y,30,16,3,on?UI_BLUE:UI_PANEL,on?UI_BLUE2:UI_HILITE,0);
         char k[2]={lt_alphabet[row*8+col],0};ui_textc(x+15,y+5,1,k,on?UI_WHITE:UI_INK);
     }
-    ui_textfit(24,top+164,272,li_old?"L1 FULL CARDS   TRI CLEAR ALL":li_household?"R1 CHECK PAGES   TRI CLEAR ALL":"L1 OLD / FULL   R1 CHECK PAGES",UI_SOFT);
+    ui_textfit(24,top+164,272,li_old?"L1 FULL CARDS   TRI CLEAR ALL":li_household==2?"ENTER RELATIONSHIP COMPANION PAGES":li_household?"R1 CHECK PAGES   TRI CLEAR ALL":"L1 OLD / FULL   R1 CHECK PAGES",UI_SOFT);
     ui_hints(160,top+180,"X TYPE|SQ DELETE|START CHECK|O CANCEL",1);
 }
