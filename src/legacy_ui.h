@@ -10,12 +10,14 @@ static char li_text[129];
 static int li_mode,li_old,li_n,li_row,li_col,li_bad,li_pending,li_changed,li_household;
 static const char *li_error;
 static int li_repair;
-static uint8_t li_family_slots[LH_N];
+static uint8_t li_family_slots[LH_N],li_family_archive[LH_N],li_family_count;
+/* The paused matching view keeps only archive indices; the original page
+ * buffer is still authoritative and is revalidated on both confirmations. */
 static uint32_t li_key;
 static LegacyLookReport li_report;
 static void li_reset(void){
     li_mode=li_old=li_n=li_row=li_col=li_bad=li_pending=li_changed=li_household=0;
-    li_error=0;li_repair=0;
+    li_error=0;li_repair=0;li_family_count=0;
     li_text[0]=0;memset(&li_pages,0,sizeof li_pages);
 }
 static void li_check_draft(void){
@@ -67,17 +69,19 @@ static int li_family_read(LhHouse*h,const LtRecord**cards){
     return legacy_family_records(h,&legacy_origin,cards);
 }
 static void li_family_update(int pr){
+    if(!pr)return;  // idle frames do not parse packets or hash archive records
     if(pr&PAD_CIRCLE){li_mode=li_mode==5?4:1;li_error=0;return;}
-    LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
-    if(status!=LHP_OK){li_error=li_family_error(status);return;}
+    if(!li_family_count)return;
     if(li_mode==4){
-        if(pr&PAD_UP)li_row=(li_row+h.count-1)%h.count;
-        if(pr&PAD_DOWN)li_row=(li_row+1)%h.count;
+        if(pr&PAD_UP)li_row=(li_row+li_family_count-1)%li_family_count;
+        if(pr&PAD_DOWN)li_row=(li_row+1)%li_family_count;
         if(pr&(PAD_LEFT|PAD_RIGHT)){
+            const LtRecord*card=legacy_archive_at(&legacy_origin,li_family_archive[li_row]);
+            if(!card){li_error=li_family_error(LHP_CARD);return;}
             int at=li_family_slots[li_row]==255?0:li_family_slots[li_row]+1;
             for(int k=0;k<=nsims;k++){
                 at=(at+(pr&PAD_LEFT?nsims:1))%(nsims+1);
-                if(!at||legacy_family_identity(cards[li_row],&sims[at-1]))break;
+                if(!at||legacy_family_identity(card,&sims[at-1]))break;
             }
             li_family_slots[li_row]=at?(u8)(at-1):255;li_error=0;
         }
@@ -85,6 +89,8 @@ static void li_family_update(int pr){
     if(!(pr&PAD_CROSS))return;
     const char*why=sim_legacy_family_admission();
     if(why){li_error=why;return;}
+    LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
+    if(status!=LHP_OK){li_error=li_family_error(status);return;}
     status=legacy_family_apply_refs(&h,cards,h.count,li_family_slots,sims,nsims,li_mode==5);
     if(status!=LHP_OK){li_error=li_family_error(status);return;}
     if(li_mode==4){li_mode=5;li_error=0;return;}
@@ -117,6 +123,13 @@ static void li_submit(void){
         if(li_household==2){
             LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
             if(status!=LHP_OK){li_bad=2;li_error=li_family_error(status);return;}
+            for(int i=0;i<h.count;i++){
+                int j=0,n=legacy_archive_count(&legacy_origin);
+                while(j<n&&legacy_archive_at(&legacy_origin,j)!=cards[i])j++;
+                if(j==n){li_bad=2;li_error=li_family_error(LHP_CARD);return;}
+                li_family_archive[i]=(u8)j;
+            }
+            li_family_count=h.count;
             li_bad=0;li_error=0;li_mode=4;li_row=0;
             memset(li_family_slots,255,sizeof li_family_slots);return;
         }
@@ -181,13 +194,13 @@ static void li_draw(void){
     gfx_set_clear(188,204,222);gfx_camera_update();ui_backdrop();
     int top=ui_window(12,12,296,216,li_household==2?"RESTORE FAMILY LINKS":"IMPORT FROM BORE",IC_PEOPLE);
     if(li_mode==4||li_mode==5){
-        LhHouse h;const LtRecord*cards[LH_N];int status=li_family_read(&h,cards);
-        if(status!=LHP_OK){ui_textfit(24,top+20,272,li_family_error(status),UI_BLUE2);ui_hints(160,top+179,"O BACK",1);return;}
+        if(!li_family_count){ui_textfit(24,top+20,272,li_family_error(LHP_CARD),UI_BLUE2);ui_hints(160,top+179,"O BACK",1);return;}
         ui_textfit(24,top+4,272,li_mode==5?"CONFIRM: REPLACE GROUP DAILY SCORES":"MATCH ORIGINAL CARD TO CURRENT BORE",UI_BLUE2);
-        for(int i=0;i<h.count;i++){
+        for(int i=0;i<li_family_count;i++){
+            const LtRecord*card=legacy_archive_at(&legacy_origin,li_family_archive[i]);
             int y=top+20+i*15,slot=li_family_slots[i],on=i==li_row&&li_mode==4;
             ui_round(22,y,276,14,3,on?UI_HILITE:UI_PANEL,on?UI_BLUE2:UI_CARD,0);
-            snprintf(b,sizeof b,"%d %s",i+1,cards[i]->first);ui_textfit(28,y+3,110,b,UI_INK);
+            snprintf(b,sizeof b,"%d %s",i+1,card?card->first:"MISSING");ui_textfit(28,y+3,110,b,UI_INK);
             if(slot<nsims){snprintf(b,sizeof b,"%s %s",sims[slot].bore.first,sims[slot].bore.last);ui_textfit(150,y+3,140,b,UI_INK);}
             else ui_textfit(150,y+3,140,"UNMATCHED",UI_SOFT);
         }
