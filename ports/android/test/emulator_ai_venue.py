@@ -448,7 +448,7 @@ def native(f, output, results, apk):
             press_room("Seat")
             after = saved(case + " after Seat", 0, player, 546)
             room(cafe, 0)
-            assert_save(dict(before, minute=546, energy=92, food=47, fun=35, social=19), after)
+            assert_save(dict(before, minute=546, energy=92, food=47, fun=34, social=20), after)
             capture(case, "after", after)
         log = output / f"continuity-{trace_case}-logcat.txt"
         roster = roster_events(log.read_text(errors="replace"), marker, pid)

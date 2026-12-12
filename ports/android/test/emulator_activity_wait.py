@@ -41,7 +41,7 @@ def closed_workshop():
     assert "Not open at this hour" in label, label
     texts = [node.get("text", "") for node in nodes()]
     assert any("15 minutes · 08:00" in text for text in texts), texts
-    assert any("Energy −1 · Food −1 · Fun −1 · Social −0" in text for text in texts), texts
+    assert any("Energy −1 · Food −1 · Fun −0 · Social −1" in text for text in texts), texts
 
 
 def saved_life():
@@ -112,7 +112,7 @@ def midweek_activity():
     label = tap(lambda text: text.startswith("Tea tasting") and "Ready" in text, "Wednesday tea tasting")
     assert "$6" in label and "07:00–19:00" in label, label
     paid = wait_state(lambda s: s.get("sessions") == 1)
-    expected = dict(before, minute=500, funds=94, energy=76, food=96, fun=48, social=30, skill4=30, sessions=1)
+    expected = dict(before, minute=500, funds=94, energy=76, food=96, fun=49, social=29, skill4=30, sessions=1)
     assert paid == expected, (paid, expected)
     print("Android Wednesday calendar and actual paid appended activity PASS")
 
@@ -131,7 +131,7 @@ def tuesday_activity():
     label = tap(lambda s: s.startswith("Soup kitchen") and "Ready" in s, "Tuesday community activity")
     assert "$0" in label and "08:00–18:00" in label, label
     joined = wait_state(lambda s: s.get("sessions") == 1)
-    expected = dict(before, minute=540, energy=62, food=100, fun=49, social=44, skill4=70, sessions=1)
+    expected = dict(before, minute=540, energy=62, food=100, fun=48, social=45, skill4=70, sessions=1)
     assert joined == expected, (joined, expected)
     print("Android Tuesday activity details and free community session PASS")
 
@@ -173,7 +173,7 @@ def main():
     closed_workshop()
     text_tap("Wait")
     waited = wait_state(lambda data: data.get("minute") == 480)
-    expected = dict(before, minute=480, energy=79, food=89, fun=34)
+    expected = dict(before, minute=480, energy=79, food=89, social=19)
     assert waited == expected, (waited, expected)
     assert saved_life().find("./boolean[@name='insideVenue']").get("value") == "true"
     (OUT / "activity-wait-open.png").write_bytes(adb("exec-out", "screencap", "-p"))
@@ -181,7 +181,7 @@ def main():
         "open Baking workshop")
     joined = wait_state(lambda data: data.get("sessions") == 1)
     expected = dict(waited, sessions=1, minute=525, funds=82, energy=64,
-                    food=100, fun=46, social=34, skill4=80)
+                    food=100, fun=47, social=33, skill4=80)
     assert joined == expected, (joined, expected)
     print("Android real UI activity opening wait, cancellation, retained station and paid join PASS")
 

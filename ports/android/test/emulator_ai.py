@@ -186,10 +186,10 @@ def run_native(selected, output, results):
         for key in ("lifeX", "lifeY", "day", "lifeDay", "roommate", "household", "contacts", "careerShifts", "sessions", "trips",
                     *(f"skill{i}" for i in range(7))):
             assert after.get(key) == before.get(key), ("unrelated gameplay reward/state changed", key, before, after)
-        # 09:00 crosses a social decay boundary. 10:00 crosses a fun decay boundary.
+        # 09:00 costs Fun. At 10:00 neither mood need is due.
         wait_costs = {
-            525: {"energy": 1, "food": 1, "fun": 0, "social": 1},
-            585: {"energy": 1, "food": 1, "fun": 1, "social": 0},
+            525: {"energy": 1, "food": 1, "fun": 1, "social": 0},
+            585: {"energy": 1, "food": 1, "fun": 0, "social": 0},
         }
         for key, cost in wait_costs[before["minute"]].items():
             assert after[key] == before[key] - cost, ("unexpected player need after Wait", key, cost, before, after)

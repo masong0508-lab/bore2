@@ -216,8 +216,21 @@ public final class HomeCareActivityTest {
         System.out.println("Activity midnight, week wrap, passive buckets and full/shared rent PASS");
     }
 
+    private static void checkWait(ResidentSchedule.Grid grid, int start, String end, int funCost, int socialCost) {
+        HomeCareActivityTest game = new HomeCareActivityTest(grid, true, false, WEDNESDAY, start, "6,100,100,0,0,0");
+        equal("15 minutes · " + end + "\nEnergy −1 · Food −1 · Fun −" + funCost + " · Social −" + socialCost,
+              game.waitPreview(15), "preview from " + start);
+        game.commitWait(15);
+        game.expectPlayer(start + 15, WEDNESDAY, 16, 99, 99, 70 - funCost, 70 - socialCost, 317, 0);
+    }
+
     public static void main(String[] args) throws Exception {
         ResidentSchedule.Grid grid = generatedGrid(Path.of(args[0]));
+        // Compare the actual preview and commit paths at distinct boundaries.
+        checkWait(grid, 465, "08:00", 0, 1);
+        checkWait(grid, 525, "09:00", 1, 0);
+        checkWait(grid, 585, "10:00", 0, 0);
+        checkWait(grid, 1257, "21:12", 1, 0);
         lunch(grid);
         gridGate(grid);
         rollover(grid);

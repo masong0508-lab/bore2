@@ -487,7 +487,7 @@ def main():
     (OUT/"life-wait-options.png").write_bytes(adb("exec-out","screencap","-p"))
     text_tap("Wait")
     waited=wait_state(lambda s:s.get("minute")== (before_wait["minute"]+15)%1440)
-    for key,period in (("energy",60),("food",30),("fun",120),("social",180)):
+    for key,period in (("energy",60),("food",30),("fun",180),("social",240)):
         cost=(before_wait["minute"]+15)//period-before_wait["minute"]//period
         assert waited[key]==max(0,before_wait[key]-cost),(key,waited,before_wait)
     days=(before_wait["minute"]+15)//1440
