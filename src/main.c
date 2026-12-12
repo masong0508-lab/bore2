@@ -521,6 +521,10 @@ int dbg_hh_spr, dbg_hh_full, dbg_hh_miss;
 #define LOD_DIST 1280   // beyond this many world units (5 tiles) from the camera's focus, people are drawn with the crowd model
 // Active simulation time keeps gestures and breathing independent of FPS.
 static unsigned body_clock;
+// Keep the actual rendered positions for head labels on hills, seats and boards.
+static VECTOR hh_pos[MAX_SIMS];
+static unsigned hh_visible;
+static int hint_vb = -1;
 static void draw_sims(void) {
     crowd_frame();   // one cache epoch owns household and citizen images in this scene
     gfx_set_reserve(RESERVE_UI);   // the people may use what the world left, but not the HUD's share
@@ -531,10 +535,10 @@ static void draw_sims(void) {
      * any refresh can allocate its VRAM. Pick the greatest visible error;
      * equal priorities rotate so a missing/failed low slot cannot own every
      * refresh. Submission order and the one-refresh budget stay unchanged. */
-    static VECTOR hh_pos[MAX_SIMS]; static int hh_dist[MAX_SIMS], hh_scores[MAX_SIMS];
+    static int hh_dist[MAX_SIMS], hh_scores[MAX_SIMS];
     static u8 hh_retry[MAX_SIMS];
     static int hh_fr, hh_used, hh_skip, hh_next;
-    unsigned hh_visible = 0, hh_far = 0;
+    hh_visible = 0; unsigned hh_far = 0;
     int hh_vehicle = -1;
     for (int i = 0; i < nsims; i++) {
         Sim *s = &sims[i];
@@ -646,17 +650,17 @@ static void draw_sims(void) {
 }
 
 static void draw_bubbles(void) {   // thoughts and notes over heads
-    for (int i = 0; i < nsims; i++) {
+    for (int n = 0; n < nsims; n++) {
+        int i = !n ? player : n <= player ? n-1 : n;
+        if (!(hh_visible & (1u << i)) || (i == player && cam_view == 2)) continue;
         Sim *s = &sims[i];
         if ((s->think < 0 || !ui_thoughts) && s->note_t <= 0) continue;
-        if (s->lvl > world_view_lvl || s->away) continue;
-        VECTOR p; setVector(&p, s->x, -s->lvl * WALL_FULL, s->z);
-        gfx_set_object(&p, 0);
+        gfx_set_object(&hh_pos[i], 0);
         SVECTOR top; setVector(&top, 0, -H * VOX - 40, 0);
         int sx, sy, sz;
         if (!gfx_project(&top, &sx, &sy, &sz)) continue;
         const char *txt = s->note_t > 0 ? s->note : sim_need_name(s->think);
-        ui_bubble(gfx_ui_pre(sx), sy, txt, s->note_t > 0 ? UI_INK : UI_BADT);
+        ui_live_bubble(gfx_ui_pre(sx), sy, txt, s->note_t > 0 ? UI_INK : UI_BADT);
     }
     citizens_draw_bubbles();
 }
@@ -701,7 +705,11 @@ static void draw_streetsigns(void) {
         sx = gfx_ui_pre(sx);
         const char *ln[2]; int nl = 0; if (sgn[n].k & 1) ln[nl++] = sgn[n].h; if (sgn[n].k & 2) ln[nl++] = sgn[n].v;
         font_raw = 1; int w = 0; for (int i = 0; i < nl; i++) w = MAX(w, gfx_text_ws(FS_BODY, ln[i])); w += 6;
+        font_raw = 0;
         int h = nl * 9 + 3, x = sx - w / 2, y = sy - h;
+#ifndef SIGN_TEST
+        if (!ui_label_claim(x-1,y-1,w+2,h+5)) continue;
+#endif
         gfx_rect(x - 1, y - 1, w + 2, h + 2, 236, 236, 230, 0); gfx_rect(x, y, w, h, 22, 110, 66, 0);   // (a white rim, a green plate)
         font_raw = 1; for (int i = 0; i < nl; i++) gfx_text_s(FS_BODY, x + 3, y + 2 + i * 9, ln[i], 255, 255, 255); font_raw = 0;   // (capitals, as a street sign has them)
         gfx_rect(sx, sy, 1, 4, 150, 150, 156, 0);                                                        // (the post under the plate)
@@ -901,7 +909,7 @@ static void hud_life(void) {
     skate_hud();
     cheer_poll(); cheer_draw();
     citizens_hud();
-    { static int hint_vb = -1; if (hint_vb < 0) hint_vb = VSync(-1);   // (the controls, for the first few seconds of play only)
+    { if (hint_vb < 0) hint_vb = VSync(-1);   // (the controls, for the first few seconds of play only)
       if (state == ST_LIFE && VSync(-1) - hint_vb < 480) ui_hintbar(150, "L1 R1 TURN|L2 R2 ZOOM|X USE|SQ RUN"); }
     if (show_fps) { extern int vox_t_hair, vox_t_block, vox_t_face, vox_n_hair, vox_n_block;
         gfx_rect(2, 57, 316, 86, 0, 0, 0, 0);
@@ -1203,6 +1211,19 @@ static void life_update(int steps) {
                     if (k == 6) { tx = BM_LOT0 + 6; ty = BM_LOT0 + 11; }
 #endif
                     hx_ = ((bx - world_wbx) * BM_BLK + tx) * TILE + TILE / 2; hz_ = -(((by - world_wby) * BM_BLK + ty) * TILE + TILE / 2);
+#if defined(AUTO_CAMTEST) && AUTO_LOTS_K == 6 && !defined(AUTO_HOUSE_SWEEP)
+                    // The two-storey fixture's midpoint can be a partition.
+                    // Use the nearest clear interior floor for both lenses.
+                    if (hi >= 0) {
+                        const Home *hm = world_home(ZONE_CITY, hi);
+                        int cx = hx_ / TILE, cy = -hz_ / TILE, best = MW + MH;
+                        for (int y=hm->y0; y<=hm->y1; y++) for (int x=hm->x0; x<=hm->x1; x++) {
+                            int d=ABS(x-cx)+ABS(y-cy);
+                            if (d>=best || world_at(x,y)!='.' || !world_walkable(x,y)) continue;
+                            hx_=x*TILE+TILE/2; hz_=-y*TILE-TILE/2; best=d;
+                        }
+                    }
+#endif
                     cam_pitch = tg[k].pitch; cam_dist = tg[k].dist; cam_yaw = 2600;
 #ifdef BORE_DC
                     cam_dist = cam_dist * 2;   // (the Dreamcast's lens is tighter)
@@ -1212,7 +1233,16 @@ static void life_update(int steps) {
 #endif
                 }
             }
-            if (k_ >= 0) { for (int i = 0; i < nsims; i++) { sims[i].x = hx_ + (i % 3) * 3; sims[i].z = hz_ - (i / 3) * 3; sims[i].path_n = 0; sims[i].lvl = 0; } cam_fx = hx_; cam_fz = hz_; }
+            if (k_ >= 0) {
+#if defined(AUTO_CAMTEST) && AUTO_LOTS_K == 6 && !defined(AUTO_HOUSE_SWEEP)
+                // Leave housemates free to move instead of stacking three models.
+                sims[player].x=hx_; sims[player].z=hz_;
+                sims[player].path_n=0; sims[player].lvl=0;
+#else
+                for (int i = 0; i < nsims; i++) { sims[i].x = hx_ + (i % 3) * 3; sims[i].z = hz_ - (i / 3) * 3; sims[i].path_n = 0; sims[i].lvl = 0; }
+#endif
+                cam_fx = hx_; cam_fz = hz_;
+            }
 #ifdef AUTO_HOUSE_SWEEP
             // Test-only orbit/dolly at the logic clock, not the frame count.
             // No change to ordinary builds or the saved camera options.
@@ -1461,7 +1491,13 @@ static void life_draw(void) {
     world_doors_reset(); for (int i = 0; i < nsims; i++) world_door_mark(sim_tile_x(&sims[i]), sim_tile_y(&sims[i])); citizens_door_marks();
     { int t0 = hb_now(); world_draw(sim_tile_x(s),sim_tile_y(s),frame,wall_view==1?2:(wall_view==0&&cam_view!=2)); t_world = hb_now() - t0;   // (WALL VIEW: AUTO cuts the walls between you and the camera, but not in first person; CUT AWAY always; FULL WALLS never)
       t0 = hb_now(); gfx_prim_count = 0; draw_sims(); if (pet_kind && pet_zone == world_zone) { if (pet_kind == 1) items_draw_dog(pet_x, pet_z, pet_yaw, -sims[player].lvl * WALL_FULL, &pet_dog, pet_ph); else items_draw_pet(pet_x, pet_z, pet_yaw, -sims[player].lvl * WALL_FULL, pet_kind, pet_col, pet_ph); } ghost_draw(cam_yaw, frame); t_sims = hb_now() - t0; }
-    { int t0 = hb_now(); draw_bubbles(); draw_streetsigns(); t_bub = hb_now() - t0; }
+    { int t0 = hb_now();
+      // Reserve the expanded rows while temporary cards or controls are up.
+      int top = venue_t || world_zone == ZONE_ISLAND || wants_flash_t > 0 ? 108 :
+                cheer_t ? 86 : story_id && story_ch < 5 ? 75 : 60;
+      int hints = state == ST_LIFE && (hint_vb < 0 || VSync(-1) - hint_vb < 480);
+      ui_labels_begin(top, hints ? 146 : 197);
+      draw_bubbles(); draw_streetsigns(); t_bub = hb_now() - t0; }
     prims_last = gfx_prim_count;
     if (state != ST_OVER && state != ST_PIE) { int t0 = hb_now(); hud_life(); t_hud = hb_now() - t0; }
 }

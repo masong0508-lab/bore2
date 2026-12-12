@@ -34,3 +34,22 @@ static inline void feed_push(LifeFeed *f,const char *text,unsigned now) {
     strncpy(f->text[f->count],text,31);
     f->text[f->count++][31]=0;
 }
+
+// Projected speech and signs share the space between the two HUD rows.
+// Never move a tail away from its speaker to make another label fit.
+enum { LIFE_LABEL_CAP=2 };
+typedef struct { short x,y,right,bottom; } LifeBox;
+typedef struct {
+    LifeBox shown[LIFE_LABEL_CAP];
+    int count,top,bottom;
+} LifeLabels;
+static inline int life_label_claim(LifeLabels *labels,int x,int y,int w,int h) {
+    if(labels->count>=LIFE_LABEL_CAP || x<8 || x+w>312 ||
+       y<labels->top || y+h>labels->bottom)return 0;
+    for(int i=0;i<labels->count;i++){
+        const LifeBox *b=&labels->shown[i];
+        if(x<b->right+2 && x+w+2>b->x && y<b->bottom+2 && y+h+2>b->y)return 0;
+    }
+    labels->shown[labels->count++]=(LifeBox){x,y,x+w,y+h};
+    return 1;
+}

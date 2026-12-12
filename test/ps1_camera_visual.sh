@@ -127,6 +127,11 @@ def final_state(mode):
         raise SystemExit(f"FAIL: {mode} did not reach the requested close-home camera")
     if matched["world_view_lvl"] != 0 or min(matched["world_wbx"], matched["world_wby"]) < 0:
         raise SystemExit(f"FAIL: {mode} did not reach the ground-floor city window")
+    # The 80x80 life map has a trailing zero byte on each row. A camera
+    # comparison through a solid partition cannot verify player framing.
+    tx, ty = matched["cam_fx"] // 256, -matched["cam_fz"] // 256
+    if not (0 <= tx < 80 and 0 <= ty < 80 and data("lifeMap", 80*81)[ty*81+tx] == ord(".")):
+        raise SystemExit(f"FAIL: {mode} camera target ({tx}, {ty}) is not on clear floor")
     if not 100 < matched["logic_steps"] <= 150 * 3:
         raise SystemExit(f"FAIL: {mode} logic did not stop at the configured freeze")
     record = dict(matched=matched, completed_life_draws=draws, freeze_reached_at_end=True,

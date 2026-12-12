@@ -254,6 +254,18 @@ static void venue(void) {
     guest_present=0;
 }
 static void messages(void){
+    LifeLabels labels={.top=60,.bottom=197};
+    CHECK(!life_label_claim(&labels,178,8,100,16),"no speech under clock");
+    CHECK(!life_label_claim(&labels,8,190,132,16),"no speech under needs");
+    CHECK(!life_label_claim(&labels,299,90,24,16),"no cropped sign");
+    CHECK(life_label_claim(&labels,8,60,100,16),"player bubble inside safe area");
+    CHECK(!life_label_claim(&labels,107,74,60,16),"overlapping speech refused");
+    CHECK(life_label_claim(&labels,110,60,80,16),"separate neighbor caption");
+    CHECK(!life_label_claim(&labels,100,104,52,16),"crowds stay at two labels");
+    labels=(LifeLabels){.top=108,.bottom=146};
+    CHECK(!life_label_claim(&labels,126,96,80,16),"space for venue and goal cards");
+    CHECK(!life_label_claim(&labels,126,131,80,16),"space for introductory controls");
+    CHECK(life_label_claim(&labels,126,130,80,16),"labels reset between draws");
     LifeFeed f={0};
     const unsigned start=~0u-12;
     feed_push(&f,"",start);

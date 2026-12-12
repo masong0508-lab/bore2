@@ -2030,12 +2030,12 @@ void citizens_draw_bubbles(void) {
         if (c->zone != world_zone || c->mode == CM_GONE || !c->say_t || !c->say) continue;
         int dx = c->x - cam.at.vx, dz = c->z - cam.at.vz;
         if (dx * dx + dz * dz > DRAW_DIST * DRAW_DIST) continue;
-        VECTOR p; setVector(&p, c->x, 0, c->z);
+        VECTOR p; setVector(&p, c->x, -world_gh(c->x,c->z), c->z);
         gfx_set_object(&p, 0);
         SVECTOR top; setVector(&top, 0, -H * VOX - 40, 0);
         int sx, sy, sz;
         if (!gfx_project(&top, &sx, &sy, &sz)) continue;
-        ui_bubble(gfx_ui_pre(sx), sy, c->say, UI_INK);
+        ui_live_bubble(gfx_ui_pre(sx), sy, c->say, UI_INK);
     }
 }
 

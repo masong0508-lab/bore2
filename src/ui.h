@@ -71,6 +71,10 @@ int  ui_window_s(int x, int y, int w, int h, const char *title);   // a card wit
 void ui_pips(int x, int y, int v, int n, u32 c);               // n little blocks, v of them filled (12 apart)
 void ui_meter(int x, int y, int w, int m);                     // -100..100 out from the middle: green to the right, red to the left
 void ui_section(int x, int y, int w, const char *title);       // a section's name with a thin rule after it
+// Live world only. Submit household speech first, then neighbors and signs.
+void ui_labels_begin(int top,int bottom);
+int ui_label_claim(int x,int y,int w,int h);
+void ui_live_bubble(int cx,int y,const char *s,u32 c);
 void ui_bubble(int cx, int y, const char *s, u32 c);           // a speech bubble; y is its bottom edge (the tail hangs below)
 
 // graphic plates (the film's look for the rest of the game): see the end of ui.c

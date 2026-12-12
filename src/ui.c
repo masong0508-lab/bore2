@@ -1,5 +1,6 @@
 // ui: see ui.h
 #include "ui.h"
+#include "life_feed.h"
 #include "gfx.h"
 #include "atlas.h"
 #include "font.h"
@@ -431,8 +432,23 @@ void ui_section(int x, int y, int w, const char *t) {
     int tw = ui_tw(1, t) + 5;
     if (w > tw) gfx_rect(x + tw, y + 3, w - tw, 1, cr(UI_LINE), cg(UI_LINE), cb(UI_LINE), 0);
 }
-void ui_bubble(int cx, int y, const char *s, u32 c) {
-    int w = gfx_text_wi(ustyle(1), s) + 10, x = cx - w / 2; if (x < 9) x = 9; if (x + w > 311) x = 311 - w; if (y < 21) y = 21;   // (kept in the safe area)
+static LifeLabels live_labels;
+void ui_labels_begin(int top,int bottom) {
+    live_labels.count=0;
+    live_labels.top=top;
+    live_labels.bottom=bottom;
+}
+int ui_label_claim(int x,int y,int w,int h) {
+    return life_label_claim(&live_labels,x,y,w,h);
+}
+static void bubble(int cx,int y,const char *s,u32 c,int live) {
+    if (live && (cx < 14 || cx > 306 || y < live_labels.top+13 ||
+                 y+3 > live_labels.bottom || live_labels.count >= LIFE_LABEL_CAP)) return;
+    int w = gfx_text_wi(ustyle(1), s) + 10, x = cx - w / 2;
+    if (x < 9) x = 9;
+    if (x + w > 311) x = 311 - w;
+    if (live && !ui_label_claim(x-1,y-13,w+2,16)) return;
+    if (y < 21) y = 21;
     ui_round(x - 1, y - 13, w + 2, 14, 4, UI_RGB(150, 162, 180), UI_RGB(150, 162, 180), 0);   // a thin edge, so it reads on a white wall
     ui_round(x, y - 12, w, 12, 4, UI_WHITE, UI_RGB(234, 239, 246), 0);
     gfx_rect(cx - 3, y, 6, 1, 150, 162, 180, 0); gfx_rect(cx - 2, y, 4, 1, 234, 239, 246, 0);
@@ -440,6 +456,9 @@ void ui_bubble(int cx, int y, const char *s, u32 c) {
     gfx_rect(cx - 1, y + 2, 2, 1, 150, 162, 180, 0);
     ui_text_box(x, y - 12, w, 12, TX_CENTER | TX_MID, 1, s, c);
 }
+
+void ui_bubble(int cx,int y,const char *s,u32 c) { bubble(cx,y,s,c,0); }
+void ui_live_bubble(int cx,int y,const char *s,u32 c) { bubble(cx,y,s,c,1); }
 
 // a scroll bar for a list: the track, and a thumb as long as the part shown (nothing when it all fits)
 void ui_scrollbar(int x, int y, int h, int first, int shown, int total) {
