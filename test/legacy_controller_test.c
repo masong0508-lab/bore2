@@ -2,6 +2,7 @@
  * machine. Use production look validation, mock only the GPU model build,
  * home admission and resident insertion boundary. */
 #include <assert.h>
+#include <stdio.h>
 #include "../src/legacy_import.h"
 #include "../src/legacy_archive.h"
 #include "../src/gfx.h"
@@ -153,7 +154,89 @@ static void family_controller(void){
     li_update(PAD_CIRCLE);li_update(PAD_CIRCLE);assert(state==ST_PAUSE);
     puts("Legacy household controller: reversed pages and cards, exact resident selection, missing record, cancelled review, admission and conflicting-link refusal, 600 idle frames without redecoding, corrupt confirmation refusal and confirmed directed score restoration passed");
 }
-int main(void){
+/* Consume the exact displayed GBA password characters captured by the
+ * pinned original-game UI regression, rather than producing PS1 cards here.
+ * This still mocks the GPU, arrival and disk boundaries; it is not a native
+ * disc power-cycle test. */
+static void gba_fixture(const char*path){
+    FILE*f=fopen(path,"r");assert(f);
+    char codes[4][LT_PAGES][LT_PAGE_CHARS+1],line[128],code[51],extra;
+    int count[4]={0},group;
+    LtPages packets[4]={0};
+    while(fgets(line,sizeof line,f)){
+        if(strncmp(line,"GBA_PAGE ",9))continue;
+        assert(sscanf(line,"GBA_PAGE %d %50s %c",&group,code,&extra)==2);
+        assert(group>=0&&group<4&&count[group]<LT_PAGES);
+        assert(strlen(code)==LT_PAGE_CHARS&&lt_page_add(&packets[group],code));
+        strcpy(codes[group][count[group]++],code);
+    }
+    assert(!ferror(f));fclose(f);
+    assert(count[0]==10&&count[1]==9&&count[2]==9&&count[3]==2);
+    const int order[3]={0,2,1};
+    const char*const names[3]={"ORIGINAL","MOSS","BEEP"};
+    LtRecord wanted[3];
+    for(int g=0;g<3;g++){
+        assert(lt_complete(&packets[g],&wanted[g]));
+        assert(!strcmp(wanted[g].first,names[g])&&!strcmp(wanted[g].last,"BORE"));
+        assert(wanted[g].stage==AG_ADULT&&wanted[g].age==(g?7:12));
+        assert(wanted[g].present==(g?(LT_NEEDS|LT_STATS):15));
+        assert(wanted[g].stats[17]==(unsigned)(1000*g+17));
+    }
+    memset(&edit,0,sizeof edit);edit.stage=AG_ADULT;strcpy(edit.first,"STARTER");
+    li_reset();
+    for(int slot=0;slot<3;slot++){
+        int g=order[slot];
+        if(!slot)li_open();else li_open_household();
+        assert(li_mode==1);
+        for(int i=count[g]-1;i>=0;i--)type_page(codes[g][i]);
+        assert(li_mode==2&&!li_bad);
+        li_update(PAD_CROSS);
+        if(!slot){
+            assert(li_pending&&!li_mode);
+            nsims=1;memset(sims,0,sizeof sims);sims[0].bore=edit;sims[0].uid=1;
+            li_finish_life();
+        }
+        assert(nsims==slot+1&&legacy_archive_count(&legacy_origin)==slot+1);
+        assert(!strcmp(sims[slot].bore.first,names[g]));
+        assert(sims[slot].age_days==(g?7:12));
+        assert(sims[slot].need[N_FOOD]==(g?10:12)*1024);
+        u8 canonical[LT_MAX];int n=lt_encode(legacy_archive_at(&legacy_origin,slot),canonical,sizeof canonical);
+        assert(n==lt_get16(packets[g].data+4)&&!memcmp(canonical,packets[g].data,n));
+    }
+    assert(sims[0].skill_cook==800&&sims[0].skill_logic==1600&&sims[0].skill_body==2400);
+    assert(sims[0].skill_char==3200&&sims[0].skill_creat==4000);
+    assert(!sims[1].skill_cook&&!sims[2].skill_cook&&wallet==24000);
+    LhHouse house;
+    assert(lh_complete(&packets[3],&house)&&house.count==3);
+    assert(house.edge[0][1].daily==-100&&house.edge[1][0].daily==73);
+    assert(house.edge[0][1].lifetime==100&&house.edge[1][0].lifetime==-21);
+    Sim before[3];memcpy(before,sims,sizeof before);
+    li_open_family();
+    for(int i=count[3]-1;i>=0;i--)type_page(codes[3][i]);
+    assert(li_mode==4&&li_family_count==3);
+    const int slots[3]={0,2,1};
+    for(int row=0;row<3;row++){
+        if(row)li_update(PAD_DOWN);
+        li_update(PAD_RIGHT);assert(li_family_slots[row]==slots[row]);
+    }
+    li_update(PAD_CROSS);assert(li_mode==5&&!memcmp(before,sims,sizeof before));
+    li_update(PAD_CROSS);
+    assert(state==ST_LIFE&&!li_mode&&nsims==3&&legacy_archive_count(&legacy_origin)==3);
+    assert(sims[2].par[0]==sims[0].uid&&sims[2].par[1]==0);
+    assert(sims[0].rel[2]==-100&&sims[2].rel[0]==73&&wallet==24000);
+    /* Re-enter the original card after the relationship restore. */
+    li_open_household();
+    for(int i=count[1]-1;i>=0;i--)type_page(codes[1][i]);
+    assert(li_mode==1&&li_bad==4&&nsims==3&&wallet==24000);
+    li_update(PAD_CIRCLE);
+#ifdef BORE_LEGACY_DRAW_OVERLAY
+    assert(overlayFamilyCalls>0&&!ovl&&!legacy_family_current);
+#endif
+    puts("GBA-to-PS1 UI fixture: 30 displayed pages, 3 residents, reverse page and member order, byte-exact archives, skills, directed family links and duplicate refusal passed");
+}
+int main(int argc,char**argv){
+    if(argc==2){gba_fixture(argv[1]);return 0;}
+    assert(argc==1);
     LtRecord r=make(0),second=make(1);
     memset(&edit,0,sizeof edit);edit.stage=AG_ADULT;strcpy(edit.first,"STARTER");
     uint32_t initial=legacy_draft_key(&edit);
