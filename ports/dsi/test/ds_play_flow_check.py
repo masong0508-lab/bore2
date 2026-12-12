@@ -6,6 +6,7 @@ extends its actual save with a six-member household and a valid stair landing.
 There are no game test hooks, emulated RAM writes or hidden legacy hit targets.
 """
 import argparse
+import tempfile
 import copy
 import csv
 import difflib
@@ -682,6 +683,23 @@ def self_test():
             pass
         else:
             raise AssertionError("Malformed save run accepted")
+    # A minimal valid household core, with the new trailing PE block.
+    prefix = bytearray(LOT_START)
+    struct.pack_into("<9i", prefix, 0, 1234, 600, 1000, 1, 0, 0, 0, 0, 0)
+    peer = b"PE\x01\x04" + struct.pack("<IIB", 12, 34, 128 | 9) + bytes(27)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "peer.sav"
+        write_save(path, bytes(prefix) + peer, 1)
+        assert block(decode_save(path), 0x4550) == peer[4:]
+        for bad in (peer[:-1], peer[:2]+b"\x02"+peer[3:], peer+bytes(4),
+                    peer[:13]+peer[4:13]+peer[22:], peer[:4]+struct.pack("<IIB",34,12,64)+peer[13:]):
+            write_save(path, bytes(prefix) + bad, 2)
+            try:
+                decode_save(path)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Malformed peer save extension accepted")
     assert not all(c["passed"] for c in evaluate({}, {}, {}, 126))
     assert len(item_footprints()[0]) >= 200
     print("DS play-flow verifier self-test PASS: codec roundtrips, malformed runs, missing evidence and production catalog (not a native run)")
