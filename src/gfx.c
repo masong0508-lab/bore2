@@ -550,16 +550,20 @@ static inline void xform_one(const SVECTOR *v, XV *o) {
     GTE_FENCE(); gte_ldv0((SVECTOR *)v); gte_rtps();
     gte_stsxy(&o->x); gte_stsz(&o->z);
 }
-void gfx_xform(const SVECTOR *v, XV *o, int n) {
-    // the GTE loads words: an SVECTOR array that sits on a 2-byte boundary (they are structs of shorts) would crash a real
-    // PlayStation with an address error. Such an array is copied to an aligned one first (callers declare theirs SVEC_ALIGN).
-    if ((u32)v & 3) {
-        // This is only the misaligned-input fallback. A multiple of the
-        // GTE's three-vertex batch avoids a scalar tail at each chunk.
-        static SVECTOR tmp[24] SVEC_ALIGN;
-        for (int k = 0; k < n; k += 24) { int m = MIN(24, n - k); memcpy(tmp, v + k, m * sizeof(SVECTOR)); gfx_xform(tmp, o + k, m); }
-        return;
+// Keep copies and their call-preserved registers out of the common
+// aligned path. Six vertices retain GTE triple batching across chunks.
+static __attribute__((noinline)) void xform_unaligned(const SVECTOR *v, XV *o, int n) {
+    SVECTOR tmp[6] SVEC_ALIGN;
+    while (n > 0) {
+        int count = MIN(6,n);
+        memcpy(tmp, v, count * sizeof *tmp);
+        gfx_xform(tmp, o, count);
+        v += count; o += count; n -= count;
     }
+}
+void gfx_xform(const SVECTOR *v, XV *o, int n) {
+    // SVECTOR is only short-aligned. GTE word loads require four bytes.
+    if ((u32)v & 3) { xform_unaligned(v,o,n); return; }
     // Terrain and walls supply a quad, roof cache misses a single
     // corner. Use the same GTE operations without traversing two loops.
     int i;

@@ -58,6 +58,15 @@ int main(void) {
     unsigned char record[BORE_PEER_SAVE_BYTES];
     BorePeerMeeting loaded[BORE_PEER_SLOTS];
     assert(BORE_PEER_SAVE_BYTES==40);
+    memset(peer,0,sizeof peer);
+    assert(bore_peer_outing(peer,17,17,0)==BORE_PEER_NONE);
+    assert(bore_peer_outing(peer,17,2,0)==BORE_PEER_INTRODUCED);
+    assert(bore_peer_outing(peer,17,3,1)==BORE_PEER_NONE);
+    bore_peer_pack(peer,4,record);
+    assert(bore_peer_unpack(loaded,0,record,sizeof record));
+    assert(bore_peer_outing(loaded,2,17,3)==BORE_PEER_NONE);
+    assert(bore_peer_outing(loaded,2,17,4)==BORE_PEER_REUNION);
+    assert(bore_peer_recent(loaded,17,2,12)==2);
     unsigned long save_checks=0;
     for(unsigned age=0;age<=80;age++)for(unsigned strength=1;strength<=3;strength++){
         memset(peer,0,sizeof peer);

@@ -652,13 +652,12 @@ static int accept(const Cit *c, int base) {   // the dice: their mood towards yo
     return rn(100) < ch;
 }
 static void rel_add(Cit *c, int d) { c->rel = (s8)CLAMP(c->rel + d, -100, 100); }
-// One real resident, selected only on completion; no extra per-frame work.
-COLD void citizens_outing_contact(int tx,int ty,int bonus){
-    if(world_zone!=ZONE_CITY||bonus<=0)return;
+// A second lookup only on a completed community outing, never per frame.
+static int outing_guest(int tx,int ty,int exclude){
     int best=-1,bd=17,br=0,bp=0;
     for(int i=MAIN0;i<NCIT;i++){
         const Cit *c=&cits[i];
-        if(c->zone!=world_zone||c->pid==NOPID||c->pid>=pop_nper||c->cop||c->vanish||
+        if(c->zone!=world_zone||c->pid==exclude||c->pid==NOPID||c->pid>=pop_nper||c->cop||c->vanish||
            (pop_per[c->pid].flags&PF_GONE)||c->stage<AG_CHILD||c->rel>=100||
            (c->mode!=CM_IDLE&&c->mode!=CM_WALK)||c->x<0||c->z>0)continue;
         int d=outing_link_distance(tx,ty,c->x/TILE,(-c->z)/TILE,BM_BLK);
@@ -666,6 +665,11 @@ COLD void citizens_outing_contact(int tx,int ty,int bonus){
             bd=d;best=i;br=c->rel;bp=c->pid;
         }
     }
+    return best;
+}
+COLD void citizens_outing_contact(int tx,int ty,int bonus){
+    if(world_zone!=ZONE_CITY||bonus<=0)return;
+    int best=outing_guest(tx,ty,-1);
     if(best<0)return;
     Cit *c=&cits[best];int before=c->rel;
     meet(c);rel_add(c,bonus);
@@ -677,6 +681,18 @@ COLD void citizens_outing_contact(int tx,int ty,int bonus){
     // A streamed citizen can be in range before its model has a name.
     char name[24],note[32];
     pop_first(c->pid,name);
+    if(bonus==OUTING_COMMUNITY_GAIN){
+        int other=outing_guest(tx,ty,c->pid);
+        if(other>=0){
+            const Cit *guest=&cits[other];
+            int meeting=bore_peer_outing(peer_meetings,c->seed,guest->seed,(unsigned)cfr>>5);
+            if(meeting){
+                char partner[24];pop_first(guest->pid,partner);
+                snprintf(note,sizeof note,meeting==BORE_PEER_INTRODUCED?"%s MET %s":"%s & %s CAUGHT UP",name,partner);
+                sim_note(note);
+            }
+        }
+    }
     snprintf(note,sizeof note,new_friend?"NEW FRIEND %s +%d":"WITH %s +%d",name,c->rel-before);
     sim_note(note);
 }

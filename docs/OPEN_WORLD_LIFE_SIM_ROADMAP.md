@@ -151,3 +151,27 @@ Compared with main `6e5f2ca7e809fe5784b4e08637985a6c47bd2a72`, ordinary 127-trac
 The replay advances with game timing, so the two runs cover slightly different streets. For a controlled comparison, a separate `AUTO_CITY=1 AB_LOCK4=1 AB_FREEZE=150` replay ran for 5,200 vblanks. Mean world time fell from 697.83 to 674.45 horizontal blanking intervals. The same street image appeared one game frame earlier in the new build. The baseline capture at script tick 5,000 matched a capture at tick 4,994 byte for byte. These samples do not establish hardware performance or meet the 30 FPS goal.
 
 `bash test/projection_regression.sh` compares the emitted ground packet fingerprint with the baseline over 46,200 lens, slope, fog and clipping cases. It also covers mixed terrain cache hits at the window boundary and checks that skipped building runs stop at courtyards and adjacent owners.
+
+### Community outings and console rendering, 2026-12-12
+
+Finish **Library volunteer** with two eligible neighbors. The community session can introduce them or acknowledge a reunion. The main guest keeps the player relationship reward. The second guest only enters the existing peer history. Ordinary social activities still award one guest and leave peer history alone.
+
+PlayStation, Dreamcast and DS/DSi check the same block and a four-tile radius at completion. They share the street encounter cooldown and the existing four-pair save record. Android keeps the full-session guest list when a player selects a guest, checks who stayed to the end and records at most one meeting per pair per day. The native and Android save formats are unchanged.
+
+Run `bash test/console_action_test.sh`, `python3 ports/dsi/test/ds_services_test.py` and the Android `VenueAttendanceTest` for guest choices, cooldowns and rewards. The native peer save tests also cover a reunion after loading a meeting with a partially elapsed cooldown.
+
+The PS1 and Dreamcast renderer skips runs of outdoor tiles beyond the detail area, shares roof-height calculations and keeps the unaligned copy path out of ordinary projection. `bash test/projection_regression.sh` compares slopes with four independent heights, checks gable edges and overhangs up to the map boundary, and compares projections and bounding boxes for aligned and short-aligned arrays of 0 through 37 vertices.
+
+The ordinary 127-track PS1 build was measured against `2781969c0d8c2748fe5b0e7eb59374b8ebc181af` in DuckStation/OpenBIOS with 2 MiB. The seeded walking replay uses default timing. It crossed five streaming boundaries before the change and four afterwards, so the two runs cover different distances.
+
+| Walking replay | Before | After |
+| --- | ---: | ---: |
+| Mean emulated FPS | 12.72 | 13.06 |
+| Mean world time in horizontal blanking intervals | 846.50 | 794.78 |
+| Mean detail radius in tiles | 5.06 | 5.05 |
+| Peak packet bytes | 50,280 | 55,520 |
+| Frames with packet overflow | 0 | 0 |
+
+The release executable left 21,260 bytes for the SDK heap and CPU stack. The People test build left 17,588 bytes, above the 16 KiB minimum. The PS1 performance goal remains 30 FPS. Physical hardware timing is still unverified.
+
+For a fixed view across the roofs, use `AUTO_CITY=1 AUTO_TOWER=1 AB_LOCK4=1 AB_FREEZE=150 AB_NOSHED=1` for 5,200 vblanks. Both builds held a ten-tile detail radius. Mean world time fell from 971.65 to 927.76 horizontal blanking intervals (4.5%). The faster replay reached the same images earlier. Sampling the baseline at script ticks 4,850–5,099 and the new build every five ticks from 4,180 through 4,880 yielded 43 distinct byte-identical PNG pairs. Baseline tick 4,850 and new tick 4,460 both gave SHA-256 `19d4e9366efbb1de4531ea109a3d0c450667586481aff880ee268978ff3e1c2c`.

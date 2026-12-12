@@ -27,6 +27,12 @@ static void test_ground_window(void) {
     assert(building_run_end(owners,1,7,3)==3);
     assert(building_run_end(owners,2,2,3)==2);
     assert(building_run_end(owners,5,7,3)==6);
+    // Outdoor extensions can end at a detail boundary, a building or row end.
+    const u8 street[]={0,0,0,3,0,4,0,0};
+    assert(building_run_end(street,0,1,0)==1);
+    assert(building_run_end(street,0,7,0)==2);
+    assert(building_run_end(street,4,7,0)==4);
+    assert(building_run_end(street,6,7,0)==7);
 
     world_zone=ZONE_CITY; world_wbx=world_wby=0;
     gh_cache_clear(0,0);

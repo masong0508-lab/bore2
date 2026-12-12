@@ -17,6 +17,7 @@ public final class VenueAttendanceTest {
         awardsEligibleGuestBeyondEight();
         usesCompletionTimeForCooldown();
         chosenGuest();
+        communityIntroductions();
         respectsDailyLimitAndFullBook();
         System.out.println("Venue attendance: uncapped admission, meetup reservation and shared activity rewards PASS");
     }
@@ -189,6 +190,31 @@ public final class VenueAttendanceTest {
         check(new MobileContacts.ActivityReward(WES,2).equals(reward)&&contacts.affinity(BEA)==0&&
                 contacts.lastTopic(WES)==5,"chosen guest beats lower key without changing a remembered topic");
         check(!VenueAttendance.keepGuest(admitted,contacts,WES,WEDNESDAY,777,6),"cannot replay the award");
+    }
+
+    private static void communityIntroductions(){
+        var wes=entry(WES,HOTEL,ResidentSchedule.LEISURE);
+        var bea=entry(BEA,HOTEL,ResidentSchedule.LUNCH);
+        var both=List.of(wes,bea);
+        var contacts=new MobileContacts();
+        var history=new LocalResidents.PeerHistory();
+        var all=VenueAttendance.admit(both,HOTEL,WEDNESDAY,732,777,null);
+        var selected=new ArrayList<>(all);
+        check(VenueAttendance.keepGuest(selected,contacts,WES,WEDNESDAY,777,6),"selected only Wes");
+        var reward=contacts.awardActivity(selected,both,HOTEL,WEDNESDAY,777,6);
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,3,reward,all,both)<0,"ordinary activity");
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,null,all,both)<0,"no primary guest");
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,selected,both)<0,"late arrival");
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,all,List.of(wes))<0,"other guest left");
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,all,List.of(bea))<0,"selected guest left");
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,all,both)==BEA,"two guests meet");
+        check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,all,both)<0,"no double credit");
+        check(contacts.affinity(BEA)==0&&contacts.affinity(WES)==6,"only Wes gains player affinity");
+        var loaded=new LocalResidents.PeerHistory();
+        check(loaded.load(history.save(SEED),SEED,WEDNESDAY+1)&&
+                loaded.strengthBefore(SEED,BEA,WES,WEDNESDAY+1)==1,"meeting survives reload");
+        check(VenueAttendance.introduce(loaded,SEED,WEDNESDAY+1,HOTEL,6,reward,all,both)==BEA&&
+                loaded.strengthBefore(SEED,WES,BEA,WEDNESDAY+2)==2,"another day grows familiarity");
     }
 
     private static void respectsDailyLimitAndFullBook(){

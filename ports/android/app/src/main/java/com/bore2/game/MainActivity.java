@@ -2346,7 +2346,10 @@ public final class MainActivity extends Activity {
         if(v[0]!=0){notice(NativeWorld.activityText(v[0],2));return;}
         int contactGain=ActivityOpening.contactGain(v),startDay=lifeDay,startMinute=minute,startPlace=LifeRules.pack(lifeX,lifeY);
         java.util.ArrayList<ResidentSchedule.Entry> before=contactGain>0?activityGuests(v):null;
-        if(guest>=0&&!VenueAttendance.keepGuest(before,contacts,guest,startDay,startMinute+v[10],contactGain)){
+        // Keep the full community roster even when the player pins one
+        // relationship reward. Only the selected list goes to awardActivity.
+        var eligible=guest>=0&&before!=null?new java.util.ArrayList<>(before):before;
+        if(guest>=0&&!VenueAttendance.keepGuest(eligible,contacts,guest,startDay,startMinute+v[10],contactGain)){
             notice("Your guest is no longer available");
             return;
         }
@@ -2354,10 +2357,18 @@ public final class MainActivity extends Activity {
         social=clamp100(social+v[5]);food=clamp100(food+v[6]);
         if(v[8]>=0&&v[8]<skills.length)skills[v[8]]=Math.min(4400,skills[v[8]]+v[9]);
         advanceTime(v[10]);sessions=LifeRules.credit(sessions,1);
-        MobileContacts.ActivityReward connection=before!=null&&!before.isEmpty()&&startDay==lifeDay?
-            contacts.awardActivity(before,venueEntries(),startPlace,startDay,minute,contactGain):null;
+        var after=eligible!=null&&!eligible.isEmpty()&&startDay==lifeDay?venueEntries():null;
+        MobileContacts.ActivityReward connection=contacts.awardActivity(eligible,after,startPlace,startDay,minute,contactGain);
+        int partner=VenueAttendance.introduce(peerHistory,seed,startDay,startPlace,contactGain,connection,before,after);
+        String result=NativeWorld.activityText(v[1],1);
+        if(partner>=0){
+            boolean familiar=peerHistory.strengthBefore(seed,connection.key(),partner,startDay)>0;
+            result=resident(connection.key()).name+" +"+connection.gain()+(familiar?" caught up with ":" met ")+resident(partner).name+" · "+result;
+        }else if(connection!=null){
+            result+=" · "+resident(connection.key()).name+" joined · +"+connection.gain()+" relationship";
+        }
         updateDetails();saveLife();actionPose(selectedLot()==8?IndoorPose.EXERCISE:selectedLot()==27?IndoorPose.READ:IndoorPose.WORK,VenueRules.ACTIVITY);
-        notice(NativeWorld.activityText(v[1],1)+(connection==null?"":" · "+resident(connection.key()).name+" joined · +"+connection.gain()+" relationship"));
+        notice(result);
     }
     private void saveLife(){
         if(replacingLife||starting)return;

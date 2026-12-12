@@ -1,7 +1,8 @@
 // Persistent links from venue sessions to the ordinary life simulation.
 #pragma once
+enum { OUTING_COMMUNITY_GAIN = 6 };
 static inline int outing_link_social_gain(int community,int social) {
-    return community ? 6 : social >= 14 ? 3 : 0;
+    return community ? OUTING_COMMUNITY_GAIN : social >= 14 ? 3 : 0;
 }
 // Coordinates are tiles within the same loaded map; never credit a resident
 // from a neighboring block, even if they are physically close to its edge.

@@ -91,6 +91,16 @@ static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsign
     }
     m[best]=(BorePeerMeeting){a,b,(meetings<<30)|((slot+1u)&BORE_PEER_TIME_MASK)};
 }
+// Community outings use the same identities and cooldown as street
+// encounters. The second guest never earns a player relationship award.
+enum { BORE_PEER_NONE, BORE_PEER_INTRODUCED, BORE_PEER_REUNION };
+static inline int bore_peer_outing(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
+    if(a==b)return BORE_PEER_NONE;
+    int known=bore_peer_recent(m,a,b,slot);
+    if(known<0)return BORE_PEER_NONE;
+    bore_peer_met(m,a,b,slot);
+    return known?BORE_PEER_REUNION:BORE_PEER_INTRODUCED;
+}
 /* Fixed, endian-independent record. Cooldowns use relative ages rather
  * than the old session's frame clock. A missing or invalid record clears
  * only acquaintance history, never the household or player contacts. */

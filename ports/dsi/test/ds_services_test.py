@@ -53,6 +53,7 @@ typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32;
 #include "world_access.h"
 #include "ds_contacts.h"
 #include "outing_links.h"
+#include "native_life.h"
 enum { WN_NEIGHBOR=30,WN_FRIEND,WN_TOWNFRIEND,WN_OUTING,WN_CLASS,WN_COMMUNITY,EV_KIND };
 #include "ds_cit_routine.h"
 #include "ds_menu.h"
@@ -70,7 +71,9 @@ enum { SERVICE_TRAVEL,SERVICE_CRAFT,SERVICE_FARM };
 #define OBJ_LV(o) ((o)->lv)
 typedef struct { int x,y,wx,wy,tx,ty,age,act,act_left,act_amt,act_obj,face,need[6]; } Sim;
 typedef struct { int x,y,id,lv,rot; } Obj;
-typedef struct { int on,x,y,stage,id,visible; } Cit;
+typedef struct { int on,x,y,stage,visible; u16 id; u32 ps; } Cit;
+static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
+static struct { unsigned ticks; } live_pacing;
 typedef struct { int job,lvl,shifts; } Life;
 static Sim sims[6]; static Obj objs[400]; static Cit cits[NCIT]; static Life life[6];
 static struct {int x,y,hun;} dog;
@@ -170,7 +173,7 @@ tables = source[source.index("#define FB_N 6"):source.index("static void farm_dr
 # New service helpers are emitted separately below, not twice with this block.
 tables = tables[:tables.index("static int fl_rate")]
 craft = source[source.index("typedef struct { const char *nm; u8 wood"):source.index("static int has_ch")]
-functions = ("hit", "say", "crel", "outing_contact_ds", "outing_done_ds", "zone_open", "travel_go", "fm_have", "fm_take", "fl_rate", "fl_stand", "fl_days", "fl_settle", "fl_contract", "fl_rows")
+functions = ("hit", "say", "crel", "outing_pick_ds", "outing_contact_ds", "outing_done_ds", "zone_open", "travel_go", "fm_have", "fm_take", "fl_rate", "fl_stand", "fl_days", "fl_settle", "fl_contract", "fl_rows")
 gather = re.search(r"enum \{ G_[^;]+;", source)[0]
 unit = STUBS + tables + craft + gather + "\nstatic int fl_sel=-1;\n"
 unit += "\n".join(function(n) for n in functions)
@@ -198,6 +201,7 @@ static void render(int which){drawn[0]=0;ntext=call_enabled=0;if(which==0)travel
 static void key(int k){int f=0;live_controls(k,k,1,0,0,&f);}
 static void tap(int x,int y){int f=0;live_controls(KEY_TOUCH,KEY_TOUCH,1,x,y,&f);}
 static void reset(void){
+    memset(peer_meetings,0,sizeof peer_meetings);live_pacing.ticks=0;
     memset(sims,0,sizeof sims);memset(life,0,sizeof life);memset(crt,0,sizeof crt);memset(cits,0,sizeof cits);memset(objs,0,sizeof objs);memset(fm_stock,0,sizeof fm_stock);
     mode=M_LIVE;opt_on=menu_open=popup=jobui=juke=travel_ui=craft_ui=farm_ui=mg_ui=on_board=0;
     travel_sel=craft_sel=farm_tab=0;fl_sel=0;cur_sim=ctl=0;nsim=2;info_pg=contact_sel=life_ver=ui_ver=0;
@@ -292,6 +296,22 @@ static void outing_checks(void){
     slv[0]=1;outing_done_ds(0,2);
     CHECK(known->rel==3&&msg&&!strcmp(msg,outing_get(2)->done),"No guest reward from another floor");
     slv[0]=0;
+    CHECK(!peer_meetings[0].stamp,"Reading circle alone creates no community meeting");
+    cits[0].ps=7007;cits[1].ps=2002;
+    outing_done_ds(0,3);
+    CHECK(known->rel==4&&!ds_contact_find(crt,7),"Only the main guest spends player contact budget");
+    CHECK(msg&&strstr(msg,"met")&&strstr(msg,"+1"),"Community introduction feedback");
+    CHECK(bore_peer_recent(peer_meetings,7007,2002,8)==1,"Persistent identity pair met");
+    outing_done_ds(0,3);
+    CHECK(bore_peer_recent(peer_meetings,7007,2002,8)==1,"Cannot double-credit a meeting");
+    live_pacing.ticks=256;
+    outing_done_ds(0,3);
+    CHECK(bore_peer_recent(peer_meetings,7007,2002,16)==2&&strstr(msg,"again"),"Repeated session recognizes friends");
+    reset();nb[1][1].lot=LOT_LIBRARY;
+    cits[0]=(Cit){.stage=3,.id=4,.x=16,.visible=1};
+    cits[1]=(Cit){.stage=3,.id=5,.x=16,.visible=0};
+    outing_done_ds(0,3);
+    CHECK(!peer_meetings[0].stamp,"No phantom introduction with hidden resident");
 }
 static void contact_checks(void){
     reset();popup=6;CRel *c=ds_contact_acquire(crt,101);c->rel=4;cits[0]=(Cit){.on=1,.stage=2,.id=101};

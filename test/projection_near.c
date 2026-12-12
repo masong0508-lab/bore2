@@ -210,6 +210,55 @@ static int roof_merge_reference(int l,int x,int y,int b,int k){
 }
 static unsigned roof_rng=0x93262a31u;
 static unsigned roof_rand(void){roof_rng=roof_rng*1664525u+1013904223u;return roof_rng>>8;}
+static void check_gradient(int x,int y){
+    int a=rh_get(0,x,y),b=rh_get(0,x+1,y),c=rh_get(0,x,y+1),d=rh_get(0,x+1,y+1);
+    int sx,sz;
+    roof_gradient(0,x,y,&sx,&sz);
+    assert(sx==b+d-a-c && sz==a+b-c-d);
+}
+static void test_roof_detail(void){
+    unsigned seed=roof_rng;
+    rc_rect_b=1;
+    b_x0[1]=b_y0[1]=2;
+    // Include one tile outside each eave, odd ridges and narrow buildings.
+    for(int w=1;w<=20;w++)for(int d=1;d<=20;d++){
+        b_x1[1]=1+w;b_y1[1]=1+d;
+        for(rc_axis=0;rc_axis<=2;rc_axis++)
+            for(int y=1;y<=2+d;y++)for(int x=1;x<=2+w;x++)check_gradient(x,y);
+    }
+    rc_rect_b=rc_axis=0;
+    b_x0[1]=b_y0[1]=b_x1[1]=b_y1[1]=0;
+    for(int y=0;y<=MH;y++)for(int x=0;x<=MW;x++){
+        rh_set(0,x,y,roof_rand()%4);
+        if(x<MW&&y<MH&&(roof_rand()&1))rm_set(0,x,y);
+    }
+    for(int y=0;y<=MH;y++)for(int x=0;x<=MW;x++){
+        if(x<MW&&y<MH){
+            check_gradient(x,y);
+            int edges=(!rmask(0,x,y+1)) | ((!rmask(0,x+1,y))<<1) |
+                      ((!rmask(0,x,y-1))<<2) | ((!rmask(0,x-1,y))<<3);
+            assert(roof_exposed(0,x,y)==edges);
+        }
+        int nw=rmask(0,x-1,y-1),ne=rmask(0,x,y-1),sw=rmask(0,x-1,y),se=rmask(0,x,y);
+        for(rc_sty=1;rc_sty<=2;rc_sty++){
+            int lip=rc_sty==2?17:34;
+            int ox=!ne&&!se?lip:!nw&&!sw?-lip:0;
+            int oz=!sw&&!se?-lip:!nw&&!ne?lip:0;
+            SVECTOR v;
+            roof_corner(0,x,y,&v,0,170);
+            assert(v.vx==x*TILE+ox && v.vz==-y*TILE+oz);
+        }
+    }
+    rc_sty=0;
+    cc_begin(&cc_roof,2,3);
+    assert(cc_roof_at(2,3)==&cc_roof.v[0][0]);
+    assert(cc_roof_at(2+CW,3+CW)==&cc_roof.v[CW][CW]);
+    assert(cc_roof.valid[0]==1u && cc_roof.valid[CW]==(1u<<CW));
+    cc_begin(&cc_roof,2,3);
+    for(int i=0;i<=CW;i++)assert(!cc_roof.valid[i]);
+    memset(roofM,0,sizeof roofM);memset(roofH,0,sizeof roofH);roof_rng=seed;
+    puts("Roof detail: gradients, gable edges, eaves and cache reset PASS");
+}
 static void test_roof_group_rows(void){
     int zone=world_zone,wbx=world_wbx;
     int checked=0,accepted=0,rows=0;
@@ -310,6 +359,7 @@ void test_near_projection(void) {
         assert(broad==2);
     }
     test_roof_crest();
+    test_roof_detail();
     test_roof_group_rows();
     test_door_shared_projection();
     test_near_attributes();

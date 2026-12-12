@@ -5,6 +5,9 @@ import java.util.List;
 
 /** Free guests who may join a venue activity, independent of the floor roster. */
 final class VenueAttendance {
+    // The native activity bridge reserves this reward for OUT_COMMUNITY.
+    private static final int COMMUNITY_GAIN=6;
+
     static ArrayList<ResidentSchedule.Entry> admit(List<ResidentSchedule.Entry> present,
             int place,int day,int start,int finish,MeetupPlan meetup){
         ArrayList<ResidentSchedule.Entry> admitted=new ArrayList<>();
@@ -47,6 +50,27 @@ final class VenueAttendance {
         if(admitted==null||contacts.activityGain(guest,day,finish,gain)==0)return false;
         admitted.removeIf(entry->entry.home!=guest);
         return !admitted.isEmpty();
+    }
+
+    /** Only a completed community session can connect two guests.
+     * The full-session roster excludes reserved meetups. Recheck both
+     * guests at completion and use stable home IDs, independent of order. */
+    static int introduce(LocalResidents.PeerHistory history,int seed,int day,int place,int gain,
+            MobileContacts.ActivityReward reward,List<ResidentSchedule.Entry> admitted,
+            List<ResidentSchedule.Entry> after){
+        if(gain!=COMMUNITY_GAIN||reward==null||admitted==null||after==null)return -1;
+        int guest=reward.key(),partner=-1;
+        boolean present=false;
+        for(ResidentSchedule.Entry a:admitted){
+            if(a==null||!MeetupPlan.available(a,a.home,place))continue;
+            if(a.home!=guest&&partner>=0&&a.home>=partner)continue;
+            for(ResidentSchedule.Entry b:after)if(MeetupPlan.available(b,a.home,place)){
+                if(a.home==guest)present=true;
+                else partner=a.home;
+                break;
+            }
+        }
+        return present&&partner>=0&&history.met(seed,guest,partner,day)?partner:-1;
     }
 
     private VenueAttendance(){}

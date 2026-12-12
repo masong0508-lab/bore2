@@ -1511,11 +1511,14 @@ static inline int ao_corner(int X, int Y, int L) { int n = ao[Y][X]; return n ? 
 static inline int near_wall(int mx, int my) { return ao[my][mx] | ao[my][mx + 1] | ao[my + 1][mx] | ao[my + 1][mx + 1]; }
 // ---- corner caches: a tile corner is shared by four tiles, so it is transformed once a frame (per layer) and kept here ----
 #define CW 28                                        // the window the caches cover, in tiles (the draw range is 25)
-typedef struct { XV v[CW + 1][CW + 1]; u16 st[CW + 1][CW + 1]; u16 gen; int x0, y0, y; } CornerCache;
+// One bit per corner. Every change of layer, lift or roof profile
+// starts an empty projection window, even after repeated same-frame changes.
+_Static_assert(CW < 32, "roof validity mask must cover the inclusive edge");
+typedef struct { XV v[CW + 1][CW + 1]; u32 valid[CW + 1]; int x0, y0; } CornerCache;
 static CornerCache cc_roof;
-static void cc_begin(CornerCache *c, int x0, int y0, int y) {
-    c->x0 = x0; c->y0 = y0; c->y = y;
-    if (++c->gen == 0) { memset(c->st, 0, sizeof c->st); c->gen = 1; }
+static void cc_begin(CornerCache *c, int x0, int y0) {
+    c->x0 = x0; c->y0 = y0;
+    memset(c->valid, 0, sizeof c->valid);
 }
 static XV cc_tmp[8]; static int cc_tmpi;
 
@@ -2419,7 +2422,8 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     int x0 = rx0, x1 = rx1, y0 = ry0, y1 = ry1;
     extern s16 bfs_par[MH][MW]; u8 (*done)[MW] = (u8 (*)[MW])bfs_par;   // (scratch for this draw: the route finder's parents, lent. The roofs that also borrow it
                                                                          // are rebuilt at the top of world_draw, before any layer is drawn, and a route is only looked for in the update)
-    const int hm = world_zone == ZONE_CITY && world_wbx >= 0 ? 1500 : 0;                      // (on the hills a tile stands up to this far above where the flat would put it)
+    const int city = world_zone == ZONE_CITY && world_wbx >= 0;
+    const int hm = city ? 1500 : 0;                      // (on the hills a tile stands up to this far above where the flat would put it)
     TileView tvT;
     tile_view_init(&tvT, TILE / 2, -WALL_FULL / 2, -TILE / 2);      // a tile's centre, half a wall up
     // Only the floor pass uses done. Exterior upper storeys never read it.
@@ -2464,11 +2468,19 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
       int sx0 = lx0, sx1 = lx1; tile_row_span(&row, 0, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);
       for (int mx = sx0; mx <= sx1; mx++) {
         if (em) { u32 w = em[mx >> 5] >> (mx & 31); if (!w) { mx |= 31; continue; } if (!(w & 1)) continue; }
+        int id=bld[my][mx];
+        int inR=mx>=rx0&&mx<=rx1&&my>=ry0&&my<=ry1;
+        // Detail bounds grow to include whole buildings. Outdoor cells
+        // in the extension cannot pass in_range, even across courtyards.
+        if (!id && !inR) {
+            int last = (my>=ry0 && my<=ry1 && mx<rx0) ? MIN(sx1,rx0-1) : sx1;
+            mx = building_run_end(bld[my],mx,last,0);
+            continue;
+        }
         int wx = mx * TILE + TILE / 2, wz = -(my * TILE + TILE / 2);
         char c = dm[my][mx];
-        if (c == ' ') continue;                                       // open air (upper storeys)
-        int id=bld[my][mx],city=world_zone==ZONE_CITY&&world_wbx>=0;
-        int inR=(mx>=rx0&&mx<=rx1&&my>=ry0&&my<=ry1)||(id&&b_see[id]);
+        if (c == ' ') continue;
+        if (id && b_see[id]) inR=1;
         if(city&&id){
             if (!b_str[id] || (shell && (b_see[id] || b_lod[id]))) {
                 mx = building_run_end(bld[my],mx,sx1,id);
@@ -2485,7 +2497,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
                 inR=0;
             }
         }
-        if(!inR&&!in_range(mx,my))continue;                     // past the range (a building cut by it is drawn whole)
+        if(!inR&&!b_str[id])continue;                     // past the range (a building cut by it is drawn whole)
         if (shell || !inR) {                                         // a storey seen from outside, or a far part of a building: its outside walls only
             if (shell && bld[my][mx] && (b_see[bld[my][mx]] || b_lod[bld[my][mx]])) continue;
             if (shell && cut_all && cut_here(mx, my) && (((wx - focx) * fdx) >> 12) + (((wz - focz) * fdz) >> 12) < -TILE / 4) continue;   // (over walls cut low: it would float)
@@ -2924,11 +2936,34 @@ static int rh_get(int l,int x,int y){
     if(rc_axis==2)return dx;
     return b_x1[b]-b_x0[b]>=b_y1[b]-b_y0[b]?MIN(2*dx,dz):MIN(dx,2*dz);
 }
+// The light and shingle direction both use the first tile's gradient.
+// A rectangular roof has separable distances to the opposing eaves.
+// Share those four distances across the corners, including odd ridges.
+static void roof_gradient(int l,int x,int y,int *sx,int *sz) {
+    int b=rc_rect_b, nw,ne,sw,se;
+    if (b && x >= b_x0[b] && x <= b_x1[b] && y >= b_y0[b] && y <= b_y1[b]) {
+        int west=x-b_x0[b],east=b_x1[b]-x,north=y-b_y0[b],south=b_y1[b]-y;
+        int dx0=MIN(west,east+1),dx1=MIN(west+1,east);
+        int dy0=MIN(north,south+1),dy1=MIN(north+1,south);
+        if (rc_axis==1) { *sx=0; *sz=2*(dy0-dy1); return; }
+        if (rc_axis==2) { *sx=2*(dx1-dx0); *sz=0; return; }
+        if (west+east >= north+south) { dx0*=2; dx1*=2; }
+        else { dy0*=2; dy1*=2; }
+        nw=MIN(dx0,dy0); ne=MIN(dx1,dy0); sw=MIN(dx0,dy1); se=MIN(dx1,dy1);
+    } else {
+        nw=rh_get(l,x,y); ne=rh_get(l,x+1,y);
+        sw=rh_get(l,x,y+1); se=rh_get(l,x+1,y+1);
+    }
+    *sx=ne+se-nw-sw; *sz=nw+ne-sw-se;
+}
 static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) {   // a roof corner, the eaves pushed out at the footprint's edge
     int h = rh_get(l, X, Y), ox = 0, oz = 0, OVH = 34;
-    // Each neighboring roof bit contributes to two eave directions.
-    int nw=rmask(l,X-1,Y-1),ne=rmask(l,X,Y-1);
-    int sw=rmask(l,X-1,Y),se=rmask(l,X,Y);
+    // Most corners have all four neighbors in bounds. At the inclusive
+    // map edges missing tiles are air, as in the original rmask calls.
+    int nw = X && Y && rm_get(l,X-1,Y-1);
+    int ne = X < MW && Y && rm_get(l,X,Y-1);
+    int sw = X && Y < MH && rm_get(l,X-1,Y);
+    int se = X < MW && Y < MH && rm_get(l,X,Y);
     if(!nw&&!sw)ox=-OVH;
     if(!ne&&!se)ox=OVH;
     if(!nw&&!ne)oz=OVH;
@@ -2940,9 +2975,14 @@ static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) { 
 static int rc_l, rc_base, rc_pitch;
 static const XV *cc_roof_at(int X, int Y) {          // a roof corner (eaves and all), transformed once a frame
     CornerCache *c = &cc_roof; int i = X - c->x0, j = Y - c->y0;
-    SVECTOR s;
+    SVECTOR s SVEC_ALIGN;
     if ((unsigned)i > CW || (unsigned)j > CW) { XV *t = &cc_tmp[cc_tmpi++ & 7]; roof_corner(rc_l, X, Y, &s, rc_base, rc_pitch); gfx_xform(&s, t, 1); return t; }
-    if (c->st[j][i] != c->gen) { roof_corner(rc_l, X, Y, &s, rc_base, rc_pitch); gfx_xform(&s, &c->v[j][i], 1); c->st[j][i] = c->gen; }
+    u32 bit = 1u << i;
+    if (!(c->valid[j] & bit)) {
+        roof_corner(rc_l, X, Y, &s, rc_base, rc_pitch);
+        gfx_xform(&s, &c->v[j][i], 1);
+        c->valid[j] |= bit;
+    }
     return &c->v[j][i];
 }
 static int rx0, rx1, ry0, ry1, ex0, ex1, ey0, ey1;           // this frame's detail range, and that range grown to take in the buildings it cuts through
@@ -2953,10 +2993,21 @@ static inline int in_range(int x,int y){
     return b&&b_str[b];
 }
 static u32 gab_col[4];   // (roofs_draw: the gable walls' colour facing each way, worked out once a frame)
-static void gables(int l, int x, int y, int base, int pitch,int edges) {   // the gable ends: where the roof stands above a footprint edge, a wall closes it
-    static const signed char ex[4] = { 0, 1, 0, -1 }, ey[4] = { 1, 0, -1, 0 };
+// Only exposed edges can close a gable. Test all four while we have
+// the row and column to hand, then avoid the loop on interior tiles.
+static inline int roof_exposed(int l,int x,int y) {
+    int bits = 0;
+    if (y+1 == MH || !rm_get(l,x,y+1)) bits |= 1;
+    if (x+1 == MW || !rm_get(l,x+1,y)) bits |= 2;
+    if (!y || !rm_get(l,x,y-1)) bits |= 4;
+    if (!x || !rm_get(l,x-1,y)) bits |= 8;
+    return bits;
+}
+static void gables(int l, int x, int y, int base, int pitch,int edges) {
+    edges &= roof_exposed(l,x,y);
+    if (!edges) return;
     for (int k = 0; k < 4; k++) {
-        if (!(edges&(1<<k))||rmask(l, x + ex[k], y + ey[k])) continue;
+        if (!(edges & (1 << k))) continue;
         int X1, Y1, X2, Y2;   // the edge's two corners, in the order that faces outward
         if (k == 0) { X1 = x; Y1 = y + 1; X2 = x + 1; Y2 = y + 1; } else if (k == 1) { X1 = x + 1; Y1 = y + 1; X2 = x + 1; Y2 = y; }
         else if (k == 2) { X1 = x + 1; Y1 = y; X2 = x; Y2 = y; } else { X1 = x; Y1 = y; X2 = x; Y2 = y + 1; }
@@ -3127,12 +3178,11 @@ static void roofs_draw(int fx, int fy) {
             // Adjacent roofs may share a grid corner but not a lifted matrix,
             // pitch or overhang style. Never reuse a projection across those contexts.
             if(render_roof_projection_changed(cache_lift,cache_pitch,cache_style,gfx_lift,pitch,rc_sty)){
-                cc_begin(&cc_roof,ex0,ey0,base);
+                cc_begin(&cc_roof,ex0,ey0);
                 cache_lift=gfx_lift;cache_pitch=pitch;cache_style=rc_sty;
             }
             const XV *A = cc_roof_at(x, y), *B = cc_roof_at(x + sp, y), *C = cc_roof_at(x, y + sp), *DQ = cc_roof_at(x + sp, y + sp);
-            int hA = rh_get(l, x, y), hB = rh_get(l, x + 1, y), hC = rh_get(l, x, y + 1), hD = rh_get(l, x + 1, y + 1);   // (a merged 2x2 has the same slope as its first tile)
-            int sx=hB+hD-hA-hC, sz=hA+hB-hC-hD;
+            int sx,sz; roof_gradient(l,x,y,&sx,&sz);
             int dhx=(sx*pitch)/2, dhz=(sz*pitch)/2;
             // Most hip/gable/flat tiles have one of 25 normals per pitch.
             // Cache exact lighting for the whole pass, including changes in
