@@ -82,5 +82,20 @@ int main(void){
     assert(render_roof_projection_changed(40,170,1,40,110,1));
     assert(render_roof_projection_changed(40,170,1,40,170,2));
     for(int n=1;n<=4;n*=2){int count=0;for(int y=0;y<n;y++)for(int x=0;x<n;x++)count+=render_roof_perimeter(x,y,n);assert(count==(n==1?1:4*n-4));}
+    unsigned long edges=0,fog=0;
+    for(int f=200;f<=320;f++)for(int depth=-8192;depth<=32768;depth+=13)for(int half=120;half<=160;half+=40){
+        int expected=depth*half/f;
+        for(int q=expected-2;q<=expected+2;q++){
+            assert(render_sphere_axis(q+15000,depth,half,15000,f)==(q<=expected));edges++;
+        }
+        assert(!render_sphere_axis(5000000,depth,half,0,f));
+        assert(render_sphere_axis(0,depth,half,5000000,f));edges+=2;
+    }
+    for(int near=0;near<=4096;near+=127)for(int far=near+1;far<=10000;far+=137)for(int z=-40;z<=18000;z+=37){
+        int t=z<=near?0:((z-near)<<8)/(far-near);
+        int old=z<=near?256:t>=256?64:256-(t*3>>2);
+        assert(render_fog_scale(z,near,far)==old);fog++;
+    }
+    printf("%lu exact sphere edge comparisons; %lu fog comparisons PASS\n",edges,fog);
     puts("Frame ownership, roof cache context, aligned packets, material-exact terrain and stable silhouettes PASS");
 }
