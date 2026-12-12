@@ -311,7 +311,13 @@ void gfx_set_identity(void) {
 void gfx_set_ambient(int amb, int dif) { light_amb = amb; light_dif = dif; }
 static void light_to_object(void) {
     // world light L rotated by -yaw into object space (the object rotates by +yaw about Y)
-    int c = icos(obj_yaw), s = isin(obj_yaw);
+    // The sun direction is immutable. A terrain lift or an identity
+    // matrix reload need not rotate the same light vector again.
+    static int last_yaw=4096;
+    int yaw=obj_yaw&4095;
+    if(last_yaw==yaw)return;
+    last_yaw=yaw;
+    int c=icos(yaw),s=isin(yaw);
     lx_obj = (light_dir.vx * c - light_dir.vz * s) >> 12;
     lz_obj = (light_dir.vz * c + light_dir.vx * s) >> 12;
     ly_obj = light_dir.vy;
@@ -384,9 +390,7 @@ static inline u32 gt_grade(u32 c, int f) {
 }
 #define SET_C(q, n, c) setRGB##n(q, (c) & 255, ((c) >> 8) & 255, ((c) >> 16) & 255)
 static inline int fog_scale(int otz) {   // 256 = as is
-    if (!fog_far || otz <= fog_near) return 256;
-    int t = ((otz - fog_near) << 8) / (fog_far - fog_near);
-    return t >= 256 ? 64 : 256 - (t * 3 >> 2);
+    return render_fog_scale(otz,fog_near,fog_far);
 }
 // taken off every primitive's depth: decals sit in front of what they are stuck on
 void gfx_set_zbias(int b) { zbias = (b << 1) >> OT_SHIFT; }   // (b in the old 2-unit buckets)
@@ -570,8 +574,8 @@ int gfx_visible(int wx, int wy, int wz, int r) {
     ApplyMatrixLV(&cam.view, &d, &v);
     if (v.vz < Z_NEAR - r) return 0;
     int rr = r + (r >> 2);                                                 // the planes lean out: a sphere reaches a touch further
-    if (ABS(v.vx) > ((v.vz * CENTER_X) / gfx_focal) + rr) return 0;
-    if (ABS(v.vy) > ((v.vz * CENTER_Y) / gfx_focal) + rr) return 0;
+    if(!render_sphere_axis(ABS(v.vx),v.vz,CENTER_X,rr,gfx_focal))return 0;
+    if(!render_sphere_axis(ABS(v.vy),v.vz,CENTER_Y,rr,gfx_focal))return 0;
     return 1;
 }
 int gfx_project(const SVECTOR *v, int *sx, int *sy, int *sz) {

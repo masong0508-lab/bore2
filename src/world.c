@@ -2871,10 +2871,13 @@ static int rh_get(int l,int x,int y){
 }
 static void roof_corner(int l, int X, int Y, SVECTOR *v, int base, int pitch) {   // a roof corner, the eaves pushed out at the footprint's edge
     int h = rh_get(l, X, Y), ox = 0, oz = 0, OVH = 34;
-    if (!rmask(l, X - 1, Y - 1) && !rmask(l, X - 1, Y)) ox = -OVH;
-    if (!rmask(l, X, Y - 1) && !rmask(l, X, Y)) ox = OVH;
-    if (!rmask(l, X - 1, Y - 1) && !rmask(l, X, Y - 1)) oz = OVH;
-    if (!rmask(l, X - 1, Y) && !rmask(l, X, Y)) oz = -OVH;
+    // Each neighboring roof bit contributes to two eave directions.
+    int nw=rmask(l,X-1,Y-1),ne=rmask(l,X,Y-1);
+    int sw=rmask(l,X-1,Y),se=rmask(l,X,Y);
+    if(!nw&&!sw)ox=-OVH;
+    if(!ne&&!se)ox=OVH;
+    if(!nw&&!ne)oz=OVH;
+    if(!sw&&!se)oz=-OVH;
     if (rc_sty == 2) { ox = ox / 2; oz = oz / 2; }               // a flat roof: a short lip, no slope
     int drop = (h == 0 && rc_sty != 2) ? (OVH * pitch) >> 8 : 0;
     setVector(v, X * TILE + ox, base - h * pitch + drop - (rc_sty == 2 ? 10 : 0), -Y * TILE + oz);

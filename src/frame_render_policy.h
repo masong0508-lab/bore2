@@ -80,6 +80,22 @@ static inline int render_screen_plane(int x,int y,int z,int focal,int cx,int cy,
     }
 }
 
+/* Exact signed comparison for the projected sphere edge. Positive
+ * denominators and truncation toward zero are required by gfx_visible. */
+static inline int render_sphere_axis(int offset,int depth,int half,int pad,int focal){
+    int n=depth*half,q=offset-pad;
+    // Normal world coordinates fit these bounds; retain division for
+    // exceptional large values rather than overflowing the cross product.
+    if(q>0x3fffff||q< -0x3fffff)return q<=n/focal;
+    return q*focal<=n+(n<0?focal-1:0);
+}
+static inline int render_fog_scale(int z,int near,int far){
+    if(!far||z<=near)return 256;
+    if(far>near&&z>=far)return 64;
+    int t=((z-near)<<8)/(far-near);
+    return t>=256?64:256-(t*3>>2);
+}
+
 // Roof lighting is exact for 3 pitches and the common 5x5 corner-delta
 // pairs. Other slopes are calculated normally, not clamped.
 static inline int render_roof_light_index(int pitch,int sx,int sz){
