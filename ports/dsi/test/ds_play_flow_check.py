@@ -6,6 +6,7 @@ extends its actual save with a six-member household and a valid stair landing.
 There are no game test hooks, emulated RAM writes or hidden legacy hit targets.
 """
 import argparse
+import tempfile
 import copy
 import csv
 import difflib
@@ -248,8 +249,24 @@ def decode_save(path):
                      "objects": objects, "upper": upper, "raw": raw[begin:off]})
     blocks = []
     while off < len(raw):
+        if off + 4 > len(raw):
+            raise ValueError("Truncated save extension header")
         tag, length = struct.unpack_from("<HH", raw, off)
-        size = length * 4 if tag == 0x504f else length
+        if tag == 0x4550:  # PE: version byte, count byte, four 9-byte pairs
+            if length != 0x0401 or off + 40 != len(raw):
+                raise ValueError("Invalid peer history extension")
+            size = 36
+            seen = set()
+            for a, b, packed in struct.iter_unpack("<IIB", raw[off+4:off+40]):
+                if not packed >> 6:
+                    if a or b or packed:
+                        raise ValueError("Invalid empty peer record")
+                elif a >= b or (a,b) in seen:
+                    raise ValueError("Invalid or duplicate peer identity")
+                else:
+                    seen.add((a,b))
+        else:
+            size = length * 4 if tag == 0x504f else length
         if off + 4 + size > len(raw):
             raise ValueError("Truncated save extension")
         blocks.append({"tag": tag, "length": length, "data": raw[off + 4:off + 4 + size]})
@@ -666,6 +683,23 @@ def self_test():
             pass
         else:
             raise AssertionError("Malformed save run accepted")
+    # A minimal valid household core, with the new trailing PE block.
+    prefix = bytearray(LOT_START)
+    struct.pack_into("<9i", prefix, 0, 1234, 600, 1000, 1, 0, 0, 0, 0, 0)
+    peer = b"PE\x01\x04" + struct.pack("<IIB", 12, 34, 128 | 9) + bytes(27)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "peer.sav"
+        write_save(path, bytes(prefix) + peer, 1)
+        assert block(decode_save(path), 0x4550) == peer[4:]
+        for bad in (peer[:-1], peer[:2]+b"\x02"+peer[3:], peer+bytes(4),
+                    peer[:13]+peer[4:13]+peer[22:], peer[:4]+struct.pack("<IIB",34,12,64)+peer[13:]):
+            write_save(path, bytes(prefix) + bad, 2)
+            try:
+                decode_save(path)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("Malformed peer save extension accepted")
     assert not all(c["passed"] for c in evaluate({}, {}, {}, 126))
     assert len(item_footprints()[0]) >= 200
     print("DS play-flow verifier self-test PASS: codec roundtrips, malformed runs, missing evidence and production catalog (not a native run)")
