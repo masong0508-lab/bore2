@@ -19,11 +19,12 @@ int  rle_unpack(const u8 *in, void *p, int n);           // ... and back: the pa
 typedef struct { char name[NAME_LEN]; u16 day; u8 nsims, zone; s32 cash; u32 order; } SaveInfo;
 void save_set_info(const SaveInfo *i);            // (before save_write)
 int  save_info(int slot, SaveInfo *out);          // 1: a save of this version is in that slot
-/* Ordinary worlds still write version 56. Only a world with a legacy
-   archive needs the appended version 57 record. */
-#define SAVE_WORLD_VERSION 56
-#define SAVE_LEGACY_VERSION 57
-#define SAVE_LEGACY_ROSTER_VERSION 58
+/* Main now owns v57 for native peer meetings. Append legacy records
+   in v58/v59. Old candidate v57/v58 are recognized by their BL packet
+   length instead of the PE header at the end of the world body. */
+#define SAVE_WORLD_VERSION 57
+#define SAVE_LEGACY_VERSION 58
+#define SAVE_LEGACY_ROSTER_VERSION 59
 int  save_write_version(int slot, void (*body)(void), int version);
 int  save_write(int slot, void (*body)(void));    // 1: saved
 int  save_delete(int slot);                       // 1: that slot is empty now
