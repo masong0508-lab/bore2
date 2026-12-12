@@ -19,6 +19,7 @@ static long wallet=24000;
 void __wrap_look_build(Bore*b){assert(b);built++;}
 void __wrap_look_release(Bore*b){assert(b);released++;}
 const char *sim_legacy_admission(void){return allow&&nsims<MAX_SIMS?0:"NO FREE HOUSEHOLD PLACE";}
+const char *sim_legacy_family_admission(void){return allow&&nsims>=2?0:"GO HOME TO RESTORE FAMILY LINKS";}
 int sim_legacy_add(const Bore*b){
     if(!allow||!add_ok||nsims>=MAX_SIMS)return -1;
     int i=nsims++;
@@ -58,6 +59,47 @@ static void build_pages(const LtRecord*r,char page[LT_PAGES][LT_PAGE_CHARS+1],in
 static void enter(const LtRecord*r){
     char p[LT_PAGES][LT_PAGE_CHARS+1];int total;build_pages(r,p,&total);
     for(int i=total-1;i>=0;i--)type_page(p[i]);
+}
+static void family_pages(const LhHouse*h){
+    u8 b[LT_MAX];int n=lh_encode(h,b,sizeof b);assert(n>0);
+    char page[LT_PAGE_CHARS+1];
+    for(int i=lt_page_count(n)-1;i>=0;i--){assert(lt_page(b,n,i,page));type_page(page);}
+}
+static void family_controller(void){
+    assert(nsims==2&&legacy_archive_count(&legacy_origin)==2);
+    LhHouse h={0};h.count=2;
+    for(int i=0;i<2;i++){
+        u8 packet[LT_MAX];int n=lt_encode(legacy_archive_at(&legacy_origin,1-i),packet,sizeof packet);
+        assert(n>0);h.card[i]=lt_get32(packet+n-4);
+    }
+    h.edge[0][1].kin=27;h.edge[1][0].kin=3;
+    h.edge[0][1].daily=73;h.edge[1][0].daily=-29;
+    h.edge[0][1].lifetime=99;h.edge[1][0].lifetime=-91;
+    Sim before[2];memcpy(before,sims,sizeof before);allow=1;
+    LhHouse missing=h;missing.card[0]^=1;
+    li_open_family();family_pages(&missing);assert(li_mode==1&&li_bad==2&&li_error&&!memcmp(before,sims,sizeof before));
+    li_update(PAD_CIRCLE);assert(state==ST_PAUSE);
+    li_open_family();family_pages(&h);
+    assert(li_mode==4&&li_family_slots[0]==255&&li_family_slots[1]==255);
+    li_update(PAD_CROSS);assert(li_error&&li_mode==4&&!memcmp(before,sims,sizeof before));
+    li_update(PAD_RIGHT);assert(li_family_slots[0]==1);
+    li_update(PAD_DOWN);li_update(PAD_RIGHT);assert(li_family_slots[1]==0);
+    li_update(PAD_CROSS);assert(li_mode==5&&!memcmp(before,sims,sizeof before));
+    li_update(PAD_CIRCLE);assert(li_mode==4&&!memcmp(before,sims,sizeof before));
+    li_update(PAD_CROSS);assert(li_mode==5);
+    allow=0;li_update(PAD_CROSS);assert(li_mode==5&&li_error&&!memcmp(before,sims,sizeof before));
+    allow=1;sims[0].partner=99;li_update(PAD_CROSS);assert(li_mode==5&&li_error&&sims[0].partner==99&&!sims[1].partner);
+    sims[0].partner=0;li_update(PAD_CROSS);
+    assert(state==ST_LIFE&&!li_mode&&nsims==2&&player==0);
+    assert(sims[0].partner==sims[1].uid&&sims[1].partner==sims[0].uid);
+    assert(sims[1].rel[0]==73&&sims[0].rel[1]==-29&&wallet==24000);
+    assert(legacy_archive_count(&legacy_origin)==2&&added==1);
+    /* A changed character must never be silently selected by name. */
+    sims[1].bore.look[LK_EYES]^=1;
+    li_open_family();family_pages(&h);assert(li_mode==4);
+    li_update(PAD_RIGHT);assert(li_family_slots[0]==255);
+    li_update(PAD_CIRCLE);li_update(PAD_CIRCLE);assert(state==ST_PAUSE);
+    puts("Legacy household controller: reversed pages and cards, exact resident selection, missing record, cancelled review, admission and conflicting-link refusal, confirmed directed score restoration passed");
 }
 int main(void){
     LtRecord r=make(0),second=make(1);
@@ -99,6 +141,7 @@ int main(void){
     assert(sims[1].skill_cook==4000&&sims[1].need[N_ROOM]==50*1024&&sims[1].uid==21);
     assert(!sims[1].partner&&!sims[1].par[0]&&!sims[1].par[1]&&wallet==24000);
     allow=0;li_open_household();assert(state==ST_LIFE&&!li_mode&&nsims==2);
+    family_controller();
     puts("Legacy controller: 10-page entry, selective repair, cancelled preview, founder keep, duplicate refusal, admission retry and household add passed");
     return 0;
 }
