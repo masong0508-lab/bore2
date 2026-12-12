@@ -188,6 +188,7 @@ Bore cas_edit;                 // the creature on the creator's table (CREATE.OV
 #define edit cas_edit
 static void li_finish_life(void);
 static void li_open_household(void);
+static void li_open_family(void);
 static LtArchive legacy_origin;
 #define title_bore (sims[MAX_SIMS - 1].bore)   // (the title's Bore borrows the last sim slot: no life is on while the title shows)
 static int frame;
@@ -3642,6 +3643,7 @@ void gotchi_pause_open(void) {
 }
 static void add_bore_pick(int which){
     if(which==1){li_open_household();return;}
+    if(which==2){li_open_family();return;}
     /* The original random resident option still uses its old model dice;
        admission is now checked before consuming the household's space. */
     const char*why=sim_legacy_admission();
@@ -3669,9 +3671,9 @@ static void pause_update(void) {
                     if (!world_backup()) { sim_note("NO ROOM FOR THE STUDIO JUST NOW. TRY AT HOME"); state = ST_LIFE; break; }
                     world_gen_studio(); create_open(ST_LIFE); break;
             case 8: {
-                static const char*const choices[]={"ADD A RANDOM BORE","IMPORT FROM BORE","BACK"};
-                confirm_open("ADD A BORE","CHOOSE HOW A NEW RESIDENT JOINS YOUR HOUSEHOLD.",0);
-                cf_n=3;cf_lab=choices;cf_pick=add_bore_pick;cf_sel=2;
+                static const char*const choices[]={"ADD A RANDOM BORE","IMPORT FROM BORE","RESTORE FAMILY LINKS","BACK"};
+                confirm_open("ADD A BORE","IMPORT RESIDENTS OR RESTORE THEIR FAMILY LINKS.",0);
+                cf_n=4;cf_lab=choices;cf_pick=add_bore_pick;cf_sel=3;
             } break;
             case 3: if ((ovl = ovl_load("KINGDOM.OVL"))) { ovl->open(0); state = ST_REALM; } else state = ST_LIFE; break;
             case 2: build_x = sim_tile_x(&sims[player]); build_y = sim_tile_y(&sims[player]); room_on = 0; build_msg_t = 0; state = ST_BUILD;
