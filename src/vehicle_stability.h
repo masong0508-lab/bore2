@@ -58,3 +58,18 @@ static inline void bore_vehicle_draw_insert(BoreVehicleDraw *q,int *n,int cap,in
 static inline int bore_vehicle_draw_distance(int x,int y,int px,int py){
     return bore_vehicle_abs(x-px)+bore_vehicle_abs(y-py);
 }
+/* Choose a legal junction exit that actually advances a fixed destination.
+ * Native headings: south/east/north/west, pieces straight/right/left.
+ * A disconnected route keeps its target and uses the existing safe
+ * exploratory turn policy; never invent an exit or make a junction U-turn. */
+static inline int bore_trip_turn(int arms,int heading,int x,int y,int tx,int ty){
+    int best=bore_vehicle_abs(tx-x)+bore_vehicle_abs(ty-y),pick=-1;
+    for(int m=0;m<3;m++){
+        int d=(heading+(m==1?3:m==2?1:0))&3;
+        if(!(arms&(1<<d)))continue;
+        int nx=x+(d==1)-(d==3),ny=y+(d==0)-(d==2);
+        int dist=bore_vehicle_abs(tx-nx)+bore_vehicle_abs(ty-ny);
+        if(dist<best){best=dist;pick=m;}
+    }
+    return pick;
+}

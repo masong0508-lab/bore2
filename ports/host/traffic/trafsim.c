@@ -16,6 +16,7 @@
 #include "bigmap.h"
 #include "world.h"
 #include "sim.h"
+#include "pop.h"
 #undef sprintf
 #undef snprintf
 int bsprintf(char *o, const char *f, ...) { va_list a; va_start(a, f); int n = vsprintf(o, f, a); va_end(a); return n; }
@@ -44,6 +45,20 @@ void items_draw_vehicle(int x, int z, int yaw, int y, int type, int ci, int wph)
 #define NPED 10
 static int ped_x[NPED], ped_y[NPED], ped_dx[NPED], ped_dy[NPED], ped_n;   // (window units, 1/256 tile)
 int citizens_walkers(s16 *xy, int max, int cx, int cz) { int n = 0; for (int i = 1; i < ped_n && n < max; i++) { xy[2 * n] = (s16)ped_x[i]; xy[2 * n + 1] = (s16)(-ped_y[i]); n++; } return n; }
+/* Headless traffic fixture: production traffic chooses destinations
+ * from the real game's pop.c; supply a small explicit roster here. */
+static Fam trip_homes[2];static Per trip_people[2];
+Fam *pop_fam=trip_homes;Per *pop_per=trip_people;
+int pop_famcap=2,pop_nper,pop_nplace;
+Place pop_place[2];
+int pop_family_at(int x,int y,int u){
+    for(int i=0;i<2;i++)if(trip_homes[i].bx==x&&trip_homes[i].by==y&&trip_homes[i].unit==u&&trip_homes[i].n)return i;
+    return -1;
+}
+int pop_where(int p,int *place){
+    *place=trip_people[p].job;
+    return *place==65535?AT_HOME:AT_WORK;
+}
 #ifndef TRAF_SRC
 #define TRAF_NATIVE_TEST 1
 #define TRAF_SRC "../../../src/traffic.c"
@@ -251,6 +266,24 @@ static void windows_for(int n, int *wb) {   // the first n windows of this world
 extern unsigned traf_dbg_jmask(int, int);
 int main(int argc, char **argv) {
 #ifdef TRAF_NATIVE_TEST
+    if(argc==2&&!strcmp(argv[1],"--trip-test")){
+        pop_nper=2;pop_nplace=1;
+        trip_homes[0]=(Fam){.bx=10,.by=10,.unit=0,.n=1,.first=0};
+        trip_homes[1]=(Fam){.bx=11,.by=11,.unit=0,.n=1,.first=1};
+        trip_people[0]=(Per){.stage=AG_ADULT,.job=0};
+        trip_people[1]=(Per){.stage=AG_ADULT,.job=65535};
+        pop_place[0]=(Place){.bx=14,.by=10,.lot=LOT_OFFICE};
+        assert(trip_destination(10*BLK,10*BLK,4)==1||trip_destination(10*BLK,10*BLK,4)==0x8002);
+        Car c={0};c.d=0;c.trip=1;
+        assert(trip_turn(&c,15,10*BLK,10*BLK)==2&&c.trip==1);
+        assert(trip_turn(&c,1,10*BLK,10*BLK)==-1&&c.trip==1);
+        assert(trip_turn(&c,15,14*BLK,10*BLK)==-1&&c.trip==0);
+        c.trip=0x8002;c.d=1;
+        assert(trip_turn(&c,15,10*BLK,11*BLK)==0&&c.trip==0x8002);
+        assert(trip_turn(&c,15,11*BLK,11*BLK)==-1&&!c.trip);
+        puts("Assigned workplace/home trips: persistent target, legal exits and arrival PASS");
+        return 0;
+    }
     if(argc==2&&!strcmp(argv[1],"--parking-test")){
         int x,z,yaw;
         world_wbx=100;world_wby=200;world_zone=ZONE_CITY;
