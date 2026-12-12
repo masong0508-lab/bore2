@@ -26,6 +26,17 @@ int main(void) {
     }
     assert(new_checks*4<old_checks);
     printf("Exact collision parity: %lu full scans vs %lu candidates\n",old_checks,new_checks);
+    unsigned exact=0,box_reject=0;
+    for(int i=0;i<200000;i++){
+        int ax=between(-300,600),ay=between(-300,600),bx=ax+between(-16,16),by=ay+between(-16,16);
+        int x=ax+between(-90,90),y=ay+between(-90,90),r=between(1,40);
+        int dx=x-ax,dy=y-ay,ex=x-bx,ey=y-by;
+        assert(city_two_within(x,y,ax,ay,bx,by,r)==(dx*dx+dy*dy<r*r||ex*ex+ey*ey<r*r));
+        if(x<=(ax<bx?ax:bx)-r||x>=(ax>bx?ax:bx)+r||y<=(ay<by?ay:by)-r||y>=(ay>by?ay:by)+r)box_reject++;
+        exact++;
+    }
+    assert(box_reject>100000);
+    printf("Two-probe traffic parity: %u cases, %u broad-phase rejects\n",exact,box_reject);
     CityDraw q[3];int n=0;
     city_draw_insert(q,&n,3,1,100);city_draw_insert(q,&n,3,2,200);city_draw_insert(q,&n,3,3,300);
     city_draw_insert(q,&n,3,4,50);city_draw_insert(q,&n,3,5,200);
