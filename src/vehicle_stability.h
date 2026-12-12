@@ -1,5 +1,11 @@
 #pragma once
 static inline int bore_vehicle_abs(int n){return n<0?-n:n;}
+/* Exact circle intersection with a cheap axis rejection. The caller's
+ * combined radius is positive; rejected distant objects need no squares. */
+static inline int bore_vehicle_circle_hit(int dx,int dy,int radius){
+    return radius>0&&dx>-radius&&dx<radius&&dy>-radius&&dy<radius&&
+           dx*dx+dy*dy<radius*radius;
+}
 static inline int bore_vehicle_half_width(int type){return type<2?80:210;}
 static inline int bore_vehicle_half_length(int type){return type<2?200:type==3||type==5?560:450;}
 /* SAT for a rotated vehicle and a square tile, in 1/256 tile units.

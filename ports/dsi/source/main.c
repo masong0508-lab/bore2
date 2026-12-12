@@ -2246,11 +2246,17 @@ static int car_person(int px, int py, int r) {
     return 0;
 }
 static int car_blocked(const Car *c) {   // something ahead: a person within a cell or two, or a car closer than a gap
-    int fx = cosLerp(c->ang), fy = sinLerp(c->ang);
-    for (int dd = 16; dd <= 32; dd += 16) { int px = c->x + ((fx * dd) >> 12), py = c->y + ((fy * dd) >> 12);
-        if (car_person(px, py, 13)) return 1;
-        for (int k = 0; k < CARN; k++) { const Car *q = &cars[k]; if (q == c || !q->on) continue; int a = q->x - px, b = q->y - py; if (a * a + b * b < 15 * 15) return 1; } }
-    return 0; }
+    int fx=cosLerp(c->ang),fy=sinLerp(c->ang);
+    int ax=c->x+((fx*16)>>12),ay=c->y+((fy*16)>>12);
+    int bx=c->x+((fx*32)>>12),by=c->y+((fy*32)>>12);
+    if(car_person(ax,ay,13)||car_person(bx,by,13))return 1;
+    int count=CARN;
+    for(int k=0;k<count;k++){
+        const Car *q=&cars[k];if(q==c||!q->on)continue;
+        if(city_two_within(q->x,q->y,ax,ay,bx,by,15))return 1;
+    }
+    return 0;
+}
 static void car_rel(Car *c) { if (!c->tj) return; int ji = c->tj - 1; if (jcnt[ji] > 0) jcnt[ji]--; if (!jcnt[ji]) jtn[ji] = 0; c->tj = 0; }
 static int car_claim(Car *c, int d, int i) {   // the junction square of this street's slot i ahead: may it go in? (and which way: tn)
     int jx = d & 1 ? c->lj : i, jy = d & 1 ? i : c->lj, ji = (jy + 1) * 3 + (jx + 1), cx = (jx * SLC + 15) * 16, cy = (jy * SLC + 15) * 16;

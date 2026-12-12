@@ -33,6 +33,15 @@ static inline int city_within(int a,int b,int x,int y,int r) {
     if(dx<=-r||dx>=r||dy<=-r||dy>=r)return 0;
     return dx*dx+dy*dy<r*r;
 }
+/* Two front probes share the car scan. Exact union of the original
+ * circular tests, with inexpensive rejection against their bounding box. */
+static inline int city_two_within(int x,int y,int ax,int ay,int bx,int by,int r){
+    int lo=ax<bx?ax:bx,hi=ax>bx?ax:bx;
+    if(x<=lo-r||x>=hi+r)return 0;
+    lo=ay<by?ay:by;hi=ay>by?ay:by;
+    if(y<=lo-r||y>=hi+r)return 0;
+    return city_within(x,y,ax,ay,r)||city_within(x,y,bx,by,r);
+}
 // Match gx_cam / bub_proj. Deliberately expand the frustum (tan half-FOV
 // 0.4853 horizontal, 0.3640 vertical) and object bounding sphere.
 // Fixed-point rounding has an additional 16-unit guard.

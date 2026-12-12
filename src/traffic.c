@@ -149,7 +149,11 @@ static int gather(const Car *c, Circ *o) {   // the cars, the vehicles parked in
     for (int i = 0; i < npd && n < NOB; i++) if (ABS(pd[i][0] - x0) + ABS(pd[i][1] - y0) < 3200) { o[n].x = pd[i][0]; o[n].y = pd[i][1]; o[n++].r = pdr[i] * 2; }
     return n;
 }
-static int hit(const Circ *o, int n, int x, int y, int r) { for (int i = 0; i < n; i++) { int dx = o[i].x - x, dy = o[i].y - y, rr = o[i].r + r; if (dx * dx + dy * dy < rr * rr) return 1; } return 0; }
+static int hit(const Circ *o, int n, int x, int y, int r) {
+    for(int i=0;i<n;i++)
+        if(bore_vehicle_circle_hit(o[i].x-x,o[i].y-y,o[i].r+r))return 1;
+    return 0;
+}
 static const s16 PS[9] = { 0, 150, 270, 310, 390, 490, 610, 770, 1030 };   // how far ahead of its middle a car looks (the bumper is at 270), and the speed it may keep when something is there
 static const u8 PV[9] = { 0, 0, 0, 0, 40, 64, 88, 112, 160 };
 static int dstop(const Car *c) { return c->jg * TILE - (c->p >> 3) - ((c->nm & 3) == M_UT ? 0 : TILE + HL); }   // how far its bumper has to go to the line it stops at (a turn round: the middle of the car to where it turns)

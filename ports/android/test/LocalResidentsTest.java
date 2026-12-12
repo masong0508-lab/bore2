@@ -57,6 +57,7 @@ public final class LocalResidentsTest {
             "a ready saved plan cannot move a working contact to the Meet floor");
         meetupStation(tower);
         socialPairs();
+        sharedActivities();
         peerHistory();
         System.out.println("LocalResidents floor, menu, adjacency, priority and autonomous social pair checks passed");
     }
@@ -129,6 +130,45 @@ public final class LocalResidentsTest {
             if(pair.socialPair(1234,1,minute,true,known)!=null)familiar++;
         }
         check(familiar>strangers,"quiet resident becomes more willing to greet familiar company");
+    }
+
+    private static void sharedActivities(){
+        final int seed=1234;
+        int a=1,b=2;
+        while(MobileContacts.favoriteForTrait(ResidentSchedule.trait(seed,a))!=MobileContacts.favoriteForTrait(ResidentSchedule.trait(seed,b)))b++;
+        LocalResidents.SocialPair pair=new LocalResidents.SocialPair(a,b);
+        LocalResidents.PeerHistory history=new LocalResidents.PeerHistory();
+        history.met(seed,a,b,0);history.met(seed,a,b,1);history.met(seed,a,b,2);
+        int meals=0,activities=0,chats=0;
+        for(int world=0;world<48;world++){
+            InteriorPlan floor=BuildingPlan.create(BuildingPlanTest.raw(21,7,8,false),world,1,true).floor(0);
+            for(int day=3;day<8;day++)for(int minute=0;minute<1440;minute+=30){
+                int s=LocalResidents.sharedService(pair,history,seed,day,minute,floor,-1);
+                check(s==LocalResidents.sharedService(pair,history,seed,day,minute+1,floor,-1),"stable shared service interval");
+                check(LocalResidents.sharedService(pair,null,seed,day,minute,floor,-1)==VenueRules.MEET,"unfamiliar pair chats");
+                check(LocalResidents.sharedService(null,history,seed,day,minute,floor,-1)==VenueRules.MEET,"no phantom pair");
+                if(s==VenueRules.MEET){chats++;continue;}
+                int slot=floor.slotFor(s),free=0;
+                check(slot>=0&&ResidentSchedule.openAt(floor.lot,minute),"shared service exists and open");
+                int[] seats=LocalResidents.pairSeats(floor,s,-1);
+                check(seats!=null&&seats[0]!=floor.entry&&seats[1]!=floor.entry&&floor.canUse(seats[0],slot)
+                      &&floor.canStep(seats[0],seats[1])&&!floor.canUse(seats[1],slot),"valid adjacent companion cells");
+                for(int d=0;d<4;d++){
+                    int cell=InteriorPlan.neighbor(floor.objects[slot],d);
+                    if(cell!=seats[0]&&cell!=seats[1]&&floor.canUse(cell,slot))free++;
+                }
+                check(free>=1,"two residents leave a player approach");
+                int[] landingSeats=LocalResidents.pairSeats(floor,s,seats[1]);
+                check(landingSeats==null||landingSeats[0]!=seats[1]&&landingSeats[1]!=seats[1],"do not reserve a stair landing");
+                if(s==VenueRules.MEAL){
+                    check(VenueRules.mealOpen(floor.lot,minute),"meal service is open");
+                    meals++;
+                }else {check(s==VenueRules.ACTIVITY,"only supported shared activities");activities++;}
+            }
+        }
+        check(chats>0&&meals>0&&activities>0,"shared meals, hobbies and chats all occur");
+        check(LocalResidents.sharedService(pair,history,seed,0,720,null,-1)==VenueRules.MEET,"missing floor safe");
+        System.out.println("Townie shared activities: "+meals+" meal, "+activities+" hobby, "+chats+" chat choices");
     }
 
     private static LocalResidents select(List<ResidentSchedule.Entry> entries,int place,MeetupPlan plan,BuildingPlan building,int floor){

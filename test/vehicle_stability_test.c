@@ -44,5 +44,16 @@ int main(void){
     /* Rebased local coordinates have the same distance. */
     assert(bore_vehicle_draw_distance(5000,6000,5200,6100)==
            bore_vehicle_draw_distance(392,1392,592,1492));
+    unsigned seed=1234,cases=0,rejected=0;
+    for(int i=0;i<200000;i++){
+        seed=seed*1664525u+1013904223u;int dx=(int)((seed>>8)%12001)-6000;
+        seed=seed*1664525u+1013904223u;int dy=(int)((seed>>8)%12001)-6000;
+        seed=seed*1664525u+1013904223u;int r=1+(int)((seed>>8)%2200);
+        assert(bore_vehicle_circle_hit(dx,dy,r)==(dx*dx+dy*dy<r*r));
+        if(dx<=-r||dx>=r||dy<=-r||dy>=r)rejected++;
+        cases++;
+    }
+    assert(rejected>100000);
+    printf("Native traffic circle parity: %u cases, %u avoid squared distance\n",cases,rejected);
     puts("vehicle stability: footprints, rebases, junctions and nearest actual render poses PASS");
 }
