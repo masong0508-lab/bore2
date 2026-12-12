@@ -453,6 +453,7 @@ static void pl_set(Per *q, int k, int v) { if (k == PL_STAGE) q->stage = (u8)(v 
 static void plane(int k, int n) { u8 *t = (u8 *)bfs_q; for (int i = 0; i < n; i++) t[i] = (u8)pl_get(&pop_per[i], k); sv_rle(t, n); }
 static void unplane(int k, int n) { u8 *t = (u8 *)bfs_q; ld_rle(t, n); for (int i = 0; i < n; i++) pl_set(&pop_per[i], k, t[i]); }
 __attribute__((optimize("Os"))) void pop_save(void) {
+    citizens_sync_relationships();
     int n = pop_nper;
     sv_u32(prs); sv_u16(n); sv_u16(nfam);   // (version 40: the households, so a world saved on 8 MB with more of them is not misread on 2 MB)
     plane(PL_STAGE, n); plane(PL_FLAGS, n); plane(PL_REL, n); plane(PL_ROM, n); plane(PL_HP, n);

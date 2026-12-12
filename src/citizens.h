@@ -9,6 +9,7 @@
 void citizens_init(void);                 // a new life: roll the hundred (bodies are built as each zone is first seen)
 void citizens_save(void);                 // (the memory card, version 53) the crowd townies who moved in with you
 void citizens_load(void);
+void citizens_sync_relationships(void);     // before pop_save, without despawning live residents
 void citizens_enter(int zone);            // after arriving in a zone: put its people out on the streets
 void citizens_rebuild(void);              // every model made again (the crowd arena was lent to KINGDOM MODE)
 void citizens_update(int steps);          // once a frame from the life loop
@@ -16,6 +17,7 @@ void citizens_draw(void);                 // inside draw_sims
 void citizens_draw_bubbles(void);         // speech over heads
 void citizens_hud(void);                  // health during play
 void citizens_profile(void);              // details of the selected Talk target
+void citizens_pie_close(void);            // release the target when live simulation resumes
 
 int         citizens_punch(void);         // X during a fight: throw a punch (1 if it was used)
 const char *citizens_hint(void);          // what X would do ("" if no citizen is near)

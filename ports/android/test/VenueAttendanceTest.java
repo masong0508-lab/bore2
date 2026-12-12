@@ -210,11 +210,38 @@ public final class VenueAttendanceTest {
         check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,all,both)==BEA,"two guests meet");
         check(VenueAttendance.introduce(history,SEED,WEDNESDAY,HOTEL,6,reward,all,both)<0,"no double credit");
         check(contacts.affinity(BEA)==0&&contacts.affinity(WES)==6,"only Wes gains player affinity");
+        var book=new MobileContacts();
+        book.load(contacts.save());
+        var replay=new LocalResidents.PeerHistory();
+        check(replay.load(history.save(SEED),SEED,WEDNESDAY),"same-day reload");
+        check(replay.mutualContact(SEED,BEA,book)==WES&&replay.mutualContact(SEED+1,BEA,book)<0,
+                "only an actual acquaintance from this world can introduce the guest");
+        var stranger=new MobileContacts.Resident(SEED,BEA);
+        var hello=new ResidentDialogue(stranger.trait,stranger.favorite,0,ResidentSchedule.LEISURE,"Hotel",-1,false);
+        check(hello.reply(0,"Wes").contains("Wes")&&hello.reply(6,"Wes").equals(hello.reply(6)),"named hello only");
+        check(book.converse(stranger,0,WEDNESDAY,780,true,0,SEED,replay)<0&&book.affinity(BEA)==0,
+                "knowing someone in common cannot bypass phone restrictions");
+        check(book.converse(stranger,0,WEDNESDAY,780,false,0,SEED,replay)==7&&book.affinity(BEA)==7,
+                "in-person first hello earns two extra points");
+        book.load(book.save());
+        check(replay.mutualContact(SEED,BEA,book)<0&&book.converse(stranger,0,WEDNESDAY,781,false,0,SEED,replay)<0,
+                "no double introduction or cooldown bypass after reload");
+        check(book.converse(stranger,0,WEDNESDAY,810,false,0,SEED,replay)==5&&book.affinity(WES)==6,
+                "later greetings earn normal gains and leave Wes unchanged");
         var loaded=new LocalResidents.PeerHistory();
         check(loaded.load(history.save(SEED),SEED,WEDNESDAY+1)&&
                 loaded.strengthBefore(SEED,BEA,WES,WEDNESDAY+1)==1,"meeting survives reload");
         check(VenueAttendance.introduce(loaded,SEED,WEDNESDAY+1,HOTEL,6,reward,all,both)==BEA&&
                 loaded.strengthBefore(SEED,WES,BEA,WEDNESDAY+2)==2,"another day grows familiarity");
+        var newcomer=entry(BEA-1,HOTEL,ResidentSchedule.LEISURE);
+        var more=List.of(newcomer,bea,wes);
+        int day=WEDNESDAY+2;
+        check(VenueAttendance.introduce(loaded,SEED,day,HOTEL,6,reward,more,more)==BEA,
+                "returning guest seeks an acquaintance before a lower numbered stranger");
+        check(VenueAttendance.introduce(loaded,SEED,day,HOTEL,6,reward,more,more)==newcomer.home,
+                "already met today, other guests still get a chance");
+        check(VenueAttendance.introduce(loaded,SEED,day,HOTEL,6,reward,more,more)<0,
+                "nobody left to introduce");
     }
 
     private static void respectsDailyLimitAndFullBook(){

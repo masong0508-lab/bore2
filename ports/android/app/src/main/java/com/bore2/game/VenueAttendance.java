@@ -59,14 +59,15 @@ final class VenueAttendance {
             MobileContacts.ActivityReward reward,List<ResidentSchedule.Entry> admitted,
             List<ResidentSchedule.Entry> after){
         if(gain!=COMMUNITY_GAIN||reward==null||admitted==null||after==null)return -1;
-        int guest=reward.key(),partner=-1;
+        int guest=reward.key(),partner=-1,best=-1;
         boolean present=false;
         for(ResidentSchedule.Entry a:admitted){
             if(a==null||!MeetupPlan.available(a,a.home,place))continue;
-            if(a.home!=guest&&partner>=0&&a.home>=partner)continue;
+            int strength=history.companionStrength(seed,guest,a.home,day);
+            if(a.home!=guest&&(strength<0||strength<best||(strength==best&&a.home>=partner)))continue;
             for(ResidentSchedule.Entry b:after)if(MeetupPlan.available(b,a.home,place)){
                 if(a.home==guest)present=true;
-                else partner=a.home;
+                else { partner=a.home;best=strength; }
                 break;
             }
         }

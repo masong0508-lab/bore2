@@ -61,6 +61,14 @@ typedef struct { unsigned a,b,stamp; } BorePeerMeeting;
 static inline unsigned bore_peer_age(unsigned stamp,unsigned slot){
     return (slot+1u-stamp)&BORE_PEER_TIME_MASK;
 }
+// A conversation may refer to an existing acquaintance even during the
+// cooldown. Reading this relationship never schedules a second encounter.
+static inline int bore_peer_bond(const BorePeerMeeting *m,unsigned a,unsigned b){
+    if(a>b){unsigned q=a;a=b;b=q;}
+    for(int i=0;i<BORE_PEER_SLOTS;i++)
+        if(m[i].a==a&&m[i].b==b)return (int)(m[i].stamp>>30);
+    return 0;
+}
 static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
     if(a>b){unsigned q=a;a=b;b=q;}
     int familiar=0;
@@ -76,20 +84,27 @@ static inline int bore_peer_recent(const BorePeerMeeting *m,unsigned a,unsigned 
     }
     return familiar;
 }
-static inline void bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
-    if(a==b)return;
+static inline int bore_peer_met(BorePeerMeeting *m,unsigned a,unsigned b,unsigned slot){
+    if(a==b)return 0;
     if(a>b){unsigned q=a;a=b;b=q;}
-    int best=0;unsigned meetings=1;
+    int best=-1;unsigned meetings=1,highest=0;
     for(int i=0;i<BORE_PEER_SLOTS;i++){
-        if(m[i].stamp&&m[i].a==a&&m[i].b==b){
-            if(bore_peer_age(m[i].stamp,slot)<8u)return;
-            unsigned prior=m[i].stamp>>30;
+        if(!m[i].stamp){best=i;highest=~0u;continue;}
+        unsigned age=bore_peer_age(m[i].stamp,slot),prior=m[i].stamp>>30;
+        if(m[i].a==a&&m[i].b==b){
+            if(age<8u)return 0;
             meetings=prior<3u?prior+1u:3u;
             best=i;break;
         }
-        if(!m[i].stamp||(m[best].stamp&&bore_peer_age(m[i].stamp,slot)>bore_peer_age(m[best].stamp,slot)))best=i;
+        // Keep active cooldowns intact. Each reunion offsets 16 slots of
+        // age, up to the save format's age limit. Old bonds can still fade.
+        if(age<8u)continue;
+        unsigned score=(age>63u?63u:age)+(3u-prior)*16u;
+        if(score>highest){best=i;highest=score;}
     }
+    if(best<0)return 0;
     m[best]=(BorePeerMeeting){a,b,(meetings<<30)|((slot+1u)&BORE_PEER_TIME_MASK)};
+    return 1;
 }
 // Community outings use the same identities and cooldown as street
 // encounters. The second guest never earns a player relationship award.
@@ -98,7 +113,7 @@ static inline int bore_peer_outing(BorePeerMeeting *m,unsigned a,unsigned b,unsi
     if(a==b)return BORE_PEER_NONE;
     int known=bore_peer_recent(m,a,b,slot);
     if(known<0)return BORE_PEER_NONE;
-    bore_peer_met(m,a,b,slot);
+    if(!bore_peer_met(m,a,b,slot))return BORE_PEER_NONE;
     return known?BORE_PEER_REUNION:BORE_PEER_INTRODUCED;
 }
 /* Fixed, endian-independent record. Cooldowns use relative ages rather

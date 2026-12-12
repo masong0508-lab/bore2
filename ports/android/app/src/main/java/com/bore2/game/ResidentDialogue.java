@@ -44,6 +44,11 @@ final class ResidentDialogue {
     }
     String reply(int topic){if(topic==6)return activity();if(topic<0||topic>=6)return "What would you like to discuss?";String line=topic==favorite?INTEREST[topic]:CASUAL[topic];if(trait==1||trait==8)line="To be honest, "+Character.toLowerCase(line.charAt(0))+line.substring(1);return line;}
     String[] followUps(int topic){return FOLLOW[topic>=0&&topic<FOLLOW.length?topic:0].clone();}
+    String reply(int topic,String mutual){
+        if(topic==0&&!phone&&affinity==0&&mutual!=null)
+            return "You know "+mutual+" too? It's nice to meet you!";
+        return reply(topic);
+    }
     String close(int topic,int reaction){if(reaction==1){if(topic==6)return dayPlan();return DETAIL[topic>=0&&topic<DETAIL.length?topic:0];}if(reaction==2)return "Fair enough. We don't have to agree on everything. Take care!";return topic==6?"Thanks. I appreciate you asking.":"I'm glad we could share that. Talk again soon!";}
     private String dayPlan(){
         if(!homePlan.isEmpty())return homePlan;

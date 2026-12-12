@@ -13,6 +13,11 @@ static inline int outing_link_distance(int ax,int ay,int bx,int by,int block) {
     int d=dx*dx+dy*dy;
     return d<=16?d:-1;
 }
+// Squared range is 0..16. For the companion only, rank established
+// connections first, then distance within that familiarity level.
+static inline int outing_companion_cost(int d,int known){
+    return (3-known)*17+d;
+}
 // Nearest local first. At equal range favor the stronger bond, then a
 // stable identity so streaming actor slots cannot change the decision.
 static inline int outing_link_prefer(int d,int rel,int id,int best_d,int best_rel,int best_id) {

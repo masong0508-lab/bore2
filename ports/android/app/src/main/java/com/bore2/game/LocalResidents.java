@@ -55,6 +55,28 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
         private record Meeting(int first,int second,int day,int strength,int previous){}
         private final ArrayList<Meeting> recent=new ArrayList<>(CAPACITY);
         private int world;
+        // A completed outing can immediately inform a first hello. Scheduled
+        // activities still use strengthBefore so an arrival cannot reroute itself.
+        int mutualContact(int seed,int who,MobileContacts contacts){
+            if(world!=seed||contacts.affinity(who)!=0)return -1;
+            int best=-1,strength=0;
+            for(Meeting m:recent){
+                int other=who==m.first?m.second:who==m.second?m.first:-1;
+                if(other<0||contacts.affinity(other)<=0)continue;
+                if(m.strength>strength||(m.strength==strength&&other<best)){
+                    best=other;strength=m.strength;
+                }
+            }
+            return best;
+        }
+        int companionStrength(int seed,int a,int b,int day){
+            if(a==b)return -1;
+            if(world!=seed)return 0;
+            int first=Math.min(a,b),second=Math.max(a,b);
+            for(Meeting m:recent)if(m.first==first&&m.second==second)
+                return m.day>=day?-1:m.strength;
+            return 0;
+        }
         int strengthBefore(int seed,int a,int b,int day){
             if(world!=seed||day<0||a==b)return 0;
             int first=Math.min(a,b),second=Math.max(a,b);
@@ -77,10 +99,15 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
                 }
             }
             if(recent.size()==CAPACITY){
-                int oldest=0;
-                for(int i=1;i<recent.size();i++)if(recent.get(i).day<recent.get(oldest).day)oldest=i;
-                // Never displace a pair that met today just to count another.
-                if(recent.get(oldest).day>=day)return false;
+                // Protect today's meetings. A reunion buys three extra days
+                // of retention under pressure, up to six days per pair.
+                int oldest=-1,earliest=Integer.MAX_VALUE;
+                for(int i=0;i<recent.size();i++){
+                    Meeting m=recent.get(i);
+                    int priority=m.day+3*(m.strength-1);
+                    if(m.day<day&&priority<earliest){oldest=i;earliest=priority;}
+                }
+                if(oldest<0)return false;
                 recent.remove(oldest);
             }
             recent.add(new Meeting(first,second,day,1,0));
@@ -146,7 +173,7 @@ record LocalResidents(List<ResidentSchedule.Entry> entries, int priority) {
                 int sb=ResidentSchedule.mix(seed^b.home),tb=tone(seed,b.home);
                 int known=history==null?0:history.strengthBefore(seed,a.home,b.home,day);
                 boolean quiet=known==0&&(ta==1||ta==3||tb==1||tb==3);
-                if((pairHash(sa,sb,slot)&7)>=(quiet?1:4))continue;
+                if((pairHash(sa,sb,slot)&7)>=(quiet?1:4+known))continue;
                 int rank=(pairHash(sa,sb,0)&15)*8+(ta==tb?12:0)
                     +(interest==MobileContacts.favoriteForTrait(sb&15)?32:0)+known*24;
                 int first=Math.min(a.home,b.home),second=Math.max(a.home,b.home);

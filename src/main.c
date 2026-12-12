@@ -946,6 +946,7 @@ static void life_stream(int now) {
         { extern int dbg_shift_hb, dbg_shifts; int d = hb_now() - ts_; if (d > dbg_shift_hb) dbg_shift_hb = d; dbg_shifts++; } }
 }
 static void life_update(int steps) {
+    citizens_pie_close();
     if (rts_pending) { rts_pending = 0; rts_open(ST_LIFE, 1); return; }
     if (nh_pending) { nh_pending = 0; nhood_open(1); return; }
     if (mode_pending == 1) { mode_pending = 0; travel_go(ZONE_ISLAND); story_visit[1] = 1; sim_note("STRANDED! THE BOAT HOME IS ON THE BEACH"); return; }

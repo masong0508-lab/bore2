@@ -1805,7 +1805,9 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(title).setItems(ResidentDialogue.TOPICS,(d,topic)->{
             if(lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
             if(!checkConversationReady(r,phone,appointment))return;
-            new AlertDialog.Builder(this).setTitle(r.name+": "+flow.reply(topic)).setItems(flow.followUps(topic),(q,reaction)->{
+            int mutual=!phone&&topic==0?peerHistory.mutualContact(seed,r.key,contacts):-1;
+            String reply=flow.reply(topic,mutual<0?null:resident(mutual).name);
+            new AlertDialog.Builder(this).setTitle(r.name+": "+reply).setItems(flow.followUps(topic),(q,reaction)->{
                 if(lifeDay!=startedDay||minute!=startedMinute){notice("The conversation has ended");return;}
                 finishDialogue(r,topic,reaction,phone,flow,appointment);
             }).setNegativeButton("Change topic",(q,k)->openConversation(r,phone,appointment)).show();
@@ -1931,7 +1933,7 @@ public final class MainActivity extends Activity {
     }
     private void finishDialogue(MobileContacts.Resident r,int topic,int reaction,boolean phone,ResidentDialogue flow,MeetupPlan appointment){
         if(!checkConversationReady(r,phone,appointment))return;
-        int gain=contacts.converse(r,topic,lifeDay,minute,phone,reaction);
+        int gain=contacts.converse(r,topic,lifeDay,minute,phone,reaction,seed,peerHistory);
         if(gain<=0){notice("Conversation unavailable.");return;}
         social=clamp100(social+8+gain);fun=clamp100(fun+(gain>=8?5:1));energy-=ContactReadiness.ENERGY_COST;
         boolean completed=appointment!=null;

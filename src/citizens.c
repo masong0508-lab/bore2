@@ -416,6 +416,19 @@ COLD static void hh_drop(Cit *c) {                     // out of their household
     if (g->pfam != NOPID && !g->n) { g->zone = 255; g->pfam = NOPID; }
     c->hh = NONE;
 }
+// A save can happen before main_free returns a live actor to the roster.
+// Match both directions and the seed, so a recycled slot cannot overwrite
+// a different resident. Leave the actor and its daily routine running.
+COLD void citizens_sync_relationships(void){
+    for(int i=MAIN0;i<NCIT;i++){
+        const Cit *c=&cits[i];
+        if(c->pid>=pop_nper||c->mode==CM_GONE)continue;
+        Per *q=&pop_per[c->pid];
+        if(q->slot!=i||q->seed!=c->seed||(q->flags&PF_GONE))continue;
+        q->rel=c->rel;q->rom=c->rom;
+        if(c->flg&F_MET)q->met=1;
+    }
+}
 COLD static void main_free(Cit *c) {                   // back into pop.c: what they think of you goes with them
     int i = (int)(c - cits);
     if (c->pid != NOPID) { Per *q = &pop_per[c->pid]; q->rel = c->rel; q->rom = c->rom; if (!(q->flags & PF_GONE) || q->hp) q->hp = MIN(c->hp, 127); q->slot = 255;   // (hp 0 and gone: passed away)
@@ -635,9 +648,10 @@ COLD static int pie_build(const Cit *c, char opt[8][24]) {
     #undef OPT
     return n;
 }
+void citizens_pie_close(void){pie_c=-1;}
 COLD int citizens_pie_open(char opt[8][24]) {
     int i = find_target(); if (i < 0) return 0;
-    Cit *c = &cits[i]; pie_c = i; pie_lvl = 0; meet(c);
+    Cit *c = &cits[i]; pie_c = i; pie_lvl = 0;
     strcpy(pie_title, c->first);
     return pie_build(c, opt);
 }
@@ -655,15 +669,28 @@ static int accept(const Cit *c, int base) {   // the dice: their mood towards yo
     return rn(100) < ch;
 }
 static void rel_add(Cit *c, int d) { c->rel = (s8)CLAMP(c->rel + d, -100, 100); }
-// A second lookup only on a completed community outing, never per frame.
-static int outing_guest(int tx,int ty,int exclude){
-    int best=-1,bd=17,br=0,bp=0;
+// Only the first guest earns player affinity. Their own companion can be
+// a maxed player contact, but must be free to meet this particular guest.
+static int outing_guest(int tx,int ty,const Cit *host,int community){
+    int best=-1,bd=68,br=0,bp=0;
     for(int i=MAIN0;i<NCIT;i++){
         const Cit *c=&cits[i];
-        if(c->zone!=world_zone||c->pid==exclude||c->pid==NOPID||c->pid>=pop_nper||c->cop||c->vanish||
-           (pop_per[c->pid].flags&PF_GONE)||c->stage<AG_CHILD||c->rel>=100||
+        if(c->zone!=world_zone||c==host||c->pid==NOPID||c->pid>=pop_nper||c->cop||c->vanish||
+           (pop_per[c->pid].flags&PF_GONE)||c->stage<AG_CHILD||(!host&&c->rel>=100)||
            (c->mode!=CM_IDLE&&c->mode!=CM_WALK)||c->x<0||c->z>0)continue;
         int d=outing_link_distance(tx,ty,c->x/TILE,(-c->z)/TILE,BM_BLK);
+        if(d<0)continue;
+        // Streaming can lag a shift or a venue change. Students can join
+        // community events at their school. Staff on duty cannot join.
+        int place,at=pop_where(c->pid,&place);
+        if(place!=c->mplace||(unsigned)place>=(unsigned)pop_nplace)continue;
+        if(at!=AT_OUT&&!(community&&at==AT_SCHOOL&&pop_place[place].bx==world_wbx+tx/BM_BLK
+                      &&pop_place[place].by==world_wby+ty/BM_BLK))continue;
+        if(host){
+            int known=bore_peer_recent(peer_meetings,host->seed,c->seed,(unsigned)cfr>>5);
+            if(known<0||host->seed==c->seed)continue;
+            d=outing_companion_cost(d,known);
+        }
         if(outing_link_prefer(d,c->rel,c->pid,bd,br,bp)){
             bd=d;best=i;br=c->rel;bp=c->pid;
         }
@@ -672,7 +699,7 @@ static int outing_guest(int tx,int ty,int exclude){
 }
 COLD int citizens_outing_contact(int tx,int ty,int bonus){
     if(world_zone!=ZONE_CITY||bonus<=0)return 0;
-    int best=outing_guest(tx,ty,-1);
+    int best=outing_guest(tx,ty,NULL,bonus==OUTING_COMMUNITY_GAIN);
     if(best<0)return 0;
     Cit *c=&cits[best];int before=c->rel;
     meet(c);rel_add(c,bonus);
@@ -685,7 +712,7 @@ COLD int citizens_outing_contact(int tx,int ty,int bonus){
     pop_first(c->pid,name);
     int gain=c->rel-before;
     if(bonus==OUTING_COMMUNITY_GAIN){
-        int other=outing_guest(tx,ty,c->pid);
+        int other=outing_guest(tx,ty,c,1);
         if(other>=0){
             const Cit *guest=&cits[other];
             int meeting=bore_peer_outing(peer_meetings,c->seed,guest->seed,(unsigned)cfr>>5);
@@ -745,12 +772,43 @@ static void marry(Cit *c) { marry_as(c, 1); }
 
 static const char *const L_GOSS[] = { "THE MAYOR NAPS AT WORK", "SOMEONE'S DOG ATE A SHOE", "THE DINER CHANGED ITS SOUP", "I HEARD A FIGHT DOWNTOWN", "THEY SAY THE PARK IS HAUNTED", "A NEW SHOP IS OPENING", "THE BUS DRIVER QUIT AGAIN" };
 static const char *const L_ADV[] = { "DRINK MORE WATER", "SLEEP. JUST SLEEP.", "BE NICE TO PEOPLE", "SAVE SOME CASH", "CALL YOUR FRIENDS", "EAT A REAL MEAL", "GO FOR A WALK" };
+// A first conversation can build on a real introduction, even after
+// the mutual acquaintance has left the window. Only runs on Talk.
+COLD static int mutual_contact(const Cit *c){
+    if(c->pid==NOPID||c->rel||c->rom||(c->flg&F_MET))return -1;
+    int i=0;
+    for(;i<BORE_PEER_SLOTS;i++)if(peer_meetings[i].stamp&&
+        (peer_meetings[i].a==c->seed||peer_meetings[i].b==c->seed))break;
+    if(i==BORE_PEER_SLOTS)return -1;
+    int best=-1,strength=0;
+    for(int p=0;p<pop_nper;p++){
+        const Per *q=&pop_per[p];
+        if(!q->met||(q->flags&PF_GONE)||p==c->pid)continue;
+        const Cit *live=q->slot<NCIT?&cits[q->slot]:NULL;
+        if(live&&(live->pid!=p||live->seed!=q->seed))continue;
+        if((live?live->rel:q->rel)<=0)continue;
+        int k=bore_peer_bond(peer_meetings,c->seed,q->seed);
+        if(k>strength){strength=k;best=p;}
+    }
+    return best;
+}
+COLD static void introduced_chat(Cit *c,int contact){
+    static char line[32];
+    // Bubbles retain their text pointer until dismissed.
+    for(int i=0;i<NCIT;i++)if(cits[i].say==line)cits[i].say_t=0;
+    char first[24];
+    pop_first(contact,first);
+    snprintf(line,sizeof line,"YOU KNOW %.12s TOO?",first);
+    say(c,line);
+    rel_add(c,2);
+}
 COLD int citizens_pie_do(int i) {
     if (pie_c < 0 || pie_c >= NCIT || i < 0 || i >= 8) return 0;
     Cit *c = &cits[pie_c];
     if (c->mode == CM_GONE || c->mode == CM_KO) return 0;
     Sim *p = &sims[player];
     if (c->mode == CM_SLEEP) {   // you woke them up
+        meet(c);
         c->mode = CM_IDLE; c->t = 60; c->gait.sleep = 0; c->sub = 0; rel_add(c, -6);
         say(c, "HUH? WHAT?"); sim_moodlet(p, CML_REJECTED); audio_voice(VOICE_GROAN); return 0;
     }
@@ -762,6 +820,11 @@ COLD int citizens_pie_do(int i) {
     case PO_SUB_MEAN: pie_lvl = 4; return 1;
     case PO_SUB_ACT: pie_lvl = 5; return 1;
     case PO_BACK:     pie_lvl = 0; return 1;
+    default: break;
+    }
+    int contact=pie_code[i]==PO_TALK?mutual_contact(c):-1;
+    meet(c);
+    switch(pie_code[i]){
     case PO_SHARE: case PO_HELP: case PO_STORY: case PO_GAME: {
         int act = pie_code[i] == PO_SHARE ? SA_SHARE : pie_code[i] == PO_HELP ? SA_HELP : pie_code[i] == PO_GAME ? SA_GAME : SA_STORY;
         if (p->bore.stage < AG_CHILD || c->stage < AG_CHILD || (act == SA_HELP && p->bore.stage < AG_TEEN)) break;
@@ -841,8 +904,10 @@ COLD int citizens_pie_do(int i) {
         break;
     case PO_TALK:
         story_talks++;
-        if (c->pers == PE_GRUFF && c->rel < 10 && rn(100) < 45) { say(c, "WHAT."); rel_add(c, -2); audio_voice(VOICE_DISAGREE); break; }
-        say(c,citizen_reply(c,0)); rel_add(c, c->pers == PE_FRIENDLY ? 8 : 5); chat_begin(c); story_event(E_CITCHAT, 0);
+        if (contact>=0) introduced_chat(c,contact);
+        else if (c->pers == PE_GRUFF && c->rel < 10 && rn(100) < 45) { say(c, "WHAT."); rel_add(c, -2); audio_voice(VOICE_DISAGREE); break; }
+        else say(c,citizen_reply(c,0));
+        rel_add(c, c->pers == PE_FRIENDLY ? 8 : 5); chat_begin(c); story_event(E_CITCHAT, 0);
         sim_moodlet(p, CML_GOOD_CHAT); audio_voice(VOICE_AGREE); break;
     case PO_FAMILY: {   // who do they live with?
         static char fam[32];
@@ -1420,7 +1485,7 @@ COLD static void party_minute(void) {           // once a game minute: the clock
           gifts += 1 + party_score / 3; }
       if (party_score >= 2) { gifts = MIN(gifts, 400); cash += gifts; }
       sim_party_over(party_score, party_n);
-      { char b[48]; sprintf(b, party_score >= 8 ? "LEGENDARY PARTY! $%d IN GIFTS" : party_score >= 4 ? "GREAT PARTY! $%d IN GIFTS" : party_score >= 2 ? "NICE PARTY. $%d IN GIFTS" : "A QUIET ONE. THEY HAD FUN%.0d", gifts); sim_note(b); } (void)friends; }
+      { char b[48]; sprintf(b, party_score >= 8 ? "LEGENDARY PARTY! $%d IN GIFTS" : party_score >= 4 ? "GREAT PARTY! $%d IN GIFTS" : party_score >= 2 ? "NICE PARTY. $%d IN GIFTS" : "A QUIET ONE. THEY HAD FUN", gifts); sim_note(b); } (void)friends; }
     for (int i = 0; i < NCIT; i++) { Cit *c = &cits[i]; if (c->mode == CM_PARTY) { c->sub = 2; c->wv = 0; c->st = 0; } }
 }
 COLD static void party_step(Cit *c, int i) {   // (party guests are thought about every step: one step at a time)
@@ -1772,20 +1837,21 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
     if(n<2||fight_on||party_on||world_zone==ZONE_HOME)return;
     int start=(int)(((unsigned)frame>>5)%(unsigned)n),i=lv[start];
     Cit *a=&cits[i];
-    if(a->mode!=CM_IDLE||a->say_t||a->vanish||a->cop||a->stage<AG_CHILD||i==cur||i==pie_c)return;
+    if((a->mode!=CM_IDLE&&a->mode!=CM_WALK)||a->say_t||a->vanish||a->cop||a->stage<AG_CHILD||i==cur||i==pie_c)return;
     if(ABS(sims[player].x-a->x)>6*TILE||ABS(sims[player].z-a->z)>6*TILE||indoors_at(a->x,a->z))return;
-    if(citizen_context(a)!=BC_OUT)return;
     Cit *best=0;int best_rank=-32767,best_pause=0,best_known=0;
     unsigned slot=(unsigned)frame>>5;
     for(int k=1;k<n&&k<=12;k++){
         int j=lv[(start+k)%n];Cit *b=&cits[j];
-        if(b->zone!=world_zone||b->mode!=CM_IDLE||b->say_t||b->vanish||b->cop||b->stage<AG_CHILD||j==cur||j==pie_c)continue;
+        if(b->zone!=world_zone||(b->mode!=CM_IDLE&&b->mode!=CM_WALK)||b->say_t||b->vanish||b->cop||b->stage<AG_CHILD||j==cur||j==pie_c)continue;
         int dx=b->x-a->x,dz=b->z-a->z;
         if(ABS(dx)>2*TILE||ABS(dz)>2*TILE)continue;
         int distance=dx*dx+dz*dz;
         if(distance<64*64||distance>2*TILE*2*TILE)continue;
         int known=bore_peer_recent(peer_meetings,a->seed,b->seed,slot);
-        if(known<0)continue;
+        // Strangers need a quiet moment. Acquaintances recognize one
+        // another in passing, without interrupting work or travel.
+        if(known<0||(!known&&(a->mode==CM_WALK||b->mode==CM_WALK)))continue;
         int pause=bore_encounter_pause(a->seed,b->seed,slot,!known&&
             (a->pers==PE_SHY||a->pers==PE_GRUFF||b->pers==PE_SHY||b->pers==PE_GRUFF));
         if(!pause)continue;
@@ -1793,8 +1859,9 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
         if(rank<=best_rank||indoors_at(b->x,b->z)||!body_free(a->x+dx/2,a->z+dz/2,0)||citizen_context(b)!=BC_OUT)continue;
         best=b;best_rank=rank;best_pause=pause;best_known=known;
     }
-    if(best){
+    if(best&&citizen_context(a)==BC_OUT&&bore_peer_met(peer_meetings,a->seed,best->seed,slot)){
         int dx=best->x-a->x,dz=best->z-a->z;
+        a->mode=best->mode=CM_IDLE;
         a->t=best->t=(u16)best_pause;
         a->yaw=(u16)yaw_to(dx,dz);best->yaw=(u16)yaw_to(-dx,-dz);
         a->gait.wave=40;best->gait.wave=28;
@@ -1803,8 +1870,8 @@ COLD static void ambient_encounter(const u8 *lv,int n,int frame){
         static const char *const opener[]={"NICE DAY, ISN'T IT?","HOW ARE THINGS?","OUT FOR A WALK?","HELLO THERE!"};
         static const char *const reply[]={"GOOD TO SEE YOU OUT","NOT TOO BAD, THANKS","JUST GETTING SOME AIR","HI! HOW'S YOUR DAY?"};
         unsigned v=bore_encounter_hash(a->seed,best->seed,(unsigned)frame>>5)&3u;
-        say(a,best_known?"NICE RUNNING INTO YOU AGAIN":opener[v]);say(best,reply[v]);
-        bore_peer_met(peer_meetings,a->seed,best->seed,slot);
+        say(a,best_known?"NICE RUNNING INTO YOU AGAIN":opener[v]);
+        say(best,best_known?"GOOD TO SEE YOU TOO!":reply[v]);
         a->say_t=best->say_t=(u16)best_pause;
     }
 }

@@ -2189,7 +2189,9 @@ ITCM_CODE static void wall_seg(int x0, int z0, int x1, int z1, int v, int vert, 
 #define NCAR 12
 #define CITN (o_trf * (prof_full ? 8 : 4))                          // (D40: twice the crowd with the DSi's detail)
 #define CARN (o_trf == 3 ? (prof_full ? 12 : 8) : o_trf * 3)
-typedef struct { int x, y, dir, stop; u8 on, stage, skin, shirt, hair, pants; u16 id; u32 ps; } Cit;
+// The greeting pose shares the old direction word. Travel keeps its heading.
+typedef struct { int x, y; u16 dir, greeting; int stop; u8 on, stage, skin, shirt, hair, pants; u16 id; u32 ps; } Cit;
+_Static_assert(sizeof(Cit)==28,"street resident budget");
 #include "ds_contacts.h"
 #include "social_activity.h"
 #include "native_life.h"
@@ -2295,7 +2297,7 @@ static int citizen_id_available(unsigned id,void *ctx){
     return 1;
 }
 static void city_spawn_cit(int k, int j) {
-    Cit *c = &cits[k]; c->on = 0; c->stop = 0;
+    Cit *c = &cits[k]; c->on = 0; c->stop = c->greeting = 0;
     int sy = j / 3 - 1, sx = j % 3 - 1;
         u32 h;
         if(town_resident&&!town_legacy){
@@ -2336,37 +2338,44 @@ static void cit_ambient_encounter(int frames){
     int n=CITN;if(n<2||(frames&31))return;
     int k=(int)(((unsigned)frames>>5)%(unsigned)n);Cit *a=&cits[k];
     if(!a->on||a->stop||a->stage<2||cit_activity(a)!=DS_CIT_OUT)return;
-    // Keep both pedestrians on tile centres so changing direction cannot
-    // send them diagonally off the pavement when the pause ends.
-    if((a->x&15)||(a->y&15))return;
+    // A step covers a tile every 32 ticks, exactly the sampling period.
+    // Waiting for two exact centres would lock out walkers after a pause.
     Cit *best=0;int best_rank=-32767,best_pause=0;
     unsigned sa=a->ps?a->ps:a->id;
     int ta=(int)((sa>>1)&3u);
     for(int step=1;step<n&&step<=8;step++){
         Cit *b=&cits[(k+step)%n];
-        if(!b->on||b->stop||b->stage<2||(b->x&15)||(b->y&15))continue;
+        if(!b->on||b->stop||b->stage<2)continue;
         int dx=b->x-a->x,dy=b->y-a->y;
-        if((dx&&dy)||(!dx&&!dy)||dx < -32||dx > 32||dy < -32||dy > 32)continue;
-        if(!cit_street((a->x+b->x)/32,(a->y+b->y)/32)||cit_activity(b)!=DS_CIT_OUT)continue;
+        if((dx&&dy)||(dx?(a->y&15):(a->x&15)))continue;
+        int distance=abs(dx)+abs(dy);
+        if(distance<12||distance>32||cit_activity(b)!=DS_CIT_OUT)continue;
+        // Both on the same pavement. Test every intervening cell including
+        // negative patch coordinates, without turning either walk off course.
+        int x0=fdiv(MIN(a->x,b->x),16),x1=fdiv(MAX(a->x,b->x)+15,16);
+        int y0=fdiv(MIN(a->y,b->y),16),y1=fdiv(MAX(a->y,b->y)+15,16);
+        int clear=1;
+        for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++)if(!cit_street(x,y))clear=0;
+        if(!clear)continue;
         unsigned sb=b->ps?b->ps:b->id;
         int tb=(int)((sb>>1)&3u);
         int known=bore_peer_recent(peer_meetings,sa,sb,(unsigned)frames>>5);
         if(known<0)continue;
         int pause=bore_encounter_pause(sa,sb,(unsigned)frames>>5,!known&&(ta==1||ta==3||tb==1||tb==3));
         if(!pause)continue;
-        int rank=bore_encounter_rank(sa,sb,ta,tb,(abs(dx)+abs(dy))/8)+known*24;
+        int rank=bore_encounter_rank(sa,sb,ta,tb,distance/8)+known*24;
         if(rank>best_rank){best=b;best_rank=rank;best_pause=pause;}
     }
-    if(best){
+    if(best&&bore_peer_met(peer_meetings,sa,best->ps?best->ps:best->id,(unsigned)frames>>5)){
         int dx=best->x-a->x,dy=best->y-a->y;
-        a->dir=dx>0?0:dy>0?1:dx<0?2:3;best->dir=(a->dir+2)&3;
+        int face=dx>0?0:dy>0?1:dx<0?2:3;
+        a->greeting=face+1;best->greeting=((face+2)&3)+1;
         a->stop=best->stop=best_pause;
-        bore_peer_met(peer_meetings,sa,best->ps?best->ps:best->id,(unsigned)frames>>5);
     }
 }
 static void city_step(int frames) {
     static const int DXs[4] = { 1, 0, -1, 0 }, DYs[4] = { 0, 1, 0, -1 };
-    for (int k = 0; k < CITN; k++) { Cit *c = &cits[k]; if (!c->on) continue; if (c->stop > 0) { c->stop--; continue; } if (((frames + k) & 1) || !cit_vis(c)) continue;
+    for (int k = 0; k < CITN; k++) { Cit *c = &cits[k]; if (!c->on) continue; if (c->stop > 0) { if(--c->stop==0)c->greeting=0; continue; } if (((frames + k) & 1) || !cit_vis(c)) continue;
         if (!(c->x & 15) && !(c->y & 15)) { int cx = c->x / 16, cy = c->y / 16, d = c->dir; if (hsh((u32)(frames * 31 + k)) % 100 < 30) d = (d + (hsh((u32)frames + (u32)k) & 1 ? 1 : 3)) & 3;
             int found=0;for (int t = 0; t < 4; t++) { int dd = (d + t) & 3; if (cit_street(cx + DXs[dd], cy + DYs[dd])) { c->dir = dd; found=1;break; } } if(!found)continue; }
         c->x+=DXs[c->dir];c->y+=DYs[c->dir]; }
@@ -2513,8 +2522,9 @@ static void draw_city(int yaw) {
         if(polys+24>2800)break;
         const Cit *c=&cits[order[j].id];
         int sc=STSC[c->stage],x=c->x*2*T/16-GN*T+T,z=c->y*2*T/16-GN*T+T;
-        int eastWest=!(c->dir&1),sign=c->dir<2?1:-1;
-        DsStride step=ds_street_stride(c->x,c->y,c->dir,c->stop>0);
+        int facing=c->greeting?c->greeting-1:c->dir;
+        int eastWest=!(facing&1),sign=facing<2?1:-1;
+        DsStride step=ds_street_stride(c->x,c->y,facing,c->stop>0);
         int rise=abs(step.lift)/3,hip=(300+rise)*sc/100,neck=(590+rise)*sc/100;
         gy_off=-actor_lift(c->x,c->y,0);
         u16 pn = c->pants == 0 ? C15(6, 7, 12) : c->pants == 1 ? C15(10, 10, 14) : c->pants == 2 ? C15(14, 10, 6) : C15(8, 12, 8);
@@ -4313,16 +4323,22 @@ static void outing_start_ds(int id){
     popup=0;life_ver++;say(o->title);
 }
 // Handheld contacts use the existing persistent table and daily talk budget.
-static int outing_pick_ds(const Sim *m,int exclude,int *existing){
+static int outing_pick_ds(const Sim *m,const Cit *host,int *existing){
     // A new guest may not fit in a protected contact list. Keep the
     // closest existing guest too, without acquiring any speculative slots.
-    int dist[2]={17,17},rel[2]={0,0},id[2]={0,0},slot[2]={-1,-1};
+    int dist[2]={68,68},rel[2]={0,0},id[2]={0,0},slot[2]={-1,-1};
     for(int k=0;k<CITN;k++){
-        const Cit *c=&cits[k];if(!cit_vis(c)||!c->id||c->id==exclude||c->stage<2||c->x<0||c->y<0)continue;
+        const Cit *c=&cits[k];if(!cit_vis(c)||!c->id||c==host||c->stage<2||c->x<0||c->y<0)continue;
         int d=outing_link_distance(m->x/16,m->y/16,c->x/16,c->y/16,SLC);
-        if(d<0)continue;
+        if(d<0||cit_activity(c)!=DS_CIT_OUT)continue;
         const CRel *old=ds_contact_find(crt,c->id);
-        if(old&&(old->taken||old->rel>=10||(old->talks&DS_CONTACT_TALK_MASK)>=4))continue;
+        if(old&&(old->taken||(!host&&(old->rel>=10||(old->talks&DS_CONTACT_TALK_MASK)>=4))))continue;
+        if(host){
+            unsigned a=host->ps?host->ps:host->id,b=c->ps?c->ps:c->id;
+            int known=bore_peer_recent(peer_meetings,a,b,live_pacing.ticks>>5);
+            if(a==b||known<0)continue;
+            d=outing_companion_cost(d,known);
+        }
         int group=old!=NULL,r=old?old->rel:0;
         if(outing_link_prefer(d,r,c->id,dist[group],rel[group],id[group])){
             dist[group]=d;rel[group]=r;id[group]=c->id;slot[group]=k;
@@ -4346,7 +4362,7 @@ static const char *outing_contact_ds(int i,int community){
     snprintf(line,sizeof line,cr->rel==3?"New friend %s %s +1":"Joined by %s %s +1",
              FNAMES[cr->id%12],LNAMES[(cr->id/12)%8]);
     if(community){
-        int second=outing_pick_ds(m,cr->id,NULL);
+        int second=outing_pick_ds(m,&cits[first],NULL);
         if(second>=0){
             const Cit *a=&cits[first],*b=&cits[second];
             int meeting=bore_peer_outing(peer_meetings,a->ps?a->ps:a->id,b->ps?b->ps:b->id,live_pacing.ticks>>5);
@@ -4715,17 +4731,34 @@ static void new_sim(int age, u8 skin, u8 hair, u8 hcol, u8 shirt, const char *nm
     if (nsim >= SIM_MAX) return; Sim *m = &sims[nsim]; memset(m, 0, sizeof *m); m->x = m->tx = m->wx = x; m->y = m->ty = m->wy = y; m->act = -1; m->soc = -1; m->age = age; m->skin = skin; m->hair = hair; m->hcol = hcol; m->shirt = shirt; m->fc = (u8)(nsim % 6);
     memset(&life[nsim], 0, sizeof(Life)); memset(&csx[nsim], 0, sizeof(Cx)); slv[nsim] = (u8)LV; for (int n = 0; n < 6; n++) m->need[n] = 70; for (int q = 0; q < PMN; q++) m->pm[q] = 50; strncpy(sname[nsim], nm, 19); sname[nsim][19] = 0; psd[nsim] = 0; nsim++; ui_ver++; trg_newsim(nsim - 1);
 }
+// Contacts survive street slot changes. Legacy worlds recorded raw IDs.
+static int cit_mutual(const Cit *c){
+    unsigned who=c->ps?c->ps:c->id;
+    int best=0,strongest=0;
+    for(int i=0;i<DS_CONTACT_CAP;i++){
+        const CRel *other=&crt[i];
+        if(!other->id||!other->rel||other->taken||other->id==c->id)continue;
+        unsigned key=c->ps?persona_town_seed((u32)seed,other->id):other->id;
+        int strength=bore_peer_bond(peer_meetings,who,key);
+        if(strength>strongest||(strength==strongest&&other->id<best)){
+            strongest=strength;best=other->id;
+        }
+    }
+    return best;
+}
 static void apply_soc(int ai, int tgt, int id) {
     if (ai < 0 || ai >= nsim || id < 0 || id >= S_N || (tgt > -2 && (tgt < 0 || tgt >= nsim || tgt == ai))) return;
     Sim *a = &sims[ai]; int cit = tgt <= -2, sb, rel; Sim *o = 0; CRel *cr = 0; Cit *ct = 0;
-    int game_result = -1;
+    int game_result = -1, first_chat = 0;
     if (id == S_SHARE || id == S_HELP || id == S_STORY || id == S_GAME) { int ck = social_activity_check(id == S_SHARE ? SA_SHARE : id == S_HELP ? SA_HELP : id == S_GAME ? SA_GAME : SA_STORY, funds, a->need[2]); if (ck != SA_OK) { if (ai == ctl) say(ck == SA_NO_MONEY ? "A shared snack costs $5" : id == S_GAME ? "Rest before playing" : "Rest before helping out"); return; } }
-    if (cit) { int k = -2 - tgt; if (k < 0 || k >= CITN || !cit_vis(&cits[k])) return; ct = &cits[k]; if (!soc_ok(id, stage_of(a->age), ct->stage, crel_peek(ct->id), 1)) return; cr = crel(ct->id); if (!cr) { if (ai == ctl) say("Contact list is full"); return; } sb = ct->stage; rel = cr->rel; if ((cr->talks & DS_CONTACT_TALK_MASK) >= 4) { if (ai == ctl) say("Busy right now. Try later"); return; } cr->talks++; ct->stop = 100; }
+    if (cit) { int k = -2 - tgt; if (k < 0 || k >= CITN || !cit_vis(&cits[k])) return; ct = &cits[k]; if (!soc_ok(id, stage_of(a->age), ct->stage, crel_peek(ct->id), 1)) return; first_chat=ai==ctl&&id==S_CHAT&&!ds_contact_find(crt,ct->id);
+        cr = crel(ct->id); if (!cr) { if (ai == ctl) say("Contact list is full"); return; } sb = ct->stage; rel = cr->rel; if ((cr->talks & DS_CONTACT_TALK_MASK) >= 4) { if (ai == ctl) say("Busy right now. Try later"); return; } cr->talks++; ct->stop = 100; }
     else { o = &sims[tgt]; sb = stage_of(o->age); rel = o->rel; if (!soc_ok(id, stage_of(a->age), sb, rel, 0)) return; if (id == S_GAME && social_activity_check(SA_GAME, 0, o->need[2]) != SA_OK) { if (ai == ctl) say("They need a rest first"); return; } if (ilim[ai][tgt] >= 6) { if (ai == ctl) say("Not feeling chatty today"); return; } ilim[ai][tgt]++; ilim[tgt][ai]++; }
     if (!soc_ok(id, stage_of(a->age), sb, rel, cit)) return;
     if (id == S_CHAT || id == S_JOKE || id == S_FLIRT || id == S_HUG) { int eh = id == S_CHAT ? E_CHAT_OK : id == S_JOKE ? E_JOKE_OK : id == S_FLIRT ? E_FLIRT_OK : E_HUG_OK, eb = id == S_JOKE || id == S_FLIRT ? 70 : 85;   // (D73) a talk can fall flat: the traits' chances
         if (!trf_works(&dtr[ai], eh, eb, trg_rnd())) { if (ai == ctl) say("Awkward... it did not land"); return; } }
-    int d = trf_rel(&dtr[ai], SREL[id], id == S_FLIRT || id == S_KISS); a->need[3] = cl100(a->need[3] + SSOC[id]); a->need[1] = cl100(a->need[1] + SFUN[id]);
+    int mutual=first_chat?cit_mutual(ct):0;
+    int d = trf_rel(&dtr[ai], SREL[id], id == S_FLIRT || id == S_KISS)+(mutual!=0); a->need[3] = cl100(a->need[3] + SSOC[id]); a->need[1] = cl100(a->need[1] + SFUN[id]);
     if (o) { o->need[3] = cl100(o->need[3] + SSOC[id]); o->need[1] = cl100(o->need[1] + SFUN[id]); }
     if (id == S_SHARE) { funds -= SA_SNACK_PRICE; a->need[0] = cl100(a->need[0] + SA_SNACK_FOOD); if (o) o->need[0] = cl100(o->need[0] + SA_SNACK_FOOD); life_ev(ai, WN_SHARE, 0); }
     if (id == S_HELP) { a->need[2] -= SA_HELP_REST; life_ev(ai, WN_HELP, 0); }
@@ -4750,7 +4783,12 @@ static void apply_soc(int ai, int tgt, int id) {
       if (SREL[id] > 0) { life_ev(ai, WN_CHAT, 0); if (cit) life_ev(ai, WN_NEIGHBOR, 0); }
       if (rel < 3 && nr >= 3) { life_ev(ai, WN_FRIEND, 0); if (cit) life_ev(ai, WN_TOWNFRIEND, 0); }
       if (ai == ctl) { trg_ev(EV_CHATS, 1); if (id == S_JOKE) trg_ev(EV_JOKES, 1); if (id == S_HUG) trg_ev(EV_HUGS, 1); if (id == S_FLIRT || id == S_KISS) trg_ev(EV_FLIRTS, 1); if (id == S_FEED || id == S_TUCK || id == S_TEACH) trg_ev(EV_CARES, 1); if (id == S_ADVICE || id == S_HUG || id == S_FEED || id == S_TUCK || id == S_HELP || id == S_SHARE) trg_ev(EV_KIND, 1); } }
-    if (ai == ctl && ct && (id == S_DAY || id == S_CHAT)) say(cit_context_reply(ct,rel,id==S_DAY));
+    if(mutual){
+        static char intro[32];
+        snprintf(intro,sizeof intro,"You know %s %s too?",FNAMES[mutual%12],LNAMES[(mutual/12)%8]);
+        say(intro);
+    }
+    else if (ai == ctl && ct && (id == S_DAY || id == S_CHAT)) say(cit_context_reply(ct,rel,id==S_DAY));
     else if (ai == ctl && id == S_SHARE) say("Thanks for sharing!");
     else if (ai == ctl && id == S_HELP) say("You made their day easier.");
     else if (ai == ctl && id == S_STORY) say("Tell me another one!");

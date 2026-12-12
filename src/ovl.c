@@ -3,6 +3,7 @@
 #include "crowd.h"
 #include "citizens.h"
 #include "audio.h"
+#include "atlas.h"
 #include "sim.h"
 #include <psxapi.h>
 #include <stdio.h>
@@ -13,8 +14,13 @@ static const struct { const char *file, *name; } packNm[] = { { "KINGDOM.OVL", "
 const char *ovl_pack_name(const char *file) { for (unsigned i = 0; i < sizeof packNm / sizeof packNm[0]; i++) if (!strcmp(packNm[i].file, file)) return packNm[i].name; return file; }
 int ovl_installed(const char *file) {   // the first sector of the file: a real overlay starts "BOVL", a stub of the base disc "BSTB"
     extern int audio_cd_peek(const char *name, void *dst);
-    static u32 sec[512]; if (!audio_cd_peek(file, sec)) return 0;
-    return sec[0] == OVL_MAGIC;
+    // Pack menus and overlay entry run between uploads and path searches.
+    // The synchronous read finishes before the lower scratch buffer is lent again.
+    u16 *sec=atlas_scratch();
+    if (!audio_cd_peek(file, sec)) return 0;
+    u32 magic;
+    memcpy(&magic,sec,sizeof magic);
+    return magic == OVL_MAGIC;
 }
 static char pk_msg[40];
 const OvlHead *ovl_load(const char *file) {

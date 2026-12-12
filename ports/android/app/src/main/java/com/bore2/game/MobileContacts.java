@@ -68,8 +68,13 @@ final class MobileContacts {
     // Positive = affinity gain. -1 budget unavailable, -2 unknown call, -3 book full/invalid.
     int talk(Resident r,int topic,int day,int minute,boolean phone){return converse(r,topic,day,minute,phone,-1);}
     int converse(Resident r,int topic,int day,int minute,boolean phone,int reaction){
+        return converse(r,topic,day,minute,phone,reaction,0,null);
+    }
+    int converse(Resident r,int topic,int day,int minute,boolean phone,int reaction,
+                 int seed,LocalResidents.PeerHistory history){
         if(r==null||topic<0||topic>=TOPICS.length)return -3;
         int gain=ResidentDialogue.adjustGain(baseConversationGain(r,topic,phone),reaction);
+        if(!phone&&topic==0&&history!=null&&history.mutualContact(seed,r.key,this)>=0)gain+=2;
         return recordInteraction(r.key,day,minute,phone,gain,topic);
     }
 

@@ -54,6 +54,8 @@ typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32;
 #include "ds_contacts.h"
 #include "outing_links.h"
 #include "native_life.h"
+#define TR_HOST
+#include "persona.c"
 enum { WN_NEIGHBOR=30,WN_FRIEND,WN_TOWNFRIEND,WN_OUTING,WN_CLASS,WN_COMMUNITY,EV_KIND };
 #include "ds_cit_routine.h"
 #include "ds_menu.h"
@@ -71,7 +73,9 @@ enum { SERVICE_TRAVEL,SERVICE_CRAFT,SERVICE_FARM };
 #define OBJ_LV(o) ((o)->lv)
 typedef struct { int x,y,wx,wy,tx,ty,age,act,act_left,act_amt,act_obj,face,need[6]; } Sim;
 typedef struct { int x,y,id,lv,rot; } Obj;
-typedef struct { int on,x,y,stage,visible; u16 id; u32 ps; } Cit;
+typedef struct { int on,x,y,stage,visible,dir,stop,greeting; u16 id; u32 ps; } Cit;
+static int seed=1234,blocked;
+static int cit_street(int x,int y){return y==0&&(!blocked||x!=-1);}
 static BorePeerMeeting peer_meetings[BORE_PEER_SLOTS];
 static struct { unsigned ticks; } live_pacing;
 typedef struct { int job,lvl,shifts; } Life;
@@ -176,6 +180,7 @@ craft = source[source.index("typedef struct { const char *nm; u8 wood"):source.i
 functions = ("hit", "say", "crel", "outing_pick_ds", "outing_contact_ds", "outing_done_ds", "zone_open", "travel_go", "fm_have", "fm_take", "fl_rate", "fl_stand", "fl_days", "fl_settle", "fl_contract", "fl_rows")
 gather = re.search(r"enum \{ G_[^;]+;", source)[0]
 unit = STUBS + tables + craft + gather + "\nstatic int fl_sel=-1;\n"
+unit += "\n".join(function(n) for n in ("cit_mutual","cit_ambient_encounter"))
 unit += "\n".join(function(n) for n in functions)
 # Helpers are optional only so the same behavioural tests run against baseline.
 helpers = ("service_count", "service_cursor", "service_clamp", "service_open", "service_page", "service_row", "service_footer", "service_sig")
@@ -274,7 +279,7 @@ static void farm_checks(void){
     skill=ledger_skill;key(KEY_A);CHECK(funds==121&&fm_cdone==1&&ledger_skill==skill,"Completed contract does not pay or train again");
 }
 static void outing_checks(void){
-    reset();nb[1][1].lot=LOT_LIBRARY;
+    reset();minutes=960;nb[1][1].lot=LOT_LIBRARY;
     for(int i=1;i<=64;i++)crel(i)->rel=3;
     cits[0]=(Cit){.stage=3,.id=77,.visible=1};
     cits[1]=(Cit){.stage=3,.id=2,.x=32,.visible=1};
@@ -286,7 +291,7 @@ static void outing_checks(void){
     CHECK(!ds_contact_find(crt,77),"Failed acquisition never evicts a protected record");
     outing_done_ds(0,2);
     CHECK(known->rel==4&&crel(2)->rel==4,"Daily limit skips the previous guest");
-    reset();nb[1][1].lot=LOT_LIBRARY;
+    reset();minutes=960;nb[1][1].lot=LOT_LIBRARY;
     cits[0]=(Cit){.stage=3,.id=7,.x=16,.visible=1};
     cits[1]=(Cit){.stage=3,.id=2,.y=16,.visible=1};
     known=crel(2);known->rel=2;
@@ -307,11 +312,45 @@ static void outing_checks(void){
     live_pacing.ticks=256;
     outing_done_ds(0,3);
     CHECK(bore_peer_recent(peer_meetings,7007,2002,16)==2&&strstr(msg,"again"),"Repeated session recognizes friends");
-    reset();nb[1][1].lot=LOT_LIBRARY;
+    reset();minutes=960;nb[1][1].lot=LOT_LIBRARY;
     cits[0]=(Cit){.stage=3,.id=4,.x=16,.visible=1};
     cits[1]=(Cit){.stage=3,.id=5,.x=16,.visible=0};
     outing_done_ds(0,3);
     CHECK(!peer_meetings[0].stamp,"No phantom introduction with hidden resident");
+    cits[1].visible=1;cits[1].x=32;
+    cits[2]=(Cit){.stage=3,.id=6,.x=48,.visible=1};
+    crel(6)->rel=10;
+    live_pacing.ticks=256;
+    bore_peer_met(peer_meetings,4,6,0);
+    outing_done_ds(0,3);
+    CHECK(bore_peer_bond(peer_meetings,4,6)==2&&crel(6)->rel==10,"Companion can know the player at max affinity");
+    live_pacing.ticks=384;
+    outing_done_ds(0,3);
+    CHECK(bore_peer_bond(peer_meetings,4,5)==1&&cit_mutual(&cits[1])==4,"Can meet another local while previous pair rests");
+    minutes=600;
+    CHECK(!outing_contact_ds(0,1),"A stopped walker due at school cannot stay for an outing");
+}
+static void street_checks(void){
+    reset();minutes=960;
+    Cit *a=cits,*b=cits+1;
+    *a=(Cit){.on=1,.stage=3,.id=7,.x=-23,.dir=2,.ps=persona_town_seed(seed,7)};
+    *b=(Cit){.on=1,.stage=3,.id=2,.x=-4,.dir=0,.ps=persona_town_seed(seed,2)};
+    blocked=1;
+    for(int i=0;i<512;i++)cit_ambient_encounter(i*32);
+    CHECK(!a->stop&&!b->stop,"No greeting through a blocked pavement cell");
+    blocked=0;
+    for(int i=0;i<512&&!a->stop;i++)cit_ambient_encounter(i*32);
+    CHECK(a->stop>0&&a->stop==b->stop&&a->greeting==1&&b->greeting==3,"Two walkers between tile centres turn to greet each other");
+    CHECK(a->dir==2&&b->dir==0&&a->x==-23&&b->x==-4,"Their original routes and positions survive");
+    CHECK(!cit_mutual(a),"Meeting alone cannot grant player affinity");
+    crel(2)->rel=1;
+    unsigned char record[BORE_PEER_SAVE_BYTES];
+    bore_peer_pack(peer_meetings,512,record);
+    CHECK(bore_peer_unpack(peer_meetings,0,record,sizeof record),"Greeting saved");
+    b->on=0;
+    CHECK(cit_mutual(a)==2,"Mutual contact is recognized after leaving the patch and reloading");
+    crel(2)->taken=1;
+    CHECK(!cit_mutual(a),"A removed street contact is not an introducer");
 }
 static void contact_checks(void){
     reset();popup=6;CRel *c=ds_contact_acquire(crt,101);c->rel=4;cits[0]=(Cit){.on=1,.stage=2,.id=101};
@@ -363,7 +402,7 @@ static void site_checks(void){
     sims[0].act=WORLD_DS_PENDING;sims[0].act_amt=WORLD_HEIST;sims[0].act_obj=0;reached_service(0);CHECK(!opened_site,"Arrival revalidates age");
     sims[0].age=4;nb[1][1].lot=LOT_HOUSE;sims[0].act=WORLD_DS_PENDING;reached_service(0);CHECK(!opened_site,"Changed lot cannot retain a vehicle service");
 }
-int main(void){travel_checks();craft_checks();farm_checks();outing_checks();contact_checks();ownership_checks();site_checks();printf("DS services: %d checks, %d failures\n",checks,failures);return failures?1:0;}
+int main(void){travel_checks();craft_checks();farm_checks();outing_checks();street_checks();contact_checks();ownership_checks();site_checks();printf("DS services: %d checks, %d failures\n",checks,failures);return failures?1:0;}
 '''
 unit += TESTS
 with tempfile.TemporaryDirectory(prefix="bore2-ds-services-") as temporary:

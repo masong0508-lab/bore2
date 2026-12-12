@@ -67,6 +67,18 @@ int main(void) {
     assert(bore_peer_outing(loaded,2,17,3)==BORE_PEER_NONE);
     assert(bore_peer_outing(loaded,2,17,4)==BORE_PEER_REUNION);
     assert(bore_peer_recent(loaded,17,2,12)==2);
+    // A few passing greetings should not immediately erase a reunion.
+    for(unsigned i=0;i<4;i++)bore_peer_met(loaded,20+i,30+i,12+i*4);
+    assert(bore_peer_recent(loaded,17,2,32)==2);
+    assert(bore_peer_recent(loaded,20,30,32)==0);
+    // A neglected relationship can still make room for new ones.
+    for(unsigned i=0;i<4;i++)bore_peer_met(loaded,40+i,50+i,100+i*4);
+    assert(bore_peer_recent(loaded,17,2,120)==0);
+    memset(loaded,0,sizeof loaded);
+    for(unsigned i=0;i<4;i++)assert(bore_peer_met(loaded,100+i,110+i,i));
+    assert(bore_peer_outing(loaded,200,201,5)==BORE_PEER_NONE);
+    assert(bore_peer_bond(loaded,110,100)==1&&!bore_peer_bond(loaded,200,201));
+    assert(bore_peer_outing(loaded,200,201,8)==BORE_PEER_INTRODUCED);
     unsigned long save_checks=0;
     for(unsigned age=0;age<=80;age++)for(unsigned strength=1;strength<=3;strength++){
         memset(peer,0,sizeof peer);

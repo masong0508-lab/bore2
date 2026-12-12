@@ -116,6 +116,12 @@ public final class LocalResidentsTest {
         for(int i=0;i<16;i++)check(h.strengthBefore(999,10+i,50+i,6)==1,"recent pair retained");
         h.met(999,80,81,5);
         check(h.strengthBefore(999,80,81,6)==0,"same-day capacity remains stable");
+        var keep=new LocalResidents.PeerHistory();
+        for(int d=0;d<3;d++)keep.met(1234,1,2,d);
+        for(int i=0;i<15;i++)keep.met(1234,10+i,50+i,3);
+        check(keep.met(1234,90,91,4)&&keep.strengthBefore(1234,1,2,5)==3,"retain a recurring bond over a passing greeting");
+        for(int i=0;i<16;i++)check(keep.met(1234,100+i,150+i,30),"old records eventually give way");
+        check(keep.strengthBefore(1234,1,2,31)==0,"no permanent locked slots");
         int quiet=1;
         while(ResidentSchedule.trait(1234,quiet)!=8&&ResidentSchedule.trait(1234,quiet)!=13)quiet++;
         int other=quiet+1;
