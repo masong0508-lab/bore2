@@ -17,7 +17,7 @@ import java.util.zip.CRC32;
 /** The portable world snapshot, independent of Android's preferences storage. */
 final class LifeBackup {
     private static final long MAGIC = 0x424f5245324c4946L; // BORE2LIF
-    private static final int ORIGINAL = 1, WITH_DOG = 2, OWNED_HOME = 3;
+    private static final int ORIGINAL = 1, WITH_DOG = 2, OWNED_HOME = 3, WITH_PEERS = 4;
     static final String HOME_OWNERSHIP = "ownsHome";
     private static final int MAX_BYTES = 32768;
     private static final int CHECKSUM_BYTES = 4;
@@ -94,6 +94,11 @@ final class LifeBackup {
     // UTF-8 dog record before the checksum. It never changes the v1 field offsets.
     private static final TextField[] DOG_STRINGS = java.util.Arrays.copyOf(STRINGS, STRINGS.length + 1);
     static { DOG_STRINGS[STRINGS.length] = new TextField(FamilyDog.KEY, 96); }
+    private static final TextField[] PEER_STRINGS = java.util.Arrays.copyOf(DOG_STRINGS, DOG_STRINGS.length + 1);
+    static { PEER_STRINGS[DOG_STRINGS.length] = new TextField(LocalResidents.PeerHistory.KEY, 640); }
+    private static TextField[] stringsFor(int version){
+        return version==ORIGINAL?STRINGS:version==WITH_PEERS?PEER_STRINGS:DOG_STRINGS;
+    }
     private static final String[] PACKED_KEYS = {"jobKey", "roommate", "upgradeHome"};
     private static final String[] KEYS = buildKeys();
 
@@ -105,9 +110,10 @@ final class LifeBackup {
 
     // Restoring an older backup clears optional fields absent from that file.
     static String[] restoreKeys() {
-        String[] keys = java.util.Arrays.copyOf(KEYS, KEYS.length + 2);
+        String[] keys = java.util.Arrays.copyOf(KEYS, KEYS.length + 3);
         keys[KEYS.length] = FamilyDog.KEY;
         keys[KEYS.length + 1] = HOME_OWNERSHIP;
+        keys[KEYS.length + 2] = LocalResidents.PeerHistory.KEY;
         return keys;
     }
 
@@ -125,20 +131,22 @@ final class LifeBackup {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream output = new DataOutputStream(bytes);
         output.writeLong(MAGIC);
-        int version = Boolean.TRUE.equals(values.get(HOME_OWNERSHIP)) ? OWNED_HOME :
+        int version = values.containsKey(LocalResidents.PeerHistory.KEY) ? WITH_PEERS :
+                Boolean.TRUE.equals(values.get(HOME_OWNERSHIP)) ? OWNED_HOME :
                 values.containsKey(FamilyDog.KEY) ? WITH_DOG : ORIGINAL;
         output.writeInt(version);
         for (IntField field : INTS) output.writeInt((Integer) values.get(field.key));
         for (String key : BOOLEANS) output.writeBoolean((Boolean) values.get(key));
-        for (TextField field : version == ORIGINAL ? STRINGS : DOG_STRINGS) {
+        for (TextField field : stringsFor(version)) {
             String text = (String) values.get(field.key);
-            if (text == null && version == OWNED_HOME && field.key.equals(FamilyDog.KEY)) text = "";
+            if (text == null && (version == OWNED_HOME || version == WITH_PEERS) && field.key.equals(FamilyDog.KEY)) text = "";
             ByteBuffer utf8 = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(text));
             byte[] value = new byte[utf8.remaining()];
             utf8.get(value);
             output.writeShort(value.length);
             output.write(value);
         }
+        if(version==WITH_PEERS)output.writeBoolean(Boolean.TRUE.equals(values.get(HOME_OWNERSHIP)));
         byte[] payload = bytes.toByteArray();
         if (payload.length > MAX_BYTES - CHECKSUM_BYTES) throw new IOException("Life backup is too large");
         output.writeInt(checksum(payload, payload.length));
@@ -156,7 +164,7 @@ final class LifeBackup {
         DataInputStream input = new DataInputStream(new ByteArrayInputStream(bytes, 0, payloadSize));
         if (input.readLong() != MAGIC) throw new IOException("Invalid life backup signature");
         int version = input.readInt();
-        if (version != ORIGINAL && version != WITH_DOG && version != OWNED_HOME) throw new IOException("Unsupported life backup version");
+        if (version < ORIGINAL || version > WITH_PEERS) throw new IOException("Unsupported life backup version");
         Map<String, Object> values = new LinkedHashMap<>();
         for (IntField field : INTS) values.put(field.key, input.readInt());
         for (String key : BOOLEANS) {
@@ -164,7 +172,7 @@ final class LifeBackup {
             if (value > 1) throw invalid(key);
             values.put(key, value == 1);
         }
-        for (TextField field : version == ORIGINAL ? STRINGS : DOG_STRINGS) {
+        for (TextField field : stringsFor(version)) {
             int size = input.readUnsignedShort();
             // A UTF-16 code unit needs at most three bytes in well-formed UTF-8.
             if (size > field.maxLength * 3 || size > input.available()) throw invalid(field.key);
@@ -172,10 +180,13 @@ final class LifeBackup {
             input.readFully(value);
             values.put(field.key, StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(value)).toString());
         }
-        if (version == OWNED_HOME) {
-            values.put(HOME_OWNERSHIP, true);
-            if ("".equals(values.get(FamilyDog.KEY))) values.remove(FamilyDog.KEY);
+        if (version == OWNED_HOME) values.put(HOME_OWNERSHIP, true);
+        if (version == WITH_PEERS) {
+            int owned=input.readUnsignedByte();
+            if(owned>1)throw invalid(HOME_OWNERSHIP);
+            if(owned==1)values.put(HOME_OWNERSHIP,true);
         }
+        if ((version==OWNED_HOME||version==WITH_PEERS)&&"".equals(values.get(FamilyDog.KEY))) values.remove(FamilyDog.KEY);
         if (input.read() != -1) throw new IOException("Trailing data in life backup");
         validate(values);
         return Collections.unmodifiableMap(values);
@@ -229,6 +240,12 @@ final class LifeBackup {
         if (!AvatarStyle.cleanName(name).equals(name)) throw invalid("avatarName");
         if (values.containsKey(FamilyDog.KEY) && (!(values.get(FamilyDog.KEY) instanceof String pet)
                 || FamilyDog.load(pet, integer(values, "seed")) == null)) throw invalid(FamilyDog.KEY);
+        if(values.containsKey(LocalResidents.PeerHistory.KEY)){
+            Object value=values.get(LocalResidents.PeerHistory.KEY);
+            if(!(value instanceof String record)||record.isEmpty()||
+                !new LocalResidents.PeerHistory().load(record,integer(values,"seed"),integer(values,"lifeDay")))
+                throw invalid(LocalResidents.PeerHistory.KEY);
+        }
         validateLocation(values);
     }
 

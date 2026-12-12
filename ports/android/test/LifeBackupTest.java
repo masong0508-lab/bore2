@@ -53,12 +53,35 @@ public final class LifeBackupTest {
         portableFilePreservesAllWorldKeys();
         familyDogRoundTrip();
         ownedHomeRoundTrip();
+        peerHistoryRoundTrip();
         legacyWorldAndBoundariesRoundTrip();
         rejectsIncompleteOrInvalidSnapshots();
         rejectsMalformedFilesEvenWithValidChecksums();
         rejectsImpossibleVenueInteriors();
         stopsReadingAtFileLimit();
         System.out.println("LifeBackupTest passed");
+    }
+
+    private static void peerHistoryRoundTrip() throws IOException {
+        LocalResidents.PeerHistory peers=new LocalResidents.PeerHistory();
+        peers.met(-345,26345973,26345974,38);
+        peers.met(-345,26345973,26345974,40);
+        String key=LocalResidents.PeerHistory.KEY,saved=peers.save(-345);
+        Map<String,Object> life=new HashMap<>(LIFE);
+        life.put(key,saved);
+        byte[] bytes=LifeBackup.encode(life);
+        check(ByteBuffer.wrap(bytes).getInt(8)==4&&LifeBackup.decode(bytes).equals(life),"v4 history with no dog or owned home");
+        LocalResidents.PeerHistory loaded=new LocalResidents.PeerHistory();
+        check(loaded.load((String)LifeBackup.decode(bytes).get(key),-345,40)
+            &&loaded.strengthBefore(-345,26345974,26345973,40)==1
+            &&loaded.strengthBefore(-345,26345973,26345974,41)==2,"history and previous-day plan survive export");
+        life.put(FamilyDog.KEY,FamilyDog.adoptable(4).save(-345));life.put("rentDebt",0);
+        life.put(LifeBackup.HOME_OWNERSHIP,true);
+        check(LifeBackup.decode(LifeBackup.encode(life)).equals(life),"v4 dog, owned home and peer history coexist");
+        check(Arrays.asList(LifeBackup.restoreKeys()).contains(key)&&!LifeBackup.decode(V1_FILE).containsKey(key),"restoring v1 clears history");
+        for(String bad:new String[]{"","1,123;1,2,1,1,0","1,-345;1,2,41,1,0","1,-345;1,1,40,1,0",
+                "1,-345;1,2,40,3,0","1,-345;1,2,40,1,0;1,2,39,1,0"})rejectValue(key,bad);
+        bytes[bytes.length-5]=2;rejectBytes(rechecksum(bytes),"invalid v4 ownership flag");
     }
 
     private static void ownedHomeRoundTrip() throws IOException {
@@ -170,6 +193,8 @@ public final class LifeBackupTest {
         version[11] = 2;
         rejectBytes(rechecksum(version), "v2 without a dog");
         version[11] = 4;
+        rejectBytes(rechecksum(version), "v4 without peer fields");
+        version[11] = 5;
         rejectBytes(rechecksum(version), "unsupported version");
         byte[] bool = V1_FILE.clone();
         bool[204] = 2;
