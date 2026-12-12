@@ -4,6 +4,7 @@
 #include "wants.h"
 #include "social_activity.h"
 #include "native_life.h"
+#include "legacy_peer_tail.h"
 #include "outing_links.h"
 #include "ui.h"
 #include "sim.h"
@@ -102,22 +103,8 @@ void citizens_save(void) {
 }
 int citizens_load(void) {
     ld_n(moved_mask,sizeof moved_mask);
-    memset(peer_meetings,0,sizeof peer_meetings);
     moved_got=1;
-    if(save_ver<57)return 0;
-    unsigned char data[BORE_PEER_SAVE_BYTES];
-    ld_n(data,2);
-    if(data[0]=='P'&&data[1]=='E'){
-        ld_n(data+2,sizeof data-2);
-        if(!bore_peer_unpack(peer_meetings,(unsigned)cfr>>5,data,sizeof data)){ld_fail();return -1;}
-        return 0;
-    }
-    /* Historical transfer candidate v57/v58 had a two-byte BL packet
-       length here instead of the later main branch's PE record.
-       The archive reader checks the entire packet and CRC. */
-    unsigned n=(unsigned)data[0]|((unsigned)data[1]<<8);
-    if(save_ver<=58&&n>=10&&n<=256)return (int)n;
-    ld_fail();return -1;
+    return legacy_peer_read(peer_meetings,(unsigned)cfr>>5,save_ver);
 }
 static char pie_title[NAME_LEN + 2];
 static u8 pie_code[8]; static int pie_c = -1;
