@@ -4,8 +4,9 @@
 #include "../src/legacy_family_apply.h"
 #include "../src/legacy_save_io.h"
 #include "../src/mcard.h"
+#include "../src/legacy_peer_tail.h"
 
-enum { MARKER=0x12345678u };
+enum { MARKER=0x12345678u, BODY=388, ARCH=BODY+BORE_PEER_SAVE_BYTES };
 static LtArchive origin,loaded;
 static u8 card[8192],draft[8192];
 static int stored,writing,reading,readok;
@@ -29,8 +30,18 @@ void mcard_title_sector(u8*s,const char*t,int blocks,const u16*p){
     assert(t&&p&&blocks==1);memset(s,0,128);
 }
 int mcard_delete(const char*n){assert(n);stored=0;return 1;}
-static void body(void){sv_u32(MARKER);legacy_archive_write(&origin);}
-static void load(void){assert(ld_u32()==MARKER);legacy_archive_read(&loaded,save_ver);}
+static BorePeerMeeting peers[BORE_PEER_SLOTS],loadedPeers[BORE_PEER_SLOTS];
+static int oldTail;
+static void body(void){
+ sv_u32(MARKER);
+ if(!oldTail){u8 bytes[BORE_PEER_SAVE_BYTES];bore_peer_pack(peers,100,bytes);sv_n(bytes,sizeof bytes);}
+ legacy_archive_write(&origin);
+}
+static void load(void){
+ assert(ld_u32()==MARKER);
+ int prefix=legacy_peer_read(loadedPeers,100,save_ver);
+ legacy_archive_read_tail(&loaded,save_ver,prefix);
+}
 static void fill(LtRecord*r){
     memset(r,0,sizeof *r);memcpy(r->first,"LEGACY",7);memcpy(r->last,"FOUNDER",8);
     r->stage=AG_ADULT;r->age=13;r->asp=AS_KNOW;r->ltw=2;
@@ -90,26 +101,26 @@ static void mapping(void){
 }
 static void archive(void){
     LtRecord r;fill(&r);SaveInfo info={0};memcpy(info.name,"FOUNDER",8);info.nsims=1;save_set_info(&info);
-    legacy_archive_clear(&origin);assert(save_write(0,body));assert(card[263]==56&&stored==388);
+    legacy_archive_clear(&origin);assert(save_write(0,body));assert(card[263]==SAVE_WORLD_VERSION&&stored==ARCH);
     assert(legacy_archive_keep(&loaded,&r));assert(save_read(0,load)&&!loaded.present);
     assert(legacy_archive_keep(&origin,&r));
     assert(save_write_version(0,body,SAVE_LEGACY_VERSION));
-    assert(card[263]==57&&stored==630);assert(lt_get16(card+388)==240);
+    assert(card[263]==SAVE_LEGACY_VERSION&&stored==ARCH+242);assert(lt_get16(card+ARCH)==240);
     u8 exact[LT_MAX],decoded[LT_MAX];int n=legacy_archive_encode(&origin,exact,sizeof exact);
-    assert(n==240&&!memcmp(card+390,exact,240));
+    assert(n==240&&!memcmp(card+ARCH+2,exact,240));
     legacy_archive_clear(&loaded);assert(save_info(0,&info)&&save_read(0,load)&&loaded.present);
     assert(legacy_archive_encode(&loaded,decoded,sizeof decoded)==n&&!memcmp(exact,decoded,240));
     LtArchive before=loaded;
     for(int i=0;i<n;i++){
-        card[390+i]^=1;assert(!save_read(0,load));
-        assert(!memcmp(&before,&loaded,sizeof before));card[390+i]^=1;
+        card[ARCH+2+i]^=1;assert(!save_read(0,load));
+        assert(!memcmp(&before,&loaded,sizeof before));card[ARCH+2+i]^=1;
     }
-    card[388]=255;card[389]=255;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));
-    lt_put16(card+388,240);stored--;assert(!save_read(0,load));stored++;
+    card[ARCH]=255;card[ARCH+1]=255;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));
+    lt_put16(card+ARCH,240);stored--;assert(!save_read(0,load));stored++;
     assert(save_read(0,load));
-    legacy_archive_clear(&origin);assert(save_write(0,body)&&card[263]==56);
+    legacy_archive_clear(&origin);assert(save_write(0,body)&&card[263]==SAVE_WORLD_VERSION);
     assert(save_read(0,load)&&!loaded.present);
-    puts("Production save transport: v56 unchanged, v57 history restored, every archive byte corruption and truncation rejected");
+    puts("Production save transport: v57 peer tail retained, v58 history restored, every archive byte corruption and truncation rejected");
 }
 static void roster(void){
     LtRecord r;fill(&r);legacy_archive_clear(&origin);
@@ -120,11 +131,11 @@ static void roster(void){
         assert(!legacy_archive_can_add(&origin,&duplicate));
         assert(!legacy_archive_add(&origin,&duplicate));
     }
-    assert(legacy_archive_count(&origin)==8&&legacy_archive_version(&origin)==58);
+    assert(legacy_archive_count(&origin)==8&&legacy_archive_version(&origin)==SAVE_LEGACY_ROSTER_VERSION);
     r.first[0]='Z';assert(!legacy_archive_add(&origin,&r));
     assert(save_write_version(0,body,legacy_archive_version(&origin)));
-    assert(card[263]==58&&stored==388+8*242+1);
-    assert(card[630]==7);
+    assert(card[263]==SAVE_LEGACY_ROSTER_VERSION&&stored==ARCH+8*242+1);
+    assert(card[ARCH+242]==7);
     legacy_archive_clear(&loaded);assert(save_read(0,load)&&legacy_archive_count(&loaded)==8);
     u8 a[LT_MAX],b[LT_MAX];
     for(int i=0;i<8;i++){
@@ -135,16 +146,43 @@ static void roster(void){
     /* Refuse oversized counts, a corrupted final record, a duplicate
        record with a valid CRC, and a truncated card without replacing
        the already loaded archive. */
-    card[630]=8;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));card[630]=7;
+    card[ARCH+242]=8;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));card[ARCH+242]=7;
     card[stored-1]^=1;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));card[stored-1]^=1;
-    u8 second[242];memcpy(second,card+631,242);memcpy(card+631,card+388,242);
+    u8 second[242];memcpy(second,card+ARCH+243,242);memcpy(card+ARCH+243,card+ARCH,242);
     assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));
-    memcpy(card+631,second,242);
+    memcpy(card+ARCH+243,second,242);
     stored--;assert(!save_read(0,load));assert(!memcmp(&before,&loaded,sizeof before));stored++;
     assert(save_read(0,load)&&legacy_archive_count(&loaded)==8);
-    legacy_archive_clear(&origin);assert(save_write(0,body)&&card[263]==56);
+    legacy_archive_clear(&origin);assert(save_write(0,body)&&card[263]==SAVE_WORLD_VERSION);
     assert(save_read(0,load)&&!legacy_archive_count(&loaded));
-    puts("Multi-character v58 archive: eight exact records, duplicate/capacity guard, atomic invalid-read rejection and v56 reload passed");
+    puts("Multi-character v59 archive: eight exact records, duplicate/capacity guard, atomic invalid-read rejection and v57 reload passed");
+}
+static void migration(void){
+ LtRecord r;fill(&r);SaveInfo info={0};memcpy(info.name,"MIGRATION",10);save_set_info(&info);
+ memset(peers,0,sizeof peers);bore_peer_met(peers,11,42,100);
+ legacy_archive_clear(&origin);
+ assert(save_write(0,body)&&card[263]==57&&stored==ARCH);
+ assert(save_read(0,load)&&!legacy_archive_count(&loaded));
+ u8 expected[BORE_PEER_SAVE_BYTES],actual[BORE_PEER_SAVE_BYTES];
+ bore_peer_pack(peers,100,expected);bore_peer_pack(loadedPeers,100,actual);assert(!memcmp(expected,actual,sizeof actual));
+ oldTail=1;assert(save_write(0,body)&&stored==BODY);card[263]=56;
+ assert(save_read(0,load)&&!legacy_archive_count(&loaded)&&!loadedPeers[0].stamp);
+ assert(legacy_archive_keep(&origin,&r));
+ assert(save_write_version(0,body,SAVE_WORLD_VERSION)&&stored==BODY+242);
+ assert(save_read(0,load)&&legacy_archive_count(&loaded)==1&&!memcmp(&loaded.record,&r,sizeof r)&&!loadedPeers[0].stamp);
+ LtRecord second=r;second.first[0]='S';assert(legacy_archive_add(&origin,&second));
+ assert(save_write_version(0,body,SAVE_LEGACY_VERSION)&&stored==BODY+2*242+1);
+ assert(save_read(0,load)&&legacy_archive_count(&loaded)==2&&!memcmp(&loaded.extra[0],&second,sizeof second));
+ oldTail=0;assert(save_write_version(0,body,legacy_archive_version(&origin))&&card[263]==59&&stored==ARCH+2*242+1);
+ assert(save_read(0,load)&&legacy_archive_count(&loaded)==2);
+ bore_peer_pack(loadedPeers,100,actual);assert(!memcmp(expected,actual,sizeof actual));
+ LtArchive before=loaded;
+ card[BODY+2]=2;assert(!save_read(0,load)&&!memcmp(&before,&loaded,sizeof loaded));card[BODY+2]=1;
+ card[BODY]='?';assert(!save_read(0,load)&&!memcmp(&before,&loaded,sizeof loaded));card[BODY]='P';
+ assert(save_read(0,load)&&legacy_archive_count(&loaded)==2);
+ oldTail=1;assert(save_write_version(0,body,SAVE_LEGACY_VERSION));card[BODY+2]='?';
+ assert(!save_read(0,load)&&!memcmp(&before,&loaded,sizeof loaded));oldTail=0;
+ puts("Save migration: old v56, pre-PE v57/v58 candidates, current PE v57, new v59 roster and malformed tail rejection passed");
 }
 static void mastery(void){
     LtRecord r;fill(&r);Sim s={0};TrState traits={0};s.tr=&traits;
@@ -206,4 +244,4 @@ static void family(void){
     }
     printf("%d card permutations: exact native UID links, directed scores, external-link rejection and unchanged failed transactions passed\n",cases);
 }
-int main(void){mapping();archive();roster();mastery();family();return 0;}
+int main(void){mapping();archive();roster();migration();mastery();family();return 0;}
