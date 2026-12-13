@@ -2420,7 +2420,8 @@ static u8 b_see[NBLD],b_str[NBLD],b_shape[NBLD]; // reveal hold, exact owner, va
 static int rx0, rx1, ry0, ry1, ex0, ex1, ey0, ey1;
 static inline int in_range(int x, int y);
 static u8 lvl_bb[NLEVELS][4];
-static u32 lvl_edge[NLEVELS][MH][(MW + 31) / 32];
+// Only the upper storeys need a shell. Level zero uses its tile map.
+static u32 lvl_edge[NLEVELS-1][MH][(MW + 31) / 32];
 // shell: a storey above the one you are on (only other buildings' outside walls show); focus: the building you are in
 static int cut_all;                                     // (this frame: the walls on the camera's side are cut low)
 static u32 bld_gen;
@@ -2502,7 +2503,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     PROF_END(0); }
     int lx0 = ex0, lx1 = ex1, ly0 = ey0, ly1 = ey1;
     if (lvl) { lx0 = MAX(lx0, lvl_bb[lvl][0]); ly0 = MAX(ly0, lvl_bb[lvl][1]); lx1 = MIN(lx1, lvl_bb[lvl][2]); ly1 = MIN(ly1, lvl_bb[lvl][3]); }
-    for (int my = ly0; my <= ly1; my++) { const u32 *em = shell ? lvl_edge[lvl][my] : 0;   // (a storey seen from outside: only its edge)
+    for (int my = ly0; my <= ly1; my++) { const u32 *em = shell ? lvl_edge[lvl-1][my] : 0;   // (a storey seen from outside: only its edge)
       if (em && render_row_empty(em)) continue;
       TileView row=tile_view_row(&tvT,my);
       int sx0 = lx0, sx1 = lx1; tile_row_span(&row, 0, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);
@@ -2651,7 +2652,7 @@ static u8 b_top[NBLD], b_sty[NBLD], b_col[NBLD], b_pit[NBLD];
 static u16 b_wall[NBLD]; static int nbld;
 extern u16 bfs_q[];   // (sim.c's route-finding buffers: the roof rebuild borrows them)
 static u8 lvl_bb[NLEVELS][4];                     // each storey's built-on box (x0, y0, x1, y1)
-static u32 lvl_edge[NLEVELS][MH][(MW + 31) / 32];  // each storey's tiles next to open air (a bit each)
+
 // Buildings sit inside their own blocks (a street runs along every block's top and left), so when the SAN BOREAS window moves,
 // what was worked out for the blocks that stay is moved with them and only the blocks coming in are worked out (a few a frame).
 static int bld_alloc(void) { for (int b = 1; b < NBLD; b++) if (b_x0[b] == 255) { b_lod[b]=b_see[b]=b_str[b]=b_shape[b]=0;b_rect_set(b,0); if (b > nbld) nbld = b; return b; } return NBLD - 1; }
@@ -2695,8 +2696,8 @@ COLD static void roof_region(int x0, int y0, int x1, int y1) {
         if (full) { memset(roofM[l], 0, sizeof roofM[l]); memset(roofH[l], 0, sizeof roofH[l]); }
         else { for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) roofM[l][y][x >> 5] &= ~(1u << (x & 31));
                for (int Y = y0; Y <= y1 + 1; Y++) for (int X = x0; X <= x1 + 1; X++) rh_set(l, X, Y, 0); }
-        if (l) { if (full) memset(lvl_edge[l], 0, sizeof lvl_edge[l]);
-                 else for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) lvl_edge[l][y][x >> 5] &= ~(1u << (x & 31)); }
+        if (l) { if (full) memset(lvl_edge[l-1], 0, sizeof lvl_edge[l-1]);
+                 else for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) lvl_edge[l-1][y][x >> 5] &= ~(1u << (x & 31)); }
     }
     for (int l = 0; l < NLEVELS; l++) {
         Row m = mp[l]; rbox[l][2] = 0; rbox[l][0] = 1;           // (empty)
@@ -2710,7 +2711,7 @@ COLD static void roof_region(int x0, int y0, int x1, int y1) {
             for (int y = by0; y <= by1; y++) for (int x = bx0; x <= bx1; x++) {
                 if (m[y][x] == ' ') continue;
                 int air = x == 0 || y == 0 || x == MW - 1 || y == MH - 1 || m[y][x - 1] == ' ' || m[y][x + 1] == ' ' || m[y - 1][x] == ' ' || m[y + 1][x] == ' ';
-                if (air) lvl_edge[l][y][x >> 5] |= 1u << (x & 31);
+                if (air) lvl_edge[l-1][y][x >> 5] |= 1u << (x & 31);
             }
             if (!lvl_used[l]) { lvl_used[l] = 1; lvl_bb[l][0] = (u8)bx0; lvl_bb[l][1] = (u8)by0; lvl_bb[l][2] = (u8)bx1; lvl_bb[l][3] = (u8)by1; }
             else { if (bx0 < lvl_bb[l][0]) lvl_bb[l][0] = (u8)bx0; if (by0 < lvl_bb[l][1]) lvl_bb[l][1] = (u8)by0;
@@ -2890,7 +2891,7 @@ static void roof_shift(int dx, int dy) {
         bore_roof_height_shift(&roofH[l][0][0],RHW,CITY_TILES+1,CITY_TILES+1,dx,dy);
         bits_shift(roofM[l], dx, dy);
         if (l) {
-            bits_shift(lvl_edge[l], dx, dy);
+            bits_shift(lvl_edge[l-1], dx, dy);
             if (lvl_used[l]) {
                 int a = lvl_bb[l][0] - dx, b = lvl_bb[l][1] - dy, c = lvl_bb[l][2] - dx, d = lvl_bb[l][3] - dy;
                 a=MAX(a,0);b=MAX(b,0);c=MIN(c,CITY_TILES-1);d=MIN(d,CITY_TILES-1);
@@ -3572,11 +3573,19 @@ static int ground_view_begin(void){
     int stopped=cam.eye.vx==last.vx && cam.eye.vy==last.vy && cam.eye.vz==last.vz;
     last=cam.eye;
     int move=ABS(cam.eye.vx-eye.vx)+ABS(cam.eye.vy-eye.vy)+ABS(cam.eye.vz-eye.vz);
-    if(lens==gfx_focal && gen==gh_gen && move<=GROUND_SHIFT &&
-       !memcmp(cam.view.m,basis.m,sizeof basis.m)){
-        if(!move && cam.at.vx==target.vx && cam.at.vy==target.vy && cam.at.vz==target.vz)
+    if(lens==gfx_focal && gen==gh_gen && move<=GROUND_SHIFT){
+        // Small fixed-point changes in the basis occur even on straight
+        // walks. Bound the total change in each row against the anchor,
+        // never the preceding frame. Exact masks still require a match.
+        int delta=0;
+        for(int i=0;i<3;i++){
+            int row=0;
+            for(int j=0;j<3;j++)row+=ABS(cam.view.m[i][j]-basis.m[i][j]);
+            delta=MAX(delta,row);
+        }
+        if(!move && !delta && cam.at.vx==target.vx && cam.at.vy==target.vy && cam.at.vz==target.vz)
             return GROUND_STILL;
-        if(!stopped)return GROUND_MOVED;
+        if(!stopped && delta<=16)return GROUND_MOVED;
     }
     basis=cam.view;eye=cam.eye;target=cam.at;lens=gfx_focal;gen=gh_gen;
     memset(ground_hidden,0,sizeof ground_hidden);
@@ -3585,12 +3594,14 @@ static int ground_view_begin(void){
 }
 // For an unchanged orientation, an L1 eye shift of two tiles changes
 // each view coordinate by at most that distance (plus fixed-point rounding).
-// At our widest lens half/focal <= 0.8. Two shifts plus a guard covers
+// A row delta of 16 adds at most 128 units (16*32768/4096).
+// At our widest lens half/focal <= 0.8. Two shifts plus a guard cover
 // both the lateral motion and the depth change at every plane.
 static int ground_in_view(int x,int y,int z,int r,u32 *record,u32 bit){
     VECTOR d,v;
     setVector(&d,x-cam.eye.vx,y-cam.eye.vy,z-cam.eye.vz);
     ApplyMatrixLV(&cam.view,&d,&v);
+    const int guard=GROUND_SHIFT+128+16;
     int pad=r+(r>>2);
     int excess=Z_NEAR-r-v.vz;
     if(excess<=0){
@@ -3600,8 +3611,8 @@ static int ground_in_view(int x,int y,int z,int r,u32 *record,u32 bit){
         int dx=(ABS(v.vx)-pad)*gfx_focal-v.vz*CENTER_X-adjust;
         int dy=(ABS(v.vy)-pad)*gfx_focal-v.vz*CENTER_Y-adjust;
         if(dx<=0&&dy<=0)return 1;
-        if(MAX(dx,dy)<=(2*GROUND_SHIFT+32)*gfx_focal)return 0;
-    }else if(excess<=GROUND_SHIFT+16)return 0;
+        if(MAX(dx,dy)<=2*guard*gfx_focal)return 0;
+    }else if(excess<=guard)return 0;
     // Do not reuse a rejection near the signed input limits of the GTE.
     if(record && ABS(d.vx)<32000 && ABS(d.vy)<32000 && ABS(d.vz)<32000)*record|=bit;
     return 0;
@@ -3654,10 +3665,15 @@ COLD static void ground_win(int hz){
                 u32 visible=ground_shown[slot][word]>>(i&31);
                 if(!visible){i|=31;continue;}
                 if(!(visible&1))continue;
-            }else if(cacheable && (ground_hidden[slot][word]&bit))continue;
+            }else if(cacheable && (ground_hidden[slot][word]&bit)){
+                if((ground_hidden[slot][word]|(bit-1))==~0u)i|=31;
+                continue;
+            }
             u32 p=patch[i];int x=ox+ground_patch_x(p),y=oy+ground_patch_y(p);
             int X=x+ground_patch_w(p),Y=y+ground_patch_h(p),fl=ground_patch_mat(p);
-            if(!reuse && !far_ground_visible(x*TILE,-y*TILE,X*TILE,-Y*TILE))continue;
+            // Record strong sphere rejections even outside the cone. A
+            // translated view can then skip decoding those patches too.
+            if(!reuse && !record && !far_ground_visible(x*TILE,-y*TILE,X*TILE,-Y*TILE))continue;
             int hh[4];ground_heights(x,y,X,Y,hh);
             if(!reuse){
                 int low=MIN(MIN(hh[0],hh[1]),MIN(hh[2],hh[3]));
@@ -3665,7 +3681,10 @@ COLD static void ground_win(int hz){
                 int rad=ground_patch_radius((X-x)*TILE,(Y-y)*TILE)+(high-low+1)/2+64;
                 if(!ground_in_view((x+X)*TILE/2,-(low+high)/2,-(y+Y)*TILE/2,rad,
                                    record?&ground_hidden[slot][word]:NULL,bit))continue;
-                if(record)ground_shown[slot][word]|=bit;
+                if(record){
+                    if(!far_ground_visible(x*TILE,-y*TILE,X*TILE,-Y*TILE))continue;
+                    ground_shown[slot][word]|=bit;
+                }
             }
             far_ground_patch(x*TILE,-y*TILE,X*TILE,-Y*TILE,colors[fl],hh);
         }

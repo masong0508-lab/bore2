@@ -5532,7 +5532,9 @@ static int care_rank(int i, int o) {
         ((c == '!' || c == 'y') && in_arcade())) return -1;
     for (int j = 0; j < nsim; j++) if (j != i && slv[j] == slv[i] &&
         sims[j].act_obj == o && (sims[j].act >= 0 || sims[j].act_left > 0)) return -1;
-    return cl100(sims[i].need[n]) * 5 + priority[n];
+    // Give urgent physical needs the same 24-point head start over fun
+    // as console households. A mild appetite can still wait for a game.
+    return (cl100(sims[i].need[n]) + (n == 1 ? 24 : 0)) * 5 + priority[n];
 }
 static int care_start(int i, int frames) {
     Sim *m = &sims[i];

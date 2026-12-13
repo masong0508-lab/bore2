@@ -10,11 +10,14 @@ static void test_far_near_intersection(void) {
     /* Large terrain spans can cross the eye. The old 12-bit fraction
      * rounded this intersection back to z=0, allowing a divide by zero
      * in emit_clipped. Opposite traversal of a shared edge must agree. */
-    const CV edge[2] = {{-157,-95,-32000,20,40,60},
+    CV edge[2] = {{-157,-95,-32000,20,40,60},
                         {161,99,32000,220,200,180}};
     CV forward[4], reverse[4], reversed[2] = {edge[1], edge[0]};
-    assert(clip1(edge, 2, forward, 0) == 3);
-    assert(clip1(reversed, 2, reverse, 0) == 3);
+    CV *ring=edge,*scratch=forward;
+    assert(clip1(&ring,2,&scratch,0)==3 && ring==forward && scratch==edge);
+    assert(clip1(&ring,3,&scratch,0)==3 && ring==forward && scratch==edge);
+    ring=reversed;scratch=reverse;
+    assert(clip1(&ring,2,&scratch,0)==3 && ring==reverse && scratch==reversed);
     for (int i = 0; i < 3; i++) {
         assert(forward[i].z >= ZN && reverse[i].z >= ZN);
         if (forward[i].z != edge[1].z) {
@@ -124,7 +127,41 @@ static void test_ground_packets(void) {
     printf("Ground packets: %u cases, %u drawn, %u clipped, fingerprint %08x\n",count,drawn,clipped,hash);
 }
 
+// Compare sparse cell runs with the old 4x4 visit order. Include a
+// full cell, the final map corner and truncation in the middle of a run.
+static void test_tree_runs(void) {
+    static const char species[] = "36gu";
+    for (int mode=0; mode<5; mode++) {
+        memset(lifeMap,'.',sizeof lifeMap);
+        for(int y=0;y<MH;y++)for(int x=0;x<MW;x++){
+            if (mode==1 && x==MW-1 && y==MH-1) lifeMap[y][x]='u';
+            if ((mode==2 && (x+3*y)%13==0) || mode==3)
+                lifeMap[y][x]=species[(x+y)&3];
+        }
+        world_stamp++;
+        window_trees();
+        int seen=0, runs=0;
+        for(int cy=0;cy<MH/4;cy++)for(int cx=0;cx<MW/4;cx++){
+            int first=seen;
+            for(int y=cy*4;y<cy*4+4;y++)for(int x=cx*4;x<cx*4+4;x++){
+                if(lifeMap[y][x]=='.'||seen==WT_MAX)continue;
+                assert(seen<nwt);
+                unsigned t=wt_tree[seen++];
+                assert((int)(t&127)==x && (int)((t>>7)&127)==y);
+                assert(species[t>>14]==lifeMap[y][x]);
+            }
+            if(first==seen)continue;
+            assert(runs<wt_nr);
+            int run=wt_runs[runs++];
+            assert((run>>4)==cy*WT_COLS+cx && (run&15)+1==seen-first);
+        }
+        assert(runs==wt_nr && seen==nwt);
+    }
+    puts("Tree runs preserve empty cells, order, species, edges and capacity");
+}
+
 void test_far_projection(void) {
+    test_tree_runs();
     test_ground_packets();
     test_far_near_intersection();
     test_scaled_projection();

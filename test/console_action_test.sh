@@ -16,6 +16,11 @@ for port in ps1 dreamcast; do
         -lm -o "$temp_dir/$port"
     "$temp_dir/$port" || failed=1
     "${CC:-cc}" -std=gnu11 -O1 -fsanitize=bounds -fno-sanitize-recover=bounds \
+        -ffunction-sections -fdata-sections -Wl,--gc-sections \
+        -Iports/dreamcast/psx -Isrc -Iassets "${defines[@]}" \
+        test/home_listing_test.c src/home.c -o "$temp_dir/listings-$port"
+    "$temp_dir/listings-$port" || failed=1
+    "${CC:-cc}" -std=gnu11 -O1 -fsanitize=bounds -fno-sanitize-recover=bounds \
         -Wno-pointer-to-int-cast -Wno-int-to-pointer-cast -Wno-attributes \
         -ffunction-sections -fdata-sections -Wl,--gc-sections \
         -Iports/dreamcast/psx -Isrc -Iassets "${defines[@]}" \

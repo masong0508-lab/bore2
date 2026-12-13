@@ -10,6 +10,7 @@ extern int  home_bx, home_by;          // its block
 extern int  home_paid;                 // what it cost (and what it sells for when they move again)
 extern int  home_move_asked;           // a home was just bought: main moves the family in
 int  home_for_sale(int bx, int by);    // a house, cottage or two-storey nobody lives in, or an empty lot, in a town
+int  home_listing_available(int bx, int by, int lot);   // live ownership and occupancy for an already surveyed lot on land
 int  home_price(int bx, int by);
 int  home_list(int cbx, int cby, HomeAd *out, int n);   // the homes for sale nearest that block, nearest first
 enum { HB_KEEP, HB_SELL, HB_PROP };     // how to buy: move in and keep the old home as a property (sold if the list is full);

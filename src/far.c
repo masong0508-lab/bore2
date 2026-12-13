@@ -90,20 +90,34 @@ static inline int pdist(const CV *v,int k){
     return k==0?v->z-ZN:render_screen_plane(v->x,v->y,v->z,gfx_focal,CENTER_X,CENTER_Y,SCREEN_W,SCREEN_H,k);
 }
 static inline int fv_screen_safe(const FV *v){
-    if(v->vz<ZN)return 0;
-    for(int k=1;k<5;k++)if(render_screen_plane(v->vx,v->vy,v->vz,gfx_focal,CENTER_X,CENTER_Y,SCREEN_W,SCREEN_H,k)<0)return 0;
-    return 1;
+    // Centred projection: the nearer of each opposing pair of planes
+    // determines the result. Keep the same guard band as clipping.
+    _Static_assert(CENTER_X*2==SCREEN_W && CENTER_Y*2==SCREEN_H,"centred viewport");
+    return v->vz>=ZN &&
+        render_screen_plane(-ABS(v->vx),0,v->vz,gfx_focal,CENTER_X,CENTER_Y,SCREEN_W,SCREEN_H,1)>=0 &&
+        render_screen_plane(0,-ABS(v->vy),v->vz,gfx_focal,CENTER_X,CENTER_Y,SCREEN_W,SCREEN_H,3)>=0;
 }
 static int near_mix(int a,int b,int num,int den){
     int d=b-a;
     if(d>=-32768&&d<=32767&&num<=65535)return a+d*num/den;
     return a+(int)((long long)d*num/den);
 }
-static int clip1(const CV *in, int n, CV *out, int k) {
+// Reuse the signed distances for both incident edges. Swap the rings
+// only on a crossing, so a fully visible plane needs no vertex copies.
+static int clip1(CV **ring, int n, CV **scratch, int k) {
+    CV *in=*ring, *out=*scratch;
+    int dist[12], inside=0;
+    for(int i=0;i<n;i++){
+        dist[i]=pdist(&in[i],k);
+        inside+=dist[i]>=0;
+    }
+    if(!inside || inside==n)return inside;
+    *ring=out; *scratch=in;
     int m = 0;
     for (int i = 0; i < n; i++) {
-        const CV *a = &in[i], *b = &in[i + 1 == n ? 0 : i + 1];
-        int da = pdist(a, k), db = pdist(b, k);
+        int j = i + 1 == n ? 0 : i + 1;
+        const CV *a = &in[i], *b = &in[j];
+        int da = dist[i], db = dist[j];
         if (da >= 0) out[m++] = *a;
         if ((da >= 0) != (db >= 0)) {
             CV *c = &out[m++];
@@ -128,15 +142,9 @@ static int clip1(const CV *in, int n, CV *out, int k) {
 }
 // a gouraud polygon of n (3 or 4: a quad in a b d c order... given as a ring) view-space vertices, clipped and drawn as a fan
 static void emit_clipped(const FV *v, const u32 *col, int n, int slot) {
-    CV a[12], b[12]; int m = n;
+    CV rings[2][12], *a=rings[0], *b=rings[1]; int m = n;
     for (int i = 0; i < n; i++) { a[i].x = v[i].vx; a[i].y = v[i].vy; a[i].z = v[i].vz; a[i].r = col[i] & 255; a[i].g = (col[i] >> 8) & 255; a[i].b = (col[i] >> 16) & 255; }
-    for(int k=0;k<5&&m>=3;k++){
-        int inside=0;
-        for(int i=0;i<m;i++)inside+=pdist(&a[i],k)>=0;
-        if(inside==m)continue; // already within this plane
-        if(!inside)return;   // no projected polygon can reach the viewport
-        m=clip1(a,m,b,k);memcpy(a,b,sizeof(CV)*m);
-    }
+    for(int k=0;k<5&&m>=3;k++)m=clip1(&a,m,&b,k);
     if (m < 3) return;
     s16 sx[12], sy[12];
     for (int i = 0; i < m; i++) { sx[i] = (s16)(CENTER_X + gfx_focal * a[i].x / a[i].z); sy[i] = (s16)(CENTER_Y + gfx_focal * a[i].y / a[i].z); }
@@ -930,20 +938,25 @@ static void draw_buildings(int rx0,int ry0,int rx1,int ry1){
 
 // ================================================================== trees: cards facing you
 #define WT_MAX 700
-static u8 wt_x[WT_MAX], wt_y[WT_MAX], wt_k[WT_MAX]; static int nwt, wt_stamp = -1;
-static u16 wt_lo[(MH / 4) * (MW / 4) + 1];      // each window cell's run of trees (in cell order)
+// Preserve cell and tree order, but walk only nonempty cells. Each run
+// stores the cell index and a 1..16 count. A tree fits in 7+7+2 bits.
+enum { WT_COLS=MW/4, WT_CELLS=WT_COLS*(MH/4) };
+_Static_assert(MW%4==0 && MH%4==0 && MW<=128 && MH<=128 && WT_CELLS<=4096, "tree index capacity");
+static u16 wt_runs[WT_CELLS], wt_tree[WT_MAX];
+static int nwt, wt_nr, wt_stamp=-1;
 static void window_trees(void) {
     if (wt_stamp == world_stamp) return;
-    wt_stamp = world_stamp; nwt = 0;
+    wt_stamp = world_stamp; nwt = wt_nr = 0;
     for (int cy = 0; cy < MH / 4; cy++) for (int cx = 0; cx < MW / 4; cx++) {
-        wt_lo[cy * (MW / 4) + cx] = (u16)nwt;
+        int start=nwt;
         for (int y = cy * 4; y < cy * 4 + 4; y++) for (int x = cx * 4; x < cx * 4 + 4; x++) {
             char c = lifeMap[y][x]; int k = c == '3' ? 0 : c == '6' ? 1 : c == 'g' ? 2 : c == 'u' ? 3 : -1;
             if (k < 0 || nwt >= WT_MAX) continue;
-            wt_x[nwt] = (u8)x; wt_y[nwt] = (u8)y; wt_k[nwt] = (u8)k; nwt++;
+            wt_tree[nwt++] = (u16)(x | (y<<7) | (k<<14));
         }
+        if(nwt>start)wt_runs[wt_nr++]=(u16)(((cy*WT_COLS+cx)<<4)|(nwt-start-1));
+        if(nwt==WT_MAX)return;
     }
-    wt_lo[(MH / 4) * (MW / 4)] = (u16)nwt;
 }
 
 static const short tree_w[4] = { 300, 300, 300, 150 }, tree_h[4] = { 470, 500, 470, 260 };
@@ -977,18 +990,20 @@ void far_draw_local_trees(u32 horizon,int fx,int fy,int radius){
     far_local_begin(horizon);
     light_tree=CLAMP(gfx_light(0,-ONE/2,-ONE/2),60,200);
     int reach=MAX(radius*TILE,far_trees&&far_view?max_tree:0)+4*TILE;
-    for(int c=0;c<(MH/4)*(MW/4);c++){
-        if(wt_lo[c]==wt_lo[c+1])continue;
-        int cx=c%(MW/4),cy=c/(MW/4);
+    for(int run=0,end=0;run<wt_nr;run++){
+        int code=wt_runs[run],c=code>>4,start=end;
+        end+=(code&15)+1;
+        int cx=c%WT_COLS,cy=c/WT_COLS;
         if(!in_cone((cx*4+2)*TILE,-(cy*4+2)*TILE,3*TILE,reach))continue;
-        for(int i=wt_lo[c];i<wt_lo[c+1];i++){
-            int x=wt_x[i],y=wt_y[i];
+        for(int i=start;i<end;i++){
+            unsigned tree=wt_tree[i];
+            int x=tree&127,y=(tree>>7)&127;
             if(world_tree_drawn(x,y)||!world_tree_visible(x,y))continue;
             int wx=x*TILE+TILE/2,wz=-(y*TILE+TILE/2);
             int local=MAX(ABS(x-fx),ABS(y-fy))<=radius;
             if(!local&&(!far_view||!far_trees||MAX(ABS(wx-feye.vx),ABS(wz-feye.vz))>max_tree))continue;
             if(gfx_room()<96)goto local_trees_done;
-            tree_card(wx,wz,wt_k[i],4);
+            tree_card(wx,wz,tree>>14,4);
         }
     }
 local_trees_done:

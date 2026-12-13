@@ -358,10 +358,16 @@ static int skate_deck(char c) { return c == 'X' || c == 'M' || c == 'L' || c == 
 static int is_ramp(char c) { return c == '1' || c == '2' || c == '4' || c == '5' || c == '9'; }
 static int ramp_g(int px, int pz, char c, int mx, int my) { (void)c; return items_ramp_at(mx, my, px - mx * TILE, (-pz) - my * TILE); }
 static int footprint_free(int x, int z) {
-    for (int k = 0; k < 4; k++) {
-        int px = x + ((k & 1) ? SIM_RADIUS : -SIM_RADIUS), pz = z + ((k & 2) ? SIM_RADIUS : -SIM_RADIUS);
-        int mx = px / TILE, my = (-pz) / TILE;
-        if (px < 0 || pz > 0) return 0;
+    // Walking tests tile occupancy and the centre of the body. Only
+    // ramps sample the height at every corner, even on the same tile.
+    if (x < SIM_RADIUS || -z < SIM_RADIUS) return 0;
+    int left = (x-SIM_RADIUS)/TILE, top = (-z-SIM_RADIUS)/TILE;
+    int right = (x+SIM_RADIUS)/TILE, bottom = (-z+SIM_RADIUS)/TILE;
+    int cols = ramp_pass || left != right ? 2 : 1;
+    int rows = ramp_pass || top != bottom ? 2 : 1;
+    for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) {
+        int mx = i ? right : left, my = j ? top : bottom;
+        int px = x + (i ? SIM_RADIUS : -SIM_RADIUS), pz = z + (j ? SIM_RADIUS : -SIM_RADIUS);
         if (ramp_pass && is_ramp(world_at(mx, my)) && ramp_g(px, pz, world_at(mx, my), mx, my) <= board_lift + 240) continue;   // (a steep transition rises fast ahead of the board)   // (from the low side, or in the air above it)
         if (ramp_pass && skate_deck(world_at(mx, my)) && items_height(world_at(mx, my)) <= board_lift + 24) continue;   // (up on a funbox, a ledge, a manual pad)
         if (!world_walkable(mx, my)) {
@@ -423,11 +429,10 @@ static u32 walk_tick;          // steps since the game began: the wobble and the
 #define LOS_STEP 96
 #define LOS_WIN 12             // how many tiles ahead a shortcut may reach
 static int footprint_r(int x, int z, int r) {
-    for (int k = 0; k < 4; k++) {
-        int px = x + ((k & 1) ? r : -r), pz = z + ((k & 2) ? r : -r);
-        if (px < 0 || pz > 0 || !world_walkable(px / TILE, (-pz) / TILE)) return 0;
-    }
-    return 1;
+    if (x < r || -z < r) return 0;
+    int x0 = (x-r)/TILE, x1 = (x+r)/TILE, y0 = (-z-r)/TILE, y1 = (-z+r)/TILE;
+    return world_walkable(x0,y1) && (x0==x1 || world_walkable(x1,y1)) &&
+           (y0==y1 || (world_walkable(x0,y0) && (x0==x1 || world_walkable(x1,y0))));
 }
 static int los(int x0, int z0, int x1, int z1) {   // can a body walk the straight line?
     int dx = x1 - x0, dz = z1 - z0, d = MAX(ABS(dx), ABS(dz)), n = d / LOS_STEP + 1;
@@ -474,16 +479,9 @@ static int route_astar(int sx, int sy, int tx, int ty, int *taken) {
     }
     return found;
 }
-int sim_find_path(Sim *s, int tx, int ty) {
-    int sx = sim_tile_x(s), sy = sim_tile_y(s);
+// Both searches leave the parent direction in the low two bits.
+static int path_from_parents(Sim *s, int sx, int sy, int tx, int ty) {
     s->dest_x = (u8)tx; s->dest_y = (u8)ty;
-    if (sx == tx && sy == ty) { s->path_n = 0; return 1; }
-    if (sx < 0 || sy < 0 || sx >= MW || sy >= MH) return 0;
-    int taken = 0, found = route_astar(sx, sy, tx, ty, &taken);
-#ifdef AUTO_CITY
-    { int nn = taken; dbg_bfs[0]++; dbg_bfs[2] += nn; if (nn > dbg_bfs[3]) dbg_bfs[3] = nn; if (found) dbg_bfs[1]++; else { dbg_bfs[4]++; dbg_bfs[5] += nn; } if (nn > 1500) dbg_bfs[6]++; }
-#endif
-    if (!found) return 0;
     // walk the parents back, then reverse into the path
     u8 *rx = (u8 *)bfs_q, *ry = rx + 640; int n = 0;   // (in the queue's room: it is not needed any more)
     int c = ty * MW + tx;
@@ -506,11 +504,24 @@ int sim_find_path(Sim *s, int tx, int ty) {
     s->path_n = (u8)m; s->path_i = 0;
     return 1;
 }
-static int start_walk(Sim *s, int tx, int ty, int hurry) {   // begin a walk: a path, and this walk's own character
-    if (!sim_find_path(s, tx, ty)) return 0;
+int sim_find_path(Sim *s, int tx, int ty) {
+    int sx = sim_tile_x(s), sy = sim_tile_y(s);
+    if (sx < 0 || sy < 0 || sx >= MW || sy >= MH) return 0;
+    int taken = 0, found = (sx == tx && sy == ty) || route_astar(sx, sy, tx, ty, &taken);
+#ifdef AUTO_CITY
+    { int nn = taken; dbg_bfs[0]++; dbg_bfs[2] += nn; if (nn > dbg_bfs[3]) dbg_bfs[3] = nn; if (found) dbg_bfs[1]++; else { dbg_bfs[4]++; dbg_bfs[5] += nn; } if (nn > 1500) dbg_bfs[6]++; }
+#endif
+    if (!found) return 0;
+    return path_from_parents(s, sx, sy, tx, ty);
+}
+static void walk_ready(Sim *s, int hurry) {
     s->repath = 0; s->stall = 0; s->pause_t = 0; s->mind = 0; s->hurry = (u8)hurry;
     s->wseed = (u8)(look_rand() & 255);
     if (s->spd < 250) s->spd = 250;
+}
+static int start_walk(Sim *s, int tx, int ty, int hurry) {   // begin a walk: a path, and this walk's own character
+    if (!sim_find_path(s, tx, ty)) return 0;
+    walk_ready(s, hurry);
     return 1;
 }
 static int on_item(int act);
@@ -542,11 +553,13 @@ static int steer_round(const Sim *s, int *want, int *ease) {
     }
     return blocked;
 }
+enum { CARE_ITEM = 16 };
+static int furniture_need(char c);
 static int target_taken(const Sim *s) {   // the thing it was heading for is being used by someone else
     if (s->act_x < 0 || s->talk_to >= 0) return 0;
     for (int i = 0; i < nsims; i++) {
         const Sim *o = &sims[i];
-        if (o != s && o->lvl == s->lvl && o->action != ACT_NONE && o->action != ACT_WALK && o->act_x == s->act_x && o->act_y == s->act_y) return 1;
+        if (o != s && o->lvl == s->lvl && !o->away && o->talk_to < 0 && o->action != ACT_NONE && o->action != ACT_WALK && o->act_x == s->act_x && o->act_y == s->act_y) return 1;
     }
     return 0;
 }
@@ -567,12 +580,17 @@ static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the
     if (s->path_i >= s->path_n) {
         int fdx = s->dest_x * TILE + TILE / 2 - s->x, fdz = -(s->dest_y * TILE + TILE / 2) - s->z;
         if (s->repath < 8 && (ABS(fdx) > TILE || ABS(fdz) > TILE)) {
+            // Re-plan care on the lot at the next decision. A general
+            // street search could go around a new wall via the neighbours.
+            if (s->errand >= CARE_ITEM) return 0;
             s->repath++;
             if (!sim_find_path(s, s->dest_x, s->dest_y) || s->path_n == 0) return 0;
         } else return 0;
     }
     // changes of mind: the thing it wanted is taken, or a stroll gets interrupted by something that cannot wait
     if (!((walk_tick + me) & 15)) {
+        if (s->errand >= CARE_ITEM &&
+            furniture_need(world_at(s->act_x,s->act_y)) != s->errand - CARE_ITEM) return 0;
         if (target_taken(s)) { if (!(look_rand() & 3)) sim_say(s, "HMPH"); s->path_n = 0; s->wander_t = 0; return 0; }
         if (s->act_x < 0 && s->talk_to < 0 && !s->mind) for (int n = 0; n < N_SOCIAL; n++) if ((s->need[n] >> 10) < 22) { s->mind = 1; s->path_n = 0; s->wander_t = 0; return 0; }
         if (s->talk_to >= 0 && s->talk_to < nsims && !((walk_tick >> 4) & 1)) {   // chasing someone who has moved on: head where they are now
@@ -630,7 +648,7 @@ static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the
     if (!moved || blocked) { if (s->stall < 250) s->stall += blocked ? 1 : 2; } else if (s->stall) s->stall--;
     if (s->stall >= 90) {
         s->stall = 0; s->wseed = (u8)(look_rand() & 255);
-        if (++s->repath >= 6) { s->path_n = 0; s->spd = 0; return 0; }
+        if (s->errand >= CARE_ITEM || ++s->repath >= 6) { s->path_n = 0; s->spd = 0; return 0; }
         if (!sim_find_path(s, s->dest_x, s->dest_y)) { s->path_n = 0; s->spd = 0; return 0; }
         if (!(look_rand() & 1)) sim_say(s, "EXCUSE ME");
     }
@@ -909,6 +927,14 @@ static void run_action(Sim *s) {
 static char need_item(int n) {
     switch (n) { case N_FOOD: return 'F'; case N_WC: return 'T'; case N_REST: return 'S'; case N_CLEAN: return 'H'; case N_COMFY: return 'C'; case N_FUN: return 'v'; default: return 0; }
 }
+static int reserved(const Sim *s, int x, int y) {
+    for (int i = 0; i < nsims; i++) {
+        const Sim *o = &sims[i];
+        if (o != s && o->lvl == s->lvl && !o->away && o->action != ACT_NONE &&
+            o->talk_to < 0 && o->act_x == x && o->act_y == y) return 1;
+    }
+    return 0;
+}
 static int nearest_item(const Sim *s, char ch, int *ox, int *oy) {
     int bx = -1, by = -1, bd = 1 << 30, sx = sim_tile_x(s), sy = sim_tile_y(s);
     // At home use the household's own furniture, even if the neighbours'
@@ -920,12 +946,10 @@ static int nearest_item(const Sim *s, char ch, int *ox, int *oy) {
     }
     for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
         char c = s->lvl ? world_at_l(s->lvl, x, y) : lifeMap[y][x];
-        int ok = (c == ch) || (ch == 'C' && (c == 'U' || c == 'h' || c == '%')) || (ch == 'v' && (c == 'R' || c == 'A' || c == 'b' || c == 'q' || c == 's'))
+        int ok = (c == ch) || (ch == 'C' && (c == 'U' || c == 'h' || c == '%')) || (ch == 'v' && (c == 'R' || c == 'A' || c == 'b' || c == 'q' || c == 'G'))
               || (ch == 'F' && c == 's') || (ch == 'T' && c == '&') || (ch == 'S' && (c == 'z' || c == CH_BED4 || c == CH_BEDF || c == CH_BEDT || c == CH_BEDL)) || (ch == CH_CRIB && (c == CH_BASS || c == CH_CRAD)) || (ch == 'H' && c == '0');
         if (!ok) continue;
-        // taken by someone else?
-        int busy = 0; for (int i = 0; i < nsims; i++) if (&sims[i] != s && sims[i].lvl == s->lvl && sims[i].action != ACT_NONE && sims[i].act_x == x && sims[i].act_y == y) busy = 1;
-        if (busy) continue;
+        if (reserved(s,x,y)) continue;
         int d = (x - sx) * (x - sx) + (y - sy) * (y - sy);
         if (d < bd) { bd = d; bx = x; by = y; }
     }
@@ -948,7 +972,7 @@ static int outdoors(const Sim *s) { int x = sim_tile_x(s), y = sim_tile_y(s); re
 // indoors it potters. Eight ideas, the one it likes best wins.
 static int pick_stroll(const Sim *s, int *ox, int *oy) {
     int sx = sim_tile_x(s), sy = sim_tile_y(s), out = outdoors(s), best = -1000, bx = -1, by = -1;
-    int stay = s == &sims[player] && world_own_lot(sx, sy);
+    int stay = world_own_lot(sx, sy);
     if (stay) out = 0;
     for (int t = 0; t < 8; t++) {
         int tx, ty;
@@ -980,18 +1004,97 @@ void sim_dbg_warp(void) {   // (test builds, L3: the player's Bore to the tile i
     }
 }
 #endif
+// Only choose furniture that actually replenishes this need. Reserve
+// birthdays, memorials and pools for deliberate interactions.
+static int furniture_need(char c) {
+    if (c == CH_CAKE || c == CH_GRAVE || c == '~') return -1;
+    switch (action_for(c)) {
+        case ACT_EAT: return N_FOOD;
+        case ACT_WC: return N_WC;
+        case ACT_SLEEP: return N_REST;
+        case ACT_SHOWER: return N_CLEAN;
+        case ACT_SIT: return N_COMFY;
+        case ACT_READ: case ACT_FUN: return N_FUN;
+        default: return -1;
+    }
+}
+
+static int care_rank(const Sim *s, int n) {
+    int v = s->need[n] >> 10;
+    if (n == N_REST && v > 25 && !is_night()) return 255;
+    if (v >= ((n == N_REST || n == N_CLEAN) ? 52 : 45)) return 255;
+    // Deal with urgent physical needs before entertainment or comfort.
+    return v + (n >= N_COMFY ? 24 : 0);
+}
+
+// One flood over the owned 13x13 lot on this floor. Consider furniture
+// from reachable standing tiles, in order of walking distance. No second
+// search, even when the closest appliance is blocked or in use.
+static int home_care(Sim *s, int best_rank) {
+    int sx = sim_tile_x(s), sy = sim_tile_y(s);
+    int x0 = sx / BM_BLK * BM_BLK + BM_LOT0, y0 = sy / BM_BLK * BM_BLK + BM_LOT0;
+    enum { SIDE = BM_BLK - BM_LOT0 };
+    for (int y = y0; y < y0 + SIDE; y++) memset(&bfs_par[y][x0], 0xff, SIDE * sizeof(s16));
+    int waiting = 0;
+    int head = 0, tail = 0, rank = 255, tx = 0, ty = 0, ix = 0, iy = 0, need = -1;
+    bfs_par[sy][sx] = 0;
+    bfs_q[tail++] = (u16)(sy * MW + sx);
+    while (head < tail && rank > best_rank) {
+        int cell = bfs_q[head++], x = cell % MW, y = cell / MW;
+        for (int d = 0; d < 4; d++) {
+            int nx = x + as_dx[d], ny = y + as_dy[d];
+            if ((unsigned)(nx-x0) >= SIDE || (unsigned)(ny-y0) >= SIDE || bfs_par[ny][nx] != -1) continue;
+            char c = world_at(nx,ny);
+            if (c != '.') {
+                int n = furniture_need(c);
+                if (n >= 0) {
+                    int r = care_rank(s,n);
+                    if (r < rank && reserved(s,nx,ny)) {
+                        if (r < 25 && n < N_COMFY) waiting = 1;
+                    } else if (r < rank) {
+                        rank = r; need = n; tx = x; ty = y; ix = nx; iy = ny;
+                        if (rank == best_rank) break;
+                    }
+                }
+            }
+            bfs_par[ny][nx] = -2;
+            if (world_walkable(nx,ny)) {
+                bfs_par[ny][nx] = (s16)d;
+                bfs_q[tail++] = (u16)(ny * MW + nx);
+            }
+        }
+    }
+    // An urgent fixture is in use with no alternative. Give the other
+    // resident a turn before rechecking, without wandering off.
+    if (need < 0 && waiting) { s->wander_t = 90; return 1; }
+    if (need < 0 || !path_from_parents(s,sx,sy,tx,ty)) return 0;
+    int value = s->need[need] >> 10;
+    walk_ready(s, value < 15 ? 2 : value < 30);
+    s->act_x = ix; s->act_y = iy; s->action = ACT_WALK; s->act_t = 9999;
+    s->errand = (u8)(CARE_ITEM + need);
+    return 1;
+}
+
 static int think_tok;   // (one of the household makes a real decision a step: two who come free at once are a 60th of a second apart, not one frame's spike)
 int sim_load_hi;   // (main.c: the last frame was a heavy one: a housemate's new decision, which may start a route search of 150 to 400 hb, waits for a lighter frame)
 static void ai_think(Sim *s) {
     if (s->action != ACT_NONE || s->path_i < s->path_n) return;
-    { static u8 wait_[MAX_SIMS]; int m_ = (int)(s - sims); if (m_ != player && m_ < MAX_SIMS) { if (sim_load_hi && wait_[m_] < 90) { wait_[m_]++; return; } wait_[m_] = 0; } }   // (at most 90 steps, a second and a half: nobody notices a housemate pausing a moment)
-    if (!s->wander_t) { if (think_tok) return; think_tok = 1; }
+    // Rendering load may defer a route decision, never the countdown.
+    // Still check on babies periodically during idle time.
+    int me = (int)(s - sims);
+    if (s->wander_t > 0 && --s->wander_t && s->wander_t % 30) return;
+    if (think_tok) return;
+    if (me != player && sim_load_hi && s->think_delay < 90) {
+        if (!s->wander_t) s->think_delay++;
+        return;
+    }
+    s->think_delay = 0;
+    think_tok = 1;
     if (s->bore.stage == AG_BABY) {   // a baby: asleep in its crib at night (or when tired), otherwise sat on the floor playing
         if (is_night() || (s->need[N_REST] >> 10) < 35) baby_to_bed(s);
         else { begin_action(s, ACT_SIT, sim_tile_x(s), sim_tile_y(s)); s->act_t = 240; }
         return;
     }
-    int me = (int)(s - sims);
     if (s->bore.stage >= AG_TEEN && (s->need[N_FOOD] >> 10) > 15 && (s->need[N_WC] >> 10) > 15) {   // a baby crying, nobody seeing to it: go
         for (int i = 0; i < nsims; i++) {
             const Sim *b = &sims[i]; if (b->lvl != s->lvl) continue;
@@ -1001,18 +1104,19 @@ static void ai_think(Sim *s) {
             int ax, ay; if (approach_tile(s, sim_tile_x(b), sim_tile_y(b), &ax, &ay) && start_walk(s, ax, ay, 1)) { s->action = ACT_WALK; s->act_x = -1; s->talk_to = i; s->errand = (u8)k; s->act_t = 9999; return; }
         }
     }
-    if (school_age(s) && !s->homework && clock_day < 5 && clock_min >= 900 && clock_min < 1260 && !(look_rand() & 3)) {   // after school: homework at a desk or a shelf
+    if (s->wander_t > 0) return;
+    int worst = -1, rank = 255;
+    for (int n = 0; n < N_SOCIAL; n++) {
+        int r = care_rank(s,n);
+        if (r < rank) { rank = r; worst = n; }
+    }
+    int wv = worst < 0 ? 101 : s->need[worst] >> 10;
+    int home = world_own_lot(sim_tile_x(s), sim_tile_y(s));
+    if (home && worst >= 0 && home_care(s,rank)) return;
+    if (rank >= 25 && school_age(s) && !s->homework && clock_day < 5 && clock_min >= 900 && clock_min < 1260 && !(look_rand() & 3)) {   // after school: homework at a desk or a shelf
         int ix, iy, tx, ty;
         if ((nearest_item(s, 'd', &ix, &iy) || nearest_item(s, 'b', &ix, &iy)) && approach_tile(s, ix, iy, &tx, &ty) && start_walk(s, tx, ty, 0)) {
             s->act_x = ix; s->act_y = iy; s->action = ACT_WALK; s->act_t = 9999; s->errand = 9; return; }
-    }
-    if (s->wander_t > 0) { s->wander_t--; return; }
-    // the lowest need
-    int worst = -1, wv = 101;
-    for (int n = 0; n < N_SOCIAL; n++) {
-        int v = s->need[n] >> 10;
-        if (n == N_REST && v > 25 && !is_night()) continue; // a deferred nap must not mask hunger
-        if (v < wv) { wv = v; worst = n; }
     }
     if (wv < 45 && worst == N_FOOD && world_zone == ZONE_ISLAND) {   // a castaway's meal: at a fire, if there is food in and a fire to get to; else off to forage
         int ix, iy, tx, ty;
@@ -1022,8 +1126,8 @@ static void ai_think(Sim *s) {
         for (int k = 0; k < 2; k++) if (nearest_item(s, wild[k], &ix, &iy) && approach_tile(s, ix, iy, &tx, &ty) && start_walk(s, tx, ty, wv < 15 ? 2 : 1)) {
             s->act_x = ix; s->act_y = iy; s->action = ACT_WALK; s->act_t = 9999; return; }
     }
-    if (wv < 45 || ((worst == N_REST || worst == N_CLEAN) && wv < 52)) {   // (rest and cleanliness: a little earlier, they were let to hit zero: Stinky, Passed out)
-        char ch = worst >= 0 ? need_item(worst) : 0;
+    if (!home && worst >= 0) {   // (rest and cleanliness: a little earlier, they were let to hit zero: Stinky, Passed out)
+        char ch = need_item(worst);
         int ix, iy, tx, ty;
 #ifdef PT_DBG
         { extern int dbg_ai[8]; int me_ = (int)(s - sims); if (me_ == player) { dbg_ai[0]++; dbg_ai[1] = worst; dbg_ai[2] = ch ? 1 : 0; int f1 = ch ? nearest_item(s, ch, &ix, &iy) : 0; dbg_ai[3] += !f1; if (f1) { int f2 = approach_tile(s, ix, iy, &tx, &ty); dbg_ai[4] += !f2; if (f2) { dbg_ai[5] += !start_walk(s, tx, ty, 0); } } } }   // (test: how often the lowest need had no item, no tile to stand on, or no way there)
@@ -1037,7 +1141,7 @@ static void ai_think(Sim *s) {
     // social: find the player or another sim
     if ((s->need[N_SOCIAL] >> 10) < 40 && nsims > 1) {
         int best = -1, bd = 1 << 30;
-        int stay = me == player && world_own_lot(sim_tile_x(s), sim_tile_y(s));
+        int stay = home;
         for (int i = 0; i < nsims; i++) {
             const Sim *o = &sims[i];
             if (i == me || o->away || o->lvl != s->lvl || o->action != ACT_NONE) continue;
@@ -1051,7 +1155,7 @@ static void ai_think(Sim *s) {
         }
     }
     // a want for somewhere to be: a seat, or something to do, if one is near and it is not already content
-    if (!(look_rand() & 3)) {
+    if ((!home || worst < 0) && !(look_rand() & 3)) {
         char ch = (s->need[N_COMFY] >> 10) < 85 ? 'C' : (s->need[N_FUN] >> 10) < 85 ? 'v' : 0;
         int ix, iy, tx, ty;
         if (ch && nearest_item(s, ch, &ix, &iy) && ABS(ix - sim_tile_x(s)) + ABS(iy - sim_tile_y(s)) <= 14 && approach_tile(s, ix, iy, &tx, &ty) && start_walk(s, tx, ty, 0)) {
@@ -1086,7 +1190,11 @@ static void arrive(Sim *s) {   // an AI sim reached the end of its path
     }
     if (s->act_x >= 0 && ABS(s->x - (s->act_x * TILE + TILE / 2)) < TILE * 2 && ABS(s->z + (s->act_y * TILE + TILE / 2)) < TILE * 2 && !target_taken(s)) {
         char c = world_at(s->act_x, s->act_y); int act = action_for(c);
-        if (k) {
+        if (k >= CARE_ITEM) {
+            // The player may have sold or replaced the target during the walk.
+            if (furniture_need(c) != k - CARE_ITEM ||
+                ABS(sim_tile_x(s) - s->act_x) + ABS(sim_tile_y(s) - s->act_y) != 1) return;
+        } else if (k) {
             if (k == 9 && (c == 'd' || c == 'b') && !s->homework) {
                 begin_action(s, ACT_READ, s->act_x, s->act_y); s->act_var = 3; s->act_t = 240;
             }
@@ -1146,8 +1254,17 @@ static void tick_needs(Sim *s) {
         if (s->action != ACT_TALK && s->action != ACT_PHONE) s->need[N_SOCIAL] -= ND(RATE_SOCIAL, N_SOCIAL);
         #undef ND
     }
-    int target;   // (the room's score is a look at the 25 tiles round the sim, and it only moves the need a 256th a step: looked at every 8th step is plenty)
-    { static u8 rs_age[16]; static s16 rs_val[16]; int si = (int)(s - sims) & 15; if (!(rs_age[si]++ & 7)) rs_val[si] = (s16)world_room_score(sim_tile_x(s), sim_tile_y(s)); target = rs_val[si] << 10; }
+    // The room score depends only on the tile, storey and local map.
+    // Reuse it while stationary. Recompute immediately after a move or edit.
+    static struct { int stamp; s8 x,y; u8 level,score; } room[MAX_SIMS];
+    int i = (int)(s - sims), x = sim_tile_x(s), y = sim_tile_y(s);
+    if (room[i].stamp != world_stamp || room[i].x != x || room[i].y != y ||
+        room[i].level != world_lvl || !room[i].score) {
+        room[i].stamp = world_stamp; room[i].x = x; room[i].y = y;
+        room[i].level = world_lvl;
+        room[i].score = 1 + world_room_score(x,y);
+    }
+    int target = (room[i].score-1) << 10;
     s->need[N_ROOM] += (target - s->need[N_ROOM]) / 256;
     for (int i = 0; i < NEED_N; i++) s->need[i] = CLAMP(s->need[i], 0, 100 << 10);
     tick_mood(s);

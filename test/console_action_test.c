@@ -4,7 +4,7 @@
 #include "../src/life_feed.h"
 
 int home_city, nprops;
-u16 bfs_q[MW * MH];
+u16 bfs_q[128 * 128];  // same scratch space as atlas.c
 void audio_voice(int voice) { (void)voice; }
 int traffic_pcar_tile(int x, int y) { (void)x; (void)y; return 0; }
 int isin(int a) { return (int)lround(sin(a * (6.283185307179586 / 4096.0)) * 4096); }
@@ -398,6 +398,164 @@ static void self_care(void) {
     CHECK(nearest_item(p, 'F', &x, &y) && y == 4, "ordinary search still works away from home");
 }
 
+static Sim *home_resident(void) {
+    reset(); world_own_set(500, 500, NULL);
+    world_zone = ZONE_CITY; world_wbx = world_wby = 500;
+    Sim *s = &sims[1]; s->ai = SIM_FREE;
+    for (int n = 0; n < NEED_N; n++) s->need[n] = 80 << 10;
+    s->need[N_FOOD] = 12 << 10;
+    return s;
+}
+
+static void home_choices(void) {
+    Sim *s = home_resident();
+    lifeMap[10][12] = 'F'; s->wander_t = 300;
+    sim_load_hi = 1;
+    for (int t = 0; t < 391 && s->action == ACT_NONE; t++) {
+        think_tok = 0; ai_think(s);
+    }
+    CHECK(s->action == ACT_WALK && s->act_x == 12, "five seconds of idle time still expire on a busy street");
+    sim_load_hi = 0;
+
+    s = home_resident();
+    for (int y=5; y<18; y++) lifeMap[y][12] = 'W';
+    lifeMap[10][13] = 'F'; lifeMap[15][11] = 'F';
+    ai_think(s);
+    CHECK(s->action == ACT_WALK && s->act_y == 15, "choose the reachable fridge across the room");
+    CHECK(s->dest_x < 12 && s->dest_y == 14, "use a nearby reachable edge of the fridge");
+    for (int i=0; i<s->path_n; i++)
+        CHECK(world_own_lot(s->path_x[i],s->path_y[i]), "care route stays on the lot");
+
+    // Actually follow the selected path under continuous frame pressure.
+    sim_load_hi = 1;
+    for(int i=0; i<1500 && s->action==ACT_WALK; i++){
+        walk_tick++;
+        if(!follow_path(s))arrive(s);
+    }
+    CHECK(s->action==ACT_EAT && s->act_y==15, "reach the meal without a teleport");
+    if(s->action==ACT_EAT)complete(s);
+    sim_load_hi = 0;
+
+    s = home_resident();
+    lifeMap[10][12] = 'F'; lifeMap[12][11] = 'T';
+    s->need[N_WC] = 20 << 10;
+    sims[0].action=ACT_WALK; sims[0].act_x=12; sims[0].act_y=10;
+    ai_think(s);
+    CHECK(s->action == ACT_WALK && s->act_x == 11 && s->act_y == 12, "a reserved fridge does not block bathroom care");
+
+    s = home_resident();
+    s->need[N_FUN]=1<<10;
+    lifeMap[10][12] = 'v'; lifeMap[11][11] = 'F';
+    ai_think(s);
+    CHECK(s->action == ACT_WALK && s->act_y == 11, "urgent hunger outranks boredom");
+    if (s->action==ACT_WALK && s->act_y==11) {
+        arrive(s);
+        CHECK(s->action == ACT_EAT, "start eating next to the fridge");
+        if(s->action==ACT_EAT) complete(s);
+        think_tok=0; ai_think(s);
+        CHECK(s->need[N_FOOD] >= 90<<10 && s->act_x==12 && s->act_y==10, "return to fun once fed");
+    }
+    s = home_resident();
+    lifeMap[11][11] = 'F'; ai_think(s);
+    lifeMap[11][11] = 'v'; world_touched(); arrive(s);
+    CHECK(s->action==ACT_NONE && !s->errand, "replacing the fridge cannot turn lunch into TV");
+    s = home_resident();
+    lifeMap[11][11] = (char)0x9A;
+    ai_think(s);
+    CHECK(s->action==ACT_WALK && s->act_x==11 && s->act_y==11, "a kitchen upgrade still serves the household");
+    s = home_resident();
+    lifeMap[10][15] = 'F'; ai_think(s);
+    CHECK(s->action==ACT_WALK && s->act_x==15 && s->path_n>0, "plan a walk across the kitchen");
+    for (int y=5; y<18; y++) lifeMap[y][13] = 'W';
+    lifeMap[12][11] = 'F'; world_touched();
+    // A failed route must trigger a new household decision, even if
+    // ordinary street routing could reach the old target via the road.
+    s->path_i=s->path_n;
+    if (!follow_path(s)) arrive(s);
+    think_tok=0; ai_think(s);
+    CHECK(s->action==ACT_WALK && s->act_y==12, "reconsider a blocked route inside the lot");
+
+    s = home_resident();
+    lifeMap[10][15] = 'F'; ai_think(s);
+    lifeMap[10][15] = 'v'; world_touched();
+    for (int i=0; i<16 && s->action==ACT_WALK; i++){
+        walk_tick++;
+        if (!follow_path(s)) arrive(s);
+    }
+    CHECK(s->action==ACT_NONE && !s->errand, "stop walking when the appliance is sold");
+
+    s = home_resident();
+    s->lvl=world_lvl=1;
+    lifeMap[10][12]='F'; *world_cell(1,11,10)='.'; *world_cell(1,11,11)='s';
+    ai_think(s);
+    CHECK(s->action==ACT_WALK && s->act_y==11, "find a stove on this floor");
+    if(s->action==ACT_WALK)arrive(s);
+    CHECK(s->action==ACT_EAT, "an upstairs stove serves food");
+    *world_cell(1,11,10)=' '; *world_cell(1,11,11)=' ';
+
+    s = home_resident();
+    lifeMap[10][12]='F'; sims[0].action=ACT_EAT;
+    sims[0].act_x=12; sims[0].act_y=10;
+    ai_think(s);
+    CHECK(s->action==ACT_NONE && s->wander_t>0, "wait for access when all food is in use");
+    release_action(&sims[0]);
+    for(int i=0; i<180 && s->action==ACT_NONE; i++){think_tok=0; ai_think(s);}
+    CHECK(s->action==ACT_WALK && s->act_x==12 && s->act_y==10, "take a turn at the fridge");
+
+}
+
+// Independent four-corner reference for the walking and line-of-sight
+// shortcuts. A board can touch two different heights on the same ramp.
+static int corners_clear(int x,int z,int r,int walking) {
+    for(int i=-1; i<=1; i+=2) for(int j=-1; j<=1; j+=2){
+        int px=x+i*r, pz=z+j*r;
+        if(px<0 || pz>0)return 0;
+        int mx=px/TILE,my=-pz/TILE;
+        if(world_walkable(mx,my))continue;
+        if(!walking)return 0;
+        char c=world_at(mx,my);
+        if(ramp_pass && is_ramp(c) && ramp_g(px,pz,c,mx,my)<=board_lift+240)continue;
+        if(ramp_pass && skate_deck(c) && items_height(c)<=board_lift+24)continue;
+        if(!items_is_item(c) || !items_blocking(c) ||
+           items_hit(c,world_item_facing(mx,my),items_along(c)?world_along(mx,my,c):0,
+                     x-mx*TILE,-z-my*TILE,r))return 0;
+    }
+    return 1;
+}
+static void walking_clearance(void) {
+    reset();
+    const char cells[]=".WF1X2S9";
+    for(int y=0; y<8; y++) for(int x=0; x<8; x++)lifeMap[y][x]=cells[(x+y*3)%8];
+    world_touched();
+    int mismatches=0;
+    for(int mode=0; mode<3; mode++){
+        ramp_pass=mode!=0; board_lift=mode==2?240:0;
+        for(int z=16; z>=-8*TILE; z-=23) for(int x=-16; x<=8*TILE; x+=17) {
+            mismatches+=footprint_free(x,z)!=corners_clear(x,z,SIM_RADIUS,1);
+            mismatches+=footprint_r(x,z,LOS_R)!=corners_clear(x,z,LOS_R,0);
+        }
+    }
+    ramp_pass=board_lift=0;
+    CHECK(!mismatches,"walking, ramp and sight clearance match the four-corner reference");
+}
+
+static void room_changes(void) {
+    Sim *s=reset(); s->need[N_ROOM]=0;
+    tick_needs(s);
+    CHECK(s->need[N_ROOM]==0, "unfurnished room");
+    lifeMap[10][11]='T'; world_touched(); tick_needs(s);
+    CHECK(s->need[N_ROOM]==80, "room score notices an edit at once");
+    s->need[N_ROOM]=0; s->x+=6*TILE; tick_needs(s);
+    CHECK(!s->need[N_ROOM], "walking out of the room drops its furniture bonus");
+    s->x-=6*TILE;
+    s->lvl=world_lvl=1;
+    *world_cell(1,10,10)='F'; *world_cell(1,11,10)='H';
+    world_touched();tick_needs(s);
+    CHECK(s->need[N_ROOM]==160, "use the occupied storey");
+    s->need[N_ROOM]=0; s->lvl=world_lvl=0; tick_needs(s);
+    CHECK(s->need[N_ROOM]==80, "returning downstairs at the same coordinates");
+    *world_cell(1,10,10)=' ';*world_cell(1,11,10)=' ';
+}
 static void handoffs(void) {
     for (int mode=0; mode<3; mode++) {
         Sim *s=reset(), *other=&sims[1];
@@ -639,7 +797,7 @@ static void gait_checks(void) {
 }
 
 int main(void) {
-    household_orders(); self_care();
+    household_orders(); self_care(); home_choices(); walking_clearance(); room_changes();
     gait_checks();
     pacing(); schedule();
     messages(); homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();

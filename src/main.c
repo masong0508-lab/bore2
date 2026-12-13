@@ -2255,14 +2255,16 @@ static void nhood_draw(void) {   // the neighborhood as a 3D model on the left (
     char b[48], ad[24];
     const Settle *ns = bm_set(nh_set);
     if (nh_n) {
-        dio_ewin = 1; dio_look(nh_bx[nh_sel] + 3, nh_by[nh_sel], nh_t <= 1); dio_ewin = 0;
+        dio_ewin = 1; dio_look(nh_bx[nh_sel] + 3, nh_by[nh_sel], nh_t == 0); dio_ewin = 0;
         gfx_sky(0xEBBE8C, 0xF0E6D7);
         gfx_set_reserve(NH_RES_UI + NH_RES_POSTS);   // (the model may not take the posts' room or the card's: they always fit, so the screen is the same every frame)
         dio_draw(0, 0, 0, nh_t);
         gfx_set_reserve(NH_RES_UI);
         for (int pass = 0; pass < 2; pass++) for (int i = 0; i < nh_n; i++) {   // every lot a post: green a furnished home, gold an empty lot, grey sold (the picked one last, tall and flashing)
             if ((i == nh_sel) != pass) continue;
-            int empty = nh_lot[i] == LOT_EMPTY, sold = !home_for_sale(nh_bx[i], nh_by[i]);
+            // Terrain stays fixed while browsing. Recheck ownership and occupancy
+            // here, and validate the entire block again at purchase.
+            int empty = nh_lot[i] == LOT_EMPTY, sold = !home_listing_available(nh_bx[i], nh_by[i], nh_lot[i]);
             if (i == nh_sel) { int f = (nh_t >> 3) & 1; dio_post(nh_bx[i], nh_by[i], 255, f ? 255 : 120, f ? 255 : 60, 190); }
             else dio_post(nh_bx[i], nh_by[i], sold ? 150 : empty ? 236 : 60, sold ? 150 : empty ? 176 : 190, sold ? 150 : empty ? 40 : 90, 80);
         }
@@ -2286,7 +2288,7 @@ static void nhood_draw(void) {   // the neighborhood as a 3D model on the left (
     ui_textfit(PX + 26, top + 29, PW - 26, empty ? "BUILD ON IT" : "FURNISHED", empty ? UI_GOLDT : UI_GOODT);
     home_address(nh_bx[i], nh_by[i], ad); ui_textfit(PX + 2, top + 44, PW - 2, ad, UI_BLUE2);
     { BInfo bi; bm_block(nh_bx[i], nh_by[i], &bi); const Settle *st = bi.set != 255 ? bm_set(bi.set) : 0; char nn[24]; const char *nb = bm_nb_name(nh_bx[i], nh_by[i], nn); ui_textfit(PX + 2, top + 54, PW - 2, nb ? nb : st ? st->name : "OPEN COUNTRY", UI_SOFT); }   // (the neighbourhood's name: world version 7)
-    int can = cash + refund >= nh_price[i], sold = !home_for_sale(nh_bx[i], nh_by[i]);
+    int can = cash + refund >= nh_price[i], sold = !home_listing_available(nh_bx[i], nh_by[i], nh_lot[i]);
     sprintf(b, "$%d", nh_price[i]); ui_text(PX, top + 70, 2, b, sold ? UI_SOFT : can ? UI_GOODT : UI_BADT);
     ui_text(PX, top + 88, 1, sold ? "SOLD!" : can ? "YOU CAN AFFORD IT" : "NOT ENOUGH MONEY", sold || !can ? UI_BADT : UI_SOFT);
     sprintf(b, "YOU HAVE $%ld", cash); ui_textfit(PX, top + 100, PW, b, UI_INK);
@@ -5667,24 +5669,31 @@ static short dio_hv[DD + 1][DW + 1];   // the ground's height at every corner of
 static u16 dio_vc[DD + 1][DW + 1];     // ... and its colour, lit from the north-west
 static int dio_ox, dio_oy, dio_dirty = 1, dio_ax, dio_ay, dio_pitch = 520, dio_dist = 1500, dio_yaw;   // the window's north-west block; the camera's focus (blocks / 256)
 static const u8 dTc[6][3] = { { 46, 110, 198 }, { 234, 216, 158 }, { 104, 170, 72 }, { 70, 130, 58 }, { 214, 176, 104 }, { 140, 132, 122 } };
-static COLD __attribute__((noinline)) void dio_bld(int r, int c, DBld *d) {   // what stands on that block of the window, worked out from the same plan the world is built by (bm_lot_foot, world_roof_of), when it is drawn: no table kept
-    BInfo b; bm_block(dio_ox + c, dio_oy + r, &b);
-    memset(d, 0, sizeof *d); d->wk = 7; d->l = b.lot; d->v = (u8)(b.h >> 8);
-    if (b.terrain == BT_SEA || b.set == 255 || b.lot >= LOT_N) return;
+// The map and editor pause play. Borrow the route parents until the next
+// screen change. Both drawing passes then use the very same house plan.
+extern s16 bfs_par[MH][MW] __attribute__((aligned(8)));
+_Static_assert(sizeof(DBld[DD][DW]) <= sizeof(bfs_par), "diorama plans");
+#define dio_plans ((DBld (*)[DW])(void *)bfs_par)
+static COLD __attribute__((noinline)) void dio_bld(int r, int c, const BInfo *b) {
+    DBld *d = &dio_plans[r][c];
+    memset(d, 0, sizeof *d); d->wk = 7; d->l = b->lot; d->v = (u8)(b->h >> 8);
+    if (b->terrain == BT_SEA || b->set == 255 || b->lot >= LOT_N) return;
     u8 ft[5]; LotPlan pl; memset(&pl, 0, sizeof pl);
-    if (!bm_lot_foot(dio_ox + c, dio_oy + r, &b, ft, &pl)) return;
+    if (!bm_lot_foot(dio_ox + c, dio_oy + r, b, ft, &pl)) return;
     u8 sty, rcol, pit; int plan = ft[4] && bm_gen >= 7 && pl.type;
     if (plan) { ft[0] = pl.x0; ft[1] = pl.y0; ft[2] = pl.x1; ft[3] = pl.y1; if (pl.type == HT_TERRACE && pl.wx1) { ft[0] = MIN(ft[0], pl.wx0); ft[2] = MAX(ft[2], pl.wx1); } }
     memcpy(d->ft, ft, 4);
-    world_roof_of(dio_ox + c, dio_oy + r, &b, ft, plan ? &pl : 0, &sty, &rcol, &pit);
-    int north = pl.face == LF_NORTH && !(b.road & BR_MEGA);
+    world_roof_of(dio_ox + c, dio_oy + r, b, ft, plan ? &pl : 0, &sty, &rcol, &pit);
+    int north = pl.face == LF_NORTH && !(b->road & BR_MEGA);
     d->rf = (u8)(ft[4] << 7 | north << 6 | (rcol & 7) << 3 | (pit - 1) << 2 | sty);
-    d->wk = (u8)(MIN(bm_storeys(&b), 7) << 3 | (plan ? (pl.pal * 2 + pl.wall) % 6 : 7));
+    d->wk = (u8)(MIN(bm_storeys(b), 7) << 3 | (plan ? (pl.pal * 2 + pl.wall) % 6 : 7));
     if (plan) { d->dx = pl.dx; d->dv = pl.drv; if (pl.type == HT_L && pl.wx1) { d->wx0 = pl.wx0; d->wx1 = pl.wx1; } }
 }
 static COLD void dio_fill(void) {
     for (int r = 0; r < DD; r++) for (int c = 0; c < DW; c++) {
         BInfo b; bm_block(dio_ox + c, dio_oy + r, &b);
+        if (c == 0) pad_poll();   // a new window can take several controller reads to generate
+        dio_bld(r, c, &b);
         DCell *k = &dio_c[r][c]; k->t = b.terrain; k->l = b.lot; k->r = b.road; k->s = b.set; k->h = (u8)MIN(255, bm_hill(dio_ox + c, dio_oy + r) / 18 + (b.terrain == BT_SEA ? 0 : 1)); k->v = (u8)(b.h >> 8);
     }
     for (int r = 0; r <= DD; r++) for (int c = 0; c <= DW; c++) {
@@ -5861,7 +5870,7 @@ static COLD __attribute__((noinline)) void dio_cell(int r, int c, int fc, int fr
         }
         if (l == LOT_EMPTY) { if (pass) return; d_ground(c, r, BM_LOT0, BM_LOT0, BM_BLK, BM_BLK, 168, 140, 96);
                        { static const u8 sc[3] = { 250, 226, 60 }; dV(x0 + 70, x0 + 76, -hy - 22, -hy, Z_(r, 70), Z_(r, 70), sc, 256); } return; }
-        DBld bd; const DBld *d = &bd; dio_bld(r, c, &bd);   // (the pool, the farm, a building: what stands there)
+        const DBld *d = &dio_plans[r][c];
         if (l == LOT_POOL && !d->ft[2]) {   // the community pool: a fenced paved deck round the water
             if (pass) return; d_ground(c, r, BM_LOT0, BM_LOT0, BM_BLK, BM_BLK, 190, 188, 180);
             int a = (d->rf >> 6) & 1 ? 10 : 8; dio_zl = 1; d_ground(c, r, 8, a, 15, a + 5, 70, 140, 222); dio_zl = 0; return;
@@ -5901,7 +5910,10 @@ static COLD void dio_draw(int curx, int cury, int brush, int tick) {   // the mo
         for (int r = 0; r < DD; r++) { SKQ(0, Z_(r, 0), -dio_hv[r][0], 0, Z_(r, DC), -dio_hv[r + 1][0]); SKQ(DW * DC, Z_(r, 0), -dio_hv[r][DW], DW * DC, Z_(r, DC), -dio_hv[r + 1][DW]); }
         #undef SKQ
     }
-    for (int r = 0; r < DD; r++) for (int c = 0; c < DW; c++) dio_cell(r, c, fc, fr, 0);
+    for (int r = 0; r < DD; r++) {
+        if (!(r & 3)) pad_poll();
+        for (int c = 0; c < DW; c++) dio_cell(r, c, fc, fr, 0);
+    }
     dio_bytes0 = gfx_bytes_used();
     for (int d = 0; d <= DW; d++) for (int r = MAX(0, fr - d); r <= MIN(DD - 1, fr + d); r++) for (int c = MAX(0, fc - d); c <= MIN(DW - 1, fc + d); c++) {   // (the trimmings, ring by ring out from the focus: when the room runs out the far ones go, the same ones every frame)
         if (MAX(ABS(c - fc), ABS(r - fr)) != d) continue;
@@ -6448,7 +6460,7 @@ int main(void) {
         { static int t_; t_++; if (t_ == 50) { if (AUTO_NHED == 1) nh_new(0); else if (AUTO_NHED == 2) wm_open_mode(0); else if (AUTO_NHED == 3) wm_open_mode(1); else if (AUTO_NHED == 4) worlds_open(1); else if (AUTO_NHED == 5) { worlds_open(0); wo_tab = 1; nh_scan(); } else if (AUTO_NHED == 7) { wm_hills = 4; wm_land = 0; wm_apply(); bm_ovr_clear(); life_story = 0; worlds_go(0, 0); } else if (AUTO_NHED == 6) { nh_new(0); wo_custom = nh_seed; wm_open_mode(2); } } }   // (test builds: straight into the editor, or one of the new screens)
 #endif
         ui_light = 0; gfx_keep = 0; ui_still = 0;
-        if (state != bg_state) { bg_state = state; bg_n = 0; }
+        if (state != bg_state) { bg_state = state; bg_n = 0; dio_dirty = 1; }   // other screens can reuse bfs_par
         const int st0_ = state;
         {   // each screen its own colour across the top
             static const u8 acc[] = { [ST_TITLE] = 0, [ST_MENU] = 0, [ST_CREATE] = 5, [ST_LIFE] = 0, [ST_PAUSE] = 7, [ST_BUILD] = 3, [ST_JUKEBOX] = 4, [ST_HELP] = 1,

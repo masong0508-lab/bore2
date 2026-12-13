@@ -564,8 +564,11 @@ static void draw_box(const IBox *bx, const BoxMaterials *ref, int r, int ox, int
     int fB = ref->top && bx->z0 > 0 && eye_y > y1;
     if (!(fS | fE | fN | fW | fT | fB)) return;
     // the 8 corners, transformed once (k: bit 0 = x1, bit 1 = south, bit 2 = bottom)
-    SVECTOR cv[8]; XV v[8];
-    for (int k = 0; k < 8; k++) setVector(&cv[k], (k & 1) ? x1 : x0, (k & 4) ? y1 : y0, (k & 2) ? zS : zN);
+    SVECTOR cv[8] SVEC_ALIGN; XV v[8];
+    setVector(&cv[0], x0, y0, zN); setVector(&cv[1], x1, y0, zN);
+    setVector(&cv[2], x0, y0, zS); setVector(&cv[3], x1, y0, zS);
+    setVector(&cv[4], x0, y1, zN); setVector(&cv[5], x1, y1, zN);
+    setVector(&cv[6], x0, y1, zS); setVector(&cv[7], x1, y1, zS);
     gfx_xform(cv, v, 8);
     if (fS) tex_facex(&v[2], &v[3], &v[6], &v[7], &cv[2], &cv[3], &cv[6], &cv[7], mS, 0);
     if (fE) tex_facex(&v[3], &v[1], &v[7], &v[5], &cv[3], &cv[1], &cv[7], &cv[5], mE, 1);
@@ -1069,13 +1072,13 @@ static const VB B_BUS[] = {   // the city bus (model units at the cars' scale): 
     VBX(-123, 123, -108, -84, -340, 340, K_BODY, 0),                                      // the stripe, in the body colour
     VBX(-123, 123, -208, -128, -318, 300, K_GLASS, 0),                                    // the windows
     VBX(-122, 122, -244, -208, -340, 340, K_WHITE, 0),                                    // the roof's band
-    VBX(-104, 104, -252, -244, -300, 300, K_LOW, F_NEAR), VBX(-60, 60, -260, -252, -170, 40, K_WHITE, F_NEAR),   // the roof and an air unit
+    VBX(-104, 104, -252, -244, -300, 300, K_LOW, 0), VBX(-60, 60, -260, -252, -170, 40, K_WHITE, F_NEAR),   // the roof and an air unit
     VBX(-116, 116, -214, -130, 340, 346, K_GLASS, 0),                                     // the windscreen
-    VBX(-80, 80, -240, -218, 340, 346, K_HEAD, F_NEAR),                                   // the destination sign
+    VBX(-80, 80, -240, -218, 340, 346, K_HEAD, 0),                                        // the destination sign
     VBX(-120, 120, -62, -42, 340, 352, K_DARK, F_NEAR), VBX(-120, 120, -62, -42, -352, -340, K_DARK, F_NEAR),   // the bumpers
     VBX(80, 116, -108, -88, 344, 352, K_HEAD, F_NEAR | F_MIR), VBX(80, 116, -108, -88, -352, -344, K_TAIL, F_NEAR | F_MIR),
-    VBX(-100, 100, -204, -134, -346, -340, K_GLASS, F_NEAR),                              // the back window
-    VBX(122, 126, -200, -52, 222, 296, K_DARK, F_NEAR | F_MIR), VBX(122, 126, -200, -52, -86, -12, K_DARK, F_NEAR | F_MIR),   // the doors
+    VBX(-100, 100, -204, -134, -346, -340, K_GLASS, 0),                                   // the back window
+    VBX(122, 126, -200, -52, 222, 296, K_DARK, F_MIR), VBX(122, 126, -200, -52, -86, -12, K_DARK, F_MIR),   // the doors
     VBX(123, 128, -204, -198, 218, 300, K_WHITE, F_NEAR | F_MIR), VBX(123, 128, -204, -198, -90, -8, K_WHITE, F_NEAR | F_MIR),
     VBX(123, 128, -200, -52, 256, 260, K_WHITE, F_NEAR | F_MIR), VBX(123, 128, -200, -52, -52, -48, K_WHITE, F_NEAR | F_MIR),   // (the door leaves meet)
     VBX(122, 142, -204, -176, 300, 308, K_DARK, F_NEAR | F_MIR),                          // the mirrors
@@ -1087,6 +1090,12 @@ void items_draw_bus(int x, int z, int yaw, int y) {   // the city bus; yaw is th
     if (!gfx_bb_on && !gfx_visible(x, y - up - 228, z, 720)) return;
     VECTOR p; setVector(&p, x, y, z); gfx_set_object(&p, yaw & 4095); sk_k = 28;
     { int ex = cam.eye.vx - x, ez = cam.eye.vz - z, c = icos(yaw), s = isin(yaw), ox = (ex * c - ez * s) >> 12; veh_cs = ox > 120 ? 1 : ox < -120 ? -1 : 0; veh_lod = 0; }
+#ifndef BORE_DC
+    // Match the street cars' detail range. Keep the windows, doors, roof
+    // and lit destination at distance, simplify trim and wheel spokes.
+    int dx=(cam.eye.vx-x)>>4, dz=(cam.eye.vz-z)>>4, dy=(cam.eye.vy-y+up+228)>>4;
+    veh_lod = !gfx_bb_on && dx*dx + dy*dy + dz*dz > (2800>>4)*(2800>>4);
+#endif
     veh_tones(1); items_veh_open = 0;
     veh_rows(B_BUS, sizeof B_BUS / sizeof(VB));
     veh_wheels(38, 112, -200, 210, 0, 16);

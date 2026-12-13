@@ -132,6 +132,15 @@ static void test_ground_visibility(void) {
     assert(ground_view_begin()==GROUND_RECORD);
     ground_known=ground_hidden[0][0]=1;
     assert(ground_view_begin()==GROUND_STILL);
+    cam.eye.vx++;
+    cam.view.m[0][2]=16;
+    assert(ground_view_begin()==GROUND_MOVED && ground_hidden[0][0]);
+    cam.eye.vx++;
+    cam.view.m[0][2]=17; // compare to anchor, not delta of one since last frame
+    assert(ground_view_begin()==GROUND_RECORD && !ground_known);
+    cam.eye=(VECTOR){0};cam.view=views[0];
+    assert(ground_view_begin()==GROUND_RECORD);
+    ground_known=ground_hidden[0][0]=1;
     cam.eye.vx+=GROUND_SHIFT;
     assert(ground_view_begin()==GROUND_MOVED && ground_hidden[0][0]==1);
     assert(ground_view_begin()==GROUND_RECORD && !ground_known && !ground_hidden[0][0]);
@@ -166,6 +175,14 @@ static void test_ground_visibility(void) {
             for(unsigned i=0;i<sizeof shifts/sizeof *shifts;i++){
                 cam.eye=shifts[i];
                 assert(!gfx_visible(x,y,z,r));
+                // Simultaneous rotation noise and translation. Probe the
+                // maximum allowed change in opposite directions per row.
+                for(int sign=-1;sign<=1;sign+=2){
+                    for(int j=0;j<3;j++)
+                        cam.view.m[j][0]=views[view].m[j][0]+sign*(j==2?16:-16);
+                    assert(!gfx_visible(x,y,z,r));
+                }
+                cam.view=views[view];
             }
         }
         assert(visible && kept);

@@ -29,6 +29,16 @@ static void recovery(void){
  CHECK(sims[1].act==4,"bladder wins hygiene and fun ties");
  reset();put(11,4,4,0);put(32,6,4,0);at(1,3,4);sims[1].need[0]=30;sims[1].need[5]=10;step(91);
  CHECK(sims[1].act==5,"lower hygiene outranks a less urgent hunger");
+ reset();at(1,3,4);put(8,4,4,0);put(11,3,5,0);sims[1].need[0]=12;sims[1].need[1]=1;step(91);
+ CHECK(sims[1].act==0&&sims[1].act_obj==1,"eat before playing when hungry and bored");
+ int played=0;
+ for(int t=92;t<2000;t++){
+  step(t);
+  if(sims[1].act==1){played=1;break;}
+ }
+ CHECK(played&&sims[1].need[0]>12,"return to entertainment after eating");
+ reset();at(1,3,4);put(8,4,4,0);put(11,3,5,0);sims[1].need[0]=42;sims[1].need[1]=1;step(91);
+ CHECK(sims[1].act==1,"extreme boredom may outrank a mild appetite");
  reset();put(11,4,4,0);sims[1].need[0]=45;step(91);CHECK(sims[1].act==-1,"healthy threshold retains wandering without unnecessary food");
 }
 static void ownership(void){

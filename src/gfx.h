@@ -26,7 +26,10 @@
 #endif
 #define ARENA_TOTAL (ARENA_BYTES + 2 * PACKET_LEN)   // the arena: the overlays' room, and past it the small packet buffers (they no longer have a 64 KB array of their own)
 #ifndef PACKET_ARENA
-#define PACKET_ARENA (76*1024)  // per buffer while the crowd has the arena (the street, a home, the title, the maps): the two buffers take the arena's end, past the CROWD_MIN bytes of models (the biggest frame, the neighbourhood map, peaks at 61.5 KB; it costs no RAM: the overlays' room is idle then)
+// Live streets borrow the end of the overlay arena. The stock 40 KiB
+// model pool plus both 84 KiB buffers leaves 8640 bytes of separation.
+// Menus and overlays still have their independent 32 KiB buffers.
+#define PACKET_ARENA (84*1024)
 #endif
 #if CROWD_MIN + 2 * PACKET_ARENA > ARENA_TOTAL
 #error PACKET_ARENA does not fit in the arena

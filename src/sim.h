@@ -65,7 +65,8 @@ typedef struct {
     u8   away;              // 1: at school (off the lot until 3 PM)
     u8   grade;             // school: 0..100 (85 an A)
     u8   homework;          // 1: today's homework is done
-    u8   errand;            // (the AI) what it is walking over to do: 1..5 look after a baby
+    u8   errand;            // 1..5 baby care, 9 homework, 16+need household care
+    u8   think_delay;       // heavy-frame deferral, in live simulation steps
     TrState *tr;             // traits, their summed effects, lifetime counters and the wish (traits.h)
 } Sim;
 

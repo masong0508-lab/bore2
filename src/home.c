@@ -14,13 +14,16 @@ Prop props[PROP_MAX]; int nprops;
 void home_reset(void) { home_city = 0; home_bx = home_by = -1; home_paid = 0; home_move_asked = 0; nprops = 0; }
 int prop_find(int bx, int by) { for (int i = 0; i < nprops; i++) if (props[i].bx == bx && props[i].by == by) return i; return -1; }
 static int buyable(int lot) { return lot == LOT_HOUSE || lot == LOT_COTTAGE || lot == LOT_TWO || lot == LOT_EMPTY; }
-int home_for_sale(int bx, int by) {
-    if (bx < 0 || by < 0 || bx >= BM_N || by >= BM_N) return 0;
+int home_listing_available(int bx, int by, int lot) {
+    if (!buyable(lot)) return 0;
     if (home_city && bx == home_bx && by == home_by) return 0;   // (yours)
     if (prop_find(bx, by) >= 0) return 0;                        // (yours too)
+    return lot == LOT_EMPTY || pop_family_at(bx, by, 0) < 0;
+}
+int home_for_sale(int bx, int by) {
+    if (bx < 0 || by < 0 || bx >= BM_N || by >= BM_N) return 0;
     BInfo b; bm_block(bx, by, &b);
-    if (!buyable(b.lot) || b.terrain == BT_SEA) return 0;
-    return b.lot == LOT_EMPTY || pop_family_at(bx, by, 0) < 0;   // (an empty lot, or a home nobody lives in)
+    return b.terrain != BT_SEA && home_listing_available(bx, by, b.lot);
 }
 int home_price(int bx, int by) {   // by what it is, and where: dearer in a city, cheaper in a village
     BInfo b; bm_block(bx, by, &b);
