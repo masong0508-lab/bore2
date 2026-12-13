@@ -21,7 +21,11 @@ int ram8, dbg_miss[4], groceries, job_car;
 ArcSave arc;
 void *xalloc(u32 bytes) { return NULL; }
 void story_event(int ev, int arg) { story_count++; last_event = ev; }
+static int paid_to, promoted, finished_work;
 void wants_event(Sim *s, int event, int value) {
+    if(event==W_PAID)paid_to=(int)(s-sims);
+    if(event==W_PROMO)promoted=(int)(s-sims);
+    if(event==W_WORK)finished_work=(int)(s-sims);
     wants[event]++;
     if (event == W_CHAT_WITH) chat_with[s-sims] = value+1;
     if (event == W_FRIEND) friends[s-sims] = value+1;
@@ -291,9 +295,11 @@ static void objects(void) {
     s = reset();
     begin_action(s, ACT_EAT, 10, 11); s->act_var=8; run_action(s); sim_player_cancel();
     CHECK(!cake_slices && !world_count(CH_CAKE), "no cake from canceled baking");
+    floorMap[10][9]=FL_WATER; world_touched();
     begin_action(s, ACT_EAT, 10, 11); s->act_var=8; complete(s);
     CHECK(cake_slices == 5 && world_count(CH_CAKE)==1, "completed cake appears on a clear floor tile");
     int x,y; world_find(CH_CAKE,&x,&y);
+    CHECK(floorMap[y][x]!=FL_WATER,"a table beside a cook never spawns in a pool");
     begin_action(s, ACT_EAT, x, y); s->act_var=9; sim_player_cancel();
     CHECK(cake_slices == 5 && !wants[W_EAT], "cancel before eating preserves a slice");
     begin_action(s, ACT_EAT, x, y); s->act_var=9; complete(s);
@@ -933,12 +939,8 @@ void mcard_rget(void *p, int n){
     assert(n>=0 && consumed+n<=written);
     memcpy(p,card+consumed,n); consumed+=n;
 }
-static void saved_conversation(void){
-    Sim *a=reset(), *b=&sims[1];
+static void reload_household(void){
     Bore empty={0};
-    a->rel[1]=45; b->rel[0]=-30;
-    begin_action(a,ACT_TALK,11,10); begin_action(b,ACT_TALK,10,10);
-    a->talk_to=1; b->talk_to=0; complete(b);
     written=consumed=0;
     sim_save();
     nsims=story_talks=0; tr_new_life();
@@ -946,6 +948,13 @@ static void saved_conversation(void){
     save_ver=save_format(); reloading=1;
     sim_load(&empty);
     reloading=0;
+}
+static void saved_conversation(void){
+    Sim *a=reset(), *b=&sims[1];
+    a->rel[1]=45; b->rel[0]=-30;
+    begin_action(a,ACT_TALK,11,10); begin_action(b,ACT_TALK,10,10);
+    a->talk_to=1; b->talk_to=0; complete(b);
+    reload_household();
     CHECK(consumed==written && nsims==2 && story_talks==1,"one journal entry after reload");
     CHECK(a->rel[1]==58 && b->rel[0]==-17,"directional relationships persist");
     for(int i=0;i<2;i++){
@@ -954,11 +963,81 @@ static void saved_conversation(void){
         CHECK(sims[i].action==ACT_NONE,"finished chat cannot replay on load");
     }
 }
+static void shift_handoff(void){
+    for(int who=0;who<2;who++){
+        reset(); player=who;
+        Sim *worker=&sims[who],*other=&sims[1-who];
+        worker->ai=SIM_MANUAL;
+        other->ai=SIM_FREE;
+        job_none=job_worked=job_level=job_strikes=clock_phase=story_paid=0;
+        job_days_good=2; job_car=CAR_FACTORY; on_shift=1;
+        clock_min=540; clock_day=day_count=1; sim_day_pct=sim_need_pct=100;sim_speed=1;
+        paid_to=promoted=finished_work=-1;
+        begin_action(worker,ACT_WORK,10,10);
+        for(int n=0;n<60;n++){clock_tick();run_action(worker);}
+        CHECK(job_worked==60,"one paid minute per compressed minute");
+        take_control(1-who);
+        begin_action(other,ACT_WORK,10,10);
+        CHECK(other->action==ACT_NONE,"one household job cannot book two simultaneous shifts");
+        if(other->action==ACT_WORK)release_action(other);
+        int fun=worker->need[N_FUN];
+        for(int n=0;n<90*120;n++){clock_tick();run_action(worker);}
+        CHECK(clock_min==720 && worker->action==ACT_WORK && job_worked==180,"offscreen worker stays until end of shift without speeding the active resident");
+        CHECK(fun-worker->need[N_FUN]==120*20,"work strain follows paid time, not frames");
+        reload_household();
+        CHECK(player==1-who && worker->action==ACT_WORK && job_worked==180,"midday reload restores worker, hours and control");
+        for(int n=0;n<90*180;n++){clock_tick();if(worker->action==ACT_WORK)run_action(worker);}
+        CHECK(clock_min==900 && job_worked==360 && cash==15960 && story_paid==1,"whole shift pays exactly once, including last minute");
+        CHECK(worker->action==ACT_NONE && !other->action && paid_to==who && promoted==who && finished_work==who,"earned goals stay with the worker");
+        CHECK(has_memory(worker,ML_PAYDAY) && !has_memory(other,ML_PAYDAY) && worker->tr->ev[EV_PROMOS]==1,"only worker remembers payday and promotion");
+        reload_household();clock_minute();
+        CHECK(cash==15960 && story_paid==1 && !worker->action && job_level==1,"saved paycheck does not repeat");
+    }
+    job_none=1;on_shift=0;
+}
+static void real_time_shift(void){
+    Sim *worker=reset();
+    job_car=CAR_FACTORY; job_none=job_worked=job_level=story_paid=0;
+    job_days_good=job_strikes=0; on_shift=1; paid_to=-1;
+    vblanks=rt_vb0=0; rt_base=2*1440+540; // Monday, 09:00
+    sim_rt_set(1); clock_tick();
+    begin_action(worker,ACT_WORK,10,10);
+    for(int n=0;n<15;n++)clock_tick();
+    CHECK(clock_min==540 && job_worked==15,"real-time active shift still compresses work");
+    take_control(1);
+    for(int n=0;n<15;n++)clock_tick();
+    CHECK(job_worked==15,"offscreen worker earns no time from extra display steps");
+    vblanks=120*rt_hz*60; clock_tick();
+    CHECK(clock_min==660 && job_worked==135,"clock catch-up credits each elapsed working minute once");
+    vblanks=360*rt_hz*60; clock_tick(); clock_tick();
+    CHECK(clock_min==900 && paid_to==0 && story_paid==1 && cash==15960 && !worker->action,
+          "real-time catch-up through closing caps pay and ends work once");
+    sim_rt_set(0);rt_base=0;job_none=1;on_shift=0;
+}
+static void school_arrivals(void){
+    Sim *p=reset(), *kid=&sims[1];
+    kid->bore.stage=AG_CHILD;
+    kid->ai=SIM_WAIT;
+    nsims=3; sims[2]=*kid; sims[2].uid=3;
+    school_go();
+    floorMap[10][11]=FL_WATER;lifeMap[10][9]='W';
+    lifeMap[11][10]='W'; world_touched();
+    school_back();
+    for(int i=1;i<nsims;i++){
+        int x=sim_tile_x(&sims[i]),y=sim_tile_y(&sims[i]);
+        CHECK(!sims[i].away && sims[i].ai==SIM_WAIT && sims[i].grade==66,"return keeps household orders and gives school credit");
+        CHECK(world_walkable(x,y) && (x!=sim_tile_x(p)||y!=sim_tile_y(p)),"children arrive on dry floor, clear of the player");
+        CHECK(i==1||x!=sim_tile_x(kid)||y!=sim_tile_y(kid),"returning siblings have separate landing spots");
+    }
+    school_back();CHECK(kid->grade==66,"school credit cannot repeat");
+    school_go();sim_skip_days(2);
+    CHECK(!kid->away&&!sims[2].away,"scripted travel cannot strand children at school");
+}
 int main(void) {
     household_orders(); self_care(); home_choices(); walking_clearance(); room_changes();
     gait_checks();
     pacing(); schedule();
-    messages(); homework(); phone(); household(); social_choices(); conversations(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions(); saved_conversation();
+    messages(); homework(); phone(); household(); social_choices(); conversations(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions(); saved_conversation(); shift_handoff(); real_time_shift(); school_arrivals();
     printf("%s console actions: %d checks, %d failures\n", PORT, checks, failures);
     return failures != 0;
 }

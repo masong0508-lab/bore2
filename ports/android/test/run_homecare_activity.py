@@ -12,13 +12,13 @@ from emulator_ai import CPP, JAVA, ROOT, TEST
 
 
 def activity_methods(source):
-    names = {"advanceTime", "commitWait", "waitPreview", "clock", "hasHome", "rentedKey"}
+    names = {"advanceTime", "commitWait", "waitPreview", "meetupWarning", "resident", "clock", "hasHome", "rentedKey"}
     if "private int rentAccount(" in source:
         names.add("rentAccount")
     methods = {}
     lines = source.splitlines(keepends=True)
     for start, line in enumerate(lines):
-        match = re.match(r"    private [\w ]+ (\w+)\(", line)
+        match = re.match(r"    private [\w. ]+ (\w+)\(", line)
         if match is None or match[1] not in names:
             continue
         end = start

@@ -1995,6 +1995,11 @@ public final class MainActivity extends Activity {
         advanceTime(60);energy=clamp100(energy+recovery);food=clamp100(food-3);
         updateDetails();saveLife();actionPose(IndoorPose.REST,atHome()?InteriorPlan.SOFA:VenueRules.WAIT);notice("Rested for one hour");
     }
+    private String meetupWarning(int elapsed){
+        if(meetup==null||!meetup.missedBy(lifeDay,minute,elapsed))return "";
+        return "\n\nYou’ll miss your meetup. Meet "+resident(meetup.contact).name+" by "+clock(meetup.start+MeetupPlan.ARRIVAL)+
+            (meetup.day>lifeDay?" tomorrow.":" today.");
+    }
     private String waitPreview(int elapsed){
         int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);
         int[] bill=household.rent(funds,rentDebt,(minute+elapsed)/1440,rentAccount());
@@ -2003,7 +2008,7 @@ public final class MainActivity extends Activity {
         boolean showRentDue=bill[1]>0&&(cashPaid>0||bill[1]!=rentDebt);
         return elapsed+" minutes · "+clock((minute+elapsed)%1440)+
             "\nEnergy −"+(energy-needs[0])+" · Food −"+(food-needs[1])+" · Fun −"+funCost+" · Social −"+socialCost+
-            (cashPaid>0?"\nRent paid $"+cashPaid:"")+(showRentDue?(cashPaid>0?" · ":"\n")+"Rent due $"+bill[1]:"");
+            (cashPaid>0?"\nRent paid $"+cashPaid:"")+(showRentDue?(cashPaid>0?" · ":"\n")+"Rent due $"+bill[1]:"")+meetupWarning(elapsed);
     }
     private void commitWait(int elapsed){
         int[] needs=LifeRules.waitNeeds(minute,elapsed,energy,food);if(needs==null)return;
@@ -2187,10 +2192,16 @@ public final class MainActivity extends Activity {
         if(requestVenueService(VenueRules.WORK))return;
         int[] shift=checkedShift(true);if(shift==null)return;
         int key=LifeRules.pack(lifeX,lifeY),lot=selectedLot();
+        String warning=meetupWarning(shift[Career.SHIFT_MINUTES]);
         if(!career.employed()){
-            new AlertDialog.Builder(this).setTitle("Work here").setMessage(shiftDetails(shift,key,lot)+"\n\nAccept a regular job to gain employer-specific promotions, or work a casual shift without committing to this location.")
+            new AlertDialog.Builder(this).setTitle("Work here").setMessage(shiftDetails(shift,key,lot)+"\n\nAccept a regular job to gain employer-specific promotions, or work a casual shift without committing to this location."+warning)
                 .setPositiveButton("Accept regular job",(d,i)->performCareerShift(key,lot,true))
                 .setNeutralButton("Casual shift",(d,i)->performCareerShift(key,lot,false)).setNegativeButton("Cancel",null).show();
+        }else if(!warning.isEmpty()){
+            new AlertDialog.Builder(this).setTitle("Work through your meetup?")
+                .setMessage(shiftDetails(shift,key,lot)+warning)
+                .setPositiveButton("Work shift",(d,i)->performCareerShift(key,lot,false))
+                .setNeutralButton("See meetup",(d,i)->showMeetup()).setNegativeButton("Cancel",null).show();
         }else performCareerShift(key,lot,false);
     }
     private void performCareerShift(int key,int lot,boolean hire){

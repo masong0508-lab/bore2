@@ -19,6 +19,12 @@ final class MeetupPlan {
     static boolean publicLot(int lot){switch(lot){case 7:case 8:case 10:case 11:case 13:case 15:case 16:case 17:case 18:case 21:case 22:case 23:case 25:case 27:case 28:case 29:case 33:case 34:return true;default:return false;}}
     static boolean available(ResidentSchedule.Entry e,int contact,int place){return e!=null&&e.home==contact&&e.location==place&&(e.phase==ResidentSchedule.LEISURE||e.phase==ResidentSchedule.LUNCH);}
     int state(int nowDay,int minute){if(nowDay<day||(nowDay==day&&minute<start))return UPCOMING;return nowDay==day&&minute<=start+ARRIVAL?READY:MISSED;}
+    // The final minute in the arrival window is inclusive. Only warn
+    // when this action would take a live plan past that deadline.
+    boolean missedBy(int nowDay,int minute,int elapsed){
+        if(elapsed<=0||nowDay<0||minute<0||minute>=1440||state(nowDay,minute)==MISSED)return false;
+        return (long)minute+elapsed > (day-nowDay)*1440L+start+ARRIVAL;
+    }
     boolean completeAt(int person,int location,int nowDay,int minute){return person==contact&&location==place&&state(nowDay,minute)==READY;}
     int waitMinutesAt(int location,int nowDay,int minute){
         return waitMinutesAt(location,nowDay,minute,(d,m)->m);

@@ -748,7 +748,16 @@ static int act_len(int act) {
     switch (act) { case ACT_EAT: return 200; case ACT_WC: return 160; case ACT_SHOWER: return 260; case ACT_FUN: return 420; case ACT_READ: return 420;
                    case ACT_COFFEE: return 90; case ACT_RUN: return 360; case ACT_PHONE: return 300; case ACT_TALK: return 240; case ACT_SWIM: return 600; case ACT_CARE: return 150; default: return 9999; }
 }
+// The career is shared by the household. Its active shift belongs to
+// the resident at the workstation, even while somebody else is selected.
+// ACT_WORK already survives saves, so this never depends on a cached slot.
+static Sim *on_duty(void) {
+    for (int i=0;i<nsims;i++)
+        if (sims[i].action==ACT_WORK && !sims[i].away && !sims[i].dead) return &sims[i];
+    return NULL;
+}
 static void begin_action(Sim *s, int act, int mx, int my) {
+    if (act==ACT_WORK && on_duty()) { sim_note("SHIFT ALREADY COVERED"); return; }
     if (s->action == ACT_WALK) release_action(s);
     if (act == ACT_TALK) s->gait.wave = 0;
     if ((int)(s - sims) == player && on_board) skate_off(s);
@@ -916,6 +925,12 @@ static int is_night(void) { return clock_min >= NIGHT_FROM || clock_min < NIGHT_
 static int is_work(void) { return job_on_shift(); }
 
 static void run_action(Sim *s) {
+    // A housemate's normal-speed shift can outlast any animation timer.
+    // BT_WORK drives the hands. The clock owns effort and completion.
+    if (s->action==ACT_WORK) {
+        if (!is_work()) finish_action(s);
+        return;
+    }
     int me = (int)(s - sims), snap[NEED_N]; memcpy(snap, s->need, sizeof snap);
     switch (s->action) {
         case ACT_EAT: if (s->act_var == 8) { if (!(s->act_t & 7)) s->skill_cook++; break; }   // (baking: no eating yet)
@@ -964,7 +979,6 @@ static void run_action(Sim *s) {
             s->need[N_FUN]+=40;
             break;
         }
-        case ACT_WORK: if (is_work()) { s->need[N_FUN] -= 20 * sim_need_pct / 100; if (!(s->act_t & 63)) s->gait.wave = 24; if (job_car == CAR_FARM && !(s->act_t & 15)) s->skill_farm++; } else { s->act_t = 0; } break;   // (the minutes count in clock_tick)
         default: break;
     }
     need_gains(s, snap);   // (TRAITS: E_GAIN_*, E_ACT_*)
@@ -1498,13 +1512,18 @@ static void homework_done(Sim *s) {
 }
 static int free_floor_near(int lvl, int x0, int y0, int *ox, int *oy) {   // an empty floor tile beside (x0, y0) on that storey, nobody on it
     static const signed char dx[8] = { 1, -1, 0, 0, 1, -1, 1, -1 }, dy[8] = { 0, 0, 1, -1, 1, 1, -1, -1 };
+    int previous=world_lvl, found=0;
+    world_lvl=lvl;
     for (int k = 0; k < 8; k++) {
         int x = x0 + dx[k], y = y0 + dy[k];
-        if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1 || *world_cell(lvl, x, y) != '.') continue;
+        // A placement probe must not allocate a storey or dirty a lot.
+        if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1 ||
+            world_at_l(lvl,x,y)!='.' || !world_walkable(x,y)) continue;
         int busy = 0; for (int i = 0; i < nsims; i++) if (sim_tile_x(&sims[i]) == x && sim_tile_y(&sims[i]) == y && sims[i].lvl == lvl) busy = 1;
-        if (!busy) { *ox = x; *oy = y; return 1; }
+        if (!busy) { *ox = x; *oy = y; found=1; break; }
     }
-    return 0;
+    world_lvl=previous;
+    return found;
 }
 static void bake_done(Sim *s) {   // the cake comes out: on its party table beside the cook
     int x, y;
@@ -1738,15 +1757,27 @@ static void school_go(void) {   // 8 AM, MONDAY TO FRIDAY: the kids and the teen
     if (went) sim_note(went > 1 ? "THE KIDS ARE OFF TO SCHOOL" : "OFF TO SCHOOL");
 }
 static void school_back(void) {   // 3 PM: home again, by the one you play (wherever the family is)
-    const Sim *p = &sims[player]; int n = 0;
-    for (int i = 0; i < nsims; i++) {
-        Sim *k = &sims[i]; if (!k->away) continue;
-        k->away = 0; k->lvl = p->lvl;
-        k->x = p->x + (n % 2 ? 90 : -90); k->z = p->z - 60 * (n / 2) - 60; n++;
+    const Sim *p=&sims[player];
+    int n=0, used_n=0, previous=world_lvl;
+    uint16_t used[MAX_SIMS];
+    world_lvl=p->lvl;
+    for(int i=0;i<nsims;i++){
+        const Sim *s=&sims[i];
+        if(!s->away && s->lvl==p->lvl)used[used_n++]=(uint16_t)(sim_tile_y(s)*MW+sim_tile_x(s));
+    }
+    for (int i=0;i<nsims;i++){
+        Sim *k=&sims[i]; if (!k->away) continue;
+        int id=world_free_arrival(sim_tile_x(p),sim_tile_y(p),used,used_n);
+        if(id<0)id=world_free_arrival(sim_tile_x(p),sim_tile_y(p),NULL,0);
+        if(id<0)continue;
+        used[used_n++]=(uint16_t)id;
+        k->away=0; k->lvl=p->lvl; n++;
+        k->x=(id%MW)*TILE+TILE/2; k->z=-(id/MW)*TILE-TILE/2;
         k->grade = (u8)MIN(100, k->grade + 6);
         k->need[N_FUN] = MAX(0, k->need[N_FUN] - (20 << 10)); k->need[N_SOCIAL] = MIN(100 << 10, k->need[N_SOCIAL] + (15 << 10));
         sim_moodlet(k, ML_SCHOOL);
     }
+    world_lvl=previous;
     if (n) sim_note("HOME FROM SCHOOL: HOMEWORK!");
 }
 const char *sim_life_text(const Sim *s, int full) {   // INFANT, TODDLER, CHILD.. with the days into it; a plant sim's greying in place of old age
@@ -1812,17 +1843,29 @@ static int clock_due(const Sim *s) {
     clock_phase -= MINUTE_UNITS;
     return 1;
 }
+static void work_minute(Sim *s, int units) {
+    s->need[N_FUN]=MAX(0,s->need[N_FUN]-20*sim_need_pct/100);
+    if (job_car==CAR_FARM && ((job_worked+units)>>4)>(job_worked>>4)) s->skill_farm++;
+    job_worked+=units;
+}
 static void clock_tick(void) {
     if (sim_rt) { u32 now = sim_rt_now(); rt_on = now != 0;
         if (rt_on) { rt_follow(now);
             if (sims[player].action == ACT_WORK && is_work()) {   // at work: the shift's work done in a blink (a minute a step), paid when the shift ends
                 const Career *cr = &careers[job_car]; if (work_cap < 0) work_cap = MIN((cr->to - cr->from) * 60, job_worked + cr->to * 60 - clock_min);
-                if (job_worked < work_cap) job_worked++; else { finish_action(&sims[player]); sim_note("SHIFT DONE. PAID WHEN IT ENDS"); }
+                if (job_worked < work_cap) work_minute(&sims[player],1); else { finish_action(&sims[player]); sim_note("SHIFT DONE. PAID WHEN IT ENDS"); }
             } else work_cap = -1;
             return; } }
     if (clock_due(&sims[player])) clock_minute();
 }
 COLD static void clock_minute(void) {
+    // Credit the interval just worked, including the last minute before
+    // closing. In RTC mode the controlled worker already does a fast shift.
+    Sim *worker=on_duty();
+    if (worker && !(rt_on && worker==&sims[player]) && is_work()) {
+        int jw=tr_scale(worker->tr,E_JOB_PERF,100);
+        work_minute(worker,jw/100+((jw%100)>(int)(look_rand()%100)));
+    }
     clock_min++;
     if (!(clock_min % 60)) pop_hour();   // (the lives of the ones who know you, off the map: an hour at a time)
     if (!(clock_min % 30) && clock_min >= 8 * 60 && clock_min < 19 * 60 && world_zone == ZONE_CITY && fm_total()) {   // FARM LIFE: by a farm stand with food to sell, the townsfolk come to buy
@@ -1831,7 +1874,6 @@ COLD static void clock_minute(void) {
     for (int i = 0; i < nsims; i++) { wants_minute(&sims[i]); moodlets_minute(&sims[i]); }
     gotchi_minute();
     if (clock_min == 16 * 60) for (int i = 0; i < nsims; i++) for (int j = 0; j < nsims; j++) { int r = sims[i].rel[j], dd = tr_scale(sims[i].tr, E_REL_DECAY, 20), st = dd / 10 + ((dd % 10) > (int)(look_rand() % 10)); sims[i].rel[j] = (s8)(r > 0 ? MAX(0, r - st) : r < 0 ? MIN(0, r + st) : 0); }   // (TRAITS: E_REL_DECAY)   // 4 PM: the day's warmth fades a little
-    if (sims[player].action == ACT_WORK && is_work()) { int jw = tr_scale(sims[player].tr, E_JOB_PERF, 100); job_worked += jw / 100 + ((jw % 100) > (int)(look_rand() % 100)); }       // minutes worked this shift (TRAITS: E_JOB_PERF)
     if (clock_day < 5 && day_count > 0) {   // school: the bus at 8, home at 3 (not on the day you move in)
         if (clock_min == 360) {   // 6 AM: the morning paper (borrowed from BORE on the GBA): the headline, and three jobs in the classifieds
             static const char *const news[12] = { "SKATE PLAZA PACKED ALL WEEKEND", "LOCAL BORE LANDS A KICKFLIP", "PIZZA PRICES UP AGAIN", "MYSTERY LIGHTS OVER THE POOL",
@@ -1850,17 +1892,19 @@ COLD static void clock_minute(void) {
         if (on && clock_min == from - 60) { sprintf(b, "WORK AT %s: PHONE, JOBS", hour_name(cr->from, h)); sim_note(b); }
         if (on && clock_min == from) { snprintf(b, sizeof b, "WORK NOW: %s", job_place); sim_note(b); job_worked = 0; }
         if (on && clock_min == to) {
-            int len = to - from, w = MIN(job_worked, len), full = tr_scale(sims[player].tr, E_PAY0 + job_car, tr_scale(sims[player].tr, E_JOB_PAY, job_pay())), pay = 0;   // (TRAITS: E_JOB_PAY, E_PAY_*)
-            if (luck_roll(&sims[player], 3)) full += full / 5;
-            if (w >= len * 55 / 100) { pay = full * w / len; if (w >= len * 95 / 100) pay += full / 5; { int gd = tr_scale(sims[player].tr, E_JOB_PROMO, 100); job_days_good += gd / 100 + ((gd % 100) > (int)(look_rand() % 100)); } pay = pay * (100 + char_lvl(&sims[player]) * 2) / 100; }   // (TRAITS: E_JOB_PROMO)   // (a charmer gets the better deal)
+            Sim *earner=worker?worker:&sims[player];
+            int len = to - from, w = MIN(job_worked, len), full = tr_scale(earner->tr, E_PAY0 + job_car, tr_scale(earner->tr, E_JOB_PAY, job_pay())), pay = 0;   // (TRAITS: E_JOB_PAY, E_PAY_*)
+            if (luck_roll(earner, 3)) full += full / 5;
+            if (w >= len * 55 / 100) { pay = full * w / len; if (w >= len * 95 / 100) pay += full / 5; { int gd = tr_scale(earner->tr, E_JOB_PROMO, 100); job_days_good += gd / 100 + ((gd % 100) > (int)(look_rand() % 100)); } pay = pay * (100 + char_lvl(earner) * 2) / 100; }   // (TRAITS: E_JOB_PROMO)   // (a charmer gets the better deal)
             else if (w >= len / 4) pay = full * w / len;
-            else if ((int)(look_rand() % 100) < tr_scale(sims[player].tr, E_JOB_STRIKE, 100)) job_strikes++;   // (TRAITS: E_JOB_STRIKE)
-            if (pay) { cash += pay; story_paid++; sprintf(b, "PAID $%d", pay); sim_note(b); wants_event(&sims[player], W_PAID, 0); sim_moodlet(&sims[player], ML_PAYDAY);
+            else if ((int)(look_rand() % 100) < tr_scale(earner->tr, E_JOB_STRIKE, 100)) job_strikes++;   // (TRAITS: E_JOB_STRIKE)
+            if (pay) { cash += pay; story_paid++; sprintf(b, "PAID $%d", pay); sim_note(b); wants_event(earner, W_PAID, 0); sim_moodlet(earner, ML_PAYDAY);
                        if (story_paid == 1) sim_note("THE ISLAND FERRY IS OPEN NOW!"); audio_voice(VOICE_YAHOO); }
-            else { sim_note("NO PAY TODAY, SORRY"); wants_fear(&sims[player], F_BADDAY); }
-            if (job_days_good >= (char_lvl(&sims[player]) >= 5 ? 2 : 3) && job_level < 5) { job_level++; tr_ev(sims[player].tr, EV_PROMOS, 1); job_days_good = 0; job_strikes = 0; snprintf(b, sizeof b, "PROMOTED: %s!", job_title()); sim_note(b);
-                                                       wants_event(&sims[player], W_PROMO, 0); sim_moodlet(&sims[player], ML_PROMOTED); }
-            if (job_strikes >= 3 && job_level > 0) { job_level--; job_strikes = 0; sim_note("OUCH. YOU GOT DEMOTED"); wants_fear(&sims[player], F_DEMOTED); }
+            else { sim_note("NO PAY TODAY, SORRY"); wants_fear(earner, F_BADDAY); }
+            if (job_days_good >= (char_lvl(earner) >= 5 ? 2 : 3) && job_level < 5) { job_level++; tr_ev(earner->tr, EV_PROMOS, 1); job_days_good = 0; job_strikes = 0; snprintf(b, sizeof b, "PROMOTED: %s!", job_title()); sim_note(b);
+                                                       wants_event(earner, W_PROMO, 0); sim_moodlet(earner, ML_PROMOTED); }
+            if (job_strikes >= 3 && job_level > 0) { job_level--; job_strikes = 0; sim_note("OUCH. YOU GOT DEMOTED"); wants_fear(earner, F_DEMOTED); }
+            if(worker && worker->action==ACT_WORK) finish_action(worker);
         }
     }
     if (clock_min >= 1440) {
@@ -1961,6 +2005,7 @@ void sim_skip_days(int n) {
     // A scripted day crosses midnight once, independent of the player's
     // speed and the partially elapsed minute. RTC owns its own calendar.
     if (rt_on) return;
+    if(n>0)school_back();
     crime_skip = 1;
     for (int i = 0; i < n; i++) { clock_min = 1439; clock_minute(); }
     clock_min = 8 * 60; clock_phase = 0; crime_skip = 0;
@@ -2633,7 +2678,7 @@ static void place_do(Sim *s, int code) {
         case PC_TRIP:
             if(world_trip_anchor(world_service_lot(pie_mx,pie_my,0),(unsigned char)world_at(pie_mx,pie_my)))travel_asked=1;
             else sim_note("VISIT A HOTEL RECEPTION OR TRANSPORT STOP");break;
-        case PC_WORK: if (job_none) { sim_note("YOU DO NOT WORK HERE (YET): PHONE, JOBS"); return; } begin_action(s, ACT_WORK, pie_mx, pie_my); { char b[40]; snprintf(b, sizeof b, "AT WORK: %s", job_title()); sim_note(b); } break;
+        case PC_WORK: if (job_none) { sim_note("YOU DO NOT WORK HERE (YET): PHONE, JOBS"); return; } begin_action(s, ACT_WORK, pie_mx, pie_my); if(s->action!=ACT_WORK)return; { char b[40]; snprintf(b, sizeof b, "AT WORK: %s", job_title()); sim_note(b); } break;
         case PC_MEAL: if (!pay(15)) return; begin_action(s, ACT_EAT, pie_mx, pie_my); s->act_var = 2; s->act_t = 260; sim_say(s, "THE SPECIAL, PLEASE"); break;
         case PC_SNACK: if (!pay(6)) return; begin_action(s, ACT_EAT, pie_mx, pie_my); s->act_var = 0; break;
         case PC_COFFEE: if (!pay(3)) return; begin_action(s, ACT_COFFEE, pie_mx, pie_my); s->act_var = 1; break;
@@ -2927,6 +2972,9 @@ int sim_front_service(void) {   // right in front of you: a place's counter, she
     return r;
 }
 void sim_take_job(int car, int bx, int by, const char *place) {
+    Sim *worker=on_duty();
+    if(worker)end_action(worker);
+    work_cap=-1;
     if (job_none) job_level = 0;
     job_none = 0;
     job_take(car, bx, by, place);

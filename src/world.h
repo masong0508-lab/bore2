@@ -84,6 +84,7 @@ int  world_backup(void);                         // keep the live lot aside whil
 void world_restore(void);                        // ... and bring it back
 void world_draw(int fx, int fy, int t, int cutaway);   // fx,fy = the tile the camera cares about (walls in front of it are cut low)
 int  world_walkable(int mx, int my);
+int world_free_arrival(int x,int y,const u16 *used,int n); // MW-stride cells on world_lvl
 int  world_chat_open(int level, int mx, int my);   // no wall or open void between speakers
 void world_doors_reset(void);                    // doors: forget who stood where last frame ...
 void world_door_mark(int tx, int ty);            // ... and say who stands where now (a door beside them slides open)

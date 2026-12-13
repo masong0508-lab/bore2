@@ -26,7 +26,6 @@ static u32 *logo_buf(void) { extern void *crowd_arena(void); return (u32 *)crowd
 #include "native_life.h"
 #include "items.h"
 #include "world.h"
-#include "arrival_plan.h"
 #include "sim.h"
 #include "citizens.h"
 #include "wants.h"
@@ -1608,14 +1607,14 @@ static int taxi_pay(void) {
 static void put_household(int px, int py) {     // arrival around an actual clear tile
     sim_park_for_travel();
     world_lvl=0;
-    int w=world_zone==ZONE_CITY?4*BM_BLK:MW,h=world_zone==ZONE_CITY?4*BM_BLK:MH,n=0;
+    int n=0;
     uint16_t used[MAX_SIMS];
     for(int i=0;i<nsims;i++){
         Sim *sm=&sims[i];sim_player_cancel_sim(sm);
         int x=px+i%3,y=py+i/3;
-        int id=bore_arrival_cell(x,y,w,h,used,n,world_walkable);
+        int id=world_free_arrival(x,y,used,n);
         if(id<0&&n)id=used[0]; // cramped edited property: share a safe cell, never a wall
-        if(id>=0){x=id%w;y=id/w;used[n++]=(uint16_t)id;}
+        if(id>=0){x=id%MW;y=id/MW;used[n++]=(uint16_t)id;}
         sm->x=x*TILE+TILE/2;sm->z=-(y*TILE+TILE/2);
         sm->path_n=0;sm->lvl=0;
     }

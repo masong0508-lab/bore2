@@ -20,7 +20,7 @@ code += re.search(r'^static struct .* dog;', source, re.M)[0] + '\n'
 code += source[source.index('static const char *const JOBNM'):source.index('static const char *const WNM')]
 code += '\n'.join(function(source,n) for n in (
     'social_progress','household_social',
-    'hit','job_rate','job_blocked','job_good_shift','job_take','job_work','job_choose',
+    'hit','job_rate','job_new_day','job_blocked','job_good_shift','job_take','job_work','job_choose',
     'job_touch','juke_count','juke_archive_toggle','juke_play','juke_skip','juke_page',
     'juke_touch','pet_open','pet_choose','pet_touch','dog_reset','dog_step'))
 code += r'''
@@ -47,6 +47,23 @@ static void career(void) {
         job_take(j);minutes=720;job_work();
         CHECK(funds==1000+pay&&minutes==720,"switching careers does not reset day");
     }
+    fresh();job_take(0);
+    sims[0].act=1;sims[0].tx+=16;
+    job_work();
+    CHECK(minutes==700&&funds==1000&&!life[0].worked&&sims[0].act==1,"do not skip a queued action to work");
+    sims[0].act=-1;sims[0].act_left=30;
+    job_work();
+    CHECK(minutes==700&&funds==1000&&sims[0].act_left==30,"finish ongoing activity before work");
+    sims[0].act_left=0;o_need=3;o_rt=1;
+    job_work();
+    CHECK(minutes==700&&life[0].shifts==1&&sims[0].need[0]==55,"only the worker did a real-time shift");
+    CHECK(sims[1].need[0]==90&&sims[1].need[2]==90,"roommates do not lose six hours in real time");
+    CHECK(sims[0].tx==sims[0].x&&sims[0].wx==sims[0].x,"old walking route ends on shift");
+    fresh();job_take(0);minutes=2*1440+700;job_work();
+    CHECK(job_blocked()!=NULL,"one shift per weekday");
+    for(int i=0;i<250;i++) { minutes+=1440;job_new_day(); }
+    minutes=252*1440+700;
+    CHECK(job_blocked()==NULL,"old shift stamp cannot lock out day 252");
     fresh();sims[0].age=12;jobui=1;job_touch(90,32);CHECK(!life[0].job,"child cannot sign up");
     sims[0].age=13;job_touch(100,32);
     int times[]={359,360,959,960,5*1440+360,6*1440+360,7*1440+360};

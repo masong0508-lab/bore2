@@ -6,6 +6,7 @@
 #define main bore_main
 #include "../src/main.c"
 #undef main
+#include "../src/arrival_plan.h"
 #define PEOPLE_MAIN
 #include "people_population_support.h"
 
@@ -80,6 +81,9 @@ void sim_player_cancel_sim(Sim *s) {}
 void world_switch(int zone) { world_zone = zone; }
 void world_open_at(int bx, int by) { opened_bx = bx; opened_by = by; world_wbx = bx - 1; world_wby = by - 1; }
 int world_walkable(int x, int y) { return 1; }
+int world_free_arrival(int x,int y,const u16 *used,int n) {
+    return bore_arrival_cell(x,y,MW,MH,used,n,world_walkable);
+}
 int world_home_find(int zone, int bx, int by, int unit) { home_queries++; return 0; }
 const Home *world_home(int zone, int index) { return &arrival_home; }
 void far_reset(void) {}

@@ -15,6 +15,9 @@ public final class MeetupPlanTest {
         check(p!=null&&p.contact==resident&&p.place==park&&p.day==0&&p.start>=1026,"meet at actual leisure destination after commute");
         check(p.state(0,p.start-1)==MeetupPlan.UPCOMING&&p.state(0,p.start)==MeetupPlan.READY&&p.state(0,p.start+31)==MeetupPlan.MISSED,"arrival window");
         check(!p.completeAt(resident,office,0,p.start)&&!p.completeAt(resident+1,park,0,p.start),"wrong lot or person cannot complete");
+        check(!p.missedBy(0,p.start-30,60)&&p.missedBy(0,p.start-30,61),"last arrival minute is still on time");
+        check(p.missedBy(0,p.start+30,1)&&!p.missedBy(0,p.start+31,120),"only warn on a newly missed appointment");
+        check(!p.missedBy(0,p.start,0)&&!p.missedBy(0,p.start,-1),"no warning for nonpositive durations");
         check(p.completeAt(resident,park,0,p.start+30),"arrive on time at correct lot");
         check(p.waitMinutesAt(park,0,p.start-15)==15,"wait to appointment from its actual venue");
         check(p.waitMinutesAt(park,0,p.start-60)==60,"one-hour appointment wait allowed");
@@ -25,6 +28,8 @@ public final class MeetupPlanTest {
         check(MeetupPlan.find(resident,30,0,600,schedule,k->k==park?16:9,k->-1)==null,"no route, no meetup");
         MeetupPlan later=MeetupPlan.find(resident,30,0,1300,schedule,k->k==park?16:9,k->3);
         check(later!=null&&later.day==1&&later.start>=1026,"rollover finds tomorrow's real leisure window");
+        check(!later.missedBy(0,later.start,240),"no false warning for tomorrow");
+        check(later.missedBy(0,1439,later.start+32)&&!later.missedBy(0,1439,later.start+31),"deadline across midnight");
         check(later.waitMinutesAt(park,0,later.start-15)==0,"tomorrow's appointment is not treated as today's time");
         check(later.waitMinutesAt(park,1,later.start-15)==15,"tomorrow's appointment works after day rollover");
         check(MeetupPlan.find(resident,30,0,600,(d,m)->new ResidentSchedule.Entry(resident,park,ResidentSchedule.WORK),k->16,k->3)==null,"no booking during work");

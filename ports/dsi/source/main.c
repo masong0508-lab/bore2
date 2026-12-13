@@ -3933,10 +3933,16 @@ static int job_rate(int i, int career, int level) {
     if (career < 0 || career >= JOBN || level < 0 || level > 4) return 0;
     return trf_pay(&dtr[i], career, JOBPAY[career] * 10 * (level + 1));
 }
+// A day stamp fits in the existing save byte. Retire it at midnight
+// so a long hiatus cannot collide with the next 250-day cycle.
+static void job_new_day(void) {
+    for (int i=0; i<nsim; i++) life[i].worked=0;
+}
 static const char *job_blocked(void) {
     const Life *L = &life[ctl];
     if (stage_of(sims[ctl].age) < 3) return "Teens and older can work.";
     if (!L->job) return "Choose a career first.";
+    if (sims[ctl].act>=0 || sims[ctl].act_left>0) return "Finish or cancel your action first.";
     if ((minutes / 1440) % 7 >= 5) return "Weekend off. Come back Monday.";
     if (L->worked == (minutes / 1440) % 250 + 1) return "Shift complete for today.";
     int hr = (minutes / 60) % 24;
@@ -3959,9 +3965,21 @@ static void job_work(void) {
     int good=job_good_shift(),pay=job_rate(ctl,L->job-1,L->lvl),old=minutes;
     int dn=(minutes/1440)%250+1;
     jobui=0;
+    Sim *worker=&sims[ctl];
+    worker->wx=worker->tx=worker->x;
+    worker->wy=worker->ty=worker->y;
     L->worked = (u8)dn; if (L->shifts<65535) L->shifts++; if (!o_rt) minutes += 360;   // (Real time: the shift goes by in a blink, the clock stays real)
     static const u8 NPCT[4] = { 0, 25, 50, 100 };   // (a shift tires them as the Needs speed says)
-    for (int q = 0; q < nsim; q++) { static const u8 dd[6] = { 35, 20, 30, 0, 30, 20 }; for (int n = 0; n < 6; n++) { int v = sims[q].need[n] - (q == ctl ? dd[n] : 12) * NPCT[o_need & 3] / 100; if (sims[q].need[n] > 4) sims[q].need[n] = v < 4 ? 4 : v; } }
+    static const u8 cost[6] = { 35, 20, 30, 0, 30, 20 };
+    for (int q=0; q<nsim; q++) {
+        if (q!=ctl && o_rt) continue;  // nobody else skipped six hours
+        for (int n=0; n<6; n++) {
+            int *need=&sims[q].need[n];
+            if (*need<=4) continue;
+            *need-=(q==ctl ? cost[n] : 12)*NPCT[o_need & 3]/100;
+            if (*need<4) *need=4;
+        }
+    }
     if (minutes / 1440 != old / 1440) day_roll();
     trg_ev(EV_PAYDAYS, 1); if (good) { funds += pay; if (L->lvl<4) L->prog += (u8)trf_promo(&dtr[ctl]); else L->prog=0; L->strike = 0; sprintf(b, "Good shift! +$%d", pay); }
     else { funds += pay / 2; L->strike += (u8)trf_strike(&dtr[ctl]); sprintf(b, "Bad day... +$%d", pay / 2); life_fear(ctl, FR_BAD); }
@@ -5144,6 +5162,7 @@ static int sav_apply(void) {   // 1 = loaded
 }
 static void gt_day(void);
 static void day_roll(void) {
+    job_new_day();
     st_days++; hs_day_roll(); memset(ilim, 0, sizeof ilim); farm_midnight(); gt_day(); for (int k = 0; k < 64; k++) crt[k].talks = 0;
     for (int i = 0; i < nsim; i++) { Sim *m = &sims[i]; int s0 = stage_of(m->age); if (m->age < 99) { m->age += trf_age(&dtr[i]); if (m->age > 99) m->age = 99; } int s1 = stage_of(m->age); if (s0 != s1) { static char bf[40]; sprintf(bf, "%s is now a %s", sname[i], STGN[s1]); say(bf); } }
     for (int i = 0; i < nsim; i++) if (sims[i].age >= 80 && nsim > 1) { int alive = 0; for (int q = 0; q < nsim; q++) if (q != i && stage_of(sims[q].age) > 0) alive++; if (alive && (int)(hsh((u32)(minutes + i * 77)) % 100) < (sims[i].age - 79) * 7) { sim_die(i); break; } }

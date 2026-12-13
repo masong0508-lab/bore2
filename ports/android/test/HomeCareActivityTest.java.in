@@ -12,6 +12,7 @@ public final class HomeCareActivityTest {
     private final ResidentSchedule.Grid grid;
     private final int seed = SEED;
     private FamilyDog dog;
+    private MeetupPlan meetup;
     private final HomeCare care = new HomeCare();
     private final Household household = new Household();
     private final HomeSupplies supplies = new HomeSupplies();
@@ -132,6 +133,12 @@ public final class HomeCareActivityTest {
         String seed = "33,92,10,0,0,0";
         HomeCareActivityTest exact = new HomeCareActivityTest(grid, true, true, WEDNESDAY, 741, seed);
         equal("15 minutes · 12:36\nEnergy −0 · Food −1 · Fun −0 · Social −0", exact.waitPreview(15), "Wait preview");
+        exact.meetup=MeetupPlan.load("1,1234,"+DALE+","+HOME+",16,750",SEED,16,741,k->60,k->16);
+        check(exact.meetup!=null, "restore an appointment");
+        equal("",exact.meetupWarning(39),"can still arrive at 13:00");
+        check(exact.waitPreview(40).contains(exact.resident(DALE).name+" by 13:00"),"wait flags the person and deadline");
+        check(exact.meetupWarning(240).length()>0&&exact.minute==741&&exact.saves==0,"shift warning has no side effects");
+        exact.meetup=null;
         exact.commitWait(15);
         exact.expectCare("33,92,50,0,1,2", 1, "12:21 to 12:36 reaches Dale's lunch within one hour");
         exact.expectPlayer(756, WEDNESDAY, 16, 100, 99, 70, 70, 317, 0);

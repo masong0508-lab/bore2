@@ -437,8 +437,10 @@ static u16 material_id(const Mat *m) {
 #define MAXBOX 1000
 // Four ten-bit side IDs share one byte of high bits. Keep the top
 // directly addressable for the cap/underside and early visibility tests.
-typedef struct { u16 top; u8 side[4],high; } BoxMaterials;
-_Static_assert(MAXMAT<=1023 && sizeof(BoxMaterials)<=8,"item material cache layout");
+// These fixed IDs are read by value. Keep the records byte-aligned so
+// the cache does not spend a kilobyte on tail padding on stock consoles.
+typedef struct __attribute__((packed)) { u16 top; u8 side[4],high; } BoxMaterials;
+_Static_assert(MAXMAT<=1023 && sizeof(BoxMaterials)==7,"item material cache layout");
 static BoxMaterials box_ref[MAXBOX];
 static s16 box_base[NDEFS][2];     // first box index of each def's main / along-y boxes
 static int nbox;

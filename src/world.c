@@ -21,6 +21,7 @@
 #include "world_stream_models.h"
 #include "world_surface.h"
 #include "roof_height_cache.h"
+#include "arrival_plan.h"
 #include "roof_profile.h"
 #include "nature.h"
 #include "island.h"
@@ -1426,6 +1427,10 @@ static int world_covered0(int mx, int my) {   // a tile under the far end of a l
 static int world_walkable0(int mx, int my);
 // (the walkers, the route searches and the straight-line checks ask this for every tile they look at, every step: on the ground floor
 //  it reads the maps straight, and a bare floor tile's answer is world_covered's kept bit)
+// world_walkable rejects ungenerated and out-of-window city cells.
+int world_free_arrival(int x,int y,const u16 *used,int n){
+    return bore_arrival_cell(x,y,MW,MH,used,n,world_walkable);
+}
 int world_walkable(int mx,int my){
     if(!city_tile_valid(mx,my))return 0;
     if(world_lvl!=0||(unsigned)mx>=MW||(unsigned)my>=MH)return world_walkable0(mx,my);
@@ -2451,6 +2456,13 @@ static __attribute__((noinline)) int item_lift(int mx, int my, int lvl) {
 }
 static int defer_city_props;
 static int dbg_prop_lite,dbg_prop_omitted;
+// The PS1 has no count-trailing-zero instruction. One multiply and a
+// 32-byte table locate the next occupied tile in a nonempty word.
+static inline int prop_offset(u32 bits){
+    static const u8 pos[32]={0,1,28,2,29,14,24,3,30,22,20,15,25,17,4,8,
+                              31,27,13,23,21,19,16,7,26,12,18,6,11,5,10,9};
+    return pos[((bits & (0u-bits))*0x077cb531u)>>27];
+}
 // Both masks cover exactly MW columns. Reject an empty row before the
 // five view-plane tests, including their divisions. The roof ring must
 // still rotate on empty rows so marks never survive into the next group.
@@ -2519,7 +2531,11 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
       TileView row=tile_view_row(&tvT,my);
       int sx0 = lx0, sx1 = lx1; tile_row_span(&row, 0, TILE * 3, TILE * 4 + 64, TILE * 5 + hm + 64, &sx0, &sx1);
       for (int mx = sx0; mx <= sx1; mx++) {
-        if (em) { u32 w = em[mx >> 5] >> (mx & 31); if (!w) { mx |= 31; continue; } if (!(w & 1)) continue; }
+        if (em) {
+            u32 w = em[mx >> 5] >> (mx & 31);
+            if (!w) { mx |= 31; continue; }
+            if (!(w & 1)) { mx+=prop_offset(w); if (mx>sx1) break; }
+        }
         int id=bld[my][mx];
         int inR=mx>=rx0&&mx<=rx1&&my>=ry0&&my<=ry1;
         // Detail bounds grow to include whole buildings. Outdoor cells
@@ -3158,6 +3174,10 @@ static void roofs_draw(int fx, int fy) {
     // The light is constant in this roof pass (world axes). A zero entry is
     // unused; gfx_light always returns at least 16 for ordinary world shading.
     u8 roof_light[75] = {0};
+    // Neighbouring shingles often share both the palette and light level.
+    const u8 *last_palette = NULL;
+    int last_light = -1;
+    u32 last_tint = 0;
     int light_pitch[3]={-1,-1,-1};
     gfx_set_identity();
     { static const signed char ex[4] = { 0, 1, 0, -1 }, ey[4] = { 1, 0, -1, 0 };
@@ -3183,7 +3203,9 @@ static void roofs_draw(int fx, int fy) {
           int sx0 = lx0, sx1 = lx1; tile_row_span(&viewrow, 0, TILE + 64, TILE * 2 + 64, TILE * 3 + 64, &sx0, &sx1);
           if (fr_lo[y] <= fr_hi[y]) { if (sx0 > sx1) sx0 = sx1 = fr_lo[y]; if (fr_lo[y] < sx0) sx0 = fr_lo[y]; if (fr_hi[y] > sx1) sx1 = fr_hi[y]; sx0 = MAX(sx0, lx0); sx1 = MIN(sx1, lx1); }
           for (int x = sx0; x <= sx1; x++) {
-            { u32 w = (row[x >> 5] & ~skip_cur[x >> 5]) >> (x & 31); if (!w) { x |= 31; continue; } if (!(w & 1)) continue; }   // (32 tiles of open air at a time)
+            u32 w = (row[x >> 5] & ~skip_cur[x >> 5]) >> (x & 31);
+            if (!w) { x |= 31; continue; }
+            if (!(w & 1)) { x+=prop_offset(w); if (x>sx1) break; }
             int b = bld[y][x];
             if (b && ((world_zone == ZONE_CITY && world_wbx >= 0 && !b_str[b]) ||
                       (b_see[b] && !world_fp && !world_roof_show))) {
@@ -3191,6 +3213,14 @@ static void roofs_draw(int fx, int fy) {
                 continue;
             }
             if (!in_range(x, y)) continue;
+            // A complete flat slab is submitted once, at its anchor.
+            // Jump over later rows before setting up lighting or terrain.
+            // Recessed and edited roofs without the anchor still use tiles.
+            int flat = b && b_sty[b]==2 && b_top[b]==l && b_rect_get(b);
+            if (flat && (x!=b_x0[b] || y!=b_y0[b]) && rm_get(l,b_x0[b],b_y0[b])) {
+                x=b_x1[b];
+                continue;
+            }
             if(b!=cur_b){
                 cur_b=b; pitch_idx=(b_pit[b]&15)%NROOF_PITCH;
                 pitch=roofPitch[pitch_idx]; rc=roofCol[b_col[b]%NROOF_COL]; rc_sty=b_sty[b];
@@ -3201,39 +3231,29 @@ static void roofs_draw(int fx, int fy) {
                 rc_pitch=pitch;
                 cache_pitch=-1; // a shared corner may belong to another roof
             }
-            // A rectangular slab must not cover a recessed wing or courtyard.
-            int flat = rc_sty == 2 && b && b_top[b] == l && b_rect_get(b);
-            if (flat) lift_to(world_zone == ZONE_CITY && world_wbx >= 0 ? gh_c(b_x0[b], b_y0[b]) : 0);
-            if (flat) {                // a flat roof: the building's whole top in one slab (drawn from its first tile)
-                if (x != b_x0[b] || y != b_y0[b]) {
-                    if (rm_get(l, b_x0[b], b_y0[b])) {
-                        x = building_run_end(bld[y],x,sx1,b);
-                        continue;
-                    }
-                }
-                else {
-                    int X0 = b_x0[b] * TILE - 17, X1 = (b_x1[b] + 1) * TILE + 17, Z0 = -b_y0[b] * TILE + 17, Z1 = -(b_y1[b] + 1) * TILE - 17, Y = base - 10;
-                    SVECTOR a, bb, cc, dd; setVector(&a, X0, Y, Z0); setVector(&bb, X1, Y, Z0); setVector(&cc, X0, Y, Z1); setVector(&dd, X1, Y, Z1);
-                    int L = CLAMP(gfx_light(0, -ONE, 0), 60, 220);
-                    wquad_f(&a, &bb, &cc, &dd, (118 * L) >> 7, (116 * L) >> 7, (112 * L) >> 7, !world_fp);
-                    setVector(&a, X0, Y - 24, Z1); setVector(&bb, X1, Y - 24, Z1); setVector(&cc, X0, Y, Z1); setVector(&dd, X1, Y, Z1); wquad_f(&a, &bb, &cc, &dd, 150, 146, 140, 1);   // the parapet
-                    setVector(&a, X1, Y - 24, Z0); setVector(&bb, X0, Y - 24, Z0); setVector(&cc, X1, Y, Z0); setVector(&dd, X0, Y, Z0); wquad_f(&a, &bb, &cc, &dd, 150, 146, 140, 1);
-                    setVector(&a, X0, Y - 24, Z0); setVector(&bb, X0, Y - 24, Z1); setVector(&cc, X0, Y, Z0); setVector(&dd, X0, Y, Z1); wquad_f(&a, &bb, &cc, &dd, 132, 128, 124, 1);
-                    setVector(&a, X1, Y - 24, Z1); setVector(&bb, X1, Y - 24, Z0); setVector(&cc, X1, Y, Z1); setVector(&dd, X1, Y, Z0); wquad_f(&a, &bb, &cc, &dd, 132, 128, 124, 1);
+            if (flat && x==b_x0[b] && y==b_y0[b]) {
+                lift_to(world_zone == ZONE_CITY && world_wbx >= 0 ? gh_c(b_x0[b], b_y0[b]) : 0);
+                int X0 = b_x0[b] * TILE - 17, X1 = (b_x1[b] + 1) * TILE + 17, Z0 = -b_y0[b] * TILE + 17, Z1 = -(b_y1[b] + 1) * TILE - 17, Y = base - 10;
+                SVECTOR a, bb, cc, dd; setVector(&a, X0, Y, Z0); setVector(&bb, X1, Y, Z0); setVector(&cc, X0, Y, Z1); setVector(&dd, X1, Y, Z1);
+                int L = CLAMP(gfx_light(0, -ONE, 0), 60, 220);
+                wquad_f(&a, &bb, &cc, &dd, (118 * L) >> 7, (116 * L) >> 7, (112 * L) >> 7, !world_fp);
+                setVector(&a, X0, Y - 24, Z1); setVector(&bb, X1, Y - 24, Z1); setVector(&cc, X0, Y, Z1); setVector(&dd, X1, Y, Z1); wquad_f(&a, &bb, &cc, &dd, 150, 146, 140, 1);   // the parapet
+                setVector(&a, X1, Y - 24, Z0); setVector(&bb, X0, Y - 24, Z0); setVector(&cc, X1, Y, Z0); setVector(&dd, X0, Y, Z0); wquad_f(&a, &bb, &cc, &dd, 150, 146, 140, 1);
+                setVector(&a, X0, Y - 24, Z0); setVector(&bb, X0, Y - 24, Z1); setVector(&cc, X0, Y, Z0); setVector(&dd, X0, Y, Z1); wquad_f(&a, &bb, &cc, &dd, 132, 128, 124, 1);
+                setVector(&a, X1, Y - 24, Z1); setVector(&bb, X1, Y - 24, Z0); setVector(&cc, X1, Y, Z1); setVector(&dd, X1, Y, Z0); wquad_f(&a, &bb, &cc, &dd, 132, 128, 124, 1);
 #ifdef BORE_DC
-                    if (!world_fp) { int hh_ = (b_x0[b] * 7 + b_y0[b] * 13 + b_x1[b]) & 7, wd = X1 - X0 - 120, dp = Z0 - Z1 - 120;
-                        if (wd > 100 && dp > 100) { roof_unit(X0 + 70 + (hh_ * 53) % wd, Z1 + 70 + (hh_ * 37) % dp, Y, 26, 30);
-                                                    if (wd > 400 && dp > 300) roof_unit(X0 + 70 + (hh_ * 91 + 200) % wd, Z1 + 70 + (hh_ * 61 + 150) % dp, Y, 40, 44); } }
+                if (!world_fp) { int hh_ = (b_x0[b] * 7 + b_y0[b] * 13 + b_x1[b]) & 7, wd = X1 - X0 - 120, dp = Z0 - Z1 - 120;
+                    if (wd > 100 && dp > 100) { roof_unit(X0 + 70 + (hh_ * 53) % wd, Z1 + 70 + (hh_ * 37) % dp, Y, 26, 30);
+                                                if (wd > 400 && dp > 300) roof_unit(X0 + 70 + (hh_ * 91 + 200) % wd, Z1 + 70 + (hh_ * 61 + 150) % dp, Y, 40, 44); } }
 #endif
-                    x = building_run_end(bld[y],x,sx1,b);
-                    continue;
-                }
+                x=b_x1[b];
+                continue;
             }
             int vx, vy, vz; tile_view(&viewrow, x, 0, &vx, &vy, &vz);
             if (vz < -TILE) continue;
             if (ABS(vx) > (vz * 3) / 4 + TILE * 2) continue;
             if (ABS(vy) > (vz * 5) / 8 + TILE * 3) continue;
-            if (!flat) lift_to(b && world_zone == ZONE_CITY && world_wbx >= 0 ? gh_c(b_x0[b], b_y0[b]) : 0);   // (only for what is drawn: not for the tiles the view culls)
+            lift_to(b && world_zone == ZONE_CITY && world_wbx >= 0 ? gh_c(b_x0[b], b_y0[b]) : 0);   // (only for what is drawn: not for the tiles the view culls)
             // (further off, a roof's plane in fewer quads: 2 x 2 tiles past 7 tiles, 4 x 4 past 13; the shingles are a blur there)
             int sp = 1;
             if (!world_fp && !(x & 3) && !(y & 3) && vz > TILE * 13 && x + 3 <= lx1 && y + 3 <= ly1 && roof_merge_ok(l, x, y, b, 4)) sp = 4;
@@ -3271,7 +3291,12 @@ static void roofs_draw(int fx, int fy) {
                         L=gfx_light((-dhx*4096)/len,(-TILE*4096)/len,(-dhz*4096)/len);
                         if(li>=0)roof_light[li]=(u8)L;
                     }
-                    c = gfx_grade_tex((u32)MIN(255, (rc[0] * L) >> 7) | ((u32)MIN(255, (rc[1] * L) >> 7) << 8) | ((u32)MIN(255, (rc[2] * L) >> 7) << 16));
+                    if (last_palette != rc || last_light != L) {
+                        last_palette=rc; last_light=L;
+                        last_tint=gfx_grade_tex((u32)MIN(255, (rc[0]*L)>>7) |
+                            ((u32)MIN(255, (rc[1]*L)>>7) << 8) | ((u32)MIN(255, (rc[2]*L)>>7) << 16));
+                    }
+                    c=last_tint;
                     // Across the slope, swapping the middle UVs for a quarter turn.
                     u32 origin = roof_tex.u | ((u32)roof_tex.v << 8);
                     int across = ABS(dhz) >= ABS(dhx);
@@ -3754,13 +3779,6 @@ static int tree_blocks_view(int x,int y,int lift,int height){
     return slab1(ex,dx,cx-TILE/2,cx+TILE/2,&a,&b)&&
            slab1(ez,dz,cz-TILE/2,cz+TILE/2,&a,&b)&&
            slab1(ey,cam.at.vy-ey,-lift-height,-lift,&a,&b);
-}
-// The PS1 has no count-trailing-zero instruction. One multiply and a
-// 32-byte table locate the next occupied tile in a nonempty word.
-static inline int prop_offset(u32 bits){
-    static const u8 pos[32]={0,1,28,2,29,14,24,3,30,22,20,15,25,17,4,8,
-                              31,27,13,23,21,19,16,7,26,12,18,6,11,5,10,9};
-    return pos[((bits & (0u-bits))*0x077cb531u)>>27];
 }
 static void city_props(int fx,int fy,int t,int band,int l){
     extern int world_item_r;
