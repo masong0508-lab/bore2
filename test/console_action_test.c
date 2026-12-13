@@ -202,6 +202,9 @@ static int has_memory(const Sim *s, int id) {
     return 0;
 }
 static void conversations(void) {
+    CHECK(!strcmp(stop_hint(ACT_TALK,0),"END CHAT") && !strcmp(stop_hint(ACT_PHONE,0),"HANG UP"), "standing conversations show the matching cancel action");
+    CHECK(!strcmp(stop_hint(ACT_PHONE,3),"STOP") && !strcmp(stop_hint(ACT_PHONE,5),"STOP"), "texting and games are not calls");
+    CHECK(!strcmp(stop_hint(ACT_SLEEP,0),"WAKE UP") && !strcmp(stop_hint(ACT_SIT,0),"GET UP") && !strcmp(stop_hint(ACT_RUN,0),"STOP"), "only seated activities ask to get up");
     int x, y, who;
     for (int lead=0; lead<2; lead++) {
         Sim *a=reset(), *b=&sims[1];

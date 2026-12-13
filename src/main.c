@@ -3905,16 +3905,29 @@ static void pie_update(void) {
     if (PRESSED(PAD_CROSS)) { state = ST_LIFE;
         if (pie_cit) { if (citizens_pie_do(pie_sel)) { pie_n = citizens_pie_more(pie_opt); pie_sel = 0; if (pie_n > 1) state = ST_PIE; } } else sim_pie_do(pie_sel); }
 }
-static void pie_draw(void) {   // (the same panel as OPTIONS: a card with a slim header naming who or what it is, the choices round a hub, the hints bar under them)
+// Keep the clockwise D-pad order. Space each side in rows so adjacent
+// diagonals can never overlap, even with eight long action names.
+typedef struct { int x,y,w; } PieButton;
+enum { PIE_LEFT=14, PIE_WIDTH=292, PIE_CENTER=160 };
+static PieButton pie_button(int i,int n,int cy,const char *label) {
+    int row=MIN(i,n-i), dy=(92*2*row+n/2)/n-46;
+    int middle=i==0 || 2*i==n;
+    int w=MIN(ui_tw(1,label)+12,middle?PIE_WIDTH-16:124);
+    int dx=middle?0:MAX(78-ABS(dy)/2,w/2+16);
+    int x=PIE_CENTER+(i*2>n?-dx:dx);
+    return (PieButton){x-w/2,cy+dy-8,w};
+}
+static void pie_draw(void) {
     life_draw();
     const char *t = pie_cit ? citizens_pie_title() : sim_pie_title(); char sb[40];
-    int top = ui_window_s(40, 22, 240, 158, font_shaped(t, sb, sizeof sb)), cx = 160, cy = top + 60, RX = pie_n > 4 ? 68 : 56, RY = pie_n > 4 ? 46 : 38;
-    ui_icon_disc(cx, cy, 24, pie_cit ? IC_CHAT : IC_ARROW, UI_BLUE, UI_WHITE);
-    for (int i = 0; i < pie_n; i++) {
-        int a = (i * 4096 / pie_n) & 4095, x = cx + ((isin(a) * RX) >> 12), y = cy - ((icos(a) * RY) >> 12);
-        int w = MIN(ui_tw(1, pie_opt[i]) + 18, 112), sel = i == pie_sel;
-        ui_round(x - w / 2, y - 8, w, 16, 6, sel ? UI_RGB(70, 176, 238) : UI_WHITE, sel ? UI_BLUE2 : UI_RGB(226, 232, 242), 0);
-        ui_text_box(x - w / 2, y - 8, w, 16, TX_CENTER | TX_MID, 1, pie_opt[i], sel ? UI_WHITE : UI_INK);
+    int cy = ui_window_s(PIE_LEFT,22,PIE_WIDTH,158,font_shaped(t,sb,sizeof sb))+60;
+    ui_icon_disc(PIE_CENTER,cy,24,pie_cit?IC_CHAT:IC_ARROW,UI_BLUE,UI_WHITE);
+    for (int i=0;i<pie_n;i++) {
+        const char *label=pie_opt[i];
+        PieButton r=pie_button(i,pie_n,cy,label);
+        int sel=i==pie_sel;
+        ui_round(r.x,r.y,r.w,16,6,sel?UI_RGB(70,176,238):UI_WHITE,sel?UI_BLUE2:UI_RGB(226,232,242),0);
+        ui_fit_box(r.x+4,r.y,r.w-8,16,TX_CENTER|TX_MID,label,sel?UI_WHITE:UI_INK);
     }
     ui_hints(160, 164, "DPAD PICK|X DO IT|O NEVER MIND", 1);
     if(pie_cit)citizens_profile();

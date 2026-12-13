@@ -2259,9 +2259,15 @@ static int staff_only(int lot, char c) {   // the kitchens, the office's desks, 
     }
     return 0;
 }
+static const char *stop_hint(int act,int variant) {
+    if (act==ACT_TALK) return "END CHAT";
+    if (act==ACT_PHONE && variant<3) return "HANG UP";
+    if (act==ACT_SLEEP) return "WAKE UP";
+    return act==ACT_SIT || act==ACT_WC ? "GET UP" : "STOP";
+}
 static const char *sim_hint_(void) {
     const Sim *s = &sims[player];
-    if (s->action != ACT_NONE && s->action != ACT_WALK) return "GET UP";
+    if (s->action != ACT_NONE && s->action != ACT_WALK) return stop_hint(s->action,s->act_var);
     int mx, my, who;
     if (!target_of(s, &mx, &my, &who)) return "";
     if (who >= 0) return "TALK";

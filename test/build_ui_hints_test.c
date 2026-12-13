@@ -85,6 +85,27 @@ static int check_footer(void) {
     return 0;
 }
 
+static int check_actions(void) {
+    const char *family[]={"TALK","JOKE","HUG","COMPLIMENT","TEASE","HELP WITH HOMEWORK","BEDTIME STORY","TALK FEELINGS"};
+    for(int n=2;n<=8;n++)for(int wide=0;wide<2;wide++){
+        PieButton row[8];
+        for(int i=0;i<n;i++){
+            const char *label=wide?"A VERY LONG OPTION NAME":family[i];
+            PieButton b=row[i]=pie_button(i,n,102,label);
+            if(b.x<PIE_LEFT+6 || b.x+b.w>PIE_LEFT+PIE_WIDTH-6 || b.y<44 || b.y+16>160)return 1;
+            if(b.y<116 && b.y+16>88 && b.x<174 && b.x+b.w>146)return 1;
+            for(int j=0;j<i;j++){
+                PieButton a=row[j];
+                if(abs(a.y-b.y)<20 && b.x<a.x+a.w+4 && a.x<b.x+b.w+4)return 1;
+            }
+            reset_capture();
+            ui_fit_box(b.x+4,b.y,b.w-8,16,TX_CENTER|TX_MID,label,UI_INK);
+            if(!glyph_count||font_min_x<b.x||font_max_x>b.x+b.w)return 1;
+        }
+    }
+    return 0;
+}
+
 int main(void) {
     int failed = 0;
     font_init();
@@ -94,11 +115,12 @@ int main(void) {
     }
 
     for (font_look = LOOK_SIMS; font_look <= LOOK_CAPS; font_look++) {
-        const char *targets[]={"TALK TO SHEEGROOT","TALK TO ABCDEFGHIJK","WAKE ABCDEFGHIJK"};
+        if(check_actions()){fprintf(stderr,"%s look %d action wheel overflow\n",PORT,font_look);failed=1;}
+        const char *targets[]={"END CHAT","HANG UP","WAKE UP","STOP","TALK TO SHEEGROOT","TALK TO ABCDEFGHIJK","WAKE ABCDEFGHIJK"};
         for (unsigned i=0;i<sizeof targets/sizeof targets[0];i++){
             reset_capture();
             draw_live_prompt(targets[i],"");
-            if(!saw_use || shortened || font_min_x<161 || font_max_x>309 || glyph_count<10){
+            if(!saw_use || shortened || font_min_x<161 || font_max_x>309 || glyph_count<MIN(10,(int)strlen(targets[i]))){
                 fprintf(stderr,"%s look %d clipped live prompt %s [%d,%d)\n",
                         PORT,font_look,targets[i],font_min_x,font_max_x);
                 failed=1;
