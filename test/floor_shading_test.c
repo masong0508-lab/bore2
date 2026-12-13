@@ -63,6 +63,9 @@ static void test_ground_window(void) {
     terrain_reads=1;
     gh_live=1;
     assert(gh_c(MW,MH)==MW-2*MH && terrain_reads==0);
+    terrain_reads=4;
+    ground_heights(MW-2,MH-2,MW-1,MH-1,h);
+    assert(terrain_reads==0 && h[0]==MW-2-2*(MH-2) && h[2]==MW-1-2*(MH-1));
     gh_live=0;
 }
 

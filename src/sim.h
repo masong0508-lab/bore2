@@ -7,6 +7,8 @@
 
 #define MAX_SIMS 8
 #define NEED_N 8
+// Existing save byte. Older games treat both nonzero states as autonomous.
+enum { SIM_MANUAL, SIM_FREE, SIM_WAIT };
 enum { N_FOOD, N_WC, N_REST, N_CLEAN, N_COMFY, N_FUN, N_SOCIAL, N_ROOM };
 enum { ACT_NONE, ACT_EAT, ACT_WC, ACT_SLEEP, ACT_SHOWER, ACT_SIT, ACT_FUN, ACT_TALK, ACT_WORK, ACT_WALK, ACT_COFFEE, ACT_READ, ACT_RUN, ACT_PHONE, ACT_TRAVEL, ACT_STAIRS, ACT_SWIM, ACT_CARE,
        ACT_GATHER, ACT_OUTING };   // (GATHER: the island's wood, stone, leaves, food, and its secrets: act_var says which, island.h G_)
@@ -19,7 +21,7 @@ typedef struct {
     int  need[NEED_N];      // 0..100 x 1024
     int  mood;              // -100..100
     int  action, act_t, act_x, act_y;   // what it does, steps left, the item tile
-    int  ai;                // 1: lives its own life
+    int  ai;                // SIM_MANUAL, SIM_FREE or SIM_WAIT
     int  think;             // thought bubble: a need (0..7) or -1
     int  think_t;
     // pathing
@@ -159,7 +161,7 @@ int crime_total(void); int crime_points(void); void sim_crime(int kind, int evid
 extern int sim_flash_req;   // a big moment (1 promoted, 2 married, 3 baby, 4 chapter, 5 level): the cut shows at most once every 40 s
 enum { DOG_MAKE = 1, DOG_CENTER, DOG_RESUME };   // DOG.OVL entry points, consumed by life_update
 extern int sim_want_dog;
-extern int sim_want_home;   // a Bore in need, far from the home with no way to meet it: main (home_go) takes the household home
+extern int sim_want_home;   // idle player requests a taxi home, subject to fresh controller input
 extern int sim_want_bus, bus_pass, pet_kind, pet_col, pet_hun, pet_x, pet_z, pet_yaw, pet_ph, pet_zone;   // the bus pass (good while day_count < bus_pass) and the pet
 extern int sim_want_super, sim_want_party, sim_want_dj, dj_xp, dj_heat;   // (the DJ booth) its hidden skill, the set's heat
 void sim_dj_hit(int tip);
@@ -191,7 +193,7 @@ int  sim_awake(const Sim *s);
 void sim_switch_player(void);
 void sim_set_player(int i);   // SWITCH SIM: take over anyone playable
 int  sim_playable(int i);
-extern u8 sim_hold;           // bits: housemates told to wait (no free will)
+void sim_toggle_wait(int i); // pause or resume a housemate's free will
 void sim_player_tank(int fwd, int turn, int run);   // first person: walk (4096 forward, negative back) and turn by turn
 int sim_outing_group(void);
 int sim_outing_check(int id);

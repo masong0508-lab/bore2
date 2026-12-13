@@ -445,8 +445,10 @@ static int feed_draw(void) {
 #define BORE_GATHER_NOTE "X ON TREES AND ROCKS: GATHER"
 #define BORE_JOB_PICK_NOTE "NO PAY, BUT NO BILLS EITHER. PICK ONE BELOW AND X TAKES IT. NEW ONES EVERY MORNING."
 #endif
+static int idle_steps;
 static void start_life(void) {
     if (life_started) return;
+    idle_steps = 0;
     feed.count=0;
     life_slot = new_life_slot; new_life_slot = -1;
     memset(&life_save_info, 0, sizeof life_save_info);
@@ -1057,7 +1059,6 @@ static void life_update(int steps) {
     if (sim_want_space) { sim_want_space = 0; if ((ovl = ovl_load("SPACE.OVL"))) { ovl->open(0); state = ST_SPACE; } return; }
     if (sim_want_prison) { int n = sim_want_prison; sim_want_prison = 0; if ((ovl = ovl_load("PRISON.OVL"))) { ovl->open(n); state = ST_PRISON; } return; }   // (HARD TIME: its own file on the disc)
     if (sim_want_dog) { int entry = sim_want_dog; sim_want_dog = 0; if ((ovl = ovl_load("DOG.OVL"))) { ovl->open(entry); state = ST_DOG; } return; }
-    if (sim_want_home) { sim_want_home = 0; if (world_zone == ZONE_CITY) home_go(); return; }   // (a Bore with a need and nothing to use out here: home by taxi)
     if (sim_want_bus) { sim_want_bus = 0; map_bus = 1; map_t = -1; state = ST_MAP; return; }   // (a bus stop: the bus map)
     if (sim_want_super) { sim_want_super = 0; if ((ovl = ovl_load("SUPER.OVL"))) { ovl->open(0); state = ST_SUPER; } return; }   // (SUPERSTAR: the band)
     if (sim_want_dj) { sim_want_dj = 0; if ((ovl = ovl_load("DJ.OVL"))) { ovl->open(0); state = ST_DJ; } return; }   // (the DJ booth: a file of its own on the disc)
@@ -1069,13 +1070,20 @@ static void life_update(int steps) {
     Sim *s = &sims[player];
     {   // YOUR BORE ALONE (borrowed from BORE on the GBA): the pad left alone a while, your Bore looks after itself like the rest of the
         // household (needs first, a chat now and then; never a fight or a proposal: those stay yours). Any button gives it back at once.
-        static int quiet, alone; int touched = (u16)~btn != 0 || (analog && (ABS(ls_x) > 20 || ABS(ls_y) > 20 || ABS(rs_x) > 20 || ABS(rs_y) > 20));
+        int touched = (u16)~btn != 0 || (analog && (ABS(ls_x) > 20 || ABS(ls_y) > 20 || ABS(rs_x) > 20 || ABS(rs_y) > 20));
         int wait = alone_opt == 2 ? 600 : 1500;
         if (touched || !alone_opt || on_board || s->bore.stage == AG_BABY) {
-            if (alone) { alone = 0; s->ai = 0; if (s->action == ACT_WALK) sim_player_cancel_sim(s); }
-            quiet = 0;
-        } else if ((quiet += steps) >= wait && !alone) { alone = 1; s->ai = 1; sim_note("ON ITS OWN NOW: ANY BUTTON TAKES OVER"); }
-        if (alone) { s->ai = 1; goto moved_alone; }
+            if (s->ai == SIM_FREE) { s->ai = SIM_MANUAL; if (s->action == ACT_WALK) sim_player_cancel_sim(s); }
+            idle_steps = 0;
+        } else if (s->ai == SIM_MANUAL && (idle_steps += steps) >= wait) {
+            s->ai = SIM_FREE;
+            sim_note("ON ITS OWN NOW: ANY BUTTON TAKES OVER");
+        }
+        if (sim_want_home) {
+            sim_want_home = 0;
+            if (s->ai == SIM_FREE && s->action == ACT_NONE && world_zone == ZONE_CITY) { home_go(); return; }
+        }
+        if (s->ai == SIM_FREE) goto moved_alone;
     }
     // movement: the stick relative to the camera
     int mx = 0, mz = 0;
@@ -3236,6 +3244,7 @@ static int save_game(int slot) {
     sim_note(save_error()); audio_voice(VOICE_NAH); return 0;
 }
 static int load_game(int slot) {   // 1: the saved life is up and running
+    idle_steps = 0;
     loading("LOADING YOUR GAME", 10);
     life_started = 0;
     if (!save_read(slot, load_body)) { save_msg = save_error(); return 0; }
@@ -4054,7 +4063,7 @@ static void sw_open(int back) { sw_sel = player; sw_back = back; sw_t = 0; state
 static void sw_update(void) {
     sw_t++;
 #ifdef AUTO_SWITCH
-    if (sw_t == 150) { sw_sel = 1; sim_set_player(1); sim_hold |= 4; state = ST_LIFE; return; }   // (test builds: play the second housemate)
+    if (sw_t == 150) { sw_sel = 1; sim_set_player(1); sim_toggle_wait(2); state = ST_LIFE; return; }   // (test builds: play the second housemate)
 #endif
     int col = sw_sel & 1, row = sw_sel >> 1;
     if (NAVP(PAD_LEFT) && col) sw_sel--;
@@ -4068,7 +4077,7 @@ static void sw_update(void) {
         if (sim_playable(sw_sel)) { sim_set_player(sw_sel); audio_voice(VOICE_YEHA); state = ST_LIFE; sim_note(sims[player].bore.first); return; }
         audio_voice(VOICE_NAH);
     }
-    if (PRESSED(PAD_SQUARE) && sw_sel != player && sim_playable(sw_sel)) { sim_hold ^= (u8)(1u << sw_sel); audio_voice(VOICE_AGREE); }   // free will on / off
+    if (PRESSED(PAD_SQUARE) && sw_sel != player && sim_playable(sw_sel)) { sim_toggle_wait(sw_sel); audio_voice(VOICE_AGREE); }   // free will on / off
 }
 static void sw_draw(void) {
     menu_bg(0);
@@ -4081,8 +4090,8 @@ static void sw_draw(void) {
         ui_text(x + 42, y + 4, 1, s->bore.first, ok ? UI_INK : UI_SOFT);
         ui_textfit(x + 42, y + 15, 100, sim_life_text(s, 1), UI_SOFT);
         ui_bar(x + 42, y + 31, 34, 6, CLAMP((m + 100) / 2, 0, 100), mc);
-        const char *tag = i == player ? "YOU" : s->bore.stage == AG_BABY ? "BABY" : s->away ? "AT SCHOOL" : ((sim_hold >> i) & 1) ? "WAITING" : "FREE WILL";
-        ui_badge(x + 80, y + 28, tag, i == player ? UI_BLUE : ((sim_hold >> i) & 1) ? UI_AMBER : UI_CARD2, i == player ? UI_WHITE : UI_INK);
+        const char *tag = i == player ? "YOU" : s->bore.stage == AG_BABY ? "BABY" : s->away ? "AT SCHOOL" : s->ai == SIM_WAIT ? "WAITING" : "FREE WILL";
+        ui_badge(x + 80, y + 28, tag, i == player ? UI_BLUE : s->ai == SIM_WAIT ? UI_AMBER : UI_CARD2, i == player ? UI_WHITE : UI_INK);
     }
     ui_hints(160, top + 198, "X PLAY THEM|SQ WAIT OR FREE WILL|O BACK", 1);
 }

@@ -39,8 +39,9 @@ typedef struct {
 typedef struct {
     u8  c[4][2][4];   // [row from the feet][z back..front][x left arm, left half, right half, right arm]: 0 empty, else colour slot 1..8
     u16 col[9];       // the person's colour slots (the same as Bore.col)
-    u8  legrows;      // coarse rows that are legs
-    u8  headrow;      // first coarse row of the head
+    u8  waist, chin;  // source heights in voxels, also the hip and shoulder limits
+    u8  wide[4];      // equal rigid half-rows that can draw as a single cell
+    u8  crown, top;   // split the face from the hair, preserve each life stage's height
 } LodBore;
 void voxel_lod_build(const Bore *b, LodBore *m);
 void voxel_draw_lod(const LodBore *m, const VECTOR *pos, int yaw, const Gait *g);

@@ -34,6 +34,7 @@ const char *hour_name(int h, char *out) { return "9 AM"; }
 static int world_hours, world_midnights, vblanks;
 void pop_hour(void) { world_hours++; }
 void pop_midnight(void) { world_midnights++; }
+int gfx_hb(void) { return 0; }
 int VSync(int mode) { return vblanks; }
 u32 dc_rtc_min(void) { return 0; }
 void dc_rumble(int strength, int duration) { abort(); }
@@ -41,10 +42,11 @@ void gotchi_minute(void) {}
 void wants_minute(Sim *s) {}
 void wants_roll_all(Sim *s) { abort(); }
 int citizens_send_buyer(int x, int y) { abort(); }
-void crowd_forget(int id) { abort(); }
+static int forgotten, released;
+void crowd_forget(int id) { forgotten++; }
 void look_default(Bore *b) { abort(); }
 void look_random(Bore *b) { abort(); }
-void look_release(Bore *b) { abort(); }
+void look_release(Bore *b) { released++; }
 void look_fix(Bore *b) { abort(); }
 int look_count(int row) { abort(); }
 int look_allowed(const Bore *b, int row, int v) { abort(); }
@@ -85,6 +87,7 @@ static int checks, failures;
     fprintf(stderr, "%s FAIL line %d: %s\n", PORT, __LINE__, why); } } while (0)
 static Sim *reset(void) {
     player = 0; nsims = 2; clock_min = 600; cash = 15000;
+    home_city = sim_want_home = think_tok = 0;
     world_zone = ZONE_HOME; world_lvl = 0; world_wbx = world_wby = -1;
     memset(lifeMap, '.', sizeof lifeMap);
     memset(floorMap, 0, sizeof floorMap);
@@ -323,6 +326,78 @@ static void set_errand(Sim *s, int to, int kind, int x, int y) {
     s->action=ACT_WALK; s->act_t=9999; s->path_n=4; s->path_i=1; s->errand=kind;
     s->talk_to=to; s->act_x=x; s->act_y=y;
 }
+static void household_orders(void) {
+    Sim *s = reset(), *other = &sims[1];
+    other->ai = SIM_FREE;
+    sim_toggle_wait(-1); sim_toggle_wait(player); sim_toggle_wait(nsims);
+    other->away = 1; sim_toggle_wait(1); other->away = 0;
+    other->bore.stage = AG_BABY; sim_toggle_wait(1); other->bore.stage = AG_ADULT;
+    CHECK(other->ai == SIM_FREE && s->ai == SIM_MANUAL, "only other playable residents can wait");
+    set_errand(other, 0, CARE_FEED, -1, 10);
+    other->spd = 12; other->gait.amp = 1024;
+    sim_toggle_wait(1);
+    CHECK(other->ai == SIM_WAIT && other->action == ACT_NONE && !other->spd && !other->gait.amp && !other->path_n &&
+          !other->path_i && !other->errand && other->talk_to == -1, "wait releases a walking order");
+    sim_toggle_wait(1);
+    CHECK(other->ai == SIM_FREE, "release wait resumes free will");
+    begin_action(other, ACT_READ, 11, 11); other->act_t = 2;
+    sim_toggle_wait(1);
+    CHECK(other->action == ACT_READ && other->act_t == 2, "wait permits a book already started");
+    complete(other);
+    CHECK(other->ai == SIM_WAIT && other->action == ACT_NONE, "finish the action and stay put");
+
+    sims[2] = sims[0]; sims[2].uid = 3; nsims = 3;
+    sim_set_player(2); mood_phase[1] = 37; mood_phase[2] = -41;
+    forgotten = released = 0;
+    remove_sim(0);
+    CHECK(nsims == 2 && player == 1 && sims[player].uid == 3 && sims[player].ai == SIM_MANUAL,
+          "last resident keeps control when a preceding member moves out");
+    CHECK(sims[0].uid == 2 && sims[0].ai == SIM_WAIT && mood_phase[0] == 37 && mood_phase[1] == -41,
+          "wait and mood smoothing belong to people, not roster slots");
+    CHECK(released == 1 && forgotten == 3, "free one face and refresh moved sprites");
+    sim_switch_player();
+    CHECK(player == 0 && sims[0].ai == SIM_MANUAL && sims[1].ai == SIM_FREE, "direct control clears wait");
+    sim_switch_player();
+    CHECK(sims[0].ai == SIM_FREE, "old wait stays cleared after switching back");
+    remove_sim(1);
+    CHECK(player == 0 && sims[0].ai == SIM_MANUAL, "select a successor when the player leaves");
+}
+
+static void self_care(void) {
+    Sim *p = reset(), *other = &sims[1];
+    world_zone = ZONE_CITY; home_city = 1;
+    other->ai = SIM_FREE; other->need[N_FOOD] = 12 << 10;
+    ai_think(other);
+    CHECK(!sim_want_home, "a hungry housemate cannot send the player home");
+    p->ai = SIM_FREE; p->need[N_FOOD] = 12 << 10;
+    think_tok = 0; ai_think(p);
+    CHECK(sim_want_home, "idle player can ask for a taxi when food is unavailable");
+    sim_set_player(1);
+    CHECK(!sim_want_home, "switching control cancels a pending self-care taxi");
+    p = reset(); p->ai = SIM_FREE;
+    p->need[N_REST] = 26 << 10; p->need[N_FOOD] = 30 << 10;
+    lifeMap[12][10] = 'F'; lifeMap[9][10] = 'S';
+    ai_think(p);
+    CHECK(p->action == ACT_WALK && p->act_y == 12, "a daytime nap can wait for lunch");
+    p = reset(); p->ai = SIM_FREE;
+    p->need[N_REST] = 18 << 10; p->need[N_FOOD] = 30 << 10;
+    lifeMap[12][10] = 'S'; lifeMap[9][10] = 'F';
+    ai_think(p);
+    CHECK(p->action == ACT_WALK && p->act_y == 12, "exhaustion still warrants daytime rest");
+
+    p = reset(); world_own_set(500, 500, NULL);
+    world_zone = ZONE_CITY; world_wbx = world_wby = 500;
+    int x, y;
+    lifeMap[4][10] = 'F'; lifeMap[17][10] = 'F';
+    CHECK(nearest_item(p, 'F', &x, &y) && y == 17, "own fridge outranks a closer item off the lot");
+    lifeMap[17][10] = '.';
+    CHECK(!nearest_item(p, 'F', &x, &y), "avoid sending someone off the lot to use furniture");
+    p->x = 5*TILE + TILE/2;
+    CHECK(!pick_stroll(p, &x, &y) || world_own_lot(x, y), "an idle stroll ends on the home lot");
+    p->x = 4*TILE + TILE/2;
+    CHECK(nearest_item(p, 'F', &x, &y) && y == 4, "ordinary search still works away from home");
+}
+
 static void handoffs(void) {
     for (int mode=0; mode<3; mode++) {
         Sim *s=reset(), *other=&sims[1];
@@ -564,6 +639,7 @@ static void gait_checks(void) {
 }
 
 int main(void) {
+    household_orders(); self_care();
     gait_checks();
     pacing(); schedule();
     messages(); homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();

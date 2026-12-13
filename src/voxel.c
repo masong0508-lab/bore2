@@ -1009,24 +1009,46 @@ void voxel_draw_covers(const Bore *b, const VECTOR *pos, int yaw, const Gait *g)
 }
 
 // ================================================================== CROWD MODEL (half resolution)
-// The full 6x4x8 build is folded into 4x2x4 cells: the arm columns stay on their own (so the silhouette keeps its arms), the four
-// inner columns pair up, depth and height pair up. A cell is solid when about a third of what it covers is; its colour is the slot
-// most of it was. The cells keep their size in world units (arm columns one block wide, the rest two), so a crowd member is as tall
-// and as wide as the full model and reads as the same person: same skin, hair, top, bottom, same walk.
+// Partition by joints instead of fixed 2x2x2 occupancy. A single-voxel
+// leg is a whole shin, even when the other seven samples are empty.
+// The centre columns hold legs, shirt, face and crown. Keep sleeves and
+// hands on their own pivots even on narrow builds with inset arms.
 void voxel_lod_build(const Bore *b, LodBore *m) {
-    static const u8 xa[4] = { 0, 1, 3, 5 }, xb[4] = { 1, 3, 5, 6 };
+    u8 votes[4][2][4][9] = {0};
     memcpy(m->col, b->col, sizeof m->col);
-    m->legrows = (u8)CLAMP((b->legs + 1) / 2, 1, 3);
-    m->headrow = (u8)CLAMP((b->legs + b->torso) / 2, 1, 3);
-    for (int cy = 0; cy < 4; cy++) for (int cz = 0; cz < 2; cz++) for (int cx = 0; cx < 4; cx++) {
-        int cnt[9] = { 0 }, n = 0, tot = 0;
-        for (int y = cy * 2; y < cy * 2 + 2; y++) for (int z = cz * 2; z < cz * 2 + 2; z++) for (int x = xa[cx]; x < xb[cx]; x++) {
-            int v = b->vox[y][z][x]; tot++;
-            if (v) { int s = v & 15; if (s == 13) s = 5; if (s < 1) s = 1; if (s > 8) s = 8; cnt[s]++; n++; }
+    memset(m->wide, 0, sizeof m->wide);
+    m->waist = b->legs;
+    m->chin = b->legs + b->torso;
+    m->crown = m->chin + b->headsz;
+    m->top = m->crown + b->headsz;
+    for (int y = 0; y < H; y++) {
+        int row = y < m->waist ? 0 : y < m->chin ? 1 : y < m->crown ? 2 : 3;
+        for (int z = 0; z < D; z++) for (int x = 0; x < W; x++) {
+            int v = b->vox[y][z][x];
+            if (!v) continue;
+            if (y >= m->top) m->top = y + 1;
+            int shape = v >> 4, slot = v & 15;
+            int arm = shape == 1 || shape == 2;
+            int col = arm ? (x < W/2 ? 0 : 3) : (x < W/2 ? 1 : 2);
+            if (slot == 13) slot = 5;
+            votes[row][z >= D/2][col][CLAMP(slot, 1, 8)]++;
         }
-        int best = 0, bn = 0;
-        for (int s = 1; s <= 8; s++) if (cnt[s] >= bn && cnt[s]) { bn = cnt[s]; best = s; }
-        m->c[cy][cz][cx] = (n * 3 >= tot && best) ? (u8)best : 0;
+    }
+    for (int y = 0; y < 4; y++) for (int z = 0; z < 2; z++) for (int x = 0; x < 4; x++) {
+        const u8 *v = votes[y][z][x];
+        int best = 0;
+        for (int s = 1; s <= 8; s++) if (v[s] && v[s] >= v[best]) best = s;
+        m->c[y][z][x] = (u8)best;
+    }
+    // The torso and head share a joint. Coalesce matching left/right
+    // halves only if their four other neighbours hide the same faces.
+    for (int y = 1; y < 4; y++) for (int z = 0; z < 2; z++) {
+        const u8 *c = m->c[y][z];
+        if (c[1] && c[1] == c[2] &&
+            !!m->c[y][1-z][1] == !!m->c[y][1-z][2] &&
+            !!m->c[y-1][z][1] == !!m->c[y-1][z][2] &&
+            (y == 3 || !!m->c[y+1][z][1] == !!m->c[y+1][z][2]))
+            m->wide[y] |= 1u << z;
     }
 }
 
@@ -1035,14 +1057,18 @@ static inline int lod_at(const LodBore *m, int x, int y, int z) {
     return m->c[y][z][x];
 }
 // draw the cells of one body part (cx0..cx1 columns, cy0..cy1 rows) in the current object space
-static void lod_cells(const LodBore *m, int cx0, int cx1, int cy0, int cy1, const u32 lc[9][6], int cull) {
-    static const short xs[5] = { -3 * VOX, -2 * VOX, 0, 2 * VOX, 3 * VOX };
+static void lod_cells(const LodBore *m, int cx0, int cx1, int cy0, int cy1, const int light[6], int cull) {
+    static const short xs[5] = { -2 * VOX, -VOX, 0, VOX, 2 * VOX };
+    int ys[5] = {0, -m->waist * VOX, -m->chin * VOX, -m->crown * VOX, -m->top * VOX};
+    if (cx0 == 0 || cx0 == 3) ys[0] = MIN(0, ys[1] + VOX); // hands reach the thigh
     for (int cy = cy0; cy <= cy1; cy++) for (int cz = 0; cz < 2; cz++) for (int cx = cx0; cx <= cx1; cx++) {
         int s = m->c[cy][cz][cx]; if (!s) continue;
-        int X0 = xs[cx], X1 = xs[cx + 1], Y0 = -(cy * 2 + 2) * VOX, Y1 = -(cy * 2) * VOX, Z0 = (cz - 1) * 2 * VOX, Z1 = Z0 + 2 * VOX;
+        int left = cx;
+        if (cx == 1 && cx1 == 2 && (m->wide[cy] & (1u << cz))) cx++;
+        int X0 = xs[left], X1 = xs[cx + 1], Y0 = ys[cy + 1], Y1 = ys[cy], Z0 = (cz - 1) * VOX, Z1 = Z0 + VOX;
         int hb = 0;
         if (lod_at(m, cx, cy, cz - 1)) hb |= 1;  if (lod_at(m, cx, cy, cz + 1)) hb |= 2;
-        if (lod_at(m, cx - 1, cy, cz)) hb |= 4;  if (lod_at(m, cx + 1, cy, cz)) hb |= 8;
+        if (lod_at(m, left - 1, cy, cz)) hb |= 4;  if (lod_at(m, cx + 1, cy, cz)) hb |= 8;
         if (lod_at(m, cx, cy + 1, cz)) hb |= 16; if (cy == 0 || lod_at(m, cx, cy - 1, cz)) hb |= 32;
         if (cull) {
             if (cam_lz > Z0) hb |= 1;  if (cam_lz < Z1) hb |= 2;
@@ -1055,7 +1081,7 @@ static void lod_cells(const LodBore *m, int cx0, int cx1, int cy0, int cy1, cons
             int X = (k & 1) ? X1 : X0, Z = (k & 2) ? Z1 : Z0;
             setVector(&t[k], X, Y0, Z); setVector(&bt[k], X, Y1, Z);
         }
-        #define LQ(a, b, c_, d, f) { u32 cc = lc[s][f]; quads += gfx_quad_f(a, b, c_, d, cc & 255, (cc >> 8) & 255, (cc >> 16) & 255, 1); }
+        #define LQ(a, b, c_, d, f) { u32 cc = lit(m->col[s], light[f]); quads += gfx_quad_f(a, b, c_, d, cc & 255, (cc >> 8) & 255, (cc >> 16) & 255, 1); }
         if (!(hb & 16)) LQ(&t[2], &t[3], &t[0], &t[1], 4)
         if (!(hb & 2))  LQ(&t[3], &t[2], &bt[3], &bt[2], 1)    // front +z
         if (!(hb & 1))  LQ(&t[0], &t[1], &bt[0], &bt[1], 0)    // back -z
@@ -1088,36 +1114,40 @@ void voxel_draw_lod(const LodBore *m, const VECTOR *pos, int yaw, const Gait *g)
     { int dx = cam.eye.vx - p.vx, dy = cam.eye.vy - p.vy, dz = cam.eye.vz - p.vz, c = icos(yaw), sn = isin(yaw);
       cam_lx = (dx * c - dz * sn) >> 12; cam_lz = (dz * c + dx * sn) >> 12; cam_ly = dy; }
     int cull = !lie;
-    int lr = m->legrows, hipY = -lr * 2 * VOX;
-    int armTop = -1; for (int cy = 3; cy >= 0 && armTop < 0; cy--) if (m->c[cy][0][0] || m->c[cy][1][0] || m->c[cy][0][3] || m->c[cy][1][3]) armTop = cy;
-    int shY = armTop < 0 ? hipY : -(armTop * 2 + 2) * VOX + 24;
-    MATRIX gmL[5];   // 0 body, 1 left leg, 2 right leg, 3 left arm, 4 right arm
-    gmL[0] = obj;
-    joint_matrix(&gmL[1], &obj, -legL, 0, 0, hipY, 0);   // (forward is +z: see voxel_draw)
-    joint_matrix(&gmL[2], &obj, -legR, 0, 0, hipY, 0);
-    joint_matrix(&gmL[3], &obj, -armL, 0, 0, shY, 0);
-    joint_matrix(&gmL[4], &obj, -armR, 0, 0, shY, 0);
-    gfx_set_object_m(&gmL[0]);
+    int hipY = -m->waist * VOX, shY = -m->chin * VOX + VOX/2;
+    gfx_set_object_m(&obj);
     gfx_set_light_yaw(yaw);
-    u32 lc[9][6];
-    { int L[6] = { gfx_light(0, 0, -ONE), gfx_light(0, 0, ONE), gfx_light(-ONE, 0, 0), gfx_light(ONE, 0, 0), gfx_light(0, -ONE, 0), gfx_light(0, ONE, 0) };
-      for (int s = 1; s <= 8; s++) for (int f = 0; f < 6; f++) lc[s][f] = lit(m->col[s], L[f]); }
-    lod_cells(m, 1, 2, lr, 3, lc, cull);                                   // torso and head (the body part above the legs)
-    // the eyes: two dark dots on the front of the lowest skin row of the head
-    for (int cy = 3; cy >= m->headrow; cy--) {
-        if (m->c[cy][1][1] == 1 && m->c[cy][1][2] == 1 && (!cull || cam_lz >= 2 * VOX)) {
-            int Y0 = -(cy * 2 + 2) * VOX, ey = Y0 + VOX * 2 * 45 / 100, eh = 12, fz = 2 * VOX + 2;
-            SVECTOR a, b, c, d; int ex[2] = { -VOX / 2 - 5, VOX / 2 - 5 };
-            for (int e = 0; e < 2; e++) {
-                setVector(&a, ex[e] + 10, ey, fz); setVector(&b, ex[e], ey, fz); setVector(&c, ex[e] + 10, ey + eh, fz); setVector(&d, ex[e], ey + eh, fz);   // seen from the front +x is on the left
-                quads += gfx_quad_f(&a, &b, &c, &d, 26, 22, 34, 1);
-            }
-            break;
+    int light[6] = { gfx_light(0, 0, -ONE), gfx_light(0, 0, ONE), gfx_light(-ONE, 0, 0),
+                     gfx_light(ONE, 0, 0), gfx_light(0, -ONE, 0), gfx_light(0, ONE, 0) };
+    // Shade just the faces submitted. A resting resident needs only
+    // the body transform, even while the camera is moving.
+    int moving = legL || legR || armL || armR;
+    if (!moving) {
+        lod_cells(m, 1, 2, 0, 0, light, cull);
+        lod_cells(m, 0, 0, 0, 1, light, cull);
+        lod_cells(m, 3, 3, 0, 1, light, cull);
+    }
+    lod_cells(m, 1, 2, 1, 3, light, cull);                                   // torso and head (the body part above the legs)
+    // The face is always on the front of the head, below the hairline.
+    if (m->c[2][1][1] == 1 && m->c[2][1][2] == 1 && (!cull || cam_lz >= VOX)) {
+        int ey = -m->crown * VOX + 6, eh = 12, fz = VOX + 2;
+        SVECTOR a, b, c, d;
+        for (int ex = -VOX/2 - 5; ex < VOX/2; ex += VOX) {
+            setVector(&a, ex + 10, ey, fz); setVector(&b, ex, ey, fz);
+            setVector(&c, ex + 10, ey + eh, fz); setVector(&d, ex, ey + eh, fz);
+            quads += gfx_quad_f(&a, &b, &c, &d, 26, 22, 34, 1);
         }
     }
-    gfx_set_object_m(&gmL[1]); lod_cells(m, 1, 1, 0, lr - 1, lc, cull);
-    gfx_set_object_m(&gmL[2]); lod_cells(m, 2, 2, 0, lr - 1, lc, cull);
-    gfx_set_object_m(&gmL[3]); lod_cells(m, 0, 0, 0, 3, lc, cull);
-    gfx_set_object_m(&gmL[4]); lod_cells(m, 3, 3, 0, 3, lc, cull);
-    gfx_set_object_m(&gmL[0]);
+    if (moving) {
+        MATRIX limb;
+        int pitch[4] = {legL, legR, armL, armR};
+        static const u8 column[4] = {1, 2, 0, 3};
+        for (int i = 0; i < 4; i++) {
+            int x = column[i];
+            joint_matrix(&limb, &obj, -pitch[i], 0, 0, i < 2 ? hipY : shY, 0);
+            gfx_set_object_m(&limb);
+            lod_cells(m, x, x, 0, i >= 2, light, cull);
+        }
+        gfx_set_object_m(&obj);
+    }
 }

@@ -181,7 +181,7 @@ void sim_gotchi_absorb(int i) {   // staring at the toy: the owner forgets to ea
 static void crime_midnight(void);
 static void farm_midnight(void);
 int sim_want_space, space_done; u8 space_tech[3]; int sim_want_resort; u8 pk_data[48]; u8 pk_ext[PKX_LIVE];
-int sim_want_home;   // (a Bore in need, far from home with nothing to use out here: main takes the household home by taxi)
+int sim_want_home;   // Only the unattended player may request a household taxi.
 int dj_xp, dj_heat, sim_want_dj, sim_want_super, sim_want_bus, sim_want_dog, bus_pass, sim_want_prison, rap_sheet;   // sim_want_prison: a sentence in days (HARD TIME); rap_sheet: past arrests   // bus_pass: the pass is good while day_count < bus_pass
 int pet_kind, pet_col, pet_hun = 100, pet_x, pet_z, pet_yaw, pet_ph, pet_zone = -1;   // the pet (0 none, 1 dog, 2 cat): where it is, how hungry
 void sim_dj_hit(int tip) { cash += tip; if (nsims) sim_moodlet(&sims[player], ML_DJ_HIT); }
@@ -243,7 +243,7 @@ static void turn_to(Sim *s, int target, int rate) {
 
 static void need_gains(Sim *s, const int *snap);
 void sim_init(void) {
-    clock_phase = 0; work_cap = -1; sim_speed = 1;
+    clock_phase = 0; sim_want_home = 0; work_cap = -1; sim_speed = 1;
     tr_new_life(); gotchi_reset(); dj_xp = 0; dj_heat = 0; band_reset(); realm_reset();   // (a new life: no realm yet; a loaded one brings its own)
     pet_kind = 0; pet_zone = -1; pet_hun = 100; bus_pass = 0; rap_sheet = 0; space_done = 0; memset(space_tech, 0, 3); memset(pk_data, 0, sizeof pk_data); memset(pk_ext, 0, sizeof pk_ext); col_lvl = col_major = col_on = col_cls = col_gpa = col_study = 0; memset(col_g, 0, 3); astro_xp = 0; art_n = novel = 0; art_q = royalty = 0; fm_fert = fm_fz = fm_pest = fm_up = fm_wc = fm_ordk = fm_ordq = fm_ordt = fm_fair = 0; memset(fm_n, 0, 4); memset(fm_g, 0, 4); memset(fm_dry, 0, 4); memset(fm_stock, 0, sizeof fm_stock); fm_wet = fm_hens = fm_cows = fm_fed = 0; fm_egg = fm_milk = fm_pe = fm_pm = 0; fm_hh = fm_ch = 70; fm_pet = 0; fm_buyers = 0; fm_earned = 0; for (int t = 0; t < VEH_N; t++) veh_cond[t] = 100; memset(crime_n, 0, sizeof crime_n); crime_evid = crime_def = 0; dog_default(&pet_dog); nsims = 0; player = 0; clock_min = 8 * 60; clock_day = 0; day_count = 0; rt_last = 0; cash = 15000; last_note[0] = 0; note_qn = 0;
     job_level = 0; job_car = CAR_FACTORY; job_take(CAR_FACTORY, -1, -1, "THE FACTORY"); job_none = 1;
@@ -282,16 +282,26 @@ static void take_control(int n) {
     /* Stop the old walking order and release its target. A timed activity
      * already in progress belongs to the resident, whoever controls them. */
     if (sims[player].action == ACT_WALK) release_action(&sims[player]);
-    sims[player].ai = 1;
+    sims[player].ai = SIM_FREE;
+    sim_want_home = 0;
     player = n;
     if (sims[player].action == ACT_WALK) release_action(&sims[player]);
-    sims[player].ai = 0;
+    sims[player].ai = SIM_MANUAL;
 }
-u8 sim_hold;   // SWITCH SIM: a bit per housemate you have told to stay put while you play someone else (no free will)
+void sim_toggle_wait(int i) {
+    if (i == player || !playable(i)) return;
+    Sim *s = &sims[i];
+    s->ai = s->ai == SIM_WAIT ? SIM_FREE : SIM_WAIT;
+    // Stop en route, releasing any reservation. Let a timed activity finish.
+    if (s->ai == SIM_WAIT && s->action == ACT_WALK) {
+        release_action(s);
+        s->spd = s->pause_t = s->gait.amp = 0;
+    }
+}
 int sim_playable(int i) { return playable(i); }
 void sim_set_player(int n) {   // take over anyone in the household (not a baby, not someone at school)
     if (!playable(n) || n == player) return;
-    take_control(n); sim_hold &= (u8)~(1u << n);
+    take_control(n);
     if (sims[player].grump) sim_note("NO MARKER. MOSS SAID NO.");
 }
 void sim_switch_player(void) {
@@ -901,7 +911,14 @@ static char need_item(int n) {
 }
 static int nearest_item(const Sim *s, char ch, int *ox, int *oy) {
     int bx = -1, by = -1, bd = 1 << 30, sx = sim_tile_x(s), sy = sim_tile_y(s);
-    for (int y = 0; y < MH; y++) for (int x = 0; x < MW; x++) {
+    // At home use the household's own furniture, even if the neighbours'
+    // fridge is a tile closer. Only search the 13 by 13 lot in this case.
+    int x0 = 0, y0 = 0, x1 = MW, y1 = MH;
+    if (world_own_lot(sx, sy)) {
+        x1 = (sx / BM_BLK + 1) * BM_BLK; y1 = (sy / BM_BLK + 1) * BM_BLK;
+        x0 = x1 - BM_BLK + BM_LOT0; y0 = y1 - BM_BLK + BM_LOT0;
+    }
+    for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) {
         char c = s->lvl ? world_at_l(s->lvl, x, y) : lifeMap[y][x];
         int ok = (c == ch) || (ch == 'C' && (c == 'U' || c == 'h' || c == '%')) || (ch == 'v' && (c == 'R' || c == 'A' || c == 'b' || c == 'q' || c == 's'))
               || (ch == 'F' && c == 's') || (ch == 'T' && c == '&') || (ch == 'S' && (c == 'z' || c == CH_BED4 || c == CH_BEDF || c == CH_BEDT || c == CH_BEDL)) || (ch == CH_CRIB && (c == CH_BASS || c == CH_CRAD)) || (ch == 'H' && c == '0');
@@ -931,6 +948,8 @@ static int outdoors(const Sim *s) { int x = sim_tile_x(s), y = sim_tile_y(s); re
 // indoors it potters. Eight ideas, the one it likes best wins.
 static int pick_stroll(const Sim *s, int *ox, int *oy) {
     int sx = sim_tile_x(s), sy = sim_tile_y(s), out = outdoors(s), best = -1000, bx = -1, by = -1;
+    int stay = s == &sims[player] && world_own_lot(sx, sy);
+    if (stay) out = 0;
     for (int t = 0; t < 8; t++) {
         int tx, ty;
         if (look_rand() % 3) {   // on from where it was heading
@@ -942,6 +961,7 @@ static int pick_stroll(const Sim *s, int *ox, int *oy) {
             tx = sx + (int)(look_rand() % (2 * r + 1)) - r; ty = sy + (int)(look_rand() % (2 * r + 1)) - r;
         }
         if (tx <= 0 || ty <= 0 || tx >= MW - 1 || ty >= MH - 1 || !world_walkable(tx, ty) || (tx == sx && ty == sy)) continue;
+        if (stay && !world_own_lot(tx, ty)) continue;
         int sc = (int)(look_rand() & 3);
         if (s->lvl == 0) { u8 f = floorMap[ty][tx]; if (f == FL_PAVING) sc += out ? 4 : 0; else if (f == FL_GRASS) sc += out ? 2 : 0; }
         sc -= (ABS(tx - sx) + ABS(ty - sy)) / 8;
@@ -972,7 +992,6 @@ static void ai_think(Sim *s) {
         return;
     }
     int me = (int)(s - sims);
-    if ((sim_hold >> me) & 1) return;   // (told to stay put: they wait where they are)
     if (s->bore.stage >= AG_TEEN && (s->need[N_FOOD] >> 10) > 15 && (s->need[N_WC] >> 10) > 15) {   // a baby crying, nobody seeing to it: go
         for (int i = 0; i < nsims; i++) {
             const Sim *b = &sims[i]; if (b->lvl != s->lvl) continue;
@@ -990,7 +1009,11 @@ static void ai_think(Sim *s) {
     if (s->wander_t > 0) { s->wander_t--; return; }
     // the lowest need
     int worst = -1, wv = 101;
-    for (int n = 0; n < N_SOCIAL; n++) { int v = s->need[n] >> 10; if (v < wv) { wv = v; worst = n; } }
+    for (int n = 0; n < N_SOCIAL; n++) {
+        int v = s->need[n] >> 10;
+        if (n == N_REST && v > 25 && !is_night()) continue; // a deferred nap must not mask hunger
+        if (v < wv) { wv = v; worst = n; }
+    }
     if (wv < 45 && worst == N_FOOD && world_zone == ZONE_ISLAND) {   // a castaway's meal: at a fire, if there is food in and a fire to get to; else off to forage
         int ix, iy, tx, ty;
         if (isl_food > 0 && nearest_item(s, 'F', &ix, &iy) && approach_tile(s, ix, iy, &tx, &ty) && start_walk(s, tx, ty, wv < 15 ? 2 : 1)) {
@@ -1000,7 +1023,6 @@ static void ai_think(Sim *s) {
             s->act_x = ix; s->act_y = iy; s->action = ACT_WALK; s->act_t = 9999; return; }
     }
     if (wv < 45 || ((worst == N_REST || worst == N_CLEAN) && wv < 52)) {   // (rest and cleanliness: a little earlier, they were let to hit zero: Stinky, Passed out)
-        if (worst == N_REST && !is_night() && wv > 25) { worst = -1; }
         char ch = worst >= 0 ? need_item(worst) : 0;
         int ix, iy, tx, ty;
 #ifdef PT_DBG
@@ -1010,12 +1032,19 @@ static void ai_think(Sim *s) {
             s->act_x = ix; s->act_y = iy; s->action = ACT_WALK; s->act_t = 9999; return;
         }
         // (nothing to use out here: the streets' houses are shells, and a stroll can end beyond the window, so the home's fridge and toilet are not on the map: a taxi home, once)
-        if (ch && wv < 35 && world_zone == ZONE_CITY && home_city && !sim_want_home && !world_own_lot(sim_tile_x(s), sim_tile_y(s))) { sim_want_home = 1; sim_say(s, "NEED TO GO HOME"); return; }
+        if (me == player && ch && wv < 35 && world_zone == ZONE_CITY && home_city && !sim_want_home && !world_own_lot(sim_tile_x(s), sim_tile_y(s))) { sim_want_home = 1; sim_say(s, "NEED TO GO HOME"); return; }
     }
     // social: find the player or another sim
     if ((s->need[N_SOCIAL] >> 10) < 40 && nsims > 1) {
         int best = -1, bd = 1 << 30;
-        for (int i = 0; i < nsims; i++) { if (i == me || sims[i].away || sims[i].lvl != s->lvl || sims[i].action != ACT_NONE) continue; int d = ABS(sims[i].x - s->x) + ABS(sims[i].z - s->z); if (d < bd) { bd = d; best = i; } }
+        int stay = me == player && world_own_lot(sim_tile_x(s), sim_tile_y(s));
+        for (int i = 0; i < nsims; i++) {
+            const Sim *o = &sims[i];
+            if (i == me || o->away || o->lvl != s->lvl || o->action != ACT_NONE) continue;
+            if (stay && !world_own_lot(sim_tile_x(o), sim_tile_y(o))) continue;
+            int d = ABS(o->x - s->x) + ABS(o->z - s->z);
+            if (d < bd) { bd = d; best = i; }
+        }
         if (best >= 0 && bd < TILE * 10) {
             int tx = sim_tile_x(&sims[best]), ty = sim_tile_y(&sims[best]);
             int ax, ay; if (approach_tile(s, tx, ty, &ax, &ay) && start_walk(s, ax, ay, 0)) { s->talk_to = best; s->action = ACT_WALK; s->act_x = tx; s->act_y = ty; s->act_t = 9999; return; }
@@ -1347,7 +1376,10 @@ char sim_end_name[NAME_LEN];
 static void remove_sim(int i) {   // gone from the household: everyone after moves up a place
     strcpy(sim_end_name, sims[i].bore.last);
     look_release(&sims[i].bore);                                              // (its face textures: for the next baby)
-    for (int j = i; j < nsims - 1; j++) sims[j] = sims[j + 1];
+    for (int j = i; j < nsims - 1; j++) {
+        sims[j] = sims[j + 1];
+        mood_phase[j] = mood_phase[j + 1];
+    }
     nsims--;
     for (int j = 0; j < nsims; j++) {
         Sim *o = &sims[j];
@@ -1360,9 +1392,12 @@ static void remove_sim(int i) {   // gone from the household: everyone after mov
         if (o->talk_to == i) { o->talk_to = -1; o->errand = 0; if (o->action == ACT_TALK || o->action == ACT_CARE || o->action == ACT_WALK) { o->action = ACT_NONE; o->path_n = 0; o->gait.wave = 0; } }
         else if (o->talk_to > i) o->talk_to--;
     }
-    if (player == i || player >= nsims) {
+    if (player == i) {
         player = 0; for (int j = 0; j < nsims; j++) if (playable(j)) { player = j; break; }
-        if (nsims) { sims[player].ai = 0; char t[40]; snprintf(t, sizeof t, "NOW PLAYING AS %s", sims[player].bore.first); sim_note(t); }
+        if (nsims) {
+            take_control(player);
+            char t[40]; snprintf(t, sizeof t, "NOW PLAYING AS %s", sims[player].bore.first); sim_note(t);
+        }
     } else if (player > i) player--;
     for (int j = i; j <= nsims; j++) crowd_forget(CROWD_MAX + j);   // (their sprites moved slots)
     int any = 0; for (int j = 0; j < nsims; j++) if (playable(j)) any = 1;
@@ -1793,7 +1828,7 @@ void sim_step(void) {
         if (s->gait.wave > 0 && s->action != ACT_TALK && s->action != ACT_PHONE) s->gait.wave--;
         if (s->action == ACT_WALK) { if (!follow_path(s)) arrive(s); }
         else if (s->action != ACT_NONE) run_action(s);
-        else { if (s->ai) ai_think(s); }
+        else if (s->ai == SIM_FREE) ai_think(s);
         if (s->action != ACT_WALK && s->action != ACT_RUN && s->action != ACT_NONE) s->gait.amp = 0;
         if (s->action == ACT_NONE && s->gait.amp > 0 && i != player) s->gait.amp = 0;
     }
@@ -2675,7 +2710,7 @@ int sim_debug_grow(int what, int arg) {   // (test builds) hurry a family's life
         case 6: { int x, y; if (!free_floor_near(me->lvl, sim_tile_x(o) + 1, sim_tile_y(o), &x, &y)) return 0;   // a crib beside them
                   *world_cell(me->lvl, x, y) = CH_CRIB; world_touched(); return 1; }
         case 7: o->bore.stage = AG_ELDER; look_fix(&o->bore); look_build(&o->bore); crowd_forget(CROWD_MAX + arg); o->age_days = (u8)sim_stage_len(AG_ELDER); return 1;   // at the end of a long life
-        case 8: me->ai = 1; player = arg; o->ai = 0; o->path_n = 0; if (o->action == ACT_WALK) o->action = ACT_NONE; return 1;   // play them
+        case 8: take_control(arg); return 1;   // play them
         case 9: baby_to_bed(o); return 1;                                                              // a baby, off to sleep
     }
     return 0;
@@ -2869,7 +2904,7 @@ __attribute__((optimize("Os"))) void sim_save(void) {
         sv_n(b->look, LK_COUNT); sv_u8(b->stage); sv_u8(b->asp); sv_u8(b->ltw); sv_n(b->tr, TR_N); sv_str(b->first, NAME_LEN - 1); sv_str(b->last, NAME_LEN - 1);
         sv_u32((u32)s->x); sv_u32((u32)s->z); sv_u16(s->yaw);
         for (int k = 0; k < NEED_N; k++) sv_u32((u32)s->need[k]);
-        sv_u8(s->mood + 100); sv_u8(s->ai); sv_u16(s->skill_cook); sv_u16(s->skill_body); sv_u16(s->skill_fun); sv_u8(s->dead); sv_u8(s->grump); for (int k = 0; k < BS_N; k++) sv_u16((u16)s->skill_band[k]);   // (version 24)
+        sv_u8(s->mood + 100); sv_u8(i == player ? SIM_MANUAL : s->ai); sv_u16(s->skill_cook); sv_u16(s->skill_body); sv_u16(s->skill_fun); sv_u8(s->dead); sv_u8(s->grump); for (int k = 0; k < BS_N; k++) sv_u16((u16)s->skill_band[k]);   // (version 24)
         sv_u16((u16)s->skill_logic); sv_u16((u16)s->skill_char); sv_u16((u16)s->skill_creat); sv_u16((u16)s->skill_mech);   // (version 32)
         sv_u16((u16)s->skill_farm);   // (version 34)
         sv_u8(s->plant); sv_u8(s->plant_d); sv_u8(s->plant_t); sv_u8(s->plant_sk); sv_u8(s->plant_hc);   // (version 35)
@@ -2914,7 +2949,9 @@ __attribute__((optimize("Os"))) void sim_load(const Bore *blank) {   // (after s
         look_build(b);
         s->x = (int)ld_u32(); s->z = (int)ld_u32(); s->yaw = ld_u16();
         for (int k = 0; k < NEED_N; k++) s->need[k] = (int)ld_u32();
-        s->mood = ld_u8() - 100; s->ai = ld_u8(); s->skill_cook = ld_u16(); s->skill_body = ld_u16(); s->skill_fun = ld_u16(); s->dead = ld_u8(); s->grump = (u8)ld_u8(); for (int k = 0; k < BS_N; k++) s->skill_band[k] = save_ver >= 24 ? ld_u16() : 0;
+        s->mood = ld_u8() - 100;
+        s->ai = ld_u8() == SIM_WAIT && b->stage != AG_BABY ? SIM_WAIT : SIM_FREE;
+        s->skill_cook = ld_u16(); s->skill_body = ld_u16(); s->skill_fun = ld_u16(); s->dead = ld_u8(); s->grump = (u8)ld_u8(); for (int k = 0; k < BS_N; k++) s->skill_band[k] = save_ver >= 24 ? ld_u16() : 0;
         if (save_ver >= 32) { s->skill_logic = ld_u16(); s->skill_char = ld_u16(); s->skill_creat = ld_u16(); s->skill_mech = ld_u16(); } else s->skill_logic = s->skill_char = s->skill_creat = s->skill_mech = 0;
         if (save_ver >= 34) s->skill_farm = ld_u16(); else s->skill_farm = 0;
         if (save_ver >= 35) { s->plant = ld_u8(); s->plant_d = ld_u8(); s->plant_t = ld_u8(); s->plant_sk = ld_u8(); s->plant_hc = ld_u8(); } else s->plant = s->plant_d = s->plant_t = 0;
@@ -2939,6 +2976,7 @@ __attribute__((optimize("Os"))) void sim_load(const Bore *blank) {   // (after s
       } }
     tr_cash_prev = -1; for (int i = 0; i < nsims; i++) tr_cheat_refresh(sims[i].tr, tr_cheat_opt);   // (the cheat effects follow the OPTIONS switch, whatever the save had)
     player = CLAMP(pl, 0, MAX(0, nsims - 1));
+    if (nsims) sims[player].ai = SIM_MANUAL; // idle self-care lasts only until the next input or reload
     if (nsims && sims[player].tr == &tr_null) { sims[player].tr = tr_alloc(); tr_cheat_refresh(sims[player].tr, tr_cheat_opt); }   // (the player can always win traits)
     if (save_ver >= 50 && save_ver < 52 && nsims && sims[player].tr != &tr_null) { memcpy(sims[player].tr->ev, old_ev, sizeof old_ev); memcpy(sims[player].tr->wd, old_wd, sizeof old_wd); }   // (before 52 the counters and the wishes done were the family's, and only the played Bore counted into them)
 }

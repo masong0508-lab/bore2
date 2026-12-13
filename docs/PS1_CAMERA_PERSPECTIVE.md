@@ -58,3 +58,30 @@ To reproduce the controller check, build the PS1 `iso_lite` target and run `pyth
 The same move-in, VMU save and cold Continue were also played in Flycast.
 
 ![Dreamcast Continue with the family visible from the street](dc_continue_door.png)
+
+## Street visibility and household control
+
+In AUTO, the camera checks the line from its eye to the player. A street building crossing that line drops to its lower exterior walls. Nearby roofs stay up, and the entered room still has its short doorway hold. A tree that crosses the line at the player's height steps out of the view, including its distant sprite. Full Walls, first-person mode and the roof preview keep their separate rules.
+
+| Street view on `6ae72b5` | Updated AUTO view |
+| --- | --- |
+| ![The building covers Dixie at the stop](ps1_stop_before.png) | ![Dixie is visible on the sidewalk](ps1_stop_after.png) |
+| ![A pine covers the player at wide zoom](ps1_stop_wide_before.png) | ![Dixie remains visible in the wider street view](ps1_stop_wide_after.png) |
+
+The DuckStation captures use the same bus stop and controller sequence on a temporary copy of a v57 card. Only the player's starting coordinates were changed to put Dixie at the stop. The final angles and passing traffic vary slightly with frame timing. The screenshots show the sightline, while the stock controller run above tests a normal move-in and reload.
+
+The distant model now uses the resident's leg, torso and head heights. Thin limbs survive the change in detail, and sleeves and hands follow the arm joints. Matching halves of the shirt or head share faces only where their exposed edges agree. The renderer tests in `bash test/projection_regression.sh` cover the sightline, roof hold, prop selection, terrain cache and 1,000 residents from all life stages.
+
+### Switch Sim
+
+On PS1 and Dreamcast, Wait now belongs to the resident. It stops walking orders immediately and lets an activity already underway finish. Taking control ends the wait. Continue restores the other residents' orders and hands the active resident back to the player. The original autonomy byte now also represents Wait. File size and the v57 layout stay the same. Earlier builds treat a waiting resident as having Free Will.
+
+The controller test checks Free Will, Wait, a cold Continue and release back to Free Will. The two captures below show the same household after loading.
+
+| After Continue | After releasing Wait |
+| --- | --- |
+| ![Moss is still waiting](ps1_wait_continue.png) | ![Moss is free to act again](ps1_wait_release.png) |
+
+While the controller is idle at home, the active resident chooses strolls and conversation partners on the home lot. Residents there look for household furniture first and keep their search within the lot. An unattended player away from home can request a taxi for an urgent need. A housemate can no longer interrupt play by sending everyone home. A controller input cancels a pending automatic return.
+
+![Dixie still at home after the Dreamcast VMU reload and idle interval](dc_idle_home.png)

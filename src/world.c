@@ -1515,7 +1515,12 @@ static inline int near_wall(int mx, int my) { return ao[my][mx] | ao[my][mx + 1]
 // starts an empty projection window, even after repeated same-frame changes.
 _Static_assert(CW < 32, "roof validity mask must cover the inclusive edge");
 typedef struct { XV v[CW + 1][CW + 1]; u32 valid[CW + 1]; int x0, y0; } CornerCache;
-static CornerCache cc_roof;
+// roofs_draw runs after the last layer and before voxel preparation.
+// Its projection cache is reset for each profile and never crosses passes.
+// Share the same aligned workspace that those passes and pathfinding use.
+extern s16 bfs_par[MH][MW] __attribute__((aligned(8)));
+_Static_assert(sizeof(CornerCache) <= sizeof(bfs_par) && _Alignof(CornerCache) <= 8, "roof projection scratch");
+#define cc_roof (*(CornerCache *)(void *)bfs_par)
 static void cc_begin(CornerCache *c, int x0, int y0) {
     c->x0 = x0; c->y0 = y0;
     memset(c->valid, 0, sizeof c->valid);
@@ -1838,6 +1843,22 @@ int world_gh_lot(int x, int z) {   // world_gh, quicker for a point well inside 
         if (lx >= BM_LOT0 && ly >= BM_LOT0 && lx <= BM_BLK - 2 && ly <= BM_BLK - 2) { int t; int h = bm_hill_t(ax / BM_BLK, ay / BM_BLK, &t); if (t) return h; } }   // (all four corners on the pad: the same height)
     return world_gh(x, z);
 }
+// After gh_cache_clear, read each row once. The right and bottom
+// corners of the loaded window are inclusive.
+// Keep the original clockwise fill order for cold or mixed cache entries.
+static inline void ground_heights(int x, int y, int X, int Y, int h[4]) {
+    if (x < 0 || y < 0 || X > CITY_TILES || Y > CITY_TILES) {
+        h[0] = gh_c(x,y); h[1] = gh_c(X,y);
+        h[2] = gh_c(X,Y); h[3] = gh_c(x,Y);
+        return;
+    }
+    const s16 *top = gh_cache[y], *bottom = gh_cache[Y];
+    h[0] = top[x]; h[1] = top[X]; h[2] = bottom[X]; h[3] = bottom[x];
+    if (h[0] == 0x7f7f) h[0] = gh_c_slow(x,y);
+    if (h[1] == 0x7f7f) h[1] = gh_c_slow(X,y);
+    if (h[2] == 0x7f7f) h[2] = gh_c_slow(X,Y);
+    if (h[3] == 0x7f7f) h[3] = gh_c_slow(x,Y);
+}
 int world_gh(int x, int z) {   // the ground under a point (world units): 0 where it is level
     if (world_zone != ZONE_CITY || world_wbx < 0) return 0;
     int tx = x >> 8, ty = (-z) >> 8, fx = x & 255, fy = (-z) & 255;
@@ -1901,7 +1922,11 @@ static void floor_tile(int mx, int my) {
     const TexRef *t = &fl_tex[fl];
     int x0 = mx * TILE, x1 = x0 + TILE, zN = -my * TILE, zS = zN - TILE;
     int hA = 0, hB = 0, hC = 0, hD = 0;
-    if (world_hills_on()) { hA = gh_c(mx, my); hB = gh_c(mx + 1, my); hC = gh_c(mx, my + 1); hD = gh_c(mx + 1, my + 1); }
+    if (world_hills_on()) {
+        int corners[4];
+        ground_heights(mx, my, mx+1, my+1, corners);
+        hA = corners[0]; hB = corners[1]; hC = corners[3]; hD = corners[2];
+    }
     #define FLOOR_L() int L; { int slope = (hB + hD - hA - hC) / 2 + (hC + hD - hA - hB) / 2; L = floor_Lup() + slope * 5 / 16; if ((mx + my) & 1) L = (L * fl_odd[fl]) >> 4; L = CLAMP(L, 40, 200); }
     int u = t->u, v = t->v;
     if (fl != FL_WATER) {   // the fast path (all but water)
@@ -2070,7 +2095,12 @@ static void floor_block(int mx, int my) {   // the 2x2 tiles at (mx,my) (even), 
     const TexRef *t = &fl_tex4[fl];
     int x0 = mx * TILE, x1 = x0 + 2 * TILE, zN = -my * TILE, zS = zN - 2 * TILE;
     int hA = 0, hB = 0, hC = 0, hD = 0, slope = 0;
-    if (world_hills_on()) { hA = gh_c(mx, my); hB = gh_c(mx + 2, my); hC = gh_c(mx, my + 2); hD = gh_c(mx + 2, my + 2); slope = ((hB + hD - hA - hC) + (hC + hD - hA - hB)) / 4; }
+    if (world_hills_on()) {
+        int corners[4];
+        ground_heights(mx, my, mx+2, my+2, corners);
+        hA = corners[0]; hB = corners[1]; hC = corners[3]; hD = corners[2];
+        slope = (hD - hA) / 2;
+    }
     SVECTOR sv[4] SVEC_ALIGN; setVector(&sv[0], x0, -hA, zN); setVector(&sv[1], x1, -hB, zN); setVector(&sv[2], x0, -hC, zS); setVector(&sv[3], x1, -hD, zS);
     XV xv[4]; gfx_xform(sv, xv, 4);
     const XV *A = &xv[0], *B = &xv[1], *C = &xv[2], *Dd = &xv[3];
@@ -2383,6 +2413,9 @@ static inline void b_rect_set(int b, int yes) {
     u8 m = (u8)(1u << (b & 7));
     if (yes) b_rect[b >> 3] |= m; else b_rect[b >> 3] &= (u8)~m;
 }
+// 1..6 are open rooms and the doorway hold. A street obstruction only
+// needs its lowered exterior. Leave the unseen furnishings out of the pass.
+enum { STREET_CUT = 7 };
 static u8 b_see[NBLD],b_str[NBLD],b_shape[NBLD]; // reveal hold, exact owner, validated L-shape
 static int rx0, rx1, ry0, ry1, ex0, ex1, ey0, ey1;
 static inline int in_range(int x, int y);
@@ -2397,7 +2430,12 @@ static inline void lift_to(int L) { if (gfx_lift != L) { gfx_lift = L; gfx_set_i
 // lot is a level pad, so there it is the pad. Up a storey, the storey's floor (the pad, as its walls). Things used to be drawn at the
 // flat's height whatever the hill: sunk into a rise or floating over a dip.
 static __attribute__((noinline)) int item_lift(int mx, int my, int lvl) {
-    return lvl ? world_gh_c(mx, my) : world_gh(mx * TILE + TILE / 2, -(my * TILE + TILE / 2));
+    if (lvl) return world_gh_c(mx, my);
+    if (gh_live) {
+        int h[4]; ground_heights(mx, my, mx+1, my+1, h);
+        return render_ground_height(h[0],h[1],h[3],h[2],TILE/2,TILE/2);
+    }
+    return world_gh(mx * TILE + TILE / 2, -(my * TILE + TILE / 2));
 }
 static int defer_city_props;
 static int dbg_prop_lite,dbg_prop_omitted;
@@ -2422,7 +2460,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
     int fdx=(cdx*4096)/len,fdz=(cdz*4096)/len;
     int focx = fx * TILE + TILE / 2, focz = -(fy * TILE + TILE / 2);
     int x0 = rx0, x1 = rx1, y0 = ry0, y1 = ry1;
-    extern s16 bfs_par[MH][MW]; u8 (*done)[MW] = (u8 (*)[MW])bfs_par;   // (scratch for this draw: the route finder's parents, lent. The roofs that also borrow it
+    u8 (*done)[MW] = (u8 (*)[MW])bfs_par;   // (scratch for this draw: the route finder's parents, lent. The roofs that also borrow it
                                                                          // are rebuilt at the top of world_draw, before any layer is drawn, and a route is only looked for in the update)
     const int city = world_zone == ZONE_CITY && world_wbx >= 0;
     const int hm = city ? 1500 : 0;                      // (on the hills a tile stands up to this far above where the flat would put it)
@@ -2446,7 +2484,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
         if (ok && lvl) ok = dm[my][mx] != ' ' && dm[my][mx + 1] != ' ' && dm[my + 1][mx] != ' ' && dm[my + 1][mx + 1] != ' ';
         int hidden=0;
         if(ok&&!world_roof_show)for(int j=0;j<2;j++)for(int i=0;i<2;i++){
-            int b=bld[my+j][mx+i];if(b&&!b_see[b])hidden|=1<<(j*2+i);
+            int b=bld[my+j][mx+i];if(b&&(!b_see[b]||b_see[b]==STREET_CUT))hidden|=1<<(j*2+i);
         }
         int group=render_floor_group(hidden);
         if(ok&&group==2){done[my][mx]=done[my][mx+1]=done[my+1][mx]=done[my+1][mx+1]=2;continue;}
@@ -2488,7 +2526,7 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
                 mx = building_run_end(bld[my],mx,sx1,id);
                 continue;
             }
-            if (!b_see[id] && !world_roof_show) {
+            if ((!b_see[id] || b_see[id]==STREET_CUT) && !world_roof_show) {
                 // Every interior cell of a verified rectangle has four
                 // same-owner neighbors. Leave both exterior edges intact.
                 if (!lvl && b_rect_get(id) && my > b_y0[id] && my < b_y1[id] &&
@@ -2508,10 +2546,11 @@ static void draw_layer(int fx, int fy, int t, int cutaway, int lvl, int shell, i
                 bld[my][mx-1]==id&&bld[my][mx+1]==id&&bld[my-1][mx]==id&&bld[my+1][mx]==id)continue;
             if(!tile_seen(&row,mx,0))continue;
             lift_to(hm?gh_c(mx,my):0);
-            if(c=='D'){door_tile(mx,my,WALL_FULL);if(lvl)fascia(mx,my);continue;}
+            int low = b_see[id] == STREET_CUT;
+            if(c=='D'){door_tile(mx,my,low ? WALL_LOW : WALL_FULL);if(lvl)fascia(mx,my);continue;}
             if (!is_wall(c) || !(open_air(mx - 1, my) || open_air(mx + 1, my) || open_air(mx, my - 1) || open_air(mx, my + 1) || !lvl)) { if (lvl && shell) fascia(mx, my); continue; }
             if(!lvl&&!city){char n4=0; if (mx > 0 && mx < MW - 1 && my > 0 && my < MH - 1) n4 = (dm[my][mx - 1] != '.' && dm[my][mx + 1] != '.' && dm[my - 1][mx] != '.' && dm[my + 1][mx] != '.'); if (n4) continue; }
-            { PROF_BEGIN(); ws_lite = bld[my][mx] != 0; wall_tile(mx, my, c == 'w' ? WALL_LOW : WALL_FULL, 0); ws_lite = 0; world_dbg_walls++; PROF_END(1); }
+            { PROF_BEGIN(); ws_lite = bld[my][mx] != 0; wall_tile(mx, my, low || c == 'w' ? WALL_LOW : WALL_FULL, low); ws_lite = 0; world_dbg_walls++; PROF_END(1); }
             if (lvl) fascia(mx, my);
             continue;
         }
@@ -2610,7 +2649,7 @@ static int enclose(char c) { return c == 'W' || c == 'E' || c == 'e' || c == 'D'
 // and its wall colour (for the far skyline).
 static u8 b_top[NBLD], b_sty[NBLD], b_col[NBLD], b_pit[NBLD];
 static u16 b_wall[NBLD]; static int nbld;
-extern u16 bfs_q[]; extern s16 bfs_par[MH][MW];   // (sim.c's route-finding buffers: the roof rebuild borrows them)
+extern u16 bfs_q[];   // (sim.c's route-finding buffers: the roof rebuild borrows them)
 static u8 lvl_bb[NLEVELS][4];                     // each storey's built-on box (x0, y0, x1, y1)
 static u32 lvl_edge[NLEVELS][MH][(MW + 31) / 32];  // each storey's tiles next to open air (a bit each)
 // Buildings sit inside their own blocks (a street runs along every block's top and left), so when the SAN BOREAS window moves,
@@ -3341,20 +3380,11 @@ static void see_through(int focus,int fx,int fy,int cutaway){
         }
         return;
     }
-    if(world_zone==ZONE_CITY&&world_wbx>=0&&cutaway!=2&&!world_roof_show){
-        // AUTO reveals the entered building; exterior streets keep roofs.
-        // Hold briefly at the doorway to avoid a tile-boundary toggle.
-        for(int b=1;b<=nbld;b++){
-            if(b_x0[b]==255||!cutaway){b_see[b]=0;continue;}
-            if(b==focus){b_see[b]=6;continue;}
-            if(!focus&&b_see[b]>1&&render_box_gap(fx,fy,b_x0[b],b_y0[b],b_x1[b],b_y1[b])<=1)b_see[b]--;
-            else b_see[b]=0;
-        }
-        b_see[0]=0;return;
-    }
+    int city=world_zone==ZONE_CITY&&world_wbx>=0;
+    int automatic=city&&cutaway==1;
     if(!cutaway||world_roof_show){
         memset(b_see,0,sizeof b_see);
-        if(focus&&!world_roof_show)b_see[focus]=1;
+        if(focus&&!city&&!world_roof_show)b_see[focus]=1;
         return;
     }
     int ex=cam.eye.vx,ey=cam.eye.vy,ez=cam.eye.vz;
@@ -3364,16 +3394,21 @@ static void see_through(int focus,int fx,int fy,int cutaway){
     b_see[0]=0;
     for(int b=1;b<=nbld;b++){
         if(b_x0[b]==255){b_see[b]=0;continue;}
-        if(b==focus){b_see[b]=1;continue;}
+        if(b==focus){b_see[b]=automatic?6:1;continue;}
+        // Hold the entered room at its threshold. From the street only
+        // open an exterior if it actually crosses the camera sightline.
+        if(automatic&&!focus&&b_see[b]>1&&b_see[b]<STREET_CUT&&render_box_gap(fx,fy,b_x0[b],b_y0[b],b_x1[b],b_y1[b])<=1){
+            b_see[b]--;continue;
+        }
         int pad=b_see[b]?112:24; // wider exit band, narrower entry band
         b_see[b]=0;
-        if(b_x1[b]<tx0||b_x0[b]>tx1||b_y1[b]<ty0||b_y0[b]>ty1)continue;
+        if((automatic&&focus)||b_x1[b]<tx0||b_x0[b]>tx1||b_y1[b]<ty0||b_y0[b]>ty1)continue;
         int t0=0,t1=4096-300;
         if(!slab1(ex,dx,b_x0[b]*TILE-pad,(b_x1[b]+1)*TILE+pad,&t0,&t1))continue;
         if(!slab1(ez,dz,-(b_y1[b]+1)*TILE-pad,-b_y0[b]*TILE+pad,&t0,&t1))continue;
-        int lift=world_zone==ZONE_CITY&&world_wbx>=0?gh_c(b_x0[b],b_y0[b]):0;
-        if(!slab1(ey,dy,-lift-(b_top[b]+1)*WALL_FULL-600,-lift,&t0,&t1))continue;
-        b_see[b]=1;
+        int lift=city?gh_c(b_x0[b],b_y0[b]):0;
+        if(!slab1(ey,dy,-lift-(b_top[b]+1)*WALL_FULL-(automatic?256:600),-lift,&t0,&t1))continue;
+        b_see[b]=automatic?STREET_CUT:1;
     }
 }
 
@@ -3520,17 +3555,6 @@ static int ground_rebuild(int wx,int wy,u32 *out,int cap){
     }
     return ground_patch_build(mat,out,cap);
 }
-// Only called by ground_win after gh_cache_clear. A patch is wholly
-// inside the loaded window, and its right/bottom corners are inclusive.
-// Keep the original clockwise fill order for cold or mixed cache entries.
-static inline void ground_heights(int x, int y, int X, int Y, int h[4]) {
-    const s16 *top = gh_cache[y], *bottom = gh_cache[Y];
-    h[0] = top[x]; h[1] = top[X]; h[2] = bottom[X]; h[3] = bottom[x];
-    if (h[0] == 0x7f7f) h[0] = gh_c_slow(x,y);
-    if (h[1] == 0x7f7f) h[1] = gh_c_slow(X,y);
-    if (h[2] == 0x7f7f) h[2] = gh_c_slow(X,Y);
-    if (h[3] == 0x7f7f) h[3] = gh_c_slow(x,Y);
-}
 // While translating a short distance, retain only strong rejections.
 // Borderline patches get the full test again as soon as the eye moves.
 enum { GROUND_SHIFT=TILE*2, GROUND_WORDS=(GROUND_PATCH_CACHE+31)/32 };
@@ -3657,7 +3681,7 @@ int world_tree_drawn(int x,int y){
 int world_tree_visible(int x,int y){
     if((unsigned)x>=CITY_TILES||(unsigned)y>=CITY_TILES)return 0;
     int b=bld[y][x];
-    return !b||b_see[b]||world_roof_show;
+    return !b||(b_see[b] && b_see[b]!=STREET_CUT)||world_roof_show;
 }
 // Cache ground-level candidates only. Interior exposure, distance, the
 // camera and the packet budget are applied anew, in the original order.
@@ -3680,6 +3704,25 @@ static const u32 *city_prop_row(int y){
     }
     return row;
 }
+// The centre of a foreground tree must be between the eye and focus.
+// Test its actual scaled height so an overhead view still has a canopy.
+static int tree_blocks_view(int x,int y,int lift,int height){
+    int ex=cam.eye.vx,ey=cam.eye.vy,ez=cam.eye.vz;
+    int dx=cam.at.vx-ex,dz=cam.at.vz-ez;
+    int cx=x*TILE+TILE/2,cz=-y*TILE-TILE/2;
+    if((cx-cam.at.vx)*dx+(cz-cam.at.vz)*dz>=0)return 0;
+    int a=0,b=4096;
+    return slab1(ex,dx,cx-TILE/2,cx+TILE/2,&a,&b)&&
+           slab1(ez,dz,cz-TILE/2,cz+TILE/2,&a,&b)&&
+           slab1(ey,cam.at.vy-ey,-lift-height,-lift,&a,&b);
+}
+// The PS1 has no count-trailing-zero instruction. One multiply and a
+// 32-byte table locate the next occupied tile in a nonempty word.
+static inline int prop_offset(u32 bits){
+    static const u8 pos[32]={0,1,28,2,29,14,24,3,30,22,20,15,25,17,4,8,
+                              31,27,13,23,21,19,16,7,26,12,18,6,11,5,10,9};
+    return pos[((bits & (0u-bits))*0x077cb531u)>>27];
+}
 static void city_props(int fx,int fy,int t,int band,int l){
     extern int world_item_r;
     int ir=MAX(world_item_r,world_detail_r),x0=MAX(0,MIN(ex0,fx-ir)),x1=MIN(CITY_TILES-1,MAX(ex1,fx+ir));
@@ -3692,20 +3735,28 @@ static void city_props(int fx,int fy,int t,int band,int l){
       const u32 *row=l?NULL:city_prop_row(y);
       int skip=band&&ABS(y-fy)<=5;
       for(int x=x0;x<=x1;x++){
-        if(skip&&x>=fx-5&&x<=fx+5){x=fx+5;continue;}
         if(row){
             u32 bits=row[x>>5]>>(x&31);
             if(!bits){x|=31;continue;}
-            if(!(bits&1))continue;
+            x+=prop_offset(bits);
+            if(x>x1)break;
         }
+        if(skip&&x>=fx-5&&x<=fx+5){x=fx+5;continue;}
         char c=dm[y][x];
         if(!row&&!prop_cell(c))continue;
         int b=bld[y][x],inside=x>=rx0&&x<=rx1&&y>=ry0&&y<=ry1;
-        if(b&&!b_see[b]&&!world_roof_show)continue;
+        if(b&&(!b_see[b]||b_see[b]==STREET_CUT)&&!world_roof_show)continue;
         if(!inside&&!(b&&b_see[b])&&(l||b||c=='r'||ABS(x-fx)>ir||ABS(y-fy)>ir))continue;
         int vx,vy,vz;tile_view(&tv,x,y,&vx,&vy,&vz);
         if(vz<-TILE||ABS(vx)>(vz*3)/4+TILE*2||ABS(vy)>(vz*5)/8+TILE*3+1500)continue;
         int room=gfx_room(),tree=!l&&(c=='3'||c=='6'||c=='g'||c=='u');
+        int test_tree=tree&&cut_all&&!world_fp&&!world_roof_show&&ABS(vx)<TILE;
+        int lift=test_tree?item_lift(x,y,0):0;
+        if(test_tree&&tree_blocks_view(x,y,lift,items_height(c))){
+            // Claim the tile so the far pass cannot put a card over the player.
+            oi_bits[y*OI_ROW+(x>>3)]|=(u8)(1u<<(x&7));
+            continue;
+        }
         // A tree card is preferable to a truncated trunk when the
         // full model cannot fit. Only one pass may own this tree.
 #ifndef BORE_DC
@@ -3714,7 +3765,7 @@ static void city_props(int fx,int fy,int t,int band,int l){
         if(tree&&band&&MAX(ABS(x-ex),ABS(y-ey))>7)continue;
 #endif
         if(room<512||(tree&&room<2048)){dbg_prop_omitted++;continue;}
-        int lift=item_lift(x,y,l);
+        if(!test_tree)lift=item_lift(x,y,l);
         if(c!='r'&&!items_prop_visible(c,x,y,lift))continue;
         lift_to(lift);
         if(c=='r'){rug_tile(x,y);continue;}

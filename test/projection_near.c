@@ -6,6 +6,7 @@
 
 u32 *projection_packets(void);
 volatile u8 ab_par[20];
+s16 bfs_par[MH][MW] __attribute__((aligned(8)));
 
 /* Input channels are bytes; all subsequent vertices are convex
  * interpolations. Compare the production interpolators/packers with a
@@ -362,7 +363,53 @@ static void test_door_shared_projection(void){
     assert(nonempty>100);
     printf("Door renderer: %u exact packet streams (%u nonempty); %d presence checks; 20 -> 8 vertices per box PASS\n",cases,nonempty,MW*MH);
 }
+// Flat city so that the sightline tests control the height above each lot.
+int ram8, dbg_miss[4];
+void *xalloc(u32 size) { assert(0); return NULL; }
+int bm_ground_corner(int x, int y) { return 0; }
+
+static void test_street_view(void) {
+    for(int bit=0;bit<32;bit++) {
+        assert(prop_offset(1u<<bit)==bit);
+        assert(prop_offset(~0u<<bit)==bit);
+    }
+    Camera saved = cam;
+    int zone = world_zone, wx = world_wbx, wy = world_wby;
+    int oldfp = world_fp, preview = world_roof_show, oldn = nbld;
+    world_zone = ZONE_CITY; world_wbx = world_wby = 0;
+    world_fp = world_roof_show = 0;
+    nbld = 2;
+    for (int i=1; i<=2; i++) {
+        b_x0[i] = 10 + (i-1)*5; b_x1[i] = b_x0[i]+1;
+        b_y0[i] = 12; b_y1[i] = 13; b_top[i] = 0;
+    }
+    int mid = 10*TILE+TILE/2;
+    cam.at = (VECTOR){mid, -190, -mid};
+    cam.eye = (VECTOR){mid, -540, -16*TILE};
+    see_through(0,10,10,1);
+    assert(b_see[1]==STREET_CUT && !b_see[2]); // the adjacent house keeps its roof
+    assert(tree_blocks_view(10,11,0,40*IZ));
+    assert(!tree_blocks_view(10,9,0,40*IZ));
+    assert(!tree_blocks_view(11,11,0,40*IZ));
+    assert(!tree_blocks_view(10,17,0,40*IZ));
+    cam.eye.vy = -3800;
+    see_through(0,10,10,1);
+    assert(!b_see[1] && !tree_blocks_view(10,12,0,40*IZ));
+    cam.eye.vy = -540;
+    see_through(0,10,10,0);
+    assert(!b_see[1]); // Full Walls
+    world_roof_show = 1; see_through(0,10,10,1);
+    assert(!b_see[1]); // roof preview
+    world_roof_show = 0; cam.eye.vz = -5*TILE;
+    see_through(1,10,12,1);
+    for (int i=0;i<5;i++) { see_through(0,10,11,1); assert(b_see[1]); }
+    see_through(0,10,11,1); assert(!b_see[1]);
+    world_zone=zone; world_wbx=wx; world_wby=wy; world_fp=oldfp;
+    world_roof_show=preview; nbld=oldn; cam=saved;
+}
+
 void test_near_projection(void) {
+    test_street_view();
     // A square hip and both gable orientations must preserve two broad
     // slopes in the non-city skyline. A pointed pyramid emits only triangles.
     for(int style=1;style<=3;style++){
