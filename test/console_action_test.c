@@ -1,5 +1,7 @@
 /* Host replay of the shared PS1/Dreamcast action lifecycle. */
 #include <math.h>
+#include <assert.h>
+#include "mcard.h"
 #include "../src/sim.c"
 #include "../src/life_feed.h"
 
@@ -13,12 +15,17 @@ int icos(int a) { return isin(a + 1024); }
 
 /* Only external presentation, unrelated traffic and event recipients are doubled.
  * The world, inventory, trait counters, moodlets, simulation and actions are real. */
+static int chat_with[MAX_SIMS], friends[MAX_SIMS];
 static int wants[W_N], story_count, last_event, calls, rerolls, on_shift;
 int ram8, dbg_miss[4], groceries, job_car;
 ArcSave arc;
 void *xalloc(u32 bytes) { return NULL; }
 void story_event(int ev, int arg) { story_count++; last_event = ev; }
-void wants_event(Sim *s, int event, int value) { wants[event]++; }
+void wants_event(Sim *s, int event, int value) {
+    wants[event]++;
+    if (event == W_CHAT_WITH) chat_with[s-sims] = value+1;
+    if (event == W_FRIEND) friends[s-sims] = value+1;
+}
 void wants_fear(Sim *s, int kind) { abort(); }
 void wants_reroll(Sim *s) { rerolls++; }
 int wants_desperate(const Sim *s) { return 0; }
@@ -40,7 +47,8 @@ u32 dc_rtc_min(void) { return 0; }
 void dc_rumble(int strength, int duration) { abort(); }
 void gotchi_minute(void) {}
 void wants_minute(Sim *s) {}
-void wants_roll_all(Sim *s) { abort(); }
+static int reloading;
+void wants_roll_all(Sim *s) { if (!reloading) abort(); }
 int citizens_send_buyer(int x, int y) { abort(); }
 static int forgotten, released;
 void crowd_forget(int id) { forgotten++; }
@@ -66,7 +74,7 @@ int SquareRoot0(int v) { return (int)sqrt(v); }
 int pop_family_at(int x, int y, int unit) { return -1; }
 void pop_family_kinds(int f, u8 *a, u8 *k, u8 *t, u8 *e, u8 *c) { abort(); }
 void look_theme(Bore *b, int t) { abort(); }
-void look_build(Bore *b) { abort(); }
+void look_build(Bore *b) { if (!reloading) abort(); }
 void audio_jukebox_next(void) { abort(); }
 void skate_on(Sim *s) { abort(); }
 void skate_off(Sim *s) { abort(); }
@@ -102,6 +110,9 @@ static Sim *reset(void) {
         for (int k = 0; k < NEED_N; k++) s->need[k] = 40 << 10;
     }
     memset(wants, 0, sizeof wants);
+    memset(chat_with, 0, sizeof chat_with);
+    memset(friends, 0, sizeof friends);
+    story_talks = 0;
     memset(story_visit, 0, sizeof story_visit);
     story_count = last_event = calls = rerolls = on_shift = cake_slices = 0;
     isl_secrets = isl_food = isl_wood = 0;
@@ -179,12 +190,71 @@ static void household(void) {
     begin_action(s, ACT_TALK, 11, 10); begin_action(b, ACT_TALK, 10, 10);
     s->talk_to=1; b->talk_to=0;
     complete(s);
-    CHECK(s->rel[1] > 0 && s->rel[1] == b->rel[0] && wants[W_CHAT] == 1 &&
+    CHECK(s->rel[1] > 0 && s->rel[1] == b->rel[0] && wants[W_CHAT] == 2 && s->tr->ev[EV_CHATS] == 1 && b->tr->ev[EV_CHATS] == 1 &&
           b->action == ACT_NONE && !b->act_t, "completed conversation benefits both exactly once");
     s = reset();
     begin_action(s, ACT_WALK, 12, 10); s->path_n=4; s->path_i=1; s->errand=CARE_FEED; s->talk_to=1;
     sim_player_cancel_sim(s);
     CHECK(!s->path_n && !s->path_i && !s->errand && s->talk_to == -1, "drop an interrupted walk and its care errand");
+}
+static int has_memory(const Sim *s, int id) {
+    for (int i=0; i<6; i++) if (s->ml[i].id==id) return 1;
+    return 0;
+}
+static void conversations(void) {
+    int x, y, who;
+    for (int lead=0; lead<2; lead++) {
+        Sim *a=reset(), *b=&sims[1];
+        player=1-lead;
+        a->rel[1]=45; b->rel[0]=-30;
+        begin_action(a,ACT_TALK,11,10); begin_action(b,ACT_TALK,10,10);
+        a->talk_to=1; b->talk_to=0;
+        CHECK(!story_talks, "a canceled start cannot fill the journal");
+        complete(&sims[lead]);
+        CHECK(a->rel[1]==58 && b->rel[0]==-17, "each participant keeps their own history in either update order");
+        CHECK(a->skill_char==6 && b->skill_char==6 && a->tr->ev[EV_CHATS]==1 && b->tr->ev[EV_CHATS]==1,
+              "both participants practice and record one chat");
+        CHECK(wants[W_CHAT]==2 && chat_with[0]==2 && chat_with[1]==1 && story_talks==1,
+              "both participants remember their actual partner and the player gets one journal entry");
+        CHECK(friends[0]==2 && !friends[1] && wants[W_FRIEND]==1 && has_memory(a,ML_FRIEND) && !has_memory(b,ML_FRIEND),
+              "only the resident crossing the friend threshold gets the milestone");
+        CHECK(has_memory(a,ML_GOOD_CHAT) && has_memory(b,ML_GOOD_CHAT), "both remember a good chat");
+    }
+    Sim *a=reset(), *b=&sims[1];
+    a->rel[1]=b->rel[0]=48;
+    social(a,b,SO_JOKE);
+    complete(b);
+    CHECK(friends[0]==2 && friends[1]==1 && wants[W_FRIEND]==2,
+          "an accepted joke can make friends before the follow-up chat finishes");
+    a=reset();
+    a->rel[1]=b->rel[0]=55;
+    social(a,b,SO_TEASE);
+    complete(a);
+    CHECK(a->rel[1]==43 && b->rel[0]==43 && has_memory(b,ML_TEASED) && !has_memory(b,ML_GOOD_CHAT),
+          "a tease cannot turn into a positive conversation");
+    CHECK(!story_talks && !wants[W_CHAT] && !a->tr->ev[EV_CHATS] && !a->tr->ev[EV_KIND] && !story_count,
+          "no friendly credit for a tease");
+    for (int k=0;k<5;k++) {
+        a=reset(); begin_action(a,ACT_TALK,11,10); begin_action(b,ACT_TALK,10,10);
+        a->talk_to=1; b->talk_to=0; a->act_t=1;
+        if (k==0) b->away=1;
+        if (k==1) b->lvl=1;
+        if (k==2) b->x+=3*TILE;
+        if (k==3) { b->talk_to=-1; begin_action(b,ACT_READ,11,11); }
+        if (k==4) { b->z-=TILE; lifeMap[11][10]='W'; lifeMap[10][11]='W'; }
+        run_action(a);
+        CHECK(!a->action && !a->rel[1] && !b->rel[0] && !story_talks && !wants[W_CHAT] && a->need[N_SOCIAL]==40<<10,
+              "lost or unreachable partner ends the chat without a last tick or bonus");
+        CHECK(b->action==(k==3?ACT_READ:ACT_NONE), "only cancel the matching conversation");
+    }
+    a=reset(); a->yaw=1024; b->lvl=1;
+    CHECK(!target_of(a,&x,&y,&who) || who<0, "a resident directly above the front tile is not a target");
+    a->yaw=0;
+    CHECK(!target_of(a,&x,&y,&who) || who<0, "no sideways talk prompt from upstairs");
+    b->lvl=0; b->z-=TILE; lifeMap[11][10]='W'; lifeMap[10][11]='W';
+    CHECK(!target_of(a,&x,&y,&who) || who<0, "no talking across a sealed corner");
+    lifeMap[11][10]='D';
+    CHECK(target_of(a,&x,&y,&who) && who==1, "open door on one side of a corner still works");
 }
 static void care_interruptions(void) {
     for (int change = 0; change < 4; change++) {
@@ -325,6 +395,49 @@ static void exits(void) {
 static void set_errand(Sim *s, int to, int kind, int x, int y) {
     s->action=ACT_WALK; s->act_t=9999; s->path_n=4; s->path_i=1; s->errand=kind;
     s->talk_to=to; s->act_x=x; s->act_y=y;
+}
+static Sim *looking_for_company(void) {
+    Sim *s=reset();
+    nsims=3; sim_load_hi=0;
+    sims[1].ai=SIM_FREE; sims[1].x+=TILE;
+    sims[2]=sims[1]; sims[2].x+=TILE; sims[2].uid=3;
+    for(int n=0;n<NEED_N;n++)s->need[n]=90<<10;
+    s->ai=SIM_FREE; s->need[N_SOCIAL]=10<<10;
+    return s;
+}
+static void social_choices(void) {
+    Sim *s=looking_for_company();
+    ai_think(s);
+    CHECK(s->talk_to==1,"nearby available company first");
+    sims[1].ai=SIM_WAIT;
+    s->x+=TILE; arrive(s);
+    CHECK(s->action==ACT_NONE&&sims[1].action==ACT_NONE,"wait order while approaching respected");
+    s=looking_for_company(); sims[2].need[N_SOCIAL]=15<<10;
+    ai_think(s);
+    CHECK(s->talk_to==2,"prefer another lonely resident within two steps");
+    s=looking_for_company(); s->rel[2]=65;
+    ai_think(s);
+    CHECK(s->talk_to==2,"a familiar face is worth one extra step");
+    for(int k=0;k<9;k++){
+        s=looking_for_company(); Sim *o=&sims[1];
+        if(k<3)o->need[k]=8<<10;
+        if(k==3)o->bore.stage=AG_BABY;
+        if(k==4)o->ai=SIM_WAIT;
+        if(k==5)o->dead=1;
+        if(k==6)o->plant=1;
+        if(k==7){player=1;o->ai=SIM_MANUAL;}
+        if(k==8){nsims=4;sims[3]=sims[2];set_errand(&sims[3],1,0,12,10);}
+        ai_think(s);
+        CHECK(s->talk_to==2,"skip unavailable, reserved or struggling residents");
+    }
+    s=looking_for_company(); s->need[N_REST]=8<<10;
+    ai_think(s);
+    CHECK(s->talk_to==-1,"urgent needs beat a social visit");
+    s=looking_for_company(); ai_think(s);
+    sims[1].need[N_WC]=6<<10; walk_tick=0;
+    CHECK(!follow_path(s),"companion needs the bathroom during the walk");
+    s->x+=TILE;arrive(s);
+    CHECK(s->action==ACT_NONE&&sims[1].action==ACT_NONE,"release both partners when needs change");
 }
 static void household_orders(void) {
     Sim *s = reset(), *other = &sims[1];
@@ -796,11 +909,53 @@ static void gait_checks(void) {
     CHECK(!s->gait.amp && !s->gait.run, "release settles the stance");
 }
 
+// Exercise the real household save codec in memory. Other modes write
+// no data here and read none back, keeping their blocks out of the test.
+ArcRun arun; DogLook pet_dog;
+int arcade_tix, fight_wins, fight_best, fight_champ, room_bx, room_by, room_until, job_bx, job_by;
+void dog_random(DogLook *d, u32 seed){}
+void arcade_save(void){} void arcade_load(void){}
+void skate_reset(void){}
+void band_save(void){} void band_load(int v){}
+void gotchi_save(void){} void gotchi_load(int v){}
+void traffic_save(void){} void traffic_load(int v){}
+void realm_save(void){} void realm_load(int v){}
+static u8 card[8192];
+static int written, consumed;
+void mcard_wput(const void *p, int n){
+    assert(n>=0 && written+n<=sizeof card);
+    memcpy(card+written,p,n); written+=n;
+}
+void mcard_rget(void *p, int n){
+    assert(n>=0 && consumed+n<=written);
+    memcpy(p,card+consumed,n); consumed+=n;
+}
+static void saved_conversation(void){
+    Sim *a=reset(), *b=&sims[1];
+    Bore empty={0};
+    a->rel[1]=45; b->rel[0]=-30;
+    begin_action(a,ACT_TALK,11,10); begin_action(b,ACT_TALK,10,10);
+    a->talk_to=1; b->talk_to=0; complete(b);
+    written=consumed=0;
+    sim_save();
+    nsims=story_talks=0; tr_new_life();
+    memset(sims,0,sizeof sims); memset(tr_pool,0,sizeof tr_pool);
+    save_ver=save_format(); reloading=1;
+    sim_load(&empty);
+    reloading=0;
+    CHECK(consumed==written && nsims==2 && story_talks==1,"one journal entry after reload");
+    CHECK(a->rel[1]==58 && b->rel[0]==-17,"directional relationships persist");
+    for(int i=0;i<2;i++){
+        CHECK(sims[i].skill_char==6,"conversation practice persists");
+        CHECK(sims[i].tr->ev[EV_CHATS]==1,"trait counter persists");
+        CHECK(sims[i].action==ACT_NONE,"finished chat cannot replay on load");
+    }
+}
 int main(void) {
     household_orders(); self_care(); home_choices(); walking_clearance(); room_changes();
     gait_checks();
     pacing(); schedule();
-    messages(); homework(); phone(); household(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions();
+    messages(); homework(); phone(); household(); social_choices(); conversations(); care_interruptions(); objects(); venue(); exits(); handoffs(); city_actions(); saved_conversation();
     printf("%s console actions: %d checks, %d failures\n", PORT, checks, failures);
     return failures != 0;
 }

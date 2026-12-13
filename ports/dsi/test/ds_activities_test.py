@@ -19,6 +19,7 @@ code += re.search(r'^typedef struct .*\} Life;', source, re.M)[0] + '\nstatic Li
 code += re.search(r'^static struct .* dog;', source, re.M)[0] + '\n'
 code += source[source.index('static const char *const JOBNM'):source.index('static const char *const WNM')]
 code += '\n'.join(function(source,n) for n in (
+    'social_progress','household_social',
     'hit','job_rate','job_blocked','job_good_shift','job_take','job_work','job_choose',
     'job_touch','juke_count','juke_archive_toggle','juke_play','juke_skip','juke_page',
     'juke_touch','pet_open','pet_choose','pet_touch','dog_reset','dog_step'))
@@ -158,7 +159,21 @@ static void interrupted_walks(void){
     fresh();m->x=m->wx=37;m->tx=5*16;put(11,5,3,0);
     step(1);CHECK(m->x==37&&m->tx==37,"recovery rejects a newly obstructed destination");
 }
+static void conversations(void){
+    fresh();sims[0].rel=1;sims[1].rel=2;
+    household_social(0,S_JOKE,1);household_social(1,S_JOKE,1);
+    CHECK(events[0][EV_CHATS]==1&&events[1][EV_CHATS]==1,"both residents remember a good chat");
+    CHECK(!life_events[0][WN_FRIEND]&&life_events[1][WN_FRIEND]==1,"listener crosses first");
+    household_social(1,S_HELP,2);household_social(0,S_HELP,2);
+    CHECK(life_events[0][WN_FRIEND]==1&&life_events[1][WN_FRIEND]==1,"one milestone each");
+    household_social(1,S_TEASE,-1);household_social(0,S_ARGUE,-2);
+    CHECK(sims[1].rel==4&&sims[0].rel==2,"negative reactions persist");
+    CHECK(events[0][EV_CHATS]==2&&events[1][EV_CHATS]==2&&life_events[1][WN_CHAT]==2,"no friendly credit for insults");
+    social_progress(1,S_SHARE,2,4,1);
+    CHECK(life_events[1][WN_TOWNFRIEND]==1&&life_events[1][WN_NEIGHBOR]==1&&!life_events[0][WN_NEIGHBOR],"town credit stays with the visitor");
+}
 int main(void){
+    conversations();
     career();music();pets();objects();interrupted_walks();
     printf("DS activities: %d checks, %d failures\n",checks,fails);return fails!=0;
 }

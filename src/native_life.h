@@ -176,3 +176,15 @@ static inline BoreArm bore_task_arm(int task, unsigned phase, int side) {
     const PackedArm *a = &poses[task][phase & 1u][side != 0];
     return (BoreArm){a->swing,a->elbow,a->lift,a->reach};
 }
+
+/* A shared clock gives household partners alternating turns, even for
+ * nonconsecutive slots. Ease the right arm up and down in 64 ticks and
+ * rest for the other half. Both native detail levels use this pose. */
+enum { CHAT_SOLO=1, CHAT_FIRST=2, CHAT_SECOND=3 };
+static inline int bore_chat_gesture(unsigned clock, int role) {
+    int t=(clock+(role==CHAT_SECOND ? 64u : 0u))&127u;
+    if (t>=64) return 0;
+    int u=t<=32?t:64-t;
+    return (u*u*(96-2*u))>>10;  // smoothstep 0..32
+}
+static inline int bore_chat_swing(int gesture) { return -150-17*gesture; }

@@ -160,9 +160,6 @@ static void emit_clipped(const FV *v, const u32 *col, int n, int slot) {
 // A polygon may extend outside the viewport without needing software
 // clipping, provided its size stays inside the PS1 GPU's limits. Reject
 // fully off-screen front-facing projections before re-transforming them.
-static inline int far_outcode(const XV *v){
-    return (v->x<0?1:v->x>=SCREEN_W?2:0)|(v->y<0?4:v->y>=SCREEN_H?8:0);
-}
 static inline int far_vertex_safe(const XV *v){
     const int gx=MIN(SCREEN_W,(1000-SCREEN_W)/2),gy=MIN(SCREEN_H/2,(480-SCREEN_H)/2);
     /* A bounded screen XY is not sufficient: the scaled GTE may have
@@ -176,17 +173,16 @@ static void ground_quad(int x0, int x1, int z0, int z1, int r, int g, int b, int
         short X0 = sc16(x0 - feye.vx), X1 = sc16(x1 - feye.vx), Z0 = sc16(z0 - feye.vz), Z1 = sc16(z1 - feye.vz), Y = sc16(-feye.vy);
         SVECTOR sv[4] SVEC_ALIGN = { { X0, (short)(Y - (h0 >> 4)), Z0, 0 }, { X1, (short)(Y - (h1 >> 4)), Z0, 0 }, { X1, (short)(Y - (h2 >> 4)), Z1, 0 }, { X0, (short)(Y - (h3 >> 4)), Z1, 0 } };
         XV o[4]; gfx_xform(sv, o, 4);
-        int good=1,front=1,off=15;
-        if(o[0].z<ZN&&o[1].z<ZN&&o[2].z<ZN&&o[3].z<ZN)return;
-        for(int i=0;i<4;i++){
-            if(o[i].z<ZN)front=0;
-            if(!far_vertex_safe(&o[i]))good=0;
-            off&=far_outcode(&o[i]);
-            v[i].sx=o[i].x;v[i].sy=o[i].y;v[i].z=o[i].z<<4;
-        }
-        if(front&&off)return;
-        if(!good){fxf(x0,-h0,z0,&v[0]);fxf(x1,-h1,z0,&v[1]);fxf(x1,-h2,z1,&v[2]);fxf(x0,-h3,z1,&v[3]);}
-        else direct=1;
+        if(o[0].z>=ZN && o[1].z>=ZN && o[2].z>=ZN && o[3].z>=ZN){
+            // One shared screen edge is conclusive only in front of ZN.
+            if(!xv_screen4(o,o+1,o+2,o+3))return;
+            direct=1;
+            for(int i=0;i<4;i++){
+                if(!far_vertex_safe(&o[i])){direct=0;break;}
+                v[i].sx=o[i].x;v[i].sy=o[i].y;v[i].z=o[i].z<<4;
+            }
+        }else if(o[0].z<ZN && o[1].z<ZN && o[2].z<ZN && o[3].z<ZN)return;
+        if(!direct){fxf(x0,-h0,z0,&v[0]);fxf(x1,-h1,z0,&v[1]);fxf(x1,-h2,z1,&v[2]);fxf(x0,-h3,z1,&v[3]);}
     }
     int in=direct?4:0,behind=0;
     if(!direct)for(int i=0;i<4;i++){in+=fv_screen_safe(&v[i]);behind+=v[i].vz<ZN;}
@@ -212,7 +208,9 @@ static void ground_quad(int x0, int x1, int z0, int z1, int r, int g, int b, int
         b = CLAMP(b + (b * sl >> 8), 0, 255);
     }
     u32 base = (u32)r | ((u32)g << 8) | ((u32)b << 16), c[4];
-    for (int i = 0; i < 4; i++) {
+    if (!hz_max || (v[0].z<=hz_d0 && v[1].z<=hz_d0 && v[2].z<=hz_d0 && v[3].z<=hz_d0))
+        c[0]=c[1]=c[2]=c[3]=base;
+    else for (int i = 0; i < 4; i++) {
         int fog = haze_f(v[i].z);
         c[i] = fog ? hazed(r,g,b,fog) : base;
     }

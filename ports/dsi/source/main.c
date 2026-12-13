@@ -998,6 +998,7 @@ static int st_days, st_born, st_died;   // lifetime stats
 #include "ds_trfx.h"   // (D73) the PS1's traits engine and the DS's hooks (docs/DS_TRAITS.md)
 static TrState dtr[SIM_MAX];   // (D73) each household member's traits (the 6 slots + 4 that unlock), beside sims[]
 static s8 trg_mp[SIM_MAX], trg_mf[SIM_MAX]; static u8 trg_ah[SIM_MAX], trg_ak[SIM_MAX]; static int trg_pl = -1, trg_lastf = -1; static u32 trg_rs = 12345;
+static void trg_evi(int i, int ev, int n);
 static void trg_ev(int ev, int n), trg_evs(int ev, int v), trg_tick(int frames), trg_died(int k), trg_newsim(int i), trg_act_end(int i, int an), trg_arrive(int i), trg_reset_all(void);
 static void trg_cheat_set(int on); static int tp_open; static void tp_draw(void), tp_top(void), tp_slots_draw(void), tp_wishpage_draw(void), tp_random(void), tp_keys(u32 down), tp_commit(void), tp_begin(void), tp_random_wish(void), trg_page(int i), trg_wishpage(int i), trg_title(char *d, const char *s, int mx);
 static int tp_touch(int tx, int ty), tp_slots_touch(int tx, int ty), tp_wishpage_touch(int tx, int ty), trg_wdone_n(void); static const char *trg_tname(int id);
@@ -4772,20 +4773,39 @@ static int cit_mutual(const Cit *c){
     }
     return best;
 }
-static void apply_soc(int ai, int tgt, int id) {
-    if (ai < 0 || ai >= nsim || id < 0 || id >= S_N || (tgt > -2 && (tgt < 0 || tgt >= nsim || tgt == ai))) return;
+// Each resident tracks their own milestones, including the listener.
+// A town contact instead keeps its score in the shared address book.
+static void social_progress(int i, int id, int before, int after, int town) {
+    if (SREL[id] <= 0) return;
+    life_ev(i, WN_CHAT, 0);
+    trg_evi(i, EV_CHATS, 1);
+    if (town) life_ev(i, WN_NEIGHBOR, 0);
+    if (before < 3 && after >= 3) {
+        life_ev(i, WN_FRIEND, 0);
+        if (town) life_ev(i, WN_TOWNFRIEND, 0);
+    }
+}
+static void household_social(int i, int id, int delta) {
+    int before = sims[i].rel, r = before + delta;
+    sims[i].rel = r < 0 ? 0 : r > 10 ? 10 : r;
+    social_progress(i,id,before,sims[i].rel,0);
+}
+static int apply_soc(int ai, int tgt, int id) {
+    if (ai < 0 || ai >= nsim || id < 0 || id >= S_N || (tgt > -2 && (tgt < 0 || tgt >= nsim || tgt == ai))) return 0;
     Sim *a = &sims[ai]; int cit = tgt <= -2, sb, rel; Sim *o = 0; CRel *cr = 0; Cit *ct = 0;
     int game_result = -1, first_chat = 0;
-    if (id == S_SHARE || id == S_HELP || id == S_STORY || id == S_GAME) { int ck = social_activity_check(id == S_SHARE ? SA_SHARE : id == S_HELP ? SA_HELP : id == S_GAME ? SA_GAME : SA_STORY, funds, a->need[2]); if (ck != SA_OK) { if (ai == ctl) say(ck == SA_NO_MONEY ? "A shared snack costs $5" : id == S_GAME ? "Rest before playing" : "Rest before helping out"); return; } }
-    if (cit) { int k = -2 - tgt; if (k < 0 || k >= CITN || !cit_vis(&cits[k])) return; ct = &cits[k]; if (!soc_ok(id, stage_of(a->age), ct->stage, crel_peek(ct->id), 1)) return; first_chat=ai==ctl&&id==S_CHAT&&!ds_contact_find(crt,ct->id);
-        cr = crel(ct->id); if (!cr) { if (ai == ctl) say("Contact list is full"); return; } sb = ct->stage; rel = cr->rel; if ((cr->talks & DS_CONTACT_TALK_MASK) >= 4) { if (ai == ctl) say("Busy right now. Try later"); return; } cr->talks++; ct->stop = 100; }
-    else { o = &sims[tgt]; sb = stage_of(o->age); rel = o->rel; if (!soc_ok(id, stage_of(a->age), sb, rel, 0)) return; if (id == S_GAME && social_activity_check(SA_GAME, 0, o->need[2]) != SA_OK) { if (ai == ctl) say("They need a rest first"); return; } if (ilim[ai][tgt] >= 6) { if (ai == ctl) say("Not feeling chatty today"); return; } ilim[ai][tgt]++; ilim[tgt][ai]++; }
-    if (!soc_ok(id, stage_of(a->age), sb, rel, cit)) return;
+    if ((id == S_INVITE || id == S_BABY) && nsim >= SIM_MAX) { if (ai == ctl) say("Household is full"); return 0; }
+    if (id == S_BABY && pop_per + pop_born >= DS_POP_MAX) { if (ai == ctl) say("City is full (2000)"); return 0; }
+    if (id == S_SHARE || id == S_HELP || id == S_STORY || id == S_GAME) { int ck = social_activity_check(id == S_SHARE ? SA_SHARE : id == S_HELP ? SA_HELP : id == S_GAME ? SA_GAME : SA_STORY, funds, a->need[2]); if (ck != SA_OK) { if (ai == ctl) say(ck == SA_NO_MONEY ? "A shared snack costs $5" : id == S_GAME ? "Rest before playing" : "Rest before helping out"); return 0; } }
+    if (cit) { int k = -2 - tgt; if (k < 0 || k >= CITN || !cit_vis(&cits[k])) return 0; ct = &cits[k]; if (!soc_ok(id, stage_of(a->age), ct->stage, crel_peek(ct->id), 1)) return 0; first_chat=ai==ctl&&id==S_CHAT&&!ds_contact_find(crt,ct->id);
+        cr = crel(ct->id); if (!cr) { if (ai == ctl) say("Contact list is full"); return 0; } sb = ct->stage; rel = cr->rel; if ((cr->talks & DS_CONTACT_TALK_MASK) >= 4) { if (ai == ctl) say("Busy right now. Try later"); return 0; } cr->talks++; ct->stop = 100; }
+    else { o = &sims[tgt]; sb = stage_of(o->age); rel = o->rel; if (!soc_ok(id, stage_of(a->age), sb, rel, 0)) return 0; if (id == S_GAME && social_activity_check(SA_GAME, 0, o->need[2]) != SA_OK) { if (ai == ctl) say("They need a rest first"); return 0; } if (ilim[ai][tgt] >= 6) { if (ai == ctl) say("Not feeling chatty today"); return 0; } ilim[ai][tgt]++; ilim[tgt][ai]++; }
+    if (!soc_ok(id, stage_of(a->age), sb, rel, cit)) return 0;
     if (id == S_CHAT || id == S_JOKE || id == S_FLIRT || id == S_HUG) { int eh = id == S_CHAT ? E_CHAT_OK : id == S_JOKE ? E_JOKE_OK : id == S_FLIRT ? E_FLIRT_OK : E_HUG_OK, eb = id == S_JOKE || id == S_FLIRT ? 70 : 85;   // (D73) a talk can fall flat: the traits' chances
-        if (!trf_works(&dtr[ai], eh, eb, trg_rnd())) { if (ai == ctl) say("Awkward... it did not land"); return; } }
+        if (!trf_works(&dtr[ai], eh, eb, trg_rnd())) { if (ai == ctl) say("Awkward... it did not land"); return 0; } }
     int mutual=first_chat?cit_mutual(ct):0;
     int d = trf_rel(&dtr[ai], SREL[id], id == S_FLIRT || id == S_KISS)+(mutual!=0); a->need[3] = cl100(a->need[3] + SSOC[id]); a->need[1] = cl100(a->need[1] + SFUN[id]);
-    if (o) { o->need[3] = cl100(o->need[3] + SSOC[id]); o->need[1] = cl100(o->need[1] + SFUN[id]); }
+    if (o && SREL[id] >= 0) { o->need[3] = cl100(o->need[3] + SSOC[id]); o->need[1] = cl100(o->need[1] + SFUN[id]); }
     if (id == S_SHARE) { funds -= SA_SNACK_PRICE; a->need[0] = cl100(a->need[0] + SA_SNACK_FOOD); if (o) o->need[0] = cl100(o->need[0] + SA_SNACK_FOOD); life_ev(ai, WN_SHARE, 0); }
     if (id == S_HELP) { a->need[2] -= SA_HELP_REST; life_ev(ai, WN_HELP, 0); }
     if (id == S_STORY) life_ev(ai, WN_STORYTIME, 0);
@@ -4798,17 +4818,21 @@ static void apply_soc(int ai, int tgt, int id) {
     }
     if (id == S_FEED) o->need[0] = cl100(o->need[0] + 60); if (id == S_TUCK) o->need[2] = cl100(o->need[2] + 60);
     if (id == S_KISS && o && !fpt[ai] && !fpt[tgt] && ai != tgt && trf_works(&dtr[ai], E_ENGAGE, 75, trg_rnd())) { int fa = fam_id(ai), fo = fam_id(tgt); fpt[ai] = (u8)fo; fpt[tgt] = (u8)fa; if (ai == ctl) say("Ooh, a new partner!"); }   // (D62) a kiss makes a pair (the family tree shows them)
-    if (id == S_BABY) { if (nsim >= SIM_MAX) { if (ai == ctl) say("Household is full"); return; } if (pop_per + pop_born >= DS_POP_MAX) { if (ai == ctl) say("City is full (2000)"); return; }
+    if (id == S_BABY) {
         int bx2 = a->x + 16, by2 = a->y; for (int k = 0; k < nobj; k++) if (objs[k].c == 5 && objs[k].i == 0) { bx2 = objs[k].x * 16; by2 = objs[k].y * 16; break; }
         static const char *const BN[8] = { "Bo", "Remy", "Pip", "Juno", "Tate", "Wren", "Otis", "Fern" }; char nm[20]; sprintf(nm, "%s %s", BN[(minutes / 7 + nsim) % 8], strrchr(sname[ai], ' ') ? strrchr(sname[ai], ' ') + 1 : "B");
         new_sim(0, (minutes & 1) ? a->skin : o->skin, (u8)((minutes + nsim) % 12), (minutes & 2) ? a->hcol : o->hcol, (u8)(minutes % 6), nm, bx2, by2); pop_born++; st_born++; { int bi = nsim - 1, fa = fam_id(ai), fo = fam_id(tgt); fam_id(bi); psd[bi] = persona_mix(trg_seed_of(ai), trg_seed_of(tgt) + (u32)minutes * 2u + 1u) | 1u; fpar[bi][0] = (u8)fa; fpar[bi][1] = (u8)fo; if (!fpt[ai] && !fpt[tgt]) { fpt[ai] = (u8)fo; fpt[tgt] = (u8)fa; } } life_ev(ai, WN_BABY, 0); if (ai == ctl) say("It is a baby! Congrats!"); }
-    if (id == S_INVITE) { if (nsim >= SIM_MAX) { if (ai == ctl) say("Household is full"); return; } char nm[20]; cit_name(ct, nm);
-        new_sim(sb == 3 ? 15 : sb == 4 ? 28 : 65, ct->skin, (u8)((ct->id >> 3) % NHAIRD), ct->hair, ct->shirt, nm, a->x, a->y); psd[nsim - 1] = ct->ps; cr->taken = 1; ct->on = 0; if (ai == ctl) say("Moved in! Say hello"); return; }
-    if (cit) { int r = (int)cr->rel + d; cr->rel = (u8)(r < 0 ? 0 : r > 10 ? 10 : r); } else { int r = o->rel + d; o->rel = r < 0 ? 0 : r > 10 ? 10 : r; r = a->rel + d; a->rel = r < 0 ? 0 : r > 10 ? 10 : r; }
-    { int nr = cit ? cr->rel : o->rel;
-      if (SREL[id] > 0) { life_ev(ai, WN_CHAT, 0); if (cit) life_ev(ai, WN_NEIGHBOR, 0); }
-      if (rel < 3 && nr >= 3) { life_ev(ai, WN_FRIEND, 0); if (cit) life_ev(ai, WN_TOWNFRIEND, 0); }
-      if (ai == ctl) { trg_ev(EV_CHATS, 1); if (id == S_JOKE) trg_ev(EV_JOKES, 1); if (id == S_HUG) trg_ev(EV_HUGS, 1); if (id == S_FLIRT || id == S_KISS) trg_ev(EV_FLIRTS, 1); if (id == S_FEED || id == S_TUCK || id == S_TEACH) trg_ev(EV_CARES, 1); if (id == S_ADVICE || id == S_HUG || id == S_FEED || id == S_TUCK || id == S_HELP || id == S_SHARE) trg_ev(EV_KIND, 1); } }
+    if (id == S_INVITE) { char nm[20]; cit_name(ct, nm);
+        new_sim(sb == 3 ? 15 : sb == 4 ? 28 : 65, ct->skin, (u8)((ct->id >> 3) % NHAIRD), ct->hair, ct->shirt, nm, a->x, a->y); psd[nsim - 1] = ct->ps; cr->taken = 1; ct->on = 0; if (ai == ctl) say("Moved in! Say hello"); return 1; }
+    if (cit) {
+        int r = cr->rel + d;
+        cr->rel = (u8)(r < 0 ? 0 : r > 10 ? 10 : r);
+        social_progress(ai,id,rel,cr->rel,1);
+    } else {
+        household_social(ai,id,d);
+        household_social(tgt,id,d);
+    }
+    if (ai == ctl) { if (id == S_JOKE) trg_ev(EV_JOKES, 1); if (id == S_HUG) trg_ev(EV_HUGS, 1); if (id == S_FLIRT || id == S_KISS) trg_ev(EV_FLIRTS, 1); if (id == S_FEED || id == S_TUCK || id == S_TEACH) trg_ev(EV_CARES, 1); if (id == S_ADVICE || id == S_HUG || id == S_FEED || id == S_TUCK || id == S_HELP || id == S_SHARE) trg_ev(EV_KIND, 1); }
     if(mutual){
         static char intro[32];
         snprintf(intro,sizeof intro,"You know %s %s too?",FNAMES[mutual%12],LNAMES[(mutual/12)%8]);
@@ -4820,6 +4844,7 @@ static void apply_soc(int ai, int tgt, int id) {
     else if (ai == ctl && id == S_STORY) say("Tell me another one!");
     else if (ai == ctl && id == S_GAME) say(game_result == SA_GAME_WIN ? "You won this round!" : game_result == SA_GAME_DRAW ? "It is a tie!" : "They won this round!");
     else if (ai == ctl && id != S_BABY) say(SOCN[id]);
+    return 1;
 }
 /* The destination is a reachable CELL, not the exact fractional location
  * of a moving person. Validate citizen IDs, world bounds and storeys before
@@ -4847,7 +4872,7 @@ static void start_soc(int ai, int tgt, int id) {
         return;
     }
     Sim *m = &sims[ai]; m->tx = tx; m->ty = ty; m->act = 3 + 100;
-    m->tgt = tgt; m->soc = id; m->act_amt = 50;
+    m->tgt = tgt; m->soc = id; m->act_amt = 0;
     m->face = 120; m->act_left = 0; m->act_obj = -1;
 }
 static void sim_die(int k) {
@@ -5487,6 +5512,17 @@ static int arrive(int i) {   // at the thing: start doing it (0: nothing to do a
         if (player && id<NITEM && ID2CH[id]=='j') { juke=1; action_sel=0; }
     }
     if (m->act == 80) { if (isl_food > 0) { isl_food--; m->act = 0; m->act_amt = 70; m->face = 150; life_ver++; } else { if (i == ctl) say("Tummy rumbles... try berries or fish"); m->act = -1; return 0; } }   // (the castaway's meal: from what was gathered)
+    // Settle the request before interrupting a reader or sleeper. A
+    // declined invitation must not start a timed Social refill either.
+    if (m->act >= 100) {
+        if (!apply_soc(i, m->tgt, m->soc)) {
+            m->act = m->tgt = m->soc = -1;
+            m->act_left = m->act_amt = 0;
+            m->tx = m->wx = m->x; m->ty = m->wy = m->y;
+            return 0;
+        }
+        m->act_amt = SREL[m->soc] > 0 ? 50 : 0;
+    }
     m->act_left = m->face; trg_arrive(i);
     if (m->act >= 100) {
         if (m->tgt >= 0) {
@@ -5496,7 +5532,7 @@ static int arrive(int i) {   // at the thing: start doing it (0: nothing to do a
             o->tx = o->wx = o->x; o->ty = o->wy = o->y;
             trg_arrive(m->tgt);   // canceled sleep/read work cannot complete as a chat
         }
-        m->act = 3; apply_soc(i, m->tgt, m->soc);
+        m->act = 3;
     }
     return 1;
 }
@@ -5873,6 +5909,14 @@ static void sim3d(int i, int yaw) {
     unsigned pose_tick = mode == M_LIVE ? live_pacing.ticks : (unsigned)gframes;
     int fx_e = lod ? 0 : expr_of(m), fx_b = lod || fx_e == EX_SLEEP ? 0 : (pose_tick + i * 41) % 130 < 5, fx_t = !lod && (m->act >= 100 || m->act == 3) && ((pose_tick >> 3) & 1);   // (D55) mood, blink, talking: part of the cached model's key
     int task=sim_task_pose(m,lod,mv,ride);unsigned task_phase=task?bore_task_phase(pose_tick,(unsigned)i):0;
+    if(task==BT_TALK && m->act_left>0 && m->tgt>=0 && m->tgt<nsim &&
+       sims[m->tgt].tgt==i && sims[m->tgt].act_left>0 &&
+       ((m->act==3 && sims[m->tgt].act==103) || (m->act==103 && sims[m->tgt].act==3))){
+        // Share the native speaking beat without adding DS sprite variants.
+        int speaking=bore_chat_gesture(pose_tick,i<m->tgt?CHAT_FIRST:CHAT_SECOND)>0;
+        fx_t=fx_t && speaking;
+        task_phase=speaking;
+    }
     SimL *se = 0; int cached = 0, ox = x, oz = z, oq = sq_q, ogy = gy_off, model_start = polys; u32 *sb_ = 0; int sn_ = 0, sh_ = 0, sk_ = 0, sc_ = 0;
     int saved_full=gx_full,saved_tx=tx_want,saved_tp=gx_txp;
     u32 sm_ = 0, snm_ = 0, scl_ = 0;

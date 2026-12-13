@@ -79,7 +79,8 @@ static int in_arcade(void){return in_arcade_flag;}
 static int ds_water_at(int x,int y){(void)x;(void)y;return 0;}
 static int far_solid(int x,int y){(void)x;(void)y;return 0;}
 static int pcar_solid(int x,int y){(void)x;(void)y;return 0;}
-static void apply_soc(int i,int t,int id){(void)i;(void)t;(void)id;}
+static int decline_social;
+static int apply_soc(int i,int t,int id){(void)i;(void)t;(void)id;return !decline_social;}
 static void trg_evi(int i,int ev,int n){events[i][ev]+=n;}
 static int world_outing_anchor(int a,unsigned char b){(void)a;(void)b;return 0;}
 static int world_trip_anchor(int a,unsigned char b){(void)a;(void)b;return 0;}
@@ -153,6 +154,7 @@ def fixture(source_path=None, farm=False):
     out += '\n'+function(source,'start_act').replace('start_act(', 'start_act_real(',1)
     out += '\nstatic void start_act(Sim*m,int o,int s){care_attempts++;start_act_real(m,o,s);}\n'
     out += '\n'.join(function(traits,n) for n in ('trg_kind_of','trg_arrive','trg_act_end'))+'\n'
+    out += re.search(r'^static const signed char SREL.*', source, re.M)[0]+'\n'
     out += function(source,'arrive')+'\n'
     for name in re.findall(r'^static (?:int|void) (care_\w+)\(',source,re.M):
         out += function(source,name)+'\n'

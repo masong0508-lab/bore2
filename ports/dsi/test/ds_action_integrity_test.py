@@ -85,6 +85,16 @@ static void accepted_farm(void){
  for(int t=1;t<180;t++)step(t);CHECK(sims[0].need[0]==50&&life_events[0][WN_EAT]==1,"reachable meal completes through ordinary progression");
 }
 static void interrupted_social(void){
+ reset();at(0,3,4);at(1,4,4);
+ sims[1].act=2;sims[1].act_left=300;sims[1].face=600;sims[1].act_amt=80;
+ start_soc(0,1,S_SHARE);decline_social=1;
+ CHECK(!arrive(0)&&sims[0].act==-1&&!sims[0].act_amt,"rejected request never begins a social refill");
+ CHECK(sims[1].act==2&&sims[1].act_left==300&&sims[1].act_amt==80,"declined activity leaves recipient asleep");
+ decline_social=0;
+ for(int id=S_TEASE;id<=S_ARGUE;id++){
+  reset();at(0,3,4);at(1,4,4);
+  start_soc(0,1,id);CHECK(arrive(0)&&!sims[0].act_amt&&!sims[1].act_amt,"hostility pays no passive social progress");
+ }
  const int item[]={16,0};
  for(int which=0;which<2;which++){
   reset();at(0,3,4);at(1,4,4);
@@ -92,7 +102,7 @@ static void interrupted_social(void){
   put(id,5,4,0);sims[1].act=which?1:2;sims[1].act_obj=0;sims[1].act_amt=80;sims[1].act_left=300;sims[1].face=600;trg_arrive(1);
   int old_kind=trg_ak[1];CHECK(old_kind==(which?7:4),"fixture starts real read/sleep completion classification");
   sims[1].tx=sims[1].wx=8*16;sims[1].ty=sims[1].wy=8*16;
-  start_soc(0,1,S_CHAT);CHECK(arrive(0)==1,"nearby requested conversation begins");
+  start_soc(0,1,S_CHAT);CHECK(arrive(0)==1&&sims[0].act_amt==50,"nearby requested conversation begins");
   CHECK(sims[1].act==103&&sims[1].act_left==120&&sims[1].face==120&&sims[1].act_amt==0&&sims[1].act_obj==-1,"recipient gets complete new social duration and action");
   CHECK(trg_ak[1]==0&&trg_ah[1]==E_ACT_TALK&&sims[1].tgt==0&&sims[1].soc==S_CHAT,"recipient reclassifies hooks and target for social action");
   CHECK(sims[1].tx==sims[1].x&&sims[1].wx==sims[1].x&&sims[1].ty==sims[1].y&&sims[1].wy==sims[1].y,"interrupted destination cannot resume after conversation");

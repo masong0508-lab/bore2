@@ -837,7 +837,7 @@ void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
         gaitK = rn ? 1150 : 520; gaitB = rn ? 170 : 70;
         legRollL = legRollR = 0;
     }
-    if (g->talk && !g->wave) {                                            // in a conversation: one hand talks, the head nods along
+    if (g->talk == CHAT_SOLO && !g->wave) {
         int gst = isin((t * 60) & 4095);
         armR = -700 + (gst >> 4); rollR += 120;
         headNod = (isin((t * 90) & 4095) >> 7) - 30; headTilt += 60;
@@ -876,7 +876,7 @@ void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
         knL = gaitB + (((gaitK * cL) >> 12) * g->amp >> 12); knR = gaitB + (((gaitK * cR) >> 12) * g->amp >> 12);
         elL = (rn ? -1000 : -380) - (ABS(armL) >> 2); elR = (rn ? -1000 : -380) - (ABS(armR) >> 2);
     } else if (moving) { elL = -420 - (ABS(armL) >> 1); elR = -420 - (ABS(armR) >> 1); knL = 120 + MAX(0, -legL) * 3 / 2 + (ABS(legL) >> 2); knR = 120 + MAX(0, -legR) * 3 / 2 + (ABS(legR) >> 2); }
-    if (g->talk && !g->wave) elR = -900;
+    if (g->talk == CHAT_SOLO && !g->wave) elR = -900;
     if (g->wave) elR = -500;
     if (g->sit) { knL = knR = 1024; elL = elR = -500; }
     if (g->skate && !lie) { knL = knR = 0; elL = elR = -200; }   // (on a board the legs splay instead: the board sits where the feet were)
@@ -886,6 +886,12 @@ void voxel_draw(const Bore *b, const VECTOR *pos, int yaw, const Gait *g) {
         BoreArm L=bore_task_arm(g->activity,ph,0), R=bore_task_arm(g->activity,ph,1);
         armL=L.swing; armR=R.swing; elL=L.elbow; elR=R.elbow;
         rollL=-105; rollR=105;
+        if (g->activity==BT_TALK && g->talk>=CHAT_FIRST) {
+            int weight=bore_chat_gesture(g->clock,g->talk);
+            armR=bore_chat_swing(weight); elR=-300-15*weight;
+            rollR+=weight*2;
+            headNod+=(isin((t*90)&4095)*(32-weight))>>11;
+        }
     }
     if (g->pose && !lie) {   // a hand-set pose (the fighter): every joint as given
         const VPose *q = g->pose;
@@ -1108,7 +1114,9 @@ void voxel_draw_lod(const LodBore *m, const VECTOR *pos, int yaw, const Gait *g)
     int armL = g->sit ? -200 : -swing * 3 / 4, armR = g->sit ? -200 : swing * 3 / 4;
     if (bore_task_active(g->activity,g->amp>2000,lie,g->skate,g->pose!=0)) {
         unsigned ph=bore_task_phase((unsigned)g->clock,(unsigned)g->seed);
-        armL=bore_task_arm(g->activity,ph,0).swing; armR=bore_task_arm(g->activity,ph,1).swing;
+        armL=bore_task_arm(g->activity,ph,0).swing; armR=g->activity==BT_TALK && g->talk>=CHAT_FIRST
+            ? bore_chat_swing(bore_chat_gesture(g->clock,g->talk))
+            : bore_task_arm(g->activity,ph,1).swing;
     }
     if (lie) { int keep = 4096 - sm; legL = (legL * keep) >> 12; legR = (legR * keep) >> 12; armL = (armL * keep) >> 12; armR = (armR * keep) >> 12; if (g->bed) { legL += theta; legR += theta; } }
     { int dx = cam.eye.vx - p.vx, dy = cam.eye.vy - p.vy, dz = cam.eye.vz - p.vz, c = icos(yaw), sn = isin(yaw);

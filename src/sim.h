@@ -217,7 +217,7 @@ void sim_load(const Bore *blank);          // (after sim_init)
 
 // the story: what this life has done so far (the travel zones unlock from these)
 extern int story_paid;         // paychecks earned
-extern int story_talks;        // chats the player started
+extern int story_talks;        // finished chats involving the player
 // The city's saved visit byte also has room for the household's early milestones.
 // Older saves used only bit zero in this byte.
 enum { LIFE_HOME_SLEEP=2, LIFE_TOWN_FRIEND=4, LIFE_LOCAL_OUTING=8 };

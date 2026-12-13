@@ -24,6 +24,15 @@ static inline BoreArm reference_arm(int task, unsigned phase, int side) {
 }
 int main(void){
     int checks=0;
+    for (unsigned clock=0;clock<65536;clock++) {
+        int a=bore_chat_gesture(clock,CHAT_FIRST), b=bore_chat_gesture(clock,CHAT_SECOND);
+        int next=bore_chat_gesture((clock+1)&65535u,CHAT_FIRST);
+        assert(a>=0 && a<=32 && b>=0 && b<=32 && !(a && b));
+        assert(a==bore_chat_gesture(clock+64,CHAT_SECOND));
+        assert(a-next>=-2 && a-next<=2);
+        assert(bore_chat_swing(a)>=-700 && bore_chat_swing(a)<=-150);
+    }
+    assert(bore_chat_gesture(32,CHAT_FIRST)==32 && bore_chat_gesture(96,CHAT_SECOND)==32);
     for(int task=-2;task<=BT_N+2;task++)for(unsigned phase=0;phase<256;phase++)for(int side=-2;side<=2;side++){
         BoreArm a=bore_task_arm(task,phase,side),b=reference_arm(task,phase,side);
         assert(a.swing==b.swing&&a.elbow==b.elbow&&a.lift==b.lift&&a.reach==b.reach);

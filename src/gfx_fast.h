@@ -12,10 +12,7 @@ static inline int xv_outcode(int x, int y) { return (x < 0 ? 1 : x >= SCREEN_W ?
 static inline int xv_cull(const XV *a, const XV *b, const XV *c) {   // 1 = facing away (the GTE's NCLIP, on the CPU)
     return (b->x - a->x) * (c->y - a->y) - (c->x - a->x) * (b->y - a->y) <= 0;
 }
-// 1 if the quad can show (in front of the near plane, facing the eye if cull, on the screen)
-static inline int xv_vis4(const XV *a, const XV *b, const XV *c, const XV *d, int cull) {
-    if (a->z < Z_NEAR || b->z < Z_NEAR || c->z < Z_NEAR || d->z < Z_NEAR) return 0;
-    if (cull && xv_cull(a, b, c)) return 0;
+static inline int xv_screen4(const XV *a, const XV *b, const XV *c, const XV *d) {
     // Only reject a shared clipping plane. Usually the first corner
     // is inside, so there is no need to read the remaining coordinates.
     if (a->x < 0 && b->x < 0 && c->x < 0 && d->x < 0) return 0;
@@ -23,6 +20,12 @@ static inline int xv_vis4(const XV *a, const XV *b, const XV *c, const XV *d, in
     if (a->y < 0 && b->y < 0 && c->y < 0 && d->y < 0) return 0;
     if (a->y >= SCREEN_H && b->y >= SCREEN_H && c->y >= SCREEN_H && d->y >= SCREEN_H) return 0;
     return 1;
+}
+// 1 if the quad can show (in front of the near plane, facing the eye if cull, on the screen)
+static inline int xv_vis4(const XV *a, const XV *b, const XV *c, const XV *d, int cull) {
+    if (a->z < Z_NEAR || b->z < Z_NEAR || c->z < Z_NEAR || d->z < Z_NEAR) return 0;
+    if (cull && xv_cull(a, b, c)) return 0;
+    return xv_screen4(a,b,c,d);
 }
 static inline int xv_vis3(const XV *a, const XV *b, const XV *c, int cull) {
     if (a->z < Z_NEAR || b->z < Z_NEAR || c->z < Z_NEAR) return 0;

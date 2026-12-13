@@ -402,7 +402,11 @@ enum { MAT_SLOTS=2048, MAT_PIXELS=32*32 };
 _Static_assert(MAXMAT<MAT_SLOTS && (MAT_SLOTS&(MAT_SLOTS-1))==0,"material hash size");
 _Static_assert((MAT_PIXELS+MAT_SLOTS)*sizeof(u16)+MAXMAT*sizeof(const Mat*)<=128*64*sizeof(u16),
                "material lookup fits the upper atlas scratch");
-static TexRef mat_tex[MAXMAT];
+// Fixed prop art never resizes after the boot upload. Drop the atlas
+// allocator's capacity byte and padding from all 800 resident entries.
+typedef struct { u16 tpage; u8 u,v,w,h; } ItemTex;
+_Static_assert(sizeof(ItemTex)==6,"compact fixed material");
+static ItemTex mat_tex[MAXMAT];
 static int nmat;
 static u16 material_id(const Mat *m) {
     u16 *mbuf=atlas_scratch_hi();
@@ -426,7 +430,7 @@ static u16 material_id(const Mat *m) {
         mbuf[y * w + x] = c;
     }
     TexRef t = atlas_add_spill(w, h, mbuf);
-    memcpy(keys+nmat*sizeof m,&m,sizeof m); mat_tex[nmat] = t;
+    memcpy(keys+nmat*sizeof m,&m,sizeof m); mat_tex[nmat] = (ItemTex){t.tpage,t.u,t.v,t.w,t.h};
     return slots[i]=(u16)++nmat;
 }
 // every box face's texture, resolved once: box_ref[box][face] is its material + 1 in mat_tex (0: no face there)
@@ -438,8 +442,8 @@ _Static_assert(MAXMAT<=1023 && sizeof(BoxMaterials)<=8,"item material cache layo
 static BoxMaterials box_ref[MAXBOX];
 static s16 box_base[NDEFS][2];     // first box index of each def's main / along-y boxes
 static int nbox;
-static const TexRef no_tex = { 0, 0, 0, 0, 0 };
-static inline const TexRef *side_tex(const BoxMaterials *ref,int face){
+static const ItemTex no_tex = { 0, 0, 0, 0, 0 };
+static inline const ItemTex *side_tex(const BoxMaterials *ref,int face){
     unsigned id=ref->side[face]|(((ref->high>>(2*face))&3u)<<8);
     return id ? &mat_tex[id-1] : &no_tex;
 }
@@ -529,8 +533,8 @@ static void shade6_update(int t) {
 static int box_ao = 256;
 int world_nc_need(const XV *a, const XV *b, const XV *c, const XV *d);
 void world_nc_quad(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const SVECTOR *d, const u32 *col, int tex, u16 tpage, const u32 *uv, int cull);
-static void tex_facex(const XV *a, const XV *b, const XV *c, const XV *d, const SVECTOR *sa, const SVECTOR *sb, const SVECTOR *sc, const SVECTOR *sd, const TexRef *tp, int dir) {   // tex_face on the fast path (dir: S E N W)
-    const TexRef *t = tp;
+static void tex_facex(const XV *a, const XV *b, const XV *c, const XV *d, const SVECTOR *sa, const SVECTOR *sb, const SVECTOR *sc, const SVECTOR *sd, const ItemTex *tp, int dir) {   // tex_face on the fast path (dir: S E N W)
+    const ItemTex *t = tp;
     int s = sh6[dir], st = s + (s >> 4), sb_ = (s * box_ao) >> 8;
     u32 ct = item_grade[st], cb = item_grade[sb_];
     if (world_nc_need(a, b, c, d)) {   // (close to the eye: cut at the near plane and split, so a pole or a sign holds its shape)
@@ -552,10 +556,10 @@ static void draw_box(const IBox *bx, const BoxMaterials *ref, int r, int ox, int
     (void)t;
     { int h = bx->z1 - bx->z0; box_ao = bx->z0 == 0 ? (h > 8 ? 176 : 150) : 214; }   // on the floor: a dark foot (stronger on low things); higher up: a soft one
     // world faces: 0 south (+v), 1 east (+u), 2 north (-v), 3 west (-u) show local face (wf - r)
-    const TexRef *mS = cam.eye.vz < zS ? side_tex(ref,(-r)&3) : &no_tex;
-    const TexRef *mE = cam.eye.vx > x1 ? side_tex(ref,(1-r)&3) : &no_tex;
-    const TexRef *mN = cam.eye.vz > zN ? side_tex(ref,(2-r)&3) : &no_tex;
-    const TexRef *mW = cam.eye.vx < x0 ? side_tex(ref,(3-r)&3) : &no_tex;
+    const ItemTex *mS = cam.eye.vz < zS ? side_tex(ref,(-r)&3) : &no_tex;
+    const ItemTex *mE = cam.eye.vx > x1 ? side_tex(ref,(1-r)&3) : &no_tex;
+    const ItemTex *mN = cam.eye.vz > zN ? side_tex(ref,(2-r)&3) : &no_tex;
+    const ItemTex *mW = cam.eye.vx < x0 ? side_tex(ref,(3-r)&3) : &no_tex;
     int fS=mS->tpage,fE=mE->tpage,fN=mN->tpage,fW=mW->tpage;
     // The identity matrix raises the model by gfx_lift. Test the eye
     // in that same local space, including on hills and upper storeys.
@@ -577,7 +581,7 @@ static void draw_box(const IBox *bx, const BoxMaterials *ref, int r, int ox, int
     // Close elevated pieces on the underside for the walk camera. The
     // opposite winding uses the same four corner UVs and cached transforms.
     if (fT || fB) {
-        const TexRef *tex = &mat_tex[ref->top-1];
+        const ItemTex *tex = &mat_tex[ref->top-1];
         // Local UV corner for each world corner, in TL, TR, BL, BR order.
         static const u8 uv_corner[4][4]={{0,1,2,3},{1,3,0,2},{3,2,1,0},{2,0,3,1}};
         int face[4]; u32 uv[4];

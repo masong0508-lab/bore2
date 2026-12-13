@@ -31,17 +31,17 @@ final class InteriorView extends View {
     private final IndoorDepth depth=new IndoorDepth(PLAYER_DRAW+1);
     private final int[] paintedModes=new int[IndoorCrowd.MAX],paintedFaces=new int[IndoorCrowd.MAX];
     private final float[] paintedWaves=new float[IndoorCrowd.MAX];
-    private long playerPoseUntil,npcPoseUntil;
+    private long playerPoseUntil,npcPoseUntil,peerPoseUntil;
     private int playerPose=IndoorPose.IDLE,playerFacing;
     private static final long ACTIVITY_MS=1200;
     private final Runnable poseTick=this::tickPose;
     private boolean poseVisible(){return available()&&!busy()&&!decorating&&plan!=null;}
     private void tickPose(){
         invalidate();long now=SystemClock.uptimeMillis();
-        if(poseVisible()&&(playerPoseUntil>now||(motionEnabled&&npcPoseUntil>now)))postDelayed(poseTick,80);
+        if(poseVisible()&&(playerPoseUntil>now||(motionEnabled&&(npcPoseUntil>now||peerPoseUntil>now))))postDelayed(poseTick,80);
     }
     private void wakePose(){removeCallbacks(poseTick);if(poseVisible())tickPose();}
-    private void stopPose(){removeCallbacks(poseTick);playerPoseUntil=npcPoseUntil=0;playerPose=IndoorPose.IDLE;invalidate();}
+    private void stopPose(){removeCallbacks(poseTick);playerPoseUntil=npcPoseUntil=peerPoseUntil=0;playerPose=IndoorPose.IDLE;invalidate();}
     private int facingStation(int cell,int slot){
         if(plan==null||slot<0||slot>=plan.actionCount())return 1;
         int target=plan.objects[slot],dx=target%18-cell%18;return dx==0?1:Integer.signum(dx);
@@ -65,7 +65,12 @@ final class InteriorView extends View {
     private void notePeerArrival(){
         if(!motionEnabled||!poseVisible()||crowd==null||socialFirst<0||socialSecond<0)return;
         int first=crowd.index(socialFirst);
-        if(first>=0&&peerAtStation(first)>=0)listener.peerMeeting(socialFirst,socialSecond);
+        if(first<0||peerAtStation(first)<0){peerPoseUntil=0;return;}
+        if(plan.actionAt(crowdSlots[first])==VenueRules.MEET){
+            peerPoseUntil=IndoorPose.pairUntil(SystemClock.uptimeMillis(),peerPoseUntil);
+            wakePose();
+        }
+        listener.peerMeeting(socialFirst,socialSecond);
     }
     private void animateArrivals(){
         if(!motionEnabled||crowd==null||crowdGoals==null)return;
@@ -96,7 +101,7 @@ final class InteriorView extends View {
     }
     private void clearMotion(){
         removeCallbacks(motionTick);moving=null;retryAdmission=false;paintedResidentCount=0;pausedElapsed=-1;pending=null;
-        npcPoseUntil=0;wakePose();invalidate();
+        npcPoseUntil=peerPoseUntil=0;wakePose();invalidate();
     }
     private long duration(){return NPC_STEP_MS*moving.hops();}
     private long elapsed(){return pausedElapsed>=0?pausedElapsed:Math.min(duration(),SystemClock.uptimeMillis()-motionStart);}
@@ -128,7 +133,7 @@ final class InteriorView extends View {
         updateMotion();
     }
     void setMotionEnabled(boolean enabled){
-        if(motionEnabled!=enabled){motionEnabled=enabled;if(!enabled){npcPoseUntil=0;wakePose();}updateMotion();if(enabled)animateArrivals();}
+        if(motionEnabled!=enabled){motionEnabled=enabled;if(!enabled){npcPoseUntil=peerPoseUntil=0;wakePose();}updateMotion();if(enabled)animateArrivals();}
     }
     private void moveResident(){
         if(!canAnimate()){updateMotion();return;}
@@ -210,6 +215,7 @@ final class InteriorView extends View {
         }
         if(serviceA<0||serviceA!=serviceB||plan.slotFor(serviceA)<0)first=second=-1;
         boolean pairChanged=first!=socialFirst||second!=socialSecond;
+        if(pairChanged)peerPoseUntil=0;
         socialFirst=first;socialSecond=second;
         boolean newRoom=crowd==null||crowdSeed!=seed;
         boolean newRoster=newRoom||priorityId!=priorityResident||!Arrays.equals(ids,crowdKeys);
@@ -749,7 +755,6 @@ final class InteriorView extends View {
                 wave=(float)Math.sin(t*moving.hops()*Math.PI)*(((cell+moving.from)&2)==0?1f:-1f);
             }else if(crowdGoals!=null&&IndoorPose.atGoal(cell,crowdGoals[i])){
                 mode=residentPose(i);face=facingStation(cell,crowdSlots[i]);
-                if(motionEnabled&&npcPoseUntil>now)wave=(float)Math.sin((now+(crowd.id(i)&255))*Math.PI/320);
                 int id=crowd.id(i);
                 if(id==socialFirst||id==socialSecond){
                     int peer=peerAtStation(i);
@@ -757,9 +762,12 @@ final class InteriorView extends View {
                     if(peer>=0){
                         if(plan.actionAt(crowdSlots[i])==VenueRules.MEET){
                             face=IndoorPose.peerFacing(cell,crowd.cell(peer));
-                            long elapsed=now-(npcPoseUntil-ACTIVITY_MS);
-                            if(motionEnabled&&npcPoseUntil>now&&IndoorPose.peerSpeaking(id,socialFirst,socialSecond,elapsed))
-                                mode=IndoorPose.TALK;
+                            if(motionEnabled&&peerPoseUntil>now){
+                                long elapsed=now-(peerPoseUntil-IndoorPose.PAIR_MS);
+                                mode=IndoorPose.peerSpeaking(id,socialFirst,socialSecond,elapsed)?
+                                        IndoorPose.SPEAK:IndoorPose.LISTEN;
+                                wave=IndoorPose.peerGesture(elapsed);
+                            }
                         }else{
                             // Both actors are settled at their shared meal
                             // or hobby. Reuse the real activity animation.
@@ -767,6 +775,8 @@ final class InteriorView extends View {
                         }
                     }
                 }
+                if(motionEnabled&&npcPoseUntil>now&&mode!=IndoorPose.IDLE&&mode!=IndoorPose.SPEAK&&mode!=IndoorPose.LISTEN)
+                    wave=(float)Math.sin((now+(id&255))*Math.PI/320);
             }
             paintedModes[i]=mode;paintedFaces[i]=face;paintedWaves[i]=wave;
             depth.add(InteriorPlan.COUNT+i,x,y,y+.35f);

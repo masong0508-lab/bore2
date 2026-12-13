@@ -157,7 +157,9 @@ const char *world_floor_name(int fl) { return floor_tex(fl % NFLOORS)->nm; }
 
 static u16 fl_soft[NFLOORS][4];   // the floor colours, calmed: a GBA pattern blown up across a 3D floor shouts, so each colour leans toward the tile's average
 static u16 fl_avg[NFLOORS];       // ... and the average itself (the ground far off)
+static int ground_tint_key;
 static void soften_floors(void) {
+    ground_tint_key = 0;
     for (int i = 0; i < NFLOORS; i++) {
         const Tex *t = floor_tex(i);
         int r = 0, g = 0, b = 0, n = 0;
@@ -179,7 +181,7 @@ static u16 skin_c(int i, u16 c, int season, int wet) {   // one floor colour as 
     return RGB(r, g, b);
 }
 COLD void world_season_skin(int season, int wet) {
-    int key = season * 4 + wet; if (key == skin_key) return; skin_key = key;
+    int key = season * 4 + wet; if (key == skin_key) return; skin_key = key; ground_tint_key = 0;
     for (int i = FL_GRASS; i < NFLOORS; i++) {
         const Tex *t = floor_tex(i); u16 sc[4]; int r = 0, g = 0, b = 0;
         for (int k = 0; k < 4; k++) sc[k] = skin_c(i, fl_soft[i][k], season, wet);
@@ -1389,6 +1391,10 @@ void world_reset_all(void) {
     ao_dirty = 1; for (int i = 0; i < ZONE_N; i++) { if (i < ZONE_CITY) zone_drop(i); levels_clear(lvown[i]); } world_zone = ZONE_HOME; UP = lvown[0]; world_gen(); }
 char world_at(int mx, int my) { return world_at_l(world_lvl, mx, my); }
 static int is_wall(char c) { return c == 'W' || c == 'w' || c == 'E' || c == 'e' || c == 'f'; }
+int world_chat_open(int level, int mx, int my) {
+    char c = world_at_l(level, mx, my);
+    return c != ' ' && !is_wall(c);
+}
 static int world_covered0(int mx, int my);
 // (asked for every step by every walker for every tile it looks at: on the ground floor the answer is kept, bit by bit, until the world changes)
 static u32 cov_known[MH][(MW + 31) / 32], cov_val[MH][(MW + 31) / 32]; static int cov_stamp = -1, cov_wx, cov_wy, cov_zone;
@@ -2128,12 +2134,14 @@ static void floor_block(int mx, int my) {   // the 2x2 tiles at (mx,my) (even), 
 
 // ---- thin walls: a wall tile is a slab 40 units thick running along the line its neighbours make, like a Sims wall ----
 #define WT 20
-static int wall_or_door(int mx, int my) { char c = world_at(mx, my); return is_wall(c) || c == 'D'; }
+// dm is already bound to the drawn storey. Preserve world_at_l's
+// solid outside edge on the ground and open edge on upper floors.
+static inline int wall_link(char c) { return is_wall(c) || c == 'D'; }
 // a vertical face from (ax,az) to (bx,bz), from yTop (negative) down to yBot, textured with the wallpaper (u0..u1 of the tile's 8 columns)
 static void wface(const TexRef *t, int ax, int az, int bx, int bz, int yTop, int yBot, int h, int u0, int u1, int nx, int nz, int cut) {
-    SVECTOR a, b, c, d;
+    SVECTOR sv[4] SVEC_ALIGN;
     if (AB_SKIP & 1) return;
-    setVector(&a, ax, yTop, az); setVector(&b, bx, yTop, bz); setVector(&c, ax, yBot, az); setVector(&d, bx, yBot, bz);
+    setVector(&sv[0], ax, yTop, az); setVector(&sv[1], bx, yTop, bz); setVector(&sv[2], ax, yBot, az); setVector(&sv[3], bx, yBot, bz);
     // the 24-row texture spans a full wall; a cut wall shows the bottom rows. The rows and the shading depend only on the face's
     // heights and direction: worked out once a frame for each kind (a few) instead of with six divisions per face
     static struct { int key, fr, dv0, dv1, Lt, Lb, L; } memo[16];
@@ -2153,17 +2161,17 @@ static void wface(const TexRef *t, int ax, int az, int bx, int bz, int yTop, int
     int v0 = vb - memo[slot_].dv0, v1 = vb - memo[slot_].dv1;
     v0 = CLAMP(v0, t->v, vb); v1 = CLAMP(v1, t->v, vb);
     int L = memo[slot_].L, Lt = memo[slot_].Lt, Lb = memo[slot_].Lb;
-    SVECTOR sv[4] SVEC_ALIGN; sv[0] = a; sv[1] = b; sv[2] = c; sv[3] = d; XV xv[4]; gfx_xform(sv, xv, 4);
+    XV xv[4]; gfx_xform(sv, xv, 4);
     if (nc_need4(&xv[0], &xv[1], &xv[2], &xv[3])) {   // (the eye is close: cut at the near plane, split in first person)
-        u32 ct_ = dbg_nograd ? gfx_grade_tex((u32)L * 0x010101u) : gfx_grade_tex((u32)Lt * 0x010101u), cb_ = dbg_nograd ? ct_ : gfx_grade_tex((u32)Lb * 0x010101u);
+        u32 ct_ = dbg_nograd ? flc_lut[L] : flc_lut[Lt], cb_ = dbg_nograd ? ct_ : flc_lut[Lb];
         const u32 cc[4] = { ct_, ct_, cb_, cb_ };
         const u32 uv4[4] = { (u32)(t->u + u0) | ((u32)v0 << 8), (u32)(t->u + u1) | ((u32)v0 << 8), (u32)(t->u + u0) | ((u32)v1 << 8), (u32)(t->u + u1) | ((u32)v1 << 8) };
         nc_quad(&sv[0], &sv[1], &sv[2], &sv[3], cc, 1, t->tpage, 0, uv4, 1);
         return;
     }
-    if (dbg_nograd) { gfx_quad_ft(&a, &b, &c, &d, t->tpage, 0, t->u + u0, v0, t->u + u1, v0, t->u + u0, v1, t->u + u1, v1, L, 1, 0); return; }
+    if (dbg_nograd) { gfx_quad_ft(&sv[0], &sv[1], &sv[2], &sv[3], t->tpage, 0, t->u + u0, v0, t->u + u1, v0, t->u + u0, v1, t->u + u1, v1, L, 1, 0); return; }
     if (!xv_vis4(&xv[0], &xv[1], &xv[2], &xv[3], 1)) return;
-    u32 ct = gfx_grade_tex((u32)Lt * 0x010101u), cb = gfx_grade_tex((u32)Lb * 0x010101u);
+    u32 ct = flc_lut[Lt], cb = flc_lut[Lb];
     gfx_put_gt4(&xv[0], &xv[1], &xv[2], &xv[3], ct, ct, cb, cb, (u32)t->tpage << 16, 0, t->u + u0, v0, t->u + u1, v1);
 }
 static void wtop(u16 tc, int xa, int xb, int za, int zb, int y) {   // the top of a slab: za > zb
@@ -2201,7 +2209,6 @@ static void slab(const TexRef *t, u16 tc, int x0, int zN, int xa, int xb, int za
     if (!ws_lite || cut) wtop(tc, xa, xb, za, zb, yT);
     if (win && h == WALL_FULL) {   // the pane, both sides of the slab
         SVECTOR a, b, c, d; int gl = win == 'e' ? 60 : 150;
-        if (xb - xa > zb < za ? (xb - xa) > (za - zb) : 0) {}
         if ((xb - xa) >= (za - zb)) {   // runs along x: panes on the north and south faces
             if (cam.eye.vz > za) { setVector(&a, xb, gy0, za + 1); setVector(&b, xa, gy0, za + 1); setVector(&c, xb, gy1, za + 1); setVector(&d, xa, gy1, za + 1);
             gfx_quad_ft(&a, &b, &c, &d, glass_tex.tpage, 0, glass_tex.u, glass_tex.v, glass_tex.u + 7, glass_tex.v, glass_tex.u, glass_tex.v + 7, glass_tex.u + 7, glass_tex.v + 7, gl, 1, 1); }
@@ -2221,7 +2228,11 @@ static void wall_tile(int mx, int my, int h, int cut) {
     const TexRef *t = &wp_tex[wp]; u16 tc = wp_top[wp];
     int x0 = mx * TILE, x1 = x0 + TILE, zN = -my * TILE, zS = zN - TILE;
     int cx = x0 + TILE / 2, cz = zN - TILE / 2;
-    int wN = wall_or_door(mx, my - 1), wS = wall_or_door(mx, my + 1), wW = wall_or_door(mx - 1, my), wE = wall_or_door(mx + 1, my);
+    int city = world_zone == ZONE_CITY && world_wbx >= 0;
+    int wN = my ? wall_link(dm[my - 1][mx]) : !world_lvl;
+    int wS = my + 1 < (city ? CITY_TILES : MH) ? wall_link(dm[my + 1][mx]) : !world_lvl;
+    int wW = mx ? wall_link(dm[my][mx - 1]) : !world_lvl;
+    int wE = mx + 1 < (city ? CITY_TILES : MW) ? wall_link(dm[my][mx + 1]) : !world_lvl;
     char win = (c == 'E' || c == 'e' || c == 'f') ? c : 0;
     int runX = wW || wE, runZ = wN || wS;
     if (!runX && !runZ) { slab(t, tc, x0, zN, cx - WT, cx + WT, cz + WT, cz - WT, h, cut, 0, 0, 0, 0, 0); return; }   // a lone post
@@ -3617,6 +3628,20 @@ static int ground_in_view(int x,int y,int z,int r,u32 *record,u32 bit){
     if(record && ABS(d.vx)<32000 && ABS(d.vy)<32000 && ABS(d.vz)<32000)*record|=bit;
     return 0;
 }
+// Terrain patches share a palette. Both uploads above invalidate it, even
+// if the weather changes while ambient lighting stays the same.
+static const u32 *ground_colors(int L){
+    extern int gfx_grade;
+    static u32 colors[NFLOORS];
+    int key=L+(!!gfx_grade<<8);  // clamped light is 40..200
+    if(ground_tint_key==key)return colors;
+    ground_tint_key=key;
+    for(int fl=0;fl<NFLOORS;fl++){
+        u16 c=fl_avg[fl];
+        colors[fl]=gfx_grade_flat((u32)MIN(255,((C_R(c)<<3)*L)>>7)|((u32)MIN(255,((C_G(c)<<3)*L)>>7)<<8)|((u32)MIN(255,((C_B(c)<<3)*L)>>7)<<16));
+    }
+    return colors;
+}
 COLD static void ground_win(int hz){
     (void)hz;
     _Static_assert(BM_BLK==GROUND_PATCH_SIDE,"ground patch size matches city");
@@ -3628,12 +3653,7 @@ COLD static void ground_win(int hz){
     far_local_begin(world_horizon);
     int view=ground_view_begin();
     u32 fallback[GROUND_PATCH_MAX];
-    int L=CLAMP(gfx_light(0,-ONE,0),40,200);
-    u32 colors[NFLOORS];
-    for(int fl=0;fl<NFLOORS;fl++){
-        u16 c=fl_avg[fl];
-        colors[fl]=gfx_grade_flat((u32)MIN(255,((C_R(c)<<3)*L)>>7)|((u32)MIN(255,((C_G(c)<<3)*L)>>7)<<8)|((u32)MIN(255,((C_B(c)<<3)*L)>>7)<<16));
-    }
+    const u32 *colors=ground_colors(CLAMP(gfx_light(0,-ONE,0),40,200));
     for(int wy=0;wy<WB;wy++)for(int wx=0;wx<WB;wx++){
         int ox=wx*BM_BLK,oy=wy*BM_BLK;
         if(!far_ground_visible(ox*TILE,-oy*TILE,(ox+BM_BLK)*TILE,-(oy+BM_BLK)*TILE))continue;

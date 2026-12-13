@@ -43,7 +43,12 @@ static void catalogue(void){
         for(int j=0;j<n;j++){
             const IBox *b=&boxes[j];
             const BoxMaterials *ref=&box_ref[count++];
-            for(int k=0;k<4;k++)assert(side_tex(ref,k)->tpage==reference_id(b->m[k]));
+            for(int k=0;k<4;k++){
+                const ItemTex *t=side_tex(ref,k);
+                const Mat *m=b->m[k];
+                assert(t->tpage==reference_id(m));
+                if(m)assert(t->w==MIN(32,m->w)&&t->h==MIN(32,m->h));
+            }
             assert(ref->top==reference_id(b->m[4]));
             for(int r=0;r<4;r++)for(int k=0;k<8;k++){
                 int u,v;

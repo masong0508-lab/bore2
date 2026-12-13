@@ -574,6 +574,18 @@ static void glance(Sim *s) {   // stop and look: at someone near, or just away o
     else s->look_yaw = (u16)((s->yaw + ((look_rand() & 1) ? 1 : -1) * (500 + (int)(look_rand() % 1000))) & 4095);
     s->pause_t = (u8)(45 + look_rand() % 110);
 }
+// Only spontaneous visits use this policy. A direct order or a baby
+// care errand is separate. Check again en route and before taking a turn.
+static int time_for_company(const Sim *s) {
+    return s->need[N_FOOD] >= (15<<10) && s->need[N_WC] >= (15<<10) &&
+           s->need[N_REST] >= (15<<10);
+}
+static int can_visit(const Sim *s, const Sim *o) {
+    return s!=o && s->lvl==o->lvl && o->action==ACT_NONE &&
+           o->ai!=SIM_WAIT && !(o==&sims[player] && o->ai==SIM_MANUAL) &&
+           !o->away && !o->dead && o->plant!=1 && o->bore.stage!=AG_BABY &&
+           time_for_company(s) && time_for_company(o);
+}
 static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the walk is given up)
     int me = (int)(s - sims);
     // a path is cut at 64 waypoints, and the world changes under it: plan again from here while the destination is still far
@@ -591,6 +603,8 @@ static int follow_path(Sim *s) {   // 1 while walking, 0 when there (or when the
     if (!((walk_tick + me) & 15)) {
         if (s->errand >= CARE_ITEM &&
             furniture_need(world_at(s->act_x,s->act_y)) != s->errand - CARE_ITEM) return 0;
+        if (s->talk_to>=0 && !s->errand &&
+            (s->talk_to>=nsims || !can_visit(s,&sims[s->talk_to]))) return 0;
         if (target_taken(s)) { if (!(look_rand() & 3)) sim_say(s, "HMPH"); s->path_n = 0; s->wander_t = 0; return 0; }
         if (s->act_x < 0 && s->talk_to < 0 && !s->mind) for (int n = 0; n < N_SOCIAL; n++) if ((s->need[n] >> 10) < 22) { s->mind = 1; s->path_n = 0; s->wander_t = 0; return 0; }
         if (s->talk_to >= 0 && s->talk_to < nsims && !((walk_tick >> 4) & 1)) {   // chasing someone who has moved on: head where they are now
@@ -736,7 +750,7 @@ static int act_len(int act) {
 }
 static void begin_action(Sim *s, int act, int mx, int my) {
     if (s->action == ACT_WALK) release_action(s);
-    if (act == ACT_TALK && (int)(s - sims) == player) story_talks++;
+    if (act == ACT_TALK) s->gait.wave = 0;
     if ((int)(s - sims) == player && on_board) skate_off(s);
     s->action = act; s->act_t = act_len(act); s->act_x = mx; s->act_y = my; s->act_var = 0;
     s->path_n = 0;
@@ -753,14 +767,41 @@ static void begin_action(Sim *s, int act, int mx, int my) {
     if (act == ACT_EAT) audio_voice(VOICE_YEHA);
     if (act == ACT_GATHER) { s->act_var = (u8)gather_kind(world_at(mx, my)); s->act_t = gather_len(s->act_var); }
 }
-static void chat_done(Sim *s, Sim *o) {   // a finished chat: the relationship grows (more between compatible people), the wants notice
-    int me = (int)(s - sims), him = (int)(o - sims), bonus = 0;
-    for (int t = 0; t < TR_N; t++) if (ABS((int)s->bore.tr[t] - (int)o->bore.tr[t]) <= 2) bonus++;
-    s->skill_char += 6;
-    int was = s->rel[him], now = was + tr_scale(s->tr, E_REL_GAIN, 8 + bonus + wants_skill_level(s->skill_char) / 2); if (now > 100) now = 100;
-    s->rel[him] = (s8)now; if (o->rel[me] < now) o->rel[me] = (s8)now;
-    wants_event(s, W_CHAT, 0); wants_event(s, W_CHAT_WITH, him); sim_moodlet(s, ML_GOOD_CHAT);
-    if (was < 50 && now >= 50) { wants_event(s, W_FRIEND, him); if (me == player) { sim_note("YOU MADE A FRIEND"); } sim_moodlet(s, ML_FRIEND); sim_moodlet(o, ML_FRIEND); }
+// The direct prompt, approach and final tick all use the same physical
+// boundary. Furniture is fine, two walls meeting at a corner are not.
+static int within_reach(const Sim *s, const Sim *o) {
+    if (s==o || o->away || o->dead || s->lvl!=o->lvl) return 0;
+    int x=sim_tile_x(s), y=sim_tile_y(s), X=sim_tile_x(o), Y=sim_tile_y(o);
+    if (ABS(x-X)>1 || ABS(y-Y)>1) return 0;
+    return x==X || y==Y || world_chat_open(s->lvl,x,Y) || world_chat_open(s->lvl,X,y);
+}
+// Relationships are directional. React at the actual crossing, including
+// a joke or compliment that makes a friend before the ordinary chat ends.
+static void change_bond(Sim *s, int other, int delta) {
+    int was=s->rel[other], now=CLAMP(was+delta,-100,100);
+    s->rel[other]=(s8)now;
+    if (was<50 && now>=50) {
+        wants_event(s,W_FRIEND,other);
+        sim_moodlet(s,ML_FRIEND);
+        if (s==&sims[player]) sim_note("YOU MADE A FRIEND");
+    }
+}
+static void chat_done(Sim *s, Sim *o) {
+    int bonus=0;
+    for (int t=0; t<TR_N; t++) if (ABS((int)s->bore.tr[t]-o->bore.tr[t])<=2) bonus++;
+    // end_action releases the pair together. Pay each participant once,
+    // regardless of which timer reached zero first.
+    for (int i=0; i<2; i++) {
+        Sim *p=i?o:s;
+        int other=(int)((i?s:o)-sims);
+        if (p==&sims[player]) story_talks++;
+        tr_ev(p->tr,EV_CHATS,1);
+        p->skill_char+=6;
+        change_bond(p,other,tr_scale(p->tr,E_REL_GAIN,8+bonus+wants_skill_level(p->skill_char)/2));
+        wants_event(p,W_CHAT,0);
+        wants_event(p,W_CHAT_WITH,other);
+        sim_moodlet(p,ML_GOOD_CHAT);
+    }
 }
 static int sim_outing_at(const Sim *s) {
     if(world_zone!=ZONE_CITY||world_wbx<0)return -1;
@@ -842,7 +883,7 @@ static void finish_action(Sim *s) {
         case ACT_PHONE: tr_ev(s->tr, EV_CALLS, 1); wants_event(s, W_PHONE, 0); if (s == &sims[player] && s->act_t <= 0 && (s->act_var == 0 || s->act_var == 3)) pop_call_friend(s->act_var == 3); if (s->act_var == 1) { tr_ev(s->tr, EV_PIZZAS, 1); sim_moodlet(s, ML_PIZZA); if (s == &sims[player]) story_event(E_PIZZA, 0); } break;
         case ACT_WORK: wants_event(s, W_WORK, 0); break;
         case ACT_OUTING: outing_done(s); break;
-        case ACT_TALK: tr_ev(s->tr, EV_CHATS, 1); if (s->talk_to >= 0 && s->talk_to < nsims) chat_done(s, &sims[s->talk_to]); break;
+        case ACT_TALK: chat_done(s, &sims[s->talk_to]); break;
     }
     end_action(s);
 }
@@ -913,7 +954,16 @@ static void run_action(Sim *s) {
             s->yaw = (t * 5) & 4095; s->gait.sleep = 1; break; }
         case ACT_PHONE: if (s->act_var == 1) s->need[N_FOOD] += 300; else if (s->act_var == 5) s->need[N_FUN] += (handheld & 2) ? 90 : 70; else s->need[N_SOCIAL] += GAIN_TALK; if (s->act_var != 5) s->gait.wave = 2; break;
         case ACT_OUTING: break; // Render the selected activity's pose until its timer completes.
-        case ACT_TALK: s->need[N_SOCIAL] += GAIN_TALK; s->need[N_FUN] += 40; if ((s->act_t & 63) == 0) s->gait.wave = 40; break;
+        case ACT_TALK: {
+            int i=s->talk_to;
+            if ((unsigned)i >= nsims || sims[i].action!=ACT_TALK ||
+                sims[i].talk_to!=me || !within_reach(s,&sims[i])) {
+                end_action(s); return;
+            }
+            s->need[N_SOCIAL]+=GAIN_TALK;
+            s->need[N_FUN]+=40;
+            break;
+        }
         case ACT_WORK: if (is_work()) { s->need[N_FUN] -= 20 * sim_need_pct / 100; if (!(s->act_t & 63)) s->gait.wave = 24; if (job_car == CAR_FARM && !(s->act_t & 15)) s->skill_farm++; } else { s->act_t = 0; } break;   // (the minutes count in clock_tick)
         default: break;
     }
@@ -1144,12 +1194,21 @@ static void ai_think(Sim *s) {
         int stay = home;
         for (int i = 0; i < nsims; i++) {
             const Sim *o = &sims[i];
-            if (i == me || o->away || o->lvl != s->lvl || o->action != ACT_NONE) continue;
+            if (!can_visit(s,o)) continue;
             if (stay && !world_own_lot(sim_tile_x(o), sim_tile_y(o))) continue;
             int d = ABS(o->x - s->x) + ABS(o->z - s->z);
-            if (d < bd) { bd = d; best = i; }
+            if (d >= TILE * 10) continue;
+            // Favour mutual company, then familiarity, within the same
+            // walk radius. Leave someone else's approaching guest free.
+            if (o->need[N_SOCIAL] < (40<<10)) d-=2*TILE;
+            if (s->rel[i]>=50) d-=TILE+1;
+            if (d>=bd) continue;
+            int held=0;
+            for(int j=0;j<nsims;j++)
+                if(sims[j].action==ACT_WALK && sims[j].talk_to==i){held=1;break;}
+            if(!held){bd=d; best=i;}
         }
-        if (best >= 0 && bd < TILE * 10) {
+        if (best >= 0) {
             int tx = sim_tile_x(&sims[best]), ty = sim_tile_y(&sims[best]);
             int ax, ay; if (approach_tile(s, tx, ty, &ax, &ay) && start_walk(s, ax, ay, 0)) { s->talk_to = best; s->action = ACT_WALK; s->act_x = tx; s->act_y = ty; s->act_t = 9999; return; }
         }
@@ -1179,9 +1238,9 @@ static void arrive(Sim *s) {   // an AI sim reached the end of its path
     if (who >= 0) {
         if (who >= nsims || &sims[who] == s) return;
         Sim *o = &sims[who];
-        if (o->away || o->lvl != s->lvl || ABS(o->x - s->x) >= TILE * 2 || ABS(o->z - s->z) >= TILE * 2) return;
+        if (!within_reach(s,o)) return;
         if (k) { if (o->bore.stage == AG_BABY) care_start(s, who, k); return; }
-        if (o->action != ACT_NONE) return;
+        if (!can_visit(s,o)) return;
         begin_action(s, ACT_TALK, sim_tile_x(o), sim_tile_y(o));
         begin_action(o, ACT_TALK, sim_tile_x(s), sim_tile_y(s));
         s->talk_to = who; o->talk_to = (int)(s - sims);
@@ -1616,7 +1675,7 @@ static void start_family(Sim *s, Sim *o) {   // two grown-ups who get on: a baby
     audio_voice(VOICE_FLIRT);
     if (o->action != ACT_NONE && o->action != ACT_WALK) end_action(o);
     begin_action(s, ACT_TALK, sim_tile_x(o), sim_tile_y(o)); begin_action(o, ACT_TALK, sim_tile_x(s), sim_tile_y(s));
-    s->talk_to = who; o->talk_to = me; o->path_n = 0; o->gait.wave = 40;
+    s->talk_to = who; o->talk_to = me; o->path_n = 0;
 }
 static void go_steady(Sim *s, Sim *o) {   // two who are sweet on each other make it official (the family tree: partners)
     int who = (int)(o - sims), me = (int)(s - sims);
@@ -1627,7 +1686,7 @@ static void go_steady(Sim *s, Sim *o) {   // two who are sweet on each other mak
     if (me == player) story_event(E_STEADY, o->uid);
     if (o->action != ACT_NONE && o->action != ACT_WALK) end_action(o);
     begin_action(s, ACT_TALK, sim_tile_x(o), sim_tile_y(o)); begin_action(o, ACT_TALK, sim_tile_x(s), sim_tile_y(s));
-    s->talk_to = who; o->talk_to = me; o->path_n = 0; o->gait.wave = 40;
+    s->talk_to = who; o->talk_to = me; o->path_n = 0;
 }
 void sim_baby_coming(int p0, int p1, int minutes) { baby_par[0] = (u8)p0; baby_par[1] = (u8)p1; baby_kind = 0; baby_due = life_minutes() + minutes; sim_note("A BABY COMES HOME TOMORROW"); }
 static void adopt(Sim *s) {
@@ -2169,15 +2228,15 @@ static int target_of(const Sim *s, int *mx, int *my, int *who) {
     *who = -1;
     int me = (int)(s - sims), beside = -1, ahead = -1, best = 1 << 30, ux = isin(s->yaw), uz = -icos(s->yaw);
     for (int i = 0; i < nsims; i++) {   // (after whoever or whatever is right in front of you: a person you are facing, then one just beside you)
-        if (i == me || sims[i].away || sims[i].action == ACT_SLEEP) continue;
+        if (i == me || sims[i].away || sims[i].lvl != s->lvl || sims[i].action == ACT_SLEEP) continue;
         int dx = sims[i].x - s->x, dz = sims[i].z - s->z;
-        if (ABS(dx) >= TILE * 3 / 2 || ABS(dz) >= TILE * 3 / 2) continue;
+        if (ABS(dx) >= TILE * 3 / 2 || ABS(dz) >= TILE * 3 / 2 || !within_reach(s,&sims[i])) continue;
         int dot = (dx * ux + dz * uz) >> 12;
         if (dot > TILE / 4 && dot * dot * 2 > dx * dx + dz * dz) { if (dot < best) { best = dot; ahead = i; } }   // (within 45 degrees of straight ahead: the nearest)
         else if (beside < 0) beside = i;
     }
     int fx, fy, ft = front_tile(s, &fx, &fy);
-    if (ft) for (int i = 0; i < nsims; i++) if (i != me && !sims[i].away && sims[i].action != ACT_SLEEP && sim_tile_x(&sims[i]) == fx && sim_tile_y(&sims[i]) == fy) { *who = i; return 1; }   // someone right in front of you (on a sofa, in a crib)
+    if (ft) for (int i = 0; i < nsims; i++) if (sims[i].action != ACT_SLEEP && sim_tile_x(&sims[i]) == fx && sim_tile_y(&sims[i]) == fy && within_reach(s,&sims[i])) { *who = i; return 1; }   // someone right in front of you (on a sofa, in a crib)
     if (ft && usable_at(fx, fy, world_at(fx, fy))) { *mx = fx; *my = fy; return 1; }   // then the thing right in front of you
     if (ahead >= 0) { *who = ahead; return 1; }
     if (beside >= 0) { *who = beside; return 1; }
@@ -2494,15 +2553,20 @@ static void social(Sim *s, Sim *o, int move) {   // a social move: the other Bor
     static const s8 gain_[SO_N] = { 6, 9, 11, 8, 13, -12 };
     if (!ok) {
         sim_say(o, move == SO_FLIRT ? "UH... NO." : move == SO_HUG ? "PERSONAL SPACE!" : "NOT FUNNY.");
-        s->rel[who] -= tr_scale(s->tr, E_REL_LOSS, 5); if (o->rel[me] > -100) o->rel[me] -= 3;
+        change_bond(s,who,-tr_scale(s->tr,E_REL_LOSS,5)); change_bond(o,me,-3);
         wants_fear(s, F_REJECT); sim_moodlet(s, ML_REJECTED); if (move == SO_FLIRT) sim_moodlet(s, ML_EMBARRASSED);
         audio_voice(VOICE_DISAGREE); return;
     }
     int g = gain_[move]; if (has_trait(s, TR_NICE, 1) && g > 0) g += 3;
     g = tr_scale(s->tr, g > 0 ? ((move == SO_FLIRT || move == SO_HUG) ? E_ROMANCE : E_REL_GAIN) : E_REL_LOSS, g);   // (TRAITS)
+    change_bond(s,who,g);
+    change_bond(o,me,g);
+    if (move == SO_TEASE) {
+        sim_say(o, "HEY!"); audio_voice(VOICE_ANGRY); sim_moodlet(o,ML_TEASED);
+        if (has_trait(s,TR_NICE,0)) sim_moodlet(s,ML_GOT_A_LAUGH);
+        return;
+    }
     tr_ev(s->tr, move == SO_JOKE ? EV_JOKES : move == SO_HUG ? EV_HUGS : move == SO_FLIRT ? EV_FLIRTS : EV_KIND, 1);
-    int r = s->rel[who] + g; s->rel[who] = (s8)CLAMP(r, -100, 100);
-    r = o->rel[me] + g; o->rel[me] = (s8)CLAMP(r, -100, 100);
     if (me == player) story_event(move == SO_JOKE ? E_JOKE : move == SO_HUG ? E_HUG : move == SO_FLIRT ? E_FLIRT : E_TALK, o->uid);
     switch (move) {
         case SO_TALK: sim_say(o, "OH TOTALLY"); audio_voice(VOICE_AGREE); break;
@@ -2510,7 +2574,6 @@ static void social(Sim *s, Sim *o, int move) {   // a social move: the other Bor
         case SO_HUG: sim_say(o, "AWW"); audio_voice(VOICE_AGREE); sim_moodlet(o, ML_HUGGED); sim_moodlet(s, ML_HUGGED); break;
         case SO_COMPLIMENT: sim_say(o, "YOU THINK SO?"); audio_voice(VOICE_YAHOO); o->mood += 10; break;
         case SO_FLIRT: sim_say(o, "OH, STOP IT"); audio_voice(VOICE_FLIRT); sim_moodlet(o, ML_FLIRTY); sim_moodlet(s, ML_FLIRTY); break;
-        case SO_TEASE: sim_say(o, "HEY!"); audio_voice(VOICE_ANGRY); sim_moodlet(o, ML_TEASED); if (has_trait(s, TR_NICE, 0)) sim_moodlet(s, ML_GOT_A_LAUGH); break;
     }
     if (o->grump && !(look_rand() & 1)) sim_say(o, grump_line());
     if (o->action != ACT_NONE && o->action != ACT_WALK) end_action(o);
@@ -2868,6 +2931,7 @@ static void sim_pie_do_(int i) {
     Sim *s = &sims[player];
     if (i < 0 || i >= pie_n) return;
     if (pie_who >= 0) {
+        if (pie_who >= nsims || !within_reach(s,&sims[pie_who])) return;
         int code = pie_code[i];
         if (code > 20 && code < 20 + CARE_END) { care_start(s, pie_who, code - 20); return; }
         if (code == PC_FTALK) { Sim *o = &sims[pie_who]; if (o->plant != 1) return; if (o->plant_t) { sim_note("IT HEARS YOU. COME BACK TOMORROW"); return; }
@@ -2932,7 +2996,7 @@ static int sim_player_interact_(void) {
     if (!target_of(s, &mx, &my, &who)) return 0;
     if (who >= 0) {
         Sim *o = &sims[who];
-        if (o->mood < -45 && !(look_rand() & 3)) { sim_say(o, "NOT NOW."); wants_fear(s, F_REJECT); s->rel[who] -= 4; audio_voice(VOICE_DISAGREE); return 1; }   // turned down
+        if (o->mood < -45 && !(look_rand() & 3)) { sim_say(o, "NOT NOW."); wants_fear(s, F_REJECT); change_bond(s,who,-4); audio_voice(VOICE_DISAGREE); return 1; }   // turned down
         if (o->action != ACT_NONE && o->action != ACT_WALK) end_action(o);
         begin_action(s, ACT_TALK, sim_tile_x(o), sim_tile_y(o));
         begin_action(o, ACT_TALK, sim_tile_x(s), sim_tile_y(s));

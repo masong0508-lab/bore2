@@ -21,7 +21,7 @@ typedef struct {
     int squash;     // -16..16 (reaction pops)
     // the body language (main.c fills these): the pose is worked out in voxel_draw from them
     int mood;       // -100..100: happy Bores bounce, sad ones droop
-    int talk;       // 1: in a conversation (gestures, nods)
+    int talk;       // 0 idle, 1 solo, 2/3 paired turns (native_life.h)
     int seed;       // a per-person offset so a room of Bores never breathes in step
     int clock;      // frames, for the idle cycle
     int skate;      // 1: riding a board (side on, knees in, arms out for balance)

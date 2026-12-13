@@ -20,6 +20,24 @@ public final class IndoorPoseTest {
             check(a==(ms>=0&&ms<600)&&b==(ms>=600&&ms<1200),"exact speaker turn");
             check(!IndoorPose.peerSpeaking(30,10,20,ms),"unrelated actor cannot join conversation");
         }
+        long end=IndoorPose.pairUntil(5000,0);
+        check(end==6200&&IndoorPose.pairUntil(5750,end)==end,"other arrivals preserve the reply");
+        check(IndoorPose.pairUntil(6300,end)==7500,"next exchange can start");
+        for(int ms=-1;ms<=1200;ms++){
+            float w=IndoorPose.peerGesture(ms);
+            check(w>=0f&&w<=1f&&Math.abs(w-IndoorPose.peerGesture(ms-1))<.006f,"smooth handoff");
+            if(ms%600==0)check(w==0f,"neutral at each handoff");
+        }
+        check(IndoorPose.peerGesture(300)==1&&IndoorPose.peerGesture(900)==1,"matching gesture peaks");
+        for(int facing=-1;facing<=1;facing++){
+            float[] neutral=frame(IndoorPose.IDLE,facing,0);
+            float[] listener=frame(IndoorPose.LISTEN,facing,1);
+            float[] speaker=frame(IndoorPose.SPEAK,facing,1);
+            check(Arrays.equals(neutral,frame(IndoorPose.LISTEN,facing,0))&&Arrays.equals(neutral,frame(IndoorPose.SPEAK,facing,0)),"no pose jump between turns");
+            check(listener[IndoorPose.HEAD_Y]>neutral[IndoorPose.HEAD_Y]&&listener[IndoorPose.LEFT_Y]==neutral[IndoorPose.LEFT_Y]&&listener[IndoorPose.RIGHT_Y]==neutral[IndoorPose.RIGHT_Y],"listener nods without waving");
+            int hand=facing<0?IndoorPose.LEFT_Y:IndoorPose.RIGHT_Y;
+            check(speaker[hand]<neutral[hand]-.2f,"speaker gestures toward partner");
+        }
         check(Arrays.equals(frame(IndoorPose.IDLE,0,-1),frame(IndoorPose.IDLE,0,1)),"idle never animates");
         float[] standing=frame(IndoorPose.IDLE,0,0),rest=frame(IndoorPose.REST,1,0),eat=frame(IndoorPose.EAT,1,0);
         check(rest[IndoorPose.BODY_Y]>standing[IndoorPose.BODY_Y]+.08f,"rest lowers body");
@@ -31,7 +49,7 @@ public final class IndoorPoseTest {
         float[] right=frame(IndoorPose.CLEAN,1,.6f),left=frame(IndoorPose.CLEAN,-1,.6f);
         check(Math.abs(right[IndoorPose.BODY_X]+left[IndoorPose.BODY_X])<.0001f,"cleaning follows station direction");
         int n=0;
-        for(int mode=0;mode<=IndoorPose.CLEAN;mode++)for(int facing=-1;facing<=1;facing++)for(int t=-20;t<=20;t++){
+        for(int mode=0;mode<=IndoorPose.LISTEN;mode++)for(int facing=-1;facing<=1;facing++)for(int t=-20;t<=20;t++){
             float[] p=frame(mode,facing,t/20f);
             for(float v:p)check(Float.isFinite(v)&&Math.abs(v)<.5f,"pose remains within tile");n++;
         }

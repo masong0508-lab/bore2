@@ -569,7 +569,7 @@ static void draw_sims(void) {
         if (i == player && on_board && !skate_bailing()) p.vy -= 24 + board_lift;   // standing on the deck
         if (i == player && veh_on) p.vy -= veh_seat(veh_on - 1) + 10;               // up on the seat
         if (i == player && on_board) skate_pose(&s->gait); else s->gait.skate = 0;
-        s->gait.mood = s->mood; s->gait.talk = s->action == ACT_TALK; s->gait.seed = i; s->gait.clock = body_clock & 65535;
+        s->gait.mood = s->mood; s->gait.talk = 0; s->gait.seed = i; s->gait.clock = body_clock & 65535;
         s->gait.activity=BT_IDLE;
         if(s->act_t>0 && !(i==player&&(on_board||veh_on))) switch(s->action){
         case ACT_EAT:s->gait.activity=(s->act_var==1||s->act_var==8)?BT_COOK:BT_EAT;break;
@@ -577,7 +577,10 @@ static void draw_sims(void) {
         case ACT_READ:s->gait.activity=BT_READ;break;
         case ACT_WORK:case ACT_GATHER:s->gait.activity=BT_WORK;break;
         case ACT_SHOWER:s->gait.activity=BT_WASH;break;
-        case ACT_TALK:s->gait.activity=BT_TALK;break;
+        case ACT_TALK:
+            s->gait.activity=BT_TALK;
+            s->gait.talk=i<s->talk_to ? CHAT_FIRST : CHAT_SECOND;
+            break;
         case ACT_OUTING:s->gait.activity=outing_task(s->act_var);break;
         case ACT_PHONE:if(s->act_var!=5)s->gait.activity=BT_TALK;break;
         default:break;

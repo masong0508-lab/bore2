@@ -194,6 +194,24 @@ static void test_ground_visibility(void) {
 
 int main(void) {
     test_ground_window();
+    for(int skin=0;skin<2;skin++){
+        for(int i=0;i<NFLOORS;i++)fl_avg[i]=RGB((i+skin)&31,31-(i&31),skin*31);
+        ground_tint_key=0;
+        for(int step=0;step<6;step++){
+            gfx_grade=step%2;
+            int light=40+80*(step/2);
+            const u32 *palette=ground_colors(light);
+            assert(palette==ground_colors(light));
+            for(int i=0;i<NFLOORS;i++){
+                u32 rgb=0;
+                for(int c=0;c<3;c++){
+                    int v=((fl_avg[i]>>(5*c))&31)*light/16;
+                    rgb|=(u32)MIN(v,255)<<(8*c);
+                }
+                assert(palette[i]==gfx_grade_flat(rgb));
+            }
+        }
+    }
     InitGeom(); gte_SetGeomOffset(CENTER_X,CENTER_Y); gfx_set_focal(260);
     test_ground_visibility();
     for(int cached=0;cached<=1;cached++) {
