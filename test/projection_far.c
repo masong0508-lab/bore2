@@ -161,6 +161,16 @@ static void test_tree_runs(void) {
 }
 
 void test_far_projection(void) {
+    for (int k = 0; k < 4; k++) {
+        // A row held in a single 64-bit value uses 16 palette indices.
+        // Guard the tight palette and check the trunk reaches its pivot.
+        for (int y = 0; y < 32; y++) {
+            uint64_t row = tree_art[k][y];
+            for (int x = 0; x < 16; x++, row >>= 4)
+                assert((row & 15u) < sizeof tree_ink / sizeof *tree_ink);
+        }
+        assert((tree_art[k][31] >> 28) & 255u);
+    }
     test_tree_runs();
     test_ground_packets();
     test_far_near_intersection();

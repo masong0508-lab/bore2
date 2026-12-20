@@ -117,25 +117,25 @@ static TexRef fl_tex4[NFLOORS];      // 32x32: four tiles' worth (each tile's pa
 #define PN_NOISE "01000200","00020010","20001000","00100020","01000100","00200001","10002000","00010200"
 // the outdoor floors BORE 2 adds: 16x16, 4 colours, hand drawn here
 static const Tex outTex[19] = {
- {"GRASS",{RGB(9,18,6),RGB(12,22,8),RGB(7,15,5),RGB(14,24,10)},{"01010210","10301001","01010100","20101031","01010210","10201001","31010100","00101010"}},
- {"PAVING",{RGB(19,19,18),RGB(21,21,19),RGB(15,15,15),RGB(23,23,21)},{"22222222","31121111","10020000","00020000","22222222","11111132","00001002","01000002"}},
- {"SOIL",{RGB(12,8,5),RGB(14,10,6),RGB(9,6,4),RGB(16,11,7)},{PN_NOISE}},
- {"SAND",{RGB(28,24,14),RGB(30,26,17),RGB(26,22,12),RGB(31,28,20)},{PN_NOISE}},
- {"WATER",{RGB(6,14,26),RGB(8,18,29),RGB(12,22,31),RGB(20,27,31)},{"00100000","01110020","00100000","00000100","20001110","00000100","01000000","11100001"}},
+ {"GRASS",{RGB(10,19,8),RGB(12,21,8),RGB(7,16,8),RGB(16,24,9)},{"00110020","02200000","02000310","00100100","03100220","01000200","00001000","10001301"}},
+ {"PAVING",{RGB(19,19,18),RGB(21,21,19),RGB(15,15,15),RGB(23,23,21)},{"22222222","31121111","10020000","00020000","22222222","11111112","00001002","01000002"}},
+ {"SOIL",{RGB(12,8,5),RGB(14,10,6),RGB(9,6,4),RGB(16,11,7)},{"10022000","00120031","00000010","21001100","20031000","00000022","01220000","10000001"}},
+ {"SAND",{RGB(28,24,14),RGB(30,26,17),RGB(26,22,12),RGB(31,28,20)},{"00000010","11001100","23110000","00000002","00220000","00000111","01113000","10000000"}},
+ {"WATER",{RGB(5,15,23),RGB(6,18,25),RGB(11,21,27),RGB(19,26,30)},{"00011000","01123000","12000011","00000000","00100000","10000112","31112000","00000000"}},
  {"ROCK",{RGB(15,13,12),RGB(18,16,14),RGB(12,11,10),RGB(21,19,16)},{"00010000","01000200","00000001","00020000","10000100","00000000","00100010","02000000"}},
- {"ASPHALT",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(11,11,12)},{"01000100","00020010","10000001","00200010","01000100","00010020","10002000","00100001"}},
- {"ROAD LINE",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(29,25,8)},{"01000100","00020010","33333333","00200010","01000100","33333333","10002000","00100001"}},
- {"ROAD LINE",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(29,25,8)},{"01300300","00320310","10300301","00300310","01300300","00310320","10302300","00300301"}},
- {"BRICK PATIO",{RGB(21,9,7),RGB(18,8,6),RGB(24,20,18),RGB(16,7,5)},{"00010002","22222222","20001000","22222222","00010002","22222222","20001000","22222222"}},
- {"WOOD DECK",{RGB(21,15,8),RGB(18,12,6),RGB(24,18,10),RGB(12,8,4)},{"00001000","00010020","33333333","01000200","10000010","00200001","33333333","00010000"}},
+ {"ASPHALT",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(11,11,12)},{"01000100","00020010","10000001","00200010","01000100","00010020","10002000","00100001"}},
+ {"ROAD LINE",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(27,23,9)},{"01000100","00020010","33333333","00200010","01000100","33333333","10002000","00100001"}},
+ {"ROAD LINE",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(27,23,9)},{"01300300","00320310","10300301","00300310","01300300","00310320","10302300","00300301"}},
+ {"BRICK PATIO",{RGB(21,10,7),RGB(18,8,6),RGB(21,16,13),RGB(23,12,9)},{"22222222","00020000","01020010","11121111","22222222","00000002","10000102","11111112"}},
+ {"WOOD DECK",{RGB(21,15,8),RGB(16,11,6),RGB(23,17,10),RGB(24,18,11)},{"11111111","23332112","20002000","00001200","11111111","21122333","20000020","00100000"}},
  {"POOL TILE",{RGB(18,25,29),RGB(21,27,30),RGB(14,21,26),RGB(27,30,31)},{"00000003","00000003","00000003","00000003","00000003","00000003","00000003","33333333"}},
  {"GRAVEL",{RGB(16,15,14),RGB(20,19,17),RGB(12,11,10),RGB(24,23,21)},{"01020010","30010201","02100320","10200103","01030210","20100302","03021001","10300210"}},
- {"CROSSWALK",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(25,25,24)},{"01000100","33333333","33333333","00200010","01000100","33333333","33333333","00100001"}},
- {"CROSSWALK",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(25,25,24)},{"03300330","03320330","13300331","03300330","03300330","03310330","13302330","03300331"}},
- {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(25,25,24)},{"01000100","33333333","10000001","00200010","01000100","00010020","10002000","00100001"}},
- {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(25,25,24)},{"01000100","00020010","10000001","00200010","01000100","00010020","33333333","00100001"}},
- {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(25,25,24)},{"03000100","03020010","13000001","03200010","03000100","03010020","13002000","03100001"}},
- {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(6,6,7),RGB(25,25,24)},{"01000130","00020030","10000031","00200030","01000130","00010030","10002030","00100031"}},
+ {"CROSSWALK",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(23,23,22)},{"01000100","33333333","33333333","00200010","01000100","33333333","33333333","00100001"}},
+ {"CROSSWALK",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(23,23,22)},{"03300330","03320330","13300331","03300330","03300330","03310330","13302330","03300331"}},
+ {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(23,23,22)},{"01000100","33333333","10000001","00200010","01000100","00010020","10002000","00100001"}},
+ {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(23,23,22)},{"01000100","00020010","10000001","00200010","01000100","00010020","33333333","00100001"}},
+ {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(23,23,22)},{"03000100","03020010","13000001","03200010","03000100","03010020","13002000","03100001"}},
+ {"ROAD EDGE",{RGB(8,8,9),RGB(9,9,10),RGB(7,7,8),RGB(23,23,22)},{"01000130","00020030","10000031","00200030","01000130","00010030","10002030","00100031"}},
 };
 static TexRef wp_tex[NWALLS];        // 8x24
 static u16 wp_top[NWALLS];
@@ -144,12 +144,12 @@ static u8 fl_odd[NFLOORS] = { 14, 15, 15, 16, 14, 15, 15, 15, 15, 15, 15, 15, 15
 static TexRef glass_tex;
 
 static const Tex newWp[6] = {   // the base game's newer walls (8x8, repeated down the wall)
- {"BRICK",{RGB(22,11,8),RGB(19,9,7),RGB(23,17,13),RGB(25,13,9)},{"22222222","33020033","00020000","01021001","22222222","03333302","00010002","10000102"}},
- {"CLAPBOARD",{RGB(29,28,24),RGB(26,25,21),RGB(22,21,18),RGB(30,30,27)},{"33333333","00000000","00000000","11111111","22222222","33333333","00000000","11111111"}},
+ {"BRICK",{RGB(22,11,8),RGB(19,9,7),RGB(23,17,13),RGB(25,13,9)},{"22222222","33323333","10020001","01020010","22222222","33333332","00010002","10100102"}},
+ {"CLAPBOARD",{RGB(29,28,24),RGB(26,25,21),RGB(22,21,18),RGB(30,30,27)},{"22222222","11111111","00000000","33333333","22222222","11111111","00000000","33333333"}},
  {"STUCCO",{RGB(27,23,17),RGB(25,21,15),RGB(29,25,19),RGB(23,19,13)},{"01000200","00020010","20001000","00100020","01000100","00200001","10002000","00010200"}},
- {"SHINGLE WALL",{RGB(16,12,8),RGB(19,14,10),RGB(12,9,7),RGB(21,16,11)},{"33320333","11020011","00020000","22222222","03333332","01100112","00000002","22222222"}},
+ {"SHINGLE WALL",{RGB(16,12,8),RGB(19,14,10),RGB(12,9,7),RGB(21,16,11)},{"33321133","11020011","00020000","22222222","11333332","01100112","00000002","22222222"}},
  {"BEADBOARD",{RGB(28,27,24),RGB(24,23,20),RGB(30,30,28),RGB(20,19,17)},{"20212021","20212021","20212021","20212021","20212021","20212021","20212021","33333333"}},
- {"STONE WALL",{RGB(16,15,14),RGB(20,19,17),RGB(12,11,10),RGB(9,8,8)},{"00010110","01110112","10000122","33333333","01100011","11110111","22001000","33333333"}},
+ {"STONE WALL",{RGB(16,15,14),RGB(20,19,17),RGB(12,11,10),RGB(9,8,8)},{"11211111","10020010","01220000","33333333","11111112","01000012","00100122","33333333"}},
 };
 #define NWPNEW 6
 const char *world_wall_name(int wp) { return wp < NWP ? look_wp_tex(wp)->nm : wp < NWP + NWX ? wxName[wp - NWP] : newWp[(wp - NWP - NWX) % NWPNEW].nm; }
@@ -181,23 +181,49 @@ static u16 skin_c(int i, u16 c, int season, int wet) {   // one floor colour as 
     if (wet == 1 && i >= FL_GRASS && i != FL_WATER) { r = r * 11 / 16; g = g * 12 / 16; b = b * 13 / 16; }   // rain-dark
     return RGB(r, g, b);
 }
+// Build the ordinary and merged UV footprints from one material, both at
+// startup and after a weather change. Reuse the atlas upload scratch only.
+// Natural ground has four distinct patches, without a checkerboard seam.
+static COLD void floor_pixels(int i, const u16 *palette, int size) {
+    const Tex *t = floor_tex(i);
+    u16 *dst = TB;
+    int merged = size == 32;
+    int organic = merged && (i == FL_GRASS || i == FL_SAND || i == FL_SOIL || i == FL_GRAVEL);
+    for (int y = 0; y < size; y++) {
+        for (int x = 0; x < size; x++) {
+            int u = x >> merged, v = y >> merged;
+            if (organic) {
+                // Offset the repeated motifs, keeping all row and column
+                // indices inside the source swatch. No per-frame UV work.
+                u += (y >> 4) * 3;
+                v += (x >> 4) * 5;
+            }
+            u16 c = palette[t->p[v & 7][u & 7] - '0'];
+            if (merged && ((x ^ y) & 16)) {
+                int k = fl_odd[i];
+                c = RGB(C_R(c)*k >> 4, C_G(c)*k >> 4, C_B(c)*k >> 4);
+            }
+            *dst++ = c ? c : 0x8000;
+        }
+    }
+}
 COLD void world_season_skin(int season, int wet) {
     int key = season * 4 + wet; if (key == skin_key) return; skin_key = key; ground_tint_key = 0;
     for (int i = FL_GRASS; i < NFLOORS; i++) {
-        const Tex *t = floor_tex(i); u16 sc[4]; int r = 0, g = 0, b = 0;
+        u16 sc[4]; int r = 0, g = 0, b = 0;
         for (int k = 0; k < 4; k++) sc[k] = skin_c(i, fl_soft[i][k], season, wet);
-        { int sz = i == FL_WATER ? 16 : 8; for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) { u16 c = sc[t->p[y & 7][x & 7] - '0']; TB[y * sz + x] = c ? c : 0x8000; } }
-        atlas_upload(&fl_tex[i], TB);
-        if (!fl_tex4[i].tpage) { for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) { u16 c = sc[t->p[y][x] - '0']; r += C_R(c); g += C_G(c); b += C_B(c); } fl_avg[i] = RGB(r / 64, g / 64, b / 64); continue; }
-        for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
-            u16 c = sc[t->p[(y >> 1) & 7][(x >> 1) & 7] - '0'];   // (a tile's pattern across 16 texels: the same size as the one-tile quad's 8 across 256 units; the checker's squares are tiles)
-            int odd = ((x >> 4) + (y >> 4)) & 1, k = odd ? fl_odd[i] : 16;
-            u16 o = RGB(C_R(c) * k / 16, C_G(c) * k / 16, C_B(c) * k / 16);
-            TB[y * 32 + x] = o ? o : 0x8000;
+        floor_pixels(i, sc, i == FL_WATER ? 16 : 8);
+        // Average one 8x8 period, even when the scrolling atlas has a 16-texel stride.
+        int stride = i == FL_WATER ? 16 : 8;
+        const u16 *px = TB;
+        for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) {
+            u16 c = px[y*stride+x]; r += C_R(c); g += C_G(c); b += C_B(c);
         }
-        atlas_upload(&fl_tex4[i], TB);
-        for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++) { u16 c = sc[t->p[y][x] - '0']; r += C_R(c); g += C_G(c); b += C_B(c); }
         fl_avg[i] = RGB(r / 64, g / 64, b / 64);
+        atlas_upload(&fl_tex[i], TB);
+        if (!fl_tex4[i].tpage) continue;
+        floor_pixels(i, sc, 32);
+        atlas_upload(&fl_tex4[i], TB);
     }
 }
 #pragma GCC push_options
@@ -208,17 +234,11 @@ COLD void world_init(void) {
     for (int z = 0; z <= ZONE_N; z++) levels_clear(lvown[z]);
     soften_floors();
     for (int i = 0; i < NFLOORS; i++) {
-        const Tex *t = floor_tex(i);
-        int sz = i == FL_WATER ? 16 : 8;   // (only the water scrolls, so only it needs the pattern twice over)
-        for (int y = 0; y < sz; y++) for (int x = 0; x < sz; x++) { u16 c = fl_soft[i][t->p[y & 7][x & 7] - '0']; TB[y * sz + x] = c ? c : 0x8000; }
+        int sz = i == FL_WATER ? 16 : 8;
+        floor_pixels(i, fl_soft[i], sz);
         fl_tex[i] = atlas_add(sz, sz, TB);
-        if (FL_NO4(i)) { fl_tex4[i].tpage = 0; continue; }   // (the one-tile-wide road markings never draw as a 2x2 block)
-        for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++) {
-            u16 c = fl_soft[i][t->p[(y >> 1) & 7][(x >> 1) & 7] - '0'];
-            int odd = ((x >> 4) + (y >> 4)) & 1, k = odd ? fl_odd[i] : 16;
-            u16 o = RGB(C_R(c) * k / 16, C_G(c) * k / 16, C_B(c) * k / 16);
-            TB[y * 32 + x] = o ? o : 0x8000;
-        }
+        if (FL_NO4(i)) { fl_tex4[i].tpage = 0; continue; }
+        floor_pixels(i, fl_soft[i], 32);
         fl_tex4[i] = atlas_add(32, 32, TB);
     }
     for (int i = 0; i < NWP; i++) {
@@ -248,7 +268,15 @@ COLD void world_init(void) {
         wp_tex[NWP + NWX + i] = atlas_add(8, 24, TB);
         wp_top[NWP + NWX + i] = RGB(ar / 4, ag / 4, ab / 4);
     }
-    for (int i = 0; i < 64; i++) TB[i] = RGB(18 + (i & 1), 24, 30);
+    // Recessed pane, sky reflection, lower sill. Preserve the existing
+    // eight-by-eight footprint and the separate clear/frosted window light.
+    static const u16 pane[] = {
+        RGB(8,13,18), RGB(12,19,24), RGB(15,23,28), RGB(22,28,31),
+        RGB(25,24,21), RGB(17,16,16)
+    };
+    static const char glass[64] = "55555555" "50233210" "50332120" "53221230"
+                                  "52212320" "51123210" "50122110" "44444444";
+    for (int i = 0; i < 64; i++) TB[i] = pane[glass[i]-'0'];
     glass_tex = atlas_add(8, 8, TB);
 }
 
@@ -1928,6 +1956,16 @@ static inline void flc_colors(u32 sh, int four, u32 col[4]) {
     else col[1] = col[2] = col[3] = col[0];
 }
 static int floor_Lup(void) { static int Lfr = -1, Lup; if (Lfr != frame_t) { Lfr = frame_t; Lup = gfx_light(0, -ONE, 0); } return Lup; }   // (the floor's light: once a frame)
+// One period per rebased city block along x, two along y. Compute the
+// displacement at shared corners so the surface cannot open between tiles.
+// A symmetric integer triangle wave avoids four sine lookups per water tile.
+static inline unsigned pool_phase(int x, int y, unsigned frame) {
+    return (((frame * 40u) >> 8) + x + 2u * y) % BM_BLK;
+}
+static inline int pool_wave(unsigned phase) {
+    if (phase >= BM_BLK) phase -= BM_BLK;
+    return 10 + (int)(phase < BM_BLK / 2 ? phase : BM_BLK - phase);
+}
 static void floor_tile(int mx, int my) {
     int fl = dfl[my][mx] % NFLOORS;
     const TexRef *t = &fl_tex[fl];
@@ -1967,9 +2005,12 @@ static void floor_tile(int mx, int my) {
         } else flc_emit(sh, four, A, B, C, Dd, (u32)t->tpage << 16, u, v, 7);
         return;
     }
-    int y = 14 + (isin((frame_t * 40 + mx * 300 + my * 500) & 4095) >> 10);   // water sits a little low and heaves
+    unsigned phase = pool_phase(mx, my, frame_t);
     SVECTOR a, b, c, d;
-    setVector(&a, x0, y - hA, zN); setVector(&b, x1, y - hB, zN); setVector(&c, x0, y - hC, zS); setVector(&d, x1, y - hD, zS);
+    setVector(&a, x0, pool_wave(phase) - hA, zN);
+    setVector(&b, x1, pool_wave(phase + 1) - hB, zN);
+    setVector(&c, x0, pool_wave(phase + 2) - hC, zS);
+    setVector(&d, x1, pool_wave(phase + 3) - hD, zS);
     FLOOR_L()
     #undef FLOOR_L
     u += (frame_t >> 3) & 7; v += (frame_t >> 4) & 7;   // (the 16x16 texture holds the 8x8 pattern twice: it tiles)

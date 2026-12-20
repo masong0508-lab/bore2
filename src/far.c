@@ -392,38 +392,105 @@ COLD void far_new_world(void) {
 // ================================================================== textures: a wall of windows (repeats), tree cards
 static TexRef win_tex, tree_tex[4]; static int tex_ok;
 static u32 win_e2;                           // the texture window that repeats win_tex every 16 texels
+// Each row is 16 four-bit palette indices, left to right. The original
+// 16x32 atlas slots, pivot and drawing budget stay fixed at every LOD.
+static const uint64_t tree_art[4][32] = {
+    { // oak
+        0x0000000000000000ULL, 0x0000007766000000ULL,
+        0x0000077866500000ULL, 0x0000776666550000ULL,
+        0x0007866655555000ULL, 0x0076665665554400ULL,
+        0x0076556776554500ULL, 0x0065567866655400ULL,
+        0x0775566666555540ULL, 0x7866546655554440ULL,
+        0x6665555544556550ULL, 0x6555676554566554ULL,
+        0x4577866544555544ULL, 0x0666655444454440ULL,
+        0x0655554445556440ULL, 0x0055444455665540ULL,
+        0x0655441555554440ULL, 0x0554412145444400ULL,
+        0x0044023211444000ULL, 0x0000023210200000ULL,
+        0x0000003212100000ULL, 0x0000002321000000ULL,
+        0x0000002310000000ULL, 0x0000002310000000ULL,
+        0x0000002310000000ULL, 0x0000002310000000ULL,
+        0x0000002210000000ULL, 0x0000002310000000ULL,
+        0x0000003210000000ULL, 0x0000003211000000ULL,
+        0x0000023211000000ULL, 0x0000122111100000ULL,
+    },
+    { // pine
+        0x0000000700000000ULL, 0x0000000760000000ULL,
+        0x0000000660000000ULL, 0x0000006655000000ULL,
+        0x0000006555000000ULL, 0x0000066554400000ULL,
+        0x0000654545400000ULL, 0x0000006550000000ULL,
+        0x0000066655000000ULL, 0x0000666555400000ULL,
+        0x0006665555440000ULL, 0x0066544545444000ULL,
+        0x0000076655000000ULL, 0x0000766555400000ULL,
+        0x0006666555440000ULL, 0x0066655545544000ULL,
+        0x0654545544454400ULL, 0x0000076655400000ULL,
+        0x0000766655500000ULL, 0x0006666555540000ULL,
+        0x0066655555544000ULL, 0x0666555455544400ULL,
+        0x6654554445444440ULL, 0x6044445444454044ULL,
+        0x0004044444040000ULL, 0x0000002310000000ULL,
+        0x0000002310000000ULL, 0x0000002310000000ULL,
+        0x0000002310000000ULL, 0x0000002210000000ULL,
+        0x0000003211000000ULL, 0x0000022111100000ULL,
+    },
+    { // palm
+        0x0000006000000000ULL, 0x0000007600077000ULL,
+        0x0000006650760000ULL, 0x0000000656600000ULL,
+        0x0000655055706650ULL, 0x0077666555665665ULL,
+        0x0654000576540045ULL, 0x6500066565650004ULL,
+        0x4000665050555000ULL, 0x0006500063056500ULL,
+        0x0065000032005400ULL, 0x0050000022000400ULL,
+        0x0040000012000000ULL, 0x0000000032000000ULL,
+        0x0000000032100000ULL, 0x0000000022100000ULL,
+        0x0000000012100000ULL, 0x0000000032100000ULL,
+        0x0000000032100000ULL, 0x0000000022100000ULL,
+        0x0000000321000000ULL, 0x0000000321000000ULL,
+        0x0000000221000000ULL, 0x0000000121000000ULL,
+        0x0000000321000000ULL, 0x0000000321000000ULL,
+        0x0000003221000000ULL, 0x0000003211000000ULL,
+        0x0000002311000000ULL, 0x0000003211000000ULL,
+        0x0000032211000000ULL, 0x0000022111100000ULL,
+    },
+    { // cactus
+        0x0000000000000000ULL, 0x0000000000000000ULL,
+        0x0000000AA0000000ULL, 0x0000009AA5000000ULL,
+        0x0000007654000000ULL, 0x0000077655400000ULL,
+        0x0000076655400000ULL, 0x0000076555400000ULL,
+        0x0000076655400000ULL, 0x0000076655400750ULL,
+        0x0000076555407654ULL, 0x0000076655407654ULL,
+        0x0000076655407654ULL, 0x0A90076555407554ULL,
+        0x0765076655407654ULL, 0x0765076655406544ULL,
+        0x0765076655466544ULL, 0x0755076555655540ULL,
+        0x0765076655444400ULL, 0x0665576655400000ULL,
+        0x0655576655400000ULL, 0x0045566555400000ULL,
+        0x0004476655400000ULL, 0x0000076655400000ULL,
+        0x0000076555400000ULL, 0x0000076655400000ULL,
+        0x0000076655400000ULL, 0x0000076555400000ULL,
+        0x0000076655400000ULL, 0x0000076655400000ULL,
+        0x0000065555400000ULL, 0x0000055544400000ULL,
+    },
+};
+static const u16 tree_ink[] = {
+    0, RGB(7,5,5), RGB(12,8,5), RGB(17,12,7),
+    RGB(3,9,7), RGB(5,14,7), RGB(8,19,7), RGB(13,23,8), RGB(18,26,10),
+    RGB(23,9,7), RGB(30,17,8)
+};
 static void far_tex(void) {
-    u16 *px = atlas_scratch_hi();   // (32 x 32)
-    for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {   // two windows across, two storeys up: a frame, the glass
-        int cx = x & 7, cy = y & 7; u16 c = RGB(31, 31, 31);
-        if (cx >= 2 && cx <= 5 && cy >= 2 && cy <= 6) c = (cx == 2 || cy == 2) ? RGB(7, 9, 12) : RGB(10, 13, 17);
-        if (cy == 7) c = RGB(27, 27, 27);
-        px[y * 16 + x] = c;
-    }
+    u16 *px = atlas_scratch_hi();
+    // Lintel, reflected sky, recessed pane and ledge. PS1 modulation
+    // doubles a white texel, so keep the plaster close to neutral grey.
+    static const u16 facade[] = {
+        RGB(6,8,11), RGB(8,12,15), RGB(12,16,19), RGB(19,19,18), RGB(14,14,14)
+    };
+    static const char windows[64] = "33333333" "33000033" "33122133" "33221133"
+                                    "33111133" "33110033" "33333333" "44444444";
+    for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++)
+        px[y * 16 + x] = facade[windows[(y & 7)*8 + (x & 7)] - '0'];
     win_tex = atlas_add_aligned(16, 16, 16, px);
     win_e2 = 0xE2000000u | 0x1E | (0x1E << 5) | (((win_tex.u >> 3) & 0x1F) << 10) | (((win_tex.v >> 3) & 0x1F) << 15);
-    for (int k = 0; k < 4; k++) {            // oak, pine, palm, cactus: 16 x 32, the trunk at the bottom middle
-        memset(px, 0, 32 * 32 * sizeof(u16));
-        for (int y = 0; y < 32; y++) for (int x = 0; x < 16; x++) {
-            u16 c = 0; int dx = x * 2 - 15, n = (x * 7 + y * 13) & 3;
-            if (k == 0) {   // oak: a round crown on a trunk
-                int ey = y - 11, e = dx * dx * 100 / (15 * 15) + ey * ey * 100 / (11 * 11);
-                if (e < 100) { int s = 14 + (11 - ey) / 3 + n - (e > 70 ? 3 : 0); c = RGB(s / 3, s, s / 4); }
-                else if (y >= 20 && ABS(dx) <= 2) c = RGB(12, 8, 4);
-            } else if (k == 1) {   // pine: tiers narrowing up
-                int tier = (y - 2) % 7, w = (y - 2) * 7 / 26 + 1 + tier / 2;
-                if (y >= 2 && y < 28 && ABS(dx) <= w * 2) { int s = 12 + n + (ABS(dx) < w ? 3 : 0); c = RGB(s / 4, s, s / 2); }
-                else if (y >= 28 && ABS(dx) <= 1) c = RGB(11, 7, 4);
-            } else if (k == 2) {   // palm: a thin trunk, fronds at the top
-                int tx = 8 + (31 - y) / 10;
-                if (y >= 8 && ABS(x - tx) <= 1) c = RGB(17, 12, 7);
-                if (y < 10) { int fy = ABS(dx) / 3; if (y >= 2 + fy && y <= 5 + fy) c = RGB(6, 20 + n, 6); }
-            } else {   // cactus: a column with arms
-                if (y >= 6 && ABS(dx) <= 3) c = RGB(8, 18 + n, 8);
-                if (y >= 12 && y <= 20 && (dx == -9 || dx == -7 || dx == 7 || dx == 9)) c = RGB(8, 17, 8);
-                if (y == 20 && ABS(dx) <= 9) c = RGB(8, 17, 8);
-            }
-            px[y * 16 + x] = c;
+    for (int k = 0; k < 4; k++) {
+        for (int y = 0; y < 32; y++) {
+            uint64_t row = tree_art[k][y];
+            for (int x = 15; x >= 0; x--, row >>= 4)
+                px[y * 16 + x] = tree_ink[row & 15u];
         }
         tree_tex[k] = atlas_add(16, 32, px);
     }

@@ -553,12 +553,20 @@ ITCM_CODE static void block(int x0, int z0, int x1, int z1, int y0, int y1, u16 
     if (gxb) { u16 sw = shade(wall, 6);   // (D39) recording: the five normals are known
         qd_n(x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, wall, NRM_NZ); qd_n(x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0, sw, NRM_PX);
         qd_n(x1, y0, z1, x0, y0, z1, x0, y1, z1, x1, y1, z1, wall, NRM_PZ); qd_n(x0, y0, z1, x0, y0, z0, x0, y1, z0, x0, y1, z1, sw, NRM_NX);
-        qd_n(x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, roof, NRM_UP); return; }
+        // A repeating facade belongs on vertical faces only.
+        int surface = tx_want;
+        if (surface == TX_WINDOWS) tx_want = TX_NONE;
+        qd_n(x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, roof, NRM_UP);
+        tx_want = surface;
+        return; }
     qd(x0, y0, z0, x1, y0, z0, x1, y1, z0, x0, y1, z0, wall);
     qd(x1, y0, z0, x1, y0, z1, x1, y1, z1, x1, y1, z0, shade(wall, 6));
     qd(x1, y0, z1, x0, y0, z1, x0, y1, z1, x1, y1, z1, wall);
     qd(x0, y0, z1, x0, y0, z0, x0, y1, z0, x0, y1, z1, shade(wall, 6));
+    int surface = tx_want;
+    if (surface == TX_WINDOWS) tx_want = TX_NONE;
     qd(x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, roof);
+    tx_want = surface;
 }
 static void gable(int x0, int z0, int x1, int z1, int y, int ridge, u16 roof) {   // a pitched roof, ridge along x
     int zm = (z0 + z1) / 2;
@@ -567,17 +575,48 @@ static void gable(int x0, int z0, int x1, int z1, int y, int ridge, u16 roof) { 
     qd(x0, y, z0, x0, y, z1, x0, y + ridge, zm, x0, y + ridge, zm, shade(roof, 5));   // (D36: the gable ends; they were drawn with y the wrong way up, under the ground)
     qd(x1, y, z0, x1, y + ridge, zm, x1, y, z1, x1, y + ridge, zm, shade(roof, 5));
 }
-static void tree(int x, int z, int s) {   // a trunk, three tiers of leaves, a bright top
-    block(x - s / 8, z - s / 8, x + s / 8, z + s / 8, 0, -s * 5 / 10, C15(13, 8, 4), C15(13, 8, 4));
-    block(x - s / 2, z - s / 2, x + s / 2, z + s / 2, -s * 4 / 10, -s * 7 / 10, C15(4, 15, 5), C15(6, 19, 6));
-    block(x - s * 36 / 100, z - s * 36 / 100, x + s * 36 / 100, z + s * 36 / 100, -s * 7 / 10, -s * 95 / 100, C15(5, 17, 5), C15(8, 22, 7));
+static int fm_season(void);
+
+// Two sloping rings share the widest row. Their four normals are fixed for
+// the display list, sparing ARM9 eight normalizations per tree. The immediate
+// preview uses the same corner positions and qd's normal calculation.
+static void crown_ring(int x, int z, int lo, int hi, int r, int t, u16 color) {
+    int up = r > t ? 300 : -300;
+    u16 side = shade(color, 7);
+#define LEAVES(a,b,c,d,e,f,g,h,paint,nx,nz) do { \
+    if (gxb) qd_n(a,lo,b,c,lo,d,e,hi,f,g,hi,h,paint,NORMAL_PACK(nx,up,(u32)(nz))); \
+    else qd(a,lo,b,c,lo,d,e,hi,f,g,hi,h,paint); \
+} while (0)
+    LEAVES(x-r,z-r,x+r,z-r,x+t,z-t,x-t,z-t,color,0,-414);
+    LEAVES(x+r,z-r,x+r,z+r,x+t,z+t,x+t,z-t,side,414,0);
+    LEAVES(x+r,z+r,x-r,z+r,x-t,z+t,x+t,z+t,color,0,414);
+    LEAVES(x-r,z+r,x-r,z-r,x-t,z-t,x-t,z+t,side,-414,0);
+#undef LEAVES
+}
+
+static void tree(int x, int z, int s) {
+    // Preserve the old footprint and use 14 quads instead of 15. The skyward
+    // plane catches the snow while the needles below keep their winter green.
+    static const u16 foliage[4][3] = {
+        { C15(5,14,7), C15(9,21,6), C15(17,25,8) },
+        { C15(4,12,8), C15(6,18,8), C15(12,22,9) },
+        { C15(13,6,4), C15(23,12,4), C15(30,20,6) },
+        { C15(5,10,11), C15(12,18,18), C15(27,29,30) }
+    };
+    const u16 *leaf = foliage[fm_season()];
+    int foot = -(s * 3 / 8), rim = -(s * 11 / 16), top = -s;
+    int a = s / 4, b = s / 2;
+    block(x-s/10,z-s/10,x+s/10,z+s/10,0,foot,C15(13,8,4),C15(10,6,4));
+    crown_ring(x,z,foot,rim,a,b,leaf[0]);
+    crown_ring(x,z,rim,top,b,a,leaf[1]);
+    if (gxb) qd_n(x-a,top,z-a,x+a,top,z-a,x+a,top,z+a,x-a,top,z+a,leaf[2],NRM_UP);
+    else ground(x-a,z-a,x+a,z+a,top,leaf[2]);
 }
 static void person(int x, int z, u16 c, int yaw) {   // a person: one quad that faces the camera
     int s = T, hx = (s * sinLerp(yaw)) >> 13, hz = (s * cosLerp(yaw)) >> 13;
     qd(x - hx, 0, z - hz, x + hx, 0, z + hz, x + hx, -s * 2, z + hz, x - hx, -s * 2, z - hz, c);
     qd(x + hx, 0, z + hz, x - hx, 0, z - hz, x - hx, -s * 2, z - hz, x + hx, -s * 2, z + hz, c);   // (D39: and its back, for the faces the GPU skips)
 }
-static int fm_season(void);
 static u16 seas(u16 c) {   // (D50) the grass as the season makes it, as the PS1's world.c skin_c: spring greener, autumn toward brown, winter toward snow (summer as it is)
     int s = fm_season(); if (s == 1) return c;
     int r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31, tr, tg, tb, f; if (s == 0) { tr = 9; tg = 27; tb = 8; f = 8; } else if (s == 2) { tr = 24; tg = 15; tb = 6; f = 11; } else { tr = 29; tg = 30; tb = 31; f = 15; }

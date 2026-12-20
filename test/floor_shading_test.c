@@ -15,6 +15,56 @@ int bm_ground_corner(int x, int y) {
     return x - 2*y;
 }
 
+// The ordinary and merged ground textures must account for exactly the
+// same painted colors. The merged natural patches may vary their offset.
+static u16 material_scratch[1025];
+u16 *atlas_scratch_hi(void) { return material_scratch; }
+const Tex *look_fl_tex(int i) { (void)i; assert(!"not an outdoor tile"); return NULL; }
+
+static void test_surface_materials(void) {
+    static const u16 colors[4] = { RGB(4,8,12), RGB(8,16,24), RGB(12,24,30), RGB(16,28,31) };
+    for (int i = FL_GRASS; i < NFLOORS; i++) {
+        const Tex *t = floor_tex(i);
+        for (int n = 8; n <= 32; n *= 2) {
+            if (n == 16 && i != FL_WATER) continue;
+            if (n == 32 && FL_NO4(i)) continue;
+            memset(material_scratch, 0, sizeof material_scratch);
+            floor_pixels(i, colors, n);
+            assert(!material_scratch[n*n]);
+            int counts[4] = {0};
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+                u16 c = material_scratch[y*n+x];
+                assert(c);
+                int k = t->p[y&7][x&7]-'0';
+                if (n != 32) assert(c == colors[k]);
+                else if (!((x^y)&16)) {
+                    int q = 0;
+                    while (q < 4 && c != colors[q]) q++;
+                    assert(q < 4);
+                    counts[q]++;
+                }
+            }
+            if (n == 32) {
+                for (int y = 0; y < 8; y++) for (int x = 0; x < 8; x++)
+                    counts[t->p[y][x]-'0'] -= 8;  // four texels per source, two even squares
+                for (int k = 0; k < 4; k++) assert(!counts[k]);
+            }
+        }
+    }
+    for (unsigned frame = 0; frame < 4096; frame++) {
+        unsigned phase = pool_phase(1, 3, frame);
+        int h = pool_wave(phase);
+        assert(h >= 10 && h <= 19);
+        assert(ABS(pool_wave(pool_phase(1, 3, frame + 1)) - h) <= 1);
+        assert(pool_wave(pool_phase(1 + BM_BLK, 3, frame)) == h);
+        assert(pool_wave(pool_phase(1, 3 + BM_BLK, frame)) == h);
+        assert(pool_wave(phase + 1) == pool_wave(pool_phase(2, 3, frame)));
+        assert(pool_wave(phase + 2) == pool_wave(pool_phase(1, 4, frame)));
+        assert(pool_wave(phase + 3) == pool_wave(pool_phase(2, 4, frame)));
+    }
+    puts("outdoor materials: UV bounds, texture coverage and rebased waves passed");
+}
+
 static void test_ground_window(void) {
     u32 bits[(MW+31)/32]={0};
     assert(render_row_empty(bits));
@@ -193,6 +243,7 @@ static void test_ground_visibility(void) {
 }
 
 int main(void) {
+    test_surface_materials();
     test_ground_window();
     for(int skin=0;skin<2;skin++){
         for(int i=0;i<NFLOORS;i++)fl_avg[i]=RGB((i+skin)&31,31-(i&31),skin*31);

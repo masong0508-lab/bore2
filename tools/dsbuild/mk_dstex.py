@@ -34,13 +34,16 @@ for n in WANT:
         vals.append(0x8000 | v | v << 5 | v << 10)
     out.append("    { " + ", ".join("0x%04X" % v for v in vals) + " },   // " + n)
     names.append("TX_" + n.replace(" ", "_"))
-# WINDOWS: a pale frame and a dark pane, so any wall colour shows windows on it
-win = ["33333333", "31131113", "31130013", "30030003", "30030003", "33333333", "22222222", "22222222"]
+# Keep a continuous lintel across storeys. Blue-grey panes catch a narrow
+# diagonal sky highlight. The smooth bottom band sits under the sill.
+win = ["33333333", "30030003", "31232113", "32131103",
+       "31131003", "30030003", "33333333", "44444444"]
+glass = [(9, 14, 18), (14, 20, 26), (22, 27, 31), (31, 31, 30), (22, 22, 23)]
 vals = []
-for r in win:
-    for ch in r:
-        v = {"3": 31, "2": 24, "1": 18, "0": 12}[ch]; b = min(31, v + (4 if ch in "01" else 0))
-        vals.append(0x8000 | v | v << 5 | b << 10)
+for row in win:
+    for ch in row:
+        r, g, b = glass[int(ch)]
+        vals.append(0x8000 | r | g << 5 | b << 10)
 out.append("    { " + ", ".join("0x%04X" % v for v in vals) + " },   // WINDOWS (the DS's own)")
 names.append("TX_WINDOWS")
 out.append("};")
