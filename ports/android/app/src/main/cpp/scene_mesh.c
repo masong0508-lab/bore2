@@ -151,6 +151,7 @@ static void tree(Scene*s,int x,int z,unsigned seed){
     }
     Point tip=P(X+lean,base+(pine?2.03f:1.52f),Z);
     Point underside=P(X,base-.26f,Z);
+    s->surface=BMAT_CANOPY;
     for(int i=0;i<6;i++){
         int j=(i+1)%6;
         Color light=lit(leaf,side[i]);
@@ -159,6 +160,7 @@ static void tree(Scene*s,int x,int z,unsigned seed){
         band(s,mid[i],mid[j],high[j],high[i],lit(light,pine?.66f:1.f),lit(light,pine?.82f:1.06f));
         triangle(s,high[i],high[j],tip,light,light,lit(light,1.14f));
     }
+    s->surface=BMAT_PLAIN;
 }
 static Color wallcolor(const LotPlan*p,int lot,unsigned hash){
     // The same six planned material averages as DS PWALL15/world.c.
@@ -307,7 +309,7 @@ static void wall(Scene*s,const LotPlan*p,int ix,int iz,int x,int z,int dx,int dz
     if(base>f1+.02f||base>f2+.02f)
         quad(s,P(A,fminf(f1,base),B),P(X,fminf(f2,base),Z),P(X,base,Z),P(A,base,B),lit(c,.55f));
     s->surface=(unsigned char)(wallMat+(dx!=0));
-    quad(s,P(A,base,B),P(X,base,Z),P(X,base+2.f*floors,Z),P(A,base+2.f*floors,B),k);
+    band(s,P(A,base,B),P(X,base,Z),P(X,base+2.f*floors,Z),P(A,base+2.f*floors,B),lit(k,.78f),lit(k,1.04f));
     s->surface=BMAT_PLAIN;
     int door=(home&&dz&&iz==p->dy&&(ix==p->dx||(p->d2x&&ix==p->d2x)))||(!home&&venueFront&&dz==venueFront&&iz==p->dy&&ix==p->dx);
     if(!detail&&!door)return;
@@ -322,7 +324,13 @@ static void wall(Scene*s,const LotPlan*p,int ix,int iz,int x,int z,int dx,int dz
         Color frame=lit(C(isDoor?0xe0c8a5:0xf5e8d3),.85f);
         Color glass=lit(C(isDoor?(home?0x4a695f:0x395754):0x436777),.92f);
         quad(s,P(a,lo,b),P(x1,lo,z1),P(x1,hi,z1),P(a,hi,b),frame);
+        // Stable world coordinates keep the same apartments lit after streaming.
+        if(!isDoor){
+            unsigned light=bm_hash(x+ix,z+iz,bm_seed()^(unsigned)level*0x9e3779b9u);
+            s->surface=(light%5u<3u)?BMAT_LIT_GLASS:BMAT_GLASS;
+        }
         facade_patch(s,a,b,x1,z1,.09f,.91f,lo+.07f,hi-.07f,dx,dz,.012f,glass);
+        s->surface=BMAT_PLAIN;
         if(isDoor){
             facade_patch(s,a,b,x1,z1,.02f,.98f,lo-.02f,lo+.066f,dx,dz,.018f,lit(frame,.72f));
             if(detail){
@@ -476,9 +484,13 @@ static void block(Scene*s,int bx,int bz,int detail){
         }
         #undef FLATCELL
         for(int v=0;v<d;v++)for(int u=0;u<w;u++)done[j+v][i+u]=1;
+        static const unsigned char tags[]={BMAT_LAWN,BMAT_ASPHALT,BMAT_PAVERS,BMAT_WATER,
+                                            BMAT_LAWN,BMAT_PAVERS,BMAT_LAWN,BMAT_WATER};
+        s->surface=tags[m];
         slope(s,P(x+i,h[j][i],z+j),P(x+i+w,h[j][i+w],z+j),
               P(x+i+w,h[j+d][i+w],z+j+d),P(x+i,h[j+d][i],z+j+d),surface[m]);
     }
+    s->surface=BMAT_PAINT;
     int roads=bore_surface_road_edges(&b);
     for(int axis=0;axis<2;axis++)if(roads&(1<<axis)){
         for(int lane=0;lane<5;lane++)for(int t=0;t<BM_BLK;t++){
@@ -497,6 +509,7 @@ static void block(Scene*s,int bx,int bz,int detail){
                    C(cross?0xd9d6c4:0xe5bb73));
         }
     }
+    s->surface=BMAT_PLAIN;
     if(b.terrain==BT_SEA||b.lot==LOT_RIVER)return;
     building(s,&b,bx,bz,detail);
     if(garden){
@@ -513,7 +526,9 @@ static void block(Scene*s,int bx,int bz,int detail){
             box(s,x+10.2f,z+11.6f,x+11.8f,z+11.8f,y,y+.24f,rim);
             box(s,x+10.2f,z+10.4f,x+10.4f,z+11.6f,y,y+.24f,rim);
             box(s,x+11.6f,z+10.4f,x+11.8f,z+11.6f,y,y+.24f,rim);
+            s->surface=BMAT_WATER;
             flat(s,x+10.4f,z+10.4f,x+11.6f,z+11.6f,y+.19f,C(0x68a8b8));
+            s->surface=BMAT_PLAIN;
         }
     }else if(b.terrain==BT_FOREST&&b.lot==LOT_WILD){
         // Coherent clusters rather than the same three locations per block.

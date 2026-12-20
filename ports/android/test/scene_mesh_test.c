@@ -121,7 +121,7 @@ int main(void){
         assert(check_roofs(&a,x,z)>0);
         unsigned materials=0;
         for(int i=0;i<a.count/3;i++){
-            assert(a.surface[i]<=8);
+            assert(a.surface[i]<=BMAT_PAINT);
             materials|=1u<<a.surface[i];
         }
         assert(materials&1u); // surfaces without a building texture
@@ -155,9 +155,12 @@ int main(void){
         printf("terrain samples %u; shared boundary hits %u; reused height lookups %u; roof sections %u covering %u tiles; generator hill reads %u\n",a.height_samples,a.border_hits,a.height_hits,a.roof_sections,a.roof_tiles,a.hill_reads);
         bore_scene_free(&a);bore_scene_free(&b);
     }
-    assert(material_coverage==0x1ffu); // both orientations for every material across the three neighborhoods
+    assert((material_coverage&0x1ffu)==0x1ffu); // both orientations for every material across the three neighborhoods
+    for(int tag=BMAT_LAWN;tag<=BMAT_PAINT;tag++)
+        if(tag!=BMAT_WATER)assert(material_coverage&(1u<<tag));
     assert(shapes>0);printf("Verified packed skyline shape against %u actual generated L homes\n",shapes);
     assert(bore_scene_build(-500,2000,4,&a)&&a.count>0&&a.hill_reads==144u);
+    assert(memchr(a.surface,BMAT_WATER,(size_t)a.count/3));
     bore_scene_free(&a);
     assert(bore_scene_build(512,512,1,&a)&&a.count>0&&a.hill_reads==36u);
     assert(a.height_samples==(3u*BM_BLK+1)*(3u*BM_BLK+1));

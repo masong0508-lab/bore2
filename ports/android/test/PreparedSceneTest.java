@@ -14,6 +14,18 @@ public final class PreparedSceneTest {
             check(textured.gpu.getFloat(16*k)==m[6*k],"vertex position");
             check((textured.gpu.get(16*k+12)&255)==Math.round(m[6*k+3]*255),"packed color");
         }
+        int size=PreparedScene.SUN_SIZE;
+        float[] canopy={0,4,0,1,1,1, 4,4,0,1,1,1, 0,4,4,1,1,1};
+        PreparedScene crown=PreparedScene.build(canopy,new byte[]{13},()->true);
+        int shadow=(size/2+6)*size+size/2+7;
+        check(crown.sun.remaining()==size*size&&(crown.sun.get(shadow)&255)==16,"projected tree height");
+        check(crown.sun.get(size/2*size+size/2)==0,"sun direction");
+        float[] shifted=canopy.clone();
+        for(int i=0;i<shifted.length;i+=6)shifted[i]-=18;
+        PreparedScene roof=PreparedScene.build(shifted,new byte[]{1},()->true);
+        for(int y=0;y<size;y++)for(int x=45;x<size;x++)
+            check(roof.sun.get(y*size+x-45)==crown.sun.get(y*size+x),"streaming preserves projected texture");
+        check(PreparedScene.build(canopy,new byte[]{9},()->true).sun.get(shadow)==0,"terrain does not self-shadow");
         check(PreparedScene.build(m,new byte[tags.length+1],()->true)==null,"reject unmatched material stream");
         PreparedScene a=PreparedScene.build(m,()->true);
         check(a!=null&&a.mesh==m&&a.ground!=null&&a.ray!=null,"mesh and both indexes committed as one object");

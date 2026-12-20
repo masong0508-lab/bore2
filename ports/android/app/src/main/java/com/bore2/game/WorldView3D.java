@@ -237,14 +237,16 @@ final class WorldView3D extends GLSurfaceView {
         throw new IllegalArgumentException("No GLES2 configuration with a depth buffer");
     }
     private int loadCityTexture(){return CitySurfaceTexture.load(getContext().getAssets());}
+    private int loadGroundTexture(){return CitySurfaceTexture.loadGround();}
     private final class SceneRenderer implements Renderer {
         private static final String VS=
             "attribute vec3 aPosition;attribute vec3 aColor;attribute float aLimb;attribute float aSurface;uniform mat4 uVP;uniform vec3 uEye;uniform vec3 uOffset;uniform vec4 uPose;uniform lowp float uActors;uniform vec3 uTint;"+
-            "varying mediump vec2 vUV;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
-            "void main(){vec3 p=aPosition;if(uActors<.5){"+
+            "varying mediump vec2 vUV;varying mediump float vMaterial;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
+            "void main(){vec3 p=aPosition;vMaterial=aSurface;if(uActors<.5){"+
             "float tag=max(aSurface-1.,0.);float kind=floor(tag*.5);float axis=mod(tag,2.);"+
             "vec2 groundUV=mix(p.xz,p.zx,axis);vec2 wallUV=vec2(groundUV.x,-p.y);vUV=mix(groundUV*.5,wallUV*(kind<2.5?1.:.5),step(2.,kind));"+
             "vWeights=max(vec4(0.),vec4(1.)-abs(vec4(0.,1.,2.,3.)-kind))*step(.5,aSurface);"+
+            "if(aSurface>8.5){vUV=p.xz/6.;vWeights=max(vec4(0.),vec4(1.)-abs(vec4(9.,10.,11.,12.)-aSurface));}"+
             "}else{vUV=vec2(0.);vWeights=vec4(0.);"+
             // One pose per actor. Shorten the stance when the feet spread.
             "float side=sign(aLimb),s=uPose.z,drop=.32*s*s;"+
@@ -260,17 +262,32 @@ final class WorldView3D extends GLSurfaceView {
             "p.xz=vec2(dot(uPose.xy,p.xz),dot(vec2(-uPose.y,uPose.x),p.xz));}"+
             "p+=uOffset;gl_Position=uVP*vec4(p,1.);vColor=aColor*uTint;vDist=length(p-uEye);vPosition=p;}";
         private static final String FS=
-            "precision mediump float;uniform sampler2D uSurfaces;varying mediump vec2 vUV;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
+            "precision mediump float;uniform sampler2D uSurfaces;varying mediump vec2 vUV;varying mediump float vMaterial;varying lowp vec4 vWeights;varying mediump vec3 vColor;varying mediump float vDist;varying mediump vec3 vPosition;"+
             "uniform vec2 uSelection;uniform float uSelected;uniform vec3 uSky;uniform vec3 uPlayer;uniform float uPlayerVisible;uniform vec2 uCoverage;uniform vec2 uCoverageOrigin;"+
-            "uniform lowp float uActors;uniform vec3 uContact;"+
+            "uniform lowp float uActors;uniform vec3 uContact;uniform sampler2D uGround;uniform sampler2D uSun;"+
+            "uniform float uDay;"+
             "void main(){vec3 c=vColor;if(uActors<.5){vec2 q=abs(vPosition.xz-uSelection);float sel=uSelected*(1.-step(9.,max(q.x,q.y)));"+
-            "float grain=dot(texture2D(uSurfaces,vUV)-vec4(.70),vWeights);c=mix(vColor*(1.+grain*1.35),vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
+            // Use stable world coordinates for ground and shadow UVs. Both
+            // textures use linear filtering and the ground detail has mipmaps.
+            "vec4 facade=texture2D(uSurfaces,vUV)-vec4(.70);vec4 land=texture2D(uGround,vUV)-vec4(.50);"+
+            "float grain=dot(mix(facade*1.35,land*.82,step(8.5,vMaterial)),vWeights);c*=1.+grain;"+
+            "if(vMaterial>13.5&&vMaterial<15.5){"+
+            "float glint=.5+.5*sin(vPosition.y*3.2);c=mix(c,uSky,.12+.27*glint);"+
+            "c=mix(c,vec3(1.,.76,.39)*(.83+.17*glint),step(14.5,vMaterial)*(1.-uDay));}"+
+            "c=mix(c,vec3(.99,.85,.49),sel*.14);vec2 p=abs(vPosition.xz-uPlayer.xz);float d=max(p.x,p.y);"+
             "float nearGround=1.-smoothstep(.18,.45,abs(vPosition.y-uPlayer.y));float edge=uPlayerVisible*step(7.9,d)*(1.-step(9.,d))*nearGround;"+
             "c=mix(c,vec3(.35,.95,.80),edge*.7);"+
             // A soft contact shadow follows the interpolated position on
             // slopes. Reject surfaces above the feet, including roofs.
             "vec2 delta=clamp((vPosition.xz-uContact.xz)*vec2(1.45,2.),-1.,1.);"+
             "float shade=max(0.,1.-dot(delta,delta));c*=1.-.29*shade*shade*(1.-smoothstep(.07,.32,abs(vPosition.y-uContact.y)));}"+
+            // Match the worker's shear. A soft depth threshold avoids hard
+            // steps from the 8-bit map. Include residents and the player.
+            "vec2 sunUV=.5+(vPosition.xz+vPosition.y*vec2(.506,.434))*(2.5/512.);"+
+            "float caster=texture2D(uSun,sunUV).r*63.75;"+
+            "float receive=max(uActors,max(step(8.5,vMaterial)*(1.-step(12.5,vMaterial)),step(15.5,vMaterial)));"+
+            "float shadow=receive*smoothstep(.25,1.25,caster-vPosition.y)*(.30+.70*uDay);"+
+            "c*=1.-vec3(.33,.28,.20)*shadow;"+
             "vec2 coverage=abs(vPosition.xz-uCoverageOrigin);float boundary=smoothstep(uCoverage.x,uCoverage.y,max(coverage.x,coverage.y));float f=max(smoothstep(85.,172.,vDist),boundary);"+
             "gl_FragColor=vec4(mix(c,uSky,f),1.);}";
         private final Picker picker;
@@ -288,7 +305,24 @@ final class WorldView3D extends GLSurfaceView {
         private int pendingX,pendingY,pendingRevision,revision;
         private Runnable pendingReady,pendingFailure,activeFailure;
         private int originX,originY,selX=Integer.MIN_VALUE,selY,width,height,program,vbo;
-        private int cityTexture,aSurface,uSurfaces;
+        private int cityTexture,groundTexture,sunTexture,aSurface,uSurfaces,uGround,uSun,uDay;
+        private ByteBuffer committedSun;
+        private final ByteBuffer emptySun=ByteBuffer.allocateDirect(4);
+        private int uploadSun(ByteBuffer pixels){
+            int[] id=new int[1];
+            int side=pixels==null?1:PreparedScene.SUN_SIZE;
+            GLES20.glGenTextures(1,id,0);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D,id[0]);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D,GLES20.GL_TEXTURE_MAG_FILTER,GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D,GLES20.GL_TEXTURE_MIN_FILTER,GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D,GLES20.GL_TEXTURE_WRAP_S,GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D,GLES20.GL_TEXTURE_WRAP_T,GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D,0,GLES20.GL_LUMINANCE,side,side,0,
+                GLES20.GL_LUMINANCE,GLES20.GL_UNSIGNED_BYTE,pixels==null?emptySun:pixels);
+            if(GLES20.glGetError()==GLES20.GL_NO_ERROR)return id[0];
+            GLES20.glDeleteTextures(1,id,0);
+            return 0;
+        }
         private int aPosition,aColor,aLimb,uVP,uEye,uSelection,uSelected,uSky,uPlayer,uPlayerVisible,uOffset,uPose,uContact,uActors,uTint,uCoverage,uCoverageOrigin;
         private final class AvatarModel {
             final FloatBuffer buffer;final int count;
@@ -385,6 +419,8 @@ final class WorldView3D extends GLSurfaceView {
             float[] next=pendingMesh!=null?pendingMesh.mesh:mesh;
             if(next.length==0){dirty=false;return;}
             int[] buffers=new int[1];boolean ok=false;
+            ByteBuffer sun=pendingMesh!=null?pendingMesh.sun:committedSun;
+            int nextSun=0;
             // Never replace a valid GPU buffer until the new upload succeeds.
             // The second buffer exists only for the duration of a scene swap.
             try{
@@ -393,10 +429,16 @@ final class WorldView3D extends GLSurfaceView {
                 GLES20.glGenBuffers(1,buffers,0);
                 GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER,buffers[0]);
                 GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER,upload.remaining(),upload,GLES20.GL_STATIC_DRAW);
-                ok=buffers[0]!=0&&GLES20.glGetError()==GLES20.GL_NO_ERROR;
+                if(buffers[0]!=0&&GLES20.glGetError()==GLES20.GL_NO_ERROR){
+                    nextSun=uploadSun(sun);
+                    if(nextSun==0&&sun!=null)nextSun=uploadSun(null);
+                    ok=nextSun!=0;
+                }
             }catch(OutOfMemoryError ex){ok=false;}
             if(ok){
                 if(vbo!=0)GLES20.glDeleteBuffers(1,new int[]{vbo},0);
+                if(sunTexture!=0)GLES20.glDeleteTextures(1,new int[]{sunTexture},0);
+                sunTexture=nextSun;committedSun=sun;
                 vbo=buffers[0];
                 if(pendingMesh!=null){
                     mesh=next;committedGpu=pendingMesh.gpu;originX=pendingX;originY=pendingY;revision=pendingRevision;
@@ -435,7 +477,9 @@ final class WorldView3D extends GLSurfaceView {
             program=GLES20.glCreateProgram();GLES20.glAttachShader(program,vs);GLES20.glAttachShader(program,fs);GLES20.glLinkProgram(program);
             int[] ok=new int[1];GLES20.glGetProgramiv(program,GLES20.GL_LINK_STATUS,ok,0);
             if(ok[0]==0)throw new IllegalStateException(GLES20.glGetProgramInfoLog(program));
-            cityTexture=loadCityTexture();
+            cityTexture=loadCityTexture();groundTexture=loadGroundTexture();sunTexture=0;
+            uGround=GLES20.glGetUniformLocation(program,"uGround");uSun=GLES20.glGetUniformLocation(program,"uSun");
+            uDay=GLES20.glGetUniformLocation(program,"uDay");
             aSurface=GLES20.glGetAttribLocation(program,"aSurface");uSurfaces=GLES20.glGetUniformLocation(program,"uSurfaces");
             aPosition=GLES20.glGetAttribLocation(program,"aPosition");aColor=GLES20.glGetAttribLocation(program,"aColor");aLimb=GLES20.glGetAttribLocation(program,"aLimb");
             uVP=GLES20.glGetUniformLocation(program,"uVP");uEye=GLES20.glGetUniformLocation(program,"uEye");
@@ -491,6 +535,9 @@ final class WorldView3D extends GLSurfaceView {
                 validMatrix=true;inverseDirty=true;
             }
             GLES20.glUseProgram(program);
+            GLES20.glUniform1f(uDay,(lighting[4]-.52f)/.48f);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE2);GLES20.glBindTexture(GLES20.GL_TEXTURE_2D,sunTexture);GLES20.glUniform1i(uSun,2);
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE1);GLES20.glBindTexture(GLES20.GL_TEXTURE_2D,groundTexture);GLES20.glUniform1i(uGround,1);
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0);GLES20.glBindTexture(GLES20.GL_TEXTURE_2D,cityTexture);GLES20.glUniform1i(uSurfaces,0);
             GLES20.glUniformMatrix4fv(uVP,1,false,vp,0);GLES20.glUniform3f(uOffset,0,0,0);GLES20.glUniform1f(uActors,0);GLES20.glUniform3f(uTint,lighting[3],lighting[4],lighting[5]);
             GLES20.glUniform3f(uEye,ex,ey,ez);GLES20.glUniform3f(uSky,lighting[0],lighting[1],lighting[2]);

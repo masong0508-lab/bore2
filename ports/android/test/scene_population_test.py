@@ -38,6 +38,7 @@ public final class WorldView3D {
  private final String debugFailure=null;
  boolean available(){return renderFailure.available();}
  int loadCityTexture(){return 1;}
+ int loadGroundTexture(){return 2;}
  void requestRender(){}
 '''+renderer+'''
  static final int[] PEOPLE={1802,1802,123};
@@ -65,12 +66,15 @@ public final class WorldView3D {
   world.ui.flush();GLES20.actorDraws=0;scene.onDrawFrame(null);
   require(GLES20.actorDraws==1,"resident remains after ready callback");
   require(GLES20.lastX==-24.5f&&GLES20.lastY==2.035f&&GLES20.lastZ==-6.5f,"resident uses new origin and new ground on first frame");
-  int beforeReady=world.readyCount,oldBuffer=scene.vbo;
+  int beforeReady=world.readyCount,oldBuffer=scene.vbo,oldSun=scene.sunTexture;
   GLES20.failUpload=true;world.submit(scene,102,3,new int[]{1820,1802,234,1821,1802,345},9);
   GLES20.actorDraws=0;scene.onDrawFrame(null);
   require(GLES20.actorDraws==1&&scene.vbo==oldBuffer,"failed upload keeps old resident and mesh");
   require(GLES20.lastX==-24.5f&&GLES20.lastY==2.035f,"failed upload keeps old origin and ground");
   world.ui.flush();require(world.readyCount==beforeReady&&world.failedCount==1,"failed upload reports failure without ready callback");
+  require(scene.sunTexture==oldSun,"VBO failure retains committed shadow map");
+  GLES20.failShadow=true;world.submit(scene,102,4,PEOPLE,4);scene.onDrawFrame(null);world.ui.flush();
+  require(scene.vbo==oldBuffer&&scene.sunTexture==oldSun&&scene.originX==101,"shadow upload failure rolls back the whole swap");
   world.submit(scene,102,4,new int[]{1820,1802,234},4);
   world.submit(scene,103,5,new int[]{1820,1802,234,1821,1802,345},7);
   GLES20.actorDraws=0;scene.onDrawFrame(null);
@@ -79,6 +83,7 @@ public final class WorldView3D {
   world.ui.flush();require(world.readyCount==beforeReady+1,"only latest pending ready callback runs");
   scene.onSurfaceCreated(null,null);GLES20.actorDraws=0;scene.onDrawFrame(null);
   require(GLES20.actorDraws==2&&scene.originX==103,"GL context recreation retains committed population");
+  require(scene.sunTexture!=0&&scene.sunTexture!=oldSun,"GL context recreation reuploads shadow map");
   world.submit(scene,104,6,new int[0],1);GLES20.actorDraws=0;scene.onDrawFrame(null);
   require(GLES20.actorDraws==0&&scene.originX==104,"intentionally empty population replaces prior residents immediately");
   world.ui.flush();
@@ -133,6 +138,16 @@ import java.nio.*;
 final class GLES20 {
  static final int GL_ARRAY_BUFFER=1,GL_BLEND=2,GL_COLOR_BUFFER_BIT=4,GL_COMPILE_STATUS=8,GL_CULL_FACE=16,GL_DEPTH_BUFFER_BIT=32,GL_DEPTH_TEST=64,GL_FLOAT=128,GL_FRAGMENT_SHADER=256,GL_LEQUAL=512,GL_LINK_STATUS=1024,GL_NO_ERROR=0,GL_STATIC_DRAW=2048,GL_TRIANGLES=4096,GL_VERTEX_SHADER=8192;
  static final int GL_TEXTURE0=8193,GL_TEXTURE_2D=8194,GL_UNSIGNED_BYTE=8195;
+ static final int GL_TEXTURE1=8196,GL_TEXTURE2=8197,GL_TEXTURE_MAG_FILTER=8198,GL_TEXTURE_MIN_FILTER=8199,
+ GL_LINEAR=8200,GL_TEXTURE_WRAP_S=8201,GL_TEXTURE_WRAP_T=8202,GL_CLAMP_TO_EDGE=8203,GL_LUMINANCE=8204;
+ static void glGenTextures(int n,int[] ids,int off){for(int i=0;i<n;i++)ids[off+i]=next++;}
+ static void glTexParameteri(int target,int name,int value){}
+ static void glTexImage2D(int target,int level,int format,int w,int h,int border,int components,int type,Buffer b){
+  if(b.remaining()<w*h)throw new AssertionError("truncated shadow map");
+  if(failShadow){error=99;failShadow=false;}
+ }
+ static boolean failShadow;
+ static void glDeleteTextures(int n,int[] ids,int off){}
  static final java.util.Map<String,Integer> locations=new java.util.HashMap<>();
  static int actorDraws,bound,next=1,error;static boolean failUpload;
  static float x,y,z,lastX,lastY,lastZ;
